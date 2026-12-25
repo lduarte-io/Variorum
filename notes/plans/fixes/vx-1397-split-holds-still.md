@@ -1353,13 +1353,17 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend WRITTEN (the text is taken as a `String`; its message says where the caret is, and no longer prints two whole notes), NOT COMPILED |
 | 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
-| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is ASKED of the orchestrator (04:23): the two roads are below, (b) recommended |
-| 2. Compare, the other pane's strip at the narrowest width (part 6) | HALF TRACED (below, PENDING a layout probe, which waits with the builds): beside a narrow Compare the waiting pane's bottom bar seems to leave the window's foot |
+| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's. RULED: road (b), on six conditions (the look file, section 26, item 4); VX-1469 carries the app's half. The stepped pins and the known-issue cases: NOT WRITTEN |
+| 2. Compare, the other pane's strip at the narrowest width (part 6) | TRACED by a layout probe that agrees with the log (below); in the app's own window it is read, not seen. The cause is Compare's floor: U3's, NOTHING BUILT (section 26, item 5). The walk's seventh picture reads it |
 | 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
 | 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
-| 7. The products | NOT BUILT. The new revert and every run line, both halves, are written (`u1b-reverts.py.txt`, `u1b-run.zsh.txt`). **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
+| 7. The products | NOT BUILT. The new revert and every run line, both halves, are written (`u1b-reverts.py.txt`, `u1b-run.zsh.txt`). The hold on builds is lifted (04:27). When the first build of the fixed tree starts, one line to the orchestrator |
 
 **No revert is in the tree. Nothing written in this turn has been compiled.**
+
+*The turn was cut once, about 04:26 (the account was switched), and went on from this record: nothing in the tree was lost, and the probe that had just run is written down below.*
+
+**The architect's ruling on these traces is the look file's section 26, and it binds:** the traces and mends of reds 1, 3 and 4 accepted; red 2 by road (b) on six conditions; part 6's probe allowed.
 
 *Changed while the turn ran (the orchestrator, 04:10):* the floor for a clone is 35 GB free; this turn builds only the first half of the products (`clean-3`, `park-unspent` and `flip-off` on the fixed tree, one revert for each fix); the first turn's other seven are the second half, built in a later turn.
 
@@ -1397,9 +1401,18 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
 
 *The two roads, neither taken:* (a) the app: a pane is as tall as its text the first time it is placed. That is `PaneSurface`, which every board shares and whose first height has its own pins and rulings (VX-788): a unit of its own. (b) the pins: scroll as she scrolls, in steps shorter than a page, with (a) as a ticket. `SplitModeStabilityTests` is batch 0's, so its edit needs the orchestrator's word.
 
-**Part 6, Compare at the narrowest pane: read from the log and one kept picture; the mechanism is PENDING.** The strip is 200 pt wide, so "reaching 200 pt" says only that its far end changed too. Compare in the LEFT pane says how much: 24,383 pixels, where today's code had none, and every other surface leaves the strip as it is. The waiting pane now ends in Write's bottom bar, black on the page's dark green and about 30 pt high; 200 pt of a band 30.5 pt high is 24,400 pixels. So what changed looks like that one band: the bar is gone from the window's foot and the page stands there. The read tier has no bar, so on today's code the same thing would show nothing.
+**Part 6, Compare at the narrowest pane: read from the log and one kept picture, then confirmed in a probe.** The strip is 200 pt wide, so "reaching 200 pt" says only that its far end changed too. Compare in the LEFT pane says how much: 24,383 pixels, where today's code had none, and every other surface leaves the strip as it is. The waiting pane now ends in Write's bottom bar, black on the page's dark green and about 30 pt high; 200 pt of a band 30.5 pt high is 24,400 pixels. So what changed looks like that one band: the bar is gone from the window's foot and the page stands there. The read tier has no bar, so on today's code the same thing would show nothing.
 
-*What would do it (PENDING, to be probed):* at 155.7 pt Compare's chips and cards wrap to one word a line and may stand taller than the window; the row of panes takes its tallest pane's height, and the waiting pane is stretched with it, its foot below the window. If so the cause is Compare's floor, which is U3's by the ruling ("what a surface does below its floor"), the fault is on today's code too, and the flip only makes it visible.
+*The mechanism (`probes/u1b-pane-row-height-probe.swift.txt`: the shell's row of panes, and Compare's header rebuilt from its stacks, words, fonts and paddings).* The row gives its panes a width and no height, so it is as tall as its tallest pane, and every pane in it is given that height:
+
+| The narrow pane | The row, in a window 872 high | The other pane's bottom bar |
+|---|---|---|
+| needs 784 pt | 872 | 841 to 872: at the foot |
+| needs 1,084 | 1,084 | 1,053 to 1,084: below the window |
+| Compare's header at 519.0 pt | 872 | 841 to 872 |
+| Compare's header at 155.7 pt | about 1,480: the cards wrap to a word a line | about 1,450: below the window |
+
+The header's 1,480 is the rebuilt one's, not measured in the app; the rule needs only that it is past 872. The stretch is the same with no bar in the other pane, so it is on today's code too, where the read tier has nothing at its foot to lose: the flip only makes it visible. **What she would see:** the divider dragged until Compare is at its narrowest, the note beside it loses its bottom bar, and the last lines of its page with it. The cause is Compare's floor, U3's by the build ruling; nothing is built for it here.
 
 **The small pieces.** `ShellRouter`'s docs of `park` and `spendLanding`, and the doc of `aDetailUnmountingUnderAFocusMigrationStillLandsItsText`, in a commit of their own (`36fa07f87`); `Tools/comment-only --base 36fa07f87~1 --tip 36fa07f87` over the two files:
 

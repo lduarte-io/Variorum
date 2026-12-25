@@ -1,0 +1,59 @@
+// The shell's row of panes (RootView.paneRow: an HStack of fixed widths in a frame that fills, top leading) with a pane
+// that stands taller than the window beside a pane that ends in a bottom bar. Then Compare's own header at the
+// narrowest pane, built of the same stacks, words, fonts and paddings. Off screen, never shown.
+import AppKit
+import SwiftUI
+let small = Font.system(size: 12, design: .monospaced)
+@MainActor final class Log { static var rects: [String: CGRect] = [:] }
+extension View { func named(_ n: String) -> some View { onGeometryChange(for: CGRect.self) { $0.frame(in: .named("row")) } action: { Log.rects[n] = $0 } } }
+struct Reader: NSViewRepresentable { func makeNSView(context: Context) -> NSScrollView { NSTextView.scrollableTextView() }; func updateNSView(_ v: NSScrollView, context: Context) {} }
+struct Waiting: View { let bar: Bool
+    var body: some View { VStack(spacing: 0) {
+        Text("← ⌂ →").frame(maxWidth: .infinity).frame(height: 22); Divider()
+        Text("The first note").frame(maxWidth: .infinity).frame(height: 70).named("masthead"); Divider()
+        Reader().named("page")
+        if bar { VStack(spacing: 0) { Divider(); Text("block 1/40").frame(maxWidth: .infinity).frame(height: 30) }.background(.black).named("bar") }
+    } } }
+struct Chip: View { let t: String; var body: some View { Text(t).font(small).padding(.horizontal, 8).padding(.vertical, 1).overlay(Capsule().stroke(.gray)) } }
+struct Card<C: View>: View { @ViewBuilder var c: () -> C; var body: some View { c().padding(.horizontal, 14).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading).background(.gray, in: RoundedRectangle(cornerRadius: 10)) } }
+struct Door: View { let t: String; var body: some View { Text(t).font(small).padding(.horizontal, 10).padding(.vertical, 3).lineLimit(1).overlay(Capsule().stroke(.gray)) } }
+struct Header: View { var body: some View { VStack(alignment: .leading, spacing: 0) {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Chip(t: "follow this note's order: on"); Chip(t: "lineage colors: on"); Chip(t: "related blocks only: on"); Spacer(); Door(t: "make outline note")
+    }.padding(.horizontal, 12).padding(.vertical, 8).named("chips")
+    HStack(alignment: .top, spacing: 8) {
+        Card { VStack(alignment: .leading, spacing: 3) { Text("A note with everything on it").font(small.weight(.semibold)).lineLimit(1); Text("this note").font(small).lineLimit(1) }.frame(maxHeight: .infinity, alignment: .top) }
+        Card { VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) { Text("Another way it went").font(small.weight(.semibold)).lineLimit(1); Spacer(minLength: 4); Text("swap").font(small); Text("✕") }
+            Text("versions · no shared lineage — loose alignment").font(small)
+            HStack(spacing: 5) { Door(t: "unmark"); Door(t: "diff"); Door(t: "open") }
+            Text("related blocks only — nothing from this note").font(small)
+        }.frame(maxHeight: .infinity, alignment: .top) }
+        Door(t: "+ note").fixedSize()
+    }.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 12).padding(.bottom, 6).named("cards")
+    GeometryReader { _ in ScrollView { Text("rows") } }.named("rows")
+} } }
+struct Row<L: View>: View { let bar: Bool; let narrow: CGFloat; @ViewBuilder var left: () -> L
+    var body: some View { GeometryReader { geo in
+        HStack(spacing: 0) {
+            VStack(spacing: 0) { Text("← ⌂ →").frame(height: 22); Divider(); Text("masthead").frame(height: 160); Divider(); left() }.background(Color.clear.named("left")).frame(width: narrow)
+            Rectangle().frame(width: 1)
+            Waiting(bar: bar).background(Color.clear.named("right")).frame(width: geo.size.width - narrow - 1)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }.coordinateSpace(name: "row").frame(width: 1039, height: 872) } }
+@MainActor func show<V: View>(_ what: String, _ v: V) async {
+    Log.rects = [:]
+    let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1039, height: 872), styleMask: [.titled], backing: .buffered, defer: false); w.isReleasedWhenClosed = false
+    let h = NSHostingView(rootView: v); h.frame = NSRect(x: 0, y: 0, width: 1039, height: 872); w.contentView = h
+    for _ in 0..<20 { h.layoutSubtreeIfNeeded(); w.displayIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.01)); await Task.yield() }
+    print(what); for (n, r) in Log.rects.sorted(by: { $0.key < $1.key }) { print(String(format: "   %@: y %.1f to %.1f, width %.1f", n as NSString, r.minY, r.maxY, r.width)) }
+}
+let app = NSApplication.shared; app.setActivationPolicy(.prohibited); app.finishLaunching()
+Task { @MainActor in
+    for tall in [600.0, 900.0, 1100.0] { for bar in [false, true] {
+        await show("a pane whose own content needs \(Int(tall) + 184) pt, window 872, the other pane \(bar ? "with" : "without") a bottom bar", Row(bar: bar, narrow: 155.7) { Color.clear.frame(minHeight: tall) })
+    } }
+    for n in [155.7, 519.0] { await show("Compare's header at \(n)", Row(bar: true, narrow: n) { Header() }) }
+    exit(0)
+}
+app.run()
