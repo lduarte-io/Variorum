@@ -1740,16 +1740,17 @@ It runs ONCE, on the commit the ready line names. Another effort's run is likely
 
 #### BATCH 8 RECORD
 
-**Started from `ec06570e225be24df73071b67f8f23c1c9a2b269`, 2026-12-25 at 0:15.** Comments only. The table is append-only: a later line on a piece supersedes the earlier one.
+**Started from `ec06570e225be24df73071b67f8f23c1c9a2b269`, 2026-12-25 at 0:12.** Comments only. The table is append-only: a later line on a piece supersedes the earlier one.
 
 ##### LIVE STATUS
 
 | When | Piece | State |
 |---|---|---|
-| 0:15 | The brief, SyncSpec, the resiliency protocol and the named record sections | read, whole |
-| 0:15 | 1. The three named comments | NOT STARTED |
-| 0:15 | 2. The sweep of the 27 files | NOT STARTED |
-| 0:15 | 3. The repo-wide grep | NOT STARTED |
-| 0:15 | 4. `Tools/comment-only` | NOT STARTED |
-| 0:15 | 5. The build and the filtered run | NOT STARTED (nothing starts after 2:45) |
+| 0:12 | The brief, SyncSpec, the resiliency protocol and the named record sections | read, whole |
+| 0:12 | 1. The three named comments | NOT STARTED |
+| 0:12 | 2. The sweep of the 27 files | NOT STARTED |
+| 0:12 | 3. The repo-wide grep | NOT STARTED |
+| 0:12 | 4. `Tools/comment-only` | NOT STARTED |
+| 0:12 | 5. The build and the filtered run | NOT STARTED (nothing starts after 2:45) |
 | 0:13 | 1. The three named comments | DONE (this commit): `Sync/Repairs.swift` at B1, `Persistence/StorePlaintextExport.swift`'s type doc, `Sync/SyncScheduler.swift`'s `pushDeferredCount` |
+| 0:20 | 2. The sweep: the ten production files but `Migrations.swift` | DONE (this commit): `SyncSession`, `LibraryClassifier`, `LocalMachineryRecreation`, `Merge`, `PurgeFamily`, `SyncEngine`, `SyncSchema`; read, nothing to change: `SyncSentSchema`, `EchoCheck`, `SentRows`, `SyncRowDigest` |

@@ -7,10 +7,10 @@ import GRDB
 /// From the OPEN keyed connection: a plaintext file is ATTACHed (`KEY ''`),
 /// `sqlcipher_export` copies the whole schema and every row into it, and
 /// the LOCAL bookkeeping tables are then DROPPED inside the export — the
-/// exact set the sync registry declares (`SyncSchema.localOnlyTables`),
-/// never a hand list that drifts. No key leaves in the file: the library key
-/// and the sync keys live in custody, never in a table, and the protection
-/// record is one of the dropped tables.
+/// exact set the sync registry declares (`SyncSchema.localOnlyTables`), never
+/// a hand list that drifts. No key leaves in the file: the library key and
+/// the sync keys live in custody, never in a table, and the protection record
+/// is one of the dropped tables.
 ///
 /// Every synced table travels with every column, `sync_version` and
 /// `owner_id` among them; the app reads neither back. It brings an export in

@@ -6,7 +6,7 @@ import GRDB
 /// changefeed; every bit of merge intelligence lives here, client-side (the
 /// seq-ranked repairs can rank differently across devices — VX-969).
 ///
-/// The standing discipline (the Phase 1 trap, SyncSpec §4): **every write
+/// The standing discipline (SyncSpec §4): **every write
 /// the engine makes on its own behalf runs in apply mode** — a bare
 /// bookkeeping write re-enqueues the row it just pushed and the engine
 /// pushes forever. (A write that touches only a local-only table with no
@@ -36,8 +36,8 @@ public struct SyncAccountBinding: Sendable {
     }
 }
 
-/// VX-496 — a long catch-up's progress, as the engine sees it (`notes/plans/fixes/vx-500-sync-followups.md`,
-/// D-496): the download's rows so far — a resumed stage's included — with the server's count of the whole catch-up
+/// A long catch-up's progress, as the engine sees it (`notes/plans/fixes/vx-500-sync-followups.md`, D-496): the
+/// download's rows so far — a resumed stage's included — with the server's count of the whole catch-up
 /// when a transport could answer it (`SyncPullCountTransport`), then the save's rows so far against its batch.
 /// Published ONLY once a round has needed a second window (a first window that came back full, or a resumed stage) —
 /// an everyday round never carries one. The engine reports numbers; the row's words are the app's (`SyncStatusRow`).
@@ -51,9 +51,9 @@ public struct SyncProgress: Equatable, Sendable {
     /// Rows downloaded so far (`.downloading`) or rows applied so far (`.saving`).
     public var done: Int
     /// The whole catch-up's row count — the server's count past the committed cursor while downloading (nil when no
-    /// transport could answer: a wrapper without the surface, a refusal, a 404 before the function is deployed), the
+    /// transport could answer: a wrapper without the surface, a refusal, a server without the function), the
     /// staged batch's size while saving (always known). Fixed for the phase once read: the download's total is the
-    /// count at the moment the report armed (R-500-1: index-only, exact to within the horizon's two seconds), so
+    /// count at the moment the report armed (index-only, exact to within the horizon's two seconds), so
     /// `done` may END ABOVE it when the feed grew during a long download — a face must tolerate `done > total`; the
     /// save's `done` may end BELOW its total on a straggler stall (the unapplied rows are fetched again next round).
     public var total: Int?
@@ -71,7 +71,7 @@ public struct SyncEngine: Sendable {
     @Dependency(\.uuid) var uuid
 
     public let transport: any SyncTransport
-    /// The E2EE key seam (Phase 14b): each round half asks the provider
+    /// The E2EE key seam: each round half asks the provider
     /// once and seals/opens every payload with the answer. The default is
     /// the UNENROLLED provider — there is no plaintext mode, so an engine
     /// nobody wired keys into refuses every round visibly; the app wires
@@ -80,35 +80,28 @@ public struct SyncEngine: Sendable {
     /// Rows per push chunk (transport granularity). The abuse guard's
     /// per-call cap is ten of these (`AbuseGuardTests` pins the relation).
     public var batchSize: Int
-    /// VX-494 (D1): rows per pull window — its own size since the push chunk
-    /// stopped sizing it. The server's changefeed re-sorts every row past the
-    /// cursor on each call, so a window costs about the same whatever its
-    /// size and the call count is what a first catch-up pays. Measured: at
-    /// 200 rows her ~108k-row first catch-up took ~550 calls (11 min 36 s,
-    /// her production server); at 2,000 the record's live proof downloaded a
-    /// ~110k-row feed in 56 windows (~70 s — on the throwaway's lighter
-    /// per-call cost; her server's ~1.5–3 s/call puts the same 56 windows
-    /// nearer 1–2 minutes), each call well inside the 8 s statement timeout
-    /// (the record's D1 server check). The pull APPLY covers
-    /// everything staged, so window size never affects convergence — the
-    /// soak randomizes it to prove that.
+    /// Rows per pull window: its own size, apart from the push chunk, because
+    /// the number of calls is what a long catch-up pays. Measured on
+    /// catch-ups of about 110,000 rows: some 550 calls at 200 rows, 56 at
+    /// 2,000, each well inside the server's 8 s statement timeout
+    /// (`notes/plans/fixes/vx-494-catchup-hang.md`, D1). The pull APPLY
+    /// covers everything staged, so window size never affects convergence —
+    /// the soak randomizes it to prove that.
     public var pullWindowSize: Int
     /// One `push()` call re-pushes rejected-and-merged rows at most this
     /// many times; anything still dirty stays in the outbox for the next
-    /// call. Bounded by design — retry/backoff hardening is Phase 12.
+    /// call. Bounded by design: when to try again is the scheduler's.
     public var maxPushIterations: Int
-    /// The sample-library dedupe's injected facts (pre-13u Act 0,
-    /// R-pre13u-8) — the `keyProvider` pattern: the identity predicate and
+    /// The sample-library dedupe's injected facts (R-pre13u-8) — the
+    /// `keyProvider` pattern: the identity predicate and
     /// per-note manifest live in app-target code this module cannot see,
     /// so the app layer hands them in at wiring (`SyncSession.configure`,
     /// shared by both platforms). EMPTY — the default — leaves that repair
     /// INERT: an engine nobody wired facts into cannot misidentify a book.
-    /// pre-13x 5a (the batch's one `Sync/` touch, ruled): a LIST — one entry
-    /// per seeded book (Sherlock, *Encryption Explained*); the pass runs per
-    /// entry exactly as it ran for one — no rule or ordering change.
+    /// A LIST, one entry per seeded book; the pass runs once per entry.
     public let sampleLibraryFacts: [SampleLibraryDedupeFacts]
-    /// 17y B-DEDUPE (R-17y-5): the seeded-furniture pairwise fold's facts —
-    /// the guide, the three gatherings, the quicknote/twin, the scraps pool
+    /// The seeded-furniture pairwise fold's facts (R-17y-5) — the guide, the
+    /// seeded gatherings, the quicknote and its twin, the scraps pool
     /// (`SeededFurnitureDedupe.swift`). Nil = INERT, the standing pattern.
     public let furnitureFacts: SeededFurnitureDedupeFacts?
     /// VX-314 (the `keyProvider` pattern — nil = INERT): the account-binding
@@ -120,8 +113,8 @@ public struct SyncEngine: Sendable {
     /// (an unbound library or a signed-out session is some other state's
     /// business, never this gate's).
     public let accountBinding: SyncAccountBinding?
-    /// VX-497 (VX-500 U1b, D-497 (1)) — THE APPLY PROFILE SEAM (`ApplyProfile.swift`; the `keyProvider` pattern —
-    /// nil = INERT): where a measurement hears a pull round's phases and its `PRAGMA foreign_key_list` reads. Nil in
+    /// THE APPLY PROFILE SEAM (`ApplyProfile.swift`; VX-497; the `keyProvider` pattern — nil = INERT): where a
+    /// measurement hears a pull round's phases and its `PRAGMA foreign_key_list` reads. Nil in
     /// production and on every unwired engine — no clock is read, nothing is called; only the gated bench
     /// (`ApplyProfileMeasurementTests`) wires one. The engine reports; it never decides anything from the numbers.
     public let applyProfile: ApplyProfileHook?
@@ -190,7 +183,7 @@ public struct SyncEngine: Sendable {
         }
     }
 
-    /// The round's crypto seam, or the visible refusal (Phase 14b): ANY
+    /// The round's crypto seam, or the visible refusal: ANY
     /// provider throw maps to `SyncError.encryptionKeysUnavailable` — a
     /// self-explaining status naming the fix, pinned exactly like the §12
     /// lockstep-skew refusal. Called BEFORE any network contact, so a
@@ -213,10 +206,12 @@ public struct SyncEngine: Sendable {
         /// Rejects put off — left enqueued untouched until a pull brings what
         /// they wait for, then the next push retries: rows this store has not
         /// seen yet (a straggler, SyncSpec §5), or a delete in its own place
-        /// in the feed (`refusalMustWait`).
+        /// in the feed (`refusalMustWait`). A refused row whose family an
+        /// earlier `purged` outcome of its chunk took counts here too:
+        /// nothing of it is left to retry.
         public var deferred = 0
-        /// Phase 13j: rows the server refused as PURGED (the ledger fence)
-        /// — outbox entry dropped, local family removed. Never retried.
+        /// Rows the server refused as PURGED (the ledger fence) — outbox
+        /// entry dropped, local family removed. Never retried.
         public var purged = 0
         /// Of `rejected`: refusals whose current row was this device's own
         /// earlier upload, its reply lost, met by a change made since. The
@@ -238,7 +233,7 @@ public struct SyncEngine: Sendable {
         try await push(context: nil)
     }
 
-    /// The push half. `context` (VX-1110 B2) is the scheduler's round context — given one, the half skips its own
+    /// The push half. `context` (VX-1110) is the scheduler's round context — given one, the half skips its own
     /// schema check and signs with the round's signer; `nil` (every other caller) makes its own check and signer.
     func push(context: SyncRoundContext?) async throws -> PushReport {
         // The library's account, not whoever is signed in (VX-314): a
@@ -246,13 +241,12 @@ public struct SyncEngine: Sendable {
         // account's keys may well be in custody, and "keys unavailable"
         // would name the wrong fix.
         try await refuseIfAccountMismatched()
-        // Keys first (Phase 14b): absent/locked keys refuse the round
+        // Keys first: absent/locked keys refuse the round
         // before any network contact — outbox intact, cursor unmoved.
         let crypto = try roundCrypto()
-        // 13y UNIT B: one challenge signer per round half — a nonce batch
-        // fetched once, one nonce consumed per RPC call. VX-1110 B2: under
-        // the scheduler, one per ROUND (the context's), its schema check
-        // made once at the round's start.
+        // One challenge signer per round half — a nonce batch fetched once,
+        // one nonce consumed per RPC call; under the scheduler, one per ROUND
+        // (the context's), its schema check made once at the round's start.
         let signer = try await roundSigner(crypto, context: context)
         var report = PushReport()
         // Whether a note's, a book's or a tag's own row has been put off in
@@ -279,18 +273,18 @@ public struct SyncEngine: Sendable {
 
             var madeProgress = false
             for chunk in Self.drainChunks(batch, size: batchSize, heldTagDeletes: heldTagDeletes) {
-                // THE SEAM, push half (Phase 14b): the wire carries sealed
-                // payloads; `chunk` itself stays PLAINTEXT — it is what the
-                // accept bookkeeping compares against the live row
-                // (clear-vs-re-dirty) and what the reject path merges from.
-                // Phase 14c: the round's held key id rides every call — the
-                // server's vault-key-id fence compares it (THE DESIGN 2).
+                // THE SEAM, push half: the wire carries sealed payloads;
+                // `chunk` itself stays PLAINTEXT — it is what the accept
+                // bookkeeping compares against the live row
+                // (clear-vs-re-dirty) and what the record of what was sent is
+                // taken over.
                 let wireChunk = try chunk.map(crypto.encryptForWire)
-                // pre-13x: the key proof rides beside the key id — the
-                // authorization (decision 12); the id stays the honesty
-                // check. 13y UNIT B: PER-REQUEST — the round's signer
-                // turns the material into one single-use bound proof per
-                // call (the stale-retry-once and enroll roads live there).
+                // The round's held key id rides every call, and the server's
+                // vault-key-id fence compares it: the honesty check. The
+                // authorization is the key proof beside it, PER-REQUEST: the
+                // round's signer turns the material into one single-use bound
+                // proof per call (the stale-retry-once and enroll roads live
+                // there).
                 let keyID = crypto.keys.corpusKeyID
                 // WRITTEN BEFORE THE CALL (`SentRows`): what this chunk
                 // sends, so a reply that never comes (a dropped connection, a
@@ -330,8 +324,8 @@ public struct SyncEngine: Sendable {
                         }
                         switch outcome {
                         case .purged:
-                            // Phase 13j (the memo's §2 ledger): the server
-                            // says this id was PURGED. Drop the outbox
+                            // The server says this id was PURGED (its
+                            // purged-ids ledger). Drop the outbox
                             // entry — and the local copy, family-complete,
                             // or the two stores would never converge (the
                             // row would linger here as a live orphan no
@@ -366,9 +360,8 @@ public struct SyncEngine: Sendable {
                             // Merge against the CURRENT local row, never the
                             // pre-transport snapshot: an edit landing during
                             // the network await must be rescued, not
-                            // clobbered-and-unenqueued (Phase 5 review
-                            // BLOCKER — the reject-path twin of
-                            // recordAccepted's content comparison).
+                            // clobbered-and-unenqueued (the reject-path twin
+                            // of `recordAccepted`'s content comparison).
                             guard let table = SyncSchema.table(named: pushed.table),
                                   let local = try SyncRow.fetch(db, table: table, rowID: pushed.rowID)
                             else {
@@ -473,7 +466,7 @@ public struct SyncEngine: Sendable {
     /// this device's own, would go up live ahead of that, a live child of a
     /// note the server holds dead. Its base tells nothing: a paragraph made
     /// with the note stands at 0, one synced before and moved into it stands
-    /// above (P-1334-B2-1). The download then decides the family, the parent
+    /// above. The download then decides the family, the parent
     /// first: a delete's own row leads the upload that carried it (the drain's
     /// order) and has not been written since, so the feed serves it ahead of
     /// the family's.
@@ -573,7 +566,7 @@ public struct SyncEngine: Sendable {
     /// Pinned as the architectural class it is (`TheDrainOrderTests`): red
     /// the day someone changes the comparator.
     ///
-    /// **VX-436 — BELT (a), the ruled option A:** inside `reading`, a
+    /// **Belt (a), VX-436:** inside `reading`, a
     /// DELETED-JOURNAL tombstone (`isDeletedJournalTombstone`) drains ahead
     /// of every other `reading` row of the push, then ascending id as
     /// before. So a re-mint can never reach `server_seq` before the delete it
@@ -644,7 +637,7 @@ public struct SyncEngine: Sendable {
         /// them); the cursor holds just before that row and the next pull
         /// retries. Self-heals when the owing device drains.
         public var stalled = false
-        /// RUN B B2 row 9 (17d P8): the stall's IDENTITY — which arriving
+        /// The stall's IDENTITY — which arriving
         /// row truncated the batch, whether it is a tombstone, and which
         /// referents could not be satisfied. Client-side detail only (no
         /// wire change); the scheduler hands it to the janitor's
@@ -654,7 +647,7 @@ public struct SyncEngine: Sendable {
         public init() {}
     }
 
-    /// The stalled row's identity (row 9 — 17d P8). `tombstoneStamp` is
+    /// The stalled row's identity. `tombstoneStamp` is
     /// the arriving row's `deleted_at` when it carries one: the heal's
     /// ruled narrowing (a LIVE stalled row is never healed) and the
     /// cascade-residue discriminator both read it.
@@ -672,12 +665,12 @@ public struct SyncEngine: Sendable {
         public var rowID: String
         public var tombstoneStamp: String?
         public var missingReferents: [MissingReferent]
-        /// LADDER R1 F-R4: the stalled row's FK targets that DID resolve —
+        /// The stalled row's FK targets that DID resolve —
         /// locally, or via the batch's applied prefix (which committed with
         /// it). The heal's completion set scopes its same-stamp cascade
         /// residue THROUGH these, never by a store-wide stamp sweep: a
         /// millisecond stamp collision must not hand an unrelated family
-        /// to `executePurge` (a pre-horizon mirror purge — the §4f class).
+        /// to `executePurge` (a purge of the mirror ahead of the horizon).
         /// The element type is the same (table, row) pair; the field name
         /// carries the meaning.
         public var presentReferents: [MissingReferent]
@@ -705,7 +698,7 @@ public struct SyncEngine: Sendable {
     /// advances inside the transaction — a rollback rewinds it with
     /// everything else.
     ///
-    /// `progress` (VX-496, D-496): where a LONG catch-up reports itself — after each window once the round has needed a
+    /// `progress` (VX-496): where a LONG catch-up reports itself — after each window once the round has needed a
     /// second one, and through the save every `saveProgressStride` rows; nil (the default) reports nothing. Called off
     /// the actor that reads it (the scheduler hops); never awaited, never able to fail the round.
     @discardableResult
@@ -713,7 +706,7 @@ public struct SyncEngine: Sendable {
         try await pullRound(progress: progress, context: nil)
     }
 
-    /// The pull half under the scheduler's round context (VX-1110 B2): the same body, its schema check and signer
+    /// The pull half under the scheduler's round context (VX-1110): the same body, its schema check and signer
     /// the round's. `pull(progress:)` and `pullToHead` pass none and make their own.
     func pull(
         progress: (@Sendable (SyncProgress) -> Void)?, context: SyncRoundContext?
@@ -721,11 +714,10 @@ public struct SyncEngine: Sendable {
         try await pullRound(progress: progress, context: context)
     }
 
-    /// **VX-1110 B2 — THE ROUND CONTEXT, made once by the scheduler at a round's start.** Its refusals come in the
-    /// pull half's own order — the half that surfaced first before this (the ledger pre-pass swallowed its own): the
-    /// account binding, the keys and the device identity (no network before any of them), then the ONE schema
-    /// check. So a failure here is the same error, and the same status face, the round gave before, outbox intact and
-    /// cursor unmoved. The halves still make their own non-network checks after it.
+    /// **THE ROUND CONTEXT (VX-1110), made once by the scheduler at a round's start.** Its refusals come in the pull
+    /// half's own order: the account binding, the keys and the device identity (no network before any of them), then
+    /// the ONE schema check. So a failure here is the error, and the status face, a half alone would give, outbox
+    /// intact and cursor unmoved. The halves still make their own non-network checks after it.
     func makeRoundContext() async throws -> SyncRoundContext {
         try await refuseIfAccountMismatched()
         let crypto = try roundCrypto()
@@ -756,9 +748,9 @@ public struct SyncEngine: Sendable {
     /// VX-496: the save publishes its progress every this many applied rows (and at its start and end).
     static let saveProgressStride = 1_000
 
-    /// VX-496 (D-496): the whole catch-up's row count from the transport that can answer it — ONCE per round, through
-    /// the round's own signer; a transport without the surface, a refusal, a 404 before `sync_pull_remaining` is
-    /// deployed, a cancelled call — each reads as "no total" and the round goes on. Never a thrown error: the count
+    /// VX-496: the whole catch-up's row count from the transport that can answer it — ONCE per round, through the
+    /// round's own signer; a transport without the surface, a refusal, a server without `sync_pull_remaining`, a
+    /// cancelled call — each reads as "no total" and the round goes on. Never a thrown error: the count
     /// can never fail a round.
     private func countRemaining(since: Int64, keyID: String, signer: SyncChallengeSigner) async -> Int? {
         guard let counting = transport as? any SyncPullCountTransport else { return nil }
@@ -776,7 +768,7 @@ public struct SyncEngine: Sendable {
         // `pullToHead` is gated too (the binding is nil on every
         // deliberate-act engine, so only the live session's rounds feel it).
         try await refuseIfAccountMismatched()
-        // Keys first (Phase 14b): absent/locked keys refuse the round
+        // Keys first: absent/locked keys refuse the round
         // before any network contact — outbox intact, cursor unmoved.
         let crypto = try roundCrypto()
         // The device identity, read through the same provider (this
@@ -784,20 +776,19 @@ public struct SyncEngine: Sendable {
         // .deviceIdentity`).
         // No identity ⇒ the same visible refusal as absent keys.
         let deviceID = try roundDeviceIdentity()
-        // 13y UNIT B: the pull half's own signer (one per round half).
-        // VX-1110 B2: under the scheduler, the round's (its schema check
-        // made once at the round's start).
+        // The pull half's own signer; under the scheduler, the round's (its
+        // schema check made once at the round's start).
         let signer = try await roundSigner(crypto, context: context)
         let since = try await database.read { try cursor($0) }
-        // Phase 14c: the held key id rides the pull half too — both round
-        // halves are fenced (THE DESIGN 2).
+        // The held key id rides the pull half too — both round halves are
+        // fenced.
         let keyID = crypto.keys.corpusKeyID
-        // VX-494 (D2): THE STAGE. Each window lands in `sync_pull_stage` as it
+        // THE STAGE (VX-494). Each window lands in `sync_pull_stage` as it
         // arrives, so a round interrupted before its apply (a lock, a quit, a
         // dropped connection) resumes the download here instead of starting
-        // again from the cursor — her ~108k-row first catch-up was ~12
-        // minutes of download that every interruption threw away. A stage
-        // resumes only for this round's own identity (`PullStage.plan`).
+        // again from the cursor: a first catch-up is long enough that an
+        // interruption must not throw it away. A stage resumes only for this
+        // round's own identity (`PullStage.plan`).
         var fetchCursor = since
         let plan = try await database.read {
             try PullStage.plan($0, base: since, keyID: keyID, deviceID: deviceID)
@@ -810,12 +801,12 @@ public struct SyncEngine: Sendable {
         case .discardThenFresh:
             try await database.write { try PullStage.clear($0) }
         }
-        // Ladder R1, F1 (2): only a stage an EARLIER round left can fail to
+        // Only a stage an EARLIER round left can fail to
         // decode (this round's own windows were encoded by this build a
         // moment ago) — so one discard-and-refetch from the committed cursor,
         // then never again this round.
         var mayRefetch = plan != .fresh && plan != .discardThenFresh
-        // VX-496 (D-496): the download's progress. `downloaded` counts the rows
+        // The download's progress (VX-496). `downloaded` counts the rows
         // this catch-up holds so far — a resumed stage's included — and the
         // report ARMS only once the round has needed a second window (a first
         // window that came back full, or a resumed stage: by definition long),
@@ -825,26 +816,25 @@ public struct SyncEngine: Sendable {
         var reportsProgress = false
         var askedForTotal = false
         var remaining: Int?
-        // Ladder round 1, F3: the COUNT(*) feeds only `downloaded`, which only
-        // the publishes read — a nil-progress caller (a deliberate-act engine,
-        // a `pullToHead` caller) pays nothing here.
+        // The COUNT(*) feeds only `downloaded`, which only the publishes read
+        // — a nil-progress caller pays nothing here.
         if case .resume = plan, progress != nil {
             downloaded = try await database.read { try PullStage.stagedRowCount($0) }
             reportsProgress = true
         }
-        // VX-497 (U1b): the profile seam's lap marks — a nil hook reads no clock (`ApplyProfile.swift`).
+        // The profile seam's lap marks — a nil hook reads no clock (`ApplyProfile.swift`).
         var marks = ApplyProfileMarks(applyProfile)
         var pulled: [SyncPulledRow]
         while true {
             while true {
-                // VX-494 (D3): a retired round (a lock's teardown, a chain
+                // A retired round (a lock's teardown, a chain
                 // replacement) stops between windows instead of downloading the
                 // rest of the feed in the background. The windows it COMPLETED
                 // are staged; the one in flight is dropped (its stage write
                 // meets the cancellation too) and is fetched again next round.
-                // Only the download: the save below is shielded (ladder R3, R3-1).
+                // Only the download: the save below is shielded.
                 try Task.checkCancellation()
-                // Phase 13j: the device id rides only a window whose `since` is
+                // The device id rides only a window whose `since` is
                 // this device's COMMITTED cursor — the server's device_cursor
                 // upsert is what makes the purge horizon computable. Any other
                 // window (mid-round, or a resumed round's first) passes nil: its
@@ -859,15 +849,15 @@ public struct SyncEngine: Sendable {
                         keyProof: proof, deviceID: windowDevice)
                 }
                 guard !window.isEmpty else { break }
-                // THE SEAM, pull half (Phase 14b): every arriving row is opened
+                // THE SEAM, pull half: every arriving row is opened
                 // BEFORE it is written anywhere — a decrypt refusal (plaintext-in-
                 // encrypted-column, tamper, wrong key) throws here, with the
                 // cursor unmoved and this window unstaged. Everything downstream
-                // (the stage, straggler guard, merge, repairs, apply) is
-                // plaintext-only and byte-untouched.
+                // (the stage, straggler guard, merge, repairs, apply) sees
+                // plaintext only.
                 let opened = try window.map(crypto.decryptFromWire)
                 let windowEnd = window.last!.serverSeq
-                let staged = try PullStage.encode(opened)  // off the writer (R1, N3)
+                let staged = try PullStage.encode(opened)  // off the writer
                 try await database.write { db in
                     try PullStage.stage(
                         db, staged, base: since, keyID: keyID, deviceID: deviceID,
@@ -896,7 +886,7 @@ public struct SyncEngine: Sendable {
                 marks.lap(.stageDecode)
                 break
             }
-            // F1 (2): a staged row nobody can read is a stage nobody can vouch
+            // A staged row nobody can read is a stage nobody can vouch
             // for — discarded like an unreadable header, never resumed again.
             try await database.write { try PullStage.clear($0) }
             guard mayRefetch else { throw PullStage.UndecodableStage() }
@@ -904,7 +894,7 @@ public struct SyncEngine: Sendable {
                 "pull stage: a staged row would not decode; the stage was discarded and the download starts again from the committed cursor \(since, privacy: .public)")
             mayRefetch = false
             fetchCursor = since
-            // Ladder round 1, F1: the honest count restarts with the refetch —
+            // The honest count restarts with the refetch —
             // the discarded stage's rows are downloaded again and would
             // otherwise count twice (`done` up to ~2× the feed).
             // `askedForTotal`/`remaining` rightly stay: the total was counted
@@ -914,15 +904,14 @@ public struct SyncEngine: Sendable {
         var emptyReport = PullReport()
         emptyReport.newCursor = since
         guard !pulled.isEmpty else {
-            // The ladder's F2: a sample-library dedupe pass deferred at the
+            // A sample-library dedupe pass deferred at the
             // previous batch (a copy's book had just arrived) re-runs at an
             // empty window too — the head-reached moment is exactly when
             // "quiescent since a prior batch" becomes true with nothing
-            // else arriving. One local-only marker read per empty pull;
-            // the apply transaction opens only when the marker is set.
+            // else arriving. The seeded-furniture fold's own deferral marker
+            // rides the same moment. Two local-only marker reads per empty
+            // pull; the apply transaction opens only when one is set.
             // (`isPullBatch`: this IS a pull — the dedupe's only road.)
-            // 17y B-DEDUPE: the seeded-furniture fold's own deferral marker
-            // rides the same head-reached moment.
             if try await database.read({ db in
                 try self.sampleDedupePending(db)
                     || Bool.fetchOne(
@@ -938,7 +927,7 @@ public struct SyncEngine: Sendable {
 
         let batch = pulled
         let reach = fetchCursor
-        // VX-496 (D-496): the save's progress — only on a round that reported
+        // The save's progress (VX-496) — only on a round that reported
         // its download (the stride keeps the hops rare); the batch's size is
         // the exact, server-free total. The first publish lands BEFORE the
         // straggler fixpoint so the row turns to "saving" at once.
@@ -947,10 +936,10 @@ public struct SyncEngine: Sendable {
             return { done, total in progress(SyncProgress(phase: .saving, done: done, total: total)) }
         }()
         saveProgress?(0, batch.count)
-        // Ladder R3, R3-1: the save runs to its end once it starts — a retire
-        // (D3) stops the download above, never this transaction.
+        // The save runs to its end once it starts — a retire stops the
+        // download above, never this transaction.
         let saved = try await applyingRemoteShieldedFromCancellation { db in
-            // Ladder R1, N2 — THE ONE-WRITER BELT (`PullStage`'s doc): the
+            // THE ONE-WRITER BELT (`PullStage`'s doc): the
             // stage extends the cursor this round started from; if another
             // round committed under this one, saving now could move the
             // cursor past rows nobody applied. Refuse before any write — the
@@ -960,7 +949,7 @@ public struct SyncEngine: Sendable {
             guard committed == since else {
                 throw PullStage.CursorMovedUnderRound(roundBase: since, committed: committed)
             }
-            // Ladder R2, R2-2 — the belt's CONTINUITY half: another round can
+            // The belt's CONTINUITY half: another round can
             // empty or replace the stage without moving the cursor, so the
             // value check alone cannot see it. Save only this round's own
             // stage — its identity, reaching exactly this round's fetch cursor.
@@ -974,7 +963,7 @@ public struct SyncEngine: Sendable {
             // full fetched set would let a prefix row lean on a referent
             // that itself stalls past the stop point — turning the designed
             // graceful stall into a deferred-FK commit failure and a
-            // whole-batch rollback on every retry (Phase 5 review MAJOR).
+            // whole-batch rollback on every retry.
             // The index strictly decreases, so the loop terminates.
             var stopIndex = batch.count
             while true {
@@ -995,8 +984,8 @@ public struct SyncEngine: Sendable {
             checkEchoes(db, in: batch[..<stopIndex])
 
             // A pull's apply: the sample-library dedupe's one firing road
-            // (the ladder's R2-1 — the push path's per-chunk pass never
-            // runs it; see `TouchedRows.isPullBatch`).
+            // (the push path's per-chunk pass never runs it; see
+            // `TouchedRows.isPullBatch`).
             var touched = TouchedRows(isPullBatch: true)
             for item in batch[..<stopIndex] where item.row.isTombstoned {
                 touched.arrivingDeadIDs[item.row.table, default: []].insert(item.row.rowID)
@@ -1006,9 +995,9 @@ public struct SyncEngine: Sendable {
             for item in batch where item.row.table == "tag" && item.row.isTombstoned {
                 touched.arrivingDeadTagVersions[item.row.rowID] = item.row.syncVersion
             }
-            // The save's total is the BATCH's count throughout (D-496: "the
-            // batch's count" — the rows the download ended on, the number the
-            // row has been showing), never the stall point: a denominator that
+            // The save's total is the BATCH's count throughout (the rows the
+            // download ended on, the number the status row has been showing),
+            // never the stall point: a denominator that
             // moves mid-save would make the fraction jump. On a stall `done`
             // ends at `stopIndex` below the total — honest: those rows are not
             // applied this round and are fetched again by the next.
@@ -1019,9 +1008,9 @@ public struct SyncEngine: Sendable {
                 if try isEnqueued(db, table: item.row.table, rowID: item.row.rowID),
                    let table = SyncSchema.table(named: item.row.table),
                    let local = try SyncRow.fetch(db, table: table, rowID: item.row.rowID) {
-                    // Echo/stale guard (Phase 5 review BLOCKER): the
-                    // changefeed replays this device's own accepted rows. A
-                    // dirty local row with `local.syncVersion >=` the
+                    // Echo/stale guard: the changefeed replays this device's
+                    // own accepted rows. A dirty local row with
+                    // `local.syncVersion >=` the
                     // incoming version holds a PENDING CAS WIN — the next
                     // push lands it cleanly on top of that very version.
                     // Merging here would revert the buffer under the
@@ -1054,16 +1043,16 @@ public struct SyncEngine: Sendable {
             saveProgress?(stopIndex, batch.count)
             let newCursor = stopIndex > 0 ? batch[stopIndex - 1].serverSeq : since
             try setCursor(db, newCursor)
-            // VX-494 (D2): the stage leaves with the commit that moves the
-            // cursor — a stall included, so the next round fetches from the
-            // stall point exactly as before the stage existed (rows past the
-            // stall are re-fetched, never kept beside a cursor they outran).
-            // A rollback keeps it: the next round resumes, not restarts.
+            // The stage leaves with the commit that moves the cursor — a
+            // stall included, so the next round fetches from the stall point
+            // (rows past it are re-fetched, never kept beside a cursor they
+            // outran). A rollback keeps it: the next round resumes, not
+            // restarts.
             try PullStage.clear(db)
             report.newCursor = newCursor
             report.stalled = stopIndex < batch.count
             if stopIndex < batch.count {
-                // Row 9 (17d P8): name the stall — the first unsatisfiable
+                // Name the stall — the first unsatisfiable
                 // row and exactly which referents are missing (neither
                 // local nor in the applied prefix). Read-only detail; the
                 // janitor's ledger-verified heal is its one consumer.
@@ -1075,7 +1064,7 @@ public struct SyncEngine: Sendable {
                     guard case .text(let target) = stalledRow.columns[fk.column] else { continue }
                     // A prefix-satisfied referent commits WITH this batch —
                     // it is local by the time any consumer reads the stall
-                    // (F-R4: the heal's residue scoping needs it named).
+                    // (the heal's residue scoping needs it named).
                     if prefixArriving[fk.targetTable]?.contains(target) == true {
                         present.append(.init(table: fk.targetTable, rowID: target))
                         continue
@@ -1104,14 +1093,14 @@ public struct SyncEngine: Sendable {
         return saved
     }
 
-    // MARK: - Wipe-and-repush re-initialization (Phase 14b, ruling R-2)
+    // MARK: - Re-initialization
 
-    /// The CLIENT half of wipe-and-repush — core semantics only (batch 3
-    /// productizes the door behind an explicit, announced act; this is the
-    /// harness-proven function the gate runs after the mirror's data-table
-    /// truncate). No in-place migration machinery exists: local SQLite is
-    /// truth, the mirror is a peer, so the mirror re-initializes by
-    /// truncate + a full re-push through the (now encrypting) serializer.
+    /// Every local row offered to the account again from base 0, and the
+    /// account read again from the beginning: the reload of a device left
+    /// behind (`PurgeJanitor.reonboardFromAccount(using:)`), and the client
+    /// half of refilling a mirror whose data tables were emptied. Local
+    /// SQLite is truth and the mirror is a peer, so there is no in-place
+    /// repair of a mirror.
     ///
     /// One plain write transaction — deliberately NOT apply mode: the
     /// `sync_version = 0` sweeps fire the outbox triggers, which is the
@@ -1147,18 +1136,17 @@ public struct SyncEngine: Sendable {
             }
             try db.execute(sql: "DELETE FROM sync_row_seq")
             try db.execute(sql: "DELETE FROM sync_state WHERE key = 'last_server_seq'")
-            // VX-494 (D2): a stage extends the cursor just cleared — gone with it.
+            // A stage extends the cursor just cleared — gone with it.
             try PullStage.clear(db)
             // What was sent was sent at versions this just set back.
             try SentRows.clearAll(db)
         }
     }
 
-    // MARK: - The §12 version check (Phase 11, Step A1)
+    // MARK: - The §12 version check
 
-    /// SyncSpec §12's version-check mechanism, shipped with the first
-    /// post-sync migration that needs it (the Phase 11 lockstep event):
-    /// every round half opens by comparing the mirror's deployed schema
+    /// SyncSpec §12's version check: a round (and a half run on its own)
+    /// opens by comparing the mirror's deployed schema
     /// marker against this client's `SyncSchema.lockstepVersion`. ANY
     /// mismatch — behind OR ahead — refuses the round with a visible,
     /// self-explaining error; the outbox keeps everything and the cursor
@@ -1175,11 +1163,11 @@ public struct SyncEngine: Sendable {
 
     // MARK: - Accept bookkeeping
 
-    /// The Phase 1 trap made concrete: this runs inside apply mode. The
-    /// outbox entry is cleared **only if the row still matches what was
-    /// pushed** — a row re-dirtied mid-push keeps its entry and re-pushes
-    /// (clearing it would lose the newer edit forever; the plan's named
-    /// clear-vs-re-dirty race).
+    /// Runs inside apply mode: a bare version write would re-enqueue the row
+    /// it just pushed (SyncSpec §4). The outbox entry is cleared **only if
+    /// the row still matches what was pushed** — a row re-dirtied mid-push
+    /// keeps its entry and re-pushes (clearing it would lose the newer edit
+    /// forever).
     private func recordAccepted(
         _ db: Database, pushed: SyncRow, newVersion: Int, serverSeq: Int64
     ) throws {
@@ -1206,7 +1194,7 @@ public struct SyncEngine: Sendable {
 
     /// One apply-mode transaction with deferred FK enforcement — the pragma
     /// must be executed INSIDE the transaction (it resets at commit;
-    /// SyncSpec §5, Phase 5 plan risk list).
+    /// SyncSpec §5).
     func applyingRemoteWithDeferredFKs<T>(_ body: (Database) throws -> T) throws -> T {
         try database.applyingRemote { db in
             try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
@@ -1215,7 +1203,7 @@ public struct SyncEngine: Sendable {
     }
 
     /// The async twin the engine's own paths use, so an apply transaction
-    /// never blocks a cooperative-pool thread (Phase 5 review).
+    /// never blocks a cooperative-pool thread.
     func applyingRemoteWithDeferredFKs<T: Sendable>(
         _ body: @escaping @Sendable (Database) throws -> T
     ) async throws -> T {
@@ -1225,14 +1213,13 @@ public struct SyncEngine: Sendable {
         }
     }
 
-    /// VX-494 ladder R3, R3-1 — THE SAVE, SHIELDED from the round's cancellation. A retired round (a lock's
-    /// teardown, a chain replacement — D3) stops its DOWNLOAD between windows, but never its SAVE: GRDB turns a
-    /// task's cancellation into an interrupt of the write in flight, which rolls it back, and the save is the long
-    /// phase of a first catch-up (~4 min on her ~108k rows) — cancelled, the next round would redo it whole, and a
-    /// Mac that locks while left alone would never land it. So the save runs in an unstructured task this round
-    /// awaits: it inherits the round's task-locals (the dependencies), never its cancellation. A lock that lands
-    /// during it waits for it on the writer (`StoreBinding.lock()` checkpoints on the outgoing writer before it
-    /// closes) — the behavior before D3, and P-VX308-U4-2's precedent (a lock asked while an act runs waits for it).
+    /// THE SAVE, SHIELDED from the round's cancellation (VX-494). A retired round (a lock's teardown, a chain
+    /// replacement) stops its DOWNLOAD between windows, but never its SAVE: GRDB turns a task's cancellation into an
+    /// interrupt of the write in flight, which rolls it back, and the save is the long phase of a first catch-up —
+    /// cancelled, the next round would redo it whole, and a Mac that locks while left alone would never land it. So
+    /// the save runs in an unstructured task this round awaits: it inherits the round's task-locals (the
+    /// dependencies), never its cancellation. A lock that lands during it waits for it on the writer
+    /// (`StoreBinding.lock()` checkpoints on the outgoing writer before it closes).
     func applyingRemoteShieldedFromCancellation<T: Sendable>(
         _ body: @escaping @Sendable (Database) throws -> T
     ) async throws -> T {
@@ -1270,7 +1257,8 @@ public struct SyncEngine: Sendable {
     private func foreignKeyColumns(
         _ db: Database, table: String
     ) throws -> [(column: String, targetTable: String, targetPrimaryKey: String)] {
-        // VX-497 (U1b): the profile seam times each introspection read — a nil hook reads no clock.
+        // The profile seam times each introspection read — a nil hook reads
+        // no clock.
         let started = applyProfile == nil ? nil : ContinuousClock.now
         defer { if let started { applyProfile?.foreignKeyList(ContinuousClock.now - started) } }
         return try Row.fetchAll(db, sql: "PRAGMA foreign_key_list(\(table))").compactMap { fk in

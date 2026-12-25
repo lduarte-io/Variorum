@@ -1,8 +1,7 @@
 import Foundation
 import GRDB
 
-// Phase 13x, U1 row 1 — THE PICKED-THING CLASSIFIER (the 13x plan's U1 §1;
-// the kickoff rulings QB/QC), answering "what is this?" for a URL the user
+// THE PICKED-THING CLASSIFIER, answering "what is this?" for a URL the user
 // picked, BEFORE any secret is typed and WITHOUT inventing a byte of crypto:
 // every fact it reads is non-secret by design (file magic, file NAMES, a
 // plaintext store's own schema tables).
@@ -11,12 +10,11 @@ import GRDB
 // copy's inside is unreadable until a secret opens it, so for ciphertext
 // the verdict is about what sits BESIDE it. `schemaVerdict(at:key:)` is the
 // POST-UNLOCK consult: with the key in hand it reads `grdb_migrations` and
-// renders the migrator's superseded check honestly (the sync trace's item 5
-// — a copy from a NEWER build refuses, never crashes). Neither stage ever
-// runs the migrator against the picked file — and (13x F3, ladder R3-1)
-// neither ever OPENS the picked file in place: every SQLite read goes
-// through `withStagedRead`, on our own copy, so the picked folder is only
-// ever read.
+// renders the migrator's superseded check honestly (a copy from a NEWER build
+// refuses, never crashes). Neither stage ever runs the migrator against the
+// picked file, and neither ever OPENS the picked file in place: every SQLite
+// read goes through `withStagedRead`, on our own copy, so the picked folder
+// is only ever read.
 //
 // Stores and copies from before this design are recognised and set aside,
 // never read (rule 26). This design's pair (a store with its format-3 key
@@ -25,8 +23,7 @@ import GRDB
 // so it still NAMES — by file name, reading no byte of it — a key file
 // beside an encrypted store: `.encryptedLibrary` says "a key file is there"
 // (this build's own name, or one an older Variorum wrote), so the refusal
-// never claims a copy is keyless when it is not (the plan's §6 OPEN DESIGN
-// NOTE).
+// never claims a copy is keyless when it is not.
 // `.bareStoreWithoutKeyFile` is reserved for an encrypted store with NO
 // key-file-shaped name beside it.
 
@@ -42,14 +39,13 @@ public enum LibraryClassifier {
         /// classifies as that store.
         case encryptedLibrary(store: URL, keyFile: URL)
         /// A picked folder holding SEVERAL stores: the door offers them;
-        /// the classifier never guesses (PROVISIONAL P-U1-3).
+        /// the classifier never guesses.
         case folderHoldingStores([URL])
-        /// A plaintext export (decision 15): Variorum-shaped, every
-        /// local-only table ABSENT (`SyncSchema.localOnlyTables` — §14.13's
-        /// reconciliation subject).
+        /// A plaintext export (`StorePlaintextExport`): Variorum-shaped,
+        /// every local-only table ABSENT (`SyncSchema.localOnlyTables`).
         case plaintextExport(store: URL)
-        /// A plaintext FULL library (local tables present — a pre-13p
-        /// store). PROVISIONAL P-U1-1.
+        /// A plaintext FULL library (local tables present — a store from
+        /// before encryption at rest).
         case plaintextLibrary(store: URL)
         /// A bare opaque file with NO key-file-shaped file beside it — an
         /// encrypted library missing its key file, or not a database at
@@ -62,9 +58,8 @@ public enum LibraryClassifier {
         /// Readable, and not a Variorum store (no migration table, or no
         /// Variorum tables) — or a folder holding no store at all.
         case notAVariorumStore(URL)
-        /// Present but unopenable/undecodable plaintext (the P12/P13
-        /// honesty class — never guessed into a neighboring verdict;
-        /// PROVISIONAL P-U1-2).
+        /// Present but unopenable/undecodable plaintext — never guessed into
+        /// a neighboring verdict.
         case unreadable(URL, reason: String)
     }
 
@@ -87,7 +82,7 @@ public enum LibraryClassifier {
         }
     }
 
-    /// The folder arm (QB/QC: the door takes the `.sqlite` or the folder
+    /// The folder arm (the door takes the `.sqlite` or the folder
     /// itself). One store inside ⇒ the inner verdict; several ⇒ reported,
     /// never guessed.
     private static func classifyFolder(_ folder: URL) -> Verdict {
@@ -149,7 +144,7 @@ public enum LibraryClassifier {
         if let keyFile = keyFileBeside(store) {
             return .encryptedLibrary(store: store, keyFile: keyFile)
         }
-        // Nothing key-file-shaped serves it (corner 33's refusal).
+        // Nothing key-file-shaped serves it.
         return .bareStoreWithoutKeyFile(store: store)
     }
 
@@ -164,7 +159,7 @@ public enum LibraryClassifier {
     }
 
     private static func readPlaintext(_ store: URL) throws -> Verdict {
-        // The staged read (13x F3 — Q4): our copy, never the picked file;
+        // The staged read: our copy, never the picked file;
         // the verdicts below still speak the PICKED URL.
         try withStagedRead(of: store, key: nil) { db in
             guard try db.tableExists("grdb_migrations") else {
@@ -189,8 +184,8 @@ public enum LibraryClassifier {
             for table in SyncSchema.localOnlyTables {
                 if try db.tableExists(table) { return .plaintextLibrary(store: store) }
             }
-            // §14.13's precondition, verified rather than assumed: the
-            // synced tables keep `sync_version` and `owner_id`.
+            // What an export keeps, verified rather than assumed: the synced
+            // tables carry `sync_version` and `owner_id`.
             let columns = try db.columns(in: "container").map(\.name)
             guard columns.contains("sync_version"), columns.contains("owner_id") else {
                 return .plaintextLibrary(store: store)
@@ -199,16 +194,16 @@ public enum LibraryClassifier {
         }
     }
 
-    // MARK: - THE STAGED READ (13x F3 — ladder R3-1; the orchestrator's
-    // rulings Q2–Q4, `notes/plans/phase-13x-library-portability.md`)
+    // MARK: - THE STAGED READ
 
     /// Every SQLite read of a PICKED file happens here, on OUR copy — never
-    /// on the picked file in place. Measured at F3 (the old tree): a
-    /// read-only open of the picked store REWROTE (or created) the `-shm`
+    /// on the picked file in place
+    /// (`notes/plans/phase-13x-library-portability.md`). Measured: a
+    /// read-only open of a picked store REWRITES (or creates) the `-shm`
     /// beside it, and a failed first read (GRDB's `validateFormat` runs
-    /// inside the open, so a wrong key fails there) took a read-write
-    /// fallback whose close-time checkpoint folded the picked `-wal` into
-    /// the picked MAIN FILE and deleted its sidecars — "the file you picked
+    /// inside the open, so a wrong key fails there) with a read-write
+    /// fallback folds the picked `-wal` into the picked MAIN FILE at its
+    /// close-time checkpoint and deletes its sidecars — "the file you picked
     /// was only read" made false by the consult itself.
     ///
     /// The copy is the main file plus its non-empty `-wal` — the committed
@@ -220,7 +215,7 @@ public enum LibraryClassifier {
     /// what lands, wherever the picked copy sits (a non-writable folder
     /// included — nothing is ever written beside it).
     ///
-    /// Home and residue (the Q3 ruling): its own per-consult, owner-only
+    /// Home and residue: its own per-consult, owner-only
     /// subdirectory of the per-user temporary directory, removed on every
     /// exit path by the `defer`s — only a crash mid-consult leaves one
     /// (ciphertext for an encrypted source; plaintext only when the picked
@@ -262,18 +257,17 @@ public enum LibraryClassifier {
 
     /// What the OPEN road would meet (advisory, never the migrator's run):
     /// `.current` opens as-is, `.behindThisBuild` opens and migrates up,
-    /// `.newer` is the honest refusal the door renders (the sync trace's
-    /// item 5). The two failure classes are SEPARATE (13x F3, ladder R3-1
-    /// constraint 3 — the old single `.unreadable` wore the wrong-key
-    /// sentence for a torn copy and an unreachable `-shm` alike):
-    /// `.keyRejected` is the ONE place "that key doesn't open this" is
-    /// true; `.unreadable` is every other reason, carried for the detail.
+    /// `.newer` is the honest refusal the door renders. The two failure
+    /// classes are SEPARATE, so a torn copy or an unreachable `-shm` never
+    /// wears the wrong-key sentence: `.keyRejected` is the ONE place "that
+    /// key doesn't open this" is true; `.unreadable` is every other reason,
+    /// carried for the detail.
     public enum SchemaVerdict: Equatable, Sendable {
         case current
         case behindThisBuild(unapplied: [String])
         case newer(unknownMigrations: [String])
-        /// The key in hand does not open the file — VX-80's class letter
-        /// (`AppDatabase.openStore`'s `keyRejected`): SQLCipher's first
+        /// The key in hand does not open the file (`AppDatabase.openStore`'s
+        /// `keyRejected`, VX-80): SQLCipher's first
         /// page read refused it (`SQLITE_NOTADB`) on an encrypted presence
         /// with a key in hand. (A ciphertext copy torn AT page 1 is
         /// indistinguishable from a wrong key by construction — as there.)
