@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 19:19).** Unit A is BUILT and SHOWN on a simulator (D-14, D-16 to D-19): the start of its own works with no protected file changed; the stand-in for the released app is untouched, byte for byte, by the measuring build beside it. The halt at a word scan is closed as explained and the simulator device `b-phone-measure` is erased (D-19); it stands empty and shut down for the next turn. Unit B is PROPOSED, not built (D-10 to D-12), and every question about it is answered (D-20) but for what a simulator must show first. A successor orchestrator takes over from `notes/plans/vm-297-orchestrator-handoff.md`. Still owed for unit A: what only the signed device build can show.
+- **Where it stands (2026-12-24 19:19).** Unit A is BUILT and SHOWN on a simulator (D-14, D-16 to D-19): the start of its own works with no protected file changed; the stand-in for the released app is untouched, byte for byte, by the measuring build beside it. The halt at a word scan is closed as explained and the simulator device `b-phone-measure` is erased (D-19); it stands empty and shut down for the next turn. Unit B is PROPOSED, not built (D-10 to D-12), and every question about it is answered (D-20) but for what a simulator must show first. A second orchestrator holds the seat since 2026-12-24 19:30 (D-21; its reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`). Unit B runs as five fresh builder sessions (D-21); the first, B1a, is briefed ("Unit B, session B1a") and has not run. Still owed for unit A: what only the signed device build can show.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1848,12 +1848,90 @@ Run with the device shut down, the system's own log tool reading the device's lo
 - **The Debug-only stop (D-10 B-2, D-11): the road that changes no shared file is tried first.** If it fails on a simulator, the changed default in `App/Variorum/Shared/EditorBrain/EditorEditRouting.swift` is inside what she accepted as instrumentation, on the stage coordinator's three conditions (D-10) and a fourth: the record says beside every pass that the build went on past a stop a test build would have ended on, with the count. The app on her phone is a Release build and goes on at that point, so the measuring build then behaves as hers does. She is told this in one sentence; if she objects, it comes out.
 - Nothing goes on her phone without her go for that act, said to the orchestrator of this effort.
 
+### D-21 — the second orchestrator's seat, and unit B's sessions (2026-12-24 19:35)
+
+- **The seat was taken at 19:30;** the first orchestrator's session was closed at 19:31 by the session that coordinates the parallel efforts. Verified first, from git, the stage tool and the simulator's own list: the worktree clean and level with origin at `74b40689c`; no stage claim of this effort; `b-phone-measure` shut down and nothing booted; no build or test of this effort running; the D-3 check names no protected path. The reading and the counts are in the handoff file, "The second seat".
+- **Unit B's sessions (replaces P11's table where they differ).** A builder session on this ground reads 400,000 to 800,000 tokens, so P11's first session is cut in two. Every session is a fresh builder:
+  - **B1a — the two opening checks:** the three-way run for the listening storage, and the Debug-only stop on the road that changes no shared file. Nothing else. Its brief is below.
+  - **B1b — the record:** the listener B1a's numbers choose, items 1 to 13 of 6.2, the file, the hosted tests of P10.
+  - **B2 — the sitting's notes and the Measuring screen** (P6, P7, as amended by D-22).
+  - **B3 — the probes, the hold and the cues** (P4, P5, D-11, D-12).
+  - **B4 — every row once on a simulator,** the recording's cost on the long note, the phone's hosted suites once.
+- One builder holds one session from its brief to its closing report. Where it must wait for a simulator turn it ends its turn with READY and is continued by a message when the turn is given. A builder that has given its closing report is not started again.
+- **The orchestrator runs no part of a batch.** It asks for the turns, holds the stage claim, reads each result against the brief, and rules.
+
+### D-22 — the two setup taps (the sitting's owner, 2026-12-24, recorded 19:35; amends P7 and D-11)
+
+- **First tap, "make the notes":** the starter work (D-10, B-7) and every note the rows need, then a plain **Ready** that she waits for. Nothing records meanwhile.
+- **Second tap, "start recording":** turns Record and the three probe switches on and opens the sitting's book. Her steps carry, right before it, the one sentence that says what it turns on (D-20).
+- The button beside Ready that opened the book (D-11) is dropped: the second tap opens it. Reset stays one tap, named in her steps only for when something goes wrong.
+- The screen's exact labels are proposed by session B2 and go to the sitting's owner before her steps are written.
+
+### D-23 — the stage coordinator's terms for this seat (2026-12-24, recorded 19:35)
+
+- **Unchanged:** her three conditions; before every go it checks the tip against `6408d89d6` for the protected paths; one simulator device, `b-phone-measure`, by its id, shut down before every release of a claim; no Simulator window; nothing looks at the screen before the build's own "shell" line; the count-only scan of D-19, reported with its column for the seconds a words card was up.
+- **A build needs no place from it, only the count:** it starts only while at most two builds are running on the machine (as this seat reads its words; asked back), Debug, `nice -n 10`, `-jobs 4`, with one line to the stage coordinator at its start and one at its end. No NEW build folder while the disk has less than 40 GB free (45 GB free at 19:35); this effort reuses `App/Variorum/DerivedData/vm297-measure`. This replaces rule 5's "every build needs a place" in section 8; the rest of rule 5 stands.
+- **Simulator turns:** asked for early; then READY with the tip, the minutes and what counts as a halt. They take no screen.
+- **The hold on first launches** that the sitting's owner kept is lifted on D-19's rule (its word of 19:29).
+
+### Unit B, session B1a — the brief: the two opening checks
+
+**For the builder of this session. This section, with section 8's rules, is the whole brief.** One fresh session. It writes two experiments, compiles them, runs them in one simulator turn, and reports what they showed. It builds nothing of the record, the probes, the seed or the Measuring screen.
+
+**Read first, in this order.** In this record: FOR A LATER READER; section 1; section 8 (every rule binds; on builds D-23 holds where it differs); D-3; 6.1 to 6.3; D-10 (B-1 and B-2); D-11; D-12; D-13; D-15; D-19 (from "What this changes in the scan" to its end); D-20; D-21 to D-23; in "Unit B, the proposal": rows 3 and 4 of P1's table, P2 whole, P10, item 2 of P12; in "Unit A, turn 2": "S1 — the script of the first simulator turn" and "What the two scripts are not certain of", for the shape of a turn's script and its helper files. Then `notes/TEXTKIT2_NOTES.md` in full (this session works on the phone's editor seam), and the checkpoint protocol of `notes/SessionResiliencyProtocol.md`.
+
+**Code to read before writing.** `App/Variorum/Shared/EditorBrain/EditorEditRouting.swift` (the seam `EditorAssertionSeam`; read, never changed) and `IdentityProjectionAudit.swift` beside it. In `App/Variorum/VariorumMobile/Features/Write/`: `MobileEditorTextView.swift` (`make()`, the canary), `MobileEditorViewModel.swift` (`attach(textView:)`, the storage observer, `storageDidEdit`, `desyncRecovery`), `MobileEditTrace.swift`. In `App/Variorum/VariorumMobileTests/`: `MobileSurfaceDriver.swift`, `MobileStructuralFlightFenceTests.swift` (`keyboardType`, `keyboardDelete`), `MobileUnarmedEditRoutingTests.swift`, `MobileEditTraceTests.swift`. Everything under `App/Variorum/VariorumMobile/Measuring/`, and `App/Variorum/VariorumMobile/VariorumMobileApp.swift`.
+
+**Files this session may change:** new files under `App/Variorum/VariorumMobile/Measuring/`, and `MeasuringRehearsal.swift` there; `App/Variorum/VariorumMobile/VariorumMobileApp.swift` (the entry only, under the flag); new files under `App/Variorum/VariorumMobileTests/`; this record, under "Session B1a, the builder's record" below. Nothing under `App/Variorum/Shared/`, none of the editor's own files, no existing test. The stage claim is the orchestrator's: never run `Tools/stage`.
+
+**Piece 1 — the three-way run for the listening storage (6.3; D-10, B-1).** A hosted test in `VariorumMobileTests`, under today's editor: the text view `MobileEditorTextView.make()` makes, attached to a real `MobileEditorViewModel` over a made-up note in a test library, with the editor's own attribute writers running. Three rigs go through the same edits:
+
+- *stock:* nothing listens;
+- *way 1:* the storage object the view already has is given, at run time, a subclass of its own class that hears the calls that change characters and then runs the class's own code (P2);
+- *way 2:* a hand-written `NSTextStorage` subclass is handed to the content storage before the view is made (P2).
+
+The edits: (a) a typed script through the gate, the delegate asked first and the insert made only on a yes (`keyboardType` and `keyboardDelete` are the shape; never a bare `insertText`): letters inside a block, letters at a block's end, a Return at the note's end, letters in the open tail, a Backspace; (b) the two-history fixture of D-12, each history as two replacements inside ONE editing pass of the storage; (c) one replacement through the text view's own `replace(_:withText:)`.
+
+A candidate is an observer only if BOTH of these hold (D-11, D-12):
+
+1. *It is harmless.* On (a), (b) and (c): the storage delegate's first and final reports (range and change in length, in order), the editor's block index and saved texts afterwards, and the edit trace's counters are identical to the stock rig's; the fallback canary stays quiet; and at the end of every pass the storage the view hands out and the one the content storage holds are the listening object, still of the listening class.
+2. *It hears.* On (b) it reports the two replacements of each history apart and in order, each with its range, old text and new text, so that histories U and V read differently.
+
+Also read for each candidate: whether a change made through UIKit's own input calls can reach the page without passing it (each change to the page it did not hear is a miss, counted against the page's true difference). The cost on the long note is not in this session.
+
+The candidates live in `Measuring/`, behind the flag; nothing in the app installs them in this session, and the next session deletes the loser. If way 1 cannot be made (the class cannot be subclassed at run time, or UIKit reaches the stock class's insides past the overridden calls), write exactly what was tried and what happened, and go on with way 2 alone. If neither is an observer, say so: 6.3's fallback stands, the page's true difference alone.
+
+The answer is a table in this record: one row per rig and edit set, the two verdicts, and the result lines that decide them.
+
+**Piece 2 — the Debug-only stop, on the road that changes no shared file (D-11, D-12, D-20).** `EditorAssertionSeam.handler` is a task-local whose default ends a Debug build. The road to try: the measuring build's own entry binds a handler of its own around the app's whole run. That handler writes the stop loudly through `MeasuringLog` (which assertion, its file and line, a running count; the two kinds told apart: the desync recovery, the identity audit; any other names itself), and the app goes on as an optimized build does. No line under `App/Variorum/Shared/` changes. In a test runner's host nothing is bound: the hosted suites keep today's default.
+
+Before the turn, read from the code and list in this record every road by which a real fire site on the phone is reached (`desyncRecovery`, the audit's callers, the two other `fire` calls in `MobileEditorViewModel.swift`), and for each the context it runs in.
+
+The check runs on the simulator, in the app and not in a test host, after the shell is up, driven by a launch argument in `MeasuringRehearsal.swift` (simulator only). The seam is fired from each of these contexts, one at a time, and after each a line says the app is still running:
+
+1. a callback delivered on the main thread with no Swift task running (a run-loop timer or a display link);
+2. inside an unstructured `Task` made on the main actor from such a callback;
+3. inside a detached task that hops to the main actor;
+4. inside a task that was made off the main thread and then runs on the main actor, as a database observation's delivery may be.
+
+The road HOLDS if every context in which a real fire site can run goes on. If one such context ends the app, the road has failed: report the line and build nothing in its place. The changed default in the shared file (D-20) is then a later session's, on its conditions.
+
+**The simulator turn: one, asked for by the orchestrator at this session's READY.** On `b-phone-measure` alone, by its id, with no window. In this order: piece 2's check first, on the erased device (a first launch: D-15's four conditions; the count-only scan with D-19's stopping number, its number tested before anything else runs; never a shutdown in one block with a scan); then piece 1's hosted run (`xcodebuild test-without-building`, suite-level `-only-testing`, the "Test run with N tests" line and the skipped lines read). A test runner's host makes no library and shows no words card: say from the code why, in this record, before the turn. The script goes into this record as commands only before READY, with the minutes asked for, what halts it (a scan's stop; a launch that reaches neither "words card" nor "shell" in 60 seconds; a failure face; the fence not up; a zero-executed run after its one retry), and what it leaves on the device.
+
+**Part 1, then READY, then part 2.** Part 1: write both pieces and the script; one `build-for-testing` (`-configuration Debug`, D-23's terms; the product's identifier, name and entitlements read from the product itself before anything is installed, rule 13); the D-3 check; commit and push. Then end the turn with a READY report: the tip, the minutes, the halt list. The orchestrator answers with the claim's line. Part 2: run the turn, write every result line under "Turn (c), results", shut the device down, commit and push, and close with the report.
+
+**The closing report says,** each item marked as built, ran on a simulator, read from the code, or not checked: piece 1's table and which candidate is an observer; for piece 2, whether the road holds, context by context; every file changed; the tip; what the next session must know; the session's own estimate of its token count.
+
+#### Session B1a, the builder's record
+
+(Opened by the builder at its first commit: a LIVE STATUS line per piece, then the listings, the script and the results.)
+
 ## 5. Ledger
 
 | # | Item | Status |
 |---|---|---|
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
-| 2 | Preflight reading | in progress |
+| 2 | Preflight reading | done 2026-12-24 (section 3); the second seat's reading is in the handoff file |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
 | 4 | The start (D-1, Road A) built and shown on a simulator | SHOWN on a simulator 2026-12-24 (D-17): A1 to A4, A7 and A8; A6 in part. Road B is not needed |
 | 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | SHOWN on a simulator 2026-12-24 (D-18): the stand-in untouched, byte for byte. The halt at the last word scan is CLOSED as explained (D-19); the device's erase is asked for |
@@ -1881,3 +1959,4 @@ Run with the device shut down, the system's own log tool reading the device's lo
 - 2026-12-24 19:17 — all 50 runs split by process (D-19): the stand-in wrote none; no run of twelve or more anywhere; the first statement about the cards' seconds corrected in place. The erase waits for the stage coordinator's line.
 - 2026-12-24 19:18 — the coordinating session's answers recorded (D-20); a successor orchestrator takes over from the handoff file.
 - 2026-12-24 19:19 — `b-phone-measure` erased at the stage coordinator's line (19:18:50), shut down before and after; no container and no log store left on it.
+- 2026-12-24 19:35 — a second orchestrator holds the seat since 19:30, the state verified (D-21); the two setup taps ruled by the sitting's owner (D-22); the stage coordinator's terms recorded (D-23); session B1a briefed, not started.

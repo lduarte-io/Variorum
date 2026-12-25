@@ -50,6 +50,27 @@ Rewritten 2026-12-24 19:18 (pushed; no builder, build, test or simulator of this
 - The scheme's Run action names Release: an unqualified build of this branch makes the RELEASED identity (rule 13).
 - An expected red, Mac suite only: `OneSyncKeysLeafCompositionTests`.
 
+## The second seat (taken 2026-12-24 19:30; kept current by the second orchestrator)
+
+**What changed in this file's own lists.** In "Read, in this order", four things are corrected for whoever reads next: section 6 of the record is lines 182 to 253, whole; "Unit B, the proposal" is lines 458 to 719, whole (its P6, P7 and P10 to P12, the compile stop at 716 to 717 and the ruling at 718 bind as much as the parts named above); four short ranges are added: line 86 (how the principles bind instrumentation), 440 to 444 (D-8, the base), 747 (the cleanup owed), 803 to 813 (unit B adds no `URLSessionConfiguration`, and no link is pressed in a run). The record has grown at its end: D-21 to D-23 are 1851 to 1876, the brief of session B1a 1877 to 1928, the Ledger from 1929, LIVE STATUS from 1945. Everything else of the mandatory preflight is read whole, not shortened.
+
+**What the second orchestrator read, 2026-12-24 19:27 to 19:30, none of it delegated.**
+
+- This file, whole; the record's FOR A LATER READER first, then the record by the ranges above.
+- Whole: CLAUDE.md and its loaded canon; the master plan with its in-flight table; `notes/TICKETS.md` of the main checkout (the snapshot of 2026-12-24 19:28); `notes/SessionResiliencyProtocol.md`; `notes/plans/workflow-transition-2026-10-06.md`; `notes/OperationContracts.md` (the seed and Reset of unit B call operations); `notes/TEXTKIT2_NOTES.md`; `notes/CastleRules.md`; `notes/SyncSpec.md` (the branch holds a keychain group of its own and a start that opens custody, and the review ladder runs over that whole diff).
+- `notes/SurfaceContracts.md`, three sections in full, and why those: **The app** (the Measuring screen is a row in the phone's Settings ▸ Diagnostics beside the edit trace and the timing readout; the mark and the cue stand over the phone's message line; the phone's sizes, inks and controls bind every label the build adds); **The note** (the phone's note top, the keystroke fence, the takes sheet and the editor language are what the recording hooks into and what the rows exercise); **Doors to the outside** (library protection: the build's start composes the protection system, and the words card and the first launch are that section's). Not read: The Library, The Bookcase and books (the seed makes one book through existing operations and adds no face there).
+- `notes/QUESTIONS.md` by search, as a successor in a running effort may: no entry names this effort; read in full, #280 with its two addenda (the phone's keystroke fence, the timing readout's home in Diagnostics) and #282 with its addendum (the landing of typed text, the edit trace's lines); searched and found nothing that binds: the edit trace, a build identity or keychain group for the phone, VM-250, VM-252, VM-271.
+- The diff `git diff 6408d89d6 74b40689c -- App/` (eleven files), whole.
+
+**Token counts, each by the session's own estimate (no meter is available to it).**
+
+- The second orchestrator after the read-in, 19:30: about 350,000.
+
+**Machinery, added by this seat.**
+
+- Builds no longer need a place from the stage coordinator, only its count rule (the record's D-23).
+- A builder is continued by a message across a wait for a simulator turn; one that has given its closing report is not started again (D-21).
+
 ## Paste-ready kickoff for a successor
 
 > You take over as the orchestrator of VM-297, the measuring build of the phone's editor, in worktree `~/dev/variorum-vm-297` on branch `vm-297-phone-editor-measuring-build`. Nothing of it merges. Read `notes/plans/vm-297-orchestrator-handoff.md` first and follow its reading order; verify its state section against git before relying on it; then carry on from "What is owed next". Announce yourself to the stage coordinator with the claim name `b-phone` before any build.
