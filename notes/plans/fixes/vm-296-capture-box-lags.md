@@ -5746,6 +5746,32 @@ or `Tools/`. No project, scheme, target, configuration or entitlement change.
 
 **Return to the orchestrator** with the commits, the two build lines, the proof's line and the list left for it.
 
+#### The architect's rulings on the closeout's list (2026-12-25, 05:55)
+
+Checked first by the orchestrator against git and the build logs, since a finished session's claims are verified and
+not trusted: the six commits stand as reported; `9560634e4` leaves the probe and the tap suite byte for byte as
+they were before `e781300f1` (`git diff e781300f1^ 9560634e4` on the two files is empty, and no other commit touched
+either between the two), the class's file is gone, and no removed name is left in a tracked file under `App/`,
+`Sources/` or `Tools/`; both build logs end `** TEST BUILD SUCCEEDED **` (05:45:30 and 05:46:24);
+`Tools/comment-only --base 9560634e4 -- App/Variorum` says "comment-only: YES — 10 changed Swift file(s), each
+identical with comments stripped". **The comment pass's wording has been read by nobody but its writer:** that is
+the sanity pass's and the orchestrator's own check, still owed.
+
+1. `MobileShelfLayoutTests.swift`, the header and the doc comment that say the software keyboard never presents
+   under `xcodebuild test`: **corrected in place, comments only.** This run's UI tests raise a software keyboard
+   under `xcodebuild test`, so the sentence is false as worded. It is narrowed to where it holds, the hosted unit
+   tests' host, and names the class that reads the real keyboard. No test of the file changes.
+2. `MobileTapSnapshot.fromCaret(_:)`, `count(_:_:)` and `moment(_:)` in `MobileTapProbe.swift`: **removed, in a
+   commit of their own.** No line under `App/` reads them (the orchestrator's own `grep`); this run wrote them, and
+   code nobody reads does not merge. Both test schemes are built again on that commit, and those products are the
+   gate's.
+3. `MobileShelfView.swift`'s sentence on `shelveInDailyJournalBook`: **left.** This run neither wrote nor falsified
+   it.
+4. `MobileQuickNoteTests.swift`'s older comments with their ids: **left,** as the brief has it: this run changed no
+   line of that file's code.
+5. Comments that keep one ruling id for each rule they state: **left.** One pointer a rule is the comment rule's
+   sense.
+
 ### 10.25 The final comment pass and the control's code off — the implementer's closeout
 
 *(The implementer's: LIVE STATUS first.)*
