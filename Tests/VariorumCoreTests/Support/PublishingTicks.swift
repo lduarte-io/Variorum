@@ -110,6 +110,14 @@ struct PublishingTicks {
             .replacingOccurrences(of: "\n", with: " (new line) ") + "”"
     }
 
+    /// A passage's callout frame in words, each part as it is written. The
+    /// ticks and the check both say it with this line.
+    private static func calloutLine(_ passage: Int, _ frame: BlockPresentation) -> String {
+        func part(_ name: String, _ value: String?) -> String { value.map { "\(name) “\($0)”" } ?? "no \(name)" }
+        return "passage \(passage)'s callout: "
+            + [part("kind", frame.kind), part("colour", frame.color), part("emoji", frame.emoji)].joined(separator: ", ")
+    }
+
     /// "1 take", "2 takes".
     private static func counted(_ count: Int, _ thing: String) -> String { "\(count) \(thing)\(count == 1 ? "" : "s")" }
 
@@ -150,6 +158,9 @@ struct PublishingTicks {
                 Self.counted(readings.count(where: \.ticked), "reading"),
             ].joined(separator: ", "),
         ]
+        for (place, block) in out.enumerated() {
+            if let frame = block.callout { lines.append("- " + Self.calloutLine(place + 1, frame)) }
+        }
         for reading in readings where reading.ticked {
             lines.append("- \(Self.quoted(reading.name)) reads: " + reading.texts.map(Self.quoted).joined(separator: " · "))
         }
@@ -222,11 +233,13 @@ struct PublishingTicks {
             }
             find(
                 "passage \(place + 1) has \(Self.counted(block.ticked.count, "take")) and no more", passage.takes.count == block.ticked.count)
-            let callout = block.callout.map { frame in
-                ["kind": frame.kind, "color": frame.color, "emoji": frame.emoji].compactMapValues(\.self)
-            }
-            if callout != nil || passage.callout != nil {
-                find("passage \(place + 1)'s callout, its kind, colour name and emoji: found", passage.callout == callout)
+            if let frame = block.callout {
+                // The frame as a browser decodes it: every part of the line,
+                // and no other.
+                let parts = ["kind": frame.kind, "color": frame.color, "emoji": frame.emoji].compactMapValues(\.self)
+                find("\(Self.calloutLine(place + 1, frame)): found", passage.callout == parts)
+            } else if passage.callout != nil {
+                find("passage \(place + 1) has no callout", false)
             }
         }
         let ticked = readings.filter(\.ticked)

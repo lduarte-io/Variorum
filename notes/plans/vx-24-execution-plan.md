@@ -1159,11 +1159,11 @@ The first is new. The second to the sixth are the import's and export's existing
 | Piece | Status |
 |---|---|
 | 1. an archived take never reaches Publish (finding 1) | DONE (`2e6e8f8a5`, its tests' last edit in the commit after): `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`; `PublishingReadTests.swift` (new) and one test in `PublishingTests.swift`; red twice, then green, below |
-| 2. the list names each callout frame that goes out (finding 8) | NOT STARTED: the design is below |
+| 2. the list names each callout frame that goes out (finding 8) | WRITTEN, not compiled: `Inventory.Passage.callout`; the ticks files' line and the check's; one new test and three wider ones. PENDING: the red run, then the green |
 | 3. the list never infers a take from its words (finding 11) | NOT STARTED: its proposal is written here, then the turn ends for the ruling |
 | the whole core package · the MCP target | OWED, below |
 
-**No revert is in flight.**
+**Two reverts are in flight, D and E:** `Sources/VariorumCore/Domain/Publishing.swift` (D: the list carries no frame) and `Tests/VariorumCoreTests/Support/PublishingTicks.swift` (E: the ticks files name none). Restore both with `git restore --staged --worktree`.
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 

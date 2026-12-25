@@ -251,6 +251,9 @@ extension Publishing {
             /// The passage's id in the file, and its block's in the working copy.
             public let passage: String
             public let block: String
+            /// The callout frame that goes out with the passage, each part as
+            /// the file has it. Nil where the file has none.
+            public let callout: BlockPresentation?
             /// The block's live takes that are in the file and those that are
             /// not, by the working copy's ids, in fan order.
             public let takesIn: [String]
@@ -324,7 +327,7 @@ extension Publishing {
             }
             guard unmatched.isEmpty else { return nil }
             passages.append(Inventory.Passage(
-                passage: passage.id, block: block.id, takesIn: takesIn, takesOut: takesOut))
+                passage: passage.id, block: block.id, callout: passage.callout, takesIn: takesIn, takesOut: takesOut))
         }
         guard rest.isEmpty, file.readings.count <= note.lenses.count + 1 else { return nil }
 

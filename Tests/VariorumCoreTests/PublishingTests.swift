@@ -417,10 +417,39 @@ struct PublishingTests {
                 let block = try #require(example.note.blocks.first { $0.id == entry.block })
                 let words = Dictionary(uniqueKeysWithValues: block.takes.map { ($0.id, $0.text) })
                 #expect(entry.takesIn.map { words[$0] } == passage.takes.map(\.text))
+                let frame = entry.callout.map { ["kind": $0.kind, "color": $0.color, "emoji": $0.emoji].compactMapValues(\.self) }
+                #expect(frame == passage.callout)
                 #expect(entry.takesIn.allSatisfy(example.choices.takes.contains))
                 #expect(entry.takesOut.allSatisfy { !example.choices.takes.contains($0) })
                 #expect(Set(entry.takesIn + entry.takesOut) == Set(block.takes.filter { !$0.archived }.map(\.id)))
             }
+        }
+    }
+
+    @Test func theListNamesEachCalloutFrameThatGoesOut() throws {
+        try withLibrary(seed: 118) { ops, db, _ in
+            let example = try PublishingExample(1, ops, db)
+            let data = try example.data(), file = try VariorumFile.published(from: data)
+            let list = try #require(Publishing.inventory(of: file, from: example.note))
+            #expect(list.passages.map(\.callout) == [nil, BlockPresentation(kind: "callout", color: "blue", emoji: "💡"), nil])
+            // The same frame as in the bytes, by a decoder that is not the file's.
+            let page = try ReaderPage(data)
+            #expect(page.passages.map(\.callout) == [nil, ["kind": "callout", "color": "blue", "emoji": "💡"], nil])
+
+            // The list says what the file holds, never what the note does: a
+            // file with other frames is listed with its own.
+            var other = file
+            other.passages[1].callout = BlockPresentation(kind: "aside", color: nil, emoji: "🌙")
+            other.passages[2].callout = BlockPresentation(kind: "callout", color: "sand", emoji: nil)
+            let decoded = try VariorumFile.published(from: try VariorumFile.data(for: other))
+            let again = try #require(Publishing.inventory(of: decoded, from: example.note))
+            #expect(again.passages.map(\.callout) == other.passages.map(\.callout))
+        }
+        try withLibrary(seed: 119) { ops, db, _ in
+            // A piece with no callout anywhere.
+            let example = try PublishingExample(4, ops, db)
+            let list = try #require(Publishing.inventory(of: try VariorumFile.published(from: try example.data()), from: example.note))
+            #expect(list.passages.count == 3 && list.passages.allSatisfy { $0.callout == nil })
         }
     }
 

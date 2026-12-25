@@ -86,6 +86,13 @@ struct PublishedExchangeFilesTests {
                         "- unticked: take 5, a blank take", "- unticked: “Old”, a Lens",
                     ] { #expect(ticks.contains(line), "\(example.name).ticks.md has no line: \(line)") }
                 }
+                // The ticks name each callout frame among what goes out, and
+                // the check holds the file to the same words.
+                let frame = "passage 2's callout: kind “callout”, colour “blue”, emoji “💡”"
+                let goesOut = ticks.components(separatedBy: "\n## ").filter { $0.hasPrefix("In the file") }.joined()
+                #expect(goesOut.contains("\n- \(frame)\n") == (number < 4), "\(example.name).ticks.md")
+                #expect(check.contains("\n- holds: \(frame): found\n") == (number < 4), "\(example.name).check.md")
+                if number == 4 { #expect(!ticks.contains("callout")) }
             }
         }
     }
