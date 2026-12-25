@@ -4145,15 +4145,15 @@ proposal crosses none of this brief's limits, by its own account and by the file
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done, by the brief:** no code is written, nothing was built, no simulator was booted and nothing was launched. The proposal is by reading: the
-code, the simulator's runtime on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
+**Not done, by the brief:** no simulator was booted, no test has run and nothing was launched. The proposal is by reading: the code, the simulator's runtime
+on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
 
 #### LIVE STATUS (row 20's control, implementer; opened 2026-12-25)
 
 | Piece | State |
 |---|---|
-| K1 · The control, proposed (items 1 to 9, and what needs a ruling) | WRITTEN 2026-12-25 (`d13939cd5`), waiting for the architect's rulings |
-| K2 · The measuring code: the UI test class, the bare field, the reader | NOT STARTED: waits for K1's rulings |
+| K1 · The control, proposed (items 1 to 9, and what needs a ruling) | DONE (`d13939cd5`), and ruled: §10.18's closing block, eleven rulings (`e5a6470dc`). Items 4, 5 and 7 below are as ruled |
+| K2 · The measuring code: the UI test class, the bare field, the reader | WRITTEN, not compiled yet: `MobileOtherAppKeyboardUITests`, `TapBareField` in the probe's file, `launchSettled`'s argument, `vm-296-keyboard-log.py`. The reader is TRIED on the 24 taps on file (under "The build") |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | NOT STARTED |
 | K4 · The untimed turn | NOT STARTED |
 | K5 · The timed turn | NOT STARTED |
@@ -4256,16 +4256,17 @@ rise from the recording, for every field alike, the clip's clock tied to the log
 every field. The series on file rested ten seconds and more. Whether five is as good is not known: the few field taps on file after 3.4 seconds read about 13 ms later, but in a box that held words. It favours no field, and check 9 of
 item 6 shows it if it moves the box. Every field's place is found once, before the rounds, and the finger goes to that point, so nothing is looked up between a rest and its tap.
 
-*A run* (one tree, 4.6 minutes): our app launched, ten seconds, its first tap; Contacts launched, ten seconds, its first tap; then three rounds.
+*A run* (one tree, 28 taps, about 4.7 minutes): our app launched, ten seconds, then one tap on each of its three fields; Contacts launched, ten seconds, one tap; then three rounds. A field's first tap in a process is slower
+(the search's was, on file), so all four are **set apart**.
 
 | A round | Taps |
 |---|---|
-| Our app comes back to the front | One tap on the box, **set apart** |
+| Our app comes back to the front, from the Home screen | One tap on the box, **set apart** |
 | Then | Box, bare, box, and one on the Library's search, in an order that changes each round |
-| Contacts comes back to the front | One tap, **set apart** |
+| Contacts comes back to the front, from the Home screen | One tap, **set apart** |
 | Then | Two taps |
 
-Which app comes first changes with each round, and with each run.
+Which app opens the rounds changes with each run. Both come back by way of the Home screen, so a return is the same act for either.
 
 *The turn:* **the fix, today's tree, today's tree, the fix.** Later taps on each tree: **the box 12, Contacts 12, the bare field 6, the Library's search 6.** The taps set apart are printed beside them: the first after an
 app comes back (six a tree) and a launch's first keyboard (two a tree).
@@ -4282,14 +4283,15 @@ Read on later taps, for each tree by itself, **the box against Contacts**, twice
 | Outcome | The gap | The ranges |
 |---|---|---|
 | **The box is slower** | 17 ms or more | The box's lower quarter lies above Contacts' upper quarter, and the box's median is above Contacts' in both runs of that tree |
-| **No difference this turn can see** | Under 17 ms either way | The two ranges overlap |
-| **Not settled** | Anything else | And always: fewer than 9 of the 12 taps left on either field (6 of 8 in the short form); the box's two runs on one tree more than 17 ms apart; or a check of item 6 that spoils the turn |
+| **No difference this turn can see: within one picture** | Under 17 ms either way, its number told | Whatever they do |
+| **Not settled** | 17 ms or more, and the quarters are not apart or that tree's two runs do not agree | And always: fewer than 9 of the 12 taps left on either field (6 of 8 in the short form); the box's two runs on one tree more than 17 ms apart; or a check of item 6 that spoils the turn |
 
+- *The size is always told beside the whole* (§10.18's rulings, 5): the gap in ms, and as a share of the box's own wait from the touch to the keyboard starting to move.
 - *Why 17.* It is one picture at sixty a second, so less than that cannot show on the glass at that rate, and it is four times the uncertainty of item 3.
 - *The box quicker by the first row turned about* is told as such, with the second outcome's sentence and its own numbers.
 - *Today's tree and the fix* are "the same" when their two gaps are within 17 ms of each other. If Contacts' own medians on the two trees are further apart than that, the stretch itself moved, and only the gaps are compared.
 - *The bare field and the Library's search* are laid beside the box and beside Contacts by the same rule, with six taps, and say where a gap lies, never whether there is one.
-- *These are numbers for what this turn can see.* They are not a claim about what a hand can feel.
+- *These are numbers for what this turn can see.* They are not a claim about what a hand can feel. By the pictures' road every 17 here is 34.
 
 **6. What would show the control unfair, or the turn spoiled**
 
@@ -4324,18 +4326,20 @@ built to shorten the wait, so the two trees reading alike is what is expected.
 | One app standing for "other apps" | Left open. She said other apps; this is one |
 
 *If the box is slower,* the turn may say by how much, on which tree, and in which stretch: before the field asks for its keyboard, from there to the announcement, from there to the move, or in the rise. With the bare field it may say
-more. A bare field as slow as the box puts the time in what the two share: the process, its Debug build, the probe, and the shell's listeners. A bare field as quick as Contacts puts it in the box: its own field, the box's and the shelf's
-rebuilding when the caret comes. It may not say what a cure would gain on her phone.
+more. A bare field as slow as the box puts the time in what the two share: the process, its Debug build, the probe, and the shell's listeners. A bare field as quick as Contacts, with the
+box and the Library's search both slower than it, puts it in what those two share and the bare field lacks: a field hosted in the shell's pages, the caret's flip and what it sets off. Only a box slower than the search as well has
+time of its own (§10.18's rulings, 3). It may not say what a cure would gain on her phone.
 
 *If there is no difference,* it may say that this simulator does not show the lag she feels. It may not say that the lag is not there, nor whose the wait is.
 
 *What would go to her,* the letters filled in from the run:
 
-- **The box is slower.** "On the simulator the quick note box is slower than another app. In Contacts the keyboard starts to come up N ms after the tap, and in the quick note box M ms after it, so ours is about D ms later, on today's app and on the fix
-  [alike / but not alike: …]. That agrees with what you told me, and what I had told you about iOS was wrong. The time goes [where]. This is a test build on a simulator, so your phone's number will be another one, and your phone on video decides. The fix I
-  built makes the rise one motion and was never meant to make it start sooner. Nothing more is built without your word."
-- **No difference this turn can see.** "On the simulator I can't reproduce the lag you feel: after a tap the keyboard starts to come up as soon in the quick note box as in Contacts' search field (M and N ms, closer than this test can tell apart). That does not mean you
-  are wrong. Your phone is not this Mac, holds your whole library and runs the released app, and none of that was tested. The video at your sitting, the same tap in another app beside it, is what will show it."
+- **The box is slower.** "On the simulator the quick note box is slower than another app. In Contacts the keyboard starts to come up N ms after the tap, and in the quick note box M ms after it, so ours starts about D ms later, about X in a
+  hundred of that wait, on today's app and on the fix [alike / but not alike: …]. That is the direction you described; whether it is the size you feel, your phone on video decides. What I told you about iOS raising its keyboard stays taken back.
+  The time goes [where]. This is a test build on a simulator, so your phone's number will be another one. The fix I built makes the rise one motion and was never meant to make it start sooner. Nothing more is built without your word."
+- **No difference this turn can see.** "On the simulator I can't reproduce the lag you feel: after a tap the keyboard starts to come up as soon in the quick note box as in Contacts' search field, to within one sixtieth of a second (M and N ms).
+  Contacts opens its search on that same tap, which is work our box doesn't do, so a small extra of ours could be hidden behind it. That does not mean you are wrong. Your phone is not this Mac, holds your whole library and runs the released
+  app, and none of that was tested. The video at your sitting, the same tap in another app beside it, is what will show it."
 - **Not settled.** "I made the same tap in the quick note box and in Contacts' search field on the simulator, and the readings don't settle it: [why, in one line]. So I still can't tell you whether the box is slower than other apps, and I take back
   what I told you about iOS raising its keyboard. The video at your sitting is what will show it."
 

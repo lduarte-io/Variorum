@@ -347,11 +347,12 @@ class CaptureBoxTapCase: XCTestCase {
     // MARK: - The app and its doors
 
     /// The app up with a software keyboard to raise, the bar's `doors` pressed in
-    /// turn, and nothing of the launch still under way.
-    func launchSettled(pressing doors: [String] = ["Bookcase"]) throws {
+    /// turn, and nothing of the launch still under way. `probe` is the value the app's
+    /// probe is asked for with (`MobileTapProbe.launchKey`).
+    func launchSettled(pressing doors: [String] = ["Bookcase"], probe: String = "1") throws {
         MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         app = XCUIApplication()
-        app.launchEnvironment["VARIORUM_TAP_PROBE"] = "1"
+        app.launchEnvironment["VARIORUM_TAP_PROBE"] = probe
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app came up")
         passLobby()
