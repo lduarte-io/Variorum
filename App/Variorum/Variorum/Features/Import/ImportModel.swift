@@ -65,13 +65,14 @@ final class ImportModel {
 
     // MARK: - The gestures
 
-    /// Files, from wherever they came.
+    /// Files alone, awaited to the gesture's end: the pins' entry. A drop comes
+    /// through `handleDrop`.
     @discardableResult
     func importFiles(_ urls: [URL], into destination: Destination) async -> Outcome? {
         await importGesture(files: urls, words: [], into: destination)
     }
 
-    /// Dropped text (a dragged selection, not a file).
+    /// One piece of text alone: the pins' entry, as `importFiles` is.
     @discardableResult
     func importText(_ text: String, into destination: Destination) async -> Outcome? {
         await importGesture(files: [], words: [text], into: destination)
