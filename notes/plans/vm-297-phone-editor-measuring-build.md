@@ -3097,7 +3097,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1c, the closer's record
 
-**Not done, first:** the brief's two runs DIFFER, and this session stops at the difference: it chooses no listener and changes nothing in it. The cause is not shown, and no run with Record off was made in the state of the device's first typing. The hosted scheme's rebuild is PENDING.
+**Not done, first:** the brief's two runs DIFFER, and this session stops at the difference: it chooses no listener and changes nothing in it. The cause is not shown, and no run with Record off was made in the state of the device's first typing. The hosted scheme was built again and is run nowhere.
 
 **Before the turn** (read 2026-12-25 13:19; the product read from itself, the scripts and the code read, nothing run)
 
@@ -3365,6 +3365,65 @@ In the record's own words, 8 of its 18 changes are "NOT ASKED FOR" (2 of 14 in t
 8. **The device now,** shut down: the app of the UI-test product (its code `f6171ad5…`) and the test runner's own app; the made-up library with session B1a's note and four more, "Typed on 135703", "Typed off 135813", "Typed off 135926" and "Typed on 140035"; in the app's Documents `measuring-record.txt` (26,022 bytes: three launches, two visits), `measuring-typed.txt` (the last run's) and the two rig files of the hosted turns. No switch was stored: Record and the trace were launch arguments. Its keyboard has been typed on four times.
 9. **Two crash report files of the simulator's own** came at the turn's install and first launch (13:56:39 and 13:56:48, `AppIntentsLiveEntityService`, a service of the simulator's), as one did in session B1b's short turn (12:30:34). None is of our app. Whether a window came up for them was not looked at.
 
+#### The hosted scheme, built again after the turn (2026-12-25, 14:08:05 to 14:09:34; written 2026-12-25 14:10)
+
+*Built, and run nowhere.* One attempt, "** TEST BUILD SUCCEEDED **", exit 0, by the first builder's line. It started once the stage was free of the run the machine was kept calm for, with one other build on the machine and 50 GB free, 50 GB after. No warning names a file of the measuring code.
+
+| File | SHA-256 | Against the earlier products |
+|---|---|---|
+| the launcher, `VariorumMobile` | `90af14a158426b3d280d49cc760eca1078b69b7437770834e436b97b94a3cee2` | DIFFERS; the app's library beside it does not |
+| the app's code, `VariorumMobile.debug.dylib` | `f6171ad5f7db6b6ae5dee9b156b6e80a15911642f3fd0aeecca5b88369673d28` | the same as in the four typed runs |
+| the hosted tests' binary, `VariorumMobileTests` | `e9ba8b46e1ee0ab4078bed4e83fe3cdba72d282fef509ca99bcc86f5edb3d564` | the same as in session B1b's short turn |
+
+Read from the product: `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1); one keychain group, the app's own, in both architectures; `VariorumMobileTests.xctest` stands in the app again. The device still holds the UI-test product of the typed turn, not this one. A further typed run needs the UI-test scheme built again first.
+
+#### Session B1c, the closing report (written 2026-12-25 14:10)
+
+**Not done, first.** The brief's two runs are not the same, so this session stops at the difference: the choice of listener is not made here. The cause is not shown. No run with Record off was made in the state of the device's first typing. Nothing was typed on any iOS but 27.0, or on a phone.
+
+*The words:* "ran" is ran on a simulator, in the app itself, typed by its software keyboard. "Built" is compiled and never run. "Read" is read from the code.
+
+| Piece | State | What is not shown |
+|---|---|---|
+| 1, the note | ran: made by the app's own operations at four launches, in the table before its editor; with Record on it got a recorder and the listener ("listening on the view's own storage"), with Record off not a byte went into the record file | with Record off, that the storage's class is today's: read (no recorder is made), not asked of the running app |
+| 2, the edit trace | ran: armed by the launch argument from the first key ("edit trace armed true" in all four files); its counters, event lines and the stored text written out | the switch at Settings ▸ Diagnostics was not used |
+| 3, the script | ran four times: every key pressed on the software keyboard, two seconds after each, no step stopped, no mend | the ways round a keyboard's first-use card and a missing space were not needed |
+| 4, the two runs | ran: `on`, `off`; and by R-B11 `off-again`, `on-again`; each launch afresh | a run with Record off as the device's first typing |
+| 5, the comparison | ran: **DIFFERENT** in counters and event lines, the stored text the same; no field was left out, since no event line holds a time | why |
+| 6, what the record says | ran: the first two visits a software keyboard has made, read and quoted above | an UNKNOWN ending of marked text, and a missed change: none came |
+
+**The counters of the brief's two runs, side by side, and the later pair beside them**
+
+| | `on` (first) | `off` | `off-again` | `on-again` |
+|---|---|---|---|---|
+| gate calls | 12 | 12 | 12 | 12 |
+| storage edits | 14 | 18 | 18 | 18 |
+| gate-less | 2 | 6 | 6 | 6 |
+| arming rejected | 0 | 2 | 2 | 2 |
+| widened | 0 | 0 | 0 | 0 |
+| rescued | 0 | 0 | 0 | 0 |
+| no capture | 0 | 0 | 0 | 0 |
+| suspect signature | 0 | 2 | 2 | 2 |
+| of which overrun | 0 of 0 testable | 2 of 2 testable | 2 of 2 testable | 2 of 2 testable |
+| desync recoveries | 0 | 0 | 0 | 0 |
+| programmatic edits | 1 | 1 | 1 | 1 |
+
+**The verdict:** `on` and `off` DIFFERENT; `off` and `off-again` IDENTICAL; `on` and `on-again` DIFFERENT; `on-again` and `off` IDENTICAL. **A widened report did not come** in any of the four runs, so how the listener stands beside one, typed by a keyboard, is still not shown.
+
+**A grey completion showed** in all four runs, after `tomo` in the first and after `to` in the later three; Space took it, and `teh` became `the`.
+
+**Piece 6 in short, the first run:** the completion by two calls of `setAttributedMarkedText` ("rrow", then nothing), the correction by none; one replacement in every pass; still ours 15 of 15, missed 0 of 15, the first binding did not reach 0 of 42; the visit 10,340 bytes, the launch's header 931.
+
+**Also ran for the first time, on a simulator:** the app itself with session B1b's code (the first binding at the start, the launch's header beside "root: shell", the launch argument for Record, the file written at a leaving); and the exit of `-MeasuringLibraryStands` was given at all five launches and never needed, so the exit itself is read, not shown.
+
+**Every file changed by the session:** `VariorumMobile/Measuring/MeasuringRehearsal.swift` (simulator builds only) and, new, `VariorumMobileUITests/MeasuringTypedUITests.swift`, both by its first builder; this record. The closer changed this record alone.
+
+**The D-3 check:** clean at every commit. Nothing under `App/Variorum/Shared/`, `Sources/` or `Server/`; no editor file; not `VariorumMobile.entitlements`; not `MobileEditTrace.swift`.
+
+**The tip:** the last commit that changes code is `150fa89f0`; the results went in at `48a05363c` and the notes for the next sessions at `388167f9b`; this report is the commit after it. **The product** in `App/Variorum/DerivedData/vm297-measure` is the hosted one, its three hashes in the table above. The device `b-phone-measure` is shut down; what it holds is item 8 above. The evidence stays in the ignored folder `b1c-turn-1`, 5.4 MB, and none of it is committed.
+
+*The closer's own estimate of its token count:* about 290,000.
+
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
 **A DRAFT until session B1b's closing report and session B1c's verdict have been read:** the slots marked [B1b] are filled from the first, and a difference found by the second reopens the listener before any of this is built.
@@ -3468,3 +3527,4 @@ In the record's own words, 8 of its 18 changes are "NOT ASKED FOR" (2 of 14 in t
 - 2026-12-25 13:19 — the turn is placed at about 14:45 by the stage coordinator; the closer stands ready, its first turn ended with nothing run; two words given with it (D-39: step 6 as three commands, R-B13; one mend inside the claim on the stage coordinator's conditions, R-B14). The turn waits for the stage coordinator's go.
 - 2026-12-25 14:04 — session B1c's one turn ran (13:51:20 to 14:01:43, no halt): four runs, each "Executed 1 test, with 0 failures". The brief's two runs DIFFER in counters and event lines, the stored text the same; the later run with Record on is identical to both runs with Record off. The difference is written down whole, and piece 6 is read. The hosted scheme's rebuild is PENDING, behind another run on the machine.
 - 2026-12-25 14:05 — session B1c: what the next sessions must know is written. Left: the hosted scheme's rebuild with its three hashes, PENDING behind the stage's hold, and the closing report.
+- 2026-12-25 14:10 — session B1c: the hosted scheme built again (14:08:05 to 14:09:34, "** TEST BUILD SUCCEEDED **"), the app's code still `f6171ad5…`; its three hashes and the closing report are written. The session ends here, at the difference between the brief's two runs; the choice of listener is not its to make.
