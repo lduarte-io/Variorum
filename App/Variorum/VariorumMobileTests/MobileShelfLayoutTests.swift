@@ -28,13 +28,13 @@
 //  **`writingKeepsItsShareUnderAKeyboardSizedRegion` measures exactly
 //  that, on the real surface, by HOSTING THE SHELF AT A KEYBOARD-REDUCED
 //  HEIGHT** — 430 × 596, which is an iPhone 16 Pro Max (430 × 932) minus
-//  a ~336 pt keyboard. **What it does NOT do is present a keyboard**:
-//  under `xcodebuild test` the software keyboard never presents (the
-//  `MobileKeyboardBarGeometryTests` finding, re-verified here by the
-//  absence of any inset change on focus). So the pin proves the LAYOUT's
-//  response to a smaller region — which is the mechanism — and the
-//  device queue is where iOS's own inset gets confirmed. Recorded rather
-//  than claimed.
+//  a ~336 pt keyboard. **What it does NOT do is present a keyboard**: in
+//  the window these hosted tests draw in (`HostedSurface`) none rises when
+//  the field takes focus, seen here as the absence of any inset change. So
+//  the pin proves the LAYOUT's response to a smaller region — which is the
+//  mechanism — and the shelf under a real software keyboard, with iOS's own
+//  inset, is read by a UI test on a simulator:
+//  `MobileCaptureBoxRiseUITests`.
 //
 
 import Foundation
@@ -150,9 +150,9 @@ private func shelfSurface(
 ///
 /// **Focus is driven through the model rather than through `@FocusState`,
 /// and that is a deliberate, recorded limit rather than a shortcut:** a
-/// `@FocusState` cannot be written from a pin, and the software keyboard
-/// never presents under `xcodebuild test` (the
-/// `MobileKeyboardBarGeometryTests` finding). So the pins below drive the
+/// `@FocusState` cannot be written from a pin, and no software keyboard
+/// rises in this hosted window (`MobileCaptureBoxRiseUITests` reads the
+/// shelf under a real one). So the pins below drive the
 /// *state* her ruling is about and measure the real rendered response;
 /// that the box's own `@FocusState` reaches that state is pinned
 /// separately, by driving the real control
