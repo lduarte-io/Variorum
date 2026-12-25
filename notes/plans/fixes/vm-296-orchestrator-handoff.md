@@ -3,6 +3,94 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36).**
 
+**READY FOR AN ELEVENTH LEAD AT THE SEAM "THE LADDER CLOSED", written 2026-12-25 at 06:14, every slot filled: THE
+SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it replaces.
+The tenth lead stays in the seat until the eleventh has taken over. A slot marked PENDING at a takeover means the
+seam is not reached: do not take over, tell the wave's coordinator.**
+
+*What happened since 05:36* (the record's §9, the tenth lead's two rows).
+- Main is merged in (`9d17c8760`, main at `03f9c121b`). **Main has moved since only by a board snapshot**
+  (`f28066038`, `notes/TICKETS.md` alone), which needs no second merge. Before the gate's READY check once more:
+  `git fetch origin && git diff --stat 03f9c121b..origin/main -- . ':!notes/TICKETS.md'`. Empty: nothing to merge.
+  Not empty (another run merged first): merge main in again while no agent is live, and build every product again,
+  the hosted scheme last. Never merge twice without need.
+- **The comparison's code is off the branch** (`9560634e4`; ledger row 24 done). **The final comment pass is in**
+  (`07a56b365`, `5bc13c95a`, `ff0475b7d`; the brief §10.24, its closeout §10.25). The rulings at §10.24's end added
+  `db9d4a107` (two sentences of the layout tests), `c2a2fbb0f` (three unread helpers of the probe removed) and
+  `f7224be80` (one branch in the rise test's line about the shell's mend).
+- **The sanity pass ran** (§10.26 the brief, §10.27 what it found): no blocker, no major, one minor, eight nits.
+  Each has its disposition in the record's §14.4; six comments were corrected in place (`29e37270f` and `5ebc7728b`), no code.
+  `Tools/comment-only --base f7224be80 -- App/Variorum`: "comment-only: YES — 5 changed Swift file(s), each identical with comments stripped". The orchestrator checked that commit line by
+  line against each row.
+- **THE LADDER FOR STAGE 2 IS CLOSED** (§14.4): one round, no blocker and no major; every commit after its base
+  read by the sanity pass and by the lead.
+- **Which commits were read by whom** (the ready line and the product read need exactly this). Round 1 read the
+  run's whole diff at `b47e36a98`. Read only by the sanity pass and the lead's own line-by-line check, under `App/`
+  and in the log reader: `fab6166f1`, `edea82d47`, `9560634e4`, `07a56b365`, `5bc13c95a`, `ff0475b7d`, `db9d4a107`,
+  `c2a2fbb0f`, `f7224be80`. Read only by the lead: `29e37270f` and `5ebc7728b` (comments). The merge `9d17c8760` brought no file under
+  the phone's three folders. Everything else after the base is records.
+- **The products are BUILT, not tested,** on `f7224be80` (two `** TEST BUILD SUCCEEDED **`, 05:58:57 and 05:59:23;
+  hashes in §10.25): the app's code library `24d507b82c0c6df6`, the hosted bundle `3471700cce509494`, the UI bundle
+  `45d0ed1c6e1493a4`. No code line changed after it: check `git diff --stat f7224be80..HEAD -- App Sources Tools`
+  shows comments only by the tool before the READY. **The hosted scheme is always built last:** the UI scheme's
+  build takes the hosted bundle out of the app.
+- Her word of about 05:30 on 2026-12-25 is in the record's §12: every effort runs on to its stopping point; she is
+  asked nothing that day. Her page holds three open questions that hold nothing (the band, Open, VM-79 at the
+  merge).
+
+*What is left, in order.*
+1. **The gate, in two turns and one leg, by the stage holder's word of 06:04 and 06:07** (each turn has a READY of
+   its own and one line at its end; the merge needs all three; no GO while two sessions answer to the claim name
+   `vm-296-capture`):
+   - **Turn 1, the whole phone target, 32 minutes, on iOS 26.2,** because main's baseline stands there: an iPhone
+     17 Pro on iOS 26.2 (23C54), a simulator of this run's own, named with `vm-296` in it, created at any time,
+     booted only inside the turn, deleted after the gate; none of the shared ones; first boot, six minutes'
+     settle. The baseline, measured on main's code as merged: "Test run with 1346 tests in 243 suites passed after
+     950.124 seconds with 6 known issues.", executed 1333, skipped 13 (all the gated speed suite's). This run adds
+     13 hosted tests in 2 suites (`MobileShelfOpeningRuleTests` 5, `MobileShelfOpeningTests` 8; §10.25's table,
+     counted from the code and to be named one by one in the READY) and removes none: **expected 1359 tests in 245
+     suites, 1346 executed, 13 skipped.** `--expect-at-least` takes the EXECUTED number. It may go right behind the
+     quiet block (about 7:30) if its READY is with the stage holder by then.
+   - **Turn 2, this run's UI classes on this run's device (iOS 27.0; §7 has where its id is kept), a claim of 35
+     minutes:** the settle 6, the tap suite 6, the Open suite 7, the launch suite 5, the rise suite 3. The classes
+     and their tests by name are §10.25's table. The command's form, with the quiet run file, the boot,
+     `intelligencetasksd` off and the halts, is §10.22's "The stage turn, in order"; §10.23 is the form of a
+     runner's brief.
+   - **The speed leg (`TEST_RUNNER_VM66_PERF=1`, `MobileHerPathsPerfTests`) is in neither turn:** one line to the
+     stage holder with what it measures, how long it runs and whether it needs nothing beside it; it places it.
+     `notes/MobileSoul.md` §2 makes it a leg of a phone merge gate.
+   - Before the first READY: `notes/KnownFlakes.md` and the skill's "Reading a gate". A fresh Opus runner for each
+     turn, briefed in the record; on each GO the lead takes the claim itself.
+2. **The phone's Release compile,** one line to the stage holder first (the block "READY FOR A NINTH LEAD" on
+   `DerivedData/vm-296-rel`).
+3. **The close,** as the block "READY FOR A TENTH LEAD" lists it under "The close", and with these: ledger row 25
+   becomes a ticket; §14.4's row 1 (how a SEEN line is read) rides `notes/QUESTIONS.md` with P-296-F1 to F3, which
+   exist only in this record until then; FOR A LATER READER rewritten whole; VM-79 stays open unless she says.
+4. **The ready line,** then the product read, then the merge on the stage holder's GO. This branch is the next but
+   one to merge, with the drags run, whichever has its green gate first: if that run merges first, item 1's check
+   of main applies again.
+
+*What an eleventh lead reads, by piece, and what it leaves.* Before any piece: this block; "What a tenth lead
+reads, by piece" in the block "READY FOR A TENTH LEAD" (its lists for the gate, the Release compile and the close
+hold); the record's FOR A LATER READER, §9's last two rows, §11's rows 19 to 25, §12, §7's two bullets for the
+tenth lead and "Environment traps", §14.4, and the rulings at §10.24's end. For the gate: §10.25's table "For the
+gate" and its hashes; §10.22's "The stage turn, in order"; §10.23. *Leaves:* the briefs §10.24 and §10.26; §10.27
+but for a finding §14.4 sends it to; every diff of the comment pass (about 30,000 tokens to print, and read twice
+already).
+
+*Machinery lessons from this seat.*
+- **A comment pass over files that existed before the run is large:** its diff here was about 780 lines. Print
+  such a diff with `-U1` and cut the lines, one file at a time, and decide before the pass how wide it is.
+- **Implementers here finish in minutes.** Their claims are checked by `git`, the build logs and
+  `Tools/comment-only`, which costs little; a resumed implementer applies a small ruling for a few thousand tokens.
+- **Write a brief to a scratch file first, then one script that inserts it:** a script that failed on a missing
+  file and was sent again cost this seat about 8,000 tokens.
+- **The memory note is read with a limit:** this seat read it whole by mistake, about 20,000.
+
+*The tenth lead's context, by its own log:* about 277,000 after the read-in (05:21); about 292,000 at the takeover
+(05:36); about 353,000 when main was in and the first brief written (05:43); about 449,000 when the comment pass
+was checked and the sanity pass started (06:00); about 488,000 at the hand-over (06:14).
+
 **A TENTH LEAD HOLDS THE SEAT since 2026-12-25 05:36** (the block "READY FOR A TENTH LEAD" below it stands but
 for what this block replaces). It checked the state for itself (the record's §9, its row), and the ninth lead's
 seat was closed at 05:36:44.
