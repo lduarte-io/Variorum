@@ -30,6 +30,8 @@ struct PlainImportDrop: DropDelegate {
     }
 
     func dropEntered(info: DropInfo) {
+        // TK(macOS 27.0.1; pin: SidebarImportDropTests.theColumnLightsWhileADropThereWouldImport)
+        // A text file is plain text here: it comes as its own content type.
         lit = offers && info.hasItemsConforming(to: [.plainText])
     }
 

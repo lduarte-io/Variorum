@@ -167,6 +167,7 @@ final class ShelfViewModel {
         ReorderDropRule.moves(draggedID, before: shelfID, in: shelves.map(\.id))
     }
 
+    /// TK(macOS 27.0.1; pin: none)
     /// **A drop on a shelf's name**, the strip's and the ⋯ panel's: a book
     /// files on the shelf; a dragged shelf lands right before it, and one that
     /// already stands there writes nothing. The answer is the drop action's, and

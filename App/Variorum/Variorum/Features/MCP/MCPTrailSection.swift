@@ -331,6 +331,7 @@ final class MCPTrailDragState {
         }
     }
 
+    /// TK(macOS 27.0; pin: none)
     /// The drag SESSION of row `id` moved on, heard as the Open list hears its
     /// own (`OpenListDragState.dragSessionUpdated`, whose doc has the reasons):
     /// its words say the row is in flight, its end, wherever the release fell,

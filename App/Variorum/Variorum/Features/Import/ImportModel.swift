@@ -268,6 +268,7 @@ final class ImportModel {
         case file(URL)
     }
 
+    /// TK(macOS 27.0.1; pin: SidebarImportDropTests.aTextFileDroppedOnTheColumnBecomesANote — pins the consequence)
     /// **A text FILE arrives here too.** A target that takes plain text beside
     /// file URLs is handed a `.md` or a `.txt` as its content type, with no
     /// `public.file-url`, and the item it loads is the file's URL (measured:

@@ -134,6 +134,7 @@ final class OpenListDragState {
         }
     }
 
+    /// TK(macOS 27.0; pin: none)
     /// `noteID`'s drag SESSION moved on (the source's `onDragSessionUpdated`).
     /// As it begins, and all through the hold, it says that the row is in
     /// flight; its END, wherever the release fell, ends that row's drag and no
@@ -260,6 +261,7 @@ enum OpenListDropDoor {
     #endif
 }
 
+/// TK(macOS 27.0.1; pin: none)
 /// **A drop of the list's stands only while the list's own drag is in flight**
 /// (`dragInFlight(among:)`) — a row's halves, the row's own drop under them, the
 /// end zone. AppKit asks only the front drop target under the pointer, and it

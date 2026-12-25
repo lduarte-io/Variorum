@@ -2,6 +2,7 @@
 //  OnBoardDrop.swift
 //  Variorum (Mac)
 //
+//  TK(macOS 27.0.1; pin: none)
 //  **A drop target that stands on the Bookcase's board** — a book's row, a
 //  section's header. The board behind it takes files (`BookcaseImportDrop`),
 //  but AppKit asks only the front target under the pointer and never the one
@@ -58,6 +59,7 @@ struct OnBoardDrop: DropDelegate {
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
+        // TK(macOS 27.0.1; pin: BookcaseDropLightTests.aFileOverWhatStandsOnTheBoardIsTheBoardsImport — pins the consequence)
         // Never a light set here: SwiftUI sends one more update as AppKit
         // concludes a drop, after `performDrop` and with no exit to follow
         // (`notes/plans/vx-1361/probes/light-after-a-drop.swift.txt`).

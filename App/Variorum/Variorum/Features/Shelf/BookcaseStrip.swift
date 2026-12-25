@@ -91,6 +91,7 @@ extension Notification.Name {
 }
 
 extension ShelfViewModel {
+    /// TK(macOS 27.0; pin: none)
     /// The drag session of a book's row or a shelf's name moved on: as it
     /// begins, and all through the hold, it says what is in flight. Its end says
     /// nothing: it can come after another drag has begun.

@@ -16,6 +16,7 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// TK(macOS 27.0; pin: none)
 /// **When this is made, as any `draggable` payload in the app.** SwiftUI runs
 /// `draggable`'s closure as a row's first drag begins, and may keep what it
 /// made for the row's next drag and not run the closure again. A row that a
@@ -45,6 +46,7 @@ extension NoteDragToken {
 }
 
 extension View {
+    /// TK(macOS 27.0; pin: none)
     /// **A dragged note's row says which note it carries, while it is dragged.**
     /// By the drag's SESSION, which speaks as a drag begins and all through the
     /// hold, never by the closure that makes the payload, which may not run
