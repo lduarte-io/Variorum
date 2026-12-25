@@ -761,6 +761,7 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - S1 answers the stage coordinator's two questions: "THE WORDS ARE IN NO LOG" and "A STOP IS SEEN WITHOUT A PICTURE". The helpers were tried with the simulator command stubbed out and on made-up words; no simulator has met them.
 - CHANGED in S1 and S2 by this part: a launch in which the words card can be up no longer mirrors the system's log into its file; nothing erases a device but the one erase R-A10 allows; every step goes on only through a gate; every launch names its app by identifier.
 - The first turn, from S1's Block 3: DONE, "Turn (a), results" below.
+- The stand-in turn, S2: RUN, and STOPPED AT ITS LAST SCAN, which printed 2 and not 0: "Turn (b), results" below. Its five questions were answered before that scan. What the two are is NOT known, and nothing has been looked at to find out: the orchestrator's word is owed on it.
 
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
@@ -905,6 +906,33 @@ On `b-phone-measure` alone, by its id: iPhone 17 Pro, iOS 27.0, booted with no w
 - *At a relaunch only the Apple key is made again:* "Apple keys readable" names a new one at each launch, and "repair remakeAppleRoad: done" follows, as T5's item 2 says.
 
 *What the software keyboard shows:* it rises with no simulator window once the hardware keyboard is put away, with its bar of three suggestions. Whether grey completions show while typing was not looked at.
+
+#### Turn (b), results (the stand-in turn, A5; 2026-12-24, 18:48:20 to 19:04:06; written 2026-12-24 19:04)
+
+**THE LAST SCAN PRINTED 2, NOT 0.** It is the one stop of the turn, and it stands first because everything else is worth less than it.
+
+- *The three scans.* `wordcount s-one 'road: created'`: `0`, status 0, at 18:54:49, after the stand-in's first launch. `wordcount m-one 'root: words card'`: `0`, status 0, at 19:01:42, after the measuring build's first launch. `wordcount s-one 'road: created'` again at the turn's end, over everything since 18:54:17: **`2`**, status 1, at 19:04:02.
+- *What a 2 says.* In two places of the device's own system log, six or more different words of the public list stand in a row, in a stretch that was not logged before 18:54:17. It does not say they are a library's words, and it does not say they are not.
+- *What is known without looking.* They are not in any file of this effort: the same count over each of the six launches' files alone prints 0 six times. The words existed in two processes only, from 18:54:17 to 18:54:26 and from 19:01:14 to about 19:01:16, and the scans run just after each printed 0. So the two were logged, or reached the log, after 18:54:49, when no process of ours held any words, or, for the second library, were in the log already before it was made. Another process of the system's that had kept the card's text is not excluded by that. In turn (a) the same count over a whole turn printed 0; what this turn had and that one had not is the stand-in's launches and a removal. That a line of the system's own is the cause is a guess, not checked.
+- *What was done.* Nothing was looked at. **The device was shut down four seconds later, by the same command block, and not left standing as a halt asks:** the block did not test the number before the shutdown, which was a fault in how this session wrote it. Nothing was erased: the log is on the device as it was. What comes next (erase it, or count again by time and by process, which needs a boot) is the orchestrator's.
+
+The device: `b-phone-measure` alone, erased by its id at the start (R-A10), booted with no window, `intelligencetasksd` disabled in it, settled 18:49:16 to 18:54:17. **At the end it reads `(Shutdown)`, 0 booted.** Nothing looked at the screen at any time in this turn: no `simctl io` ran at all. The stand-in was only launched and ended.
+
+| Question | Verdict | What was run, and its own output |
+|---|---|---|
+| The stand-in's first launch | SHOWN | the file `variorum-library-lived-here` came within 2 seconds; the app was alive, then ended by identifier; "road: created — library 3ac7b063 key 6a8e3315", read from the device's log by its process id |
+| Its second launch | SHOWN | alive after 61 seconds, and the store's files had changed: `variorum.sqlite` written again, its `-wal` (1,553,272 bytes) and `-shm` made, `Timing/timing.json` landed; "road: opened — library 3ac7b063 key 6a8e3315" |
+| (i) the yardstick: two readings with nothing running, 18:56:12 and 19:01:12 | SHOWN: NOTHING changed | `same before-1 before-2`: silent under all five headings (paths; the SHA-256 of 13 files; every file's and folder's size, time, file number and permissions; the program's 28 files; 3 keychain rows). iOS wrote nothing in the container by itself |
+| (ii) the stand-in before the measuring build (19:01:12) and after it was installed, launched three times, used (a made-up note, a keyboard) and killed (19:02:13) | SHOWN: UNTOUCHED, byte for byte | `same before-2 after-use`: silent under all five headings. The rows compared are its own group's two and the shared group's one, every field and the stored secret's hash |
+| the same after the measuring build was removed (19:02:19) | SHOWN: UNTOUCHED | `same before-2 after-removal`: silent under all five headings |
+| that the comparison can see a change | SHOWN | after the stand-in's own third launch the same comparison names five files (its store and two sidecars, its timing file, its preferences) |
+| (iii) the measuring build's rows | SHOWN | two rows, both in `384925MZJ6.io.lduarte.VariorumMeasuring`, both `sync` 0; the shared group holds the one row it held before, the stand-in's own Apple key (`sync` 1), unchanged. The two rows stay after the app is removed, as T1 says iOS does |
+| (iv) the stand-in still opens its library | SHOWN | alive after 60 seconds; "road: opened — library 3ac7b063 key 6a8e3315", the id and the fingerprint of its first two launches |
+| (v) every socket look | SHOWN: none | thirteen looks, each "sockets: 0, beyond loopback: 0": `s-one` 1, `s-two` 5, `m-one` 1, `m-two` 1, `m-three` 1, `s-three` 4; nothing on loopback either |
+
+The measuring build's own lines in this turn: in each of its three launches "fence: up; it refused the launch's own check"; `m-one` "root: words card"; `m-two` "root: shell", "note: made", then killed with `kill -9`; `m-three` "root: shell", "note: here, word for word". Left out for time, as allowed: its fourth launch (a sheet).
+
+*What ran.* S2 with the stage coordinator's three amendments, which won over its text: the waits on the stand-in's files and process, a socket look at every launch, the scans in `zsh -f`, no picture of anything (the one of the Home Screen S2 had is gone), and no launch of the stand-in mirrored the log. The helper file in S2 below is the one that ran.
 
 #### S1 — the script of the first simulator turn (A1 to A4, A6 to A8; commands only, none of it run)
 
@@ -1206,7 +1234,9 @@ xcrun simctl shutdown $U; xcrun simctl list devices booted; date; ls -la $E
 
 The stand-in is the phone app built from 1.7's own source, in Release, for a simulator: the released identifier, name and entitlements, the real library's address inside its own container, no fence and no measuring code. It lives on `b-phone-measure` only. It is never signed for a device, archived or exported. No file of its worktree is changed.
 
-**No picture is ever taken of the stand-in,** so its words card cannot be in one. This script calls `simctl io` once, on the home screen, with both apps ended.
+**RUN 2026-12-24 with three amendments of the stage coordinator's ("Turn (b), results").** The helper file here is the one that ran. The blocks after it are the text as first written: `stand-first` is now `stand`, `stop-stand` is `stand-end <launch>`, the waits and halts are those of the results, and the picture in block 3 is not taken. A next run rewrites them first, and tests the last scan BEFORE the shutdown.
+
+**No picture is ever taken of the stand-in,** so its words card cannot be in one.
 
 *It asks nothing of a network, by reading.* Signed out, its services start reads the stored sign-in, finds none, and makes no sync chain (`AppServices.start`); the account reads run from sheets nobody opens. A fresh device's keychain holds no sign-in. Its Apple key goes to the simulator's own keychain as a synchronizable item, and a simulator signed in to no Apple account has nowhere to send one. Stand-in block 2 also lists its sockets.
 
@@ -1224,23 +1254,40 @@ source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 E=$V/turn-2; mkdir -p $E
 SAPP=io.lduarte.VariorumMobile
 SBUILT=~/dev/variorum-vm-297-standin/App/Variorum/DerivedData/vm297-standin/Build/Products/Release-iphonesimulator/VariorumMobile.app
-stand-first() { open-app $SAPP "" $1 }               # the stand-in's launch with its words card: nothing mirrored
-stand() { open-app $SAPP SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES $1 }      # its other launches
-stop-stand() { xcrun simctl terminate $U $SAPP; date }
-# snap <label>: every file of the stand-in's container and program, and its keychain rows
+# stand <launch>: launches the stand-in and nothing else; the system's log is never mirrored into its file
+stand() { open-app $SAPP "" $1 }
+# stand-end <launch>: ends it by identifier, then by its own process id if that is still there
+stand-end() {
+  xcrun simctl terminate $U $SAPP 2>/dev/null; sleep 1
+  kill -0 $(<$E/$1.pid) 2>/dev/null && kill -9 $(<$E/$1.pid); sleep 1
+  kill -0 $(<$E/$1.pid) 2>/dev/null && print "$1 is STILL there" || print "$1 is ended"; date
+}
+stand-halt() { print "HALT in $1: $2"; stand-end $1; print "nothing captured, nothing erased; the device stays up as it is" }
+# far: of lsof's lines, the ones that name anything but this machine's own loopback
+far() { grep -v '^COMMAND' | grep -vE '(127\.0\.0\.1|\[::1\]|localhost)[^ >]*(->(127\.0\.0\.1|\[::1\]|localhost)[^ ]*)?( |$)' }
+# look <launch>: the process's network sockets; 0 when there is none, or none beyond loopback
+look() {
+  local all=$(lsof -nP -a -p $(<$E/$1.pid) -i 2>/dev/null) out
+  out=$(print -r -- "$all" | grep . | far)
+  print "$(date '+%H:%M:%S') $1 sockets: $(print -r -- "$all" | grep -v '^COMMAND' | grep -c .), beyond loopback: $(print -r -- "$out" | grep -c .)" | tee -a $E/looks
+  [[ -z $out ]]
+}
+# store: the size and time of every file the library and the timing layer keep
+store() { ( cd "$1" && find Variorum Timing -type f -print0 2>/dev/null | sort -z | xargs -0 stat -f '%N|%z|%Fm' ) }
+# snap <label>: every file of the stand-in's container and program, and its two groups' keychain rows
 snap() {
   local D=$(xcrun simctl get_app_container $U $SAPP data) B=$(xcrun simctl get_app_container $U $SAPP app)
-  date > $E/$1.when; print -rl -- $D $B > $E/$1.where
+  date | tee $E/$1.when; print -rl -- $D $B > $E/$1.where
   ( cd $D && find . -print0 | sort -z | xargs -0 stat -f '%N|%HT|%z|%Fm|%i|%Sp' ) > $E/$1.stat
   take $D data; take $B program
   ( cd $E/copies/data && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.files
   ( cd $E/copies/program && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.program
-  rm -rf $E/copies
-  rm -rf $E/kc; mkdir $E/kc; cp -p $KC/keychain-2-debug.db* $E/kc/
+  rm -rf $E/copies; rm -rf $E/kc; mkdir $E/kc; cp -p $KC/keychain-2-debug.db* $E/kc/
   sqlite3 $E/kc/keychain-2-debug.db "select rowid, agrp, sync, tomb, pdmn, cdat, mdat, hex(svce), hex(acct), hex(labl), hex(sha1), UUID, hex(persistref), hex(data) from genp where agrp in ('384925MZJ6.io.lduarte.VariorumMobile', '384925MZJ6.io.lduarte.Variorum.shared') order by rowid" \
     | while IFS= read -r row; do
         print -r -- "${row%|*}|stored $(print -rn -- "${row##*|}" | shasum -a 256 | cut -c1-64)"; done > $E/$1.keychain
-  rm -rf $E/kc; wc -l $E/$1.files $E/$1.keychain
+  sqlite3 $E/kc/keychain-2-debug.db "select agrp, sync, tomb, pdmn, hex(svce), hex(acct) from genp where agrp like '%ariorum%' order by agrp, svce" > $E/$1.groups
+  rm -rf $E/kc; print "$1: files $(wc -l < $E/$1.files), program files $(wc -l < $E/$1.program), rows $(wc -l < $E/$1.keychain)"
 }
 # same <label> <label>: the comparison; silence under a heading is equality
 same() { local k; for k in where files stat program keychain; do print "== $k"; diff $E/$1.$k $E/$2.$k; done }
