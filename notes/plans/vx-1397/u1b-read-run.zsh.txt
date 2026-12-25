@@ -1,0 +1,13 @@
+#!/bin/zsh
+# zsh u1b-read-run.zsh.txt <label> [width] : a compact reading of one hosted run of U1b from its evidence folder (the run's own line, the verdict, the close, the failed tests, the known issues, what the jump pins printed)
+E=${0:A:h:h}/vx-1397-screens/runs/u1b/$1
+[[ -f $E/result.txt ]] || { print "$1: no result.txt yet"; exit 1 }
+print "== $1"
+grep -E "^(the run's own line|VERDICT|the command's exit|suites:)" $E/result.txt | cut -c1-220
+grep -E "executed [0-9]+" $E/result.txt | cut -c1-160
+grep -E "^(start|end):|restarts|new crash reports|Problem Reporter" $E/meta.txt | cut -c1-200
+grep 'ACTIVE-HOST|CLOSE' $E/console.log | grep -v RECORD | tail -1 | grep -oE '[0-9]+ event\(s\): [0-9]+ resign\(s\), [0-9]+ other app\(s\) took the front|verdict: [a-z ]+' | tr '\n' ';'; print
+print -r -- "-- failed tests:"; grep -E '^✘ Test .* failed after' $E/console.log | grep -v 'Test run with' | sed -E 's/ failed after.*//' | sort | uniq -c | cut -c1-200
+print -r -- "-- failed cases/issues (first 12):"; grep -E '^✘ Test .* recorded an issue' $E/console.log | cut -c1-${2:-230} | head -12
+print -r -- "-- known issues:"; grep -E 'recorded a known issue' $E/console.log | sed -E 's/ recorded a known issue.*//' | sort | uniq -c | cut -c1-160
+print -r -- "-- printed:"; grep -E '^\[VX-1397\] (laptop|large)' $E/console.log | cut -c1-330

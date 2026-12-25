@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# python3 u1b-typing.py.txt <flip-label> <today-label> : the typing measurement's table from two runs' logs (the middle of each row, by round and arrangement) and what the rule written before the runs answers
+import re,sys
+import os; R=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'vx-1397-screens','runs','u1b','')
+def rows(label):
+    out={}
+    for l in open(R+label+'/console.log',encoding='utf-8',errors='replace'):
+        m=re.search(r'\[VX-1397\] typing · round (\d) · (no split|beside 120 blocks|beside 1200 blocks) · ([^·]+) · key ([\d.]+) .*? display ([\d.]+) .*? whole ([\d.]+) .*? the same stretch at rest ([\d.]+) .*? every thread, whole ([\d.]+) .*? every thread, at rest ([\d.]+) .*? every thread, whole less rest ([\d.]+)',l)
+        if m:
+            out[(int(m.group(1)),m.group(2))]=dict(holds=m.group(3).strip(),key=float(m.group(4)),display=float(m.group(5)),whole=float(m.group(6)),rest=float(m.group(7)),net=float(m.group(10)))
+    return out
+A=['no split','beside 120 blocks','beside 1200 blocks']
+def line(d,k): return ' | '.join(' · '.join(f"{d[(r,a)][k]:.2f}" for r in (1,2,3)) for a in A)
+def growth(d,k): return [ (d[(r,A[2])][k]/d[(r,A[1])][k]-1)*100 for r in (1,2,3)]
+f,t=rows(sys.argv[1]),rows(sys.argv[2])
+assert len(f)==9 and len(t)==9,(len(f),len(t))
+print('holds, flip:',sorted({f[(1,a)]['holds'] for a in A[1:]}),' today:',sorted({t[(1,a)]['holds'] for a in A[1:]}))
+for name,d in (('FLIP',f),('TODAY',t)):
+    for k,lab in (('key','key'),('display','display'),('whole','main whole'),('rest','main at rest'),('net','every thread, whole less rest')):
+        g=growth(d,k)
+        print(f"{name} {lab}: {line(d,k)} || 1,200 vs 120: "+' · '.join(f"{x:+.1f}%" for x in g))
+gf,gt=growth(f,'net'),growth(t,'net'); gfm,gtm=growth(f,'whole'),growth(t,'whole')
+vs=[(f[(r,A[2])]['net']/t[(r,A[2])]['net']-1)*100 for r in (1,2,3)]
+vsm=[(f[(r,A[2])]['whole']/t[(r,A[2])]['whole']-1)*100 for r in (1,2,3)]
+print('flip vs today beside 1,200, net: '+' · '.join(f"{x:+.1f}%" for x in vs)+' ; ms: '+' · '.join(f"{f[(r,A[2])]['net']-t[(r,A[2])]['net']:+.1f}" for r in (1,2,3)))
+print('flip vs today beside 120,   net ms: '+' · '.join(f"{f[(r,A[1])]['net']-t[(r,A[1])]['net']:+.1f}" for r in (1,2,3)))
+print('flip vs today beside 1,200, main whole: '+' · '.join(f"{x:+.1f}%" for x in vsm))
+print('growth in ms, net, flip: '+' · '.join(f"{f[(r,A[2])]['net']-f[(r,A[1])]['net']:+.1f}" for r in (1,2,3))+' ; today: '+' · '.join(f"{t[(r,A[2])]['net']-t[(r,A[1])]['net']:+.1f}" for r in (1,2,3)))
+def verdict(gflip,gtoday,versus,what):
+    stop=all(x>15 for x in gflip)
+    if not stop: return f"{what}: NO STOP (the flip is not over 15% in every round)"
+    cleared=all(x>15 for x in gtoday) and not all(x>15 for x in versus)
+    return f"{what}: STOP on the flip; the control {'CLEARS it (today over the line in every round, the flip not above today by the margin in every round)' if cleared else 'does NOT clear it'}"
+print(verdict(gfm,gtm,vsm,'main thread whole')); print(verdict(gf,gt,vs,'process net of rest'))
