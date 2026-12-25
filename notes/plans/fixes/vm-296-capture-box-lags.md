@@ -3045,7 +3045,7 @@ run. SUSPECTED means reading cannot settle it.
 | N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | BUILT (`5eff48290`; compiled in N4), not run. The reading is `VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` |
 | N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | BUILT (`5eff48290`; compiled in N4), not run |
 | N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | BUILT 2026-12-24 on `5eff48290`'s test code, one at a time, one other build on the machine at each start, 48 GB free. *Today's tree* (the revert named in this table and pushed first, `c91ad12e9`): `TK2SpikeUITests` 21:58:15 to 21:58:33, `VariorumMobile` 21:58:33 to 21:58:47. *The fix, restored from its commit:* `TK2SpikeUITests` 21:58:52 to 21:59:06, `VariorumMobile` 21:59:06 to 21:59:13. Each `** TEST BUILD SUCCEEDED **`, exit 0, no warning in the three test files. The quiet run file was made again after each UI build. **`Products-reverted` now holds a different product under the old name:** the old one was removed first; the last turn's logs name its path as the command they ran, nothing reads from it, and the red runs' evidence folders stay (`f-old-hosted`, `f-old-rise`). The hashes, the run files' paths and the tests by count are under "The build" |
-| N5 · The stage turn, by a fresh runner | NOT RUN. Its commands are under "The stage turn, in order"; 25 minutes asked, about 16 expected |
+| N5 · The stage turn, by a fresh runner | RUN 2026-12-24, 23:01:41 to 23:10:28, six runs, 22 of 22 tests executed, none repeated; the device shut down, then the claim released at 23:10:30. The pin red on today's tree and green on the fix; both mended tests green on both trees. The caret reading answered (c), the test's, where (a) was expected. Under "The mend's readings". TESTED; nothing walked |
 
 No revert is in flight. (One was, 21:58:15 to 21:58:52 on 2026-12-24, for the first two builds.)
 
@@ -3383,6 +3383,94 @@ done
   caret's x in the recording's **first** picture that shows it and whether it moves after. x 32 is the start, x 62 to 89 is "two", x 135 is the end.
 - **Then the verdict,** by the table "How the answer is read", in its words. It is a reading and not a judgment of the app: whose it is, and what
   follows, is the architect's (§10.12's rulings 2 and 3).
+
+#### The mend's readings (2026-12-24)
+
+**Other than predicted, first: the caret reading, on both trees alike.** Taps 3 to 6 were expected at the start (SUSPECTED). Only tap 3, the
+element's own tap, left the caret there; 4, 5 and 6 did not. Every other test went as predicted, on both trees. No halt was met, nothing was
+dropped, no run was repeated, no line was changed. Nothing here is walked. (The "Not done at stop 2" line at this section's head is the build's; this is the
+turn it waited for.)
+
+**The turn.** The claim from 22:56:06; the device up by 22:56:33, `intelligencetasksd` off (it was not running: the last turn's `disable` still
+stood), accessibility armed, five minutes settled (load at 23:01:35: 5.86, 14.71, 10.53, falling); the runs from 23:01:41 to 23:10:28; the
+device shut down, then the claim released at **23:10:30**. No "INCONCLUSIVE" and no "PREMISE" line in any run. The recorder stopped about a second
+after its INT, both times. (`n-old-hosted`'s meta names two new crash reports, both `AppIntentsLiveEntityService`, a system service's and not the
+app's.) Each run's folder is under `App/Variorum/DerivedData/vm-296-s-evidence/`. The four UI runs' own lines are from `console.log`.
+
+| Run | Tree | Executed of named | The run's own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|
+| `n-old-hosted` | today's | 8 of 8 | "✘ Test run with 8 tests in 1 suite failed after 16.909 seconds with 10 issues." | RED (1), 2 passed, 6 failed |
+| `n-old-rise` | today's | 2 of 2 | "Executed 2 tests, with 2 failures (0 unexpected) in 133.844 (133.853) seconds" | RED (1), 1 passed, 1 failed |
+| `n-old-caret` | today's | 1 of 1 | "Executed 1 test, with 0 failures (0 unexpected) in 79.898 (79.903) seconds" | GREEN (0) |
+| `n-new-hosted` | the fix | 8 of 8 | "✔ Test run with 8 tests in 1 suite passed after 18.955 seconds." | GREEN (0) |
+| `n-new-rise` | the fix | 2 of 2 | "Executed 2 tests, with 0 failures (0 unexpected) in 132.595 (132.601) seconds" | GREEN (0) |
+| `n-new-caret` | the fix | 1 of 1 | "Executed 1 test, with 0 failures (0 unexpected) in 80.014 (80.019) seconds" | GREEN (0) |
+
+**Test by test, beside its prediction**
+
+| Test | Today's tree: predicted, read | The fix: predicted, read |
+|---|---|---|
+| **The pin,** `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | RED, **RED** for the reason named: "THE RISE", all four taps "handed 542, above the 248 it settles at" and "it fell from 542 to 248 while it rose"; "THE WAY BACK", all four "it grew from 248 to 542 while it folded" | GREEN, **GREEN** |
+| **Mended:** `testHerWordsAndTheCaretStandThroughARise` | GREEN, **GREEN** | GREEN, **GREEN** |
+| **Mended:** `theOpenBoxFollowsHerBooksAndHerTextSize` | GREEN, **GREEN** | GREEN, **GREEN** |
+| `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut` | GREEN, **GREEN** | GREEN, **GREEN** |
+| `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce` · `withNoKeyboardTheBoxOpensInThePageAsItStands` · `aRoomStillChangingIsWaitedOut` · `withoutTheCaretTheBoxStaysOneLine` · `theBoxOnlyFoldsAsTheKeyboardLeaves` (the room first, one of its three ways) · `aKeyboardThatChangesUnderAnOpenBoxNeverOvershoots` | RED, **RED,** all six, each with the messages of the last turn and no other | GREEN, **GREEN,** all six |
+| `testWhereATapLeavesTheCaret` (it judges no place) | Passes, **passes;** the places are not the ones suspected | Passes, **passes;** the same six places as today's tree |
+
+**The text size: what green proves.** The last height the shelf gave is within half a point of the height the test works out at the largest
+size, that height is more than a point over the one with 13 books, and the box is drawn there. A passing run prints neither number: 434 and 464.57 are
+the rule's, not read in this turn. So the size now reaches the shelf, on both trees.
+
+**The heights.** *Today's tree:* 542, 248, 248, 248 on every rise, the words test's second tap included, and 542, 84, 84, 84 on every way back: the last turn's
+lines, to the number. *The fix:* 84, 84, 84, 84, 248 on every rise (on the last turn a launch's first opened one pass sooner), and 248, 84, 84, 84, 84 on every way back. **The settled height is 248 on both.**
+
+**The six taps.** The words are "one two three."; x 32 is the start, 62 to 89 is "two", 135 is the end. "Before the letter" is the first kept
+picture of each pair; in every second one the caret is blinked off. The recording begins to tell at tap 3.
+
+*Today's tree*
+
+| Tap | Finger | Caret before the letter | The letter landed at | Recording: first picture with a caret | Does it move before the letter |
+|---|---|---|---|---|---|
+| 1 open, on "two" | (76, 263) | x 88.7 | 7 of 14 | | |
+| 2 open, past the end | (201, 263) | x 134.7 | 14 of 14 | | |
+| 3 folded, the element's own tap | XCTest's own | **x 32.0** | **0 of 14** | 0384, x 32.0 | No |
+| 4 folded, past the end | (201, 721) | x 134.7 | 14 of 14 | 0547, x 134.7 | No |
+| 5 folded, on "two" | (76, 721) | x 88.7 | 7 of 14 | 0666, x 88.7 | No |
+| 6 folded, on the margin | (201, 705) | x 134.7 | 14 of 14 | 0784, x 134.7 | No |
+
+*The fix*
+
+| Tap | Finger | Caret before the letter | The letter landed at | Recording: first picture with a caret | Does it move before the letter |
+|---|---|---|---|---|---|
+| 1 open, on "two" | (76, 263) | x 88.7 | 7 of 14 | | |
+| 2 open, past the end | (201, 263) | x 134.7 | 14 of 14 | | |
+| 3 folded, the element's own tap | XCTest's own | **x 32.0** | **0 of 14** | 0377, x 32.0 | No |
+| 4 folded, past the end | (201, 721) | x 134.7 | 14 of 14 | 0566, x 134.7 | No |
+| 5 folded, on "two" | (76, 721) | x 88.7 | 7 of 14 | 0692, x 88.7 | No |
+| 6 folded, on the margin | (201, 705) | x 134.7 | 14 of 14 | 0823, x 134.7 | No |
+
+(The recordings gave five groups each, as foreseen: the launch's first tap on the empty box, then taps 3 to 6. "No" is every picture from the first with
+a caret to the letter, about 2.2 s, the opening included. One picture of tap 4 on today's tree, 0581, reads x 136.0 as the caret fades in, and 134.7 in the next.)
+
+**The verdict, by the table "How the answer is read": "3 at the start, 4 and 5 at the finger": "The test's, (c)".** The controls hold: 1 and 2 are at
+the finger. What the reading adds to that row, as read:
+- **(b) and (d) are ruled out for tap 3:** the caret is at the start in the first picture that shows it, on the fix with the box still one line high, and it is there
+  before the letter.
+- **(a) is not what was seen:** tap 6, which by the proposal only the box's own tap can take, left the caret at the end and not at the start. Whether by the field's
+  last place or by the finger's nearest cannot be told: both are the end there.
+- **Nothing before the tap parts 3 from the others.** Before every fold the caret stood after the last word. Before 4 and 6 a tap had put it back there; before 3 and 5
+  it stood there already, and 5 went to the finger.
+- **Not shown: where XCTest pressed.** Its log says "Tap "shelf.writingRegion" TextField" and no point, so (c)'s own wording, that `tap()` does not press the
+  frame's middle, is SUSPECTED as the mechanism. What is shown is that the element's own tap and a press on the coordinate of the field's middle leave the caret in two places.
+- **By a pressed point, a tap into the folded box puts the caret by the finger,** on a word and past the end, on both trees. A real finger on a phone was not read.
+
+So the words test's "xKept." is what the element's own tap gives, on both trees. What follows for that test and for the reading's class is the architect's
+(§10.12, rulings 2 and 3); nothing was edited.
+
+**Where the pictures are** (local, never committed), in `notes/plans/vm-296-screens/`: the recordings `caret-old.mp4` and `caret-new.mp4`; their changed pictures
+with `measured.txt` and `frames.log` in `caret-old/` (1,015) and `caret-new/` (1,060), about 390 MB each and made again by part C's commands; the twelve
+kept pictures of each run in `caret-old-kept/` and `caret-new-kept/`. Every line the instrument printed is in
+`notes/plans/fixes/vm-296-mend-readings.txt`.
 
 ### 10.14 Unit F — the mend's stage turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
