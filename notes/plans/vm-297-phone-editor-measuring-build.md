@@ -3095,6 +3095,24 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 **If the two runs differ,** you write the difference down whole, with step 6's three comparisons, and stop. You choose nothing, and you mend nothing in the listener.
 
+#### Session B1c, the closer's record
+
+**Not done, first:** nothing has run. No simulator was booted, and nothing was built, installed, launched or tested. The one turn waits for its go.
+
+**Before the turn** (read 2026-12-25 13:19; the product read from itself, the scripts and the code read, nothing run)
+
+- *The product is the READY's.* Its three hashes, by the script's own `hashes`, are the READY's: the launcher `ba7af792…`, the app's code `f6171ad5…`, the driver `66f9cdd5…`. The app is `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1). The program's own entitlements section, both architectures the same, holds the app's identifier and one keychain group, the app's own. The test runner's app is `io.lduarte.VariorumMobileUITests.xctrunner`.
+- *The scripts are the record's.* `b1c.zsh` and `compare.py` in the evidence folder are letter for letter their text above. The scheme's run file reads as the first builder has it.
+- *The comparison looks for words the trace writes* (it was tried on made-up files only): a question's line holds " GATE ", a trace that lost events says "scrolled off", and no event line holds a time.
+- *The library stands on the shut-down device,* by names, sizes and dates alone: `variorum.sqlite` and `variorum-library-keys.json` in the one container that holds a library, last changed 2026-12-24 20:02:25. No `measuring-record.txt` is there yet, so the turn's first launch writes the first one the app itself has made.
+- *Nothing the driver presses leads to the words.* The app's log says at each launch that its passphrase reminder "shows"; the phone has no face for it (read from the code; the first turn's picture of the shell shows none).
+
+**Known before the turn, and changing nothing in the script**
+
+1. A halt inside `typed` does not end the app by itself: the driver's own last act does. If the test runner dies before it, the app is ended by its identifier, by hand (`finish`).
+2. An event's line begins with its number, so one event more in one run makes every later line differ. If the verdict is DIFFERENT, the difference is written down whole as printed, and beside it a reading with the numbers taken off, which is no verdict.
+3. The driver says "a grey completion stands" when the page reads otherwise than the letters typed. It is held against the picture and, for the run with Record on, against the record's lines about marked text before it is said here.
+
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
 **A DRAFT until session B1b's closing report and session B1c's verdict have been read:** the slots marked [B1b] are filled from the first, and a difference found by the second reopens the listener before any of this is built.
@@ -3194,3 +3212,4 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - 2026-12-25 13:11 — session B1c's writing turn ended at `82372ca12`, nothing compiled; its launch arguments, its driver and its turn's script read by the orchestrator, and its question ruled (D-37: `-MeasuringLibraryStands` stands, R-B10; the two further runs on a difference, R-B11; a writer and a closer, cut after the first green build, R-B12). The builder builds next, on the stage coordinator's go-on; its READY is its closing report, and a fresh closer takes the turn.
 - 2026-12-25 13:14 — session B1c BUILT on the first attempt (13:12:24 to 13:12:42, "** TEST BUILD SUCCEEDED **", no mend); the product and its three hashes read, this scheme's own run file read, the notes for the closer written. READY for its one turn, 30 minutes, nothing timed. Nothing has run. The first builder's session ends here (R-B12).
 - 2026-12-25 13:15 — session B1c is BUILT: "** TEST BUILD SUCCEEDED **" at the first attempt, no mend; the product, its hashes and the turn's script verified by the orchestrator (D-38). Its first builder is closed at READY (R-B12). READY sent to the stage coordinator for one turn of 30 minutes; the closer is started next and reads in while the turn is waited for. Nothing has been booted, installed or launched.
+- 2026-12-25 13:19 — session B1c's closer has read in: the product, its hashes, its identity and entitlements, the turn's script and the comparison's hold against the READY and the record; the library stands on the shut-down device. Nothing has run. It stands ready for the one turn.
