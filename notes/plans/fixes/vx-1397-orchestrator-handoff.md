@@ -66,6 +66,23 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 - **Every tab can stop at a usage limit at once.** After a wake: the clock, then the state from files, then re-send what was owed.
 - **Her answers may arrive through the coordinator**, in her words, with their time: record them as relayed.
 
+## The second orchestrator's read-in (2026-12-24, taken over at 21:10)
+
+*Written by the successor. A later successor reads this section with the rest of the file.*
+
+- **Read, as this file's list has it:** the record's FOR A LATER READER; this file whole; the record and the look file by the line ranges above. Beyond the list: the record's lines 62–71 (her rulings that bind the run, the split never showing one note twice among them) and 185–191 (the riders and the neighbouring run), and the look file's lines 29–38 (the objection on the record with its retest list, and the drag beside the divider owed with the neighbouring run).
+- **Read whole,** since her ruling shortened only the run's own record and the questions ledger: CLAUDE.md and its loaded canon; the master plan with the in-flight table; the board snapshot (regenerated on main at this bout's start); `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md`; `notes/SurfaceContracts.md`'s sections "The app", "The Library", "The Bookcase and books" and "The note" (the freeze batch changes a column a book's pages host, so the book section is on the list from now); `notes/plans/workflow-transition-2026-10-06.md`; `notes/KnownFlakes.md`; the two runner tools' own help (`Tools/hosted-run`, `Tools/active-host`).
+- **`notes/OperationContracts.md`: read whole.** U1b changes no operation and adds no call to one. It puts a refusal in front of an existing call (Compare's two drop targets, which reach `reorder`) and its measurement types through `autosave`; that was enough to read the file.
+- **`notes/QUESTIONS.md`: by search.** Searched for the run's ticket and ruling ids (VX-1397, VX-582, VX-328, VX-1435, VX-1401 to VX-1403, R-1397, P-1397): no entry yet; the run's provisional calls are logged there at the merge. Searched for its surfaces (split, pane, side by side, window, focus, header, masthead, read tier, find bar, side panel, side column, paged Read): read #117 whole (the read pane and the note window run prose at the pane's full width; its other half goes with F-5) and the leaving rule in #88's bundle ((a): moving focus between two panes is not leaving a note, so a change of pane writes no leaving savepoint, as the ruling's condition (f) has it).
+- **Left out, as the list allows:** batch 0's record (lines 373–673), U1a's brief and narrative (266–300, 675–785), the record's lines 72–130, 192–251 and 368–372, and the look file's sections 1, 2 and 5 to 10. Each is read when a question sends there.
+- **Verified at the take-over** (the record's LIVE STATUS, the entry of 21:10, has the list): everything under "State to verify" held.
+- **Two corrections to this file.** (1) The legs' labels: the runner's own head says `new-2-rest` and `new-2-overdraw`; the legs are typed from the runner's head, so their evidence lands in `notes/plans/vx-1397-screens/runs/v1435/new-2-rest` and `…/new-2-overdraw`. (2) The legs' place moved to about 22:05.
+- **Counts** (the second orchestrator's context, in tokens; it has no meter, so each is an estimate from what it read and wrote):
+
+| When | About |
+|---|---|
+| After the read-in, 21:10 | 270,000 |
+
 ## Where things are
 
 - The record: `notes/plans/fixes/vx-1397-split-holds-still.md`. The look file: `notes/plans/fixes/vx-1397-orchestrator-look.md`. Evidence (local, ignored): `notes/plans/vx-1397-screens/`. Suite lists, run scripts and probes: `notes/plans/vx-1397/`.
