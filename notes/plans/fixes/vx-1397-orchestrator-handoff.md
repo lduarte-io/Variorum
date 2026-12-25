@@ -4,6 +4,15 @@
 
 *This section governs where it and everything below it differ. Parts of the record are named by their HEADINGS, since line numbers move as the record grows. Verify everything from the repo and the Mac; trust nothing here.*
 
+### WHERE THE RUN STANDS (written 2026-12-25 at 04:19 by the fourth orchestrator, ahead of an account switch that may pause every session and agent mid-step; newer than everything below it)
+
+- **The fourth orchestrator holds the seat since 03:33.** Its read-in, the stage holder's terms and the wave's stopping point (the seam after U1b's walk, unmerged) are in "The fourth orchestrator's read-in" near the end of this file.
+- **Done since the seam below:** the small stage turn (part 1's five red suites alone from `clean-2`, 03:58 to 04:04, released): all five reds repeated on their same lines, none a miss made by load (the look file, sections 24 and 25).
+- **In flight: U1b's THIRD implementer turn**, a background agent of this orchestrator's session, started at 04:06, tracing the five reds and the Compare reading before any fix; it holds no stage claim and had started no build. Its last commit when this was written: `edcd0dc86` (04:10), "VX-1397: U1b's third turn — two reds traced before any fix: the click pin compared the page with itself (the pin's), and the tour's frame is lost on a quick change of pane and back (the app's)". Its record is `### Batch U1b`, "Third turn", in the run's record, with its own LIVE STATUS; it has been sent the checkpoint order (commit, record, push; no build until told).
+- **If the turn is cut:** it is CONTINUED by a message from this orchestrator's session, never replaced while that is possible, and a cut turn is never taken as finished: read its LIVE STATUS, `git status` and `git diff` first (an uncommitted edit under `App/` may be a fix in progress or a revert: the record names any revert before it starts). Only if the session that started it is gone is a fresh, narrow implementer briefed from its record.
+- **Nothing else of the run is alive:** no build, no runner, no test host, no Debug app, no stage claim. Products standing: `clean-2`, `flip-off-2`, `park-unspent`.
+- **Next, in order:** the turn's report read and each trace ruled (app or pin); the word to the stage holder the moment the first build of the fixed tree starts; the fixed tree's runs in the stage holder's order (part 2, its control, part 3, part 1; parts 4 to 6; the reverts in two halves); the old pin's deletion after `park-unspent` shows its replacement red; U1b's walk; then the stop's four things.
+
 ### The seam (where you take over)
 
 **Batch U1b (the flip) with its first runs READ and NOT ACCEPTED: five of its own pins are red on its own code. Its third implementer turn (trace first, then mend) is BRIEFED in the record and NOT STARTED: starting it is your first act.** Nothing of the run is running. Batch 0, U1a and V1435 (the freeze fix) are done and accepted. The walk below comes only after a fixed tree has run green.
