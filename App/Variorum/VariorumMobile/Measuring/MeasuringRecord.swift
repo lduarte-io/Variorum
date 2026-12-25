@@ -207,7 +207,7 @@ final class MeasuringRecord {
         for line in written.split(separator: "\n") {
             if line.hasPrefix("== visit ") { totals.opened += 1 }
             if line.hasPrefix("== end of visit ") { totals.ended += 1 }
-            if line.firstMatch(of: /^ *[0-9.]+ STOP /) != nil { totals.stops += 1 }
+            if line.firstMatch(of: #/^ *[0-9.]+ STOP /#) != nil { totals.stops += 1 }
             if let found = line.firstMatch(of: /the first binding did not reach (\d+) of (\d+) questions and reports/),
                line.hasPrefix("  questions ") {
                 totals.bindingMisses += Int(found.1) ?? 0

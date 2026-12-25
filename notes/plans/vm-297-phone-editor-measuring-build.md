@@ -2430,7 +2430,23 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1b, the closer's record
 
-(Opened by the closer at its first commit.)
+**NOT DONE YET: everything below that is not marked DONE.** Nothing of this session has run on a simulator (PENDING until the hosted turn's claim).
+
+**LIVE STATUS** (one line per piece; opened 2026-12-25 09:42)
+
+- Reading: DONE, in the brief's order, with the diff `e8cf1554c..270ea17f1` whole and the code round each flagged line.
+- The build: NOT-STARTED. The go-on for builds came at 09:41.
+- The mends: IN-PROGRESS. One so far, made by reading before the first compile (the list below).
+- The product, read from itself, and its three hashes: NOT-STARTED.
+- The turn's script and its halt list: NOT-STARTED.
+- The hosted turn: NOT-STARTED.
+- The two decisions (the three marked-text overrides; the hearing of the four attribute calls): PENDING, the turn's.
+- The reds: none read yet.
+- The closing report of pieces 1 to 8: NOT-STARTED.
+
+**The mends** (one line each: the file, the error, what was changed)
+
+1. `Measuring/MeasuringRecord.swift` and `MeasuringListeningTests.swift`: one regular expression each ends in a space, which Swift's plain `/…/` form refuses; both are written `#/…/#`, the same expression.
 
 ## 5. Ledger
 

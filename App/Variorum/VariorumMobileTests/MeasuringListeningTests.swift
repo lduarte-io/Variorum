@@ -297,7 +297,7 @@ struct MeasuringListeningTests {
         #expect(difference == nil, "\(edits.rawValue): the recorder changes something the editor does")
         #expect(run.stillOurs == run.asked, "\(edits.rawValue): the storage stays the listening object")
         #expect(!run.canaryFired)
-        let told = run.record.compactMap { $0.firstMatch(of: /^  still ours (\d+) of (\d+) · missed (\d+) of (\d+) /) }
+        let told = run.record.compactMap { $0.firstMatch(of: #/^  still ours (\d+) of (\d+) · missed (\d+) of (\d+) /#) }
         #expect(told.count == 1, "\(edits.rawValue): one visit, closed")
         for one in told {
             #expect(one.1 == one.2, "\(edits.rawValue): still ours at every change")
