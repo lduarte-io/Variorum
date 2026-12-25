@@ -2087,11 +2087,11 @@ The three with no scripted break:
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
 | 1. A-1: the pins red, the mend, green, the revert verified | DONE headless: three pins, each red on its revert and green on the mend; hosted PENDING (OWED) |
 | 2. C-1: the pin red, the mend, green, the revert verified | DONE headless: both pins red on the revert and green on the mend; hosted PENDING (OWED) |
-| 3. `build-for-testing` on the final tree; the product's number and code hash | IN-PROGRESS: the first build succeeded with two warnings in the new suite; they are mended, and the last build starts on this commit |
-| 4. the freeze commands' output, every hunk named | NOT-STARTED |
-| 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
+| 3. `build-for-testing` on the final tree; the product's number and code hash | DONE: at `bf2912ee1`, build 17699, CDHash `2dee6163fa57ad613c0ebdfa0a04b02945df4af2` |
+| 4. the freeze commands' output, every hunk named | DONE: only A-1's lines, in the three opened files |
+| 5. the record's end: built, tested, not verified, OWED | DONE |
 
-**Not done, first (kept current):** the app targets are not compiled with either mend; no pin has run in the app's own test host; "rename" by the mouse is not shown.
+**Not done, first:** no pin of this unit has run in the app's own test host, and the whole core package has not been run on this tree; neither state has been shown again on the screen; "rename" by the mouse is not shown. Nothing here is cold-reviewed.
 
 #### Trace A-1 (read from the code, 2026-12-25)
 
@@ -2165,6 +2165,47 @@ The mend needs `PublishSheet.swift` alone.
 From `App/Variorum/`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, under the place, 49 GB free at each start.
 
 - The first, at `babdcf3de`, 14:50 to 14:55: "** TEST BUILD SUCCEEDED **", with two warnings in the new suite (an unused result) and none in the files of the mends. The commit after it mends the two.
+- The last, of the final tree at `bf2912ee1`, 14:55:26 to 14:56:16: "** TEST BUILD SUCCEEDED **", no warning in any file of this unit. The commits after it change this file only.
+- The app of that build, never launched: `CFBundleVersion` 17699, CDHash `2dee6163fa57ad613c0ebdfa0a04b02945df4af2`, its signature verifies, its binary written 14:56:16; the carried page in its bundle still hashes to `03729a5d…9f24`.
+
+#### The freeze, run at `bf2912ee1`
+
+- *The first command (the eight whole files)* prints three files, the three this unit opened, and nothing of the other five:
+  - `WorkingCopyExportSheet.swift`, 51 added, 11 removed, four hunks: the new `WorkingCopyExportPresentation`; the `isOpening` state; the drop of a second press where the request is taken; `open`, whose body and comment moved into `adopt` (the eleven removed lines are these and the one-line `Task` it replaces);
+  - `WorkingCopyExportCopy.swift`, 6 added, one hunk: the two sentences;
+  - `WorkingCopyExportTests.swift`, 107 added, none removed, two hunks: `import SwiftUI`, and the three pins with their helper.
+- *The second command (the nine list files)* prints what it printed before: 62 added lines in 16 hunks, none removed, file by file the counts of session 4b's table, every hunk Publish…'s own.
+- Outside `notes/`, this unit changed five files since `51fc8ace9`: those three, `PublishSheet.swift` (8 added, 2 removed) and the new suite. No file under `Sources/` or `Tests/`.
+
+#### What is built, tested and not verified
+
+- *Built:* both mends, in the app of build 17699.
+- *Tested headless only,* each pin red on its behavioural revert and green on the mend; the last run over all of it: 175 tests in 26 suites.
+- *Not verified:* everything in the app's own test host; both states on the screen; "rename" by the mouse; with a real assistive client; the refusal's legibility under the panel; a take's arrow pressed in the preview after the mend (nothing of the preview changed, and the test that presses a reading's name there is green).
+- *Provisional:* P-24-M-1 as ruled; no new one.
+- *For whoever reads the finding again:* C-1 is a fault under accessibility, not of the web view (the trace). `AuthViews`, `SavepointNameField`, `TagInlineField` and the other fields that ask in `onAppear` or a bare `.task` were not looked at for the same misdirection: they stand in windows of their own shapes, and nothing here says they fail.
+- *A slip in this session's own conduct:* the place was rewritten at 14:12 to say that the stage's status is never to be read again; a run started at 14:13:37 read it once more, before the new line had been read. The check was taken out at 14:14 and every later run compares the place's line with the one last read before it starts.
+
+#### OWED to the orchestrator
+
+1. **The whole core package with the MCP target,** from the worktree's root: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`. This unit changed no file it builds, so 5088 and 1020 are what is expected.
+2. **The hosted list,** from `App/Variorum/`: the 46 suites of session 4b's record and the new one, 47, with **a floor of 400** (395, three more in `WorkingCopyExportTests`, 15 to 18, and the new suite's two, counted by TYPE):
+
+   ```zsh
+   # after FIRST=(…) of §6g, from App/Variorum/
+   FOURB=(PublishActTests PublishModelTests PublishPreviewTests PublishDoorTests)   # 10, 14, 4, 10
+   MEND=(PublishRenameKeyboardTests)                                                # 2
+   ALL=($FIRST $FOURB $MEND)
+   ../../Tools/hosted-run --targeted --evidence DerivedData/vx-24-evidence/hosted-mend --expect-at-least 400 -- \
+     xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/vx-24 \
+     -jobs 4 ${ALL/#/-only-testing:VariorumTests/}
+   ```
+
+   *Worth adding, 40 more tests (a floor of 440):* `LeftWindowsCoverageTests`, which reads every test file that makes a window; the new suite is one and carries its trait. *If the new suite is red there and green here,* the first thing to read is its own premise lines ("the sheet is read", "the page is up").
+3. **The two states on the screen,** on build 17699, as steps:
+   - *A-1.* In Write, the take panel up on a passage (⌘⇧T), then ⌘K so that the palette stands over it. File ▸ Export Working Copy…: no sheet, and the window says "Export Working Copy opens over this block’s takes, and something is open there already — close that first." File ▸ Publish… in the same state: its own sentence. ⎋ the palette, then File ▸ Export Working Copy…: the sheet comes over the panel. With that sheet up, File ▸ Export Working Copy… once more: the same first sentence (it stands in the panel's one place). Close the panel; the sheet from File in Write; with it up, File ▸ Export Working Copy…: "Export Working Copy is already open in this window.", if the row can be pressed at all. Two quick presses with nothing open: one sheet and no sentence.
+   - *C-1, by accessibility.* The publish sheet; the focus put in the preview (a press inside it); "rename" by accessibility: the focus reads as the field; typed words are the name; ⎋ puts "Original" back and the sheet still stands with its choices; "rename" again on a fresh sheet; a name typed and ⏎: kept, nothing published.
+   - *C-1, by the mouse.* The same press by the mouse at the button's place, the preview holding the keyboard before it. The old code fails only while the window is read by accessibility, so the walker's own reading makes this the harder case, not the easier one. Then, with the field gone, a press on a reading's name and on a take's arrow in the preview, as before the mend.
 
 ## 7. Ledger
 
