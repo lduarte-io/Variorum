@@ -6106,21 +6106,134 @@ at the clock.
 
 *(The reader's: LIVE STATUS first. Read, and nothing built, run or fixed.)*
 
-**Not done:** every row marked PENDING below has not been read yet.
+**Not done:** the log reader was read and not run, so its new lines are judged from its code and from the readings on file. Four things in §10.25 cannot be read back from the disk any more and rest on
+its word: the first builds' four hashes, that build's `TK2SpikeUITests` log, each build's start time, and the counts of other builds and of free space. Everything else in §10.26 was read.
 
-#### LIVE STATUS (the sanity pass, reader; opened 2026-12-25, 06:03)
+**In one line:** no blocker, no major, one minor and seven nits; nothing changes what a test judges, what the reader counts, or what the app does.
+
+#### LIVE STATUS (the sanity pass, reader; opened 2026-12-25, 06:02)
 
 | # | Commit | State |
 |---|---|---|
-| 1 | `fab6166f1`, the third rise test | PENDING |
-| 2 | `edea82d47`, the log reader's checks | PENDING |
-| 3 | `9560634e4`, the comparison's code off | PENDING |
-| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, the comment pass | PENDING |
-| 5 | `db9d4a107`, two sentences of the layout tests | PENDING |
-| 6 | `c2a2fbb0f`, three helpers removed | PENDING |
-| 7 | `f7224be80`, one branch in the mend's line | PENDING |
-| | The merge of main, its paths alone | PENDING |
-| | §10.25's claims | PENDING |
+| 1 | `fab6166f1`, the third rise test | READ: finding 1 (MINOR) and finding 2 (NIT), both in the printed line and not in the verdict |
+| 2 | `edea82d47`, the log reader's checks | READ: the five changes are as asked; finding 7 (NIT) |
+| 3 | `9560634e4`, the comparison's code off | READ: nothing found |
+| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, the comment pass | READ: findings 3 to 6 (NIT) |
+| 5 | `db9d4a107`, two sentences of the layout tests | READ: nothing found |
+| 6 | `c2a2fbb0f`, three helpers removed | READ: nothing found |
+| 7 | `f7224be80`, one branch in the mend's line | READ: it is ruling 7; nothing found in it. What its neighbours still say is findings 1 and 2 |
+| | The merge of main (`9d17c8760`), its paths alone | CHECKED: no file under the three phone folders |
+| | §10.25's claims | CHECKED against git and the disk: finding 8 (NIT); the rest hold |
+
+#### The findings
+
+| # | Severity | Where | What is wrong, and the mechanism as traced |
+|---|---|---|---|
+| 1 | MINOR | `MobileCaptureBoxRiseUITests.swift:232`, and its comment at 211 to 213 | **The line can say SEEN of a page that was left short.** It takes "the box settles at the ordinary height" as proof that the room was changed again. That holds only while the box's height follows the room. In `MobileShelfLayout.split` it does not when the six-line floor decides: with the room on file (380) and rows of 220 points or more (four books and one door, or three and two), the ordinary box is max(380 − 190, 204) = 204, and in a page left 20 short it is max(400 − 200, 204) = 204 as well. So any shortfall over 2 and up to 28 that nobody mended prints "SEEN: the page came out 20 short, and its room was changed again". By §10.21's ruling 1 that line closes the question as held, where the true one ("left so") is a stop and a ticket for the shell. **What it does not touch:** the verdict; the shortfall of 52 that is on file (204 against 216, told apart); the run that was read (484 and 484, another branch). It needs a library of three or four books, and the simulator's had two |
+| 2 | NIT | The same function, `:230` and `:234` | **Two more sentences say more than their inputs.** (a) "NOT SEEN: … the keyboard's whole room" is chosen from the pages and the keyboard's top alone. It is relative to the ordinary rise, which nothing checks for having had the whole room, and it does not look at the box: with equal pages and a box that settles lower, the shell did take room away on this rise, and the line says NOT SEEN. (b) "came out N short, and was left so" is the last `else`, so it also covers a box that settles between the two heights, or below the ordinary one: a room changed in part, or by more than the shortfall, was not "left so". No road to either is known, and the heights stand beside the sentence in the line |
+| 3 | NIT | `MobileQuickNote.swift:1036` to `1038` | "⏎ opens the note at any height, **so the box holds ONE wrapped paragraph**". The box can hold several: only a change of exactly one inserted newline is a Return (`isTypedReturn`, 381), a paste keeps every newline it carries, and `aBulkPasteKeepsItsNewlines` holds the box's text at "one\n\ntwo". The file says so itself at 43 to 47 and 369 to 380. The old sentence said it too; the pass wrote it again, as a consequence. True as: no typed newline, so the height is about wrapping |
+| 4 | NIT | `MobileShelfView.swift:207` to `209` | "when that row does not exist — an account with no Journal, or one she deleted". Two reachable cases are missing, and the nearer one is this row's own door: the daily Journal's menu offers Archive in Delete's place (`rowActs`), and `Queries.bookshelf` leaves archived books out. The other is standing in a wing that is not the Journal's (`books` is the wing's, `dailyBookID` is not). The code is right in all of them: it asks whether the row is there |
+| 5 | NIT | `MobileShelfView.swift:5` to `6` | The header gives the top line as "the wing's name and the Settings gear". It also carries the New Note glyph (260), as the comment at 248 to 250 says |
+| 6 | NIT | `MobileShelfView.swift:163` to `165` | "never a computed `Binding(get:set:)`" has lost its reason. The pointer that went (`§15's trap (a)`) led to it: a dialog bound through one never presents. The pointer that stays leads to a second rule, whose own comment says that this one "names a SYNTAX". The reason still stands in `notes/plans/mobile-round-2.md` §15 and in `MobileTrashTests`' header. This is the one necessary thing the pass took away |
+| 7 | NIT | `vm-296-keyboard-log.py:120`, and `:17` | "A tap has one of each" is what the brief assumed, and §10.22's reading made it false: on all 128 taps the start is written twice, and Contacts' ask twice on all 44. The reader stays as it is by §10.21's ruling 19, so this is for whoever brings the control back. For the same reader, line 17 names a test class that is no longer in the tree and does not name `e781300f1`, which has it |
+| 8 | NIT | §10.25, "For the gate", under the hosted table | "The run changes no other hosted file but the one comment." True when written, not since `db9d4a107`: against main the run now touches `MobileQuickNoteTests.swift` and `MobileShelfLayoutTests.swift` (comments in both) beside its own `MobileShelfOpeningTests.swift` |
+
+**SUSPECTED, and older than this run:** `MobileShelfLayoutTests.swift:30`, in the paragraph commit 5 edited, calls 430 × 932 "an iPhone 16 Pro Max". As far as I know that phone is 440 × 956, and 430 × 932 is the
+16 Plus's. The device's own list would settle it. Nothing asserted there turns on the name.
+
+#### 1 · The test (`fab6166f1`, with `f7224be80`)
+
+- **What Piece A asks and no more: yes.** One launch; an ordinary tap and its way back (124 to 128); New Note, the keyboard standing, Back (130, 192 to 206); the tap (132). One file under `App/`, no line of the app, of the
+  shared case or of the two older tests; `faults(ofTheRise:)` is not in the diff.
+- **The right rise: yes.** `up` is read from `rise`, the record of the "after-note" tap, from its caret on (134), and only `up` is judged (137). `tapAndRead` holds the record to that one tap. The mend's line takes the two rises in the order it
+  prints them.
+- **Can it pass when it should fail?** Not that I could trace. A box that opens in the longer room and is then cut gives a height above the one it settles at, or a fall: both are faults. A box open at the caret gives the whole page's height first, a
+  fault. One that never opens is a fault. The one green that is not a clean bill is a page left short and never mended, and ruling 1 reads the printed line for that: which is why finding 1 is a minor and not a nit.
+- **The premises: yes.** The two it adds say PREMISE, as do the ones it inherits from the class; the shared case's two say INCONCLUSIVE, by ruling 2.
+- **The line, input by input:**
+
+| The inputs | It says | True of them? |
+|---|---|---|
+| Any of the six heights missing | NOT TOLD: the probe is missing a height | Yes |
+| The two keyboards' tops differ | NOT TOLD: the two keyboards do not stand alike | Yes |
+| The page given more than 2 less (`f7224be80`) | NOT TOLD: the page was given N less than on the ordinary rise | Yes |
+| The page alike within 2, the box alike | NOT SEEN: … the keyboard's whole room | Yes if the ordinary rise had it. On the run read it did: 484 is what is left of the page above a top at 546 |
+| The page alike within 2, the box not | The same | Not known to be: finding 2 (a) |
+| The page more than 2 longer, the box alike | SEEN: … its room was changed again | Yes while the box follows the room; **no at the floor: finding 1** |
+| The page longer, the box higher by all that the longer room gives | NOT SEEN: … was left so | Yes |
+| The page longer, the box in between or lower | The same | No: finding 2 (b) |
+
+#### 2 · The log reader (`edea82d47`)
+
+1. A doubled "asks" or "starts" spoils its tap: made (119 to 136). They are counted over the whole tap, within its 1.4 s and before the next touch, so a start before the announcement counts. The announcement's and the standing's own check gives the
+   same taps and the same words as before.
+2. Contacts' taps after a sheet or an alert, in a timed turn: made (277 to 280), from the sheets line on and in that run alone. It does the same for Settings, which the brief did not name; Settings stands in Contacts' place, and §10.22 says so.
+3. A `--load` name no run has: stops before the log is read (208 to 210).
+4. The new line: made (356 to 364), with the numbers and no verdict. It is left out when check 8 has failed.
+5. `LEAN`'s comment: right against the clip's lines on file (ours 67, 66, 66, 64, 65; Contacts' 51, 55, 56; Settings' 52, 52, 53). The number itself is unchanged.
+
+- **Nothing else it counts has changed.** The one line more is `check 5`, which ruling 5 accepts. Its `on-file` reading now prints the doubled lines where it printed "whole"; that column decides nothing.
+- **No tap is dropped or counted for another reason.** The only new reasons are 1 and 2, and no old reason went.
+- **It parses what the tests print: yes,** against the class at `9560634e4^`: the tap's line (its lines 181 to 193: number, field, kind, `epoch`, `bundle`, and for our fields `announced` and `up`, "none" included) and the sheets line (256), whose third
+  number, the system's alerts, the reader counts too, as it did.
+
+#### 3 · The removal (`9560634e4`): nothing found
+
+- **Nothing that `e781300f1` added under `App/` survives,** so there is no survivor to name: the class's file is gone, and `git diff e781300f1^ 9560634e4` on the probe and the tap suite is empty.
+- **Nothing that stays was changed:** no other file under `App/` is in the commit.
+- **No name is left** in a tracked file outside `notes/`: the class, `TapBareField`, `bareField…`, `bare-field`, `VM296_`, `VM296-KEY`, "bare field" and the test's own name, searched over the whole tree.
+
+#### 4 · The comment pass (`07a56b365`, `5bc13c95a`, `ff0475b7d`)
+
+**The proof, run by me at `34538fb1f`:** "comment-only: NO — 2 of 11 changed file(s) not comment-only: …/MobileTapProbe.swift, …/MobileCaptureBoxRiseUITests.swift", the two that are code by ruling, and no other. At `ff0475b7d` it says YES
+for 10 files and at `db9d4a107` YES for 11, line for line as §10.25 has it.
+
+- **True of the code beside it?** Every changed comment was read in its file. All are, but for findings 3, 4 and 5.
+- **Every pointer opened.** Right: QUESTIONS #191 and #194; P-47-6 (`notes/QUESTIONS.md`); C-4a-2 (the same); R-260-11; R-47-1; R-pre13u-1; SW-1 and SW-5; VM-225; VM-273; A5-1, A5-3, A5-7, A5-8, R26 and R27 (`notes/plans/mobile-round-2.md` §11, §40,
+  §41); `vm-296-open-trace.md`, whose candidates are its §7; and every identifier in backticks, each found (`wait`, `file()`, `adopt`, `ownsTheWholeNote`, `MobileStarredView`, `deleteBookPresented`,
+  `theWritingFloorIsAGuaranteeInEveryShelfState`, `MobileKeyboardFloor`). **P-296-F2 and P-296-F3 are found in this record only** (§10.9's rulings 3 and 4): `notes/QUESTIONS.md` gets them at the merge, which is still owed.
+- **The wait:** no comment in the ten files says that it is the system's, iOS's or the keyboard's own. **The after-a-note test:** none calls it a pin, or red on the old tree. The nearest is the rise suite's header (11 to 13), "that first height is
+  what this is red on", said of the class's rule and before that test is named.
+- **What the comment rule still puts out, left in the nine files:** no date, no words of hers in quotes, no batch, round, finding or status word, no section number of this record, no tombstone, no claim about the Mac. More than one ruling id stands in some
+  comments, by ruling 5.
+- **Each removal of two lines or more, net,** and whether anything necessary went:
+
+| File, at the line that stands now | What went | Necessary? |
+|---|---|---|
+| `MobileCaptureBoxOpenUITests` 9 | The section numbers of two records | No |
+| `MobileQuickNote` 277 | The pattern's name, borrowed from the Mac's pad | No |
+| 322 | Why a belt is kept, said a second time | No; the first reason stands |
+| 332 | "Deliberately local, not hoisted": the Mac has no such surface, and where the function would move | No; a claim with no pin, and a plan |
+| 662 | That the box is the likeliest first write | No |
+| 895 | The ownership argument | No; it stands whole at `ownsTheWholeNote`, which is named |
+| 1032 and 1040 | The Mac shelf's opposite rule; "collapse only when empty" as the other arm | No; the arm is QUESTIONS #194, now named |
+| 1138 | Who asks for the two shapes | No; it was false |
+| 1164 | "a tap anywhere lands the caret" | No; the measured note on the height stays |
+| `MobileShelfLayout` 8 and 23 | Her R27 words; the earlier reading; the keyboard opt-out's history | No; why the shelf does not opt out stands at 15 to 21 |
+| 54, 86, 116, 155 | Her words; what the metrics came from; an old provisional; the starred rows' parameter | No |
+| `MobileShelfView` 5, 10, 16, 26, 38 | The header's history; who had the cursor before; the Library's field as a precedent; the star's message slot | No |
+| 63 and 362 | Two tombstones: the Trash's second door, the starred section | No |
+| **163** | **Why a computed `Binding` is out** | **Yes, in part: finding 6** |
+| 207, 248, 255, 298, 321 | Her words, batch ids, the retired Pin door | No; for 207 see finding 4 |
+
+No oracle explanation and no measured note was removed or weakened: the three in `MobileQuickNote` (the held restore, the caret after it, the field's height) and the one in `MobileShelfView` (the row's 17 points) stand as they were.
+
+#### 5, 6 and 7 · The three small commits
+
+- **`db9d4a107`: nothing found.** Both sentences are true. `HostedSurface` makes its window from a frame alone, and `MobileShelfOpeningTests` listens for a keyboard in the same window, with the real field holding the caret in one of its tests, and fails on
+  one. A software keyboard does rise in the UI tests, whose readings are on file. The two files that still have the wide sentence are the two that ruling 6 names, and no third.
+- **`c2a2fbb0f`: nothing found.** At its parent, `fromCaret` is read by nothing, `count(_:_:)` by `fromCaret` alone, `moment(_:)` by nothing; the only reader of a snapshot in a test takes `.runs`, and the UI tests read the JSON through a type of their
+  own. `Stage`, `Moment` and `counts` are still read. Twelve lines, no other.
+- **`f7224be80`: nothing found.** Two lines, the branch and its sentence, in the place and the words of ruling 7. The judged rule, the premises and the other branches are as they were.
+
+#### The merge, and §10.25's claims
+
+- **The merge:** `git diff` of `9d17c8760` against its first parent names no file under `VariorumMobile/`, `VariorumMobileTests/` or `VariorumMobileUITests/`. It does change `App/Variorum/Shared/SyncSession.swift`, which the phone compiles: main's.
+- **The commits** exist, in the order and at the times given, and hold what §10.25 says; no trailer on any.
+- **The logs** on disk end `** TEST BUILD SUCCEEDED **`, at 05:46:24, 05:56:13, 05:56:38, 05:58:57 and 05:59:23, as quoted; the UI build's last log has the "Removed stale file … PlugIns" line.
+- **The four products' hashes,** taken again now, are the last table's: `24d507b82c0c6df6`, `45d0ed1c6e1493a4`, `3471700cce509494`, `9e87e08ef3940599`. The run files' counts are as given.
+- **No line under `App/` changed after `f7224be80`,** and none of the app's, of `Shared/`, of the hosted tests or of `Sources/` after `c2a2fbb0f`. So the products are the branch's code.
+- **The gate's counts:** 5 and 8 hosted tests, three cases in the one named, and nine UI tests in seven classes. All as given, but for finding 8's sentence.
 
 ## 11. Ledger
 
