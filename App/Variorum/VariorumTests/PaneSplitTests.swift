@@ -487,10 +487,11 @@ struct PaneSplitDoorTests {
 @MainActor
 @Suite("A detail unmounting under the split's new trigger (13f batch 4)", .leftWindowsLetGo)
 struct PaneUnmountTests {
-    /// **THE GATE'S CONDITION (c)(2).** Clicking the other pane makes this
-    /// one read-cheap, which unmounts its detail — a path that already
-    /// existed (a sidebar click during a ceremony does it) but that the
-    /// split gives a NEW trigger. The backstop is `teardown()`'s
+    /// **THE GATE'S CONDITION (c)(2).** A detail goes away with text still in
+    /// its buffer when its pane goes elsewhere, a sidebar click during a
+    /// ceremony among them, and when its window stops being the key one, which
+    /// draws its notes read-cheap. (Clicking the other pane takes
+    /// nothing down: this one keeps its surface.) The backstop is `teardown()`'s
     /// `finalizeWork`, which flushes through the post's own autosave
     /// coordinator while holding the model alive. Pinned, not assumed.
     @Test func aDetailUnmountingUnderAFocusMigrationStillLandsItsText() async throws {

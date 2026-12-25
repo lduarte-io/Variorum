@@ -312,11 +312,11 @@ final class ShellRouter {
     ///
     /// **RULE TWO — a park is SPENT WHEN IT LANDS** (`spendLanding`), because
     /// a RE-MOUNT is not a navigation: the detail view applies the landing in
-    /// `onAppear`, and the shell re-mounts it whenever the pane stops being
-    /// the live one — a split's other pane taking focus, a second window
-    /// becoming key — neither of which passes through a navigation door. An
-    /// unspent park therefore re-threw her to the block a door named an hour
-    /// ago every time she came back (round 2's MAJOR).
+    /// `onAppear`, and the shell mounts it again whenever its window has
+    /// stopped being the key one and is key again, which passes through no
+    /// navigation door. (A split's other pane taking focus mounts nothing: the
+    /// pane beside it keeps its surface.) An unspent park would re-throw her to
+    /// the block the door named every time she came back.
     private func park(_ landing: BlockLanding?, mode: ModeLanding? = nil) {
         blockLanding = landing
         // VX-303 (R-U1a-2): the mode rides the same park — set and expired
@@ -390,7 +390,7 @@ final class ShellRouter {
     func spendLanding(for containerID: String) {
         if blockLanding?.containerID == containerID { blockLanding = nil }
         // VX-303 (R-U1a-2): the mode rides the park, so it is spent with it —
-        // a re-mount (a split's focus round trip) is not a door and restores
+        // a re-mount (its window key again) is not a door and restores
         // the remembered mode, which the arrival has already written.
         if modeLanding?.containerID == containerID { modeLanding = nil }
     }
