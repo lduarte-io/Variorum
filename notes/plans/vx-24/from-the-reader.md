@@ -2,6 +2,26 @@
 
 Kept current. Each handover of the reader's page is listed with what was checked on receipt (`proof-with-the-reader.md` §3). The newest is the one this run pins. The page's bytes are not in this repo yet: the batch that builds the publish sheet carries the page that is current then.
 
+## The page, fourth handover (2026-12-25, 00:25) — CURRENT; its side's cold review of it is not done
+
+| | |
+|---|---|
+| Version line | `<meta name="variorum-reader" content="0.1.3">` |
+| Size | 34,290 bytes |
+| SHA-256 of the page | `03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24` |
+| The slot's instructions | SHA-256 `cc823112c8da0a3629707c226e3c5c5c37af773d1afcfc758e5287d67245cb8c` (3,000 bytes); its lead says only the version line changed |
+| Where | `public/variorum/reader/variorum-reader.html` in the site repo's worktree, at its local commit `5366b97` |
+
+**Checked on receipt, in the page's bytes, by this run (00:25):** the SHA-256 and the size are the ones sent; the version line occurs once; the opening tag `<script type="application/octet-stream" id="variorum-edition">` occurs exactly once and the element is empty; the page holds none of the 198 distinct lines of ten characters or more found in any string or key of the Mac's own exchange files and of every JSON file under the reader's test folders that reads as UTF-8 (128 files); no path of the machine it was built on, no `http://` or `https://` address, and no name of the site. The instructions' and the shared folder's README's SHA-256 and sizes are the ones sent. Not checked by this run: the 104 shared files against the README's table (its lead did, at 00:24).
+
+**What changed from 0.1.2, as its lead gave it:** only which files are refused (S-1 to S-7); nothing a reader sees and no new word. **Its lead's own gate on it** (00:16 to 00:24, a clean tree, one headless Chromium): "tests 558 · pass 558 · fail 0"; the whole walk "150 checks, 0 failed". Its cold review of this page comes next: if a finding changes the page's bytes, a new version comes with its hash. What the earlier handovers say the publish sheet's web view must do stands for this page.
+
+**The shared cases are handed over.** `scripts/fixtures/edition/shared/` in that worktree: 104 files, read by their bytes (some are not UTF-8, some hold escapes that must stay escapes); `README.md` there (19,649 bytes, SHA-256 `b93faa64aa3dfe63eb109d3bf88075bcf87ab913ce21479e9a63b7e194a6681e`) is the table: each file's name, whether both sides open or refuse it, what it is, its SHA-256. 79 to refuse, 25 to open. A case is changed in `make.mjs` there and never in a file. Its side's answers to the two probes: a trailing comma is refused (`s4-trailing-comma.json`); an unknown value nested 600 deep opens (`s4-opens-600-deep.json`). Both rows stand only once the Mac's own answers are measured.
+
+**One difference from what the two leads agreed, waiting on the Mac's measurement.** S-5 as built refuses a broken character in ANY string of a file, the keys and values of fields the reader does not know included; the words agreed for S-5 list the strings of the known fields. S-6 is built the same way, as its agreed words already say. Four cases rest on that reading and the table marks them not yet settled by both sides: `s5-first-half-in-unknown-field.json`, `s5-second-half-in-unknown-key.json`, `s6-in-unknown-field.json`, `s6-in-unknown-key.json`. If the Mac's parser opens any of them, its lead is told: then that side changes or the rule is restated.
+
+**Three places where agreed rules meet, as built on its side, each waiting for the Mac side's yes or no (NOT answered yet: they are answered with the Mac's measurements, in the unit that builds the shared rules):** (a) S-1, S-4, S-5 and S-7 refuse with the plain sentence whatever the file's kind, so a working copy with a doubled key or a broken character gets the plain sentence and not the working copy's own; S-6 alone is for a published file, and a sound working copy still gets its own sentence. (b) A title made only of U+0000 is refused by S-6, not read as no title by S-3. (c) `variorum: 1.5` gets the plain sentence, not the unknown-number one.
+
 ## The seven shared rules, as the reader's side builds them (given by its lead on 2026-12-24 at 23:48)
 
 For the Mac's unit that builds S-1 to S-7 (the plan's §6i; she said on 2026-12-24 that the two leads may settle these cases, §6). Nothing here was checked against the reader's files by this run yet: the brief for the Mac's unit reads them first.
@@ -11,10 +31,10 @@ For the Mac's unit that builds S-1 to S-7 (the plan's §6i; she said on 2026-12-
 - **S-3's blank rule, the exact set.** A string is blank when nothing is left after removing EVERY character, anywhere in it, that has the Unicode White_Space property, or is U+0000, or is one of U+200B, U+200C, U+200D, U+2060, U+FEFF. (White_Space: U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000.) It is not a trim of the ends: a letter between spaces is not blank and is shown as written. It applies to a reading's name and a callout's kind (blank: the file is refused) and to a title (blank: reads as no title).
 - **S-7.** The top-level `variorum` is written as a whole number, with no fraction and no exponent: `1` only today; `1.0`, `1e0` and `1.0000000000000001` are refused. It is checked on the raw text by the same scan as S-1.
 - **S-4.** UTF-8 only; a UTF-8 byte-order mark at the very start is accepted and is not part of the text. Its side's answers to the two probes (a trailing comma; an unknown value nested 600 deep) are measured by its builder.
-- **The one shared test file does not exist yet.** It is being built under `scripts/fixtures/edition/shared/` in that worktree: one small file per case, and a README table giving for each whether both sides open or refuse it, with its SHA-256. Some cases are not UTF-8 and some hold escapes that must stay escapes, so they are read by their bytes.
-- **Owed by the reader's side, when its builder has reported and its gate has passed:** the shared folder's path and hashes; its answers to the two probes; page 0.1.3 with its hash and size; and a plain yes or no on whether 0.1.3 differs anywhere from what the two leads agreed (its builder stops and says so rather than read a rule two ways).
+- **The shared cases were handed over on 2026-12-25 (the fourth handover, above).** As first said, they were being built under `scripts/fixtures/edition/shared/` in that worktree: one small file per case, and a README table giving for each whether both sides open or refuse it, with its SHA-256. Some cases are not UTF-8 and some hold escapes that must stay escapes, so they are read by their bytes.
+- **Since handed over (above); what was owed when this section was written:** the shared folder's path and hashes; its answers to the two probes; page 0.1.3 with its hash and size; and a plain yes or no on whether 0.1.3 differs anywhere from what the two leads agreed (its builder stops and says so rather than read a rule two ways).
 
-## The page, third handover (2026-12-24, 17:14) — CURRENT
+## The page, third handover (2026-12-24, 17:14), replaced by 0.1.3 above
 
 | | |
 |---|---|
