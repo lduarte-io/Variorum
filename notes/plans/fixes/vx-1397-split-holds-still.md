@@ -886,7 +886,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Not done so far: no pin has been seen green on the fix, and no existing pin has been run on it. `SideColumnRestsTests` has never run. The mended pins are written and NOT COMPILED (the Mac is held quiet since 18:03).*
+*Not done so far: no pin of this batch has been seen green on the fix; `SideColumnRestsTests` has never run; the mended pins have never run. Of the existing pins only the twelve timed types have been run on the fix (leg 2a).*
 
 | Piece | State |
 |---|---|
@@ -896,21 +896,40 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The gate | RULED (`cef507023`): fix 2. Its condition, that the shell agree, is met |
 | The fix | COMMITTED, `3373ff7fe`, `917c524f8` and `402e4c272`, one file: `Core/Views/SideColumn.swift`. Unchanged since |
 | Leg 1, today's code | RAN 17:57 to 17:59 and DID NOT END BY ITSELF: one case red by name, then the test host hung in the case's own clean-up. Traced and mended, below |
-| The pins | MENDED (`d79f95347` and after), NOT COMPILED: one shared helper, `VariorumTests/ColumnTurns.swift` |
+| Leg 2a, the fix | GREEN (18:02 to 18:05, run by the orchestrator from `new`, a quiet Mac, the app in front): `✔ Test run with 95 tests in 14 suites passed after 147.712 seconds.` |
+| The pins | MENDED and compiled (`5b75c6157`), NOT RUN: one shared helper, `VariorumTests/ColumnTurns.swift` |
 | Leg 2's list | `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
-**No build of this batch is running.** The products `old` and `new` under `App/Variorum/DerivedData/vx1397-v1435-variants/` are the orchestrator's to run from and are not touched; `new` holds the FIRST form of the pins.
+**No build of this batch is running, and no revert is in the tree.** Under `App/Variorum/DerivedData/vx1397-v1435-variants/`, **the turns still owed run from `old-2` and `new-2`**; `old` and `new` hold the first form of the pins and are kept only as what leg 1 and leg 2a ran.
 
 | Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
 |---|---|---|
 | `old`, today's code with the first form of the two suites | `d163f432f`, built 16:42 to 16:45 | `82d80a1146a4268d` · `3caf35ca30c32f61` |
 | `new`, the fix, the first form | `402e4c272`, built 17:07 | `e1376dbd16fae18e` · `1df47ce8c8fe1efd` |
-| `new-2`, the fix, the mended pins | PENDING | |
-| `old-2`, today's column, the mended pins | PENDING | |
+| **`new-2`**, the fix, the mended pins | `5b75c6157`, built 18:07 to 18:08 | `a2b27c898da4a92c` · `70a1a2412b7b5f1b` |
+| **`old-2`**, today's column, the mended pins | the same with R-old, built 18:08 to 18:12 | `7e32ed6c3c19e713` · `1817f94f320a8f01` |
 
-**One revert, named before it starts (not started): R-old.** `old-2` is this branch's tree with `App/Variorum/Variorum/Core/Views/SideColumn.swift` put back to `3373ff7fe~1`, built once, its products set aside, and undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
+`new` and `new-2` are one app: no file of the app changed between them, and the linker's own identity is the same in both (`CA620FA6-E7A5-3506-9237-C7F0701ABE20`); the hashes differ by the signing. So leg 2a, which holds none of the changed pins, stands for `new-2`.
 
-**Next, on the orchestrator's word:** build the tree, set it aside as `new-2`; R-old, set aside as `old-2`, undone; then READY for a short run on `old-2`, the watcher at 30 seconds of a still log.
+**One revert, named before it started; built once and UNDONE at 18:12: R-old.** `old-2` is this branch's tree with `App/Variorum/Variorum/Core/Views/SideColumn.swift` put back to `3373ff7fe~1`, built once, its products set aside, and undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
+
+**The turns still owed** (exact commands in the head of `notes/plans/vx-1397/v1435-run.zsh.txt`):
+
+| Leg | Products | What | `@Test` | Minutes | Expected |
+|---|---|---|---|---|---|
+| 1 again | `old-2`, the watcher at 30 s of a still log | `SideColumnRestsTests`, `PagedReadBesideANoteTests`, `SplitPaneLivenessTests` | 15 | 9 | RED by name, case by case, and the run ENDS BY ITSELF with its close line. The table below |
+| 2b | `new-2` | the 160 types that judge no time | 974 | 21 | green |
+| 3 | `new-2` | `SplitPaneOverdrawTests`, `SplitBookTests` | 3 | 8 | RED for U3 as today, to batch 0's numbers |
+
+**What leg 1 should show, case by case** (written before it runs; "red" is "never came to rest", on paper and off screen):
+
+| Test | Red | Green |
+|---|---|---|
+| `SideColumnRestsTests.atEveryWidthAPaneCanHave` | both edges: about 14 widths leading, 20 trailing | none |
+| `PagedReadBesideANoteTests.theThreePressesLeaveTheAppAnswering` | the laptop's even split in every form, the large window with its divider at 0.77 and 0.76, the column at 500 | the large window's even split, the divider at its floor (0.85), the column at 240 |
+| `….theColumnBroughtBackOverThePagesRests` | brought back, both voices | folded away |
+| `….aBooksPagesLeaveTheAppAnswering` | at 519: Study with the navigator at 250, 300, 360, Terminal perhaps at 300 and 360; at 560: 300 and 360; at 600: 360 | the navigator at its first width, everywhere |
+| `SplitPaneLivenessTests` | `aWaitingPanesPagesListenToNoArrow`, both ways | the other ten |
 
 #### Leg 1 on today's code (17:57 to 17:59), and what hung
 
