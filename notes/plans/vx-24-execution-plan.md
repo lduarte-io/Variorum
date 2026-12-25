@@ -1383,7 +1383,7 @@ So 59 of the 104 differ: of the 79 to refuse 53 open; of the 25 to open one is r
 
 PROVISIONAL with their alternatives, to be listed in the record's table: ruling 2 (the alternative: refuse to publish a passage whose frame holds U+0000, naming it) and ruling 4 (the alternative: a decoder of the Mac's own with no bound, so that the Mac opens what the page opens).
 
-**Part 2, BUILD: LIVE STATUS (begun 2026-12-25 at 01:12).** No revert is in flight.
+**Part 2, BUILD: LIVE STATUS (begun 2026-12-25 at 01:12).** REVERTS IN FLIGHT from 01:26, in the working tree only, over the commit this line came in with: parts of `VariorumFileScan.swift`, `PublishedFile.swift`, `Publishing.swift`, `WorkingCopyExport.swift` and `Operations+WorkingCopyImport.swift` are taken out to see each check go red. `git restore` of those five files puts them back.
 
 | Piece | State |
 |---|---|

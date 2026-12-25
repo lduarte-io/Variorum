@@ -279,7 +279,10 @@ struct SharedRulesTests {
         func publish(_ note: VariorumFile.Note, _ change: (inout Publishing.Choices) -> Void = { _ in }) throws -> Published {
             var choices = Publishing.defaults(for: note)
             change(&choices)
-            return try VariorumFile.published(from: try VariorumFile.data(for: try Publishing.publish(note, choices).file))
+            let file = try Publishing.publish(note, choices).file
+            let read = try VariorumFile.published(from: try VariorumFile.data(for: file))
+            #expect(read == file, "what is published is what is read")
+            return read
         }
         for (scalar, _) in Self.invisible {
             let alone = String(scalar), says = escape(scalar)
@@ -469,6 +472,7 @@ struct SharedRulesTests {
         for depth in [512, 600, 100_000] {
             expect(.refused(.notJSON), nested(depth, "[", "]"), "\(depth) lists")
             expect(.refused(.notJSON), nested(depth, #"{"a":"#, "}"), "\(depth) objects")
+            #expect(throws: VariorumFile.Failure.notJSON, "\(depth), by the scan itself") { try VariorumFileScan(nested(depth, "[", "]")) }
         }
     }
 
