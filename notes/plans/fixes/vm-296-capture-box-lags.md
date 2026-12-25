@@ -6431,6 +6431,55 @@ each run its own result line and `hosted-run`'s verdict, word for word; executed
 issues by test; this run's two suites; any failure first; your commit. "Run" and "recorded" are the words for what
 you did: "tested" is the orchestrator's word once it has read the lines.
 
+#### Turn 1's readings (2026-12-25)
+
+**The speed leg was not run.** Step 2's verdict was "ZERO EXECUTED (2)" with 9 minutes of the claim left. The halt for that verdict asks for 26 minutes or more for a retry and otherwise says shut
+down, release, report; so there was no retry and no step 3.
+
+- **The claim:** given as held since 07:30:51 and ending at 08:05:51. Released at 07:56:16 ("STAGE RELEASED (was 'vm-296-capture')"). No renewal was used.
+- **The device:** iPhone 17 Pro, iOS 26.2 (23C54), `<simulator-udid>`, its first boot. **The tip:** `985ac1175`, the tree clean at the start and at the end.
+- **The settle:** boot and "Finished" 07:31:04 to 07:31:28; the daemon's `disable` and `bootout` both exit 0; two sleeps of 180 s, ended 07:37:31.
+- **The load:** before step 2 "load averages: 2.74 7.77 6.66"; after it "load averages: 6.91 4.80 4.72". `meta.txt`: "other builds at the start: none".
+
+| Run | Start | End | Its own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|
+| The whole phone target (`gate-phone`) | 07:37:36.653 | 07:55:58.942 (the result line stands at 07:53:43 in the log) | "Test run with 1359 tests in 245 suites passed after 958.197 seconds with 6 known issues." | "VERDICT: ZERO EXECUTED (2) - 1344 test(s) executed over 1 run(s)" |
+| The speed leg (`gate-speed`) | not started | | | |
+
+**`result.txt`, its lines word for word** (the folder's path left out):
+
+```
+the command's exit: 143 (STOPPED BY hosted-run AFTER ITS VERDICT)
+HANG AFTER THE VERDICT (VX-1313): the run's verdict line had stood 129.5 s and for the last 121.2 s the run wrote nothing and used no CPU; xcodebuild (pid 23371) was sampled into hang-23371.sample, then stopped; the verdict below is read from the console log
+suites: named 0 · the log's Swift Testing suite starts 243 · its XCTest suite starts 0
+  executed 1344 (passed 1344, failed 0, expected failures 0) - skipped 0 - from the console log (distinct names; may undercount)
+  note - the bundle's test tree could not be read (Error: Failed to create a new result bundle reader, underlying error: Info.plist at …/gate-phone/result.xcresult/Info.plist does not exist, the result bundle )
+  note - the bundle's summary could not be read (the same error)
+  ZERO EXECUTED - 1344 executed in all, under the expected 1346
+VERDICT: ZERO EXECUTED (2) - 1344 test(s) executed over 1 run(s)
+hosted-run exit: 2
+```
+
+**Counted from the console log by `grep`, beside the script's count:**
+
+- 1346 lines of a test started and 1346 of a test passed; 1344 different names. Two names start twice, each in two suites, and all four passed: `nothingSeededIsJournalShaped()` (in
+  `MobilePerfWalkTests.swift` and `MobileTutorialWalkTests.swift`) and `thePlanStaysCheapAtTwentyThousandBlocks()` (in `MobileCrossBlockEditTests.swift` and `MobileWholeBlockDeleteTests.swift`).
+- 244 suites started, 244 passed, 1 skipped.
+- Failures: none found. No line has the failure mark "✘" and none says "failed after". `meta.txt`: restarts 0, new crash reports 0, Problem Reporter none.
+- The log's last line is "** BUILD INTERRUPTED **".
+
+**This run's two suites:**
+
+```
+✔ Suite "Shelf layout — the box opens once: the rule" passed after 0.028 seconds.
+✔ Suite "Shelf layout — the box opens once: the rendered shelf" passed after 16.266 seconds.
+```
+
+**The known issues, by test, six in all:** `noFilterDoorIsShrunkToFitEvenAtDisplayZoom()` 2, `theRealLibrarysRowFitsWithoutShrinkingAtDisplayZoom()` 2,
+`anEmptyAccessibilityTreeIsDiagnosedRatherThanReadAsAnAbsentDoor()` 2. Each of the three "passed … with 2 known issues". (Part C's `grep` prints 3 for each, since it counts that line too.)
+
+**Skipped, by suite:** 13 tests, all of the one suite "VM-66 — the speed tests run her paths (VM-65's timing layer, read; gated: TEST_RUNNER_VM66_PERF=1 — it runs alone)".
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
