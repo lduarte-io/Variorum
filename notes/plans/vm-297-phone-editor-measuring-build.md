@@ -3668,15 +3668,15 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 *(Opened by the orchestrator. The closer writes below this line.)*
 
-**NOT DONE at this line (2026-12-25 15:11): nothing of session B1d is compiled, built or run, by this session or by the one before it.** Step 1 of the closer's brief is WRITTEN; the build waits for its word.
+**NOT DONE at this line (2026-12-25 15:16): nothing of session B1d has RUN.** It is BUILT, at the first attempt and with no mend (step 2); the one hosted turn waits for its go.
 
 | Step | State |
 |---|---|
 | Read in | done: the brief's list in its order, and the code it names |
-| 1. The input language read again (D-43, (b)) | WRITTEN and pushed at `6d93dc8c3`; whether it compiles, and what it shows, PENDING |
-| 2. The build, the product's names and its three hashes | not started: waits for the build's word |
-| 3. READY | not started |
-| 4. The one hosted turn | not started |
+| 1. The input language read again (D-43, (b)) | written at `6d93dc8c3`, BUILT; what it shows, PENDING on the turn |
+| 2. The build, the product's names and its three hashes | BUILT 15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **", one build, no mend |
+| 3. READY | written, below |
+| 4. The one hosted turn, in two parts (R-B18) | not started: waits for its go |
 | 5. The visit read, the closing report | not started |
 
 **Step 1, as written.** Where the opening line reads "not told", the recorder asks the text view again in `selectionTold`, the hook both selection callbacks already call after the app's own line, right after the selection's own line. The first time a language is told it is one line of its own, and it is not asked for again:
@@ -3694,6 +3694,39 @@ language    input language en-US · the text view had told none until now
 **The written code, read for what will not compile or will fail.** Every type, label and access the new code uses was held against its definition, the script of the hosted tests was followed by hand through the editor's code, and the pure tables were worked out by hand. Nothing found; nothing mended. This is a reading and not a compile. What only the turn can show: whether a display link ticks in the hosted app within the 40 ms the script leaves for it, whether the made block stays out of the slots until the test asks, and whether the simulator's two selection callbacks come as the script takes them to.
 
 **The D-3 check at `6d93dc8c3`** (`git diff --name-only 6408d89d6 HEAD`): under `App/Variorum/Shared/` exactly `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`, with no line of it removed; nothing under `Shared/Protection/`, `Sources/` or `Server/`; not `AppBootstrap.swift`, not `VariorumMobile.entitlements`, not `MobileEditTrace.swift`.
+
+#### Session B1d, the closer: BUILT, and READY for the one hosted turn (written 2026-12-25 15:16)
+
+**The build.** One, at `526fb75d7` (its code is `6d93dc8c3`), 15:13:39 to 15:15:18 on 2026-12-25: exit 0, "** TEST BUILD SUCCEEDED **". The hosted scheme, `-configuration Debug`, `nice -n 10`, `-jobs 4`, into the existing folder; read before it: no other compiling program, 49 GB free. No compile error, so no mend; no warning in a file of this effort's. Its log is `b1d-turn-1/build-1.log` in the ignored evidence folder.
+
+**The product, read from the product:** `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1).
+
+| What | SHA-256 |
+|---|---|
+| the app's code, `VariorumMobile.debug.dylib` | `5f3c8e4c2af03f1522a5453148cd70e34dc439c04b6e96681c71c69d25ecff57` |
+| the hosted tests' binary, `VariorumMobileTests` | `abdc9a217c6723f462aa21b3d25a5652ab744bc09d9ddc796c1fcc78dd669f03` |
+| the launcher, `VariorumMobile` | `00e60b33290a56d50a8922220488733e59ec87bcb3701675a056695c256e39bd` |
+
+The app's code has moved from session B1c's `f6171ad5…`, as it must: it now holds this session's.
+
+**The turn,** on `b-phone-measure` alone (shut down as this is written, nothing booted): 30 minutes asked, in two parts (R-B18). No launch of the app outside the test runner's host. Each line is a command of its own, after `source b1d.zsh`.
+
+| Part | Command | Expected |
+|---|---|---|
+| one | `up 300` | `"com.apple.intelligencetasksd" => disabled`; two times five minutes apart; `(Booted)` |
+| one | `load` | the load, written down |
+| one | `hosted ours 32 $OURS`, `stops ours` | "Test run with 32 tests in 6 suites passed" |
+| one | `hosted listening 3 MeasuringListeningTests`, `stops listening` | "Test run with 3 tests in 1 suite passed" |
+| one | `hosted takes 30 $TAKES`, `stops takes` | "Test run with 30 tests in 2 suites passed" |
+| one | `hosted scans 34 $SCANS`, `stops scans` | "Test run with 34 tests in 11 suites passed" |
+| one | `hosted editor 189 $EDITOR`, `stops editor` | "Test run with 189 tests in 29 suites passed" |
+| one | `visitfile` | one `measuring-visit-….txt` copied into `b1d-turn-1/`; then the turn's first part ends, the device left up: "TIMED PART NEXT" and the load |
+| two, TIMED | `load && hosted timed 5 MobilePerfWalkTests`, `stops timed` | the load under ten; "Test run with 5 tests in 1 suite passed" |
+| two | `down` | `(Shutdown)`, no device listed as booted |
+
+293 tests in 50 suites in all. The numbers of ours, the listening suite, the two takes suites and the timed one are counted in the source at this tip; the scans' and the editor suites' are the earlier turn's result lines. "Test run with N tests" counts a skipped test too, so the `skipped` lines are read beside it.
+
+**What halts it, the device left up as it is:** `up` refusing (the device not shut down, an app that draws devices running, a proxy set, no boot); a "STOP: " of the build's own other than "STOP: editor stop" (`stops`, added to the script for this and tried on an earlier turn's logs); any system prompt or crash window, which nobody answers; a second run that executes nothing after one fresh boot and one retry. The timed run does not start with the load at ten or over. A red is read and not repeated, and does not stop the runs after it. Nothing ends the app on purpose.
 
 ## 5. Ledger
 
@@ -3763,3 +3796,4 @@ language    input language en-US · the text view had told none until now
 - 2026-12-25 15:04 — session B1d's writing turn ended at `fd7eebf61` (15:01), nothing compiled; its shared-file lines, its hooks and its turn's script read by the orchestrator, its three answers and three questions ruled (D-43). The writer is closed at "written" (the harness's figure 521,119; R-B17) and a fresh closer is briefed for one small addition, the build, the mends, the one hosted turn and the closing report. The build waits for the stage coordinator's word.
 - 2026-12-25 15:11 — session B1d's closer has read in; the input language read again until the text view first tells one (D-43, (b)) is written with its hosted test, at `6d93dc8c3`. The written code read against the types it uses: nothing found that will not compile. Nothing compiled, nothing run. Next: the build, on its word.
 - 2026-12-25 15:13 — the closer of session B1d has read in and written D-43's (b) (tip `884e4f381`, nothing compiled); read and accepted by the orchestrator (D-44). The stage coordinator has given the build's word; the turn runs in two parts (R-B18) and is placed from about 17:00 or in a gap. The closer builds next.
+- 2026-12-25 15:16 — session B1d is BUILT, at the first attempt and with no mend (15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **"); the product's names and its three hashes read from the product. READY for its one hosted turn in two parts (R-B18), 30 minutes, `MobilePerfWalkTests` timed. Nothing has been booted, installed or run.
