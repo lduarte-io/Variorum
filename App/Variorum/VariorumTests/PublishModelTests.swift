@@ -76,19 +76,22 @@ struct PublishModelTests {
         #expect(model.face?.edition.piece.readings.map(\.name) == ["Night"])
     }
 
-    /// Where no reading is left ticked, the first one ticked opens.
+    /// Where no reading is left ticked, the first one ticked opens, though the
+    /// note's own stands first in the list.
     @Test func theFirstReadingTickedOpens() async throws {
-        let was = PublishValue.note([("Opening", ["A."])], lenses: [("Night", [:])])
+        let was = PublishValue.note([("Opening", ["A."])], lenses: [("Night", [:]), ("Dawn", [:])])
         var choices = Publishing.defaults(for: was)
-        choices.readings = [.lens("l0")]
-        choices.opening = .lens("l0")
-        // The one Lens that went out is gone, and another was unticked then.
+        choices.readings = [.lens("l1")]
+        choices.opening = .lens("l1")
+        // The one Lens that went out is gone, and Night was unticked then.
         let memory = Publishing.Memory(choices, for: was, PublishValue.key(was))
-        let model = await PublishValue.model(PublishValue.note([("Opening", ["A."])]), remembering: memory)
+        let model = await PublishValue.model(
+            PublishValue.note([("Opening", ["A."])], lenses: [("Night", [:])]), remembering: memory)
         #expect(model.shown == .stopped("No reading is ticked. Tick the one a reader should get.") && !model.canPublish)
-        model.set(.note, ticked: true)
+        model.set(.lens("l0"), ticked: true)
         await model.settled()
-        #expect(model.opens(.note) && model.canPublish)
+        #expect(model.opens(.lens("l0")) && !model.isTicked(.note) && model.canPublish)
+        #expect(model.face?.edition.piece.readings.map(\.name) == ["Night"])
     }
 
     // MARK: - A passage of one take
