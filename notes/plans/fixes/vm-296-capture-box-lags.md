@@ -3677,11 +3677,11 @@ reading: the test code, the probe's, the mend's printed lines and one of its kep
 | Piece | State |
 |---|---|
 | W1 · The pass, proposed | DONE (`92b99c0ec`), and ruled: §10.15's closing block, six rulings (`340a1cf61`), both of the proposal's questions accepted |
-| W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | BUILT on both trees (`bef4d775b`); not run (PENDING, W6) |
+| W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | BUILT on both trees (`bef4d775b`); TESTED green on both 2026-12-25 (W6); not walked |
 | W3 · `MobileCaptureBoxCaretUITests.swift` off the branch | DONE (`8ad5fc1c4`, whose message is wrong: it says it names the revert; it holds this deletion and these rows, and no revert was applied then): one deleted file. Nothing but this record and the handoff names it, by a search of the test targets, the app, `Tools/` and the Xcode project |
 | W4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | BUILT 2026-12-24, 23:43:07 to 23:43:58, by §7's bullet for the sixth lead's takeover: four times `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees and is the two on file; the UI test bundle is the same in both; two tests a tree. Under "The build" |
 | W5 · The turn's commands, "#### The stage turn, in order" | WRITTEN: about 11 minutes of a 20-minute claim, `p-old-rise` and `p-new-rise` |
-| W6 · The stage turn, by a fresh runner (§10.17) | NOT STARTED: waits on the claim |
+| W6 · The stage turn, by a fresh runner (§10.17) | RUN 2026-12-25, the claim from 00:02:37 and released at 00:13:16: two tests executed of two on each tree, each as predicted. The pin red on today's tree and green on the fix; the words test green on both, the letter at the finger. No run repeated. Under "The second pass's readings" |
 
 No revert is in flight. (One was, until 23:43:38 on 2026-12-24, for the first two builds.)
 
@@ -3835,6 +3835,54 @@ grep -h 'VM296-TAP|' $E/p-old-rise/console.log $E/p-new-rise/console.log > ../..
 - (Tried on the last turn's two folders: each command finds its lines.) **A passing words test does not print its value:** green is the reading "one twox three.". A red one
   prints what it read, in the "is not equal to" line.
 - **What to write:** §10.17 says it. The printed lines go in with it, in the file the last command makes.
+
+#### The second pass's readings (2026-12-25)
+
+**Every test went as predicted, on both trees.** No halt was met: no "PREMISE" and no "INCONCLUSIVE" line in either run, none executed 0, none was
+repeated, no line was changed. Nothing here is walked, and nothing was timed. (The "Not done" line at this section's head is the build's; this is
+the turn it waited for.)
+
+**The turn.** The claim from 00:02:37; the device up by 00:02:56, `intelligencetasksd` off (it was not running: `bootout` found no such process),
+accessibility armed, five minutes settled (load at 00:08:03: 5.10, 13.35, 9.92); the runs from 00:08:03 to 00:13:04; the device shut down, then the
+claim released at **00:13:16**. One other build was running on the machine at the start of each run, by the metas. (`p-old-rise`'s meta counts two new crash
+reports and names `AppIntentsLiveEntityService`, a system service and not the app.) Both folders are under `App/Variorum/DerivedData/vm-296-s-evidence/`;
+the runs' own lines are from `console.log`.
+
+| Run | Tree | Executed of named | The run's own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|
+| `p-old-rise` | today's | 2 of 2 | "Executed 2 tests, with 2 failures (0 unexpected) in 136.695 (136.717) seconds" | "VERDICT: RED (1) - 2 test(s) executed over 1 run(s)": 1 passed, 1 failed |
+| `p-new-rise` | the fix | 2 of 2 | "Executed 2 tests, with 0 failures (0 unexpected) in 136.464 (136.487) seconds" | "VERDICT: GREEN (0) - 2 test(s) executed over 1 run(s)" |
+
+(The two failures are the pin's two assertions, in one test.)
+
+**Test by test, beside its prediction**
+
+| Test | Today's tree: predicted, read | The fix: predicted, read |
+|---|---|---|
+| **The pin,** `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | RED, **RED** for the reason named: "THE RISE", all four taps "handed 542, above the 248 it settles at" and "it fell from 542 to 248 while it rose"; "THE WAY BACK", all four "it grew from 248 to 542 while it folded" | GREEN, **GREEN** |
+| **The words test,** `testHerWordsAndTheCaretStandThroughARise` | GREEN, **GREEN** | GREEN, **GREEN** |
+
+**The words test's value after the letter: "one twox three." on both trees.** A passing run does not print it; it is what the test's equality held, so the
+letter landed after "two", at 7 of 14, and neither at the start nor at the end. The press is in both logs as the point asked for ("TextField[0.00, 0.00] ->
+(52.0, 11.0)"), into a box folded to 84 that opened to 248 after it, and the letter was typed about four seconds after the press (4.1 and 4.5 by the logs), the opening over. So
+**52 points in gives the word's far end, as the reading's 44 did,** expected in §10.15's ruling 1 and now read, once on each tree. It is XCTest's press at a
+point on a simulator; a real finger on a phone was not read.
+
+**The heights** (each line "settles at" its last number)
+
+| Leg | Today's tree | The fix |
+|---|---|---|
+| `words-back`, tap 1 (the folding) | 542, 84, 84, 84 | 248, 84, 84, 84, 84 |
+| `words`, tap 2 (the press on the word) | 542, 248, 248, 248 | 84, 84, 84, 84, 248 |
+| `rise-first`, tap 1 | 542, 248, 248, 248 | 84, 84, 84, 248, 248 |
+| `rise`, taps 2, 3 and 4 | 542, 248, 248, 248, each | 84, 84, 84, 84, 248, each |
+| `rise-first-back` and `rise-back`, taps 1 to 4 | 542, 84, 84, 84, each | 248, 84, 84, 84, 84, each |
+
+**The settled height is 248 on both trees, and the folded one 84.** The words test's two lines are the predicted ones to the number. On the fix the launch's
+first tap opened one pass sooner than the later ones, inside the difference the prediction allows; it did so on Unit F's first turn too (§10.13, "The mend's readings").
+
+**Not run in this turn:** the hosted suites, the tap, the Open and the launch suites (ledger row 19). Every line the instrument printed is in
+`notes/plans/fixes/vm-296-second-pass-readings.txt`.
 
 ### 10.17 Unit F — the second pass's stage turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
