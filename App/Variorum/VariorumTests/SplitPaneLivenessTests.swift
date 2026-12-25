@@ -279,34 +279,40 @@ struct SplitPaneLivenessTests {
     /// pages go with it, and she presses for them again when she is back.
     @Test(arguments: [true, false])
     func aWaitingPanesPagesListenToNoArrow(_ keepsWaiting: Bool) async throws {
-        try await withBothMounted(keepsWaiting: keepsWaiting) { shell in
-            await shell.setMode(.read, in: 1)
-            let monitors = { SplitShell.views(PageTurnKeyMonitor.MonitorView.self, in: shell.hosting).count }
-            try shell.press(segment: 1, ofSwitch: 0, in: 1)
-            try #require(await shell.wait("the page, with its own switch") { shell.segmented(in: 1).count == 2 })
-            #expect(ReadModeView.rememberedFace(postID: shell.b.id) == .read, "the premise: `read` was pressed")
-            @MainActor func showPages() async throws {
-                try shell.press(segment: 1, ofSwitch: 1, in: 1)
-                try #require(await shell.wait("the pages, drawn and listening") {
-                    monitors() == 1 && !shell.leaves(in: 1).isEmpty
-                })
-            }
-            try await showPages()
-            let left = shell.leaves(in: 1)
-            for trip in 1...3 {
-                await shell.activate(0)
-                #expect(monitors() == 0, "trip \(trip): an arrow in the other pane turns nothing here")
-                #expect(shell.leaves(in: 1) == (keepsWaiting ? left : []), "trip \(trip): the waiting pane shows the leaves she left")
-                await shell.activate(1)
-                guard keepsWaiting else {
-                    try #require(await shell.wait("the page again") { shell.segmented(in: 1).count == 2 })
-                    try await showPages()
-                    #expect(shell.leaves(in: 1).map(\.shows) == left.map(\.shows), "trip \(trip): the same words")
-                    continue
+        // The pages are where a side column that never rests would hang the host.
+        try await ColumnTurns.counted(ReadModeView.indexColumnWidthKey, least: Double(NoteIndexColumn.minimumWidth)) { turns in
+            try await withBothMounted(keepsWaiting: keepsWaiting) { shell in
+                turns.begin(in: shell.window)
+                await shell.setMode(.read, in: 1)
+                let monitors = { SplitShell.views(PageTurnKeyMonitor.MonitorView.self, in: shell.hosting).count }
+                try shell.press(segment: 1, ofSwitch: 0, in: 1)
+                try #require(await shell.wait("the page, with its own switch") { shell.segmented(in: 1).count == 2 })
+                #expect(ReadModeView.rememberedFace(postID: shell.b.id) == .read, "the premise: `read` was pressed")
+                @MainActor func showPages() async throws {
+                    try shell.press(segment: 1, ofSwitch: 1, in: 1)
+                    try #require(await shell.wait("the pages, drawn and listening") {
+                        monitors() == 1 && !shell.leaves(in: 1).isEmpty
+                    })
                 }
-                #expect(monitors() == 1, "trip \(trip): and they listen again")
-                #expect(shell.leaves(in: 1) == left, "trip \(trip)")
+                try await showPages()
+                let left = shell.leaves(in: 1)
+                for trip in 1...3 {
+                    await shell.activate(0)
+                    #expect(monitors() == 0, "trip \(trip): an arrow in the other pane turns nothing here")
+                    #expect(shell.leaves(in: 1) == (keepsWaiting ? left : []), "trip \(trip): the waiting pane shows the leaves she left")
+                    await shell.activate(1)
+                    guard keepsWaiting else {
+                        try #require(await shell.wait("the page again") { shell.segmented(in: 1).count == 2 })
+                        try await showPages()
+                        #expect(shell.leaves(in: 1).map(\.shows) == left.map(\.shows), "trip \(trip): the same words")
+                        continue
+                    }
+                    #expect(monitors() == 1, "trip \(trip): and they listen again")
+                    #expect(shell.leaves(in: 1) == left, "trip \(trip)")
+                }
             }
+            let endless = turns.endless, said = turns.said
+            #expect(!endless, "the contents column never came to rest: \(said)")
         }
     }
 

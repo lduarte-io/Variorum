@@ -30,6 +30,9 @@ struct SideColumnRestsTests {
     /// can have in a laptop window and well past it.
     @Test(arguments: [HorizontalEdge.leading, .trailing])
     func atEveryWidthAPaneCanHave(_ edge: HorizontalEdge) async {
+        let silence = SilenceEndsTheHost(after: 20)
+        silence.listen()
+        defer { silence.stop() }
         var restless: [String] = []
         for pane in stride(from: CGFloat(300), through: 1_000, by: 7) {
             let page = PageAsWideAsItsLabel()

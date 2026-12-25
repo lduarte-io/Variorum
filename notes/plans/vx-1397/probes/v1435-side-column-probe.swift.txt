@@ -17,6 +17,11 @@
 //                 remembered width 240 from its own thread (does that end it?)
 // break=count     the 500th report of the LINE's place writes that width, on the
 //                 main thread, from inside the loop (does that end it?)
+// after=restore   once the row rests, the window is closed and the remembered
+//                 width taken away again, as a test puts a setting back
+// after=empty     the same, but the closed window's view is taken out first
+// page=label      the page of SideColumnRestsTests in place of the bar: it stops
+//                 asking for more after 600 questions (does that end it?)
 // silence=N       how long the watchdog waits before it calls it (6 s)
 
 import AppKit
@@ -163,6 +168,28 @@ struct Pages: View {
     }
 }
 
+@MainActor final class LabelPage {
+    var asked = 0
+    var gaveUp: Bool { asked > 600 }
+    func width(offered: CGFloat) -> CGFloat {
+        asked += 1
+        guard !gaveUp else { return offered }
+        return max(offered, 236 + 7 * max(1, ((offered - 116) / 14).rounded(.down)))
+    }
+}
+@MainActor let labelPage = LabelPage()
+nonisolated(unsafe) var usesLabelPage = false
+struct LabelLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 200))
+        guard size.width.isFinite else { return size }
+        return CGSize(width: MainActor.assumeIsolated { labelPage.width(offered: size.width) }, height: size.height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews { subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
 // MARK: - The note and the panes
 
 struct Note: View {
@@ -177,7 +204,9 @@ struct Note: View {
                     Text("the masthead").frame(maxWidth: .infinity).padding(.horizontal, 24)
                     VStack(spacing: 0) {
                         HStack { Text("outline"); Spacer(minLength: 8) }.padding(.horizontal, 16)
-                        Column(kind: kind) { Pages(line: line, mono: mono) }
+                        Column(kind: kind) {
+                            if usesLabelPage { LabelLayout()() { Color.clear } } else { Pages(line: line, mono: mono) }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -223,6 +252,7 @@ enum Probe {
         let kind = option("column").flatMap(Kind.init(rawValue:)) ?? .today
         let breaks = option("break") == "defaults"
         countBreaks = option("break") == "count"
+        usesLabelPage = option("page") == "label"
         let patience = Double(option("silence") ?? "6") ?? 6
         let line = option("line") ?? (mono ? "pages 1–2 of ~7 — the second note" : "pages 1–2 of ~12 — SPLIT n")
         UserDefaults.standard.set(Double(option("remembered") ?? "0") ?? 0, forKey: rememberedName)
@@ -261,6 +291,19 @@ enum Probe {
             RunLoop.main.run(until: Date().addingTimeInterval(0.02))
         }
         say("RESTS")
+        if usesLabelPage { print("  the page was asked \(labelPage.asked) times; it \(labelPage.gaveUp ? "GAVE UP" : "never had to give up")") }
+        if let after = option("after") {
+            window.orderOut(nil)
+            window.close()
+            if after == "empty" { window.contentView = NSView() }
+            print("the window is closed\(after == "empty" ? " and emptied" : ""); the remembered width is taken away")
+            UserDefaults.standard.removeObject(forKey: rememberedName)
+            for _ in 0..<20 {
+                log.alive()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            }
+            say("AFTER THE CLEAN-UP: answers")
+        }
         UserDefaults.standard.removeObject(forKey: rememberedName)
         exit(0)
     }
