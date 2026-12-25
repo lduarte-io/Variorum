@@ -23,7 +23,9 @@ kept; no build before the architect's word.
 
 *The fifth lead's context, by its own log:* about 108,000 tokens when the seat opened; about 247,000 at the
 takeover, with this plan read by the sections named; about 316,000 after the app's own preflight (21:44). At
-450,000 it finishes the piece in hand to a clean seam and asks for a successor.
+450,000 it finishes the piece in hand to a clean seam and asks for a successor. The mend's builder (one session: the proposal
+at `cd70ece13`, then written and built at `3c616b219`) closed at about 435,000 tokens (22:02) and is not to be
+resumed; the mend's turn is a fresh runner's (the record's §10.14).
 
 *What the reading list let this seat leave out.* Of the record: §3.1 to §3.10 (§3.9 is read when her phone's
 readings arrive), §4, §10.1 to §10.8 but for the first readings' frame table of the recorded tap, §13, the two

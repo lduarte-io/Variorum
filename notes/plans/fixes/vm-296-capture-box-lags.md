@@ -3384,6 +3384,52 @@ done
 - **Then the verdict,** by the table "How the answer is read", in its words. It is a reading and not a judgment of the app: whose it is, and what
   follows, is the architect's (§10.12's rulings 2 and 3).
 
+### 10.14 Unit F — the mend's stage turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
+
+**You are the runner of the mend's stage turn in the run VM-296.** One session. Work only in `~/dev/variorum-vm-296` on
+the branch `vm-296-capture-box-lags`. You write no app code and no test code and you build nothing: both trees'
+products stand. If a run seems to need a code change or a build, you stop and report.
+
+**What you are running.** Two of Unit F's own new tests were red on both trees (§10.10, "The turn's readings"). They
+are mended in test code and both trees' products are built with the mended tests (§10.13, "The build"). Your turn
+shows three things: that the pin is still red on today's tree and green on the fix; that the two mended tests are
+green on both trees; and, as a reading that judges nothing, where a tap leaves the caret (§10.13, Piece 1).
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 whole (the bullet for
+the fifth lead's takeover is the stage holder's terms; the last bullet is the environment traps); in §10.10, "The
+turn's readings" down to the rulings under them (the messages on file that today's tree is expected to repeat); §10.11
+from "The terms for builds" to its end (the rule for every command line, the turn's terms and the checkpoint rules
+bind you as written; its two stops and its halts 2 to 5 are replaced by this section's and §10.13's); §10.12 with the
+architect's rulings under it; §10.13 whole ("The stage turn, in order" is your commands, "The stage turn proposed" is
+what each test should say); `notes/SessionResiliencyProtocol.md`; `Tools/hosted-run --help` and
+`Tools/assert-tests-ran --help`. Not the app's code, beyond what a failing line sends you to.
+
+**Two stops.**
+
+*Stop 1, "ready for the claim line": read in, then part A of "The stage turn, in order", and nothing more.* The tree
+clean and on the tip the orchestrator names; the two libraries' hashes as §10.13 has them, different from each
+other; no evidence folder `n-*` standing; the device shut down. Boot nothing, run no test, launch nothing, build
+nothing. Report those four facts and that you can start within two minutes.
+
+*Stop 2, under the claim: parts B and C.* You are resumed with the claim's end time. The claim `vm-296-capture` is
+then already held: you never claim. Run part B's steps 1 to 4 in order, each run through `Tools/hosted-run` as
+written. When the device is shut down, release with `cd ~/dev/variorum && Tools/stage release --who vm-296-capture`
+and note the time from `date`. Then part C, and write the readings under "#### The mend's readings" at the end of
+§10.13 as that section says, LIVE STATUS row N5 flipped in the same commit, committed by path and pushed.
+
+**Halts:** §10.13's five, as written there. **A test that goes other than predicted is the result, not a reason for a
+second run** (the stage holder's word): the one retry is only for a launch that executed 0 tests after one fresh
+boot. Never past the claim's end. No line is edited in the turn.
+
+**What you report, and in which words.** "Built", "tested" and "walked" are three different things; nothing in this
+turn is walked. For each of the six runs: its evidence folder, the run's own result line copied from its
+`result.txt` or console log, the tests executed against the tests named (8, 2 and 1 on each tree: eleven of eleven),
+and `hosted-run`'s verdict line. Then **each test's outcome beside its prediction, on both trees,** and first of all
+any that went other than predicted. The text-size test's two numbers. The caret reading's six lines for each tree,
+as printed, and its verdict in the words of §10.13's table "How the answer is read", marked SUSPECTED where the table
+does not decide it; where the kept pictures and the clips are (they stay local, in the gitignored folders the
+commands name). The time the claim was released.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
