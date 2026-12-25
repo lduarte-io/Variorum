@@ -426,13 +426,12 @@ struct BlocksAreaView: View {
         }
     }
 
-    /// The page's one message line: what the page itself did, else what a
-    /// card's own act did, unless a drop has spoken since. Not private: the
-    /// drop pins read the line as it is drawn.
+    /// The page's one message line: what the last act did, the page's own or a
+    /// card's. Not private: the drop pins read the line as it is drawn.
     func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
         if let said = area.receipt { return (said, false) }
         if let refused = area.lastError { return (refused, true) }
-        if area.dropSpokeLast { return nil }
+        guard area.cardSpokeLast else { return nil }
         if let said = model.receipt { return (said, false) }
         return model.lastError.map { ($0, true) }
     }
@@ -611,7 +610,7 @@ struct BlocksAreaView: View {
     /// Not private: the drop pins act on a card through it.
     @discardableResult
     func cardActs(_ area: SnippetsAreaModel, _ act: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
-        area.clear()
+        area.clear(onCard: true)
         return Task { await act() }
     }
 

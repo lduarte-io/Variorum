@@ -296,9 +296,10 @@ final class SnippetsAreaModel {
     /// A drop's receipt goes by itself: with its undo entry, or on the clock.
     @ObservationIgnored private var receiptEntry: Int?
     @ObservationIgnored private var receiptClock: Task<Void, Never>?
-    /// The page spoke last, for a drop: once those words have gone the line is
-    /// empty, and a card's older ones do not come back up under it.
-    private(set) var dropSpokeLast = false
+    /// A card's own act was the last. Only then does the line draw a card's
+    /// words: the window keeps them past the page, so an older act's would come
+    /// back up whenever the page has none of its own.
+    private(set) var cardSpokeLast = false
 
     init(session: AppSession) {
         self.session = session
@@ -497,7 +498,6 @@ final class SnippetsAreaModel {
     /// `notes/plans/vx-1361/walk-1-snippets-line.md`).
     func say(_ outcome: ImportModel.Outcome) {
         clear()
-        dropSpokeLast = true
         guard !outcome.refusing else {
             lastError = outcome.words
             return
@@ -517,11 +517,11 @@ final class SnippetsAreaModel {
         if receiptEntry == entry { receipt = nil }
     }
 
-    /// The last act's words go: another act begins, here or on a card (whose
-    /// own words the line draws after these).
-    func clear() {
+    /// The last act's words go: another act begins, the page's own or a card's
+    /// (`onCard`), whose words the line then draws.
+    func clear(onCard: Bool = false) {
         lastError = nil
         receipt = nil
-        dropSpokeLast = false
+        cardSpokeLast = onCard
     }
 }
