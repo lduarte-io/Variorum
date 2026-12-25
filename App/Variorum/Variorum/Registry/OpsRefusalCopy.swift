@@ -451,8 +451,8 @@ nonisolated extension OpsRefusalCopy {
         macWords(for: error) ?? message(for: error, roads: .mac)
     }
 
-    /// **The Mac's plain sentence for a failure that is no operations
-    /// refusal** — a store read that failed, an error no table words. A face
+    /// **The Mac's plain sentence for a failure nothing words** — a store that
+    /// failed under an act, a refusal no table has a sentence for. A face
     /// whose own words end there says this, never the error's text, and the
     /// detail goes to the unified log as private text. The Mac's own
     /// sentence: the phone's plain fallback reads the same, but the phone's

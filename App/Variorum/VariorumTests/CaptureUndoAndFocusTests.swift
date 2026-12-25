@@ -226,8 +226,8 @@ struct CaptureUndoHistoryTests {
     /// **RED ON OLD** (the identity cell and the `#require` — which stops the
     /// old tree BEFORE its ⌘Z, the one that raised `NSRangeException` there):
     /// the host clears the box programmatically (an EMPTY filing — a
-    /// whitespace-only or tokens-only capture keeps the box on screen with the
-    /// caret in it), and the box's history ends with the words it described.
+    /// whitespace-only capture keeps the box on screen with the caret in it),
+    /// and the box's history ends with the words it described.
     /// The history is the box's OWN, never the window's (P-VX179-U3-4,
     /// carried: undo is per area — P-U4-1).
     @Test func aProgrammaticClearEndsTheBoxsOwnHistory() async throws {
