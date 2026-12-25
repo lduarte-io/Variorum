@@ -2823,7 +2823,7 @@ Two that were there, given at the launch and kept nowhere: `-VariorumMeasuringRe
 | the device was erased, or the app taken off it | the turn's first launch, with no test runner and nothing looking, must say "root: shell", and its own log line must say that it OPENED a library, not made one; that library's short id is kept |
 | the product has another identifier or keychain group, so another container | the identifier, the name and the entitlements read from the product before READY; the runner installs the same files from the same folder as the first launch did, their hashes read at step 0 |
 | the store went between two launches | before each run and after it, the library's two files are in their place (their names, sizes and dates are read, and nothing is opened) |
-| another test of the same target starts the app (two of them can press through a words card) | each run names its one test by its whole name; no copy of the device is made (`-parallel-testing-enabled NO`) |
+| another test of the same target starts the app (`MobileKeyboardRevealUITests`' tests can press through a words card) | each run names its one test by its whole name; no copy of the device is made (`-parallel-testing-enabled NO`) |
 | the runner's own install of the app gives it an empty container, the one moment a script cannot look into | the app itself: every launch of this turn, the first and the runner's, carries `-MeasuringLibraryStands`, so with no store in its place it ends before it can make a library, and no words exist to be shown |
 
 After each run the log is read again: every launch since then must have opened that same library, or the turn halts. And the driver asks nothing of the screen before the app has said "ready", which it can say from the shell alone.
