@@ -1,7 +1,58 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34).**
+
+**READY FOR A NINTH LEAD AT THE SEAM "ROUND 1 RULED ON; THE FIX ROUND BUILT; ITS TEST'S TURN PLACED", drafted
+2026-12-25 at 03:44 with its open slots marked PENDING. This block is the newest word in this file. The block
+"READY FOR AN EIGHTH LEAD" below it stands but for what this one replaces: its lists of what to read by piece, of
+the two contract sections' bullets, of the one board tool and its call, and its machinery lessons all hold. The
+eighth lead stays in the seat until the ninth has taken over. A slot still marked PENDING at a takeover means the
+seam is not reached: do not take over, tell the wave's coordinator.**
+
+*What happened since 03:34.*
+- The eighth lead took over (the record's §9, its row). The run ticket's sub-issues, listed from the board itself:
+  VM-77 and VM-79, both In Progress.
+- **Round 1 of the ladder for stage 2 is ruled on** (§14.3, `ff3eca75a`): ten dispositions. No blocker and no
+  major, so it earns no second round. Done in that commit: findings 6 and 9, and the record's part of 1, 3, 4 and 5.
+  Her page was corrected the same hour for findings 3 and 4 (the allowance read on the fix's build only; what her
+  phone's own table bounds for the half second).
+- **One fix round, briefed in §10.21** (`a88c0d07a`), a fresh Opus implementer whose closeout is §10.22:
+  - Piece A, finding 1's test (ledger row 21): PENDING.
+  - Piece B, the log reader's checks (row 23), and the reader run again on both kept logs with its outcome lines
+    laid beside those on file: PENDING.
+  - Piece C, the control's code off the branch (row 24): PENDING.
+  - The build of the UI test scheme on the fix, its hashes, and the READY: PENDING.
+  - The short turn (15 minutes with the boot and the settle, claim `vm-296-capture`, `MobileCaptureBoxRiseUITests`
+    alone on the fix, three tests; the stage holder placed it at about 5:45 on 2026-12-25): PENDING.
+- **The stage holder's terms** at this takeover are §7's bullet of that name. Its later word (03:43): the reader may
+  run niced, one log copy after the other, never in the still stretch from 3:54 to its "go on", and while it runs
+  no build of this run starts; `DerivedData/vm-296-rel` is kept for the Release compile, which waits until the
+  other run has merged, with one line to the stage holder before it starts.
+
+*What is left, in order.*
+1. **Finding 1's test read.** If its turn has not run at the takeover: take the GO, start a fresh runner from
+   §10.22's "The stage turn, in order", and send each run's own line to the stage holder. **Red: stop.** Tell the
+   wave's coordinator, and tell her in plain words what that one road shows; no line of the shelf's wait changes
+   without a ruling (§14.3, finding 1). Green with the shell's mend seen in the run: ledger row 21 closes and
+   §10.10's row says what holds it. Green with no mend seen: not known, a ticket at close.
+2. **The sanity pass** by one fresh implementer over every commit after the round's base `b47e36a98` that no round
+   read, and the lead's own line-by-line check (§14.3's condition 1); the record says which. The ladder is called
+   closed only then, and only while row 23's run leaves the comparison done.
+3. **The final comment pass** by an implementer (findings 7 and 8 among it; the block "READY FOR A SIXTH LEAD",
+   item 4).
+4. **Main merged in** after the other run's merge (the stage holder sends the commit), while no builder is live.
+5. **The gate** (35 minutes, in the stage holder's queue), as item 4 of the block below has it.
+6. **The Release compile,** one line to the stage holder first.
+7. **The close** and **the ready line,** as items 6 and 7 of the block below have them, with ledger rows 21 to 24,
+   and row 22's text inside P-296-F3 for `notes/QUESTIONS.md`.
+
+*What a ninth lead reads.* As the block below lists, and of this seat's: §14.3's dispositions, §10.21, §10.22,
+ledger rows 21 to 24 and §7's two newest bullets.
+
+*The eighth lead's context, by its own log:* about 302,000 after the read-in (01:44); about 368,000 at the takeover
+(03:34); about 438,000 when the rulings, the record's corrections and the brief were in (03:44). At the builder's
+close: PENDING. At the hand-over: PENDING.
 
 **THE SEAM IS REACHED (2026-12-25, 03:31): every slot below is filled, the tree is clean and pushed, no agent, build,
 test or simulator of this run is alive, and no stage claim of this run is open.**
