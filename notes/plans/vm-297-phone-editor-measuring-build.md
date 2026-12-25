@@ -1931,9 +1931,238 @@ The road HOLDS if every context in which a real fire site can run goes on. If on
 **LIVE STATUS** (one line per piece; opened 2026-12-24 19:43)
 
 - Reading: DONE, in the brief's order.
-- Piece 2, the stop bound from the measuring build's own entry: IN PROGRESS, no code yet. The design: a `main` of the measuring build's own binds `EditorAssertionSeam.handler` around `VariorumMobileApp.main()`; nothing is bound in a test runner's host.
-- Piece 1, the three-way run: NOT STARTED. The design: the two listeners in `Measuring/`, one hosted suite that puts the three rigs through the same edits and prints the table.
-- The one build, the product read, the two scripts: NOT STARTED.
+- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. PENDING: turn 1, below.
+- Piece 1, the three-way run: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringListening.swift` and the hosted suite `VariorumMobileTests/MeasuringListeningTests.swift`. PENDING: turn 2, below.
+- The build and the product read: DONE, below.
+- The scripts of the two turns: WRITTEN below; the scan and the stop's step tried on made-up text and made-up launches; no simulator has met them.
+
+**The build.** Two, both `** TEST BUILD SUCCEEDED **`, exit 0: 19:47:04 to 19:49:11 of the tree at `15e84d7e0`, and, after a change of a few lines, 19:50:47 to 19:51:23 of the tree at `bbe7ad293`, which is the product of both turns. No compile error in either and no warning in a file of this session's. One other build ran on the machine at each start. The line, from `App/Variorum/`:
+`nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
+
+**The product, read from itself, installed nowhere** (rule 13; read as S0 does): identifier `io.lduarte.VariorumMeasuring`; display name `Measuring`; version 1.0 (1); bundle and program name `VariorumMobile`; icon `MeasuringIcon`; architectures `x86_64 arm64`. Its embedded entitlements hold the application identifier `384925MZJ6.io.lduarte.VariorumMeasuring` and ONE keychain group, the same; the shared one is absent. It carries the hosted test bundle in `PlugIns`, which S0's product did not.
+
+#### What was found while writing, said before anything rests on it
+
+1. **The brief's places 3 and 4 are expected to END the app, and no real fire site was found to stand in either** (the next listing). As remembered of Swift's own runtime and not checked against its source: a task-local bound with no task running belongs to the thread; a task made on that thread copies it; a detached task, or one made on another thread, has none. If so the road holds for every place found in the app's code, and the two deaths say only where its edge is. The turn shows whether it is so.
+2. **Two places are added to the brief's four,** because the editor really stands in them and none of the four is the same: SwiftUI's own `.task`, where a note's screen arrives, and the delivery of a database observation inside a task group of such a task, the shape of the editor's live updates.
+3. **What the code cannot answer:** whether iOS itself ever asks the gate or changes the text from inside a Swift task of ITS OWN, made off the main thread (its writing tools, dictation, completions). A stop fired there would end the app. `MeasuringStop.reachesHere` says at any moment whether the binding reaches; a record that reads it at each report would show whether it ever happens. Not built here.
+4. **One Debug stop on the editor's road is not on the seam:** the fallback canary's (`MobileFallbackCanary.assertionHandler`, a static that a caller may set). This session leaves it as it is: a fallback to TextKit 1 still ends this build.
+5. **Way 2 cannot be handed in "before the view is made" without a line in `MobileEditorTextView.make()`,** which is one of the editor's own files. The suite does it without one: for the length of the one synchronous call that builds the view, the content storage's `addTextLayoutManager(_:)` is exchanged for one that first gives it our storage. `make()` runs untouched. If way 2 is chosen, the next session needs its line there.
+6. **Both listeners' mechanics were tried in a small Mac program with no window** (their file as written, `NSTextStorage` and `NSTextContentStorage`, no editor and no view): the stock class there is `NSConcreteTextStorage`, it takes the subclass, both listeners hear both histories apart and in order, and the storage's own reports of U and V are the same as each other's in all three. That is the Mac's framework and says nothing about iOS.
+
+#### The roads to a real stop on the phone (read from the code, not run)
+
+The seam is fired from four places. Line numbers are of this branch's tree.
+
+| Fire site | Reached from |
+|---|---|
+| `desyncRecovery` (`MobileEditorViewModel.swift` 2403) | the gate's own index check (1911); five refusals inside `storageDidEdit` (2224, 2249, 2258, 2265, 2274); `programmaticReplace`'s range check (2499), called by a differential render, by `displaySlot` and by the crystallizer's rewrite of the tail; the crystallizer's two refusals (`TailCrystallizer.swift` 315, 508) |
+| the identity audit (`IdentityProjectionAudit.swift` 161) | `auditIdentityProjection` at the end of every edit (2305), of a full render (1080), of a differential one (1117), of `displaySlot` (1826), of a voice change (978), and after a block is made (`TailCrystallizer.swift` 528) |
+| "editable entry without a variant" (2362) | `recordAutosave`, from `storageDidEdit` |
+| "the cross-block route answered an arm…" (2020) | `performCrossBlockRoute`, from the gate |
+
+What each of those stands in, by how it begins:
+
+| Where it stands | Which real roads | The check's place |
+|---|---|---|
+| A callback on the main thread, no task running | the keyboard's question and the storage's report of a key; the bar's buttons, key commands and gestures; the peek's pan; a voice change from Settings; the first attach, when a view is made with a projection waiting | `timer` |
+| A task made on the main actor from such a callback, or from another such task | the clamp and the compounds a refused key schedules; the heal of a desync; the making of a block, from a key or from the idle clock; the autosave's pause, its flush and whoever listens for it; the fresh read of a deferred projection; every door that acts and then re-reads (takes, comments, structure, undo, history, lenses); the leaving; the flush as the app goes to the background | `task` |
+| SwiftUI's own `.task` | the screen's arrival: the pen, the first read, the first render and its audit | `screen` |
+| A task group's child inside it | the live updates (`start`): each delivery is a value the loop awaits, so the code after it stands in the loop's own task and never in the database's | `delivery` |
+| A detached task | none. Every `Task.detached` in the phone's and the shared code computes a value that is awaited, and none calls the editor | `detached` |
+| A main-actor task made off the main thread | none that reaches the editor. Four places could make one: the sign-in's change notice (it leads to sync, and nobody signs in to this build), the undo stack's change notice (it refreshes the menu's mirror), the copies list's notice, and the sync chain (never composed here, so no round and no flush before one) | `offMain` |
+
+**Why a test runner's host makes no library and shows no words card** (from the code): `isTesting` is true where XCTest's keys are in the environment, so `AppBootstrap.Launch.thisProcess` is `.hostingTests`; `MeasuringEntry.main` then binds nothing and only runs the app; `MeasuringStart.bootstrap()` returns `AppBootstrap()` before it makes a system or an opener; that initializer sets the state to `.hostingTests` and returns, with no key, no store and no open; and the root draws one sentence. The suites' notes are in memory. So turn 2 has no first launch, no card and no scan.
+
+#### What piece 1's suite does
+
+Three repeats of every edit set in each rig, turn about, each in a fresh made-up note in a fresh in-memory library with the same made-up ids and clock, hosted in the foreground scene's key window with the text view holding the keyboard. A follower stands between the storage and the model's own observer in all three rigs: it notes each first and final report and passes it on unchanged.
+
+- *Harmless* is: the reports, the block index, the page, the caret, the saved texts, the edit trace's lines and counters, the model's own counters and the stops fired are, line for line, the stock rig's; the canary quiet; and at the end of every pass and every edit the storage the view hands out, the one the content storage holds and its class are still the listener's.
+- *Hears* is: on each history the first pass holds exactly its two replacements, in order, each with its range, old text and new text.
+- *A miss* is a page that the heard replacements, made on a copy of it, do not give: asked at the end of every pass that changed characters and again after every edit.
+- The histories run twice over, as three blocks (`ax`, `pB`, `cy`: each history then crosses block boundaries unasked, and the editor refuses and heals) and as one block of three lines (the editor keeps them).
+- Beside the brief's (a), (b) and (c), a set (d) of UIKit's own calls, for the question whether one can pass a listener by: a bare insert, a bare delete, a replace, marked text set twice and settled, an insert with alternatives, an attributed insert, an undo, a redo.
+- Controls: the stock rig must give one reading every time; one attribute write more in a stock run must be seen by the comparison; whether the storage's own reports of U and V differ is printed.
+
+A green run says the experiment was sound, not that a candidate passed: the verdicts are the lines that begin "rig:". A second small suite, `MeasuringStopTests`, holds piece 2's handler to the real fire sites: a real desync and a real audit failure are each counted as their kind, the editor heals behind the first, and in a test host nothing is bound.
+
+#### The helper files of both turns (under `App/Variorum/DerivedData/vm-297-evidence/`, not in git)
+
+`scan.py`, the count-only scan with D-19's stopping number. It prints five sentences with whole numbers in them and nothing else; anything else is held back, and its error stream goes nowhere. Its first line is the stopping number. *Tried* on nine made-up logs (`try-scan.py`): runs of twelve numbered, one to an entry, in capitals by another process, and in a launch's file print 1; seven in a row, and one word said twelve times, print 0; a log without the launch is refused (status 3); a broken word list gives the fixed sentence (status 4); no planted word is in any output. D-19's two limits hold: a library whose words repeat one shows as a shorter run, and words with other text between them make none.
+
+```python
+# How many runs of the recovery list's words the system's log and the launches' files hold, by when. Numbers and nothing else.
+# scan.py <the word list> <control from> <first launch> <card gone> <a line the log must hold> [files...]   the log on stdin, as ndjson
+# Its first line is THE STOPPING NUMBER: runs of TWELVE or more different list words in a row, over the whole turn.
+# Status: 0 that number is 0 and the log holds the launch; 1 it is not 0; 3 the log does not hold the launch; 4 the script failed.
+import json, os, re, sys
+OUT = os.fdopen(os.dup(1), "w"); NOWHERE = os.open(os.devnull, os.O_WRONLY); os.dup2(NOWHERE, 1); os.dup2(NOWHERE, 2)
+SHAPES = [re.compile(s) for s in (
+    r"\d+", r"(?:six|twelve) or more: while a card was up \d+, elsewhere in the turn \d+, in the control \d+",
+    r"longest run: in the turn \d+, in the control \d+", r"entries read \d+, unreadable \d+, launch files \d+",
+    r"the scan failed, nothing of the log is shown")]
+def say(line):                                             # nothing but these five sentences with whole numbers in them
+    OUT.write((line if any(s.fullmatch(line) for s in SHAPES) else "a line was held back") + "\n"); OUT.flush()
+def different(run):                                        # the longest stretch of a run in which no word comes twice
+    best = low = 0; at = {}
+    for n, word in enumerate(run):
+        low = max(low, at.get(word, -1) + 1); at[word] = n; best = max(best, n - low + 1)
+    return best
+def main():
+    words, control, first, gone, witness, files = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:]
+    known = set(open(words, encoding="utf-8").read().split())
+    if len(known) != 2048: raise ValueError
+    before, turn, seen, read, bad = {}, {}, False, 0, 0
+    for line in sys.stdin.buffer:
+        try: e = json.loads(line)
+        except ValueError: continue
+        said, when = e.get("eventMessage"), str(e.get("timestamp", ""))[:19]
+        if said is None or when < control: continue
+        read += 1; bad += "compose failure" in said or said.startswith(("<Missing", "<decode"))
+        seen = seen or (when >= first and witness in said)
+        (turn if when >= first else before).setdefault(e.get("processID"), []).append((when, said))
+    for name in files:
+        text = open(name, encoding="utf-8", errors="replace").read()
+        turn[name] = [("", re.sub(r"(?m)^\d{4}-\d\d-\d\d \S+ \S+\[[^\]]*\] (?:\[[^\]]*\] )?", "", text))]
+    def runs(streams):                                     # numerals and marks may stand between the words; other letters end a run
+        for entries in streams.values():
+            run = []
+            for when, said in entries:
+                for word in re.findall(r"[a-z]+", said.lower()):
+                    if word in known: run.append((word, when)); continue
+                    if run: yield different([w for w, _ in run]), run[0][1], run[-1][1]
+                    run = []
+            if run: yield different([w for w, _ in run]), run[0][1], run[-1][1]
+    mine, control_runs = list(runs(turn)), [n for n, _, _ in runs(before)]
+    long = sum(n >= 12 for n, _, _ in mine)
+    on = lambda a, b: a != "" and a <= gone and b >= first
+    say(str(long))
+    say(f"six or more: while a card was up {sum(n >= 6 and on(a, b) for n, a, b in mine)}, elsewhere in the turn "
+        f"{sum(n >= 6 and not on(a, b) for n, a, b in mine)}, in the control {sum(n >= 6 for n in control_runs)}")
+    say(f"twelve or more: while a card was up {sum(n >= 12 and on(a, b) for n, a, b in mine)}, elsewhere in the turn "
+        f"{sum(n >= 12 and not on(a, b) for n, a, b in mine)}, in the control {sum(n >= 12 for n in control_runs)}")
+    say(f"longest run: in the turn {max((n for n, _, _ in mine), default=0)}, in the control {max(control_runs, default=0)}")
+    say(f"entries read {read}, unreadable {bad}, launch files {len(files)}")
+    if not seen or bad * 200 > read: return 3
+    return 1 if long else 0
+try: code = main()
+except BaseException: say("the scan failed, nothing of the log is shown"); code = 4
+OUT.flush(); os._exit(code)
+```
+
+`b1a.zsh`, over S1's `names.zsh`. *Tried* with the simulator command stubbed out: a stop that is passed, one that ends the app, one never fired, a STOP of the build's own, and the words card where the shell was due each gave their own line.
+
+```zsh
+# Session B1a's names, over the first turn's (names.zsh). Set TURN before sourcing: 1 or 2.
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
+E=$V/b1a-turn-${TURN:-1}; mkdir -p $E
+[[ $U == ????????-????-????-????-???????????? ]] || { print "no single device by that name: STOP"; exit 9 }
+state() { xcrun simctl list devices | grep "$U" | grep -oE '\((Shutdown|Booted|Booting|Shutting Down)\)' }
+WORDS=~/dev/variorum-vm-297/Sources/VariorumCore/Resources/bip39-english.txt
+now() { date '+%Y-%m-%d %H:%M:%S' }
+# up <seconds>: the device, with no window; the daemon off first; then the settle. The control stretch starts with it.
+up() {
+  now; [[ $(state) == "(Shutdown)" ]] || { print "HALT: the device is $(state), not shut down"; return 1 }
+  pgrep -lf 'DeviceHub.app|Simulator.app' && { print "HALT: an app that draws devices is running"; return 1 }
+  scutil --proxy | grep -E 'HTTPSEnable : 1|ProxyAutoConfigEnable : 1' && { print "HALT: a proxy is set"; return 1 }
+  xcrun simctl boot $U && xcrun simctl bootstatus $U -b >/dev/null || { print "HALT: it did not boot"; return 1 }
+  xcrun simctl spawn $U launchctl disable system/com.apple.intelligencetasksd
+  xcrun simctl spawn $U launchctl bootout system/com.apple.intelligencetasksd
+  xcrun simctl spawn $U launchctl print-disabled system | grep intelligencetasksd
+  xcrun simctl spawn $U defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+  now | tee $E/control.at; sleep $1; uptime; state
+}
+# gate: names.zsh's, but the editor's own stop is not a halt here: it is what is being fired
+gate() {
+  local i last pid=$(<$E/$1.pid)
+  for i in {1..${3:-60}}; do
+    last=$(grep -oE '^measuring: root: .*' $E/$1.err 2>/dev/null | tail -1); last=${last#measuring: root: }
+    if grep -F 'measuring: STOP: ' $E/$1.err 2>/dev/null | grep -qvF 'STOP: editor stop '; then halt $1 "the build itself said STOP"; return 1; fi
+    if [[ $last == $2 ]] && grep -qF 'measuring: fence: up' $E/$1.err; then date; return 0; fi
+    if [[ -n $last && $last != opening && $last != $2 ]]; then halt $1 "the root is '$last' and not '$2'"; return 1; fi
+    if ! kill -0 $pid 2>/dev/null; then halt $1 "the app ended by itself; its last root was '${last:-none}'"; return 1; fi
+    sleep 0.5
+  done
+  if [[ $last == $2 ]]; then halt $1 "the fence never said it passed its check"
+  else halt $1 "still at '${last:-no line at all}' after ${3:-60} rounds"; fi
+  return 1
+}
+# scan <launch>: the count-only scan from that first launch on; its first line is the stopping number. Goes on only on a 0.
+scan() {
+  xcrun simctl spawn $U log show --start "$(<$E/control.at)" --info --debug --style ndjson 2>/dev/null \
+    | python3 -I $V/scan.py $WORDS "$(<$E/control.at)" "$(<$E/$1.at)" "$(<$E/$1.gone)" 'root: words card' \
+        ${(f)"$(find $E -name '*.err' -o -name '*.out')"} | tee -a $E/scans
+  local s=${pipestatus[2]}; now
+  (( s == 0 )) || print "HALT: the scan's status is $s (1 a run of twelve, 3 the launch is not in the log, 4 it failed): nobody looks"
+  return $s
+}
+# stopcheck <place>: one launch that fires the editor's stop once from that place, and what came of it
+stopcheck() {
+  local p=$1 i pid; begin $p -MeasuringStop $p; gate $p shell || return 1; pid=$(<$E/$p.pid)
+  for i in {1..40}; do
+    grep -qF "stop check, $p: the app is still running" $E/$p.err && break
+    kill -0 $pid 2>/dev/null || break
+    sleep 0.5
+  done
+  grep -E 'measuring: (stop check|STOP: )|Fatal error' $E/$p.err | cut -c1-300
+  if ! grep -qF "stop check, $p: firing" $E/$p.err; then halt $p "the stop was never fired"; return 1; fi
+  if grep -qF "stop check, $p: the app is still running" $E/$p.err && kill -0 $pid 2>/dev/null; then
+    grep -qF "still running; stops counted 1" $E/$p.err && print "VERDICT $p: THE APP GOES ON, the stop counted" | tee -a $E/verdicts \
+      || print "VERDICT $p: THE APP GOES ON, AND THE STOP WAS NOT COUNTED" | tee -a $E/verdicts
+    xcrun simctl terminate $U $APP
+  elif kill -0 $pid 2>/dev/null; then halt $p "fired, and neither line nor end after 20 seconds"; return 1
+  else print "VERDICT $p: THE APP ENDED AT THE STOP" | tee -a $E/verdicts; fi
+  now
+}
+# hosted <name> <suite> [rigs]: one hosted run of one suite, and the lines it is read by. [rigs]: "way 1" or "way 2", to leave the other out
+hosted() {
+  now; rm -rf $E/$1.xcresult
+  env ${3:+TEST_RUNNER_MEASURING_RIGS=$3} xcodebuild test-without-building -project Variorum.xcodeproj -scheme VariorumMobile \
+    -configuration Debug -destination "id=$U" -derivedDataPath $DD -parallel-testing-enabled NO -resultBundlePath $E/$1.xcresult \
+    -only-testing:VariorumMobileTests/$2 > $E/$1.log 2>&1; print "exit $?"; now
+  grep -E 'Test run with|\*\* TEST|Executed [0-9]+ test|[Ss]kipped|crashed|Restarting|Fatal error|recorded an issue' $E/$1.log | sort | uniq -c
+  print "rig lines in the log: $(grep -c 'rig: ' $E/$1.log)"
+  grep -qE 'Test run with [1-9][0-9]* tests? in' $E/$1.log || { print "HALT: nothing was executed"; return 1 }
+}
+# rigfile: a copy of the lines the suite kept in its host's Documents folder
+rigfile() {
+  local d=$(xcrun simctl get_app_container $U $APP data); [[ -f $d/Documents/measuring-rigs.txt ]] || { print "no rig file"; return 1 }
+  cp -p $d/Documents/measuring-rigs.txt $E/rigs.txt; wc -l < $E/rigs.txt; tail -1 $E/rigs.txt
+}
+# down: a command of its own, always
+down() { xcrun simctl shutdown $U; xcrun simctl list devices booted; state; now }
+```
+
+#### Turn 1 — the stop's check (15 minutes; commands only, not run)
+
+Every block is one command, `TURN=1 zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1a.zsh`. Two minutes of settle, because nothing is timed; they are also the scan's control.
+
+1. The device, with no window: `up 120`
+2. The product, the first launch, its end while the card is up, and the scan, tested before anything else runs:
+   `xcrun simctl install $U $BUILT; first one; gate one 'words card' || exit 1; finish; sleep 1; now > $E/one.gone; sleep 4; scan one || exit 1`
+3. Only after a status 0, the places a real stop stands in: `for p in timer task screen delivery; do stopcheck $p || exit 1; done`
+4. The two that are expected to end the app: `for p in detached offMain; do stopcheck $p || exit 1; done; cat $E/verdicts; ls -t ~/Library/Logs/DiagnosticReports | grep '^VariorumMobile' | head -3`
+5. The scan over the whole turn, a command of its own: `scan one || exit 1`
+6. Only after a status 0, and a command of its own: `down`
+
+*No picture, no dump, no recording, no window, no test framework.* The first launch does not mirror the system's log (S1).
+
+*What halts it:* `up` finds the device not shut down, an app that draws devices running, or a proxy set; a scan whose status is not 0; a launch that reaches neither its root nor "fence: up" in 60 rounds of half a second; any root but the one due; a "STOP" of the build's own other than an editor stop; a stop never fired. A halt ends the app by its identifier, captures and erases nothing, and leaves the device up for the orchestrator's word. **An app that ends at the stop is a result and not a halt.**
+
+*What it leaves:* on the device, shut down: this app, one made-up library with one empty made-up note, its two keychain rows, the device's log. On the Mac: a crash report in `~/Library/Logs/DiagnosticReports` for each place that ends the app (two are expected). If a crash were to raise a system prompt on the screen, nothing is answered and the turn stops.
+
+#### Turn 2 — the three-way run (25 minutes; commands only, not run)
+
+The same start, with `TURN=2`.
+
+1. `up 300`. A load in double figures after it: wait, and read it again.
+2. `hosted stops MeasuringStopTests`: 3 tests expected.
+3. `hosted rigs MeasuringListeningTests; rigfile`: 3 tests expected, one of them with seven cases.
+4. If the host died in a rig, the last "now:" line of the rig file names the rig. Then once more without it: `hosted rigs-again MeasuringListeningTests 'way 2'` (or `'way 1'`)`; rigfile`. The stock rig is always in.
+5. `down`, a command of its own.
+
+*What halts it:* `up`'s three; a zero-executed run after one fresh boot (with its five minutes) and one retry; any system prompt. A red is read, not retried. *What it leaves:* the app with its test bundle over the first turn's, the library untouched, the rig file in the app's Documents folder; two result bundles and two logs in the evidence folder.
 
 ## 5. Ledger
 
