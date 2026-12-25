@@ -1,7 +1,40 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53, the twelfth from 09:10).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53, the twelfth from 09:10, the thirteenth from 10:06).**
+
+**THE CLOSE IS DONE SHORT OF THE MERGE: READY BUT FOR HER GO, written 2026-12-25 at 10:16 by the thirteenth lead. This block is
+the newest word in this file; the block under it stands but for what this one replaces (its "What is left" is done
+down to the ready line; its reading "outcome (a)" was withdrawn; its working file is NOT deleted before the merge).**
+
+*What happened since 10:06.* The thirteenth lead took over (the record's §9, its row). Records only, nothing built or
+run. FILED and triaged: VM-300 to VM-309 (the record's §11, row 28), with VM-299 and VX-1473 given a project. OPENED:
+pull request #95, its first line saying it is not to be merged before her go. PLACED on the branch: the record's banner
+(READY, NOT MERGED) and FOR A LATER READER, with "At her go" and "At her no" in it; §8's two new rows; §9's two rows;
+§10.30's last paragraph (why the reading was withdrawn); §11's rows; §12's line on the stopping point; her handoff
+(`notes/handoffs/vm-296-handoff.md`), whose first paragraph says NOT MERGED, why, and what her go or her no starts; the
+contract line in `notes/SurfaceContracts.md` (one clause other than drafted, said in §9). NOT placed, by rule: the
+shared ledgers. Their drafts wait in `notes/plans/fixes/vm-296-closeout-drafts.md`, which now holds only what the merge
+moment needs, with its slots (`{{QN}}`, `{{HER_GO}}`, `{{MERGE_DATE}}`, `{{CANON}}`).
+
+*What is left, in order.*
+1. **The ready line** to the wave's coordinator and the stage holder, opening READY BUT FOR HER GO and naming one whole
+   commit; then the product read by a fresh reader, and at most ONE notes-only commit of corrections.
+2. **STOP.** No merge, no cleanup, no ledger in its home and no closing of the run's tickets on anybody's word but hers.
+3. **Only at her go, in her own words:** the record's FOR A LATER READER, "At her go", in that order.
+
+*What a later lead reads.* The record's FOR A LATER READER; this block; the working file whole; the skill's "Reading a
+gate" and "Closeout"; before placing the contract line's number, `notes/SurfaceContracts.md`, The app, "The phone's
+bottom bar". Nothing else of the record unless the fix is reopened.
+
+*Machinery lessons from this seat.*
+- **Place drafted records with one throwaway script that asserts each anchor once and writes nothing until all are
+  found:** the close's placing cost this seat one script and no retyping of a quoted line.
+- **A drafted contract line is read against the rule as built before it is placed:** the draft's "never" was false of
+  the fallback its own PROVISIONAL call names.
+
+*The thirteenth lead's context, by its own log:* about 332,000 after the read-in and at the takeover (10:06); about
+452,000 when the close's records were placed (10:16).
 
 **READY FOR A THIRTEENTH LEAD AT THE SEAM "THE SETTLING TURN READ AND RULED; THE CLOSE'S RECORDS DRAFTED WITH
 SLOTS", written 2026-12-25 at 09:45, every slot filled: THE SEAM IS REACHED. This block is the newest word in this
