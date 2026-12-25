@@ -6,14 +6,14 @@
 
 *Written 2026-12-24 at 23:35, when the effort came to rest. Read this in place of the file; everything below is the day's working record.*
 
-**The bug.** Deleting a note writes a "deleted" mark on the note and on every row under it, on one shared time stamp, and each mark syncs as a row of its own. Put back clears the marks that device holds, row by row; no other device is told "this note was put back". So a row another device marked, or marks late, stays deleted under a live note (section 2; `Sync/Repairs.swift` `writeResolvedRow`, `Operations+Container.swift` `restoreContainerRows`).
+**The bug.** Deleting a note marks the note and every row under it as deleted, on one shared time stamp, and each mark syncs as a row of its own. Put back clears the marks that device holds; no other device is told the note was put back. So a row another device marked, or marks late, stays deleted under a live note (section 2).
 
 **Shown by a test** (two test devices, a test double of the server; never a real device):
 
 - VX-1407, a paragraph typed on the other device ends in neither the note nor the Trash: `LostReplyEdgeTests/aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` on VX-1334's branch, "Test run with 1 test in 1 suite passed after 0.409 seconds with 2 known issues."
 - VX-1431, a note deleted, put back and then edited before the other device syncs ends empty on both, its paragraphs alive on no screen: this effort's throwaway test on the 1.7 commit `a5b970bd1`, "Test run with 1 test in 1 suite failed after 1.917 seconds with 16 issues.", its control whole.
 
-Everything else here is read from code unless a test is named beside it.
+Everything else is read from code unless a test is named.
 
 **Her rulings, all 2026-12-24.**
 
@@ -21,19 +21,17 @@ Everything else here is read from code unless a test is named beside it.
 - About 22:57, after a review of row sync: "I do think that we should do the one mark per delete if both of them rank it first" and "i feel like I need to talk this through with another session later."
 - About 23:31, on building a small repair for the emptied note first: "let's pause on further changes. you can make this a high priority ticket, but since more changes are coming, I don't see the need for this urgently and this wave already has a lot going on."
 
-The earlier ones are in section 4.
-
 **Where it rests. Nothing is built.**
 
 - The behaviour is ruled: what went down with a note comes back with it, by itself.
-- The rule is not. She leans to "one mark per delete" (a delete marks only the thing she deleted; what is inside hides and returns with it): **VX-1443**, Needs Lillian, its design not commissioned. Two readers who built none of sync each reached it before reading this effort's side; they differ on how it is stored.
-- **Section 3 is the design that was not built** (a per-device record of undone deletes, with special readings where rows meet). Three cold reads each found a blocker or majors in its newest text (3.11 to 3.13). Use it as a map of the cases; do not build from it.
+- The rule is not. She leans to "one mark per delete" (a delete marks only the thing deleted; what is inside hides and returns with it): **VX-1443**, Needs Lillian, design not commissioned. Two readers who built none of sync each reached it on their own; they differ on how it is stored.
+- **Section 3 is the design that was not built** (a per-device record of undone deletes). Three cold reads each found a blocker or majors in it (3.11 to 3.13). It is a map of the cases; do not build from it.
 - **VX-1431** is High with no fix. A small repair was written up and not read or built; it does not close the case when the note's row and its contents arrive in two downloads (section 8, the 19:39 entry).
 - **VX-1407** is Needs Lillian; one mark per delete would cure it.
 
 **Read first**, with the planning records of the wave of 2026-12-23, outside this repository: the review's one page for her; the two readers' pages and replies; this effort's page on the small repair; the 26 cases (thirteen from this effort, thirteen from VX-1334), each with its steps, what she sees, where her words end and whether it was run.
 
-**If the rule's design is commissioned:** tests first, each of the 26 cases a failing test before any fix; and it settles how the rule is stored, libraries holding deletes whose kind cannot be told, whether the cleanup can erase a put-back another device already had accepted, and what stays uncured after a lost reply. It changes what a delete mark on a row inside something means on the wire: a SyncSpec §12 event.
+**If the rule's design is commissioned:** tests first, each of the 26 cases failing before any fix. It settles how the rule is stored, old libraries whose deletes cannot be told apart, whether the cleanup can erase an accepted put-back, and what a lost reply still leaves. It is a SyncSpec §12 event.
 
 **Tickets filed here:** VX-1431, VX-1420 (High), VX-1418, VX-1421 (Medium), VX-1419 (Low). Neighbours: VX-1436, VX-1437, VX-1440 (from VX-1334), VX-1414.
 
