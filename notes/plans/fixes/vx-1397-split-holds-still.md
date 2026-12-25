@@ -1546,6 +1546,10 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 | Products | Tree | The app's code · the tests |
 |---|---|---|
 | `clean-4` | the final tree, `cbf885689`, 07:54:39 | `0b786ffc750ecdae` · `fa2ccfa6beb1335a` |
+| `flip-off-4` | the same with the `flip-off` edit, 07:56:50, undone | `65e3cf9229529fbc` · `c82480f87e17aa63` |
+| `find-gate` | the same with the `find-gate` edit, 07:58:24, undone | `cf47e1e9bdd54250` · `630adb00737ae911` |
+| `place-write` | the same with the `place-write` edit, 07:58:59, undone | `0d65cbf755288bba` · `1dc17e4d938b7a8d` |
+| `place-takes` | the same with the `place-takes` edit, 07:59:32, undone | `26a76fd73058740c` · `6a944599d2ec3bb6` |
 
 *What separates `clean-4` from `clean-3`'s tree*, `git diff --stat 34b51f47e..HEAD -- App Sources` at `cbf885689`:
 
