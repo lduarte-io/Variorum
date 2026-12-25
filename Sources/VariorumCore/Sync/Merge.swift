@@ -55,14 +55,25 @@ extension SyncEngine {
         return .merged
     }
 
-    /// Whether the server's row is this device's own upload and the local row
-    /// holds something it does not. ALL of:
+    /// **WHETHER THE SERVER'S ROW IS THIS DEVICE'S OWN UPLOAD, COME BACK.**
+    /// Asked here by the meeting and, ahead of it, by the wait of a refused
+    /// upload (`refusalMustWait`): with two answers, a row let past the wait
+    /// for this device's own could be merged as another's, which lands the
+    /// very death the wait holds off. BOTH of:
     /// - **One step up.** A sending can land only one version above its base,
     ///   and the local version has not moved while the record stands (every
     ///   road that moves it clears the record). Content that matches at any
     ///   other step is another device's writing: a change made and unmade
     ///   elsewhere leaves the same bytes two steps up.
     /// - **Identical to a row this device sent** (`SentRows`).
+    func isOwnUpload(_ db: Database, local: SyncRow, server: SyncRow) throws -> Bool {
+        guard server.syncVersion == local.syncVersion + 1 else { return false }
+        return try SentRows.holds(
+            db, table: server.table, rowID: server.rowID, digest: server.contentDigest)
+    }
+
+    /// Whether the local row stands over the server's: that one is this
+    /// device's own upload (`isOwnUpload`), and BOTH of:
     /// - **Changed since.** A row still as it was sent has nothing to protect,
     ///   and its landing is an occasion: `merge` lands it, clears its outbox
     ///   entry, and the tag fold spends a retired copy's colour on exactly
@@ -72,13 +83,10 @@ extension SyncEngine {
     private func isOwnUploadWithAChangeToKeep(
         _ db: Database, local: SyncRow, server: SyncRow, touched: TouchedRows
     ) throws -> Bool {
-        guard server.syncVersion == local.syncVersion + 1 else { return false }
-        guard !Self.isOwnDeleteMeetingAPutBack(local: local, server: server, touched: touched)
+        guard !Self.isOwnDeleteMeetingAPutBack(local: local, server: server, touched: touched),
+              try isOwnUpload(db, local: local, server: server)
         else { return false }
-        let returned = server.contentDigest
-        guard try SentRows.holds(db, table: server.table, rowID: server.rowID, digest: returned)
-        else { return false }
-        return local.contentDigest != returned
+        return local.contentDigest != server.contentDigest
     }
 
     /// **WHETHER HER OWN DELETE OF SUCH A ROW STANDS OVER HER LATER PUT-BACK:**
@@ -116,6 +124,13 @@ extension SyncEngine {
     /// that note in the Trash while the act's other rows stand as she left
     /// them, so a book given its own copy holds neither the original nor the
     /// copy until the copy is put back (P-1334-1).
+    ///
+    /// NOT SEEN BY IT: a row she has put back and then deleted AGAIN. Both
+    /// sides are dead then, on two stamps, and her second delete stands as any
+    /// later change does, on every table; so what she typed between the
+    /// put-back and that delete goes down with its note and comes back with
+    /// it. What another device's cascade took on the first delete stays on the
+    /// first stamp, where one Put back of the note does not reach it (VX-1407).
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
