@@ -2271,7 +2271,10 @@ second session took the unit over on 2026-12-24 at 19:39 for the build, and its 
 | F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | NOT STARTED: waits on a claim of 25 minutes. Its commands are WRITTEN under "The stage turn, in order"; its four builds come before the claim. The frame measurer was tried on the first turn's pictures, and the revert patch answers `git apply --check`; neither the revert nor any run was made |
 | F7 · Every input enumerated, the shelf's clock, the three PROVISIONAL calls (rulings 5, 7, 9) | WRITTEN under "The build" |
 
-No revert is in flight.
+**A revert is in flight** (named 2026-12-24 20:16, before it is applied): two lines of `MobileShelfView.swift`, by
+`notes/plans/fixes/vm-296-unit-f-revert.patch`, for the stage turn's part A only (today's tree built for the red reading). The fix is
+committed (`bf9438f34`), so `git checkout -- App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift` restores it. No line of
+it is ever committed.
 
 #### The design, proposed
 
