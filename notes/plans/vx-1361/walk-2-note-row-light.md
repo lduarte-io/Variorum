@@ -28,4 +28,23 @@ So the light was wrong while the SAME row was dragged again, with no other note'
 
 ## THE TRACE, THE OPTIONS AND THE FIX
 
-(Written by the implementer: the mechanism as far as the code and outside facts settle it, what stays unproven without the screen, the pins, the fix, and the rows the third walk must drive.)
+### LIVE STATUS
+
+| Piece | State |
+|---|---|
+| The trace | SETTLED 01:54: a repeated drag of the same row does not make its payload again, and its session does speak (measured on the screen by VX-283, 2026-10-16) |
+| The seam (`NoteDragToken.announce`), then the pins | in work |
+| The fix | not begun |
+| Off screen, before and after | not begun |
+| The build | not begun; may start only up to 02:08, else after the quiet part |
+
+**Test files this fix touches, named first:** `VariorumTests/BookcaseDropLightTests.swift` (the pins; its rig announces through the seam) · `VariorumTests/DragPayloadTests.swift` (two entries of its list of sources, the spelling of the two rows' payload) · `VariorumTests/OpenListDragTests.swift` (comments only).
+
+### THE TRACE
+
+**1. The payload of a `.draggable` is not made at every drag of the same view.** Three readings, one of them this app's own:
+- **Measured on the screen, in this app** (`notes/plans/fixes/vx-283-sidebar-library-polish.md`, U2c's window, driven drags of an Open row, whose source is the same `.draggable`): the row's first drag logged "`payload=1 preview=1 began=1`"; the SAME row dragged again "started a session (22 updates; the payload not re-evaluated)" (G4a). The session's own words reach the source while the drag is held: `initial`, then `active` about every 0.35 s, then `ended`.
+- **Reported outside** (the one lookup, 2026-12-25; one unreplicated report, a third-party pull request on macOS 27 with synthetic drags): "SwiftUI evaluates that closure when a drag starts, but only once per row and keeps the value for later drags". Apple's pages for `draggable(_:)`, `draggable(_:preview:)` and `onDrag(_:)` say nothing of when or how often.
+- **Walk 2** fits both.
+**2. So:** the announcement hung on the payload (`NoteDragToken.began`). The first drag of "B3w ash" announced it and the board read its facts: not in the book. The drop put it there. The second and third drags made no payload, so nothing was announced, and the row was judged by the facts read before the first drop: lit.
+**3. The second fault, predicted by the same mechanism:** A, then B, then A again judges A by B's facts. Walk 2's last row (dark, after "B3w fir", which is in that book too) fits it and does not prove it.
