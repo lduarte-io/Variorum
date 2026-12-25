@@ -1924,7 +1924,16 @@ The road HOLDS if every context in which a real fire site can run goes on. If on
 
 #### Session B1a, the builder's record
 
-(Opened by the builder at its first commit: a LIVE STATUS line per piece, then the listings, the script and the results.)
+**Part 1 is a writing part and one build. Nothing of this session has run on a simulator.**
+
+*Amended by the orchestrator, two turns (told to this session on 2026-12-24, noted here 2026-12-24 19:43):* the simulator work is two turns and not one, each with its own READY, its own claim and its own boot. Turn 1 is piece 2's check: 15 minutes, two minutes of settle after the boot because nothing in it is timed. Turn 2 is piece 1's hosted run: 25 minutes, with the five-minute settle. Each script ends with the device shut down by its id and has its own halt list.
+
+**LIVE STATUS** (one line per piece; opened 2026-12-24 19:43)
+
+- Reading: DONE, in the brief's order.
+- Piece 2, the stop bound from the measuring build's own entry: IN PROGRESS, no code yet. The design: a `main` of the measuring build's own binds `EditorAssertionSeam.handler` around `VariorumMobileApp.main()`; nothing is bound in a test runner's host.
+- Piece 1, the three-way run: NOT STARTED. The design: the two listeners in `Measuring/`, one hosted suite that puts the three rigs through the same edits and prints the table.
+- The one build, the product read, the two scripts: NOT STARTED.
 
 ## 5. Ledger
 
