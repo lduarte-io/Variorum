@@ -634,3 +634,16 @@ Both runs closed "0 resign(s), 0 other app(s) took the front … verdict: held t
 - **One press on a popover and a find bar in each pane** read as in section 23 (the two bars share the system's search words; A's count stands stale beside a field that says "light").
 - `clean-3` and `flip-off-3` have no further run owed: they go at the stage holder's word.
 
+## 33. The final tree — part 1 (2026-12-25, 12:07:37 to 12:24:09, the claim `vx-1397`, the test app in front, in the same claim as section 32; `clean-4`, the app's code `0b786ffc750ecdae`, the tests `fa2ccfa6beb1335a`, read with the claim; run by the fifth orchestrator; written 2026-12-25, 12:25)
+
+The run's own line: `✔ Test run with 76 tests in 17 suites passed after 972.526 seconds.` From the bundle: executed 76, passed 76, failed 0, no expected failure, skipped 0. The close: "0 resign(s), 0 other app(s) took the front … verdict: held the front". No restart, no new crash report, no Problem Reporter; the watcher never acted; the load before it 2.43. Released by hand at 12:24:15. Evidence: `notes/plans/vx-1397-screens/runs/u1b/part-1-final` (local).
+
+**Against the prediction (the record's "Fourth turn" table; section 31): AS PREDICTED.** Green, 76 tests in 17 suites, NO known issue. Every case of the two mode pins and of `SplitWaitingPlaceTests` in Takes, Lenses and Compare is green with the reader that counts only what is drawn, so the build ruling's fourth point stands for those three modes on this run (section 30, item 5). Both plain jump pins are green.
+
+**The trace of section 30 is SHOWN IN THE APP.** What each jump pin printed before its change of pane:
+
+    [VX-1397] laptop, Compare, jumped while active · topmost pane, the hidden ones counted: "B39 begins here, in plai" at 269.5, hidden · the pin reads: offset 2400.0 of 8538.0, top pane "B36 begins here, in plai" at 312.0
+    [VX-1397] laptop, Compare, jumped while it waited · topmost pane, the hidden ones counted: "B31 begins here, in plai" at 283.5, hidden · the pin reads: offset 1811.0 of 8935.0, top pane "B27 begins here, in plai" at 294.0
+
+By the old rule the topmost pane is a hidden one (B39, B31: the very readings the earlier runs printed), and it is not the pane that is drawn (B36, B27: the readings those runs printed after the change of pane). The page stood through the change in both pins. What is still owed before VX-1469 is corrected on the board: the two small runs (the same pins twice more) and the walk's comparison of the page's pixels across a far jump and a change of pane in the Debug app.
+
