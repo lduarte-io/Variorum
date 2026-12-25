@@ -671,7 +671,8 @@ struct MCPTrailHandModelTests {
     /// word but the end, and took any row's end for its own drag's). The Open
     /// list's rule, on this section's own state: a word after the drop starts
     /// nothing, the row's next drag is heard whichever came first, the drop or
-    /// the session's end, and another row's late end does not end it.
+    /// the session's end, and another row's late words neither take its place nor
+    /// end it.
     @Test func aDropEndsItsOwnDragAndNeverTheNext() {
         let (row, other) = (UUID(), UUID())
         let drag = MCPTrailDragState()
@@ -688,9 +689,11 @@ struct MCPTrailHandModelTests {
         drag.dragSessionUpdated(.active, of: row)
         #expect(drag.dragging == row, "the drop came after the end: the next drag is heard the same")
 
+        drag.ended()  // the drop, and another row's drag begins before this session has ended
         drag.dragSessionUpdated(.initial, of: other)
-        drag.dragSessionUpdated(.ended(.cancel), of: row)
-        #expect(drag.dragging == other, "a row's late end does not end another's drag")
+        drag.dragSessionUpdated(.active, of: row)
+        drag.dragSessionUpdated(.ended(.copy), of: row)
+        #expect(drag.dragging == other, "a row's late words do not end another's drag")
     }
 
     /// P-1: her hand's doors are declared once — the ✕ on the section's surface

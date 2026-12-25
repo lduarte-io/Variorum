@@ -798,7 +798,8 @@ struct OpenListDropDoorTests {
     /// its drag before the session has said its last word: a word after it
     /// starts nothing, or the drops would stand over a list at rest. The next
     /// drag of the same row is heard, whichever of the two ended the last one
-    /// first; and another row's late end does not end it.
+    /// first; and another row's is, though the last one's session has words left:
+    /// they neither take its place nor end it.
     @Test func aDropEndsItsOwnDragAndNeverTheNext() {
         let ids = ["a", "b", "c", "d"]
         let workspace = workspace(ids)
@@ -817,9 +818,11 @@ struct OpenListDropDoorTests {
         state.dragSessionUpdated(.active, of: "a")           // …and the row dragged once more
         #expect(state.dragging == "a", "the drop came after the end: the next drag is heard the same")
 
-        state.dragSessionUpdated(.initial, of: "b")
-        state.dragSessionUpdated(.ended(.cancel), of: "a")
-        #expect(state.dragging == "b", "a's late end does not end b's drag")
+        #expect(OpenListDropDoor.perform([token], onto: .before("b"), state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.initial, of: "b")          // b's drag begins before a's session has ended…
+        state.dragSessionUpdated(.active, of: "a")           // …and a's says two words more
+        state.dragSessionUpdated(.ended(.copy), of: "a")
+        #expect(state.dragging == "b", "a's late words do not end b's drag")
     }
 
     /// The source's session end and the drop's action may arrive in either
