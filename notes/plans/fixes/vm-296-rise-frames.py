@@ -6,7 +6,8 @@
 One line a picture, in points of the phone's screen, 402 wide:
   frame    the box's dashed frame: its top edge, its foot and its height; "one edge at N" when only one edge is in sight;
            "none" when no frame is drawn
-  caret    the top of the text caret; "none" in a picture where it is blinked off or covered
+  caret    the top of the text caret and its place from the left edge: 32 is before the first letter; "none" in a picture
+           where it is blinked off or covered
   bar      the bottom bar's hairline, which is its top edge
   strip    the bar's colour begun over the page's paper with no hairline to it: where it begins; "none" when there is none
 It reads the light look on the paper, the caret blue and the bar's ground green, which is what a fresh library on the
@@ -62,11 +63,15 @@ def measure(path):
     edges = [(a + b + 1) / 2 / scale for a, b in runs(np.flatnonzero(on & paper))
              if a > first and (b - a + 1) <= at(2)]
 
-    # The caret: a run of strong blue in the first points of the box's text.
+    # The caret: a tall, narrow run of strong blue anywhere along the box's one line of text.
     strong = (blue - red > 90) & (blue - green > 50)
-    column = strong[:, at(28):at(40)].any(axis=1)
-    tall = [(a, b) for a, b in runs(np.flatnonzero(column)) if (b - a) / scale > 12]
-    caret = tall[0][0] / scale if tall else None
+    caret = None
+    left, right = at(28), at(374)
+    for a, b in runs(np.flatnonzero(strong[:, left:right].any(axis=1))):
+        columns = np.flatnonzero(strong[a:b + 1, left:right].mean(axis=0) > 0.7)
+        if (b - a) / scale > 12 and columns.size and (columns[-1] - columns[0]) / scale < 6:
+            caret = (a / scale, (columns[0] + left) / scale)
+            break
     return edges, caret, bar, strip
 
 
@@ -79,7 +84,8 @@ def main():
             frame = f"one edge at {edges[0]:.1f}"
         elif edges:
             frame = f"top {edges[0]:.1f} foot {edges[-1]:.1f} height {edges[-1] - edges[0]:.1f}"
-        print(f"{os.path.basename(path)[:-4]} | frame {frame} | caret {say(caret)} | bar {say(bar)} | strip {say(strip)}")
+        place = "none" if caret is None else f"{caret[0]:.1f} at x {caret[1]:.1f}"
+        print(f"{os.path.basename(path)[:-4]} | frame {frame} | caret {place} | bar {say(bar)} | strip {say(strip)}")
 
 
 main()

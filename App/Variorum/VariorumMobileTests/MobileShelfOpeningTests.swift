@@ -20,6 +20,7 @@
 //
 
 import Foundation
+import Observation
 import SwiftUI
 import Testing
 import UIKit
@@ -282,6 +283,8 @@ struct MobileShelfOpeningTests {
     }
 
     /// Under an open box the split follows her books and her text size as it always has.
+    /// **What it does not show:** that the phone's own text-size setting reaches SwiftUI's
+    /// environment, where the shelf reads it. The size is set there (`SizedShelf`).
     @Test func theOpenBoxFollowsHerBooksAndHerTextSize() async throws {
         try await withShelf(books: 1) { shelf in
             try await shelf.open(under: Self.page)
@@ -295,14 +298,18 @@ struct MobileShelfOpeningTests {
             #expect(shelf.given.last.map { abs($0 - withMany) <= 0.5 } == true,
                     "\(shelf.given), settled \(withMany)")
 
-            shelf.surface.window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+            shelf.listen()
+            shelf.textSize.now = .accessibility5
             await shelf.surface.settle(10)
             // The larger text may have taken some of the page for its own lines.
             shelf.clock.ring()
             await shelf.surface.settle(20)
             let atTheLargest = try shelf.settled(typeSize: .accessibility5)
+            #expect(atTheLargest > withMany + 1,
+                    "PREMISE: six lines at the largest size are more than the books left: \(atTheLargest) over \(withMany)")
             #expect(shelf.given.last.map { abs($0 - atTheLargest) <= 0.5 } == true,
                     "\(shelf.given), settled \(atTheLargest)")
+            #expect(try abs(shelf.drawn().writing - atTheLargest) <= 1, "and it is drawn there")
         }
     }
 
@@ -361,10 +368,31 @@ struct MobileShelfOpeningTests {
     }
 }
 
-/// The shelf alone in a window of its own, its clock and its height in the test's hand.
+/// The text size the shelf stands at: the device's own until a test names one.
+@MainActor
+@Observable
+private final class SizeInHand {
+    var now: DynamicTypeSize?
+}
+
+/// The shelf at that size, set in the environment, where the shelf reads it. An override of
+/// the hosting window's traits does not arrive there (`HostedSurface`, a window with no scene).
+private struct SizedShelf: View {
+    let shelf: MobileShelfView<EmptyView>
+    let size: SizeInHand
+
+    var body: some View {
+        let named = size.now
+        shelf.transformEnvironment(\.dynamicTypeSize) { if let named { $0 = named } }
+    }
+}
+
+/// The shelf alone in a window of its own, its clock, its height and its text size in the
+/// test's hand.
 @MainActor
 private final class ShelfInHand {
-    let surface: HostedSurface<MobileShelfView<EmptyView>>
+    let surface: HostedSurface<SizedShelf>
+    let textSize = SizeInHand()
     let shelf: MobileShelfViewModel
     let box: MobileQuickNoteModel
     let clock = HeldClock()
@@ -382,11 +410,13 @@ private final class ShelfInHand {
         box.text = words
         let clock = clock
         surface = HostedSurface(
-            MobileShelfView(
-                model: shelf, stars: MobileStarsModel(session: session), quickNote: box,
-                tokens: tokens, tabBar: { EmptyView() },
-                onOpenBook: { _ in }, onOpenForWriting: { _ in },
-                sleep: { try await clock.wait($0) }),
+            SizedShelf(
+                shelf: MobileShelfView(
+                    model: shelf, stars: MobileStarsModel(session: session), quickNote: box,
+                    tokens: tokens, tabBar: { EmptyView() },
+                    onOpenBook: { _ in }, onOpenForWriting: { _ in },
+                    sleep: { try await clock.wait($0) }),
+                size: textSize),
             size: CGSize(width: 430, height: height))
     }
 
