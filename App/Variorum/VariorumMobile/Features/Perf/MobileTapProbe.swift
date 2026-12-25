@@ -30,10 +30,6 @@
 //  that puts a keyboard away while the capture box keeps its words, so the probe
 //  has one (`TapKeyboardAway`), there only under the UI test's launch.
 //
-//  It LENDS one field, and only to a launch that asks for it by name: a plain text
-//  field on the app's window and outside the shell's views (`TapBareField`), for a
-//  test that lays the shell's fields beside one with nothing of the shell around it.
-//
 //  A test in the app's own process turns it on with `start()` and reads
 //  `snapshot()`. A UI test launches the app with `launchKey` in its environment
 //  and reads the same snapshot as the value of one accessibility element. The
@@ -169,16 +165,12 @@ extension MobileTapProbe {
         case noteWordsInPage
     }
 
-    /// The launch environment's switch (a UI test's): there with any value, the probe
-    /// is on; with `bareFieldValue`, the window has the bare field too.
+    /// The launch environment's switch (a UI test's).
     static let launchKey = "VARIORUM_TAP_PROBE"
-    static let bareFieldValue = "bare-field"
     /// The readout element's identifier.
     static let readoutID = "tap-probe"
     /// The identifier of the element that puts the keyboard away.
     static let keyboardAwayID = "tap-probe-keyboard-away"
-    /// The bare field's identifier.
-    static let bareFieldID = "tap-probe-bare-field"
     /// A record keeps this many runs and no more, so an app left running under
     /// the probe never grows without bound; `totals` still counts past it.
     private static let mostRuns = 4096
@@ -207,21 +199,20 @@ extension MobileTapProbe {
 
     /// Turns the probe on when the launch asked for it (a UI test's launch).
     static func startIfAsked(environment: [String: String] = ProcessInfo.processInfo.environment) {
-        guard let asked = environment[launchKey] else { return }
-        start(watchingTheScreen: true, lendingABareField: asked == bareFieldValue)
+        guard environment[launchKey] != nil else { return }
+        start(watchingTheScreen: true)
     }
 
     /// Turns the probe on. `watchingTheScreen` adds the finger's watch and the
     /// readout element to the app's window, and the main thread's watch; an
-    /// in-process test needs none of them. `lendingABareField` lays the bare field on
-    /// that window as well.
-    static func start(watchingTheScreen: Bool = false, lendingABareField: Bool = false) {
+    /// in-process test needs none of them.
+    static func start(watchingTheScreen: Bool = false) {
         guard !isOn else { return }
         isOn = true
         totals = [:]
         record = Record()
         begin()
-        ears = TapEars(watchingTheScreen: watchingTheScreen, bareField: lendingABareField ? TapBareField() : nil)
+        ears = TapEars(watchingTheScreen: watchingTheScreen)
         rest = watchingTheScreen ? RestWatch() : nil
     }
 
@@ -332,11 +323,9 @@ private final class TapEars: NSObject {
     // row lying at that height has its first points under this: a test that presses it
     // there puts the keyboard away and never reaches the row.
     private let keyboardAway = TapKeyboardAway(frame: CGRect(x: 2, y: 300, width: 16, height: 16))
-    private let bareField: TapBareField?
 
-    init(watchingTheScreen: Bool, bareField: TapBareField?) {
+    init(watchingTheScreen: Bool) {
         self.watchingTheScreen = watchingTheScreen
-        self.bareField = bareField
         super.init()
         let center = NotificationCenter.default
         // The box's wrapping field is a text view underneath, the Library's
@@ -396,7 +385,6 @@ private final class TapEars: NSObject {
         window.addGestureRecognizer(finger)
         window.addSubview(readout)
         window.addSubview(keyboardAway)
-        if let bareField { window.addSubview(bareField) }
     }
 }
 
@@ -473,23 +461,6 @@ private final class TapKeyboardAway: UIControl {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     @objc private func pressed() { window?.endEditing(false) }
-}
-
-/// A text field with nothing set on it but its place and its name: no SwiftUI, no focus
-/// of the app's, no page. It is in the app's own window, so the shell still hears the
-/// keyboard it raises; a window of its own would take the key from the app's, and the
-/// app's next field would pay for taking it back.
-private final class TapBareField: UITextField {
-    init() {
-        // Under the shelf's few rows and above any keyboard. The open capture box passes
-        // under it, and a row lying at this height cannot be pressed.
-        super.init(frame: CGRect(x: 60, y: 330, width: 280, height: 34))
-        borderStyle = .roundedRect
-        accessibilityIdentifier = MobileTapProbe.bareFieldID
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }
 
 /// Sees the finger and does nothing else: it never recognizes, delays, cancels

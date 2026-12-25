@@ -5746,6 +5746,51 @@ or `Tools/`. No project, scheme, target, configuration or entitlement change.
 
 **Return to the orchestrator** with the commits, the two build lines, the proof's line and the list left for it.
 
+### 10.25 The final comment pass and the control's code off — the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done:** PENDING, said here at the close. Nothing of this unit is tested or walked, by its brief.
+
+#### LIVE STATUS (the final comment pass, implementer; opened 2026-12-25, 05:44)
+
+| Piece | State |
+|---|---|
+| 1 · The control's code off the branch | WRITTEN, in the commit that opens this section. Its compile check is the two builds |
+| The builds, `TK2SpikeUITests` then `VariorumMobile` | PENDING |
+| 2 · `MobileTapProbe.swift` | NOT STARTED |
+| 2 · `MobileQuickNote.swift` | NOT STARTED |
+| 2 · `MobileShelfLayout.swift` | NOT STARTED |
+| 2 · `MobileShelfView.swift` | NOT STARTED |
+| 2 · `MobileShelfOpeningTests.swift` | NOT STARTED |
+| 2 · `MobileCaptureBoxOpenUITests.swift` | NOT STARTED |
+| 2 · `MobileCaptureBoxRiseUITests.swift` | NOT STARTED |
+| 2 · `MobileCaptureBoxTapUITests.swift` | NOT STARTED |
+| 2 · `MobileLaunchFirstKeyboardUITests.swift` | NOT STARTED |
+| 2 · `MobileQuickNoteTests.swift` (the stale comments only) | NOT STARTED |
+| The proof, `Tools/comment-only` | PENDING |
+
+No revert is in flight, and none is made in this unit.
+
+#### Piece 1, what came off
+
+- **`MobileOtherAppKeyboardUITests.swift`:** removed whole. The project file does not name it (`grep -c OtherApp` in `project.pbxproj`: 0; the folder is a synchronized one).
+- **In `MobileTapProbe.swift`:** the class `TapBareField`; `bareFieldValue` (`bare-field`, the launch key's value that asked for the field) and `bareFieldID`; the
+  argument `lendingABareField` on `start` and `bareField` on `TapEars`; the header's paragraph and the two comments that told of them.
+- **In `MobileCaptureBoxTapUITests.swift`:** the optional argument `probe` on `launchSettled`, which only the removed class passed; the call sets "1" as before.
+- **Both files are again, to the byte, what they were before `e781300f1`:** `git diff e781300f1~1 -- <the two files>` prints nothing.
+
+**The greps.**
+
+- *Removed names, no reader left:* `grep -rnE 'OtherAppKeyboard|TapBareField|bareField|BareField|bare-field|bare field'` over `App/`, `Sources/` and `Tools/`: no match in code or
+  comment. `VM296_` (the class's switches) and `VM296-KEY` (its lines): no match. `VM296-TAP`, the tap suites' own line, stays.
+- *Kept, each with a reader outside its own declaration:* `launchKey` (`startIfAsked`, called by `MobileTiming`; the UI tests set it by its text), `readoutID` and
+  `keyboardAwayID` (the probe's two elements, found by their text in `CaptureBoxTapCase`), `pressKeyboardAway` (the Open, rise and launch suites), `beforeTheTap`, `tappedAt` and
+  `aKeyboardRose` (the launch suite), `theHoldsWereHeard` (the Open suite), `passKeyboardCard`, `fieldOnThePage` and `onScreen` (the suites), `launchSettled(pressing:)` (the launch suite),
+  `noteWordsInPage` (`MobileTiming` marks it, the Open suite reads it).
+- *One member with no reader that is not the control's:* `MobileTapSnapshot.fromCaret(_:)`. It was there before `e781300f1`, so this piece leaves it; it is in the list for
+  the orchestrator.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
