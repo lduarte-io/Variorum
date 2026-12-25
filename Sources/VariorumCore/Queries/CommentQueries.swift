@@ -1,8 +1,8 @@
 import Foundation
 import GRDB
 
-// Block comments, read side (Phase 13, Step A1). Display order is
-// `(created_at, id)` — comments have no position column by design.
+// Block comments, read side. Display order is `(created_at, id)` — comments
+// have no position column by design.
 extension Queries {
     /// The block's live comments, oldest first.
     public static func blockComments(_ db: Database, blockID: String) throws -> [BlockComment] {
@@ -13,15 +13,14 @@ extension Queries {
     }
 
     /// The block's DELETED comments — the recovery surface behind
-    /// `restoreBlockComment` ("deleted comments must be visible somewhere
-    /// and resurrectable"). Newest deletion first: the accident you want to
+    /// `restoreBlockComment`. Newest deletion first: the accident you want to
     /// undo is the most recent one.
     ///
     /// **The purge FENCE (VX-179 — "Delete forever…", R-VX179-3):** a
     /// comment named by a purge intent leaves this listing the moment the
     /// intent is written, on every device, long before the janitor takes
-    /// the bytes. It is the standing STAMP-AWARE arm, copied from the Trash's
-    /// (13j ladder B, B1): a LIVE intent fences, and a completed one fences
+    /// the bytes. It is the standing STAMP-AWARE arm, the Trash's own: a LIVE
+    /// intent fences, and a completed one fences
     /// only the tombstone it actually covered (completed at-or-after the
     /// row's own `deleted_at` — purged stays purged). A VOIDED intent from
     /// before a restore-then-re-delete never hides the fresh tombstone: an
@@ -32,16 +31,44 @@ extension Queries {
             db,
             sql: """
                 SELECT * FROM block_comment
-                WHERE block_id = ? AND deleted_at IS NOT NULL
-                  AND NOT EXISTS (SELECT 1 FROM purge_intent pi
-                    WHERE pi.table_name = 'block_comment' AND pi.row_id = block_comment.id
-                      AND (pi.deleted_at IS NULL OR pi.deleted_at >= block_comment.deleted_at))
+                WHERE block_id = ? AND \(deletedCommentFold)
                 ORDER BY deleted_at DESC, id
                 """,
             arguments: [blockID])
     }
 
-    /// The container's live comments per block, display order — the C1
+    /// **`deletedBlockComments` for many blocks in one statement** — each
+    /// block's rows exactly as the single-block read lists them (the one
+    /// predicate, the one order); a block with none is absent. The given ids
+    /// drive (`CROSS JOIN` holds the order), each seeking its own comments
+    /// through `idx_block_comment_block` — ∝ the given blocks' comments.
+    public static func deletedBlockComments(
+        _ db: Database, blockIDs: [String]
+    ) throws -> [String: [BlockComment]] {
+        guard !blockIDs.isEmpty else { return [:] }
+        let rows = try BlockComment.fetchAll(
+            db, sql: deletedCommentsOfBlocksSQL,
+            arguments: [String(decoding: try JSONEncoder().encode(blockIDs), as: UTF8.self)])
+        return Dictionary(grouping: rows, by: \.blockId)
+    }
+
+    static let deletedCommentsOfBlocksSQL = """
+        SELECT block_comment.* FROM json_each(?) j
+        CROSS JOIN block_comment ON block_comment.block_id = j.value
+        WHERE \(deletedCommentFold)
+        ORDER BY block_comment.deleted_at DESC, block_comment.id
+        """
+
+    /// The deleted-comments fold's one predicate over a `block_comment` row:
+    /// deleted, and not covered by a purge intent (the fence above).
+    private static let deletedCommentFold = """
+        block_comment.deleted_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = 'block_comment' AND pi.row_id = block_comment.id
+              AND (pi.deleted_at IS NULL OR pi.deleted_at >= block_comment.deleted_at))
+        """
+
+    /// The container's live comments per block, display order — the
     /// margin/inline surfaces' feed (one indexed pass over the container's
     /// placements; cost ∝ the post's own comments, P1). Blocks with no
     /// comments are absent.
@@ -62,8 +89,8 @@ extension Queries {
         return Dictionary(grouping: rows, by: \.blockId)
     }
 
-    /// The container's callout frames per block (Phase 13 C1 — the R16/R27
-    /// rendering feed): live blocks' decoded presentations; plain blocks
+    /// The container's callout frames per block (the rendering feed): live
+    /// blocks' decoded presentations; plain blocks
     /// and malformed JSON are absent (fail-open, the BlockPresentation
     /// doctrine). Cost ∝ the post (one placement join).
     public static func blockPresentations(
