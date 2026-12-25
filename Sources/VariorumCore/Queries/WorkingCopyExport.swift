@@ -36,9 +36,19 @@ extension Queries {
     /// copy's own check refuses it (`blockWithoutActiveTake`) and
     /// `VariorumFile.data(for:)` writes nothing.
     public static func noteForPublishing(_ db: Database, postID: String) throws -> VariorumFile.Note? {
+        try noteAndKeyForPublishing(db, postID: postID)?.note
+    }
+
+    /// `noteForPublishing`'s note with its key: which library take and which
+    /// library Lens each of its ids is. One read makes both, so the key fits
+    /// this value and no other: the ids are numbered again at the next read.
+    public static func noteAndKeyForPublishing(
+        _ db: Database, postID: String
+    ) throws -> (note: VariorumFile.Note, key: Publishing.Key)? {
         guard let post = try liveNote(db, postID) else { return nil }
         var reader = WorkingCopyReader(db: db, contents: .everything, givesEveryBlockALiveTake: false)
-        return try reader.note(post)
+        let note = try reader.note(post)
+        return (note, reader.key)
     }
 
     private static func liveNote(_ db: Database, _ postID: String) throws -> Container? {
@@ -59,6 +69,8 @@ private struct WorkingCopyReader {
     private var counts: [String: Int] = [:]
     /// Library block id → its file id, and its takes' library ids → theirs.
     private var written: [String: (id: String, takes: [String: String])] = [:]
+    /// The same the other way round: the library's take and Lens under each file id.
+    private(set) var key = Publishing.Key()
 
     init(db: Database, contents: VariorumFile.Contents, givesEveryBlockALiveTake: Bool) {
         self.db = db
@@ -133,6 +145,7 @@ private struct WorkingCopyReader {
         let takeIDs = Dictionary(uniqueKeysWithValues: takes.map { ($0.id, nextID("t")) })
         func fileID(_ takeID: String?) -> String? { takeID.flatMap { takeIDs[$0] } }
         written[block.id] = (id, takeIDs)
+        for (take, fileID) in takeIDs { key.takes[fileID] = take }
         return VariorumFile.Block(
             id: id, name: VariorumFile.name(block.name), callout: VariorumFile.frame(block.blockPresentation),
             tagPaths: distinctPaths(try Queries.blockTags(db, blockID: block.id)),
@@ -203,7 +216,9 @@ private struct WorkingCopyReader {
                 guard let block = written[blockID], let take = block.takes[takeID] else { continue }
                 picks[block.id] = take
             }
-            return VariorumFile.Lens(id: nextID("l"), name: lens.name, made: lens.createdAt, picks: picks)
+            let id = nextID("l")
+            key.lenses[id] = lens.id
+            return VariorumFile.Lens(id: id, name: lens.name, made: lens.createdAt, picks: picks)
         }
     }
 

@@ -256,12 +256,12 @@ public enum Publishing {
     }
 
     /// The readings a note offers: its own, then its Lenses in order.
-    private static func offeredReadings(of note: VariorumFile.Note) -> [Source] {
+    static func offeredReadings(of note: VariorumFile.Note) -> [Source] {
         [.note] + note.lenses.map { .lens($0.id) }
     }
 
     /// The takes a block offers a reader: the live ones, in fan order.
-    private static func offered(_ block: VariorumFile.Block) -> [VariorumFile.Take] {
+    static func offered(_ block: VariorumFile.Block) -> [VariorumFile.Take] {
         block.takes.filter { !$0.archived }
     }
 

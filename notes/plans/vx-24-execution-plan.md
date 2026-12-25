@@ -1685,10 +1685,10 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 
 | Piece | Status |
 |---|---|
-| 1. the key: one read, the value and which library take and Lens each file id is | IN PROGRESS. `Publishing.Key` (file id to library id, takes and Lenses) and `Queries.noteAndKeyForPublishing` in `Queries/WorkingCopyExport.swift`; the reader notes each library id as it hands out the file id |
-| 2. the memory's rule | IN PROGRESS. `Domain/PublishingMemory.swift`: `Publishing.Memory` (library ids and one name), `Publishing.start(for:_:remembering:)` |
-| 3. the page | NOT STARTED. `Domain/PublishedPage.swift`; `Resources/variorum-reader.html` carried by the core package's bundle; its sentence in `Domain/VariorumFileRefusal.swift` |
-| 4. one call for the sheet | NOT STARTED. `Domain/PublishedEdition.swift`: `Publishing.edition(of:_:)`, its three kinds of failure |
+| 1. the key: one read, the value and which library take and Lens each file id is | DONE, green in the run below. `Publishing.Key` (file id to library id, takes and Lenses) and `Queries.noteAndKeyForPublishing` in `Queries/WorkingCopyExport.swift`; the reader notes each library id as it hands out the file id |
+| 2. the memory's rule | DONE, green: `PublishingMemoryTests.swift` with `PublishingReadTests` unmodified, 07:56, "✔ Test run with 17 tests in 2 suites passed after 1.599 seconds." `Domain/PublishingMemory.swift`: `Publishing.Memory` (library ids and one name), `Publishing.start(for:_:remembering:)`. Two private helpers of `Publishing.swift` are now the module's (`offered`, `offeredReadings`), so what is offered has one home; no other line of that file moved |
+| 3. the page | IN PROGRESS: written and compiled, its tests not yet. `Domain/PublishedPage.swift`; `Resources/variorum-reader.html` carried by the core package's bundle; its sentence in `Domain/VariorumFileRefusal.swift` |
+| 4. one call for the sheet | IN PROGRESS: written and compiled, its tests not yet. `Domain/PublishedEdition.swift`: `Publishing.edition(of:_:)`, its three kinds of failure |
 | the tests, each new pin shown red by a deliberate break | NOT STARTED |
 | the whole core package and the MCP target | OWED to the orchestrator: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
 
