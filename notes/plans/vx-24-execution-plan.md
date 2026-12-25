@@ -1679,7 +1679,7 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 
 ### Batch 4 record
 
-**Not done, first:** the app's half (4b, items 5 to 10) is not started. Everything below is core: nothing was compiled for the app, nothing was drawn, and no web view has shown the page. The whole core package and the MCP target were not run on this code (OWED, below).
+**Not done, first:** the app's half (4b, items 5 to 10) is written and neither compiled nor run ("Session 4b, the app", at the end of this record). Everything between here and there is core: nothing was compiled for the app, nothing was drawn, and no web view has shown the page. The whole core package and the MCP target were not run on this code (OWED, below).
 
 **LIVE STATUS, session 4a (core)** (2026-12-25, 07:48 to 08:15, from `f47de0167`; **4a CLOSED**; the last source and test commit is `777934b46`; no revert is in flight)
 
@@ -1784,19 +1784,75 @@ It says which bytes the preview is given. It does not say what a web view draws 
 
 #### Session 4b, the app
 
-**LIVE STATUS, session 4b (the app)** (opened 2026-12-25, 08:33, from `e1e84e54d`; no revert is in flight)
+**Not done, first: nothing of this half has been compiled or run.** No build place opened while the session wrote, and it ended at the size the brief sets (about 450,000 tokens). Everything of items 5 to 10 and their tests is WRITTEN and pushed; no compiler, no test, no web view and no eye has seen it. A fresh closer verifies it (below).
+
+**LIVE STATUS, session 4b (the app)** (2026-12-25, 08:27 to 08:50, from `e1e84e54d`; the writing session is CLOSED; no revert is in flight; no rehearsal folder is in the tree)
 
 | Piece | Status |
 |---|---|
-| 5. the capability, declared once, and its doors | WRITTEN, not compiled (PENDING): `.publish`, `.exportWorkingCopy`'s shape, right after it in the five lists |
-| 6. the request and the presenter | WRITTEN, not compiled (PENDING): `ShellRouter.publishRequest`; `PublishPresenter.swift`; it refuses in words where the palette or another sheet stands over the take panel |
-| 7. the act and its seam | WRITTEN, not compiled (PENDING): `Core/Views/PublishAct.swift`, `offer` and `publish`; panels, the one alert and the write behind one value a test hands in (`PublishAct.Desk`) |
-| 9. the model and the memory's store | WRITTEN, not compiled (PENDING): `PublishModel.swift` (`@Observable`), `PublishMemoryStore.swift` (JSON in a `UserDefaults` handed to it; the app hands in `NoteMemoryDefaults.store`) |
-| 8. the preview (its navigation decision pure) and the sheet | the preview WRITTEN, not compiled (PENDING): `PublishPreview.swift` and `PublishSheet.swift` |
-| 10. every word in `PublishCopy` | WRITTEN, not compiled (PENDING) |
-| the carried page reaches the app (the reserved fork) | PENDING, the first thing at the first build |
-| the app targets compiled; the headless rehearsal | PENDING, no place before about 09:35 |
-| the hosted list | OWED to the orchestrator |
+| 5. the capability, declared once, and its doors | WRITTEN (`ffe2d631e`), PENDING: `.publish`, right after `.exportWorkingCopy` in the five lists; File, ⌘K, both `note ▾` menus; no key |
+| 6. the request and the presenter | WRITTEN (`ffe2d631e`), PENDING: `ShellRouter.publishRequest`; `Core/Views/PublishPresenter.swift` (the door, `PublishPresentation.adopt`, the modifier `publishing(…)`) |
+| 7. the act and its seam | WRITTEN (`8b5d2f0ad`), PENDING: `PublishAct.swift`: `offer`, `publish`, and `Desk`, the one value a test hands in for the panels, the ask and the write |
+| 8. the preview and the sheet | WRITTEN (`8b5d2f0ad`, `ffe2d631e`), PENDING: `PublishPreview.swift` (`PublishPreviewRule`, the pure decision; `PublishPreviewPane`, the web view) and `PublishSheet.swift` |
+| 9. the model and the memory's store | WRITTEN (`8b5d2f0ad`), PENDING: `PublishModel.swift` (with `PublishPassage` and `PublishFace`, what a card and a passage say, read off one edition) and `PublishMemoryStore.swift` (JSON under `publishing.‹note›` in the defaults handed in; the app hands in `NoteMemoryDefaults.store`) |
+| 10. every word in `PublishCopy` | WRITTEN (`8b5d2f0ad`), PENDING |
+| the tests | WRITTEN, PENDING: four hosted suites, 38 tests, and `PublishTestSupport.swift`. None has run; no pin has been shown red |
+| the carried page reaches the app (the reserved fork) | NOT SHOWN. The first thing at the first build |
+| the app targets compiled; the headless rehearsal | NOT STARTED |
+
+**What the closer does, in order** (under the place of `vx-24.batch4b-place` and §6b's count, before every run)
+
+1. `build-for-testing`, from `App/Variorum/`: `nice -n 10 xcodebuild -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/vx-24 -jobs 4 build-for-testing`. Mend what does not compile. Then, before anything else, the built app's bundle of the core package holds `variorum-reader.html` beside the word list: write its path and its SHA-256 here (`03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24`). If it does not, that is the reserved fork.
+2. The rehearsal. Two scripts are in this worktree's ignored `App/Variorum/DerivedData/vx-24-4b-rehearsal/`: `rehearse4b.py` writes `Tests/VariorumCoreTests/Rehearsal4bPublish/` (the eight sources and the suites, copied, with stand-ins and nine source-reading suites beside them), and `extra4b.py` adds, with `BREAKS=1` set, 60 or so named deliberate breaks, none switched on until `VX24_BREAK=‹name›` is set for a run, so one build serves them all; and a suite that draws the sheet and the page off the screen into the folder `VX24_LOOK` names. The generator was run once and its folder removed; what it writes was never compiled. Run it as `BREAKS=1 python3 …/rehearse4b.py`, then `nice -n 10 swift test -j 4 --filter 'Publish|ChromeLineLimitTests|NoLiteralColourTests|StatusSeamVocabularyTests|DeadVocabularyTests|OneInputPathTests|MarkdownPaletteWritersTests|SettingsAccentInkTests|BookMintDoorsLandSourceTests|BookReadMintSourceTests'`. The folder is deleted before the session ends and never stands beside `vx-24.quiet`.
+3. *Look at first, by reading only:* that the web view's navigation answer is the delegate's own method (a near miss compiles with a warning and is never called; the live test shows it); that a greyed tick shows its reason on hover; that the rename field's ⎋ and ⏎ do not reach Cancel and Publish….
+4. The registry half (two tests of `PublishDoorTests`) and the two window lines need the app; `thePageReachesTheApp` is the compiled app's answer. All are in the hosted list.
+
+**OWED, every pin red.** None of the 38 tests has been seen red. Breaks are written for all but these: the door's two registry tests; `bothKindsOfWindowPresentTheSheet` (take the line out of `RootView.swift`, then out of `NoteWindowView.swift`, announced first); `noAppSourceCanPutAFileFromDiskInThePage` (a throwaway source under `App/`); `thePageReachesTheApp` (a byte of the page changed in the built bundle).
+
+**OWED, hosted** (`Tools/hosted-run --targeted`, on the stage holder's go, the command of §6g's first list): its 42 suites, floor 357, and these four, 38 tests: 46 suites, **a floor of 395**.
+
+```zsh
+# after FIRST=(…) of §6g, from App/Variorum/
+FOURB=(PublishActTests PublishModelTests PublishPreviewTests PublishDoorTests)   # 10, 14, 4, 10
+ALL=($FIRST $FOURB)
+../../Tools/hosted-run --targeted --evidence DerivedData/vx-24-evidence/hosted-session-4b --expect-at-least 395 -- \
+  xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/vx-24 \
+  -jobs 4 ${ALL/#/-only-testing:VariorumTests/}
+```
+
+`thePageDrawsThePieceAndMovesBetweenItsReadings` loads the page in a real web view, and is the page's first run in WebKit unless the rehearsal goes first. Its opener only records; no browser is asked to open anything.
+
+**The freeze** (the two commands of the handoff's "THE ORDER CHANGED", point 2, run at the last source commit). The first, over the eight frozen files, printed nothing. The second, over the nine list files, printed 62 added lines in 16 hunks and no removed line. Every hunk is Publish…'s own, right after Export Working Copy…'s:
+
+| File | Added |
+|---|---|
+| `Registry/Capability.swift` | `case publish` with its comment (4 lines) |
+| `Registry/CapabilityRegistry.swift` | the one declaration (10) |
+| `Registry/ShellActions.swift` | `publish()`; `.publish` in ⌘K's list; its arm (14) |
+| `EditorCommands.swift` | `.publish` in the list; File's item (5) |
+| `Features/Editor/CommitBar.swift` | the environment door; the list; the row (10) |
+| `Features/Takes/TakesBottomBar.swift` | the same three (10) |
+| `ShellRouter.swift` | `PublishRequest` and `publishRequest` (7) |
+| `RootView.swift`, `Workspace/NoteWindowView.swift` | one line each, `.publishing(…)` |
+
+No file under `Sources/` and no existing test changed.
+
+**What Publish… does when something already stands over Write's take panel** (by its code; not seen in a run). With the ⌘K palette there, or another sheet handed over by the same road, it opens nothing and refuses: "Publish opens over this block’s takes, and something is open there already — close that first." It asks before the read and again after it. The words are the window's own message, which is drawn under the panel: whether they can be read there is for the screen turn. Two limits, both the palette's own: while a sheet of the panel's OWN is up (a label, comments, history, the tray) the panel holds this one until that has gone; and with another sheet of the WINDOW up, the ⌘K palette's own among them, the request waits for it, as P-24-B2a-12 says. The presenter cannot tell the second case from ⌘K's own pick.
+
+**What `from-the-reader.md` says of the page, against WebKit:** NOT MEASURED. The page has not been loaded in a web view.
+
+**PROVISIONAL**
+
+- **P-24-B4-9.** A note with no words opens the sheet, which says so in the preview's place. The alternative: the door refuses before any sheet, as Export Working Copy… does.
+- **P-24-B4-10.** Where the edition is saved and the web page is not, the choices are remembered, since a publication went out. The alternative: a failed page remembers nothing either.
+- **P-24-B4-11.** Where no reading is ticked (the only one that went out last time is gone), the first one ticked opens the file. The alternative: she also has to press "opens here".
+- **P-24-B4-12.** A passage's one take has no tick while it is in, as drawn, and has one where a remembered untick left it out; else nothing could be published. A passage with no words has no ticks at all, since they would change nothing.
+- **P-24-B4-13.** The notice reads "Night picks a take you have unticked" where the drawing has "an ending": a passage's name does not always make a word with "a" before it. The second sentence ("It then reads the same as Original…") stands under the last passage where that reading was moved; where none was, it stands under the reading's own row.
+- **P-24-B4-14.** A passage with no name is numbered by its place among all the note's blocks, a blank one counted, so the last can be "Passage 4" where the file has 3.
+- **P-24-B4-15.** Publish… is greyed while a change settles (a quarter of a second and the work), so what is saved is always what is shown. The alternative: the press waits for the page.
+- **P-24-B4-16.** The preview's right-click menu keeps copying, looking up, translating and opening a link in the browser. Back, Forward and Reload are out by the page's own rule. The ask before a file is replaced is an app alert, as the save panel's is, so that it cannot stand unseen behind the take panel.
+
+**What was noticed for a writer:** each change makes the page again, so a mix tried in the preview, and the place scrolled to, go back to the start at the next tick.
 
 
 ## 7. Ledger
