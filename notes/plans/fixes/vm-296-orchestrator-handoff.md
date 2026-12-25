@@ -3,8 +3,36 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09).**
 
-**A FOURTH LEAD HOLDS THE SEAT since 2026-12-24 20:09. This block is the newest word in this file; the block
-"READY FOR A FOURTH LEAD" below it stands but for the order of step 1, which this block replaces.**
+**READY FOR A FIFTH LEAD AT THE SEAM "THE STAGE TURN RUN AND READ", 2026-12-24 21:33. This block is the newest word in
+this file; the fourth lead's block under it stands for the stage holder's terms and the reading list.**
+
+*What happened since 20:09.* She was told the three PROVISIONAL calls and asked about the hardware keyboard (the
+record's §8, Q-7). A fresh runner (§10.11) made the four builds and ran the stage turn, 21:12:39 to 21:26:12. The
+record's §10.10 has "The turn's readings" and, under them, the architect's rulings on the turn: **read both first.**
+In short: the pin is red on today's tree and green on the fix; the recorded tap is one motion with the frame drawn
+throughout; **two of the unit's own new tests are red on both trees**; the whole tap suite did not run. What is still
+on screen is the shell's, and it is asked of her (§8, Q-8). The stage holder has each run's own line.
+
+*What is left, in order.*
+1. **The two tests mended** (ledger row 16): a FRESH Opus implementer, never the runner (it ended near 276,000
+   tokens), briefed by the record's §10.12 and nothing else: test code only, a proposal first ("### 10.13"), the
+   architect's word, the build on both trees, then a short stage turn (REQUEST it of the stage holder once the
+   proposal says its minutes). Ledger rows 17 and 18 are settled by what it finds.
+2. **Then the fourth lead's block's reading still owed** (`notes/MobileSoul.md`'s principle sections before a ladder
+   fix is briefed) **and the third lead's block, items 3 to 7:** the ladder for stage 2, the final comment pass, main
+   merged in, the phone's gate with the whole tap suite in it (row 19), the phone's Release compile, the close.
+3. **Her four questions** (her questions page has each): Q-7 the hardware keyboard and ledger row 13 the folder names,
+   both answered before any ready line; Q-8 the band; Q-6 Open. When she answers: her words into §12 the same turn,
+   her page, one line to the wave's coordinator. If she answers Q-7 with "open at once", that is one more small
+   builder pass in the shelf (the listener of P-296-F2's other arm) with its own pin, before the ladder closes. If
+   she answers Q-8 with "look at the bar", it is a trace and a proposal for her and no code.
+
+*The fourth lead's context, by its own log:* about 109,000 when the seat opened, 300,000 after reading in (20:09),
+343,000 at the record's first commit (20:14), 401,000 after the turn's readings and the frames (21:31), and about
+420,000 at this hand-over, which is where it stops: the mend is a new piece.
+
+**A FOURTH LEAD HOLDS THE SEAT since 2026-12-24 20:09. The block "READY FOR A FOURTH LEAD" below it stands but for the
+order of step 1, which this block replaces.**
 
 *Checked before taking over:* the worktree clean and level with origin at `b263678fa`; no build or test of this run
 running; this run's device shut down; no stage claim of this run open. The third lead's seat was closed at 20:09.
