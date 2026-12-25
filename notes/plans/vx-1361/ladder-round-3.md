@@ -292,6 +292,26 @@ The "no group" sentence needs a library with no snippets group, so the dev store
 3. **`notes/SurfaceContracts.md` says nothing of a card's own words on that line**, before this round or after it; P-1361-L3-1 is where it is written.
 4. **The no-group sentence can come back**, true: a group made and deleted again elsewhere, while she does nothing on the page.
 
-## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S FIXES
+## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S FIXES (read from the diffs by the orchestrator, 2026-12-25 01:32; the hosted readings are added when the window has run)
 
-(Written after the fixes are built and run: each finding against the diff that answers it.)
+No later round reads these fixes, so each is read here against the finding it answers. Read: `git diff 01b5c8ebc HEAD` for `Features/Pool/SnippetsSurface.swift`, `Features/Pool/BlocksAreaView.swift` and `Features/Library/OpenListDrag.swift`, and the test-only commit `a6f9a5166`.
+
+**Finding 1 (a card's older words come back after a drop) — the fix `74ff1f07a`, with `cedae9d65` before the pins.**
+- *What the diff does:* the page model's flag is turned round, as the reviewer proposed. `dropSpokeLast` is gone; `cardSpokeLast` is false by default; `clear(onCard:)` sets it, true only when called with `onCard: true`; the view's `messageLine` draws a card's words only past `guard area.cardSpokeLast else { return nil }`. The two rows of a card's own menu (archive, delete) no longer call `area.clear()` and start a task themselves: both go through one new function, `cardActs`, which calls `area.clear(onCard: true)` and runs the act.
+- *Does it answer the finding:* yes. After a drop's words have gone, a silent page act (a rename, a bulk tag) calls `clear()`, which leaves the flag false, so the card's older sentence is not drawn. A new page model starts with the flag false, so coming back to the page draws no older sentence either, which the finding also named.
+- *What could be lost by it, checked:* nothing the page drew for an act of its own. Every page-level act that speaks (a group made, a group to the Trash, snippets moved, archived or deleted in bulk, a drop) writes the PAGE model's own receipt, which is drawn before the flag is asked. The cards' model writes its receipt in two acts only, and on this page both are reached only through `cardActs`. The same two acts are also called from the side panel beside a draft (`ScrapsPanel`); their words were drawn nowhere but on this page, as a leftover of another surface, and are now not drawn here: that is the finding's own complaint, not a loss.
+- *Wider than the finding, and said:* a card's words now go at the page's next act of any kind and on leaving the page (PROVISIONAL P-1361-L3-1, in this file and in the questions bundle's draft).
+
+**Finding 2 (the "no group" refusal can become untrue and stay up) — the fix `1db4bad4a`.**
+- *What the diff does:* `messageLine` returns no line when the standing refusal is the one sentence that there is no group to add to AND a group now exists; whether one exists is asked by a new private function, `groupToAddTo`, which the drop's own door now also calls (the page's active group, else the window's). No other refusal is touched; `submit` is untouched, so P-1361-B3-4 stands.
+- *Does it answer the finding:* yes, and by the same question the drop asks, so the line and the door cannot disagree. The reviewer's pin as worded would have waited for ever (the page's own list does not hear of an empty group made elsewhere); the implementer's pin asks through the window's list and has two cases.
+- *An edge, noted:* the refusal is still held until the next act, so if the group is deleted again elsewhere before that, the sentence shows again. It is true then.
+- *Canon:* one sentence of `notes/SurfaceContracts.md` changed in place (`326403dd1`): the page "says to make one first, until there is one". The walk-1 record's sentence that nothing makes a refusal untrue is corrected (`0d84201b1`).
+
+**Findings 3 and 5 — `17b7efb80`, comments only.** `OpenListDrag.swift`'s head no longer says that no synthetic road reaches a drop in the sidebar; it says the drop stays on the API her hands have used and that a slow driven drag lands there too. That was seen on the app without round 1's fix; the third walk has to bear it out on the fixed app, and if it does not, this comment is the first thing corrected. `SnippetsSurface.swift`'s comment keeps the one id.
+
+**The test-only commit `a6f9a5166`.** One expectation was taken out of `thatThereIsNoGroupIsSaidOnlyWhileThereIsNone`: what a refused drop answers to AppKit. Checked: that line was added by this round's own pin commit (`bdebca902`) and stood in no test before the round (`git show 01b5c8ebc:…SnippetsDropTests.swift` has no such line), so no older pin was loosened; the pin still asks what the finding names, the line's words with and without a group.
+
+**The pins `bdebca902`** (`SnippetsDropTests`, 8 tests to 11): `aCardsOlderWordsStayDown`, `comingBackToThePageSaysNothing`, `thatThereIsNoGroupIsSaidOnlyWhileThereIsNone` (two cases). By the implementer's off-screen readings: red three times of three before the fixes, by four issues, each printing the stale sentence; green after, with nine of the suite's eleven bodies read ten times of ten.
+
+**Left by the round, not built:** the same disproved "no synthetic drag" sentence stands in `Core/Views/SidebarLayout.swift` and twice in `VariorumTests/OpenListDragTests.swift`, outside the round's files (the comments ticket, with the nine files round 2 named); the Snippets page's list of groups does not show an empty group made in another window until something else changes, older than the run (a ticket).
