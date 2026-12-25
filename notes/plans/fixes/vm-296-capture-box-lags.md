@@ -5115,12 +5115,12 @@ three fields alike, and Contacts' "asks" comes twice on its four taps. Each tap'
 
 | Piece | State |
 |---|---|
-| A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | WRITTEN (`fab6166f1`). Not compiled. **Its expected outcome is NOT KNOWN** |
+| A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | BUILT (written in `fab6166f1`), not tested. **Its expected outcome is NOT KNOWN** |
 | B · The log reader's checks and its new line (findings 2, 3 and 5) | WRITTEN and tried on made-up lines (`edea82d47`). Not changed since |
-| B · The reader run again on both kept logs, and its `clip` on both trees' clips | RUN 2026-12-25, 04:05 to 04:08: it spoils every tap of both turns, 16 of 16 and 112 of 112. Both lines of every tap read and recorded; nothing ruled. `clip` read all four recordings (this commit) |
+| B · The reader run again on both kept logs, and its `clip` on both trees' clips | RUN 2026-12-25, 04:05 to 04:08: it spoils every tap of both turns, 16 of 16 and 112 of 112. Both lines of every tap read and recorded; nothing ruled. `clip` read all four recordings (`449274d53`) |
 | C · The control's code off the branch (finding 10) | NOT DONE in this session (§10.21, ruling 10): it waits for the ruling on the doubled lines |
-| The one build, the run file's `grep`, the hashes | PENDING its place |
-| The stage turn's commands | PENDING the build |
+| The one build, the run file's `grep`, the hashes | BUILT 2026-12-25, 04:09:39 to 04:09:51, on `449274d53`: `** TEST BUILD SUCCEEDED **`. Under "The build" |
+| The stage turn's commands | WRITTEN, under "The stage turn, in order". The turn itself is a later runner's |
 
 No revert is in flight, and none is made in this round.
 
@@ -5231,7 +5231,7 @@ No tap has three of any.
 
 - *Contacts' two asks on later taps alone:* 3.73 (3.32 to 4.22) in the timed turn, 3.71 and 3.81 in the untimed one. The long ones are its launches: 38.08, 18.50, 16.00 and 18.23; 37.18.
 - *The two trees* do not differ in either: the starts within 0.03 on both, Contacts' asks on later taps 3.74 on the fix and 3.73 on today's.
-- *In the log itself* (128 taps; two of them printed whole in the file): the two starts carry two different ids, and each id has an "animating" line of its own before it. Contacts' two asks carry one id; in the tap printed, the first ends 1.0 ms after it begins and the second runs on past the announcement.
+- *In the log itself:* on all 128 taps the two starts carry two different ids, and Contacts' two asks carry one. Two taps are printed whole in the file, one on the box and one on Contacts: in both, each start's id has an "animating" line of its own before it; in Contacts' the first ask ends 1.0 ms after it begins and the second runs on past the announcement.
 
 **One table asked for by the architect, numbers only.** It was asked for at 04:08, after the distances above had been read by me and before these had been worked out.
 
@@ -5263,6 +5263,104 @@ No tap has three of any.
 - *Today's tree:* 61, the median of its five later rises (61 to 64). *The fix:* 56, of its five (56 to 65); 66 on file from the untimed turn's clip.
 - The two recordings of the fix stand 9 ms from each other, and today's tree lies between them. A tie that is off moves every rise of a recording alike (the reader's header), so these do not tell the trees apart.
 - None of the four has Contacts in it, so none gives today's tree a lean *beside another app*. That stays read on the fix alone. The reader's comment beside `LEAN` is left as it is, since the reader is not touched in this session.
+
+#### The build (stop 2: built, not tested, not walked)
+
+One build, of the phone's UI test scheme, on the tree as it stands at `449274d53`, which is the fix with the control's code still in it (§10.21, ruling 10). One other build was on the machine at the start, 44 GB free. No revert was made.
+
+| Scheme | From, to | Its own result line | Log (local) |
+|---|---|---|---|
+| `TK2SpikeUITests`, Debug | 04:09:39 to 04:09:51 | `** TEST BUILD SUCCEEDED **`, exit 0; no warning in the class's file | `DerivedData/vm-296-s/round-TK2SpikeUITests-fix.log` |
+
+| First 16 of the SHA-256 | `Build/Products` | Beside what is on file |
+|---|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `58764783b3277c27` | The fix's library of the control's turns, to the byte: no line of the app has changed since |
+| `VariorumMobileUITests` | `ee80fe2aacca6377` | New (it was `537d7fbe1e05c90b`): it has the third test |
+
+- **The tests, from the built bundle:** `MobileCaptureBoxRiseUITests` has three, `testHerWordsAndTheCaretStandThroughARise`, `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` and `testTheBoxOpensOnceAfterANotesKeyboard`.
+- **The quiet run file** was made again from the new one: "Build/Products" 0 times, "/Users/" 0 times, `__TESTROOT__` 15 times, `keepNever` once.
+- **`Products-reverted`** was not built into, not copied and not used. It still has the control's products, and its UI test bundle is **not** this one: this round's test is not in it.
+- **The hosted scheme was not built,** so the hosted test bundle in the folder is older than the app beside it: no hosted test may be run from it.
+
+#### The stage turn, in order
+
+For a runner who has read §10.21, §7 and this section. From `App/Variorum/` in this worktree. The claim is `vm-296-capture`, **15 minutes with the boot and the settle**, held already when you are resumed: you never claim. Nothing is timed, so no quiet window. Everything is
+built; you build nothing, and no line of code changes in the turn. It runs on the fix alone.
+
+**A, before the claim (reading only).** The tree clean and at the tip you were given; then:
+
+```sh
+UDID=$(cat DerivedData/vm-296-s-evidence/simulator-udid.txt)
+D=Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib
+U=Debug-iphonesimulator/VariorumMobileUITests-Runner.app/PlugIns/VariorumMobileUITests.xctest/VariorumMobileUITests
+shasum -a 256 DerivedData/vm-296-s/Build/Products/{$D,$U} | cut -c1-16      # 58764783b3277c27, then ee80fe2aacca6377
+xcrun simctl list devices | grep "$UDID"                 # (Shutdown)
+ls DerivedData/vm-296-s-evidence | grep '^r-'             # nothing: hosted-run refuses a used folder
+```
+
+**B, under the claim.** Each step's shell begins with this block.
+
+```sh
+UDID=$(cat DerivedData/vm-296-s-evidence/simulator-udid.txt);  DEST="platform=iOS Simulator,id=$UDID"
+XQ=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (5.6 min)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd     # an error here means it was not running
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — the class, three tests, on the fix (about 3.5 min). Start it only with five minutes or more of the claim left
+../../Tools/hosted-run --targeted --evidence $E/r-new-rise --expect-at-least 3 \
+  -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" -only-testing:VariorumMobileUITests/MobileCaptureBoxRiseUITests
+
+# 3 — down (0.3 min), then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+```
+
+**The minutes:** 5.6 + 3.5 + 0.3 = **9.4, about 10 with the gaps, of 15.** On file the first two tests take 57.5 and 78.9 seconds; the third is about a minute by its own waits and has never run.
+
+**What each test should say**
+
+| Test | Expected |
+|---|---|
+| `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | GREEN, as three times before |
+| `testHerWordsAndTheCaretStandThroughARise` | GREEN, as in its last turn |
+| **`testTheBoxOpensOnceAfterANotesKeyboard`** | **NOT KNOWN.** Whichever way it goes is the reading. Its "ordinary" heights should be those on file for a launch's first tap: 84 until the box opens, then 248 |
+
+So `hosted-run` says GREEN (0) with 3 executed, or RED (1) with 2 passed and 1 failed.
+
+**What the third test's print decides** is ruled in §10.21, ruling 1: its verdict and its line `…|after-note|the shell's mend|…` are read together, by the orchestrator. The runner gives both word for word and concludes nothing. If the pages' own list in that line has two heights under 778, that is said first.
+
+**Halts.** The outcome is never a reason for a second run.
+- **0 tests executed:** no second boot fits in the 15 minutes (it would take 9.4 more). Shut down, release, report; another place is asked for (§10.21, ruling 6).
+- **"PREMISE" or "INCONCLUSIVE" in a failure:** that test gave no verdict. As read; it is not run again. For the third test: the note's keyboard not standing before Back, a keyboard left standing after it, or a box tap that raised none.
+- **"THE RISE AFTER A NOTE'S KEYBOARD":** red by the rule. Stop after the release and report it first.
+- **One of the other two red:** first in the report, with its words. No line changes.
+- **A prompt on the Mac:** nobody answers it; the turn ends and the orchestrator is told.
+- **Fewer than five minutes left at step 2,** or a load in double figures there: do not start it; shut down, release, report.
+
+**C, after the release (no stage needed).**
+
+```sh
+E=DerivedData/vm-296-s-evidence;  L=$E/r-new-rise/console.log
+grep -hE 'Executed [0-9]+ test' $L | tail -1;  grep -h '^VERDICT' $E/r-new-rise/result.txt
+grep -hE '^Test Case .*(passed|failed) \(' $L | sort -u
+grep -hE "THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE|is not equal to" $L
+grep -h "the shell's mend" $L
+grep -h '|heights|' $L
+grep -h 'VM296-TAP|' $L > ../../notes/plans/fixes/vm-296-after-a-note-readings.txt
+```
+
+*(Tried on the last turn's folder: each command finds its lines, but for the one that only the new test prints.)* **What to write,** under a heading of its own at the end of this section: the claim's times and the run's; the two result lines; test by test; the mend's line whole; the heights of "ordinary" and "after-note" beside each other; and, if the third test is red,
+its timeline line for "after-note", which has every pass with its time.
+
+**Found outside this round's pieces**
+- *Green with "came out N short, and was left so"* would mean the bar stands under the keyboard's glass, the shell's old fault back again (§10.21, ruling 1).
 
 ## 11. Ledger
 
