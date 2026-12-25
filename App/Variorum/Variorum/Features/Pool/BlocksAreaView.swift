@@ -427,8 +427,9 @@ struct BlocksAreaView: View {
     }
 
     /// The page's one message line: what the page itself did, else what a
-    /// card's own act did.
-    private func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
+    /// card's own act did. Not private: the drop pins read the line as it is
+    /// drawn.
+    func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
         if let said = area.receipt { return (said, false) }
         if let refused = area.lastError { return (refused, true) }
         if let said = model.receipt { return (said, false) }
