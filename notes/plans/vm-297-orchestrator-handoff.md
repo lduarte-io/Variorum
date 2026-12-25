@@ -18,11 +18,18 @@ Build lead and architect for one measuring build of the phone's editor, under /a
    - "Unit B, the proposal", 458–719, whole (P1 to P12, the decisions B-1 to B-8, the compile stop at 716–717, the ruling at 718) · D-10, 720–733
    - line 747 (the cleanup owed) · 803–813 (unit B adds no `URLSessionConfiguration`; no link is pressed in a run)
    - D-11, 1717–1737 · "D-2, settled", 1738–1744 · D-12, 1745–1752 · D-13 to D-20, 1753–1850
-   - **this seat's:** D-21 to D-23, 1851–1876 · in "Session B1a, the builder's record": its head and LIVE STATUS, 1925–1943; what was found, 1944–1952; the roads to a real stop, 1953–1976; what the suite does, 1977–1989; turn 1's results, 2167–2200 · D-24, 2201–2213 · PENDING: turn 2's results, D-25, D-26 and the brief of session B1b, which follow D-24
+   - **this seat's:** D-21 to D-23, 1851–1876 · in "Session B1a, the builder's record": its head and LIVE STATUS, 1925–1943; what was found, 1944–1952; the roads to a real stop, 1953–1976; what the suite does, 1977–1989; turn 1's results, 2167–2200 · D-24, 2201–2213 · D-26 (where this stretch ends), D-27 (the seed and the mark), D-25 and the brief of session B1b (both DRAFTS until the listener is ruled), which follow D-24 in that order; PENDING: turn 2's results, inside B1a's record
    - the Ledger and LIVE STATUS, at the record's end.
 2. **What can be left unread, by name:** section 2 (the principles; they bind as in the skill); section 3 (the first seat's preflight record); D-1 (settled and shown); "Unit A, turn 1" (295–424); "Unit A, turn 2" (734–1716) but for the two short ranges above (its scripts and results are needed only if a first launch is scripted again: then "S1" from 938 and "What the two scripts are not certain of" from 1706); the brief of session B1a (1877–1924: done); in B1a's record, "The helper files of both turns" and the two turns' scripts (1990–2166: needed only if one of its turns is run again).
 3. **The diff,** `git diff 6408d89d6 HEAD -- App/`, by its names first. Read whole: `VariorumMobileApp.swift`'s hunks, `Measuring/MeasuringStart.swift`, `Measuring/MeasuringStop.swift`. The rest (the fence, the log, the mark, the rehearsal, the listening candidates, the two hosted suites) by their head comments, and whole only where the next session touches them.
 4. **Of the mandatory preflight,** what this effort has leaned on, so that a kickoff which shortens the reading can name it: the master plan's "In flight" section (this effort's row, and those of VM-271, VM-296 and VX-1334 for overlap); on the board, the lines of VM-297, VM-271, VM-250, VM-252, VM-223 and VM-298; `notes/TEXTKIT2_NOTES.md` sections 0, 3 (its iOS findings above all), 4 and 5; `notes/CastleRules.md` rules 1 to 3, 7, 8 and 21 (the words card, the first launch, what a first run writes); `notes/SurfaceContracts.md`, The app (the phone's Settings, its sizes and controls, the message line), The note (the phone's note top and keystroke fence) and, in Doors to the outside, library protection; `notes/OperationContracts.md` for the operations session B2's seed and Reset call (`newBlock`, `lockVariant`, `newPostInReading`, `deleteReadingWithNotes`, the import of blocks); `notes/SessionResiliencyProtocol.md`; `notes/QUESTIONS.md` by search (#280 and #282 with their addenda; no entry names this effort). `notes/SyncSpec.md` bears on this effort only through the review ladder, whose reviewer reads it. The kickoff says what must be read; this list is only what was used.
+
+## Where every session stands (2026-12-25 04:19; written before the seat's account changes, which pauses every session)
+
+- **The orchestrator (second seat):** waiting, nothing in flight. No stage claim held, no build, test or simulator of this effort running, `b-phone-measure` shut down. Its last commit is this one.
+- **Session B1a's builder** (one Opus session, started 19:37): NOT running. It ended its turn at 20:03 after the first simulator turn; its last commit is `595302d32` ("Turn (c), results: turn 1"). It waits to be CONTINUED by a message carrying the stage claim's line for its second turn (the three-way run; the script is "Turn 2" in its record; the stage coordinator has given 30 minutes for it, the settle judged by the load, to be released rather than started late). After that turn it gives its closing report. If it cannot be continued, a fresh closer runs "Turn 2" from the record: the product is built and the suites are in the tree.
+- **No other session of this effort exists.** No reviewer has been started.
+- **In the record as DRAFTS, to be made final after that turn:** D-25 (the listener PENDING; the record cut into sessions B1b and B1c) and session B1b's brief.
 
 ## State at the cutover, to verify and not to trust
 
@@ -70,7 +77,7 @@ From the second seat:
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
 - The first orchestrator at its cutover: about 700,000.
-- The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. PENDING: at its hand-over.
+- The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. At 04:19 on 2026-12-25: about 465,000. PENDING: at its hand-over.
 - Session B1a's builder, by the harness's own figure: 537,293 at its READY (19:55); 549,716 after its first turn (20:03). PENDING: at its closing report.
 
 ## Paste-ready kickoff for a successor
