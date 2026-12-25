@@ -53,7 +53,7 @@ struct PublishingReadTests {
             #expect(note.blocks.count == 3)
             let middle = note.blocks[1]
             #expect(middle.takes.map(\.text) == [Self.shown, Self.other])
-            #expect(middle.takes.allSatisfy(\.archived))
+            #expect(middle.takes.allSatisfy { $0.archived })
             #expect(middle.shownTake?.text == Self.shown)
 
             let choices = Publishing.defaults(for: note)
@@ -82,7 +82,7 @@ struct PublishingReadTests {
         try withLibrary(seed: 131) { ops, db, _ in
             let note = try db.wholeCopy(try post(showing: shown, ops, db))
             let middle = note.blocks[1]
-            #expect(middle.takes.map(\.text) == [shown, Self.other] && middle.takes.allSatisfy(\.archived))
+            #expect(middle.takes.map(\.text) == [shown, Self.other] && middle.takes.allSatisfy { $0.archived })
 
             let choices = Publishing.defaults(for: note)
             let publication = try Publishing.publish(note, choices)
@@ -122,12 +122,14 @@ struct PublishingReadTests {
             #expect(try db.wholeCopy(worked.post) == whole)
 
             try ops.deleteContainer(worked.post)
-            #expect(try db.read { try Queries.noteForPublishing($0, postID: worked.post) } == nil)
+            let gone = try db.read { try Queries.noteForPublishing($0, postID: worked.post) }
+            #expect(gone == nil)
         }
         for number in 1...4 {
             try withLibrary(seed: 134) { ops, db, _ in
                 let example = try PublishingExample(number, ops, db)
-                #expect(try db.read { try Queries.workingCopy($0, postID: example.post) } == example.note)
+                let whole = try db.read { try Queries.workingCopy($0, postID: example.post) }
+                #expect(example.note == whole)
             }
         }
     }
