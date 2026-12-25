@@ -36,7 +36,7 @@ struct MobileShelfOpeningRuleTests {
         for region in stride(from: 0.0, through: 900.0, by: 20.0) {
             for books in [0, 1, 3, 8, 9, 20, 200] {
                 for extra in [1, 2] {
-                    for line in [MobileShelfLayout.quickEntryLineHeight, 48] {
+                    for line in [MobileShelfLayout.quickEntryLineHeight, CGFloat(48)] {
                         body(CGFloat(region), books, extra, line)
                     }
                 }
@@ -163,6 +163,29 @@ struct MobileShelfOpeningTests {
             #expect(neverFalls(shelf.given), "\(shelf.given)")
             #expect(shelf.given.last.map { abs($0 - settled) <= 0.5 } == true,
                     "it opens to \(settled): \(shelf.given)")
+        }
+    }
+
+    /// **A room changed again before it has stood still is waited out:** the box opens once,
+    /// in the last of them. (After a note's keyboard the shell mends the page's foot a moment
+    /// after the next one has taken its room: `MobileKeyboardFloor`.)
+    @Test func aRoomStillChangingIsWaitedOut() async throws {
+        try await withShelf { shelf in
+            shelf.listen()
+            shelf.box.setFocused(true)
+            await shelf.surface.settle(5)
+            try shelf.stand(Self.underAKeyboard)
+            await shelf.surface.settle(5)
+            try shelf.stand(Self.underATallerOne)
+            await shelf.surface.settle(5)
+            #expect(!shelf.given.isEmpty && shelf.given.allSatisfy { $0 == shelf.oneLine }, "\(shelf.given)")
+            #expect(shelf.clock.asked.suffix(2) == [MobileShelfLayout.openingBeat, MobileShelfLayout.openingBeat])
+            shelf.clock.ring()
+            await shelf.surface.settle(20)
+            let settled = try shelf.settled()
+            let opened = shelf.given.filter { $0 != shelf.oneLine }
+            #expect(!opened.isEmpty && opened.allSatisfy { abs($0 - settled) <= 0.5 },
+                    "it opens once, to \(settled): \(shelf.given)")
         }
     }
 
