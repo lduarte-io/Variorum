@@ -2,6 +2,65 @@
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08).**
 
+**THE SEAM FOR A FOURTH LEAD: "UNIT F BUILT" (drafted 2026-12-24 19:45 with its open slots marked PENDING; the
+third lead flips them when the builder reports, and this block is then the newest word in this file).**
+
+*What happened since 15:08.* She answered the tap question on 2026-12-24 at about 19:14, an option she chose: fix
+it now, in the box and the shelf under it only (the record's §12, R-296-2). The shell's bar and band are not in
+it. The fix reaches her phone with the next phone build. The third lead read the contracts and the code for the
+fix itself, wrote the brief (§10.9), had one builder propose the design (§10.10, `be3f04fc7`), ruled on it (§10.9's
+"The architect's rulings on Unit F's proposal", `a9c949e9b`), and started a fresh builder for the build.
+**The build: PENDING** (its commits, the two `** TEST BUILD SUCCEEDED **` lines, and the simulator turn's commands
+in §10.10; nothing is tested or walked until the turn has run).
+
+*What the fourth lead reads of the record,* FOR A LATER READER first: §1, §2, §8, §9, §11, §12, §14; §3.11 to
+§3.13; §5's Unit F, §6, §7's last two bullets; §10.9 whole with both of its closing blocks; §10.10 whole. It does
+not need the box's and the shelf's code again unless the ladder disputes the design: the design is ruled. Of the
+contracts, `notes/SurfaceContracts.md` "The app" in full (the phone's bar, its sizes, the screen's edges) before it
+judges the recorded tap and before the closeout's contract line; `notes/REVIEW_PROMPT.md` and `notes/KnownFlakes.md`
+before the ladder and the gate. Everything else as this file's older blocks have it.
+
+*What is left, in order.*
+1. **The simulator turn** (25 minutes, taken by the stage holder as a REQUEST; claim `vm-296-capture`; this run's
+   device by its id only). READY goes to the stage holder with: the device's id, the branch tip, the tests by
+   count, and that the one recorded tap comes from the simulator's own recording and not from the Mac's screen. On
+   its GO the orchestrator takes the claim itself and starts a FRESH Opus runner briefed from §10.9's last block and
+   §10.10's commands: the hosted shelf suite and the pin `MobileCaptureBoxRiseUITests`, each red on the reverted
+   tree and green on the fix with its run's own result line; the whole tap suite; one recorded tap with its frame
+   table beside §10.2's "before". A run that shows 0 executed: one fresh boot, one retry, then stop.
+2. **The orchestrator's own look at the recorded tap,** frame by frame, against her answer's words ("one clean
+   motion"): the box's frame drawn in every picture, never taller than it settles, the hint and the caret riding
+   with it. **What is still wrong because of the shell** (the bar's ground standing early, the hint behind it for a
+   picture or two) is not mended: it is put to her with the frames, as a question on her page and in plain chat
+   (ruling 2, P-296-F1). If the box's parts come apart while they ride, the builder's stop applies: show it, do not
+   patch it.
+3. **The ladder for stage 2** (the fix): a fresh Opus reviewer per round, `notes/REVIEW_PROMPT.md` verbatim with no
+   framing, over the run's whole diff against main; findings repo-first (§14.3); fixes by a fresh implementer with
+   red-on-old pins; the cap is five rounds. Before it, list the run ticket's sub-issues on the board again.
+4. **The final comment pass** over every file the run touched, by an implementer (CLAUDE.md's comment rule).
+5. **Main merged in** while no builder is live (no file was changed on both sides at `6ad788f43`); then **the
+   phone's gate** under a stage turn: the whole phone target, the gated speed suite as a leg of its own
+   (`TEST_RUNNER_VM66_PERF=1`), and the UI classes by name; read under the skill's "Reading a gate". Then the
+   phone's Release compile at the tip, asked of the stage holder first.
+6. **Her two waiting questions come due before any ready line:** the earlier commits that name her private folders
+   (ledger row 13: no ready line while it is unanswered, and history is rewritten only at her word) and Open as a
+   proposal (Q-6). The wave's coordinator brings them when told the run is near its close: tell it then.
+7. **The close,** as the skill has it, with these of this run's own: the contract line for how the box opens, in
+   place in `notes/SurfaceContracts.md` with one pointer, and the dated entry in `notes/AppSpecRecord.md`; the three
+   PROVISIONAL calls P-296-F1 to F3 into `notes/QUESTIONS.md` at the merge; the mobile parity line; tickets for
+   ledger rows 8a to 8e, each triaged; VM-77 back to its umbrella with the diagnosis. **VM-79 needs its ruling
+   re-read against what shipped before it is closed:** its title says the three pages are no longer laid out again,
+   and this fix does not do that (the pages are the shell's; the measuring showed that work costs no wait). What
+   shipped is the look of the rise, as she chose. Whether VM-79 closes on that or returns to its umbrella with the
+   finding is put to her, not assumed.
+
+*The stage holder's word of 2026-12-24 evening,* beside §7: the two test builds need no place, only a count before
+each start (two or fewer running), and one line to it at start and end; below 25 GB free everything stops; the
+turn takes no screen, so it can run while someone is at the machine.
+
+*The third lead's context, by its own log:* about 233,000 after reading in (15:08); about 398,000 after its own
+reading for the fix and the brief (19:21); **PENDING** when the builder closes and at the hand-over.
+
 **A THIRD LEAD HOLDS THE SEAT since 2026-12-24 15:08** (her word of 2026-12-24 allows a successor for a lead at its
 context limit). Before taking over it checked for itself: the worktree clean and level with origin at `24158aed3`;
 no build or test of this run running; this run's simulator shut down; no stage claim of this run open. The second
