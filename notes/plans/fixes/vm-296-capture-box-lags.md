@@ -5777,14 +5777,16 @@ the sanity pass's and the orchestrator's own check, still owed.
 *(The implementer's: LIVE STATUS first.)*
 
 **Not done:** nothing of this unit has been tested or walked, by its brief: no test ran, no simulator was booted and no app was launched. The phone's Release compile is not
-this unit's and was not made. Five points are left for the orchestrator, listed at the end.
+this unit's and was not made. The five points left for the orchestrator are ruled on (§10.24, its last block); two were built here, and one new point stands at the end.
+
+**The gate's products are built on `c2a2fbb0f`** ("The builds again"). No line of code has changed since that commit.
 
 #### LIVE STATUS (the final comment pass, implementer; opened 2026-12-25, 05:44)
 
 | Piece | State |
 |---|---|
 | 1 · The control's code off the branch | WRITTEN in `9560634e4`, and BUILT (the two builds are its compile check) |
-| The builds, `TK2SpikeUITests` then `VariorumMobile` | BUILT 2026-12-25, 05:45:00 to 05:46:24, on `9560634e4`: two `** TEST BUILD SUCCEEDED **`. Under "The builds" |
+| The builds, `TK2SpikeUITests` then `VariorumMobile` | BUILT 2026-12-25, 05:45:00 to 05:46:24, on `9560634e4`: two `** TEST BUILD SUCCEEDED **`. Under "The builds". Replaced by the row under the proof |
 | 2 · `MobileTapProbe.swift` | WRITTEN (`07a56b365`): reduced |
 | 2 · `MobileQuickNote.swift` | WRITTEN (`5bc13c95a`): six claims corrected, the rest reduced |
 | 2 · `MobileShelfLayout.swift` | WRITTEN (`5bc13c95a`, `ff0475b7d`): one claim corrected, the rest reduced |
@@ -5795,7 +5797,10 @@ this unit's and was not made. Five points are left for the orchestrator, listed 
 | 2 · `MobileCaptureBoxTapUITests.swift` | WRITTEN (`07a56b365`): reduced |
 | 2 · `MobileLaunchFirstKeyboardUITests.swift` | WRITTEN (`07a56b365`): reduced |
 | 2 · `MobileQuickNoteTests.swift` (the stale comments only) | WRITTEN (`07a56b365`): the one stale comment corrected |
-| The proof, `Tools/comment-only` | RUN on `ff0475b7d` against `9560634e4`: "comment-only: YES". Under "The proof" |
+| The proof, `Tools/comment-only` | RUN on `ff0475b7d` against `9560634e4`: "comment-only: YES", 10 files; and on `db9d4a107`: YES, 11 files. Under "The proof" |
+| Ruling 1 · `MobileShelfLayoutTests.swift`, two sentences on the software keyboard (comments only) | WRITTEN (`db9d4a107`) |
+| Ruling 2 · `fromCaret(_:)`, `count(_:_:)` and `moment(_:)` off the probe's snapshot | WRITTEN in `c2a2fbb0f`, and BUILT |
+| The builds again, on `c2a2fbb0f`: **the gate's products** | BUILT 2026-12-25, 05:55:57 to 05:56:38: two `** TEST BUILD SUCCEEDED **`. Under "The builds again" |
 
 No revert is in flight, and none is made in this unit.
 
@@ -5839,6 +5844,40 @@ Both on `9560634e4`, the tree with main (`03f9c121b`) in it and the control's co
   `keepNever` once and names its products by `__TESTROOT__` 15 times.
 - `Products-reverted` was not built into, copied or used.
 - **They were built before piece 2.** What piece 2 changes is comments, so the code they hold is the branch's; the line numbers in a failure's message are `9560634e4`'s.
+
+#### The builds again, after ruling 2: the gate's products (built, not tested, not walked)
+
+Both on `c2a2fbb0f`, by the same command, one after the other. They replace the two above in `Build/Products`.
+
+| Scheme | From, to | Builds on the machine at the start | Free | Its own line |
+|---|---|---|---|---|
+| `TK2SpikeUITests` | 05:55:57 to 05:56:13 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+| `VariorumMobile` | 05:56:24 to 05:56:38 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+
+| The product, in `Build/Products/Debug-iphonesimulator` | First 16 of the SHA-256 |
+|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `24d507b82c0c6df6` |
+| `VariorumMobileUITests` | `f1b9f1b003abafe0` |
+| `VariorumMobileTests` | `3471700cce509494` |
+| `VariorumMobile` (the 40 KB stub) | `9e87e08ef3940599` |
+
+- **The run files:** the quiet one was made again from the fresh one at 05:56:24. In all three "Build/Products" 0 times and "/Users/" 0 times; the quiet one says `keepNever` once and
+  names its products by `__TESTROOT__` 15 times.
+- **All four hashes differ from the first builds'.** The app lost three functions; the comment pass moved the line numbers in the rest, and these now match the branch.
+- **The logs:** `bft-<scheme>.log` is now these builds'. The first `VariorumMobile` log is kept as `bft-VariorumMobile-9560634e4.log`; the first `TK2SpikeUITests` log was written over, so
+  its line stands above as it was printed.
+
+#### Ruling 1, the layout tests' two sentences
+
+"Under `xcodebuild test` the software keyboard never presents" is false as written, since the UI tests raise one there. Where it holds, as checked: `HostedSurface` makes its window from a
+frame with no scene, this file saw no inset change when the field took focus, and `MobileShelfOpeningTests` listens for a keyboard in the same window and has heard none. Both sentences now say that window
+and no more, and name `MobileCaptureBoxRiseUITests` for the shelf under a real keyboard. The header's "the device queue is where iOS's own inset gets confirmed" went with it: that class
+reads it, on a simulator. No test, name, call or number of the file changed.
+
+#### Ruling 2, the three helpers
+
+`git grep` over `App/` for `fromCaret` and `.moment(` finds nothing, and every `count(` it finds is another type's own (`count` in `ProtectionWords`, the book panes, the tray, and local helpers in
+tests). Nothing went with them: `Stage`, `Moment` and `counts` are read by `snapshot()` and by the UI tests through the JSON.
 
 #### Piece 2, the comment pass, file by file
 
@@ -5892,7 +5931,13 @@ SAME        App/Variorum/VariorumMobileUITests/MobileLaunchFirstKeyboardUITests.
 comment-only: YES — 10 changed Swift file(s), each identical with comments stripped
 ```
 
-It named no file at any run, so no change was undone. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
+**Again on `db9d4a107`, after ruling 1,** the same command: the ten lines above, `SAME        App/Variorum/VariorumMobileTests/MobileShelfLayoutTests.swift (lines 821 → 821)`, and
+
+```
+comment-only: YES — 11 changed Swift file(s), each identical with comments stripped
+```
+
+It named no file at either run, so no change was undone. From `c2a2fbb0f` on it names `MobileTapProbe.swift` and no other: that is ruling 2's removal, which is code. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
 
 #### For the gate: this run's own tests, counted from the code after piece 1
 
@@ -5918,13 +5963,13 @@ Nine tests in seven classes. `CaptureBoxTapCase`, the case they share, holds non
 
 #### Left for the orchestrator
 
-1. **`MobileShelfLayoutTests.swift`, header, "under `xcodebuild test` the software keyboard never presents":** as wide as it is written, this run's UI tests make it false; for that file's own
-   hosted tests nothing here was read. The file is not in the pass.
-2. **`MobileTapProbe.swift`, `fromCaret(_:)`, `moment(_:)` and `count(_:_:)` on `MobileTapSnapshot`:** no reader outside the file. Code, so not touched.
-3. **`MobileShelfView.swift`, "`shelveInDailyJournalBook` creates and stars the Journal book when none is designated":** left as it is; its truth is an operation's, not read here.
-4. **`MobileQuickNoteTests.swift`:** its older comments carry finding, batch and round ids throughout. They are not this run's and the brief keeps the file's pass to the stale ones.
-5. **`MobileQuickNote.swift` and `MobileShelfView.swift`:** some comments keep more than one ruling id where each belongs to its own sentence (A5-1, A5-3 and A5-5 in the filing; VM-47 to
-   VM-259 in the shelf).
+1. `MobileShelfLayoutTests.swift`, the two sentences on the software keyboard: **RULED and done** (`db9d4a107`).
+2. The three unread helpers of `MobileTapSnapshot`: **RULED and done** (`c2a2fbb0f`).
+3. `MobileShelfView.swift`, "`shelveInDailyJournalBook` creates and stars the Journal book when none is designated": **RULED, left.** Its truth is an operation's, not read here.
+4. `MobileQuickNoteTests.swift`, its older comments with finding, batch and round ids: **RULED, left.**
+5. `MobileQuickNote.swift` and `MobileShelfView.swift`, more than one ruling id where each belongs to its own sentence: **RULED, left.**
+6. **New, not ruled:** the same wide sentence, "under `xcodebuild test` the software keyboard never presents", stands in two files outside this unit: `MobileKeyboardBarGeometryTests.swift` (its
+   header) and `Features/Write/MobileKeyboardBar.swift` (at `toolbarContentInset`), the second behind this run's edge. Neither was touched.
 
 In `MobileShellView.swift`, `MobileLibraryView.swift`, `MobileStarredView.swift` and `MobileTiming.swift` this run's lines are calls alone, and a `grep` for the box and its caret found no comment there
 that the run made false.
