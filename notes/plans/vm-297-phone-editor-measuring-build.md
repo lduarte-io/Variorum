@@ -2211,6 +2211,13 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - **R-B6 — way 2 would need one line in `MobileEditorTextView.make()`** to be installed for real; way 1 is put on at `attach(textView:)`. That weighs in the choice only if both are observers.
 - **Not shown yet, owed by turn 2's small suite:** that the handler tells the real desync sentence and the real audit sentence apart.
 
+### D-26 — where this stretch of the work ends (2026-12-24, recorded 23:47)
+
+- **Her words, 2026-12-24, about 23:39:** "The phone will reach a point where it's got a measuring build ready / has suggestions, and then it should pause in a point where I can then pick it back up when I'm ready to use the measuring build and it can continue from there".
+- **As the session that coordinates the parallel efforts set it, and as this seat reads it:** the build ready to install for her sitting, then a pause. That is unit B built and shown on a simulator, its opening checks passed; the review ladder over the whole diff; the signed device build read from its product and installed nowhere; the word "prepared" to the sitting's owner; and a one-page plan of the sitting in plain words. Nothing of these is skipped to reach it. If the road stops (a gate stays red, a finding reopens the design, a seat ends with no clean seam), the work stops at the nearest clean seam before it and says so.
+- **Narrowed by the sitting's owner the same evening:** no pass with a hardware keyboard, and nothing built or probed for one; the record still writes whatever road a change arrives by. Dictation, swipe typing and a second keyboard language are unanswered: no probe for them.
+- **The hazard behind rule 13 and R-A3** (the phone scheme's Run action builds Release under the released app's identifier) is ticket VM-298. Nothing of it is fixed in this run.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -2246,3 +2253,4 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - 2026-12-24 19:19 — `b-phone-measure` erased at the stage coordinator's line (19:18:50), shut down before and after; no container and no log store left on it.
 - 2026-12-24 19:35 — a second orchestrator holds the seat since 19:30, the state verified (D-21); the two setup taps ruled by the sitting's owner (D-22); the stage coordinator's terms recorded (D-23); session B1a briefed, not started.
 - 2026-12-24 20:05 — session B1a's first part verified and its first simulator turn read (D-24): the Debug-only stop stands on the road that changes no shared file (R-B3); the claim released at 20:03:57 with the device shut down. Its second turn, the three-way run, waits for its go.
+- 2026-12-24 23:47 — where this stretch ends recorded (D-26); the handoff file rewritten for a third seat, its last lines PENDING. Session B1a's second turn still waits for its go (READY since 19:55).
