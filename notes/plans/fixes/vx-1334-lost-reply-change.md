@@ -1274,7 +1274,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1a | M1: words the other device typed in a paragraph both hold, uploaded before the put-back, the delete's reply lost (both roads); and the same with the reply heard | DONE: reply lost, RED on both roads and both devices, as expected; held, 4 known issues naming VX-1440. Reply heard: GREEN, plain. `LostReplyParagraphTests/wordsUploadedElsewhereFromANoteDeletedAndPutBack` |
 | 1b | m1: one paragraph deleted, put back and deleted again, the other device having typed in it; then ⌥⌘Z | DONE: RED on both roads, as expected; held, 2 known issues naming VX-1436: `LostReplyParagraphTests/aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` |
 | 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | DONE: RED for the block and the take, as expected; held, 4 known issues naming VX-1437; the Put back GREEN, plain: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere` |
-| 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | NOT STARTED |
+| 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | DONE: the counts are 48 and 4 |
 | 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | NOT STARTED |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
 | 5 | The runs | NOT STARTED |
@@ -1306,3 +1306,7 @@ The 92 are the 82 of batch 4's close, by test and to the count, and these 10:
 | m2, `aParagraphPutBackWhileItsNoteWasDeletedElsewhere` | RED. 3 kept, the three rows live on the server ahead of the note's delete; at rest the block and the take have no delete stamp at all on either device, and the placement and the note are on the note's (plain, green). One Put back shows both paragraphs on both devices (plain, green) | 4, held (VX-1437) |
 
 No value differs from what was written before the run.
+
+##### The two strings and the comments
+
+- **The strings:** the known issues of `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` (its file's `held` helper, which that pin alone uses) and `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` now open "VX-1440, P-1334-1:". No assertion changed. In the run below, 52 known issues carry that name, 48 and 4 by test, and none names VX-1334 any more.

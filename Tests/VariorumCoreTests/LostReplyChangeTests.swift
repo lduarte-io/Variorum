@@ -602,7 +602,7 @@ struct LostReplyWorld {
 private func held<Value: Equatable>(
     _ actual: Value, is expected: Value, _ what: Comment, sourceLocation: SourceLocation = #_sourceLocation
 ) {
-    withKnownIssue("VX-1334: \(what)", sourceLocation: sourceLocation) {
+    withKnownIssue("VX-1440, P-1334-1: \(what)", sourceLocation: sourceLocation) {
         #expect(actual == expected, what, sourceLocation: sourceLocation)
     }
 }
