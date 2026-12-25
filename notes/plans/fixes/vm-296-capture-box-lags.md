@@ -5794,9 +5794,10 @@ both build logs on it end `** TEST BUILD SUCCEEDED **` (05:56:13 and 05:56:38).
 *(The implementer's: LIVE STATUS first.)*
 
 **Not done:** nothing of this unit has been tested or walked, by its brief: no test ran, no simulator was booted and no app was launched. The phone's Release compile is not
-this unit's and was not made. The five points left for the orchestrator are ruled on (§10.24, its last block); two were built here, and one new point stands at the end.
+this unit's and was not made. Every point left for the orchestrator is ruled on (§10.24, its last block); rulings 1, 2 and 7 were built here.
 
-**The gate's products are built on `c2a2fbb0f`** ("The builds again"). No line of code has changed since that commit.
+**The gate's products** are the app and the hosted bundle of `c2a2fbb0f` with the UI bundle of `f7224be80` ("The last builds"). All three were built with `f7224be80` in the tree, the app and
+the hosted bundle to the same hashes as on `c2a2fbb0f`. No line of code has changed since `f7224be80`.
 
 #### LIVE STATUS (the final comment pass, implementer; opened 2026-12-25, 05:44)
 
@@ -5817,7 +5818,9 @@ this unit's and was not made. The five points left for the orchestrator are rule
 | The proof, `Tools/comment-only` | RUN on `ff0475b7d` against `9560634e4`: "comment-only: YES", 10 files; and on `db9d4a107`: YES, 11 files. Under "The proof" |
 | Ruling 1 · `MobileShelfLayoutTests.swift`, two sentences on the software keyboard (comments only) | WRITTEN (`db9d4a107`) |
 | Ruling 2 · `fromCaret(_:)`, `count(_:_:)` and `moment(_:)` off the probe's snapshot | WRITTEN in `c2a2fbb0f`, and BUILT |
-| The builds again, on `c2a2fbb0f`: **the gate's products** | BUILT 2026-12-25, 05:55:57 to 05:56:38: two `** TEST BUILD SUCCEEDED **`. Under "The builds again" |
+| The builds again, on `c2a2fbb0f` | BUILT 2026-12-25, 05:55:57 to 05:56:38: two `** TEST BUILD SUCCEEDED **`. Under "The builds again" |
+| Ruling 7 · the mend's line says NOT TOLD for a page given less than on the ordinary rise (test code only) | WRITTEN in `f7224be80`, and BUILT |
+| The last builds, on `f7224be80`: **the gate's products** | BUILT 2026-12-25, 05:58:50 to 05:59:23: two `** TEST BUILD SUCCEEDED **`. Under "The last builds" |
 
 No revert is in flight, and none is made in this unit.
 
@@ -5862,7 +5865,7 @@ Both on `9560634e4`, the tree with main (`03f9c121b`) in it and the control's co
 - `Products-reverted` was not built into, copied or used.
 - **They were built before piece 2.** What piece 2 changes is comments, so the code they hold is the branch's; the line numbers in a failure's message are `9560634e4`'s.
 
-#### The builds again, after ruling 2: the gate's products (built, not tested, not walked)
+#### The builds again, after ruling 2 (built, not tested, not walked)
 
 Both on `c2a2fbb0f`, by the same command, one after the other. They replace the two above in `Build/Products`.
 
@@ -5881,8 +5884,33 @@ Both on `c2a2fbb0f`, by the same command, one after the other. They replace the 
 - **The run files:** the quiet one was made again from the fresh one at 05:56:24. In all three "Build/Products" 0 times and "/Users/" 0 times; the quiet one says `keepNever` once and
   names its products by `__TESTROOT__` 15 times.
 - **All four hashes differ from the first builds'.** The app lost three functions; the comment pass moved the line numbers in the rest, and these now match the branch.
-- **The logs:** `bft-<scheme>.log` is now these builds'. The first `VariorumMobile` log is kept as `bft-VariorumMobile-9560634e4.log`; the first `TK2SpikeUITests` log was written over, so
-  its line stands above as it was printed.
+- **The logs:** these builds' are `bft-<scheme>-c2a2fbb0f.log`. The first `VariorumMobile` log is kept as `bft-VariorumMobile-9560634e4.log`; the first `TK2SpikeUITests` log was written over,
+  so its line stands above as it was printed.
+
+#### Ruling 7, and the last builds: the gate's products (built, not tested, not walked)
+
+**What changed** (`f7224be80`, `MobileCaptureBoxRiseUITests.swift` alone): one branch in `sayWhetherTheShellMended`, after the check that the two keyboards stand alike and before the "whole room"
+one. For `short < -Self.unmended` it says "NOT TOLD: the page was given N less than on the ordinary rise". What the test judges, its premises and its flow are as they were. The header already lists the
+line's openings as SEEN, NOT SEEN or NOT TOLD, and the function's comment lists none, so no comment changed. No run has printed the new sentence.
+
+| Scheme | From, to | Builds on the machine at the start | Free | Its own line |
+|---|---|---|---|---|
+| `TK2SpikeUITests` | 05:58:50 to 05:58:57 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+| `VariorumMobile` | 05:59:15 to 05:59:23 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+
+**The hosted scheme was built too, which the ruling did not ask for.** The UI scheme's build had taken the hosted tests out of the app ("Removed stale file …
+`VariorumMobile.app/PlugIns`" in its log, the reason the hosted scheme is always built last), so the hosted bundle was no longer there to run. It was built again under the terms of §10.24's "The builds".
+
+| The product, in `Build/Products/Debug-iphonesimulator` | First 16 of the SHA-256 | Against `c2a2fbb0f`'s |
+|---|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `24d507b82c0c6df6` | The same |
+| `VariorumMobileUITests` | `45d0ed1c6e1493a4` | New: it holds the new sentence |
+| `VariorumMobileTests` | `3471700cce509494` | The same |
+| `VariorumMobile` (the 40 KB stub) | `9e87e08ef3940599` | The same |
+
+- **The run files:** the quiet one was made again from the fresh one at 05:58:57. In all three "Build/Products" 0 times and "/Users/" 0 times; the quiet one says `keepNever` once and
+  names its products by `__TESTROOT__` 15 times.
+- **The logs:** `bft-<scheme>.log` is these builds'.
 
 #### Ruling 1, the layout tests' two sentences
 
@@ -5954,7 +5982,7 @@ comment-only: YES — 10 changed Swift file(s), each identical with comments str
 comment-only: YES — 11 changed Swift file(s), each identical with comments stripped
 ```
 
-It named no file at either run, so no change was undone. From `c2a2fbb0f` on it names `MobileTapProbe.swift` and no other: that is ruling 2's removal, which is code. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
+It named no file at either run, so no change was undone. From `c2a2fbb0f` on it names `MobileTapProbe.swift` (ruling 2's removal), and from `f7224be80` on `MobileCaptureBoxRiseUITests.swift` too (ruling 7's branch): both are code. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
 
 #### For the gate: this run's own tests, counted from the code after piece 1
 
@@ -5985,7 +6013,7 @@ Nine tests in seven classes. `CaptureBoxTapCase`, the case they share, holds non
 3. `MobileShelfView.swift`, "`shelveInDailyJournalBook` creates and stars the Journal book when none is designated": **RULED, left.** Its truth is an operation's, not read here.
 4. `MobileQuickNoteTests.swift`, its older comments with finding, batch and round ids: **RULED, left.**
 5. `MobileQuickNote.swift` and `MobileShelfView.swift`, more than one ruling id where each belongs to its own sentence: **RULED, left.**
-6. **New, not ruled:** the same wide sentence, "under `xcodebuild test` the software keyboard never presents", stands in two files outside this unit: `MobileKeyboardBarGeometryTests.swift` (its
+6. **RULED, left for a ticket at the close:** the same wide sentence, "under `xcodebuild test` the software keyboard never presents", stands in two files outside this unit: `MobileKeyboardBarGeometryTests.swift` (its
    header) and `Features/Write/MobileKeyboardBar.swift` (at `toolbarContentInset`), the second behind this run's edge. Neither was touched.
 
 In `MobileShellView.swift`, `MobileLibraryView.swift`, `MobileStarredView.swift` and `MobileTiming.swift` this run's lines are calls alone, and a `grep` for the box and its caret found no comment there
