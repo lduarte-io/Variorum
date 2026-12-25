@@ -1,8 +1,9 @@
 import Foundation
 
-// What Import says when it refuses a Variorum file: one sentence for each thing
-// the check can find. It names the file by the name the person picked it under,
-// and quotes nothing out of the file: an id, a kind or a field's place is the
+// What is said when a Variorum file is refused: one sentence for each thing the
+// check can find, ending in what did not happen on the road it was refused on.
+// Import names the file by the name the person picked it under. Neither road
+// quotes anything out of the file: an id, a kind or a field's place is the
 // file's own text, and a refused file leaves none of its text anywhere.
 //
 // PROVISIONAL: the words, and what the two kinds are called
@@ -11,19 +12,30 @@ extension VariorumFile.Failure {
     /// `notJSON` and `notAVariorumFile` have a sentence for completeness: a
     /// door that also reads the text format hands such a file to that instead.
     public func importRefusal(fileNamed name: String) -> String {
+        refusal(of: "“\(name)”", newer: "Update Variorum to open it.", ending: "Nothing was imported.")
+    }
+
+    /// Said of bytes that are refused on their way into the reader's page
+    /// (`PublishedPage`). They come from no file a person picked, so there is no
+    /// name to say.
+    public var pageRefusal: String {
+        refusal(of: "The file", newer: "No web page was made.", ending: "No web page was made.")
+    }
+
+    private func refusal(of file: String, newer: String, ending: String) -> String {
         switch self {
         case .notJSON, .notAVariorumFile:
-            "“\(name)” is not a Variorum file. Nothing was imported."
+            "\(file) is not a Variorum file. \(ending)"
         case .unsupportedVersion(let number) where number > VariorumFile.version:
-            "“\(name)” was made by a newer Variorum. Update Variorum to open it."
+            "\(file) was made by a newer Variorum. \(newer)"
         case .unsupportedKind(VariorumFile.Kind.working.rawValue):
-            "“\(name)” is a working copy, and a published file was asked for. Nothing was imported."
+            "\(file) is a working copy, and a published file was asked for. \(ending)"
         case .unsupportedKind(VariorumFile.Kind.published.rawValue):
-            "“\(name)” is a published file, and a working copy was asked for. Nothing was imported."
+            "\(file) is a published file, and a working copy was asked for. \(ending)"
         case .unsupportedKind:
-            "“\(name)” is a kind of Variorum file this Variorum does not know. Nothing was imported."
+            "\(file) is a kind of Variorum file this Variorum does not know. \(ending)"
         default:
-            "“\(name)” is damaged: \(damage). Nothing was imported."
+            "\(file) is damaged: \(damage). \(ending)"
         }
     }
 

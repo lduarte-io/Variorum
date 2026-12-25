@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="variorum-reader" content="0.1.3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-f+lAYScVthS4zxCzSy1Pc1BERQ8AR79C5j3aykC8F1U='; script-src 'sha256-twXS3pL0R9jjAH1wBb891vFe8h1vcVYi3dIWiu+SxG8='">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>Variorum reader</title>
+  <style>:root {
+  color-scheme: light dark;
+  --paper: #fbfaf7;
+  --ink: #23242b;
+  --quiet: #5d5f6b;
+  --line: #cfced6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15161b;
+    --ink: #e9e8e4;
+    --quiet: #a9abb6;
+    --line: #3f414b;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.1875rem/1.65 ui-serif, "Iowan Old Style", Palatino, Georgia, serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+main {
+  max-width: 51rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 8vh, 5rem) clamp(1.15rem, 5vw, 3rem) 5rem;
+}
+#chooser {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+#chooser h1 {
+  margin: 0 0 1rem;
+  font: 600 1.05rem/1.4 system-ui, sans-serif;
+}
+#chooser p {
+  margin: .9rem 0 0;
+  color: var(--quiet);
+  font-size: .9rem;
+}
+.choose {
+  position: relative;
+  display: inline-block;
+  padding: .75rem 1.15rem;
+  border-radius: .4rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.choose input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choose:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+#refusal, #status { margin: 0; }
+#refusal, noscript, #offer {
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.edition-title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.edition-text a {
+  color: inherit;
+  text-underline-offset: .22em;
+}
+#offer:not(:empty) {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+}
+#offer a {
+  display: inline-block;
+  padding-block: .75rem;
+  color: inherit;
+  text-underline-offset: .22em;
+}
+
+.edition {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.edition-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.edition-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: 0 2.5rem;
+}
+.edition-reading {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .7rem .95rem;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: .4rem;
+  background: none;
+  color: inherit;
+  font: .875rem/1.35 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  white-space: pre-wrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.edition-reading[aria-current] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.edition-passage + .edition-passage { margin-top: 1.1em; }
+.edition-text > :is(p, h2, h3, h4, h5, h6, ul) {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.edition-text > * + :is(p, h2, h3, h4, h5, h6, ul) { margin-top: 1.1em; }
+.edition-choice {
+  display: flex;
+  align-items: baseline;
+  margin-inline-start: -.75rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-family: system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.edition-choice button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: .4rem;
+  background: none;
+  color: inherit;
+  font: 1.35rem/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.edition-count {
+  box-sizing: border-box;
+  min-width: 3.4em;
+  padding-inline: .4em;
+  font-size: .8125rem;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.edition-left-out::before {
+  content: "";
+  display: inline-block;
+  width: 2.5rem;
+  border-top: 1px solid currentColor;
+  vertical-align: middle;
+  opacity: .5;
+}
+
+.edition-text > :is(.edition-heading-1, .edition-heading-2, .edition-heading-3) {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.edition-text > .edition-heading-1 { font-size: 1.4em; }
+.edition-text > .edition-heading-2 { font-size: 1.2em; }
+.edition-text > .edition-heading-3 { font-size: 1.05em; }
+.edition-text > :is(h2, h3, h4, h5, h6) + :is(p, h2, h3, h4, h5, h6, ul) { margin-top: .45em; }
+.edition-text code {
+  padding: .1em .3em;
+  border-radius: .25em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font: .88em ui-monospace, Menlo, monospace;
+}
+.edition-text ul {
+  padding: 0;
+  padding-inline-start: 1.25em;
+  list-style: disc;
+}
+.edition-text li + li { margin-top: .2em; }
+.edition-text li > ul { margin: .2em 0 0; }
+.edition-text li[data-further="1"] { margin-inline-start: 1.25em; }
+.edition-text li[data-further="2"] { margin-inline-start: 2.5em; }
+.edition-text li[data-further="3"] { margin-inline-start: 3.75em; }
+.edition-text li[data-further="4"] { margin-inline-start: 5em; }
+.edition-text li[data-further="5"] { margin-inline-start: 6.25em; }
+.edition-text li[data-further="6"] { margin-inline-start: 7.5em; }
+.edition-text .edition-check { list-style: none; }
+.edition-check input {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: .8em;
+  height: .8em;
+  margin-block: 0;
+  margin-inline: -1.25em .45em;
+  border: .07em solid currentColor;
+  border-radius: .16em;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 1;
+  vertical-align: -.05em;
+}
+.edition-check input:checked::before {
+  content: "";
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: .2em;
+  height: .42em;
+  border: solid currentColor;
+  border-width: 0 .11em .11em 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+@container (min-width: 42rem) {
+  .edition-passage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  .edition-text { grid-area: 1 / 1; }
+  .edition-choice { grid-area: 1 / 2; }
+  .edition-choice::before { content: "\200b"; }
+  .edition-choice button { margin-block: -1rem; }
+}
+
+@media (hover: hover) {
+  .edition-reading:hover,
+  .edition-choice button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+}
+.edition-reading:focus-visible,
+.edition-choice button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .edition-reading[aria-current] { border-width: 4px; }
+}</style>
+</head>
+<body>
+  <!-- PLACEHOLDER: replace with your words -->
+  <main>
+    <section id="chooser" hidden>
+      <h1>Variorum reader</h1>
+      <label class="choose">Choose a file<input id="picker" type="file" autocomplete="off" aria-describedby="chooser-help"></label>
+      <p id="chooser-help">Open a published Variorum piece from this device. Nothing is uploaded or saved.</p>
+    </section>
+    <noscript>This page needs JavaScript to show a piece.</noscript>
+    <p id="refusal" role="alert"></p>
+    <p id="status" class="edition-unseen" role="status"></p>
+    <article id="piece"></article>
+    <footer id="offer"></footer>
+  </main>
+  <script type="application/octet-stream" id="variorum-edition"></script>
+  <script>(() => {
+'use strict';
+
+const readerVersion = '0.1.3';
+
+const readableNumbers = Object.freeze([1]);
+
+const workingCopyFields = new Set([
+  'blocks', 'archivedBlocks', 'leftBehindBlocks', 'lineage', 'lenses', 'versions', 'references',
+  'comments', 'commits', 'floatingNotes', 'tags', 'profile', 'segmentation', 'wordTarget', 'sealed',
+  'locked', 'archived', 'parent', 'chosen', 'default',
+]);
+
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isBlank = text => /^[\p{White_Space}\0\u200b-\u200d\u2060\ufeff]*$/u.test(text);
+const isName = value => typeof value === 'string' && !isBlank(value);
+const isPublishedPart = value => isObject(value)
+  && !Object.keys(value).some(field => workingCopyFields.has(field));
+
+const offersChoice = passage => passage.takes.length > 1;
+
+const readId = value => (typeof value === 'string' ? value.normalize('NFC') : value);
+
+function readCallout(callout) {
+  if (!isObject(callout) || !isName(callout.kind)) return null;
+  const read = { kind: callout.kind };
+  for (const field of ['color', 'emoji']) {
+    if (!Object.hasOwn(callout, field)) continue;
+    if (typeof callout[field] !== 'string') return null;
+    read[field] = callout[field];
+  }
+  return read;
+}
+
+const halfCharacter = /\p{Surrogate}/u;
+const colon = /[ \t\n\r]*:[ \t\n\r]*/y;
+const notWhole = /-?\d+[.eE]/y;
+
+function checkText(text) {
+  const around = []; // what this place is inside of: for an object the keys it has named, for a list null
+  let holdsNull = false;
+  for (let at = 0; at < text.length; at++) {
+    if (text[at] === '{') around.push(new Set());
+    else if (text[at] === '[') around.push(null);
+    else if (text[at] === '}' || text[at] === ']') around.pop();
+    if (text[at] !== '"') continue;
+
+    const from = at;
+    let escaped = false;
+    for (at++; at < text.length && text[at] !== '"'; at++) {
+      if (text[at] !== '\\') continue;
+      escaped = true;
+      at++;
+    }
+    let string = text.slice(from + 1, at);
+    if (escaped) { // without an escape, strict UTF-8 holds no half and JSON no U+0000
+      string = JSON.parse(`"${string}"`);
+      if (halfCharacter.test(string)) return null;
+      holdsNull ||= string.includes('\0');
+    }
+
+    colon.lastIndex = at + 1;
+    if (!colon.test(text)) continue; // a value: only a key has a colon after it
+    const keys = around.at(-1);
+    if (!keys || keys.has(string)) return null;
+    keys.add(string);
+    if (string !== 'variorum' || around.length > 1) continue;
+    notWhole.lastIndex = colon.lastIndex;
+    if (notWhole.test(text)) return null;
+  }
+  return { holdsNull };
+}
+
+function openEdition(bytes) {
+  let checked;
+  let file;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    checked = checkText(text);
+    file = checked && JSON.parse(text);
+  } catch {
+    return { refusal: 'malformed' };
+  }
+  if (!isObject(file) || typeof file.variorum !== 'number') return { refusal: 'malformed' };
+  if (!readableNumbers.includes(file.variorum)) return { refusal: 'unknownNumber' };
+  if (typeof file.kind !== 'string') return { refusal: 'malformed' };
+  if (file.kind === 'working') return { refusal: 'workingCopy' };
+  if (file.kind !== 'published') return { refusal: 'unknownKind' };
+  const edition = checked.holdsNull ? null : readPublished(file);
+  return edition ? { edition } : { refusal: 'malformed' };
+}
+
+function readPublished(file) {
+  if (!isPublishedPart(file)) return null;
+  if (Object.hasOwn(file, 'title') && typeof file.title !== 'string') return null;
+  if (!Array.isArray(file.passages) || !Array.isArray(file.readings)) return null;
+
+  const ids = new Set();
+  const isNewId = id => typeof id === 'string' && !ids.has(id) && Boolean(ids.add(id));
+
+  const passages = [];
+  const passageOfTake = new Map();
+  for (const passage of file.passages) {
+    if (!isPublishedPart(passage)) return null;
+    const id = readId(passage.id);
+    if (!isNewId(id)) return null;
+    if (!Array.isArray(passage.takes) || passage.takes.length === 0) return null;
+    const takes = [];
+    for (const take of passage.takes) {
+      if (!isPublishedPart(take) || typeof take.text !== 'string') return null;
+      const takeId = readId(take.id);
+      if (!isNewId(takeId)) return null;
+      passageOfTake.set(takeId, id);
+      takes.push({ id: takeId, text: take.text });
+    }
+    const read = { id, takes };
+    if (Object.hasOwn(passage, 'callout')) {
+      read.callout = readCallout(passage.callout);
+      if (!read.callout) return null;
+    }
+    passages.push(read);
+  }
+
+  const choices = passages.filter(offersChoice);
+  const readings = [];
+  for (const reading of file.readings) {
+    if (!isPublishedPart(reading) || !isName(reading.name)) return null;
+    const readingId = readId(reading.id);
+    if (!isNewId(readingId)) return null;
+    if (!isObject(reading.picks)) return null;
+    const written = Object.entries(reading.picks);
+    const named = new Map(written.map(pick => pick.map(readId)));
+    if (named.size !== written.length) return null; // one passage, named in two forms of its id
+    for (const [passageId, takeId] of named) {
+      if (passageOfTake.get(takeId) !== passageId) return null;
+    }
+    const picks = new Map();
+    for (const { id } of choices) {
+      if (!named.has(id)) return null;
+      picks.set(id, named.get(id));
+    }
+    readings.push({ id: readingId, name: reading.name, picks });
+  }
+  const opening = readId(file.opening);
+  if (!readings.some(({ id }) => id === opening)) return null;
+  const { title = '' } = file;
+  return { title: isBlank(title) ? '' : title, opening, passages, readings };
+}
+
+function startReading(edition) {
+  const passages = new Map(edition.passages.map(passage => [passage.id, passage]));
+  const choices = edition.passages.filter(offersChoice);
+  const picks = new Map();
+
+  function goTo(readingId) {
+    const reading = edition.readings.find(({ id }) => id === readingId);
+    if (!reading) throw new Error('No reading has this id.');
+    for (const [passageId, takeId] of reading.picks) picks.set(passageId, takeId);
+  }
+
+  function choose(passageId, takeId) {
+    if (!passages.get(passageId)?.takes.some(({ id }) => id === takeId)) {
+      throw new Error('No take of this passage has this id.');
+    }
+    picks.set(passageId, takeId);
+  }
+
+  function takeAt(passageId) {
+    const { takes } = passages.get(passageId);
+    return takes.length > 1 ? takes.find(({ id }) => id === picks.get(passageId)) : takes[0];
+  }
+
+  const named = () => edition.readings
+    .filter(reading => choices.every(({ id }) => reading.picks.get(id) === picks.get(id)))
+    .map(({ id }) => id);
+
+  goTo(edition.opening);
+  return { goTo, choose, takeAt, named };
+}
+
+const paragraphs = text => text
+  .replace(/\r\n?/g, '\n')
+  .split(/\n(?:[^\S\n]*\n)+/)
+  .filter(paragraph => paragraph.trim() !== '');
+
+const readingLink = readingId => '#' + new URLSearchParams({ reading: readingId });
+const readingInLink = fragment => readId(new URLSearchParams(fragment.slice(1)).get('reading'));
+
+const graphemes = 'Segmenter' in Intl ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+
+const charactersOf = text => (graphemes
+  ? Array.from(graphemes.segment(text), ({ segment }) => segment)
+  : text.match(/\r\n|[^][\p{M}\u200d]*/gu) ?? []);
+
+const isNewline = character => /^[\n\v\f\r\u0085\u2028\u2029]/.test(character);
+const isSpace = character => /^\p{White_Space}/u.test(character);
+const isWordCharacter = character => character === '_' || /^[\p{Alphabetic}\p{N}]/u.test(character);
+
+const spansOf = text => linesOf(text).flatMap(({ spans }) => spans);
+
+function linesOf(text) {
+  const chars = [];
+  const offsets = [0];
+  for (const character of charactersOf(text)) {
+    chars.push(character.normalize());
+    offsets.push(offsets.at(-1) + character.length);
+  }
+  const inText = ([from, to]) => [offsets[from], offsets[to]];
+  const lines = [];
+  let start = 0;
+  for (let index = 0; index <= chars.length; index++) {
+    if (index < chars.length && !isNewline(chars[index])) continue;
+    const spans = spansOfLine(chars, start, index).map(span => ({
+      ...span,
+      range: inText(span.range),
+      markers: span.markers.map(inText),
+      content: inText(span.content),
+      ...(span.url && { url: inText(span.url) }),
+    }));
+    lines.push({ range: inText([start, index]), spans });
+    start = index + 1;
+  }
+  return lines;
+}
+
+function spansOfLine(chars, start, end) {
+  const leading = leadingSpan(chars, start, end);
+  const spans = leading ? [leading] : [];
+  let index = leading ? leading.content[0] : start;
+  while (index < end) {
+    const span = inlineSpan(chars, index, end);
+    if (span) spans.push(span);
+    index = span ? span.range[1] : index + 1;
+  }
+  return spans;
+}
+
+function leadingSpan(chars, start, end) {
+  if (chars[start] === '#') {
+    let level = 1;
+    while (start + level < end && chars[start + level] === '#') level++;
+    const content = start + level + 1;
+    if (level > 3 || content > end || chars[content - 1] !== ' ') return null;
+    return { kind: 'heading', level, range: [start, end], markers: [[start, content]], content: [content, end] };
+  }
+
+  let lead = start;
+  let tabs = 0;
+  while (lead < end && (chars[lead] === ' ' || chars[lead] === '\t')) {
+    if (chars[lead] === '\t') tabs++;
+    lead++;
+  }
+  const indentLevel = tabs + Math.floor((lead - start - tabs) / 2);
+  const bullet = lead + 2;
+  if (bullet > end || chars[lead] !== '-' || chars[lead + 1] !== ' ') return null;
+
+  const box = bullet + 3;
+  if (box <= end && chars[bullet] === '[' && [' ', 'x', 'X'].includes(chars[bullet + 1]) && chars[bullet + 2] === ']'
+    && (box === end || chars[box] === ' ')) {
+    return {
+      kind: 'checkbox',
+      checked: chars[bullet + 1] !== ' ',
+      indentLevel,
+      range: [start, end],
+      markers: [[start, bullet], [bullet, box]],
+      content: [Math.min(box + 1, end), end],
+    };
+  }
+  return { kind: 'bullet', indentLevel, range: [start, end], markers: [[start, bullet]], content: [bullet, end] };
+}
+
+function inlineSpan(chars, index, end) {
+  const mark = chars[index];
+  const isDouble = index + 1 < end && chars[index + 1] === mark;
+  switch (mark) {
+    case '`': {
+      const close = indexIn(chars, '`', index + 1, end);
+      return close > index + 1 ? pairSpan('code', index, close, 1) : null;
+    }
+    case '*':
+      return isDouble
+        ? pairSpan('bold', index, closerOf(chars, mark, 2, index + 2, end), 2)
+        : pairSpan('italic', index, closerOf(chars, mark, 1, index + 1, end), 1);
+    case '~':
+      return isDouble ? pairSpan('strikethrough', index, closerOf(chars, mark, 2, index + 2, end), 2) : null;
+    case '_': {
+      if (isDouble || (index > 0 && isWordCharacter(chars[index - 1]))) return null;
+      const endsWord = at => chars[at - 1] !== '_' && (at + 1 >= end || !isWordCharacter(chars[at + 1]));
+      return pairSpan('italic', index, closerOf(chars, mark, 1, index + 1, end, endsWord), 1);
+    }
+    case '[':
+      return linkSpan(chars, index, end);
+    default:
+      return null;
+  }
+}
+
+function indexIn(chars, wanted, from, end) {
+  for (let at = from; at < end; at++) if (chars[at] === wanted) return at;
+  return -1;
+}
+
+function closerOf(chars, mark, width, from, end, mayClose = () => true) {
+  if (from >= end || isSpace(chars[from])) return -1;
+  for (let at = from + 1; at + width <= end; at++) {
+    if (chars[at] === mark && (width === 1 || chars[at + 1] === mark)
+      && !isSpace(chars[at - 1]) && mayClose(at)) return at;
+  }
+  return -1;
+}
+
+const pairSpan = (kind, open, close, width) => (close === -1 ? null : {
+  kind,
+  range: [open, close + width],
+  markers: [[open, open + width], [close, close + width]],
+  content: [open + width, close],
+});
+
+function linkSpan(chars, index, end) {
+  const close = indexIn(chars, ']', index + 1, end);
+  if (close <= index + 1 || close + 1 >= end || chars[close + 1] !== '(') return null;
+  const address = close + 2;
+  let depth = 1;
+  let last = address;
+  for (; last < end; last++) {
+    if (chars[last] === '(') depth++;
+    else if (chars[last] === ')' && --depth === 0) break;
+  }
+  if (last >= end || last === address) return null;
+  return {
+    kind: 'link',
+    range: [index, last + 1],
+    markers: [[index, index + 1], [close, address], [last, last + 1]],
+    content: [index + 1, close],
+    url: [address, last],
+  };
+}
+
+const maxDrawnLevel = 6;
+
+function blocksOf(text) {
+  const blocks = [];
+  let open = null; // the paragraph or the list that the next line may go on with
+  let above = []; // in that list, the last item and those it stands under, the outermost first
+  for (const { range, spans } of linesOf(text)) {
+    const leading = spans.find(({ kind }) => ['heading', 'bullet', 'checkbox'].includes(kind));
+    const runs = runsOf(text, leading?.content ?? range, spans.filter(span => span !== leading));
+    if (leading && leading.kind !== 'heading') {
+      const level = Math.min(leading.indentLevel, maxDrawnLevel);
+      const item = { level, checked: leading.checked ?? null, runs, items: [] };
+      if (open?.kind !== 'list') {
+        blocks.push(open = { kind: 'list', items: [] });
+        above = [];
+      }
+      while (above.length && above.at(-1).level >= level) above.pop();
+      (above.at(-1) ?? open).items.push(item);
+      above.push(item);
+    } else if (runs.every(run => run.text.trim() === '')) {
+      open = null; // a line that draws nothing is a blank one, a heading with no words among them
+    } else if (leading) {
+      blocks.push({ kind: 'heading', level: leading.level, runs });
+      open = null;
+    } else if (open?.kind === 'paragraph') {
+      open.lines.push(runs);
+    } else {
+      blocks.push(open = { kind: 'paragraph', lines: [runs] });
+    }
+  }
+  return blocks;
+}
+
+const plainBlocksOf = text => paragraphs(text)
+  .map(paragraph => ({ kind: 'paragraph', lines: [[{ kind: 'plain', text: paragraph }]] }));
+
+function runsOf(text, [from, to], spans) {
+  const runs = [];
+  let done = from;
+  const plainTo = until => {
+    if (done < until) runs.push({ kind: 'plain', text: text.slice(done, until) });
+  };
+  for (const { kind, range, content, url } of spans) {
+    const address = url && addressToOpen(text.slice(...url));
+    if (address === null) continue; // it stays in the plain text around it, as it was typed
+    plainTo(range[0]);
+    runs.push({ kind, text: text.slice(...content), ...(address && { address }) });
+    done = range[1];
+  }
+  plainTo(to);
+  return runs;
+}
+
+function addressToOpen(written) {
+  const address = written.trim();
+  if (!/^https?:\/\/[^/\\][^\\]*$/i.test(address)) return null;
+  try {
+    return new URL(address).href;
+  } catch {
+    return null;
+  }
+}
+
+const slotId = 'variorum-edition';
+
+function bytesFromSlot(text) {
+  if (text.trim() === '') return null;
+  let characters;
+  try {
+    characters = atob(text);
+  } catch {
+    return new Uint8Array();
+  }
+  const bytes = new Uint8Array(characters.length);
+  for (let i = 0; i < characters.length; i++) bytes[i] = characters.charCodeAt(i);
+  return bytes;
+}
+
+const words = {
+  pageTitle: 'Variorum reader',
+  chooseFile: 'Choose a file',
+  chooserHelp: 'Open a published Variorum piece from this device. Nothing is uploaded or saved.',
+  scriptsOff: 'This page needs JavaScript to show a piece.',
+  opened: 'The piece is open.',
+  downloadEdition: 'Download this edition',
+  downloadName: 'variorum-edition.json',
+
+  readings: 'Readings',
+  showingReading: 'Reading: {names}.',
+  passage: 'Passage {passage}',
+  previousTake: 'Previous take, passage {passage}',
+  nextTake: 'Next take, passage {passage}',
+  previousMark: '‹',
+  nextMark: '›',
+  takeCount: '{take} of {takes}',
+  leftOut: 'This passage is left out.',
+
+  workingCopy: 'This is a working copy. It opens in Variorum, not here.',
+  unknownKind: 'This is a kind of Variorum file this page does not know.',
+  unknownNumber: 'This file is written in a version of the format this page cannot read.',
+  malformed: 'This is not a published Variorum piece, or the file is damaged.',
+
+  unreadable: 'This file could not be read. Choose it again.',
+};
+
+const fill = (sentence, values) => sentence.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+
+const elementOf = { bold: 'strong', italic: 'em', strikethrough: 's', code: 'code', link: 'a' };
+const headingBelow = (heading, level) => 'h' + Math.min(6, Number(heading.slice(1)) + level);
+
+function drawEdition(into, edition, {
+  links = false, heading = 'h1', showTitle = true, draw = 'markdown', onLink = () => {},
+} = {}) {
+  const page = into.ownerDocument;
+  const { location } = page.defaultView;
+  const reading = startReading(edition);
+  const nameOf = new Map(); // a reading's id → its link or button
+  const placeOf = new Map(); // a passage's id → what is drawn there now
+  const removed = new AbortController();
+
+  function make(tag, className, text = '') {
+    const element = page.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  const status = make('p', 'edition-unseen');
+  status.setAttribute('role', 'status');
+
+  function goTo(readingId) {
+    reading.goTo(readingId);
+    edition.passages.forEach(drawPassage);
+    markNames();
+    status.textContent = sayReading();
+  }
+
+  function markNames() {
+    const named = new Set(reading.named());
+    for (const [id, name] of nameOf) {
+      if (named.has(id)) name.setAttribute('aria-current', 'true');
+      else name.removeAttribute('aria-current');
+    }
+  }
+
+  const sayReading = () => {
+    const names = reading.named().map(id => nameOf.get(id).textContent);
+    return names.length ? fill(words.showingReading, { names: names.join(', ') }) : '';
+  };
+
+  function makeName({ id, name }) {
+    const control = make(links ? 'a' : 'button', 'edition-reading', name);
+    control.dir = 'auto';
+    if (links) {
+      control.href = readingLink(id); // a press on it is followed below, with every other link's
+    } else {
+      control.type = 'button';
+      control.addEventListener('click', () => goTo(id));
+    }
+    nameOf.set(id, control);
+    return control;
+  }
+
+  function readingNamedBy(fragment) {
+    const id = fragment === '' ? edition.opening : readingInLink(fragment);
+    return edition.readings.some(({ id: known }) => known === id) ? id : null;
+  }
+
+  if (links) {
+    const { signal } = removed;
+    const withoutFragment = ({ href }) => href.split('#')[0];
+    const thisPage = withoutFragment(location);
+    let followed = location.hash; // the fragment the piece last went by
+    reading.goTo(readingNamedBy(followed) ?? edition.opening);
+
+    const follow = (fragment, id = readingNamedBy(fragment)) => {
+      followed = fragment;
+      if (id !== null) goTo(id);
+    };
+
+    const linkPressed = ({ target, metaKey, ctrlKey, shiftKey, altKey }) => {
+      if (metaKey || ctrlKey || shiftKey || altKey) return null;
+      const link = target.closest?.('a[href]:not([target])');
+      return link?.hash && withoutFragment(link) === thisPage ? link : null;
+    };
+
+    page.addEventListener('click', event => {
+      const link = linkPressed(event);
+      if (!link) return;
+      const [ownId] = [...nameOf].find(([, name]) => name === link) ?? [];
+      follow(link.hash, ownId);
+    }, { capture: true, signal });
+
+    page.defaultView.addEventListener('click', event => {
+      const link = linkPressed(event);
+      if (!link || event.defaultPrevented) return;
+      event.preventDefault();
+      location.hash = link.hash;
+    }, { signal });
+
+    for (const told of ['popstate', 'hashchange']) {
+      page.defaultView.addEventListener(told, () => {
+        if (withoutFragment(location) === thisPage && location.hash !== followed) follow(location.hash);
+      }, { signal });
+    }
+  }
+
+  function addRuns(element, runs) {
+    for (const { kind, text, address } of runs) {
+      if (kind === 'plain') {
+        element.append(text);
+        continue;
+      }
+      const run = make(elementOf[kind], '', text);
+      if (kind === 'link') {
+        run.href = address;
+        run.target = '_blank';
+        run.rel = 'noopener noreferrer';
+        onLink(run);
+      }
+      element.append(run);
+    }
+  }
+
+  function makeBlock(block) {
+    let element;
+    if (block.kind === 'list') {
+      element = makeList(block.items, -1);
+    } else if (block.kind === 'heading') {
+      element = make(headingBelow(heading, block.level), 'edition-heading-' + block.level);
+      addRuns(element, block.runs);
+    } else {
+      element = make('p');
+      block.lines.forEach((runs, index) => {
+        if (index > 0) element.append('\n');
+        addRuns(element, runs);
+      });
+    }
+    element.dir = 'auto';
+    return element;
+  }
+
+  function makeList(items, under) {
+    const list = make('ul');
+    list.setAttribute('role', 'list'); // Safari does not tell a list whose items have no bullet
+    for (const { level, checked, runs, items: inner } of items) {
+      const item = make('li');
+      const further = level - under - 1; // the steps it is set in beyond its list's own one
+      if (further > 0) item.dataset.further = further;
+      if (checked === null) {
+        addRuns(item, runs);
+      } else {
+        item.className = 'edition-check';
+        const box = make('input');
+        box.type = 'checkbox';
+        box.disabled = true;
+        box.toggleAttribute('checked', checked);
+        const label = make('label');
+        label.append(box);
+        addRuns(label, runs);
+        item.append(label);
+      }
+      if (inner.length) item.append(makeList(inner, level));
+      list.append(item);
+    }
+    return list;
+  }
+
+  function drawPassage({ id, takes }) {
+    const place = placeOf.get(id);
+    const take = reading.takeAt(id);
+    if (place.shown === take) return;
+    place.shown = take;
+    const blocks = draw === 'plain' ? plainBlocksOf(take.text) : blocksOf(take.text);
+    place.leftOut = blocks.length === 0;
+    const text = page.createDocumentFragment();
+    for (const block of blocks) text.append(makeBlock(block));
+    if (place.count) {
+      place.count.textContent = fill(words.takeCount, { take: takes.indexOf(take) + 1, takes: takes.length });
+      if (place.leftOut) {
+        const mark = make('p', 'edition-left-out');
+        mark.append(make('span', 'edition-unseen', words.leftOut));
+        text.append(mark);
+      }
+    }
+    place.text.replaceChildren(text);
+  }
+
+  function step(passage, by) {
+    const { id, takes } = passage;
+    const next = (takes.indexOf(reading.takeAt(id)) + by + takes.length) % takes.length;
+    reading.choose(id, takes[next].id);
+    drawPassage(passage);
+    markNames();
+    const place = placeOf.get(id);
+    status.textContent = [
+      place.count.textContent,
+      place.leftOut ? words.leftOut : '',
+      sayReading(),
+    ].filter(Boolean).join(' ');
+  }
+
+  function makePassage(passage, index) {
+    const element = make('div', 'edition-passage');
+    const place = { text: make('div', 'edition-text'), count: null, shown: null, leftOut: false };
+    if (passage.takes.length > 1) {
+      const number = { passage: index + 1 };
+      const choice = make('div', 'edition-choice');
+      choice.setAttribute('role', 'group');
+      choice.setAttribute('aria-label', fill(words.passage, number));
+      place.count = make('span', 'edition-count');
+      const button = (mark, name, by) => {
+        const control = make('button', '', mark);
+        control.type = 'button';
+        control.setAttribute('aria-label', fill(name, number));
+        control.addEventListener('click', () => step(passage, by));
+        return control;
+      };
+      choice.append(
+        button(words.previousMark, words.previousTake, -1),
+        place.count,
+        button(words.nextMark, words.nextTake, 1),
+      );
+      element.append(choice);
+    }
+    element.append(place.text);
+    placeOf.set(passage.id, place);
+    drawPassage(passage);
+    return element;
+  }
+
+  const root = make('div', 'edition');
+  if (showTitle && edition.title !== '') {
+    const title = make(heading, 'edition-title', edition.title);
+    title.dir = 'auto';
+    root.append(title);
+  }
+  const names = make('div', 'edition-readings');
+  names.setAttribute('role', 'group');
+  names.setAttribute('aria-label', words.readings);
+  for (const named of edition.readings) names.append(makeName(named));
+  const passages = make('div', 'edition-passages');
+  edition.passages.forEach((passage, index) => passages.append(makePassage(passage, index)));
+  root.append(names, passages, status);
+  markNames();
+  into.replaceChildren(root);
+
+  return {
+    remove() {
+      removed.abort();
+      into.replaceChildren();
+    },
+  };
+}
+
+const part = id => document.getElementById(id);
+const slot = part(slotId);
+const picker = part('picker');
+let shown = null; // the piece drawn now
+let turn = 0; // the latest file chosen: one that takes longer to read never lands over it
+
+function clear() {
+  shown?.remove();
+  shown = null;
+  part('piece').replaceChildren();
+  part('offer').replaceChildren();
+  part('refusal').textContent = '';
+  part('status').textContent = '';
+  document.title = words.pageTitle;
+}
+
+function show(bytes, options) {
+  clear();
+  const { edition, refusal } = openEdition(bytes);
+  if (refusal) {
+    part('refusal').textContent = words[refusal];
+    return false;
+  }
+  document.title = edition.title.trim() || words.pageTitle;
+  shown = drawEdition(part('piece'), edition, options);
+  return true;
+}
+
+function offerDownload(bytes) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  link.download = words.downloadName;
+  link.textContent = words.downloadEdition;
+  part('offer').append(link);
+}
+
+async function openChosen() {
+  const [file] = picker.files;
+  if (!file) return;
+  picker.value = ''; // so that choosing the same file again opens it again
+  const mine = ++turn;
+  clear();
+  let bytes;
+  try {
+    bytes = new Uint8Array(await file.arrayBuffer());
+  } catch {
+    if (mine === turn) part('refusal').textContent = words.unreadable;
+    return;
+  }
+  if (mine === turn && show(bytes, { links: false, heading: 'h2' })) part('status').textContent = words.opened;
+}
+
+clear();
+const carried = bytesFromSlot(slot.textContent);
+if (carried === null) {
+  part('chooser').hidden = false;
+  picker.addEventListener('change', openChosen);
+} else {
+  part('chooser').hidden = true;
+  const hasAddress = location.protocol !== 'about:';
+  if (!show(carried, { links: true, heading: 'h1' })) slot.textContent = '';
+  else if (hasAddress) offerDownload(carried);
+}
+})();</script>
+</body>
+</html>

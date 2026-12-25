@@ -123,7 +123,9 @@ let package = Package(
             resources: [
                 // BIP-39 English wordlist (Phase 14b, R-5) — provenance pin
                 // in Vendor/BIP39/README.md.
-                .copy("Resources/bip39-english.txt")
+                .copy("Resources/bip39-english.txt"),
+                // The browser reader's page, unchanged: `Domain/PublishedPage.swift`.
+                .copy("Resources/variorum-reader.html"),
             ]
         ),
         // (Phase 14b L10's `vault-bootstrap` CLI shell — the headless
