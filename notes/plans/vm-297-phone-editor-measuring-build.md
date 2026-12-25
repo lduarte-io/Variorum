@@ -2799,8 +2799,220 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 - 1, the note: WRITTEN (2026-12-25 13:01). `MeasuringRehearsal.swift`, a launch argument, `-MeasuringTyped <title>`: a note by that title of three short made-up paragraphs, made by the app's own operations and entered in the table of seeded notes before a test runner is told that it may open anything.
 - 2, the edit trace: WRITTEN in part. Switched on by the app's own stored answer handed over at the launch (`-VariorumMobileEditTraceArmed YES`), so it stands from the first key, needs no line of code and is not kept after the launch. What it held, and the stored note, are written to a file when the runner asks.
 - 3, the script: WRITTEN (2026-12-25 13:06). `MeasuringTypedUITests.swift`, new, in `VariorumMobileUITests/`: one key at a time where the keyboard draws it, two seconds after each, the page's text read after each.
-- 4, the two runs, and 5, the comparison: NOT STARTED (the turn's script).
+- 4, the two runs, and 5, the comparison: the turn's script WRITTEN (2026-12-25 13:07), below. Its checks tried with the simulator command stubbed out, the comparison on nine made-up files. No simulator was started.
 - 6, what the record says of a typed key: read after the turn.
+
+**Two things checked in the code before writing** (read from the code)
+
+- *The app opens its library from a main-actor task that `AppBootstrap`'s initializer makes, so nothing of the open can have begun when the start calls the rehearsal file in the same turn of the main thread.* That is where a launch that may not make a library is ended.
+- *The words card is the root of one outcome alone, a library just created,* and a library is created where no store file stands in its place and nothing remembers one (`assess`, `.startFresh`). A store that stands and does not open gives the lobby, never the card.
+
+**The launch arguments this session added,** both in `MeasuringRehearsal.swift`, so in simulator builds of the measuring app only
+
+| Argument | What it does |
+|---|---|
+| `-MeasuringTyped <title>` | At the shell: puts the simulated hardware keyboard away, makes a new note by that title of three short paragraphs ("The boat leaves", "A blue door stands open", "Rain fell on the roof") through the app's operations, enters it in the table of seeded notes, and says "ready" to the test runner (a notification between processes). When the runner says "write", after the note was left: writes `Documents/measuring-typed.txt`, which holds the edit trace's own counters and event lines, each event's bare numbers beside it, and the note's blocks read fresh from the library; then says "written". Between the two words it does nothing. |
+| `-MeasuringLibraryStands` | At the start, before the open can begin: where the library's file is not in its place, writes "STOP: library: none stands here, and this launch may not make one" and ends the process by itself, with a status and no fault. |
+
+Two that were there, given at the launch and kept nowhere: `-VariorumMeasuringRecord YES` or `NO` (session B1b's), and `-VariorumMobileEditTraceArmed YES`, the app's own stored answer for the switch at Settings ▸ Diagnostics.
+
+**R-B9, first question: how the turn makes sure that no launch made by the test runner can come up at the words card.** What could make a fresh library on that device, and the check of each before the runner starts:
+
+| What could do it | The check |
+|---|---|
+| the device was erased, or the app taken off it | the turn's first launch, with no test runner and nothing looking, must say "root: shell", and its own log line must say that it OPENED a library, not made one; that library's short id is kept |
+| the product has another identifier or keychain group, so another container | the identifier, the name and the entitlements read from the product before READY; the runner installs the same files from the same folder as the first launch did, their hashes read at step 0 |
+| the store went between two launches | before each run and after it, the library's two files are in their place (their names, sizes and dates are read, and nothing is opened) |
+| another test of the same target starts the app (two of them can press through a words card) | each run names its one test by its whole name; no copy of the device is made (`-parallel-testing-enabled NO`) |
+| the runner's own install of the app gives it an empty container, the one moment a script cannot look into | the app itself: every launch of this turn, the first and the runner's, carries `-MeasuringLibraryStands`, so with no store in its place it ends before it can make a library, and no words exist to be shown |
+
+After each run the log is read again: every launch since then must have opened that same library, or the turn halts. And the driver asks nothing of the screen before the app has said "ready", which it can say from the shell alone.
+
+**R-B9, second question: what the test runner keeps, and where.** All of it stays under `App/Variorum/DerivedData/vm-297-evidence/b1c-turn-1/`, which git ignores, and none of it is committed.
+
+- *When a test passes:* the result bundle (`on.xcresult`, `off.xcresult`) with the runner's list of its steps and one text of the driver's lines; the run's log; and in the run's own folder `driver.txt` and three pictures of the made-up note (before the space, after it, after the correction). The recording of the screen that the runner makes by itself is thrown away.
+- *When a test fails:* the same, and the bundle keeps the recording of the screen from the test's start, and may keep a picture and the screen's tree at the failure; the driver adds one picture, `stopped.png`, only if the app had said "ready". The verbose diagnostics (a system report of the simulator) are turned off by a flag.
+- *How this is known:* "screen recording" and "delete on success" are read from the run file that the hosted scheme's build made (`PreferredScreenCaptureFormat`, `SystemAttachmentLifetime`); this scheme's own is read before READY. The recording is why the last row of the table above exists.
+
+**The turn's script** (25 minutes asked, about 15 expected; NO run of it is timed: the event lines hold no time, and the driver waits two seconds a key). On `b-phone-measure` by its id, with no window. Every step is one command, `zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1c.zsh`.
+
+0. `hashes`, held against the table that READY gives.
+1. `up 300`
+2. The first launch, by itself: `one || exit 1`
+3. With Record on: `typed on testTypedWithRecordOn || exit 1`
+4. With Record off: `typed off testTypedWithRecordOff || exit 1`
+5. The verdict: `compared on true off false`
+6. **Only if step 5 says DIFFERENT, and only if the orchestrator rules it before the turn** (the question below): `typed off-again testTypedWithRecordOff && typed on-again testTypedWithRecordOn && compared off false off-again false; compared on true on-again true; compared on-again true off false`
+7. `down`, a command of its own.
+
+*What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; the first launch reaches any root but the shell, or none within a minute, or does not say "fence: up", or says of no library that it was opened; a "STOP: " of the build's own that is not a passed editor stop, in any launch; the library's files not in their place, or a launch that made a library or opened another; a run with 0 executed after one fresh boot (with its five minutes) and one retry; a red run, which is read and not repeated; any system prompt or crash window, which nobody answers. A halt at the first launch ends the app by its identifier, captures and erases nothing, and leaves the device up for the orchestrator's word. The load is read before each run; in double figures the run waits up to three minutes and then goes on, since nothing is timed.
+
+*What it leaves:* the device shut down; this app and the test runner's own app on it; the library that stood there with one more made-up note for each run; the record file longer by the launches with Record on. On the Mac: the evidence named above.
+
+*No scan of the log for words is in it,* since no launch can make a library; `scan` is D-19's, there if the stage coordinator asks for one.
+
+**ASKED OF THE ORCHESTRATOR — whether step 6 stands.** If the two runs differ, two runs alone cannot say whether the listener did it or the keyboard: iOS learns from what is typed and reads its words from the disk at the first use, and the first run here is the first typing this device has had. Two more runs in the other order would say whether each setting agrees with itself. (a) They are made in the same turn, only on a difference, and the difference is still written down whole and the session stops there, choosing nothing. (b) The two runs of the brief alone; a difference waits for another turn. This session proposes (a); as written, step 6 is not run without that word.
+
+`b1c.zsh`, over the first turn's `names.zsh` (it removes no file of a run; a name is used once):
+
+```zsh
+# Session B1c's names, over the first turn's (names.zsh). One turn: the typed comparison. Nothing here removes a file of a run.
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
+E=$V/b1c-turn-${TURN:-1}; mkdir -p $E
+[[ $U == ????????-????-????-????-???????????? ]] || { print "no single device by that name: STOP"; exit 9 }
+state() { xcrun simctl list devices | grep "$U" | grep -oE '\((Shutdown|Booted|Booting|Shutting Down)\)' }
+now() { date '+%Y-%m-%d %H:%M:%S' }
+data() { xcrun simctl get_app_container $U $APP data 2>/dev/null }
+# hashes: the product's files as they stand
+hashes() {
+  ( cd $BUILT && shasum -a 256 VariorumMobile VariorumMobile.debug.dylib
+    cd ../VariorumMobileUITests-Runner.app && shasum -a 256 PlugIns/VariorumMobileUITests.xctest/VariorumMobileUITests )
+}
+# up <seconds>: the device, with no window; the daemon off first; then the settle
+up() {
+  now; [[ $(state) == "(Shutdown)" ]] || { print "HALT: the device is $(state), not shut down"; return 1 }
+  pgrep -lf 'DeviceHub.app|Simulator.app' && { print "HALT: an app that draws devices is running"; return 1 }
+  scutil --proxy | grep -E 'HTTPSEnable : 1|ProxyAutoConfigEnable : 1' && { print "HALT: a proxy is set"; return 1 }
+  xcrun simctl boot $U && xcrun simctl bootstatus $U -b >/dev/null || { print "HALT: it did not boot"; return 1 }
+  xcrun simctl spawn $U launchctl disable system/com.apple.intelligencetasksd
+  xcrun simctl spawn $U launchctl bootout system/com.apple.intelligencetasksd
+  xcrun simctl spawn $U launchctl print-disabled system | grep intelligencetasksd
+  xcrun simctl spawn $U defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+  now | tee $E/control.at; sleep $1; uptime; state
+}
+load() { local l=$(sysctl -n vm.loadavg | awk '{print $2}'); print "load $l"; (( l < 10 )) }
+# gate: names.zsh's, but the editor's own stop, written and passed, is not a halt
+gate() {
+  local i last pid=$(<$E/$1.pid)
+  for i in {1..${3:-120}}; do
+    last=$(grep -oE '^measuring: root: .*' $E/$1.err 2>/dev/null | tail -1); last=${last#measuring: root: }
+    if grep -F 'measuring: STOP: ' $E/$1.err 2>/dev/null | grep -qvF 'STOP: editor stop '; then halt $1 "the build itself said STOP"; return 1; fi
+    if [[ $last == $2 ]] && grep -qF 'measuring: fence: up' $E/$1.err; then date; return 0; fi
+    if [[ -n $last && $last != opening && $last != $2 ]]; then halt $1 "the root is '$last' and not '$2'"; return 1; fi
+    if ! kill -0 $pid 2>/dev/null; then halt $1 "the app ended by itself; its last root was '${last:-none}'"; return 1; fi
+    sleep 0.5
+  done
+  if [[ $last == $2 ]]; then halt $1 "the fence never said it passed its check"
+  else halt $1 "still at '${last:-no line at all}' after ${3:-120} rounds of half a second"; fi
+  return 1
+}
+# standing: the library's own two files are in their place. Nothing is opened: their names, sizes and dates alone.
+standing() {
+  local d=$(data) f; [[ -n $d ]] || { print "HALT: the app is not on the device"; return 1 }
+  for f in variorum.sqlite variorum-library-keys.json; do
+    [[ -s "$d/Library/Application Support/Variorum-dev/$f" ]] || { print "HALT: no $f stands on the device"; return 1 }
+    stat -f "$f, made %SB, %z bytes" "$d/Library/Application Support/Variorum-dev/$f"
+  done
+}
+# since <launch> <predicate>: the app's own log lines from that launch on
+since() {
+  xcrun simctl spawn $U log show --start "$(<$E/$1.at)" --style compact --predicate "subsystem == \"io.lduarte.Variorum\" AND $2" 2>/dev/null
+}
+# roads <launch>: each library that any launch since then opened or made, counted; goes on only if all is the first launch's, opened
+roads() {
+  local all=$(since $1 'eventMessage BEGINSWITH "road: "' | grep -oE 'road: (created|opened) — library [0-9A-Fa-f]{8}' | sort | uniq -c)
+  print -r -- "$all"
+  [[ -n $all ]] && ! print -r -- "$all" | grep -qvF "road: opened — library $(<$E/library)" && return 0
+  print "HALT: a launch did not open the library that stood there"; return 1
+}
+# said <launch>: the build's own lines since then; a STOP of its own that is not a passed editor stop halts
+said() {
+  since $1 'category == "measuring"' | grep -F ':measuring]' > $E/$1.said; sed 's/.*:measuring\] //' $E/$1.said | cut -c1-240
+  since $1 'category == "measuring" AND messageType == fault' | grep -F ':measuring]' | grep -vF 'editor stop ' \
+    && { print "HALT: the build itself said STOP"; return 1 }
+  grep -qF 'root: shell' $E/$1.said && grep -qF 'fence: up' $E/$1.said || { print "HALT: no line says shell, or none says the fence is up"; return 1 }
+}
+# one: the first launch: no test runner, nothing looking, and it may not make a library
+one() {
+  xcrun simctl install $U $BUILT || { print "HALT: it was not installed"; return 1 }
+  first one -VariorumMeasuringRecord YES -MeasuringLibraryStands; gate one shell || return 1
+  sleep 4; lines one; road one
+  grep -q '^road: opened' $E/one.road || { halt one "no line says that it opened a library"; return 1 }
+  grep -oE 'library [0-9A-Fa-f]{8}' $E/one.road | head -1 | cut -d' ' -f2 > $E/library
+  finish; sleep 1; standing || return 1
+  cp -p $(data)/Documents/measuring-record.txt $E/record-0.txt || { print "HALT: the launch wrote no header"; return 1 }
+  stat -f 'the record: %z bytes' $E/record-0.txt; tail -12 $E/record-0.txt | cut -c1-200
+}
+# typed <name> <test>: one run of the script by the test runner, over the library that stands. A name is used once.
+typed() {
+  local name=${1:?} result i d; [[ -e $E/$name || -e $E/$name.xcresult ]] && { print "HALT: a run called $name was made already"; return 1 }
+  standing || return 1
+  load || for i in {1..18}; do sleep 10; load && break; done
+  mkdir -p $E/$name; now | tee $E/$name.at
+  env TEST_RUNNER_MEASURING_RUN_DIR=$E/$name xcodebuild test-without-building -project Variorum.xcodeproj -scheme TK2SpikeUITests \
+    -configuration Debug -destination "id=$U" -derivedDataPath $DD -parallel-testing-enabled NO -collect-test-diagnostics never \
+    -resultBundlePath $E/$name.xcresult -only-testing:VariorumMobileUITests/MeasuringTypedUITests/$2 > $E/$name.log 2>&1
+  result=$?; print "exit $result"; now
+  grep -E 'Executed [0-9]+ test|\*\* TEST|error: |crashed|Restarting' $E/$name.log | sort | uniq -c | cut -c1-300; cat $E/$name/driver.txt
+  grep -qE 'Executed [1-9][0-9]* test' $E/$name.log || { print "HALT: nothing was executed"; return 2 }
+  roads $name && said $name && standing || return 1
+  d=$(data)/Documents; cp -p $d/measuring-typed.txt $E/$name/typed.txt; cp -p $d/measuring-record.txt $E/$name/record.txt
+  stat -f '%N: %z bytes' $E/$name/*
+  (( result == 0 )) || { print "HALT: the run is red; it is read, not repeated"; return 1 }
+}
+# compared <one> <its Record> <other> <its Record>: the verdict; then what the driver read after each key, which is no part of it
+plain() { sed -E 's/ @ [0-9.]+ s$//; s/Typed (on|off) [0-9]+/the note/' $E/$1/driver.txt }
+compared() {
+  local s; python3 -I $V/compare.py $E/$1/typed.txt $2 $E/$3/typed.txt $4 | tee $E/$1-and-$3.txt; s=${pipestatus[1]}
+  if diff <(plain $1) <(plain $3); then print "the driver read the same after every key"; else print "the driver's readings differ, as above"; fi
+  return $s
+}
+# scan: D-19's count-only scan, only if the stage coordinator asks for one
+scan() {
+  xcrun simctl spawn $U log show --start "$(<$E/control.at)" --info --debug --style ndjson 2>/dev/null \
+    | python3 -I $V/scan.py ~/dev/variorum-vm-297/Sources/VariorumCore/Resources/bip39-english.txt "$(<$E/control.at)" "$(<$E/one.at)" "$(<$E/one.at)" 'root: shell' \
+        ${(f)"$(find $E -name '*.err' -o -name '*.out')"} | tee -a $E/scans
+  local s=${pipestatus[2]}; now; (( s == 0 )) || print "HALT: the scan's status is $s: nobody looks"; return $s
+}
+# down: a command of its own, always
+down() { xcrun simctl shutdown $U; xcrun simctl list devices booted; state; now }
+```
+
+`compare.py`. *Tried* on nine made-up files: two alike give IDENTICAL (status 0); another event line, or another stored text, gives DIFFERENT with the difference printed whole (1); a file cut short, with too few questions, unarmed, with nothing typed in it, with its oldest events lost, or of the wrong Record is refused as no run to compare (2).
+
+```python
+# compare.py <a launch's file> <its Record, true or false> <the other's file> <its Record>
+# What two launches wrote down, part by part: the edit trace's counters, its event lines in their order, the note as stored.
+# Nothing is left out but each file's own first part (the note's title, Record, whether the trace was armed): no other line holds a time.
+# Status: 0 the same; 1 they differ, and the difference is printed whole; 2 one of them is no run that can be compared.
+import difflib, sys
+PARTS = ("the edit trace's counters", "the edit trace's events, oldest first", "the note as it is stored")
+MADE = "The boat leaves"
+def parts(path):
+    found, name = {}, None
+    for line in open(path, encoding="utf-8").read().split("\n"):
+        if line.startswith("== ") and line.endswith(" =="): name = line[3:-3]; found[name] = []
+        elif name and line: found[name].append(line)
+    return found
+def unsound(run, record):                       # a file that is short, empty or not of the launch it is taken for proves nothing
+    why, head, events = [], run.get("the launch", []), run.get(PARTS[1], [])
+    if "end" not in run: why.append("it was cut short")
+    if f"Record on {record}" not in head: why.append(f"it is not a launch with Record {record}")
+    if "edit trace armed true" not in head: why.append("the edit trace was not armed")
+    if any("scrolled off" in line for line in run.get(PARTS[0], [])): why.append("the trace lost its oldest events")
+    if sum(" GATE " in line for line in events) < 8: why.append("fewer than eight questions, for ten keys")
+    stored = run.get(PARTS[2], [])
+    if len(stored) < 3 or stored[0].endswith(f': "{MADE}"'): why.append("nothing typed is stored")
+    return why
+def main():
+    a, b = parts(sys.argv[1]), parts(sys.argv[3])
+    bad = [(p, w) for p, run, rec in ((sys.argv[1], a, sys.argv[2]), (sys.argv[3], b, sys.argv[4])) for w in unsound(run, rec)]
+    for path, why in bad: print(f"NOT A RUN TO COMPARE: {path}: {why}")
+    if bad: return 2
+    same = True
+    for name in PARTS:
+        one, two = a[name], b[name]
+        if one == two: print(f"{name}: THE SAME, {len(one)} lines"); continue
+        same = False
+        print(f"{name}: THEY DIFFER, {len(one)} lines and {len(two)}")
+        for line in difflib.unified_diff(one, two, sys.argv[1], sys.argv[3], lineterm="", n=max(len(one), len(two))): print("  " + line)
+    print("the counters, side by side:")
+    cell = lambda run, n: run[PARTS[0]][n] if n < len(run[PARTS[0]]) else ""
+    for n in range(max(len(a[PARTS[0]]), len(b[PARTS[0]]))): print(f"  {cell(a, n):<62}| {cell(b, n)}")
+    print("VERDICT: IDENTICAL" if same else "VERDICT: DIFFERENT")
+    return 0 if same else 1
+sys.exit(main())
+```
 
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
@@ -2897,3 +3109,4 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 - 2026-12-25 12:54 — a fourth orchestrator holds the seat since 12:51, the state verified and its reading recorded (D-36). FOR A LATER READER corrected in two places (the text side of the record is built; the stop's second layer is shown for both of its cases). Session B1c's brief read against section 8 and the first-launch rule and corrected in three places; the stage coordinator's terms as restated recorded; the UI-test scheme checked. Session B1c's builder is started next and writes first; its build has the stage coordinator's go-on.
 - 2026-12-25 13:01 — session B1c's builder at work: its reading done, piece 1 and the writing-out of piece 2 written in the rehearsal file (simulator only). Nothing compiled.
 - 2026-12-25 13:06 — session B1c: piece 3, the typing driver, written; the turn's script and the comparison written and tried on made-up files with the simulator command stubbed out. Nothing compiled.
+- 2026-12-25 13:07 — session B1c's writing turn ends: the pieces, the launch arguments, R-B9's two answers, the turn's script and its halt list are in its record; one question asked of the orchestrator (step 6). Nothing compiled, nothing run.
