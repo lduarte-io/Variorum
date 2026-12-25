@@ -1354,6 +1354,18 @@ extension AppDatabase {
             try db.execute(sql: "DROP TRIGGER cascade_tag_tombstone")
             try createTagTombstoneCascade(db)
         }
+        // **WHAT THIS DEVICE SENT** — `sync_sent`, the digests of the rows
+        // whose upload this device has not heard back about
+        // (`SyncSentSchema`). LOCAL-ONLY by registration
+        // (`SyncSchema.localOnlyTables`): no `sync_version`, no outbox
+        // trigger, never a payload or a mirror; the plaintext export drops
+        // it; `LocalMachineryRecreation` re-creates it empty. NOT a SyncSpec
+        // §12 lockstep event: nothing on the wire changes and the marker does
+        // not move. No backfill: a store holds no record of what it sent
+        // before this, and an unrecognized row takes the ordinary merge.
+        migrator.registerMigration("v1_41_sync_sent") { db in
+            try db.execute(sql: SyncSentSchema.ddl)
+        }
         return migrator
     }
 }

@@ -50,9 +50,9 @@ public actor SyncScheduler {
         /// whose referents have not arrived; a transient straggler
         /// self-heals and the next clean round flips it back.
         public var pullStalled = false
-        /// The push half's twin (`PushReport.deferred`): rows left
-        /// enqueued because their referents never arrived — they stay in
-        /// `pendingPushCount`, and this names the CAUSE.
+        /// The push half's twin: the refusals the last completed round's push
+        /// put off. Their rows stay queued, so `pendingPushCount` counts them
+        /// too; why a row is put off is `PushReport.deferred`'s to say.
         public var pushDeferredCount = 0
         /// Rounds finished (clean or failed) — test observability.
         public var roundsCompleted = 0

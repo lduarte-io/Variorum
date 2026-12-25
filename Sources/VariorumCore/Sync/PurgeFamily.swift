@@ -302,9 +302,10 @@ struct PurgeFamily {
     ///  2. **Intent completion**: live purge_intent rows naming any family
     ///     member tombstone (the "janitor completed it" state; the row
     ///     keeps traveling so a late peer still learns).
-    ///  3. **Bookkeeping**: sync_row_seq and sync_outbox rows for purged
-    ///     rows go with them (the brief's letter) — a dirty entry whose row
-    ///     no longer exists would pend forever.
+    ///  3. **Bookkeeping**: sync_row_seq, sync_outbox and sync_sent rows for
+    ///     purged rows go with them — a dirty entry whose row no longer
+    ///     exists would pend forever, and a record of sending it would never
+    ///     be cleared.
     ///
     /// `enqueue` is non-nil when the caller's transaction runs in APPLY
     /// MODE (the engine's `.purged` handler): the outbox triggers are muted
@@ -498,6 +499,7 @@ struct PurgeFamily {
             try db.execute(
                 sql: "DELETE FROM sync_outbox WHERE table_name = ? AND row_id = ?",
                 arguments: [target.table, target.rowID])
+            try SentRows.clear(db, table: target.table, rowID: target.rowID)
         }
     }
 

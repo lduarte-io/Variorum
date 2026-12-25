@@ -148,12 +148,12 @@ extension Operations {
     /// `owner` in ONE transaction (introspected like `adoptOwnerID`, never a
     /// hand list). Ordinary UPDATEs — the outbox triggers enqueue every
     /// touched row (never apply mode); the caller then runs the engine's
-    /// `resyncReinitialize` (versions → 0, `sync_row_seq` cleared, the
-    /// cursor cleared, every row enqueued) so the WHOLE library uploads
-    /// into the new account's partition — the 14c `(owner_id, id)` keys
-    /// let the same ids under X and Y coexist. `adoptOwnerID` fills NULLs
-    /// only and is deliberately not this. Rows already under `owner` are
-    /// left alone (idempotent); `updated_at` and `sync_version` untouched
+    /// `resyncReinitialize` (every version back to 0, everything kept about
+    /// the old server cleared, every row enqueued) so the WHOLE library
+    /// uploads into the new account's partition — the 14c `(owner_id, id)`
+    /// keys let the same ids under X and Y coexist. `adoptOwnerID` fills
+    /// NULLs only and is deliberately not this. Rows already under `owner`
+    /// are left alone (idempotent); `updated_at` and `sync_version` untouched
     /// (adoption is not an edit; the version is the server's token, reset
     /// by the re-initialization). Refuses while signed out.
     @discardableResult

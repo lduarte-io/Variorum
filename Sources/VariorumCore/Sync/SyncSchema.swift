@@ -320,6 +320,7 @@ public enum SyncSchema {
     public static let localOnlyTables: Set<String> = [
         "sync_outbox", "sync_state", "sync_row_seq", "_sync_applying",
         "sync_pull_stage",  // VX-494 (D2): v1_32, a first catch-up's downloaded-not-yet-applied windows
+        "sync_sent",  // v1_41: the digests of rows sent and not yet heard back about (`SyncSentSchema`)
         "protection_record",  // VX-306 U1a: v1_31 (v1_30 at U1a; renumbered at the fold of VX-348 — its v1_30 was on main first), the library's protection facts (P-VX306-K6)
     ]
 
