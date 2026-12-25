@@ -521,6 +521,17 @@ or Unit M gives one; written onto VM-77, which stays open.
   closes. No simulator boot, no `xcodebuild test` and no screen without the stage holder's GO. A quiet stretch is
   announced by message and then binds a builder inside this run too. A REQUEST for a turn names its minutes (the
   boot and the five-minute settle included), the tests by count for both trees and what is expected of each test.
+- **The stage holder's terms at the sixth lead's takeover (2026-12-24 23:35).** Those of the fifth lead's takeover
+  hold for the four `build-for-testing` runs, good without asking again: Debug only, `nice -n 10`, `-jobs 4`, one at
+  a time, at most three builds on the machine in all (start at two or fewer), into `DerivedData/vm-296-s`,
+  `Products-reverted` under the four conditions. The red runs' logs in the evidence folder stay until the ticket
+  closes. 43 GB were free: this run's folder exists, so it may build, and nobody opens a new folder below 40. **A
+  quiet stretch comes at about 3:15 on 2026-12-25 for some thirty minutes,** announced twenty minutes ahead: during
+  it no build of this run or of its builder runs. The second pass's turn: 20 minutes, claim `vm-296-capture`,
+  `MobileCaptureBoxRiseUITests` alone, two tests on each tree, nothing timed. Its READY carries the tip and a clean
+  tree, the hashes of both folders (the app's code library must differ between the trees, the UI test bundle must
+  be the same in both), the `grep` on the run files, the device shut down, and a runner able to start within two
+  minutes.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -3630,6 +3641,29 @@ commit, comment or record names a session, a tab or a private folder.
 
 **Report back** at each stop with the commit, and at stop 1 with the paragraph itself.
 
+**The architect's rulings on the second pass's proposal (2026-12-24, before its build).** The proposal is §10.16's
+"The second pass, proposed" (`92b99c0ec`). Each ruling binds the build.
+
+1. **The point: 52 points into the field, ACCEPTED.** The reading's 44 stands a tenth of a point from the word's
+   middle, where a hair in the type could decide which end of the word the caret takes; a check that close to a
+   boundary would go red for no fault of the box. The expected value stays the reading's, "one twox three.". It is
+   expected and not yet read at 52: if the turn reads another place there, on both trees alike, that is where a
+   finger at that point lands and not a fault of the box. It is recorded as read, no line changes in the turn, and
+   the point is ruled again.
+2. **The PREMISE that the box opened after the press: ACCEPTED,** worded as a PREMISE, so that a run in which it
+   fails halts as one.
+3. **The heights on that press are printed and not judged, as the proposal says.** The brief's "the `heights`
+   check" was loose: the words test has never judged them, and it must be green on today's tree.
+4. **`tapAndRead` gains its one optional argument: ACCEPTED.** No other test's call changes, and no other line of
+   the shared case.
+5. **The build's place and terms** are §7's bullet for the sixth lead's takeover; the builder starts when it is
+   resumed with this block's commit. Its report at "built" is sent on as the turn's READY, so it has, in this
+   order: the tip and `git status --short`; the hashes three a folder, with one line that the app's code library
+   differs between the trees and one that the UI test bundle is the same in both; the `grep` on the run files; the
+   tests counted from the built bundles (two a tree).
+6. **The turn's commands** are written under "#### The stage turn, in order" in §10.16 for the runner of §10.17,
+   with the evidence folders `p-old-rise` and `p-new-rise`.
+
 ### 10.16 Unit F — the words test's second pass: the implementer's closeout
 
 *(The implementer's: LIVE STATUS first.)*
@@ -3676,6 +3710,45 @@ sentence about the box's middle, and the reading's file. The header's sentence b
 the finger put it." **Two rulings are wanted.** (1) The point: 52, recommended, or the reading's 44, which has its outcome on file. (2) The
 PREMISE that the box opened: recommended; without it the test is as the brief has it.
 
+### 10.17 Unit F — the second pass's stage turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
+
+**You are the runner of the second pass's stage turn in the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`. You write no app code and no test code and you
+build nothing: if a run seems to need a change, you stop and report.
+
+**What you are running.** The words test of `MobileCaptureBoxRiseUITests` now presses the folded box at a point on a
+word (§10.15, §10.16). Its class, two tests, runs once on today's tree and once on the fix. Expected: on today's
+tree the pin `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` RED for the reason on file ("THE RISE", "handed 542,
+above the 248 it settles at") and the words test GREEN; on the fix both GREEN.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 (the bullet for the
+sixth lead's takeover, and the last bullet, the environment traps); in §10.11, "One rule for every command line",
+"The turn's terms", halt 1 and "The checkpoint rules, restated", which bind you as written; §10.15 with its
+rulings; §10.16 whole ("The stage turn, in order" is your commands); `notes/SessionResiliencyProtocol.md`;
+`Tools/hosted-run --help` and `Tools/assert-tests-ran --help`.
+
+**Two stops.**
+
+*Stop 1, "read in, ready for the claim line":* reading only. The tree clean and at the tip you were given; the
+products' hashes as §10.16 gives them; the device shut down; the two evidence folders not yet used. Report those
+four in four lines. Boot nothing, run nothing.
+
+*Stop 2, under the claim.* You are resumed with the claim's end time. The claim `vm-296-capture` is then already
+held: you never claim. Run §10.16's steps in order, each run through `Tools/hosted-run` as written. When the device
+is shut down, release with `cd ~/dev/variorum && Tools/stage release --who vm-296-capture` and note the time from
+`date`. Then write "#### The second pass's readings" at the end of §10.16: each run's evidence folder, the run's
+own result line and `hosted-run`'s verdict; each test beside its prediction; the heights of both trees; the words
+test's value after the letter on each tree. Flip §10.16's LIVE STATUS in the same commit, commit by path, push.
+
+**Halts.** 0 tests executed: one fresh boot with its settle and one retry into a new evidence folder (`…-b`), if
+ten minutes of the claim are left; otherwise stop. The pin red on the fix: finish the run, shut down, release,
+report. A "PREMISE" or an "INCONCLUSIVE" line, the pin green on today's tree, or the words test red on either tree:
+finish the steps that are left, change nothing, and say it first in your report. **An outcome other than the
+predicted one is the result, never a reason for a second run.** Never past the claim's end: shut down at a whole
+step.
+
+**Report** "tested" only for what a run's own line shows; nothing here is walked.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
@@ -3707,6 +3780,7 @@ PREMISE that the box opened: recommended; without it the test is as the brief ha
 | 17 | SUSPECTED, not known: a tap into a folded box that holds words leaves the caret before them, on today's tree and on the fix alike (one simulator run, the test's own tap). If §10.12 shows it is the app's: a ticket (Bug) and her to be told; no fix in this run | CLOSED 2026-12-24: NOT the app's. The reading (§10.13) shows that a finger's tap in a folded box puts the caret at the finger on a word and at the end past it or on the margin, on both trees; only XCTest's own tap on the element left it at the start. No ticket | orchestrator |
 | 18 | SUSPECTED: the existing `theWritingRoomHoldsAtTheLargestTextSize` sets the text size the way that did not reach the shelf, so it may not test the largest size. Not edited here | SHOWN by lines on file (§10.13, Piece 2): it draws the default size's split and asks only for the default size's floor. A ticket at close (Debt, Test-only, Tests & tooling), carrying its comment's two claims | orchestrator |
 | 19 | The whole tap suite on the fix (the stage turn's step 5) was not run | rides the gate's turn, where the UI classes run by name | orchestrator |
+| 20 | Her report of 2026-12-24, about 23:36 (§12): other apps raise the keyboard at once, and this one has a distinct lag before it rises. The run's only control is a field inside the app (the Library's search, §3.12 and §3.13); no field outside the app's shell was ever read, on the simulator or on her phone, so "the wait is the system's" is a reading and not a finding | OPEN. Answered to her the same hour with what was measured and what was not, in plain chat and on her questions page; the sitting's request gained a field in another app, on video. OWED before the ladder for stage 2 closes: a control outside the shell on the same simulator, from the touch to the keyboard announced and to the keyboard up, beside the box on today's tree and on the fix (a builder proposes how first; a timed turn in a quiet window). If the app is slower, she is told by how much and what it would take; nothing more is built without her word | orchestrator, then implementer |
 
 ## 12. Her answers and sittings (her words, as she said them)
 
