@@ -3430,6 +3430,17 @@ as printed, and its verdict in the words of §10.13's table "How the answer is r
 does not decide it; where the kept pictures and the clips are (they stay local, in the gitignored folders the
 commands name). The time the claim was released.
 
+**The architect's rulings on the runner's four notes (2026-12-24, before the turn).** The runner read in and stopped
+at "ready for the claim line"; it found nothing that blocks the turn.
+1. **The text-size test's two numbers.** A passing run prints neither. The readings say what green proves (the
+   last height given is within half a point of the height the test works out at the largest size, which is more
+   than a point over the height with 13 books, and the box is drawn there) and give 434 and 464.57 as the rule's
+   numbers, not as read in the turn. No line changes and nothing is built for it.
+2. **The four UI runs' own result lines** are taken from each run's `console.log`.
+3. **The recorder's stop** is waited for 20 seconds at most; if it is still running then, the turn goes on, the
+   readings say so, and the device's shutdown ends it. The test command does not change.
+4. **The halts are those of "The stage turn, in order".**
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |

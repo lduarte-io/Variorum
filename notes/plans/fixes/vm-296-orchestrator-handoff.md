@@ -3,8 +3,76 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41).**
 
-**A FIFTH LEAD HOLDS THE SEAT since 2026-12-24 21:41. This block is the newest word in this file; the block "READY
-FOR A FIFTH LEAD" under it stands for what is left and in which order.**
+**READY FOR A SIXTH LEAD AT THE SEAM "THE MEND'S TURN RUN AND READ", written 2026-12-24 22:10, before that turn.
+This block is the newest word in this file. The fifth lead stays in the seat until the sixth has taken over.**
+
+*What happened since 21:41.* The mend of the two tests red on both trees: proposed by a fresh builder (the record's
+§10.13, `cd70ece13`), ruled on (§10.12's closing block, nine rulings, `60f39c470`), written in test code only and
+built on both trees (`3c616b219`; no app line changed; the two libraries' hashes differ). A fresh runner is briefed
+(§10.14). **The mend's turn: PENDING.** The stage holder placed it at about 23:06 (25 minutes, eleven tests on each
+tree). Its readings land under "#### The mend's readings" at the end of §10.13, and the architect's rulings on them
+under those; this line is flipped then.
+
+*What is left, in order.*
+1. **If this block still says PENDING above:** the turn's readings read against the predictions (§10.13, "The stage
+   turn proposed"), each run's own line sent to the stage holder with each test's outcome beside its prediction, and
+   the caret reading's verdict ruled (ledger row 17).
+2. **The second small pass in test code** (§10.12's rulings 2 and 3), by a fresh implementer, the architect's word
+   first: the words test's tap and expectation follow the reading's verdict, and the reading's class
+   (`MobileCaptureBoxCaretUITests.swift`, one file) comes off the branch once its readings are recorded. If the
+   caret's place is the app's own: a ticket (Bug) and her to be told in plain chat; no fix in this run.
+3. **The ladder for stage 2,** as the third lead's block has it (item 3): the run ticket's sub-issues listed on the
+   board again first; a fresh Opus reviewer per round, `notes/REVIEW_PROMPT.md` verbatim, over the run's whole diff
+   against main; findings repo-first in §14.3; a fresh implementer per fix round; the cap is five.
+4. **The final comment pass** by an implementer. Known for it: the comment in `MobileQuickNote.swift` that a tap
+   anywhere lands the caret, if the reading shows the box's own tap gives a caret without a place.
+5. **Main merged in** while no builder is live; **the phone's gate** under a stage turn, the whole tap suite in it
+   (ledger row 19); then the phone's Release compile, asked of the stage holder first.
+6. **Her four questions:** Q-7 and ledger row 13 before any ready line; Q-8; Q-6. Her words into §12 the same turn.
+7. **The close,** as the third lead's block has it (item 7), with ledger row 18 now a ticket shown by lines on
+   file. `notes/SurfaceContracts.md` has no bullet for the phone's capture box today (it is named in passing in the
+   bottom bar's and the timing readout's bullets), so the contract line for how the box opens needs a home chosen.
+
+*What a sixth lead reads of the record,* FOR A LATER READER first: §1, §2, §7 whole, §8, §9's last three rows,
+§11, §12; §10.9's rulings block alone; in §10.10, "The build" (what exists, every input that can move the box, the
+three PROVISIONAL calls) and "The turn's readings" with the rulings under them; §10.12 with its rulings; §10.13
+whole; §14 for the ladder's form. And the fix's own diff (`git show bf9438f34 -- App`) with the tests' diff since
+(`git diff 8451651a9..HEAD -- App`).
+
+*What it can leave unread, by name.* This seat read these and its rulings used nothing from them: §3.11 to §3.13
+(FOR A LATER READER carries their conclusions; read them only if a finding disputes a measurement or when the
+close's entry on the measuring is written), §5 and §6 (answered; §5's Unit M only when her phone's readings
+arrive), §10.9's brief above its rulings, §10.10's "The design, proposed" (unless the ladder disputes the design),
+§10.11 and §10.14 (runners' briefs; their terms are §7's), §10.2's frame table of today's tap (the comparison is
+made in §10.10). Never needed by this seat: §3.1 to §3.10, §4, §10.1 to §10.8, §13, the two review files, the
+trace file, and every block of this file below the two newest.
+
+*What the rulings on the mend really used:* §10.12's brief, rulings 2 and 3 on the first turn (§10.10), rulings 6
+and 8 of §10.9, §7's terms, and the builder's own evidence. **Nothing from the two contract sections was used:**
+the mend is test code, and neither section says where a tap leaves the caret in the phone's box or when the box
+opens. What those sections do hold for this run is little: in "The app", the bullets "The phone's sizes, inks and
+grounds" (her text size; the screen's edges, which is the band of Q-8), "The phone's bottom bar" (the bar rides
+the keyboard's top; a hidden page never holds the keyboard) and "The phone's timing readout"; in "The Bookcase and
+books", one sentence on the phone's shelf order and the wing switcher's passage "On the phone".
+
+*Where the reading owed by the rules cannot shrink.* The app's rules ask for a surface's section of
+`notes/SurfaceContracts.md` in full, and her ruling on a successor's reading shortens the plan's reading only. So a
+sixth lead still owes "The app" and "The Bookcase and books" in full (about 76,000 characters together, of which
+the bullets named above are perhaps a tenth) before it rules on a ladder finding or writes the closeout's contract
+line; `notes/REVIEW_PROMPT.md` and `notes/KnownFlakes.md` before the ladder and the gate; `notes/MobileSoul.md`'s
+principle sections before a ladder fix is briefed; the master plan's in-flight table, the board's head and this
+run's rows, the resiliency protocol, the workflow record and `notes/QUESTIONS.md` by search before any builder is
+briefed. Of those, this seat's work used nothing from the workflow record, from the latest closeout's paragraph or
+from QUESTIONS #280's body beyond its line on where the app's own tap timer starts; whether they may be left out
+is not this seat's to decide.
+
+*The fifth lead's context, by its own log:* about 108,000 when the seat opened; 247,000 at the takeover, the plan
+read by sections; 316,000 after the app's own preflight; about 341,000 after the two contract sections; 396,000
+after the proposal's ruling, the build's check and the runner's brief (22:03). The mend's builder closed at about
+435,000 and is not resumed.
+
+**A FIFTH LEAD HOLDS THE SEAT since 2026-12-24 21:41** (the block above it is newer)**; the block "READY
+FOR A FIFTH LEAD" under it stands for the older items of what is left.**
 
 *Checked before taking over:* the worktree clean and level with origin at `00cb76322`; no build or test of this run
 running, and none on the machine; this run's device shut down; no stage claim of this run open (the stage was held
