@@ -217,7 +217,8 @@ enum DocumentImporter {
                 kind = .working
                 result = try ops.importWorkingCopy(note, wingId: wing)
                 takes = note.blocks.reduce(0) { $0 + $1.takes.count(where: { !$0.archived }) }
-                comments = note.blocks.reduce(0) { $0 + $1.comments.count }
+                // The export sheet's own number (`VariorumFile.Note.counts`).
+                comments = note.counts.comments
             case .published(let piece):
                 kind = .published
                 result = try ops.importPublished(piece, wingId: wing)

@@ -48,10 +48,13 @@ enum NoteExport {
 
     /// `<display title>.md` through the bulk export's own sanitize rule; a
     /// name the rule empties (all separators, say) falls back to the
-    /// placeholder the Library's per-post doors use.
-    nonisolated static func defaultFileName(displayTitle: String?) -> String {
+    /// placeholder the Library's per-post doors use. A working copy is named by
+    /// the same rule under its own extension (`WorkingCopyExport`).
+    nonisolated static func defaultFileName(
+        displayTitle: String?, extension fileExtension: String = "md"
+    ) -> String {
         let base = Queries.sanitizedFilename(displayTitle ?? "")
-        return "\(base.isEmpty ? DisplayTitle.placeholder : base).md"
+        return "\(base.isEmpty ? DisplayTitle.placeholder : base).\(fileExtension)"
     }
 
     /// **The act.** Flush the note's pending typing (so the file says what
