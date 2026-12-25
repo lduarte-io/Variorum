@@ -1320,16 +1320,56 @@ public static func inventory(
 
 ### The shared rules' record
 
-**Not done in part 1, on purpose:** no rule is built and no file under `Sources/` or `App/` has changed; this part measures and stops for the rulings.
+**Not done in part 1, on purpose:** no rule is built; no file under `Sources/` or `App/` has changed. The Import door was traced by reading and not run. The planned rules were tried on the 104 cases with a throwaway script, never in Swift.
 
-**LIVE STATUS (part 1, MEASURE; begun 2026-12-25 at 01:00).** No revert is in flight.
+**LIVE STATUS (part 1, MEASURE; 2026-12-25, 01:00 to 01:10): DONE, stopped for the rulings.** No revert is in flight. Next: part 2, after the rulings on the proposals below.
 
 | Piece | State |
 |---|---|
-| M-1 to M-6, `Tests/VariorumCoreTests/SharedRulesTests.swift` | IN PROGRESS: written with predicted answers first, then corrected to the measured ones |
-| M-7, the 104 shared cases in the folder test's file (`PublishedImportTests.swift`) | NOT STARTED |
-| The trace (Import's door; U+0000 out of the store) | read; to be written up |
-| The table and the proposals | PENDING the runs |
+| M-1 to M-6, `Tests/VariorumCoreTests/SharedRulesTests.swift` (16 tests) | DONE (`c21fe4e28`, `3a71d203b`) |
+| M-7, `whatTheCheckAnswersForEverySharedCase` in `PublishedImportTests.swift`; it prints and fails on no answer | DONE (`bd3e10a68`) |
+| The trace | DONE, by reading |
+
+**The run** (01:06, `VX24_READER_FIXTURES=<reader's folder> nice -n 10 swift test -j 4 --filter 'SharedRulesTests|PublishedImportTests'`): "Test run with 29 tests in 2 suites passed after 0.659 seconds." All 104 files had the hashes the table gives.
+
+**What the Mac answers today.** "Refused" is `notJSON` unless a place is named.
+
+| Family | The Mac today | Against the table |
+|---|---|---|
+| S-1, one key twice (17 files) | Opens and keeps the first; an unknown field's inside too. Refused only where the first `kind`, title or number is itself refused (3) | **14 open** |
+| S-2, one passage in two compositions (4) | Opens, keeps the first pick | **4 open** |
+| S-3, a name or a kind only of one character | Refused: U+0020, U+0000, U+0085, U+200B. Opens: U+200C, U+200D, U+2060, U+FEFF, and the string of all of them. The writer does the same. Around a letter, kept as written | **10 open** |
+| S-3, a title | The same four are no title; the other four, and the string of all, stay a title. U+0000 is taken out of any title | **5 open with a title that should be none**; `s3-title-only-0000` **opens** |
+| S-4, another encoding (8) | UTF-16 and UTF-32 open, marked or not, but for UTF-32 little end first with its mark, which is taken for UTF-16 and refused | **7 open** |
+| S-4, the rest | UTF-8 with its mark opens. A Latin-1 letter: refused in a title or a field's name, opens in an unknown field's value. A comma after the last take or field opens | **the trailing comma opens** |
+| S-4, nesting | 511 lists in an unknown field open, 512 do not: the decoder's floor is 512 levels, the file's own object counted. 100,000 are refused with no crash | **`s4-opens-600-deep` is refused** |
+| S-5, half a character | Refused in every known field and in an unknown field's NAME. Opens in an unknown field's value and in a key inside one | **`s5-first-half-in-unknown-field` opens** |
+| S-6, U+0000 | Opens everywhere. The import drops it from every text but a callout's frame, where it stays | **9 open** |
+| S-7, the number | `1.0`, `1e0`, `1E0`, `10e-1`, `1.0000000000000001` and `0.99999999999999999` open. `1.5` refused; `"1"` refused at `variorum`; `2`, `2.0`, `-1` are unknown numbers. A working copy: the same | **6 open** |
+
+So 59 of the 104 differ: of the 79 to refuse 53 open; of the 25 to open one is refused and five open with a title.
+
+**Also measured.**
+- *What a library holds.* A Lens can be named only U+200C, U+200D, U+2060 or U+FEFF, and goes out under that name today. The other three are refused by the app's own rule, and by Publish for the note's own reading (`noteReadingWithoutName`).
+- *" Night ".* The file keeps the spaces, the import lands "Night", publishing again writes "Night".
+- *A take only of U+200B* is blank to the app (`StoredText.isBlank`): it starts unticked, and alone in its block it makes no passage (`blankBlock`). A take only of U+200C, U+200D, U+2060 or U+FEFF counts as words: ticked and published.
+- *Looser than a browser's parser,* in an unknown field only: a raw line break or a bad escape in a string, and the numbers `01`, `1.` and `-`. `JSON.parse` (Node 26, this machine) refuses each and takes 100,000 levels. Apart from depth, no case was found that a browser takes and the Mac refuses.
+- *A trap for the tests:* `ReaderPage` reads with `JSONSerialization`, which drops a U+FEFF that begins a string. The check's own decoder keeps it.
+
+**The trace.**
+1. *What Import does with each refusal* (`variorumFile(in:named:)`). `notJSON` whose bytes open `{` then `"` (a UTF-8 mark passed over): "damaged: it is cut short, or part of it cannot be read". `notJSON` otherwise, and `notAVariorumFile`: handed to the text format, which makes a note of the file's own code if the file is named `.variorum`, `.md`, `.markdown`, `.txt` or `.text`, and is refused by its name if not. Every other case, a new one included: refused in `importRefusal`'s sentence, with no change in the app. So a lone half, a Latin-1 letter, a trailing comma and a deep file are refused at the door whatever core calls them. **UTF-16 and UTF-32 are the hazard:** their first bytes are not `{"`, and the text format takes all eight spellings (measured, `whatTheTextFormatMakesOfAFileInAnotherEncoding`). UTF-32 little end first with its mark falls through that way today.
+2. *Whether U+0000 can come out of the store.* Not from a text column: GRDB binds a text up to its first null byte and reads one back the same way, so rows from before the rule hold none, and none needed cleaning. **It can from a callout's frame,** which is JSON in a text column, where the character is spelled as its escape. The import writes a frame unstripped, and so does `updateBlockPresentation`; the app's own doors give a kind and a colour of the app's and an emoji a person types. Measured (`aFramesNullCharacterGoesOutAgain`): a frame that arrived with one goes out in a published file and in a working copy.
+
+**Whether the planned rules reach the table.** By the script, as the brief words them, they give the table's answer on 104 of 104 and refuse none of the Mac's five example files. One case is out of the Mac's reach behind them: the decoder after the scan stops at 512 levels, so `s4-opens-600-deep` cannot open.
+
+**Proposals, for the rulings.**
+1. *Telling a Variorum file in another encoding from text.* When the scan refuses the bytes as UTF-8, read them once more: as UTF-32 or UTF-16 by the mark (UTF-32's asked first) or by where the first four bytes are zero, else, if they are not UTF-8, one character for each byte. Ask that text what UTF-8 is asked: whole JSON with a top-level `variorum`, or cut short and opening `{"`, is "not UTF-8"; anything else stays `notJSON`. ASCII in UTF-16 without a mark is valid UTF-8 full of null bytes, so the question cannot hang on "is it UTF-8".
+2. *A rule that would refuse a file Variorum can write:* S-6, through a callout's frame, and no other found. Cure: take U+0000 out of a frame's three strings where the note is read for a file (`WorkingCopyExport.swift`) and where the import stores one. `updateBlockPresentation` has the same gap and is outside this unit: a ticket. Then the writer cannot write one.
+3. *S-6 for a working copy:* keep today's answer (it opens and the import drops the character, by the app's own rule for stored text). The alternative is to refuse it too, once the cure of 2 is in.
+4. *Nesting:* one shared line, a file more than 512 levels deep, its own object counted, is refused by both. The reader counts; the 600 row turns; two rows at 511 and 512 lists pin it. The scan holds the number itself, so it does not hang on the decoder. The Mac writes nine at most. The alternatives: the Mac cuts unknown fields out before decoding, or a known difference is recorded.
+5. *S-5 and S-6 in fields nobody knows:* yes, every string, keys and values, as the reader builds it. The trailing comma is refused: yes, and the strict scan closes the other loose spellings with it.
+6. *The three places:* yes to each. The order that gives them: the file's text (S-4, JSON, S-1, S-5, S-7), then the number, then the kind, then S-2, S-3 and S-6. A later number's file is not judged by a published file's rules.
+7. *A whole number too long to hold* (`99999999999999999999`, refused today as `notJSON`): `malformed(at: "variorum")`.
 
 ## 7. Ledger
 
