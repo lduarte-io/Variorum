@@ -3630,6 +3630,52 @@ commit, comment or record names a session, a tab or a private folder.
 
 **Report back** at each stop with the commit, and at stop 1 with the paragraph itself.
 
+### 10.16 Unit F — the words test's second pass: the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done, by the brief:** nothing is written in code and nothing is built. No test has run, no simulator was booted and nothing was
+launched. The proposal is by reading: the test code, the probe's, the mend's printed lines and one of its kept pictures.
+
+#### LIVE STATUS (the second pass, implementer; opened 2026-12-24)
+
+| Piece | State |
+|---|---|
+| W1 · The pass, proposed | DONE, in the commit that opens this section. Waits on the architect's word; two rulings are wanted (the paragraph's last sentences) |
+| W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | NOT STARTED. The design is the paragraph below |
+| W3 · `MobileCaptureBoxCaretUITests.swift` off the branch | NOT STARTED: one deleted file. Nothing but this record and the handoff names it, by a search of the test targets, the app, `Tools/` and the Xcode project |
+| W4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | NOT STARTED: after the architect's word, and with the build place and the terms in force passed on |
+| W5 · The turn's commands, "#### The stage turn, in order" | NOT STARTED |
+| W6 · The stage turn, by a fresh runner | NOT STARTED |
+
+No revert is in flight.
+
+#### The second pass, proposed
+
+**The words are the reading's, "one two three.", and the expected value is the reading's, "one twox three."; the point moves 8 points to
+the right along the same word.** The test types the words into the open box, puts the keyboard away, and presses the folded box on "two" at
+**52 points into the field and 11 down, (84, 721) on the screen**; the next letter must land after "two", at 7 of 14. *Why not the reading's
+own 44:* in the box's type "two" runs from 30.4 to 57.4 points in (its ink stands there in the kept picture of tap 5), so its middle is at
+43.9 and that finger was **a tenth of a point past it**. A press on a word gave an end of the word and not the nearest letter (which would have been
+6), and which end a finger near the middle gets is not known; if it is the nearer one, a hair in the type or in the field's edge gives 4, and the test
+would be red for no fault of the box. 52 is about 8 points clear on both sides: of the word's middle, and of the middle of the space after it. 44
+gave the word's far end in all four readings (open and folded, on both trees), so a finger further right on the same word should give it too: **expected, not
+yet read.** *Why a thrown caret fails it:* thrown to the start it reads "xone two three.", thrown to the end "one two three.x"; and the end is
+also the caret's last place, since the words have just been typed, so a box that forgot the finger and kept its last place is red too. The
+letter is typed 2.5 seconds after the press, when the opening is over. A red says where the caret went, not whether the press or the opening
+sent it there; the hosted caret at 7 is without a finger and parts the two. **The heights** are read on this press as they are on the element's tap today:
+printed, and not judged. The words test has never judged them, and it cannot: today's tree hands 542 on the way to 248, and this test must be green
+there. I would add one line that does judge: a PREMISE that the box opened after the press (it settles more than `anOpening`, 100 points, over the
+height it had folded to; 84 to 248 on file, on both trees), since without an opening the caret at the finger would show nothing. **Her words**
+are held as now, after the fold and after the opening. **The shared case gains one optional argument and no new helper:** `tapAndRead` takes a point in
+the field (`at finger: CGVector? = nil`), because the press has to come between its two readings of the probe; with none given it taps the element as today, so no
+other test changes. The point is pressed from the field's own corner (`coordinate(withNormalizedOffset: .zero).withOffset(finger)`), so the field is looked up
+once, at the press, as for the element's tap. The probe hears a pressed point as it hears that tap (it listens for the window's touches and the field's
+notice that it has the caret). The test's first tap, into the empty box, stays the element's own. **What goes:** the constant "xKept." with its comment, the
+sentence about the box's middle, and the reading's file. The header's sentence becomes "Her words stand through it, and the caret stays where
+the finger put it." **Two rulings are wanted.** (1) The point: 52, recommended, or the reading's 44, which has its outcome on file. (2) The
+PREMISE that the box opened: recommended; without it the test is as the brief has it.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
