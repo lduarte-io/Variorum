@@ -113,13 +113,16 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 | # | Piece | State |
 |---|---|---|
 | L0 | The reading; the trace of findings 1, 3 and 4 | DONE, **by reading** (this commit) |
-| L1 | Finding 1: the pin (`ImportFacesTests.aDropThatLandsIsNotToldAnEarlierDropsRefusal`), before the fix | DONE (`3fbb5c4e9`). Compiled as written; its body read OFF SCREEN on the built app of `1e3f35094` (this finding's old code), 19:59: **RED ten times of ten, 2 issues each**, the machine's load over 300; every other body of the suite green |
-| L2 | Finding 1: the fix (`ImportModel.swift`) · finding 4 (its doc) | DONE (`a326fa1cb` · this commit). **Not compiled yet**: the round's one build comes after the comment pass |
+| L1 | Finding 1: the pin (`ImportFacesTests.aDropThatLandsIsNotToldAnEarlierDropsRefusal`), before the fix | DONE (`3fbb5c4e9`). Its body read OFF SCREEN on the built app of `1e3f35094` (this finding's old code), 19:59: **RED ten times of ten, 2 issues each**, the machine's load over 300; every other body of the suite green |
+| L2 | Finding 1: the fix (`ImportModel.swift`) · finding 4 (its doc) | DONE (`a326fa1cb` · `7950cb864`). On the fixed build, off screen: **the pin green ten times of ten**, the rest of the suite green |
 | L3 | Finding 3: the comments, in the five files the bounds name | DONE (`e32b13ddc`), comments only |
-| L4 | The copy list (finding 2's part) | DONE (this commit): two sentences the list lacked, one that had moved, and every line number it quotes for the run's files. The numbers are taken again after the comment pass, which moves lines |
-| L5 | The final comment pass: the sidebar and import · the Bookcase and Snippets · Write and the Canvas · the words and capture doors · the tests | NOT STARTED |
-| L6 | The checks before the build; the build into `App/Variorum/DerivedData/vx1361-b3`; the four core suites | NOT STARTED |
-| L7 | THE WINDOW PLAN | NOT STARTED |
+| L4 | The copy list (finding 2's part) | DONE (`3d0b0ac2d`; the numbers again after the comment pass, `4eb75e436`) |
+| L5 | The final comment pass | DONE by area: `e94a262b5` · `9d82b4878` · `5dc9f2b06` · `e2b9e2c7a` (THE FINAL COMMENT PASS, below). `Tools/comment-only`: YES |
+| L6 | The checks before the build; the build into `App/Variorum/DerivedData/vx1361-b3`; the four core suites | DONE. **"\*\* TEST BUILD SUCCEEDED \*\*", exit 0, ended 2026-12-24 20:11:23** (begun 20:09:56), from `4eb75e436`, no error line; log `bft-r2-fixed-1.log` |
+| L7 | THE WINDOW PLAN | DONE (this commit) |
+| L8 | The window; red on old in place; the way back; the walk | PENDING the orchestrator. **No hosted leg has run on any of this** |
+
+**What a fresh session does next:** nothing under `App/` before the orchestrator's word; then L8.
 
 ### THE TRACES
 
@@ -135,7 +138,90 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 
 ## THE FIXES AS APPLIED
 
-(Per finding: the pin, its red on the old code, the fix, the commits.)
+**Not done (said first).** No hosted test has run and nothing was on screen: every red and green here was read OFF SCREEN or headless, by print-only programs (`probes/two-drops-offscreen.txt`). They are readings, not the gate. Nothing of this round is walked.
+
+| # | The pin | On the code before the fix | The fix |
+|---|---|---|---|
+| **1** | `ImportFacesTests.aDropThatLandsIsNotToldAnEarlierDropsRefusal` (`3fbb5c4e9`): blank words dropped, then good words, both on one door while the store's runner is held; each is told what it came to, nothing of the first stands on the model, one note stands | RED, 2 issues: the second drop is told "nothing to import", refusing, and those words are still the model's `lastError`. Ten times of ten | `a326fa1cb`: the refusal and the report are the gesture's own (`importGesture`'s locals), the outcome is built from them, and `lastError`, `lastReport` and `lastReportIsRefusal` are written together at the end. The computed `outcome` that read them back is gone. What each gesture says is unchanged |
+| **2**, the copy list | none (a note) | | `3d0b0ac2d`: "dropped text" and "There is no group to add it to yet — make one first." (batch 3's; the list lacked it) added; "Added to “X”." moved to its one home, and said for a dropped row too; 353 lines whose numbers had moved, found by a program over the tree, for every file of this run the list names. 82 bullets quote words that left those files before this run: the list says so, and they keep their old place |
+| **3** | none (comments) | | `e32b13ddc`: eight comments in five files. `Core/Views/ReorderLineList.swift` and `LaneReorderTests.swift` are not otherwise this run's; one sentence in each |
+| **4** | none (a comment) | | `7950cb864`: `importFiles` and `importText` say that they are the pins' entries and that a drop comes through `handleDrop` |
+
+**How finding 1's pin holds the first drop open.** A turn of the test's own on the store's one runner waits at a gate, so both drops come to the runner and wait there in the order they were made; no sleep holds them. **Everything runs in the test's dependency scope:** `handleDrop` makes its task from the caller's, and the note is minted in it, so no random source is missing (O-1361-5). Nothing outside the runner can say that a drop is waiting there, so after each drop a blank one is dropped on a second door over a runner of its own and heard to its end: it goes the same way, later and further, and lands nothing. If that ever answered too soon, the pin would be green on the old code; on the fixed code it cannot be red for it.
+
+## THE FINAL COMMENT PASS
+
+**What was read, plainly.** Every comment line this run added or changed, one by one, in all 35 product files and 22 test files; and in the rest of those files every comment a search finds that names a drag, a drop, a light, an outline, the import, a receipt, a raw error or a capture of tokens. The rest of the big files (`BookView.swift`, `SidebarView.swift`, `BlockDecor.swift`, the Canvas) was not read line by line; the message of `5dc9f2b06` says "read whole" of Write and the Canvas, and that is more than was done.
+
+| Area | Commit | What changed |
+|---|---|---|
+| The sidebar and the import | `e94a262b5` | The import's door says why BOTH reorder lists stand their drops down at rest (it named the Open list alone), in eight lines for eleven, and no longer says that every row dragged in the app is refused (the two grips are not). `NoteDragToken` names no rule that holds everywhere. The import's head said "one transaction per gesture": it is one undo entry |
+| The Bookcase and Snippets | `9d82b4878` | `NoteRowDrop`'s head said that a row is dark wherever the drop would only refuse; it is where the hold can tell, and it lights for a gathering it will tag. `ImportDropOutline` names its third surface. Two layout notes said what had stood; one doc had two pointers |
+| Write and the Canvas | none | Nothing needed changing in `BlockDecor.swift`, `CanvasView.swift`, `CanvasViewModel.swift` or `ReorderDropRule.swift`. So `notes/TEXTKIT2_NOTES.md` was not read in this session. `notes/MCPSpec.md` was, in full, before finding 3's line in `MCPTrailSection.swift` |
+| The words and the capture doors | `5dc9f2b06` | `macPlainFailure` said it is for failures that are no refusal: it is said for a refusal nothing words too. `CaptureUndoAndFocusTests.swift` (not this run's file) said that a capture of tokens alone clears the box: this run ended that |
+| The tests | `e2b9e2c7a` | The drop-door pin's comment named the File menu as a caller of `importFiles` and two ladder rounds; one doc was wrapped |
+
+**The verdict of `Tools/comment-only --base 3d0b0ac2d -- App/Variorum`:** "comment-only: YES — 12 changed Swift file(s), each identical with comments stripped". From the fix's commit (`--base a326fa1cb`), so with findings 3 and 4 in it: "comment-only: YES — 16 changed Swift file(s), each identical with comments stripped". `VariorumInfo.plist` was not changed.
+
+## THE CHECKS
+
+- **The left-windows scan**, its own code in a print-only program over this tree, 20:12: 925 files, 346 make a window, **0 tests uncovered**, nothing unparsed. `ImportFacesTests.swift` makes none.
+- **The standing source pins, headless over this tree, all as they ask** (twenty pins): `DeadVocabularyTests` (4), `StatusSeamVocabularyTests` (2), `RawErrorSweepTests` (2), `CopyRegisterPinTests`' source walk, `NoLiteralColourTests` (2), `ChromeLineLimitTests` (1), `AlertCancelSweepTests` (2), `DragPayloadTests`' three walks, `OpenListDragFaceTests`' three that read the sources.
+- **The pins that ask a named file for words.** A program took every string and pattern in the 273 test files that read a file and counted each in every Swift file changed since round 1's green build (`1e3f35094`), before and after. No phrase or scan pattern that a pin asks of one of those files moved; what moved is common words of the comments, and strings that only look like patterns. `VocabularySweepTests`, `Phase13pCopySweepTests` and `CommitVocabularyTests` read values, or files this round did not touch.
+- **The four core suites that read the app's sources**, by filter, ended 20:13:16: "✔ Test run with 6 tests in 2 suites passed after 15.254 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.537 seconds." (log `core-r2-pins.log`).
+- **No DEBUG name was added or used.** Nothing under `App/Variorum/Shared/`, `Sources/` or `Tests/`; `DocumentImporter.swift` untouched.
+- **Machinery.** One build of the app (none running at its start), five small compiles of print-only programs at `nice -n 10` (one of them failed), one core run, one at a time. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
+
+## FOR THE ORCHESTRATOR (none built)
+
+1. **Nine files still say that a SwiftUI `dropDestination` "cannot be driven by a synthetic drag" in the test host**, which this run's `SwiftUIDropDrive` does through AppKit's own destination steps (what cannot be done is to START a drag): `BookPanelView.swift`, `BookLanes.swift`, `ReorderLineList.swift`, `LaneDropLineTests`, `BookDropFaceTests`, `LaneReorderTests`, `ListLaneRowDropTests`, `EmptyLaneDropTests`, `ChapterDropLineTests`. Seven are not this run's files and the bounds allow one sentence in the other two. A line for a residual ticket.
+2. **`ChipRefusals.message`'s comment** (`Features/BookView/MembershipChip.swift`) says "never a raw dump" of a table whose last resort is one. Older than the run, and VX-1434 closes the line itself.
+
+No PROVISIONAL call was made in this round.
+
+## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
+
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `4eb75e436` (20:11:23); every commit after it is `notes/` only (`git diff --stat 4eb75e436 HEAD -- App Sources Tests Package.swift` prints nothing). The app's and the test bundle's signatures verify. Main is the round's merge-base still, but for the board snapshot.
+
+**2. The commands** are round 1's (`ladder-round-1.md`, THE WINDOW PLAN, the zsh lists as they stand: `X`, `pins`, `reg`), from `~/dev/variorum-vx-1361/App/Variorum`, with one list for P0:
+
+```zsh
+p0=(-only-testing:VariorumTests/ImportFacesTests)
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-r2-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+`ImportFacesTests` is the one suite whose compiled code changed. `pins` already holds every wording and vocabulary sweep (`DeadVocabularyTests`, `VocabularySweepTests`, `CommitVocabularyTests`, `StatusSeamVocabularyTests`, `SnippetsVocabularyTests`, `CopyRegisterPinTests`, `Phase13pCopySweepTests`) and every suite that asks the import what it says (`RefusalFaceWordsTests`, `SnippetsDropTests`, `SidebarImportDropTests`, `ConfirmationsSettingTests`, `CRLFImportDoorTests`, `DragPayloadTests`). The counts are from the declarations, a parameterized test counted once; the same count gives round 1's three totals exactly on `1e3f35094` (61, 218, 702), and of all suites only `ImportFacesTests` has moved since, 8 to 9. Every name is a declared type, none is named twice, and the two lists share none.
+
+**3. The legs, in this order. P0 first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs |
+|---|---|---|
+| **P0** | `p0` · 9 | "✔ Test run with 9 tests in 1 suite passed", no issue, no restart, no warning of a missing random source |
+| **F1** | `pins` · 219 | "✔ Test run with 219 tests in 35 suites passed" |
+| **F2** | `reg` · 700 | "✔ Test run with 702 tests in 115 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 700 execute |
+
+**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after P0, F1 and F2.** With everything committed, and named in the plan first. **One** product file goes back to the pin's own commit, uncommitted, and no test file:
+
+```zsh
+cd ~/dev/variorum-vx-1361; F=App/Variorum/Variorum/Features/Import/ImportModel.swift
+git show 3fbb5c4e9:$F > $F
+```
+
+That content is round 1's fixed state of the file (`1e3f35094`'s, byte for byte): the fix, finding 4's doc and one corrected comment go, and nothing else. The other files changed since then changed by comments alone and stay. No test names a symbol the fix added or removed. The way back: `git restore --worktree` of the one file, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs |
+|---|---|---|
+| **O1** | `p0` · 9 | 9 tests in 1 suite. **Exactly 1 fails, by 2 issues**: `ImportFacesTests.aDropThatLandsIsNotToldAnEarlierDropsRefusal`; 8 pass |
+
+| The red's issues | What they print |
+|---|---|
+| `ImportFacesTests.swift:323` | "the second drop's own words: [Variorum.ImportModel.Outcome(words: "nothing to import", refusing: true)]" |
+| `ImportFacesTests.swift:324` | "and nothing of the first stands on the model" (`importer.lastError` is "nothing to import") |
+
+A red that says "premise: the store's runner is held" or "premise: neither drop is over while the runner is held" is the rig's and not red on old. The pin green in the leg would mean that the second drop came to the runner only after the first was over, which it has not done in ten readings: run it once more before calling it hollow.
+
+**For the walk:** nothing new to see. Two drops in flight need the store busy; the rows of the third walk's kit that drop a file or words on the sidebar and on Snippets cover what each says.
 
 ## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S FIXES
 
