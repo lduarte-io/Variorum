@@ -1,6 +1,6 @@
 # VM-297 — the orchestrator's handoff (kept current by whoever holds the seat)
 
-First written 2026-12-24 15:49 by the first orchestrator; rewritten 2026-12-24 23:50 by the second, for a third. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits. Lines marked PENDING are filled at the cutover.
+First written 2026-12-24 15:49 by the first orchestrator; rewritten 2026-12-24 23:47 by the second, for a third. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits. Lines marked PENDING are filled at the cutover.
 
 ## The role, as it stands
 
@@ -26,7 +26,7 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 
 ## State at the cutover, to verify and not to trust
 
-Written 2026-12-24 23:50; PENDING lines are filled when the seat is handed over.
+Written 2026-12-24 23:47; PENDING lines are filled when the seat is handed over.
 
 - **Unit A is BUILT and SHOWN on a simulator** (the first seat; D-14, D-16 to D-19).
 - **Unit B is cut into fresh builder sessions** (D-21, and D-25 when written): B1a the two opening checks; B1b the text side of the record; B1c the editor's and the library's side; B2 the sitting's notes and the Measuring screen (two setup taps, D-22); B3 the probes, the hold and the cues; B4 every row once.
@@ -70,7 +70,7 @@ From the second seat:
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
 - The first orchestrator at its cutover: about 700,000.
-- The second orchestrator after the read-in, 19:30: about 350,000. At 23:50: about 450,000. PENDING: at its hand-over.
+- The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. PENDING: at its hand-over.
 - Session B1a's builder, by the harness's own figure: 537,293 at its READY (19:55); 549,716 after its first turn (20:03). PENDING: at its closing report.
 
 ## Paste-ready kickoff for a successor
