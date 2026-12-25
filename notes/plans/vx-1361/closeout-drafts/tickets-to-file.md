@@ -1,5 +1,7 @@
 # DRAFT — the tickets this run owes
 
+**FILED 2026-12-25 01:54: this draft was filed by the orchestrator, and the numbers are in the run's plan, `notes/plans/fixes/vx-1361-drags-and-doors.md`, TICKETS FILED BY THIS RUN** (items 1 to 13 and 15, 16 are VX-1453 to VX-1467 in the plan's table; item 14 became a line on VX-790 and item 17 a line on VX-1095, which the board already held; the new umbrella is VX-1452). What follows is the draft as it stood.
+
 **DRAFT, written before the run's last walks (walks 2 and 3); a walk's finding may change it.** Brought level on 2026-12-25 with the run after its third ladder round, whose fixes were built and not yet run in a window. Nothing here is filed: the orchestrator files. A title is public copy the moment it is filed. Each body is the one line under its title.
 
 **How the evidence label was chosen.** *Confirmed* where one function in the code shows the whole fault and it was read again for this draft. *Suspected* where the fault was traced by reading but the screen, the pointer or the system has a part in it and nobody has seen it; the walk row that looks is named, and a sighting turns the label to Confirmed.

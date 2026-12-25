@@ -207,7 +207,31 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 - **VX-1434** (Medium, Bug, Confirmed, App shell, Wording; Backlog; filed 2026-12-24 11:08): no raw error on a Mac face, the remainder — the app-wide last resort, the deletion and versions words, and the lines this run did not close (O-1361-8). The sweep pin lists its 218 sites.
 
-Owed and not filed yet (each named in CLOSEOUT — WHAT SHIPPED, "Known and left"): the grip that can lose its drag, both cases; Esc and a grip's or a card's drag; a sealed note's false line in Lenses and Compare; the Snippets entry bar that empties early; a row's export failing in silence; the note menu's acts on a Snippets group; a shelf's missing end target on the strip; a tag sheet's box that still shows the old state after a refused change; `Tools/assert-tests-ran` reading an argument as a skip; Snippets' other receipts (a snippet moved, deleted, archived) standing through their own undo; "Delete Scrap" and "Archive Scrap" on a snippet card's menu; the quick entry's undo named "Import" in the Edit menu; the operations layer capturing the random source. **Not new, a line on a ticket that exists:** the hide-owned gathering's untrue answer is VX-388, filed before this run.
+**Filed 2026-12-25 01:54 (each triaged to the labeling rule at filing: one kind, an Evidence label, one Area, a Priority, a parent; no assignee). The draft they were filed from, with each one's reason, is `notes/plans/vx-1361/closeout-drafts/tickets-to-file.md`.**
+
+A new residual umbrella, **VX-1452** (Umbrella · Residual umbrella · Todo · Low): "Umbrella: VX-1361 residuals — what the drags and doors run found and left". VX-1434 is seated under it. At the merge VX-1354, VX-1404 and VX-1408 move under it too (VX-1404 and VX-1408 sit under VX-1361 today, as riders that were not added).
+
+| Ticket | Priority · kind · evidence · area | Under | What |
+|---|---|---|---|
+| VX-1453 | Medium · Bug · Suspected · Editor | VX-1212 | Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays on the page |
+| VX-1456 | Medium · Bug · Confirmed · Library & sidebar | VX-1452 | Snippets: the entry box empties before the snippet is made, so a refusal loses what was typed |
+| VX-1457 | Medium · Bug · Confirmed · Import & export | VX-1452 | Exporting a note or a book from its row says nothing, whether it worked or failed |
+| VX-1454 | Low · Improvement · Suspected · Editor | VX-1212 | Esc does not cancel the drag of a block's grip in Write, or of a card on the Canvas |
+| VX-1455 | Low · Bug · Suspected · Takes & Lenses | VX-1452 | Lenses and Compare: a sealed note's grip lights a landing line where the drop is refused |
+| VX-1458 | Low · Bug · Confirmed · Editor | VX-1452 | A Snippets group opened in the editor offers note-only acts it refuses |
+| VX-1459 | Low · Improvement · Confirmed · Books | VX-1452 | The Bookcase: a shelf cannot be dragged to the end of the strip |
+| VX-1460 | Low · Bug · Confirmed · Library & sidebar | VX-1452 | The tag sheets: after a refused change the box still shows the old state |
+| VX-1464 | Low · Bug · Confirmed · Library & sidebar | VX-1452 | Snippets: after ⌥⌘Z the page still says a snippet was moved, deleted or archived |
+| VX-1465 | Low · Bug · Confirmed · Library & sidebar · Wording | VX-1452 | Snippets: a card's menu says "Delete Scrap" and "Archive Scrap" where the app says "snippet" |
+| VX-1466 | Low · Bug · Confirmed · Library & sidebar | VX-1452 | Snippets: an empty group made in another window does not show in the list of groups until something else changes |
+| VX-1467 | Low · Bug · Suspected · Books | VX-1452 | The Bookcase: a click on the word "Unshelved" folds the group and may not unfold it again |
+| VX-1461 | Low · Bug · Confirmed · Tests & tooling | VX-1216 | The test runner's checker reads a test's argument as a skipped test |
+| VX-1462 | Low · Debt · Confirmed · Tests & tooling | VX-1216 | The operations layer should take its random source when its session is made |
+| VX-1463 | Low · Debt · Confirmed · Tests & tooling | VX-1216 | Comments that are no longer true: a SwiftUI drop can be driven in a hosted test, and a parked capture may now hold only tokens |
+
+**A line on a ticket that exists, in place of a new one (posted the same hour):** VX-790 (the new-note box's undo is named "Import"; the draft had it as a ticket of its own, and the board already holds the undo-label pass) · VX-1095 (a tag put on by a drop on a gathering does not show on the note's row in another window's Library; the same look as that ticket's) · VX-388 (a gathering that hides owned notes: what this run built and what it left) · VX-118 (the Bookcase's outline lights for a file it can only refuse) · VX-1434 (the Book Panel's three chapter refusals; `ChipRefusals.message`'s comment) · VX-38 (a Canvas drag cancelled without its end).
+
+**Still owed at the closeout:** a line on VX-375 with what the third walk shows of the Open list's reorder on the fixed app; a line on VX-1339 and VX-1401 (a press on a resting window's mode row, read in the code and never seen; the truer title batch 6 offers); the Evidence label of VX-1453 and VX-1454 turned to Confirmed if the third walk's rows see them; whatever the walks still find.
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
