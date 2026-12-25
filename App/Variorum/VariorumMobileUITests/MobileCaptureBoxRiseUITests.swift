@@ -225,6 +225,8 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
             let short = room - usualRoom
             if abs(top - usualTop) > Self.hair {
                 said = "NOT TOLD: the two keyboards do not stand alike"
+            } else if short < -Self.unmended {
+                said = "NOT TOLD: the page was given \(form(-short)) less than on the ordinary rise"
             } else if short <= Self.unmended {
                 said = "NOT SEEN: the system gave the page the keyboard's whole room"
             } else if abs(box - usualBox) <= Self.hair {
