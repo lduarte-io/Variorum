@@ -1589,3 +1589,21 @@ Read against each of round 5's findings, the whole diff `6d74c0a3e..ed89953c8` u
 **Deliverables.** One commit, pushed: the line, and its doc comment corrected in place to say what the line now carries. If the line's text is built by a small pure function, it gets a Swift Testing pin where the app's tests can reach it without a hosted run being needed now (the orchestrator runs no hosted suite for this batch; say which suite would cover it). Then `nice -n 10 xcodebuild build-for-testing` is NOT yours: the orchestrator rebuilds both app test bundles. You run `nice -n 10 swift build` only if you touched the package (you should not have). Open `#### BATCH 7 RECORD` under this brief FIRST (append only), with the diff's line count and the exact new format.
 
 **Not in this batch:** any change to the hook's type, the engine, the walk, or any other log line.
+
+#### BATCH 7 RECORD
+
+**OPENED 2026-12-24. Not done by it, and owed to the orchestrator: both app test bundles rebuilt on the change; the line read from the running Debug app (turn 3). Started from `8321276ed`.** Nothing under `Sources/` is touched, no `xcodebuild` is run and no app is launched.
+
+##### LIVE STATUS
+
+This table is the state at the opening. What came out is appended below it, under "What landed"; nothing here is rewritten.
+
+| # | Piece | Status at the opening |
+|---|---|---|
+| R | Required reading: `CLAUDE.md`, the resiliency protocol, this file's sections 1 to 8 with D-10 and section 6, TURN 3 and the brief, `SyncSession.swift`'s block and its doc comment, `EchoCheck.swift` | DONE |
+| 1 | The line, inside the existing `#if DEBUG` block of `SyncSession.configure`, and the comment over it | NOT STARTED, design settled below |
+| 2 | A check of the block's own text outside the app (a throwaway program, never committed) | PENDING |
+
+**The format.** With rows compared: `7 echoes compared (block 2, container 1, container_block 2, variant 2), 0 differed`. With none: `0 echoes compared, 0 differed`. Tables in name order, each with its count of the rows compared (a table's differing rows are in its count too). The differing part is as before: `9 echoes compared (…), 1 differed · container: churn_accumulator, title`.
+
+**No function and no pin, and why.** The text stays inline in the hook's closure: the brief keeps the change inside the one `#if DEBUG` block, and a function the app's tests could reach would have to stand outside it. So no suite covers the format. Its evidence is the throwaway run (piece 2), the app bundles' compile and turn 3's own reading.
