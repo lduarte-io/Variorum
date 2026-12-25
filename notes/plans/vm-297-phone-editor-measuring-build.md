@@ -762,6 +762,7 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - CHANGED in S1 and S2 by this part: a launch in which the words card can be up no longer mirrors the system's log into its file; nothing erases a device but the one erase R-A10 allows; every step goes on only through a gate; every launch names its app by identifier.
 - The first turn, from S1's Block 3: DONE, "Turn (a), results" below.
 - The stand-in turn, S2: RUN, and STOPPED AT ITS LAST SCAN, which printed 2 and not 0: "Turn (b), results" below. Its five questions were answered before that scan. What the two are is NOT known, and nothing has been looked at to find out: the orchestrator's word is owed on it.
+- S3, the script that is to tell what the two are, in numbers and names only: WRITTEN below, tried on made-up text, NOT RUN on the device. S2's blocks are rewritten as they ran, and S1 and S2 carry D-18's two rules.
 
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
@@ -939,6 +940,8 @@ The measuring build's own lines in this turn: in each of its three launches "fen
 Blocks 1 and 2 are DONE (Part 2 and S0). Blocks 3 to 10 are the turn. Every block is one `zsh -f` command (`zsh -f <<'EOF' … EOF`) that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
 
 **The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records. The app is found by its identifier and by the process id its own launch printed, never by name (D-14).
+
+**Two rules of every scan (D-18).** A block that runs the word count tests its number before anything else in it runs, and ends there on anything but a single 0. A shutdown is a command of its own and never shares a block with a count; so is an erase.
 
 **THE WORDS ARE IN NO LOG** (for the READY)
 
@@ -1224,7 +1227,13 @@ A7: "no protected file", from the names of the whole diff (git's paths are the r
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-finish; sleep 5; wordcount one 'root: words card'
+finish; sleep 5; wordcount one 'root: words card' || exit 1; echo "the count is 0"
+```
+
+Only after a 0, and as a command of its own:
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 xcrun simctl shutdown $U; xcrun simctl list devices booted; date; ls -la $E
 ```
 
@@ -1234,7 +1243,9 @@ xcrun simctl shutdown $U; xcrun simctl list devices booted; date; ls -la $E
 
 The stand-in is the phone app built from 1.7's own source, in Release, for a simulator: the released identifier, name and entitlements, the real library's address inside its own container, no fence and no measuring code. It lives on `b-phone-measure` only. It is never signed for a device, archived or exported. No file of its worktree is changed.
 
-**RUN 2026-12-24 with three amendments of the stage coordinator's ("Turn (b), results").** The helper file here is the one that ran. The blocks after it are the text as first written: `stand-first` is now `stand`, `stop-stand` is `stand-end <launch>`, the waits and halts are those of the results, and the picture in block 3 is not taken. A next run rewrites them first, and tests the last scan BEFORE the shutdown.
+**RUN 2026-12-24 with three amendments of the stage coordinator's ("Turn (b), results").** The helper file and the blocks here are what ran, with one thing mended: the last scan is tested, and the shutdown is a command of its own (D-18). In the turn they stood in one block.
+
+**Two rules of every scan (D-18).** A block that runs the word count tests its number before anything else in it runs, and ends there on anything but a single 0. A shutdown is a command of its own and never shares a block with a count; so is an erase.
 
 **No picture is ever taken of the stand-in,** so its words card cannot be in one.
 
@@ -1293,48 +1304,91 @@ snap() {
 same() { local k; for k in where files stat program keychain; do print "== $k"; diff $E/$1.$k $E/$2.$k; done }
 NAMES
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
-xcrun simctl install $U $SBUILT
-L="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support/Variorum"
-stand-first s-one; for i in {1..60}; do [[ -e $L/variorum-library-lived-here ]] && break; sleep 1; done; ls $L
-sleep 5; stop-stand; sleep 5; wordcount s-one 'road: created' || exit 1
-road s-one; find ${L%/Library/*}/Library/SplashBoard -type f -exec stat -f '%Sm %z %N' {} + | sed 's|.*/Library/|Library/|'
+xcrun simctl install $U $SBUILT; echo "install $?"; date        # during the settle
 ```
-
-*How the library is made with no picture and no press.* The creation writes the store, the key file, the keychain items and last the file `variorum-library-lived-here`; the words card comes after it. The script waits for that file, gives the last keychain write five seconds, and ends the app. The word count (S1) comes before anything else is read, asking the log for this launch's own "road: created"; if it prints anything but a single 0 the script stops there and erases nothing. If the marker file never came, the log holds no "road: created", and the same count refuses. The same reading of `SplashBoard` as in S1's Block 4, with the same stop.
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
-L="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support/Variorum"
-stand s-two; for i in {1..60}; do [[ -e $L/variorum.sqlite-wal ]] && break; sleep 1; done; ls -la $L
-sleep 60; lsof -nP -a -p $(<$E/s-two.pid) -i; echo "sockets above, if any"
-stop-stand; grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/s-one.road $E/s-two.err
-sleep 10; snap before-1; sleep 300; snap before-2; same before-1 before-2
+A="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support"
+stand s-one; for i in {1..60}; do [[ -e $A/Variorum/variorum-library-lived-here ]] && break; sleep 1; done; date
+[[ -e $A/Variorum/variorum-library-lived-here ]] || { stand-halt s-one "no marker file after 60 seconds"; exit 1 }
+sleep 3; look s-one || { stand-halt s-one "an open connection beyond loopback"; exit 1 }; sleep 2
+kill -0 $(<$E/s-one.pid) && print "s-one is alive"; stand-end s-one; ls $A/Variorum; store $A > $E/store-after-one
+wordcount s-one 'road: created' || { print "HALT: the scan did not give 0"; exit 1 }; date
 ```
 
-The second launch goes past the card to its shell and builds the library's tables; the minute lets its last file land (the timing file, twenty seconds after a change). The two readings five minutes apart, with nothing running, show what the simulated system changes by itself. That is the yardstick for everything after.
+*How the library is made with no picture and no press.* The creation writes the store, the key file, the keychain items and last the file `variorum-library-lived-here`; the words card comes after it. The script waits for that file, gives the last keychain write five seconds, ends the app, and counts before anything else is read.
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
+A="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support"
+stand s-two; T=$(date '+%s'); up=no
+for i in {1..18}; do
+  sleep 5; now=$(( $(date '+%s') - T ))
+  kill -0 $(<$E/s-two.pid) 2>/dev/null || { stand-halt s-two "the process is gone after $now seconds"; exit 1 }
+  (( i % 3 == 1 )) && { look s-two || { stand-halt s-two "an open connection beyond loopback"; exit 1 } }
+  store $A > $E/store-in-two
+  if (( now >= 60 )) && ! diff -q $E/store-after-one $E/store-in-two >/dev/null && grep -q '^Timing/' $E/store-in-two && grep -q 'variorum.sqlite-wal' $E/store-in-two; then up=yes; break; fi
+done
+[[ $up == yes ]] || { stand-halt s-two "no change in the store's files after $now seconds"; exit 1 }
+diff $E/store-after-one $E/store-in-two; look s-two || { stand-halt s-two "an open connection beyond loopback"; exit 1 }
+stand-end s-two; road s-one; road s-two; sleep 8; snap before-1; date '+%s' > $E/quiet-from
+```
+
+The stand-in says nothing of ours, so its second launch counts as up by its process, alive after a minute, and by its own files: the library's tables being built and the timing file landing.
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
+w=$(( $(<$E/quiet-from) + 300 - $(date '+%s') )); (( w > 0 )) && sleep $w
+snap before-2; same before-1 before-2; cat $E/before-2.groups; date
+```
+
+The two readings five minutes apart, with nothing running, show what the simulated system changes by itself. That is the yardstick for everything after.
 
 **Stand-in block 3 — the measuring build beside it: installed, launched, used, killed**
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
-xcrun simctl install $U $BUILT
-first m-one; gate m-one 'words card' || exit 1; finish; sleep 5; wordcount m-one 'root: words card' || exit 1
-begin m-two -MeasuringNote; gate m-two shell && seen m-two 'measuring: note: ' || exit 1; kill -9 $(<$E/m-two.pid); sleep 2
-begin m-three -MeasuringNote -MeasuringKeyboard; gate m-three shell && seen m-three 'measuring: pose: ' || exit 1; finish
-begin m-four -MeasuringSheet; gate m-four shell && seen m-four 'measuring: pose: ' || exit 1; finish
-for l in m-one m-two m-three m-four; do echo "== $l"; lines $l; done
-sleep 10; snap after-use; same before-2 after-use
-xcrun simctl io $U screenshot $E/a5-home-both-icons.png
+xcrun simctl install $U $BUILT; echo "install $?"
+first m-one; gate m-one 'words card' || exit 1; look m-one; finish; sleep 5
+wordcount m-one 'root: words card' || { print "HALT: the scan did not give 0"; exit 1 }; date
+```
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
+begin m-two -MeasuringNote; gate m-two shell && seen m-two 'measuring: note: ' || exit 1
+sleep 2; look m-two || { halt m-two "an open connection beyond loopback"; exit 1 }; kill -9 $(<$E/m-two.pid); sleep 2
+begin m-three -MeasuringNote -MeasuringKeyboard; gate m-three shell && seen m-three 'measuring: pose: ' || exit 1
+look m-three || { halt m-three "an open connection beyond loopback"; exit 1 }; finish
+sleep 8; snap after-use; same before-2 after-use; cat $E/after-use.groups; date
 ```
 
 **Stand-in block 4 — the measuring build removed, and the stand-in opened again**
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
-[[ $APP == io.lduarte.VariorumMeasuring ]] || exit 1; xcrun simctl uninstall $U $APP; sleep 5; snap after-removal; same before-2 after-removal
-stand s-three; sleep 20; stop-stand
-grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/s-one.road $E/s-*.err | sort | uniq -c
-wordcount s-one 'road: created'; xcrun simctl shutdown $U; xcrun simctl list devices booted; date
+[[ $APP == io.lduarte.VariorumMeasuring ]] || exit 1; xcrun simctl uninstall $U $APP; echo "uninstall $APP: $?"; sleep 5
+snap after-removal; same before-2 after-removal; xcrun simctl listapps $U | grep -E '"io\.lduarte\.[A-Za-z]+" ='
+stand s-three; T=$(date '+%s')
+for i in {1..12}; do sleep 5; now=$(( $(date '+%s') - T )); kill -0 $(<$E/s-three.pid) 2>/dev/null || { stand-halt s-three "the process is gone after $now seconds"; exit 1 }
+  (( i % 4 == 1 )) && { look s-three || { stand-halt s-three "an open connection beyond loopback"; exit 1 } }; done
+look s-three || { stand-halt s-three "an open connection beyond loopback"; exit 1 }
+stand-end s-three; for l in s-one s-two s-three; do road $l; done; sleep 3; snap after-three
+for k in where files stat program keychain; do print "$k: $(diff $E/before-2.$k $E/after-three.$k | grep -c '^[<>]') lines differ"; done
+```
+
+The last line is the control: after the stand-in's own launch the same comparison must name files, or its silence means nothing.
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
+wordcount s-one 'road: created' || { print "HALT: the scan did not give 0; the device stands"; exit 1 }; date
+```
+
+Only after a 0, and as a command of its own:
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
+xcrun simctl shutdown $U; xcrun simctl list devices | grep "$U"; xcrun simctl list devices booted; date
 ```
 
 **What "untouched" means here, byte for byte.** Between `before-2` and `after-use`, and again between `before-2` and `after-removal`:
@@ -1349,6 +1403,184 @@ wordcount s-one 'road: created'; xcrun simctl shutdown $U; xcrun simctl list dev
 *What this does not show.* The stand-in's library is as fresh as its first two launches leave it: no note is typed into it, because that needs a driver and a picture of nothing proves nothing. The comparison is of bytes, so an empty library shows a touch as a full one would. A simulator's word on keychain groups is the simulator's; the signed device build's own entitlements are ledger row 11.
 
 **What to ask for.** Twelve minutes of fixed waits (five to settle, five between the two first readings, two of shorter ones) and up to a minute for each of seven launches.
+
+#### S3 — the script of the ten-minute turn on the two hits (written 2026-12-24 19:11; NOT RUN on the device; tried on made-up text only)
+
+It answers one thing: what the 2 of turn (b)'s last scan were, in numbers and names. It launches no app, looks at no screen, and copies nothing of the log.
+
+**What may leave it.** Every line goes through one door (`say`), which prints a line only if it is one of the script's own fixed sentences or fits, whole, one of ten shapes made of counts, times to the second, yes or no, and names of a process, a subsystem or a category. A name must be one plain token; anything else prints "not told", and a subsystem's or category's name that shares a word with the run prints "held back". The script's own error stream and the log tool's go nowhere. If it fails, it says "S3 failed. Nothing of the log is shown." The log is read through a pipe and is in no file, no variable of the shell and no command line; the public word list's path is in the script.
+
+**The steps, each a command of its own, in this order:**
+
+1. `zsh -f ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/s3.zsh read` — with the device SHUT DOWN. The log tool reads the device's own log folder in place (`log show --directory`). Status 0: every hit explained. 1: not every hit. 5: this way did not give the log whole. 4: the script failed; stop.
+2. Only on a 5: the same line with `boot` (no window, no five-minute settle, since nothing is timed and no app runs), then with `read-up` (the device's own tool, as the scans did).
+3. If it was booted: the same line with `down`.
+4. `erase explained` or `erase anyway`, ONLY at the orchestrator's word given with the GO. Without a word the step refuses. The default is: not erased, shut down, read by nobody.
+
+**How sure the shut-down way is.** The option is the tool's own on this macOS. On this Mac's own log folder it read 1,208 of the 1,209 entries the ordinary reading gives for the same ten seconds, with their text, in place. A folder of links does not work: the tool opens it and reads nothing, or refuses it. Whether it reads a SIMULATOR's folder is not known: the text of a line is kept apart from the line, and the tool may look for a simulator's in the wrong place. So the script refuses that way (status 5) unless both first launches' own lines are there and fewer than one entry in two hundred is unreadable. Whether the tool writes anything into the folder it reads was not checked.
+
+**A thing that may be lost already.** Lines of the "info" and "debug" levels are kept in memory and need not outlive a shutdown. If a hit was such a line, neither way finds it, the script says "FEWER HITS THAN THE 2 COUNTED", and the missing one is NOT EXPLAINED by rule.
+
+**Per hit:** its first and last second; its process, subsystem and category; how many list words in a row; whether they stand in alphabetical order; for each of the two per-card scans, written before or after the second it printed its 0, and inside, outside or at the edge of the stretch it covered; whether it lies within five seconds of one of the measuring build's own "note:" lines (19:01:43 and 19:01:49); and the verdict. EXPLAINED: a process that has a name, and no second of it while a card was up in either app. Everything else is NOT EXPLAINED.
+
+*When a card was up in turn (b), from the launches' own lines:* the stand-in, 18:54:17 (launched) to 18:54:26 (seen ended); the measuring build, 19:01:14 (launched) to 19:01:16 (ended in the second 19:01:15, one second added). *What each per-card scan surely covered:* 18:54:17 to 18:54:26, printed at 18:54:49; 19:01:14 to 19:01:20, printed at 19:01:42. Between the end of its stretch and its printing, what a scan saw is not known, and the script says "edge".
+
+**The control, in one line:** the same count, the same six, over the device's own log from the erase to the stand-in's first launch (18:48:00 to 18:54:17, no card ever up), once with nothing left out and once as the scan counts, the second half of the stretch against the first.
+
+*The made-up note is not a cause:* its longest run of list words is 1 (counted from its own text).
+
+*Tried on seven made-up logs* (`try-hits.py`, in the evidence folder): a run in alphabetical order outside a card, EXPLAINED; a mixed run inside a card, NOT EXPLAINED; two outside, ALL EXPLAINED, with a category that was itself a planted word held back; one hit where two were counted, by a process with no name, NOT EXPLAINED; a log with unreadable text and one without the first launches, REFUSED; a broken entry and a missing file, the fixed sentence. In all seven the planted words in the output count 0 and the error stream is empty.
+
+```zsh
+cat > ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/hits.py <<'HITS'
+# S3: what the hits of the last word scan of turn (b) were, in numbers and names only.
+# hits.py down <device folder>   reads the shut-down device's log in place     hits.py up <device id>   asks the booted device's own tool
+# hits.py test <made-up file>    for made-up text
+# Nothing the log says is ever printed, kept or named. Output passes `say`; everything else, the tool's own errors included, goes nowhere.
+import json, os, re, subprocess, sys
+OUT = os.fdopen(os.dup(1), "w"); NOWHERE = os.open(os.devnull, os.O_WRONLY); os.dup2(NOWHERE, 1); os.dup2(NOWHERE, 2)
+DAY, T0 = "2026-12-24 ", "18:54:17"                         # the first launch of the turn: the last scan counted from here
+START, MID, END = "18:48:00", "18:51:20", "19:04:02"        # the erase; the settle's middle; the last scan's own number
+CARDS = (("18:54:17", "18:54:26"), ("19:01:14", "19:01:16"))  # from each first launch to the end of that app
+SCANS = (("18:54:49", "18:54:17", "18:54:26"), ("19:01:42", "19:01:14", "19:01:20"))  # printed at; its stretch: from, surely to
+HERE = os.path.dirname(os.path.abspath(__file__)); RUN, COUNTED = 6, 2
+WORDS = os.path.join(HERE, "../../../../Sources/VariorumCore/Resources/bip39-english.txt")
+T, NAME = r"\d\d:\d\d:\d\d", r"(?:[A-Za-z0-9._+-]{1,60}|not told|held back|several)"
+FIXED = [
+    "S3 failed. Nothing of the log is shown.",
+    "REFUSED: this way does not give the log whole. Nothing is concluded from it.",
+    "both first launches are in what was read",
+    "that scan could not have seen it: it lies outside the stretch that scan covered. That is a limit of the scan, not a second finding.",
+    "it lies at that scan's edge: whether the scan could see it cannot be told.",
+    "that scan covered it and printed 0: this reading and that scan disagree.",
+    "CONTROL: ordinary system lines give such runs by themselves, with no card ever up. A hit alone says little.",
+    "CONTROL: with no card ever up, ordinary system lines gave none.",
+    "FEWER HITS THAN THE 2 COUNTED: the missing ones cannot be told, so they are NOT EXPLAINED.",
+    "ALL EXPLAINED", "NOT ALL EXPLAINED"]
+SHAPES = [re.compile(s) for s in (
+    r"way: (?:down|up|test)", r"entries read \d+, unreadable \d+", rf"a words card was up: {T} to {T}, and {T} to {T}",
+    r"hits found: \d+ \(the scan counted 2\)",
+    rf"HIT \d+: {T} to {T}; process {NAME}; subsystem {NAME}; category {NAME}; \d+ list words in a row; alphabetical order (?:yes|no)",
+    rf"HIT \d+: written (?:before|after) the scan printed at {T}; its stretch: (?:inside|outside|edge)",
+    r"HIT \d+: near a \"note:\" line of the measuring build: (?:yes|no)", r"HIT \d+: (?:EXPLAINED|NOT EXPLAINED)",
+    rf"CONTROL {T} to {T}, no card ever up: \d+ such runs; counted as the scan counts, second half against the first: \d+",
+    rf"the turn itself, {T} to {T}, nothing left out: \d+ such runs")]
+def say(line):
+    if line not in FIXED and not any(s.fullmatch(line) for s in SHAPES):
+        line = "a line was held back by the filter"
+    OUT.write(line + "\n"); OUT.flush()
+def name(value, run=()):
+    value = value if isinstance(value, str) else ""
+    if not re.fullmatch(r"[A-Za-z0-9._+-]{1,60}", value): return "not told"
+    return "held back" if set(re.findall(r"[a-z]{3,}", value.lower())) & set(run) else value
+def seconds(t): return int(t[:2]) * 3600 + int(t[3:5]) * 60 + int(t[6:8])
+def main():
+    way, what = sys.argv[1], sys.argv[2]
+    known = set(open(WORDS, encoding="utf-8").read().split())
+    if len(known) != 2048: raise ValueError
+    options = ["--start", DAY + START, "--end", DAY + END, "--info", "--debug", "--style", "ndjson"]
+    if way == "down":
+        store = next(p for p in (os.path.join(what, "data", *q) for q in (("var", "db", "diagnostics"), ("private", "var", "db", "diagnostics"))) if os.path.isdir(p))
+        tool = subprocess.Popen(["/usr/bin/log", "show", "--directory", store] + options, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        lines = tool.stdout
+    elif way == "up":
+        tool = subprocess.Popen(["/usr/bin/xcrun", "simctl", "spawn", what, "log", "show"] + options, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        lines = tool.stdout
+    elif way == "test":
+        tool, lines = None, open(what, "rb")
+    else: raise ValueError
+    say("way: " + way)
+    streams, read, unreadable, created, card = {}, 0, 0, False, False
+    for line in lines:
+        try: e = json.loads(line)
+        except ValueError: continue
+        said, when = e.get("eventMessage"), str(e.get("timestamp", ""))[11:19]
+        if said is None or not re.fullmatch(T, when): continue
+        read += 1; unreadable += "compose failure" in said or said.startswith(("<Missing", "<decode"))
+        if when > END: continue
+        created = created or (when >= T0 and "road: created" in said); card = card or (when >= T0 and "root: words card" in said)
+        image = os.path.basename(str(e.get("processImagePath") or ""))
+        streams.setdefault(e.get("processID"), []).append((when, said, image, e.get("subsystem"), e.get("category")))
+    status = tool.wait() if tool else 0
+    say(f"entries read {read}, unreadable {unreadable}")
+    if status or not read or unreadable * 200 > read or not (created and card):
+        say(FIXED[1]); return 5
+    say(FIXED[2]); say("a words card was up: {} to {}, and {} to {}".format(*CARDS[0], *CARDS[1]))
+    def runs(low, high):                                    # each run of list words in one process's lines, with where its words were
+        for entries in streams.values():
+            run = []
+            for n, (when, said, *_) in enumerate(entries):
+                if not low <= when < high: continue
+                for word in re.findall(r"[a-z]+", said.lower()):
+                    if word in known: run.append((word, n)); continue
+                    yield from whole(run, entries); run = []
+            yield from whole(run, entries)
+    def whole(run, entries):
+        w = [x for x, _ in run]
+        s = {tuple(w[i:i + RUN]) for i in range(len(w) - RUN + 1) if len(set(w[i:i + RUN])) == RUN}
+        if s: yield s, w, [entries[n] for n in sorted({n for _, n in run})]
+    late = "24:00:00"
+    before = {s for r, _, _ in runs(START, T0) for s in r}
+    hits = [(w, at) for r, w, at in runs(T0, late) if not r <= before]
+    first_half = {s for r, _, _ in runs(START, MID) for s in r}
+    raw, like = sum(1 for _ in runs(START, T0)), sum(not r <= first_half for r, _, _ in runs(MID, T0))
+    notes = []
+    for f in ("m-two.err", "m-three.err"):
+        for line in open(os.path.join(HERE, "turn-2", f), encoding="utf-8", errors="replace"):
+            m = re.match(rf"\S+ ({T})\S* .*\] note: ", line)
+            if m: notes.append(seconds(m[1]))
+    say(f"hits found: {len(hits)} (the scan counted {COUNTED})")
+    good = 0
+    for n, (w, at) in enumerate(hits, 1):
+        one = lambda i, held: (lambda v: next(iter(v)) if len(v) == 1 else "several")({name(e[i], w if held else ()) for e in at})
+        a, b, process = at[0][0], at[-1][0], one(2, False)
+        say(f"HIT {n}: {a} to {b}; process {process}; subsystem {one(3, True)}; category {one(4, True)}; {len(w)} list words in a row; "
+            f"alphabetical order {'yes' if w == sorted(w) else 'no'}")
+        for printed, low, high in SCANS:
+            place = "inside" if low <= a and b <= high else "edge" if a <= printed and b > high else "outside"
+            say(f"HIT {n}: written {'before' if b <= printed else 'after'} the scan printed at {printed}; its stretch: {place}")
+            say(FIXED[{"inside": 5, "edge": 4, "outside": 3}[place]])
+        say(f"HIT {n}: near a \"note:\" line of the measuring build: "
+            f"{'yes' if any(seconds(a) - 5 <= t <= seconds(b) + 5 for t in notes) else 'no'}")
+        told = process not in ("not told", "held back", "several")
+        fine = told and all(b < low or a > high for low, high in CARDS)
+        good += fine; say(f"HIT {n}: {'EXPLAINED' if fine else 'NOT EXPLAINED'}")
+    if len(hits) < COUNTED: say(FIXED[8])
+    say(f"CONTROL {START} to {T0}, no card ever up: {raw} such runs; counted as the scan counts, second half against the first: {like}")
+    say(FIXED[6] if raw else FIXED[7])
+    say(f"the turn itself, {T0} to {END}, nothing left out: {sum(1 for _ in runs(T0, late))} such runs")
+    done = good == len(hits) and len(hits) >= COUNTED
+    say("ALL EXPLAINED" if done else "NOT ALL EXPLAINED"); return 0 if done else 1
+try: code = main()
+except BaseException: say(FIXED[0]); code = 4
+OUT.flush(); os._exit(code)
+HITS
+cat > ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/s3.zsh <<'STEPS'
+# S3, one step to a command:  zsh -f s3.zsh <step>
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
+[[ $U == ????????-????-????-????-???????????? ]] || { print "no single device by that name: STOP"; exit 9 }
+state() { xcrun simctl list devices | grep "$U" | grep -oE '\((Shutdown|Booted|Booting|Shutting Down)\)' }
+print "$(date) step $1, device $(state)"
+case $1 in
+  read)     # the shut-down way, in place: nothing copied, nothing booted
+    [[ $(state) == "(Shutdown)" ]] || { print "the device is not shut down: STOP"; exit 9 }
+    python3 -I $V/hits.py down ~/Library/Developer/CoreSimulator/Devices/$U; s=$? ;;
+  boot)     # only after `read` was refused (status 5). No window, no settle: nothing is timed and no app runs
+    pgrep -lf 'DeviceHub.app|Simulator.app' && { print "an app that draws windows is running: STOP"; exit 9 }
+    xcrun simctl boot $U && xcrun simctl bootstatus $U -b >/dev/null; s=$? ;;
+  read-up)  # the device's own tool, as the scans did
+    python3 -I $V/hits.py up $U; s=$? ;;
+  down)     # its own step, always
+    xcrun simctl shutdown $U; s=$? ;;
+  erase)    # its own step, only at the orchestrator's word given with the GO:  erase explained | erase anyway
+    [[ $(state) == "(Shutdown)" ]] || { print "shut it down first: STOP"; exit 9 }
+    [[ $2 == explained || $2 == anyway ]] || { print "no word for it: NOT erased"; exit 9 }
+    xcrun simctl erase $U; s=$? ;;
+  *) print "no such step"; exit 9 ;;
+esac
+print "$(date) step $1 done, status $s, device $(state)"; exit $s
+STEPS
+```
 
 #### What the two scripts are not certain of
 
