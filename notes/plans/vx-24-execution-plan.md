@@ -1798,7 +1798,7 @@ It says which bytes the preview is given. It does not say what a web view draws 
 | 10. every word in `PublishCopy` | WRITTEN (`8b5d2f0ad`), PENDING |
 | the tests | WRITTEN, PENDING: four hosted suites, 38 tests, and `PublishTestSupport.swift`. None has run; no pin has been shown red |
 | the carried page reaches the app (the reserved fork) | IN THE BUILT APP (the closer's record, below): the core package's bundle holds it, by its hash. That a running app reads it is hosted, PENDING |
-| the app targets compiled; the headless rehearsal | COMPILED (`9d9ccd8b6`: "** TEST BUILD SUCCEEDED **"). The rehearsal: NOT STARTED |
+| the app targets compiled; the headless rehearsal | COMPILED (`9d9ccd8b6`: "** TEST BUILD SUCCEEDED **"). The rehearsal: GREEN at `8ed5fe79c` (its own line below) |
 
 **What the closer does, in order** (under the place of `vx-24.batch4b-place` and §6b's count, before every run)
 
@@ -1867,7 +1867,7 @@ No file under `Sources/` and no existing test changed.
 
 #### Session 4b's closer
 
-**Not done, first:** the rehearsal has not run and no pin has been seen red. The app targets are compiled and the carried page is in the built app (below). An earlier place, 09:11 to 09:22 on 2026-12-25, ended before a run could start: the disk had 39.6 GB free, under the 40 it asked for.
+**Not done, first:** no pin but one has been seen red yet (the breaks are running, 10:00). Nothing hosted has run.
 
 **No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
 
@@ -1884,6 +1884,12 @@ No file under `Sources/` and no existing test changed.
 |---|---|---|
 | `402702439` | the act's test keeps its stand-in for the panels on the main actor | `PublishActTests.swift:35`: "error: sending 'self' risks causing data races" |
 | `9d9ccd8b6` | a tick's press is typed as the main actor's | `PublishSheet.swift:509`: "warning: converting non-Sendable function value to '@isolated(any) @Sendable (Bool) -> Void' may introduce data races" |
+| `8ed5fe79c` | the preview counts its own pages by their whole address | `thePageDrawsThePieceAndMovesBetweenItsReadings`, red in the first rehearsal. After a press on a reading's name in the preview, the next change's page was refused and the old one stayed on show, while what Publish… saves was the new one. The address a web view hands over for a move inside `about:blank` has no `fragment`, so the move was counted as the page that was owed |
+
+**The rehearsal** (the generated folder in the core test target, `swift test -j 4`, under the same place)
+
+- The first run, 09:52 to 09:55: everything compiled at once; "✘ Test run with 159 tests in 25 suites failed after 37.003 seconds with 1 issue." The one red is the third mend's.
+- On the mend, at `8ed5fe79c`, 09:57 to 09:59: "✔ Test run with 159 tests in 25 suites passed after 15.278 seconds."
 
 **The reading-only look (step 3), done before the first build.** What each line says is by its code; no line of it was run.
 
