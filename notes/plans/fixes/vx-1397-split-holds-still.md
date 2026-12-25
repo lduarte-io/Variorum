@@ -428,7 +428,7 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 
 **You continue a batch four implementers built; none can be resumed.** Two things the final tree's runs left open, and nothing else; whatever else you find, you report.
 
-**Read first:** CLAUDE.md and its loaded canon; `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md` in full (the first piece is about what a text view draws); in this file "Cast and reading", "Checkpoint rules", "Environment traps", batch U1a's sections 3 to 5 ("What Write's editor does", "Going into waiting"), `### Batch U1b`'s "Fourth turn", and "THE ARCHITECT'S RULING on what stands over a waiting page"; in `notes/plans/fixes/vx-1397-orchestrator-look.md` sections 30, 31, 34 and 35.
+**Read first:** CLAUDE.md and its loaded canon; `notes/SessionResiliencyProtocol.md` (`notes/TEXTKIT2_NOTES.md` is not needed: the turn changes test files only, unless piece B says otherwise); in this file "Cast and reading", "Checkpoint rules", "Environment traps", batch U1a's sections 3 to 5 ("What Write's editor does", "Going into waiting"), `### Batch U1b`'s "Fourth turn", and "THE ARCHITECT'S RULING on what stands over a waiting page"; in `notes/plans/fixes/vx-1397-orchestrator-look.md` sections 30, 31, 34 and 35.
 
 **The work, in this order. For each: the mechanism in your record first, APP or PIN said plainly, one line to the orchestrator (`TRACE-A:` / `TRACE-B:`), and no mend before its ruling lands in the look file.**
 

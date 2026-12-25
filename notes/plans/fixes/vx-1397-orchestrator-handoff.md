@@ -1,5 +1,41 @@
 # VX-1397 — the orchestrator's handoff (a role handoff inside a still-open run)
 
+## FOR THE SIXTH ORCHESTRATOR (written 2026-12-25 at 16:43 by the fifth, at a clean seam: no agent, build, runner, app or stage claim of this run is alive)
+
+*This section governs where it and everything below it differ. Verify everything from the repo and the Mac; trust nothing here.*
+
+### The seam
+
+- **Batch U1b (the flip) is built and all of the final tree's runs are read. Its tests are NOT ACCEPTED, for two reasons** (the look file, section 35): (1) part 4 red by one case, traced and RULED the instrument's, not mended: the Mac's pointer rested on a block of the note beside the Library, and its grip was drawn into the test's pictures; (2) one revert of eight did not go red: the Blocks row of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` does not notice its guard's absence; read, not traced. Everything else is as predicted, and the typing measurement holds by its rule (section 32).
+- **Batch 0, U1a and V1435 (the freeze fix) are accepted;** nothing of tonight touches them.
+- **The bound (the coordinating session's word, 2026-12-25): the fifth implementer turn is the LAST builder turn of this wave for U1b.** If U1b's tests are then accepted by the rule already written (section 35, "What accepts U1b's tests after the fifth turn"), the walk follows and then the stop. If they are not, the run stops at the seam before the walk: U1b not accepted, the reasons named, the flip left on in the branch, nobody calls it done. Rule by the written rule, never by the wish to walk.
+- **Products** (`App/Variorum/DerivedData/vx1397-u1b-variants/`): `clean-4` `0b786ffc750ecdae` · `fa2ccfa6beb1335a`, and eight reverts, all run and read. The eight may go before the fifth turn's first clone, by the orchestrator's hand after a look inside; `clean-4` stays until `clean-5` stands.
+
+### What is left, in order
+
+1. **Start U1b's fifth implementer turn** (the record, "Batch U1b, fifth turn"; a fresh `opus-implementer`). Its start message says: piece A is ruled and only its mend is proposed; piece B is traced first; each waits for your ruling, which lands in the look file (section 36) before the mend is committed; the build terms as the stage holder gives them (last: from 16:56 on, start at two or fewer builds on the Mac, one of ours at a time, `nice -n 10`, `-jobs 4`, into existing folders, a clone only at 40 GB free or more; 48 GB free at 16:41); that you commit only this file and the look file beside it.
+2. **Predictions pushed, then about 13 minutes in front:** `part-4` whole and `WaitingGuardTests` from `clean-5`; the rebuilt Blocks revert. New labels (an evidence folder holds one run). The stage holder parks the pointer in the menu bar before each GO and names the place: write it beside the result.
+3. **Accept or refuse U1b's tests** in the look file and the ledger's row 4b.
+4. **If accepted, U1b's acceptance walk, in two halves,** each by a fresh `opus-implementer` briefed only to walk (the record, "Batch U1b, the acceptance walk — brief"). The brief names `clean-4`: your start message names `clean-5` and its hashes instead. The library is a fresh one in an empty place the stage holder provides (never the shared library: VX-1474), two claims of about 45 minutes, the one press on "pages" the walk's last act. Read the walkers' rows and the scripts' numbers; the two composite pictures are the only ones you open.
+5. **Accept or refuse U1b itself.** Then: VX-1469 corrected on the board (closed with its reason if the page stands in the walk's step 13; the tests already show it standing in the app, sections 33 and 34); VX-1472 handled before acceptance if this build still shows it (step 9); what step 14 showed (a press on a grip in the waiting pane) sent to the neighbouring run's lead, or to the coordinating session if that lead is gone.
+6. **The stop's four things: they are DRAFTED, fill the slots.** Search for `[PENDING` in the record's FOR A LATER READER, in `notes/handoffs/vx-1397-handoff.md` (its "DRAFT" line goes) and in "FOR WHOEVER RESUMES THE RUN" below; her list of open questions; the memory note. For the author's handoff ask the stage holder how the test build can be opened for her on a library of its own. If the run stops before the walk, "What you can try" goes and the first lines say plainly that the batch is not accepted.
+
+### What you read, in this order (line ranges as the files stood at commit `39cf419fb`: `git show 39cf419fb:<path> | sed -n '<range>p'`; about 80,000 characters in all)
+
+1. This section; then "The fifth orchestrator's read-in" near this file's end; "Machinery lessons of this run" and "What the second orchestrator learned".
+2. The record (`notes/plans/fixes/vx-1397-split-holds-still.md`): FOR A LATER READER (6 to 25); "Her words", "The requirements she approved", "Done means" (36 to 63); "Cast and reading", "Checkpoint rules", "Environment traps" (133 to 160); the ledger (172 to 187); "Tickets this run has filed" (263 to 270); the fifth turn's brief and the walk's brief (427 to 485); "Fourth turn" (1591 to 1687); the ruling on what stands over a waiting page (1744 to 1757); the last five entries of LIVE STATUS (1845 to its end).
+3. The look file (`notes/plans/fixes/vx-1397-orchestrator-look.md`): section 3 (29 to 35), and sections 30 to 35 (571 to its end).
+4. `notes/SessionResiliencyProtocol.md`; `notes/KnownFlakes.md`; the help of `Tools/hosted-run` and `Tools/active-host`; `notes/SurfaceContracts.md`, the section "The note". The coordinating session says what else of the preflight you owe.
+
+**What can be left unread, by name:** everything below this section in this file but the parts named above; in the record, batch 0, U1a, V1435 and the first three turns of U1b with their briefs, the binding principles block, and the rulings other than the one named; in the look file, every section not named. `notes/TEXTKIT2_NOTES.md` is owed only if a line of the editor changes, `notes/QUESTIONS.md` and `notes/OperationContracts.md` not at all in this wave. Each is read when a question sends you there.
+
+### What this seat learned
+
+- **A run's bundle holds the tests' own pictures:** `xcrun xcresulttool export attachments --path <bundle> --output-path <folder> --test-id '<Suite>/<test>(_:)'`. Look there before you say that none was kept, and before you guess what a pixel count is.
+- `Tools/stage renew` sets the clock to now plus N. Read the stage's holder with `grep '^WHO=' ~/.variorum/stage.d/claim`, never `Tools/stage status` as a poll (VX-1482).
+- One run's result in a few lines: `zsh notes/plans/vx-1397/u1b-read-run.zsh.txt <label>`.
+- Write a rule for reading a run before it runs, and hold to it when it says no: it did, twice, today.
+
 ## FOR WHOEVER RESUMES THE RUN (drafted 2026-12-25 before the final tree's last runs and the walk; a slot marked PENDING is filled at the stop, and until then "FOR THE FIFTH ORCHESTRATOR" below governs)
 
 *Once its slots are filled this section governs over everything below it. Verify everything from the repo and the Mac; trust nothing here.*
@@ -360,6 +396,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | The fourth implementer turn closed (READY-4), its end state checked, the predictions and the walk's brief written (08:09) | 310,000 |
 | The quiet block run and read: the third sample and part 1 of the final tree (12:25) | 370,000 |
 | The stop's texts drafted; the final tree's other thirteen runs run, read and ruled on; the fifth turn briefed (16:40) | 445,000 |
+| Part 4's red traced and ruled, the hand-over written (16:43) | 475,000 |
 
 ## Where things are
 
