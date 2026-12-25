@@ -1031,8 +1031,11 @@ final class BlockDecorOverlayController {
         // - seams OFF + the hover setting ON (default): the HOVERED
         //   block's handle reveals, in the stronger muted ink (the S4-1
         //   faint-invisibility finding); setting OFF = the fully clean
-        //   surface. A drag in flight keeps its handle alive regardless —
-        //   removing the view mid-drag would sever the event stream.
+        //   surface. A drag in flight keeps its block's handle here, while
+        //   that block is among the frames.
+        // Nothing else keeps a handle that is in hand, and one taken down never
+        // hears its release: with seams ON the pool drops its LAST views when
+        // fewer blocks show, and the one in hand may be one of them.
         let frames: [BlockDecor.Frame]
         if onMoveBlock == nil {
             frames = []
