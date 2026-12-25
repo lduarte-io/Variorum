@@ -189,6 +189,30 @@ struct MobileShelfOpeningTests {
         }
     }
 
+    /// Without the caret nothing waits and nothing opens: another page's keyboard moves the
+    /// one-line box with the page's foot, and a caret that goes before the room has stood
+    /// still takes the opening with it.
+    @Test func withoutTheCaretTheBoxStaysOneLine() async throws {
+        try await withShelf { shelf in
+            shelf.listen()
+            try shelf.stand(Self.underAKeyboard)
+            await shelf.surface.settle(5)
+            try shelf.stand(Self.page)
+            await shelf.surface.settle(5)
+            #expect(shelf.clock.asked.isEmpty, "no caret, no wait: \(shelf.clock.asked)")
+
+            shelf.box.setFocused(true)
+            await shelf.surface.settle(5)
+            try shelf.stand(Self.underAKeyboard)
+            await shelf.surface.settle(5)
+            #expect(shelf.clock.asked.last == MobileShelfLayout.openingBeat, "PREMISE: the box was about to open")
+            shelf.box.setFocused(false)
+            shelf.clock.ring()
+            await shelf.surface.settle(20)
+            #expect(!shelf.given.isEmpty && shelf.given.allSatisfy { $0 == shelf.oneLine }, "\(shelf.given)")
+        }
+    }
+
     /// How the caret goes: before the room comes back, after it, or by a page change, whose
     /// filing lets go of the box.
     enum Leaving: CaseIterable { case caretFirst, roomFirst, pageChange }
