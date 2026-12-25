@@ -1152,7 +1152,7 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The format fixes' record
 
-**PIECES 1 AND 2 DONE, PIECE 3 BEING BUILT AS RULED (2026-12-25, 00:05).** Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below).
+**THE THREE PIECES DONE (2026-12-25, 00:06); the memo's three sentences are the next commit.** Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below). The app targets were not compiled: no call they make changed.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -1160,12 +1160,12 @@ The first is new. The second to the sixth are the import's and export's existing
 |---|---|
 | 1. an archived take never reaches Publish (finding 1) | DONE (`2e6e8f8a5`, its tests' last edit in the commit after): `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`; `PublishingReadTests.swift` (new) and one test in `PublishingTests.swift`; red twice, then green, below |
 | 2. the list names each callout frame that goes out (finding 8) | DONE (`870f84019`, its tests' last edit in the commit after): `Inventory.Passage.callout`; the ticks files' line and the check's in `Support/PublishingTicks.swift`; one new test and four wider ones; red, then green, below |
-| 3. the list never infers a take from its words (finding 11) | WRITTEN as ruled, not compiled: `Publication.origin`, `inventory(of:origin:from:)`, three tests and the soak held by ids. PENDING: the red runs, then the green |
-| the two cases of `theCheckFindsWhatDoesNotHold` not shown red | PENDING: with F, below |
+| 3. the list never infers a take from its words (finding 11) | DONE (`818eaf7b7`), as ruled: `Publication.origin`, `inventory(of:origin:from:)`, its doc comment; three tests in `PublishingTests.swift` and the soak held by ids; red twice, then green, below |
+| the two cases of `theCheckFindsWhatDoesNotHold` not shown red | DONE: red with the check's comparison of the frame taken out (G, below); neither is hollow |
 | the memo's three sentences | NOT STARTED |
 | the whole core package · the MCP target | OWED, below |
 
-**A revert is in flight, H:** `Sources/VariorumCore/Domain/Publishing.swift` (the list without the conditions that make it nil). Restore it with `git restore --staged --worktree`. F and G are done and restored.
+**No revert is in flight.**
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
@@ -1183,13 +1183,18 @@ The first is new. The second to the sixth are the import's and export's existing
 | 23:54 | D: the list carries no frame (`Publishing.swift`); E: the ticks and the check as they were before this unit (`Support/PublishingTicks.swift`) | "✘ Test run with 72 tests in 6 suites failed after 2.118 seconds with 116 issues." | D: `theListNamesEachCalloutFrameThatGoesOut`, `theListAgreesWithTheBytesItemByItem`, the soak (105 of the 116). E: `eachExampleIsWrittenWithItsTicksItsCheckAndItsHash` |
 | 23:57 | the exchange files written to a scratch folder and compared with the ones exchanged | "✔ Test run with 4 tests in 1 suite passed after 0.766 seconds." | none. All eight `.json` files are the same bytes as in `vx-24-examples/`, which was not written to |
 | 23:58 | pieces 1 and 2 as committed; the eleven suites | "✔ Test run with 142 tests in 11 suites passed after 28.094 seconds." | none; the same one skipped |
+| 00:03 | F: the list matches takes by their words, as before piece 3 (`Publishing.swift`); G: the check does not compare the frame (`Support/PublishingTicks.swift`) | "✘ Test run with 74 tests in 6 suites failed after 2.378 seconds with 39 issues." | F: `ofTwoTakesWithTheSameWordsTheTickedOneIsNamed` (the first of the two is named), `aListIsMadeOnlyWhereTheFileTheOriginAndTheNoteAgree` (four of its cases), the soak (30 of the 39). G: `theCheckFindsWhatDoesNotHold`, three cases "was not caught": the frame gone, its colour changed, a frame on a passage that has none |
+| 00:04 | H: the list without the conditions that make it nil (`Publishing.swift`), all of them out at once | "✘ Test run with 74 tests in 6 suites failed after 2.216 seconds with 18 issues." | `aListIsMadeOnlyWhereTheFileTheOriginAndTheNoteAgree`: every one of its eighteen cases, nine edits of the note, eight of the file, and the origin of other ticks |
+| 00:05 | the three pieces as committed; the eleven suites | "✔ Test run with 144 tests in 11 suites passed after 25.589 seconds." | none; the same one skipped |
+| 00:05 | the publishing soak at 5,000 seeds | "✔ Test run with 1 test in 1 suite passed after 5.369 seconds." | none |
+| 00:05 | the exchange files written to a scratch folder again | "✔ Test run with 4 tests in 1 suite passed after 0.711 seconds." | none. The eight `.json` files are still the same bytes: nothing of the origin is in a file |
 
-`aTakeBroughtBackIsOfferedAgain` passes with A in place too: it shows the way out of the refusal and is no pin of the fault. Two cases were added to `theCheckFindsWhatDoesNotHold` after the red run and were not shown red: a frame of another colour, and a frame on a passage that has none, each caught by the check.
+`aTakeBroughtBackIsOfferedAgain` passes with A in place too: it shows the way out of the refusal and is no pin of the fault. H takes every condition out together, so it shows that each case is caught and not which condition catches it.
 
 **OWED, the orchestrator's to run in a place of their own**
 
 - the whole core package: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`, whose second half is the MCP target; alone, that target is `nice -n 10 swift test -j 4 --filter VariorumMCPTests`.
-- No compile of the app targets is owed for pieces 1 and 2: no file under `App/` calls `Publishing` or `Queries.noteForPublishing`, and the one call of `Queries.workingCopy` there (`VariorumFileImportTests.swift`) keeps its signature (searched, not compiled).
+- No compile of the app targets is owed for this unit: no file under `App/` calls `Publishing` or `Queries.noteForPublishing`, and the one call of `Queries.workingCopy` there (`VariorumFileImportTests.swift`) keeps its signature (searched, not compiled).
 
 **PROVISIONAL calls** (each with its alternative)
 
@@ -1200,17 +1205,20 @@ The first is new. The second to the sixth are the import's and export's existing
 
 **What was found on the way**
 
-- *A block with no live take is rarer than this section, and the call as it was told to her (§6), say.* Both have it that two devices which each archive another take leave the block so for a while. As `Sync/Repairs.swift` reads, the repair runs in the same transaction that lands the second device's rows (`runPostApplyRepairs`), so a library is never seen between the two. The acts that archive or delete a take refuse a block's last live one (I10), and the schema allows the state. The fault and its cure stand: the export code has always had an answer for the state, and that answer sent archived words. But she would meet the stop only in a library that came by the state some other way. The new test's comment says it as the code has it.
-- *The memo is behind the code by two lines* (its wording is not this unit's): §6's refused choices do not name `everyTakeArchived`, and what the list says does not name the callout frame.
+- *A block with no live take is rarer than this section's brief says* (§6's fourth call is corrected since). The brief has it that two devices which each archive another take leave the block so for a while. As `Sync/Repairs.swift` reads, the repair runs in the same transaction that lands the second device's rows (`runPostApplyRepairs`), so a library is never seen between the two. The acts that archive or delete a take refuse a block's last live one (I10), and the schema allows the state. The fault and its cure stand: the export code has always had an answer for the state, and that answer sent archived words. But she would meet the stop only in a library that came by the state some other way. The new test's comment says it as the code has it.
+- *The memo's §6 was behind the code* in three sentences: the refused choices, what the list names, and how it is made. They are brought level in a commit of their own.
 - *The exchange folder's ticks and check files are one line behind.* Written again, three of the examples and the edited one gain "passage 2's callout: kind “callout”, colour “blue”, emoji “💡”" among what is in the file, and the check says the same words. No `.json` and no hash changes.
 
-**What the publish sheet's batch needs to know, changed by pieces 1 and 2** (over batch 3's list, §6f; piece 3 adds to it)
+**What the publish sheet's batch needs to know, changed by this unit** (it stands over items 1, 2, 3 and 5 of batch 3's list, §6f)
 
-1. *The read is `Queries.noteForPublishing(_:postID:)`* and never `Queries.workingCopy`. Keep the value the sheet opened on.
-2. *One refusal more:* `everyTakeArchived(blocks:)`, in note order. It is thrown from the moment the sheet opens, with nothing the author did wrong, and no tick answers it. The sentence is the sheet's: it names the passage by its words (`shownTake`), and says to bring a take back.
-3. *The list names each callout frame:* `Inventory.Passage.callout`, as the file holds it. The colour is a token's name.
+1. *The read is `Queries.noteForPublishing(_:postID:)`* and never `Queries.workingCopy`. Keep the value the sheet opened on: the choices, the origin and the list are all by its ids.
+2. *One refusal more,* seven in all: `everyTakeArchived(blocks:)`, in note order. It is thrown from the moment the sheet opens, through nothing the author did, and no tick answers it, so it comes before the refusals a tick can answer. The sentence is the sheet's: it names the passage by its words (`shownTake`) and says to bring a take back.
+3. *The list's call:* `Publishing.inventory(of: decoded, origin: publication.origin, from: note)`, where `decoded` is `VariorumFile.published(from: bytes)` and never `publication.file`. It is nil where the three do not agree, which with the sheet's own values means a fault and not something to pass over.
+4. *The list names each callout frame:* `Inventory.Passage.callout`, as the file holds it. The colour is a token's name.
+5. *`publication.origin` says which is which,* in the file's order: for each passage its block and, beside each of its takes, the note's take; for each reading its `Source`. A card's "Original · Night" and the mark "no reading picks it" are made from it: `VariorumFile.Published.takes(in:)` gives the one take a reading reads in each passage, a passage's only take included, and that take's place in the passage is its place in the origin. No reading is told by its name, since two can go out under one.
+6. *`blankBlock` does not always mean that the note shows nothing there.* Where a block's live takes are all blank and the take the note shows is archived and has words, the notice is the same. The sheet looks the shown take up in the note, as it does for `readsAnotherTake`, and its sentence says that the note shows words there (the ruling on P-24-F-2).
 
-**Piece 3: the proposal, for the ruling** (nothing of it is built)
+**Piece 3: the proposal, ruled on as it stands and built** (the rulings are below)
 
 *The fault, traced in the source.* `inventory(of:from:)` walks a block's live takes in fan order and gives each published take to the first one whose words are equal. Of two takes that both read "Hold the door.", the second alone ticked, the first is named as in the file and the second as left out. The bytes are right; the list is not.
 
@@ -1249,7 +1257,7 @@ public static func inventory(
 
 *What moves:* no call of `publish` (its answer gains a field, and nothing else builds a `Publication`). Eleven calls of `inventory`, all in tests: ten in `PublishingTests.swift`, one in `PublishingSoakTests.swift`; `PublishingExample` gains `publication()` beside `file()`. None in the app.
 
-*What it cannot tell:* a note read again whose takes have moved by one, where two takes of a block have the same words. The ids then name the neighbour. It is the rule the choices already have (they belong to the one value they were made on), and the doc comment would say it of `origin` too.
+*What it cannot tell:* a note read again whose takes have moved by one, where two takes of a block have the same words. The ids then name the neighbour. It is the rule the choices already have (they belong to the one value they were made on), and the doc comment says it of the origin too.
 
 *The other shapes, and why not:*
 
