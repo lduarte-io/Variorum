@@ -2430,7 +2430,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1b, the closer's record
 
-**NOT DONE YET: everything below that is not marked DONE.** Both hosted turns have run (2026-12-25, 11:40 to 11:51 and 12:24 to 12:30); the first turn's one red is mended and shown green in the second.
+**DONE; the closing report is this record's last section.** Not done here: piece 9, moved (D-30). Both hosted turns have run (2026-12-25, 11:40 to 11:51 and 12:24 to 12:30); the first turn's one red is mended and shown green in the second.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:42)
 
@@ -2444,7 +2444,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The reds: DONE. One, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced to the test's own construction, mended as ruled (D-34, R-B8), green at 12:30.
 - The rebuild: DONE (12:08:14 to 12:08:31, "** TEST BUILD SUCCEEDED **"); the app's library kept its hash.
 - The short turn: DONE (12:24:55 to 12:30:41): "Test run with 23 tests in 4 suites passed after 5.217 seconds."
-- The closing report of pieces 1 to 8: NOT-STARTED.
+- The closing report of pieces 1 to 8: DONE (12:32).
 
 **The mends** (one line each: the file, the error, what was changed)
 
@@ -2634,6 +2634,111 @@ On `b-phone-measure` alone, by its id, booted with no window. Step 0: the three 
 So the second layer is SHOWN at both places where a stop's road was found: with it off, the stop goes past to the test's own handler and the build counts nothing; with it on, the build counts it and the test's handler never hears of it.
 
 *Crash reports:* none of this app's and no host died. Two came from iOS's own `AppIntentsLiveEntityService` (12:30:24 and 12:30:34), as in the turns before. The screen was not looked at.
+
+#### Session B1b, the closing report (pieces 1 to 8; written 2026-12-25 12:32)
+
+**Not done, first.** Piece 9, the typed comparison, is session B1c's. No software keyboard has typed into this record. The app itself has not been launched since this session's code was written: everything below that ran, ran in the hosted tests on the iOS 27.0 simulator, where the first binding, the background flush and the launch's own header are not in play.
+
+*The words:* "ran" is ran on a simulator, hosted. "Built" is compiled and never run. "Read" is read from the code.
+
+| Piece | State | What is not shown |
+|---|---|---|
+| 1, the recorder | ran; that it changes nothing the editor does, 8 edit sets, 3 runs each | its cost on the long note (session B1d) |
+| 2, Record and the seeded notes | ran: off at install, kept across a relaunch, a note outside the table leaves no trace | the launch argument; the line "opened before Record was on" (built) |
+| 3, the listener | ran: put on, taken off, put on again at a second visit; where it cannot be put on, the true difference is recorded | no test makes a replacement pass the listener by, so that a miss is COUNTED is read; the comparison under it ran by itself |
+| 4, items 1 to 5, 7 and 8 | ran | the next section |
+| 5, the stops | ran: the second layer, off and on, at the storage's final report and at the gate's question; the desync recovery and the identity audit told apart; the stop on the disk before it is passed; a real fallback to TextKit 1 marked | the first binding in the app since this session's change (it ran in session B1a's first turn); the canary's handler as the app sets it (the test sets it by hand); a stop inside the two selection callbacks or the storage's first report (read: bound the same way, and no fire site was found there) |
+| 6, the file | ran: batches, order, read back line for line; an export's sums | `export()` itself, and the flush as the app leaves the screen (both built) |
+| 7, what each change costs | ran: the three times on each change's line, median and largest in the visit's closing lines | a reading at length |
+| 8, from session B1a's notes | ran: the four attribute calls heard and counted, harmless | that none of those writes is missed |
+
+*In numbers, short made-up notes only:* the record's own part of a change was 0.07 ms at the median and 0.08 at the most in the typed visit. The timed suite, at a load of 6.99 with the hooks in place and no recorder on, read 6.5 ms a key at the top of the 100,000-word note and 8.0 at its end, inside its bounds.
+
+**What of 6.2's items 1 to 5, 7 and 8 is not whole, and why**
+
+1. *The header.* The keyboard's settings and which keyboard is in use have no public reading: the header says they are written down by hand. The revision is the code's own fingerprint (`LC_UUID`), matched to a commit by hand; this product's is `AE82A536-FA45-369F-AF67-BB921AFA8071`. The language is the phone's, with the keyboards turned on; the text view's own input language (P1, row 1) is not read.
+2. *The questions.* Whole.
+3. *The replacements.* Whole where the listener is on. The editor's attribute writes are a count and a joint range on each change's line. The names of the attributes on inserted text are not kept (decision 1).
+4. *Marked text.* Every call that is MADE is written. An ending without a call is written as UNKNOWN (below).
+5. *The selection.* Whole, but as lines of its own: a change's line does not repeat it.
+7. *The page's true difference.* Written when it differs from what was heard, or when nothing listens; else the line says "page matches".
+8. *The crossings.* Whole. A crossing of several parts is "cannot tell", with the shape it would have as one change beside it.
+
+**Each test, with its line.** Our four small suites, at 12:30 ("Test run with 23 tests in 4 suites passed after 5.217 seconds."):
+
+| Suite | Test | Its line |
+|---|---|---|
+| `MeasuringRecordTests` | `aNoteOutsideTheTableAndARecordThatIsOffLeaveNoTrace` | passed after 0.261 seconds |
+| | `recordIsOffAtInstallAndStaysAsItWasLeft` | passed after 0.002 seconds |
+| | `theAppsOwnRecordKnowsNoNoteInATestRunnersHost` | passed after 0.001 seconds |
+| | `theListenerComesOffWithTheLeavingAndAPageShownAgainIsAnotherVisit` | passed after 0.070 seconds |
+| | `whereTheListenerCannotBePutOnTheTrueDifferenceIsRecorded` | passed after 0.047 seconds |
+| | `theHeaderSaysWhatCanAndWhatCannotBeRead` | passed after 0.002 seconds |
+| `MeasuringRecorderTests` | `aVisitOfTypedEditsReadsBackLineForLine` | passed after 1.306 seconds |
+| | `theFileHoldsEveryEntryInOrder` | passed after 0.093 seconds |
+| | `whoAskedIsTold` | passed after 0.559 seconds |
+| | `marksAreToldOrToldToBeUnknown` | passed after 1.115 seconds |
+| | `aStopIsOnTheDiskBeforeItIsPassedAndTheCrossingIsCountedApart` | passed after 1.073 seconds |
+| | `aFallbackMarksTheVisit` | passed after 0.500 seconds |
+| `MeasuringRulesTests` | `theCrossingCountsTable` | with 17 test cases passed after 0.008 seconds |
+| | `theCountSplitsWhatNobodyAskedAbout` | passed after 0.001 seconds |
+| | `partsJoinIntoTheStretchTheyReplacedTogether` | passed after 0.001 seconds |
+| | `twoPagesDifferWhereTheyDiffer` | passed after 0.001 seconds |
+| | `aLongTextIsKeptByItsEnds` | passed after 0.002 seconds |
+| | `anExportAddsUpTheWholeFile` | passed after 0.001 seconds |
+| `MeasuringStopTests` | `aRealDesyncIsCountedAsOneAndTheEditorGoesOn` | passed after 0.054 seconds |
+| | `aRealAuditFailureIsCountedAsOne` | passed after 0.001 seconds |
+| | `inATestRunnersHostNothingIsBound` | passed after 0.001 seconds |
+| | `theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach` | passed after 0.058 seconds |
+| | `theSecondLayerPassesAStopInsideTheGatesQuestion` | passed after 0.051 seconds |
+
+From the first turn, on the same app's library:
+
+- `MeasuringListeningTests`: "Test run with 3 tests in 1 suite passed after 132.921 seconds." (`everyRigTakesTheSameEdits` "with 8 test cases passed after 127.648 seconds", `theControls` "passed after 5.261 seconds", `whatTheStorageIs` "passed after 0.008 seconds")
+- the eleven source-scan suites: "Test run with 34 tests in 11 suites passed after 33.906 seconds."
+- the twenty-nine editor suites: "Test run with 189 tests in 29 suites passed after 44.504 seconds."
+- `MobilePerfWalkTests`, timed: "Test run with 5 tests in 1 suite passed after 14.083 seconds."
+
+**Every file changed** (from `e8cf1554c` to `b89792107`, the last commit that changes code):
+
+- New under `VariorumMobile/Measuring/`: `MeasuringCrossing.swift`, `MeasuringEvents.swift`, `MeasuringHeader.swift`, `MeasuringPage.swift`, `MeasuringRecord.swift`, `MeasuringRecordFile.swift`, `MeasuringRecorder.swift`.
+- Changed there: `MeasuringListening.swift` (way 2 gone), `MeasuringStop.swift`, `MeasuringFence.swift` (the launch's header once the fence's check has answered), `MeasuringStart.swift` (one line, the flush as the app leaves), `MeasuringRehearsal.swift` (one line, an error's words out of a string).
+- Under `VariorumMobileTests/`: new, `MeasuringRecorderTests.swift` and `MeasuringTestSupport.swift`; changed, `MeasuringListeningTests.swift` and `MeasuringStopTests.swift`.
+- In `VariorumMobile/Features/Write/`, flagged lines only: 73 in `MobileEditorViewModel.swift`, 28 in `MobileEditorTextView.swift`, 6 in `MobileMarkdownActs.swift`.
+
+*The flagged lines, and their `#else` arms.* With the flag's lines taken out, `MobileEditorViewModel.swift` and `MobileMarkdownActs.swift` are the base's files byte for byte, and `MobileEditorTextView.swift` is but for one blank line (compared with `6408d89d6` by a script). Five places have an `#else` arm, all in `MobileEditorViewModel.swift`:
+
+| Where | Its `#else` arm, today's lines |
+|---|---|
+| the gate's question (line 2773) | `return model.shouldChangeText(in: range, replacement: text, isPaste: (textView as? MobileEditorTextView)?.isPasting == true)`, on its four lines |
+| the selection changed (2795) | `model?.settleMarkdownCaret()` |
+| the text changed (2808) | `model?.settleMarkdownCaret()` |
+| the first report (2853) | `capture.willProcess(editedMask, range: editedRange, delta: delta)` |
+| the final report (2882) | `model?.storageDidEdit(editedRange, changeInLength: delta, changedCharacters: changed)` |
+
+The others only add lines and have no arm: in the same file the recorder's property (149), the leaving's first and last lines (383, 425), the attaching (557), the arriving (684), a suppressed write (2174), the verdict (2237), the audit's two sides (2331, 2335), the final report noted (2876); in `MobileEditorTextView.swift` the three marked-text overrides (1141); in `MobileMarkdownActs.swift` who asks (41).
+
+**The D-3 check:** clean at every commit. Nothing under `App/Variorum/Shared/`, `Sources/` or `Server/`; not `VariorumMobile.entitlements`; not `MobileEditTrace.swift`.
+
+**The tip:** the code is `b89792107`; the results went in at `4cbd609e7`, and this report is the commit after it. **The product** in `App/Variorum/DerivedData/vm297-measure` is built from that code, and its three hashes are the second table above. The device `b-phone-measure` is shut down and holds that product.
+
+#### What the next sessions must know
+
+1. **Record's switch.** `MeasuringRecord.shared.isOn`, stored in the app's own defaults under `VariorumMeasuringRecord`, off until set, kept across a relaunch. The launch argument `-VariorumMeasuringRecord YES` (or `NO`) stands over the stored answer for that launch: read from the code, not run. It takes effect at the NEXT opening of a note. It has no face yet.
+2. **A note enters the table** by `MeasuringRecord.shared.seeds.add(MeasuringSeededNote(row:marker:probe:), postID:)`, on the main actor, BEFORE its editor is attached: the table is asked in `attach(textView:)`, and again in `arrive(focus:)` when there is no recorder. **The table lives in memory only,** so whatever fills it does so at every launch. No entry: no recorder, no listener, not a line. In a test, bind a record of its own with `MeasuringRecord.$inATest` (`MeasuringTestRecord`).
+3. **The listener** goes on in the recorder's `init` (`MeasuringListening.listen(on:_:attributes:)`) and comes off in its `end` (`stopListening(on:)`), the last act of the leaving. One storage takes one listener. Where `listen` answers false, the visit's first line says NOT LISTENING and each change carries the page's true difference. While it is on, the storage's class is `MeasuringListening_all_NSConcreteTextStorage`.
+4. **The file** is `Documents/measuring-record.txt`, only ever added to: nothing here clears it (Reset will need that door). It is written about a second after the first line of a batch, at every leaving, as the app leaves the screen, and before a stop is passed. `MeasuringRecord.export()` gives the whole as one text; no button calls it.
+5. **A visit's lines.** `== visit n · row … ==`; `open`; then, as they come, `asked n`, `change n`, `app write n` (the editor's own, counted apart), `selection`, `marked`, `STOP`, `unreported`, `page moved`; then `leaving`, `== end of visit n … ==` and six lines of counts: the changes and crossings; still ours, missed and the attribute calls; the questions and the first binding; the stops; the times; the fence. A new kind of line is a case of `MeasuringEvent` and its words in `MeasuringWords`; the header's `format` and `instrument` numbers go up when they change, and its "probes: none in this build" is a fixed text.
+6. **Three facts for whoever reads her record.**
+   - *Marked text can end unseen.* A word put in over it, a Backspace in it and a key typed over it each end it with none of the three calls made. The record writes "no call was seen to do it: UNKNOWN".
+   - *"NOT ASKED FOR" over marked text is not always an unasked change.* The question can name the caret while UIKit replaces the marked word: the line then reads "NOT ASKED FOR: question n was about another change". What range a real keyboard names there is not shown.
+   - *The lines stand in the order things ended and carry the time they began.* Read them by their times. **Left for a later session:** one sentence in the header saying so.
+7. **The hashes.** A change to any test moves the LAUNCHER's hash, by its signature alone. `VariorumMobile.debug.dylib` is the one that says whether the app's code moved.
+8. **A script that halts on "STOP: "** has to leave out "STOP: editor stop": a stop that is passed is written so, the fallback's too.
+9. **A test that asks the gate keeps its model.** The text view holds its delegate weakly, and with the model gone the question is asked of nobody.
+10. **Not shown,** to be said wherever this record is read: anything typed by a software keyboard (autocorrection, a grey completion, dictation, a paste, a drag); a stop inside the two selection callbacks or the storage's first report; the page's attributes; any iOS but 27.0 on a simulator.
+
+*This session's own estimate of its token count:* about 345,000.
 
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 
