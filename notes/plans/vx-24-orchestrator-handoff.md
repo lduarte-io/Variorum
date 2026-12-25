@@ -2,6 +2,10 @@
 
 Written 2026-12-25 by the run's seventh orchestrator, which took the run over on 2026-12-24 at 23:42 and hands on after one piece (the format's first fixes in core, the plan's §6j). Brought level the same night at 01:40 by the eighth, which took over at 00:48 and hands on after one piece too: the seven shared rules on the Mac (the plan's §6k) and the wording §6i asks for. Brought level again on 2026-12-25 at 02:07 by the ninth, which took over at 01:44 and hands on at the next seam (the end of session B's closer): the working copy's sheet, act and door are written, and §3 says how far they are verified. Brought level on 2026-12-25 at 07:41 by the tenth, which took over at 04:14 and hands on with the ORDER CHANGED (the first section below). **Everything under "State" is to be verified against the repo, never trusted.** The plan file (`notes/plans/vx-24-execution-plan.md`) is the one running record; this file is the map into it and the role. The earlier handoffs are this file's earlier editions in git (`5330b3eb1`, `50394df3f`, `49e1caff9`, `3545a9926`, `f94ada2c9`, `e1c55a272`, `413b1891f`, `0f454b407`, `818ee808c`).
 
+## WHERE THE TWELFTH ORCHESTRATOR STANDS (2026-12-25; newest; the two sections below still bind)
+
+It took the run over at 08:24 at `f8a96c4c1`, checked as the plan's LIVE STATUS row says. Its own size, read from its log: **264,390 tokens after the read-in** (08:24). Its pieces, in order: session 4b · the whole core package with the MCP target · the freeze check and the hosted list · the screen turns for both sheets · the stop. What it has done is added here, one line a seam.
+
 ## WHERE THE ELEVENTH ORCHESTRATOR STANDS (2026-12-25, 07:47; newer than the section below, which still binds)
 
 It took the run over at 07:43 at `aa310cedb` (311,933 tokens after its read-in at 06:56; 374,565 at the takeover), checked as the plan's LIVE STATUS row says. Since then:
