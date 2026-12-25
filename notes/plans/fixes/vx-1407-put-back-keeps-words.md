@@ -1,10 +1,43 @@
 # VX-1407 — a paragraph typed on one device into a note the other device deletes and then puts back is not lost
 
-**STATUS: OPEN (2026-12-24) — A DESIGN READ ONLY, AND THE DESIGN BELOW IS NOT TO BE BUILT AS WRITTEN: she chose the behaviour and put the rule underneath in question (section 4, 2026-12-24).** `/architect-phase`, one ticket. Branch `vx-1407-put-back-keeps-words`, worktree `~/dev/variorum-vx-1407` (the Pro), made from `vx-1334-lost-reply-change` and not from `main` (section 1 says why). Cast: Fable orchestrates and designs; an `opus-reviewer` reads the design cold. No builder, no change under `Sources/`, no `Sync/` slot and no stage claim until the three conditions of section 5 are met.
+**STATUS: RESTING (2026-12-24, at her word). The design read is done, nothing is built, and the design in section 3 is not to be built.** She chose the behaviour, questioned the rule, and after a review of row sync leans to a different rule, which is VX-1443 and waits for a conversation she wants to have. Branch `vx-1407-put-back-keeps-words`, worktree `~/dev/variorum-vx-1407` (the Pro), made from `vx-1334-lost-reply-change` and never merged. This effort holds no `Sync/` slot and no stage claim, and nothing of it runs.
 
 ## FOR A LATER READER
 
-*Written at the closeout. Until then: section 8 (LIVE STATUS) is the state; sections 2 to 4 are the mechanism, the design and her rulings as they stand.*
+*Written 2026-12-24 at 23:35, when the effort came to rest. Read this in place of the file; everything below is the day's working record.*
+
+**The bug.** Deleting a note writes a "deleted" mark on the note and on every row under it, on one shared time stamp, and each mark syncs as a row of its own. Put back clears the marks that device holds, row by row; no other device is told "this note was put back". So a row another device marked, or marks late, stays deleted under a live note (section 2; `Sync/Repairs.swift` `writeResolvedRow`, `Operations+Container.swift` `restoreContainerRows`).
+
+**Shown by a test** (two test devices, a test double of the server; never a real device):
+
+- VX-1407, a paragraph typed on the other device ends in neither the note nor the Trash: `LostReplyEdgeTests/aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` on VX-1334's branch, "Test run with 1 test in 1 suite passed after 0.409 seconds with 2 known issues."
+- VX-1431, a note deleted, put back and then edited before the other device syncs ends empty on both, its paragraphs alive on no screen: this effort's throwaway test on the 1.7 commit `a5b970bd1`, "Test run with 1 test in 1 suite failed after 1.917 seconds with 16 issues.", its control whole.
+
+Everything else here is read from code unless a test is named beside it.
+
+**Her rulings, all 2026-12-24.**
+
+- About 15:15: "comes back by itself is the only thing that makes sense from a product perspective" and "I don't think that we should contort ourselves unnecessarily."
+- About 22:57, after a review of row sync: "I do think that we should do the one mark per delete if both of them rank it first" and "i feel like I need to talk this through with another session later."
+- About 23:31, on building a small repair for the emptied note first: "let's pause on further changes. you can make this a high priority ticket, but since more changes are coming, I don't see the need for this urgently and this wave already has a lot going on."
+
+The earlier ones are in section 4.
+
+**Where it rests. Nothing is built.**
+
+- The behaviour is ruled: what went down with a note comes back with it, by itself.
+- The rule is not. She leans to "one mark per delete" (a delete marks only the thing she deleted; what is inside hides and returns with it): **VX-1443**, Needs Lillian, its design not commissioned. Two readers who built none of sync each reached it before reading this effort's side; they differ on how it is stored.
+- **Section 3 is the design that was not built** (a per-device record of undone deletes, with special readings where rows meet). Three cold reads each found a blocker or majors in its newest text (3.11 to 3.13). Use it as a map of the cases; do not build from it.
+- **VX-1431** is High with no fix. A small repair was written up and not read or built; it does not close the case when the note's row and its contents arrive in two downloads (section 8, the 19:39 entry).
+- **VX-1407** is Needs Lillian; one mark per delete would cure it.
+
+**Read first**, with the planning records of the wave of 2026-12-23, outside this repository: the review's one page for her; the two readers' pages and replies; this effort's page on the small repair; the 26 cases (thirteen from this effort, thirteen from VX-1334), each with its steps, what she sees, where her words end and whether it was run.
+
+**If the rule's design is commissioned:** tests first, each of the 26 cases a failing test before any fix; and it settles how the rule is stored, libraries holding deletes whose kind cannot be told, whether the cleanup can erase a put-back another device already had accepted, and what stays uncured after a lost reply. It changes what a delete mark on a row inside something means on the wire: a SyncSpec §12 event.
+
+**Tickets filed here:** VX-1431, VX-1420 (High), VX-1418, VX-1421 (Medium), VX-1419 (Low). Neighbours: VX-1436, VX-1437, VX-1440 (from VX-1334), VX-1414.
+
+**The branch** is never merged. It holds this record and three cold-read files under `notes/plans/vx-1407/`, and no code.
 
 ## 1. Kickoff, for a fresh session
 
@@ -527,6 +560,8 @@ The design read builds nothing and runs nothing. If a filtered headless test is 
 | 0k | The stop: the wave's coordinator told, with this file's path | DONE (2026-12-24) |
 
 **2026-12-24, 19:20 to 19:26 — her answer, and the two-sided argument.** Her answer to P-1407-1 is in section 4: the behaviour is chosen, the rule is in question, nothing is built from section 3 as written. At the wave coordinator's asking this session wrote the neutral list of every case found in this corner (this effort's and VX-1334's) and then its own side of the argument, both in the wave's planning records. Next: each side reads the other's and replies; one page goes to her. Whatever rule she chooses gets its own design and cold reads before any build; section 3 stays as the record of the per-device design and of what three readings found in it.
+
+**2026-12-24, 23:35 — at rest, at her word.** Her words of about 22:57 and 23:31 are in FOR A LATER READER. No new work starts in this round of efforts: the rule's design is not commissioned, and the small repair for VX-1431 is neither read cold nor built. VX-1431 set to High and VX-1407 to Needs Lillian on the board. This effort holds no slot and nothing of it runs.
 
 **2026-12-24, 20:22 — where the effort rests.** The review of row sync is written and with her. Both cold readers, each before reading this effort's side, arrived at the rule this effort put forward in section 4: a delete marks only the thing she deleted, and what is inside hides and returns with it. They differ from this effort, and from each other, on how the rule is stored. This effort corrected their pages for fact only. What waits on her, in the order it is put to her: whether to take that rule and commission its written design; whether part 1 of D-11 (VX-1431's fix, with the correction below) may be read cold and built ahead of that design; and VX-1334's tag question. P-1407-2 and P-1407-3 fall away if she takes the rule and are otherwise still open. **Nothing is built.** If she commissions the design it is this effort's to write, tests first, with four points settled in it that the readers named: how the rule is stored (marks kept privately on each device, or no marks on the rows inside at all); libraries that already hold deletes whose kind cannot be told; whether the cleanup can erase a put-back another device has already had accepted; and what stays uncured after a lost reply. Section 3 below is then the record of the design that was not built, and of what three readings found in it. A session that writes the new design should be a fresh one: this one has run since the kickoff.
 
