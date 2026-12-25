@@ -640,6 +640,59 @@ struct MCPTrailHandModelTests {
         #expect(drag.dragging == nil && !drag.inFlight(in: trail))
     }
 
+    /// **RED ON OLD** (only the closure that makes the payload said a row was in
+    /// flight, and SwiftUI does not run it again for a row's next drag: neither
+    /// half stood, so there was no line and nowhere to land). A row's drag ends;
+    /// the same row's session speaks again and no payload is made. By either of
+    /// its words the halves stand and the line shows, a later word moves
+    /// neither, and the end takes both down.
+    @Test func aRowDraggedAgainIsInFlightByItsSessionAlone() throws {
+        var trail = MCPTrail()
+        trail.record(write: receipt(note: "n1"), at: at)
+        trail.record(write: receipt(note: "n2"), at: at.addingTimeInterval(1))
+        let n2 = try #require(trail.entries.first?.id)
+        let n1 = try #require(trail.entries.last?.id)
+        let drag = MCPTrailDragState()
+        drag.began(n2)
+        drag.dragSessionUpdated(.ended(.cancel), of: n2)
+        for word in [DragSession.Phase.initial, .active] {
+            #expect(!drag.inFlight(in: trail), "before \(word): no row is in flight")
+            drag.dragSessionUpdated(word, of: n2)
+            #expect(drag.inFlight(in: trail), "\(word): the row is dragged again, and its halves stand")
+            drag.targeted(.after(n1), true)
+            drag.dragSessionUpdated(.active, of: n2)
+            #expect(drag.lineEdge(on: n1, in: trail) == .bottom, "\(word): the line under the last row")
+            drag.dragSessionUpdated(.ended(.cancel), of: n2)
+            #expect(drag.dragging == nil && drag.target == nil, "\(word): the drag is over")
+        }
+    }
+
+    /// **RED ON OLD, but for the word after the drop** (the old state heard no
+    /// word but the end, and took any row's end for its own drag's). The Open
+    /// list's rule, on this section's own state: a word after the drop starts
+    /// nothing, the row's next drag is heard whichever came first, the drop or
+    /// the session's end, and another row's late end does not end it.
+    @Test func aDropEndsItsOwnDragAndNeverTheNext() {
+        let (row, other) = (UUID(), UUID())
+        let drag = MCPTrailDragState()
+        drag.began(row)
+        drag.ended()  // the drop, as `MCPTrailDropDoor.perform` tells it
+        drag.dragSessionUpdated(.active, of: row)
+        #expect(drag.dragging == nil, "a word after the drop starts nothing")
+        drag.dragSessionUpdated(.ended(.copy), of: row)
+
+        drag.dragSessionUpdated(.active, of: row)
+        #expect(drag.dragging == row, "the next drag of the same row is heard")
+        drag.dragSessionUpdated(.ended(.copy), of: row)
+        drag.ended()  // the drop, told after the end
+        drag.dragSessionUpdated(.active, of: row)
+        #expect(drag.dragging == row, "the drop came after the end: the next drag is heard the same")
+
+        drag.dragSessionUpdated(.initial, of: other)
+        drag.dragSessionUpdated(.ended(.cancel), of: row)
+        #expect(drag.dragging == other, "a row's late end does not end another's drag")
+    }
+
     /// P-1: her hand's doors are declared once — the ✕ on the section's surface
     /// list, the right-clicks on its context list — and the guide's "the row's
     /// text and its icon are its two doors" list is unchanged.

@@ -27,7 +27,8 @@
 //  `.draggable(item.postID)` and the Bookcase's book row took
 //  `.onDrop(of: [.plainText])`: `everyDragHandsADeclaredToken`,
 //  `everyTargetThatTakesTextIsNamed`, `aBooksRowTakesANotesTokenThroughItsOneHandler`,
-//  `aNotesRowSaysItsNoteWheneverItIsDragged` (the payload's closure said it),
+//  `aNotesRowSaysItsNoteWheneverItIsDragged` and
+//  `whatIsInFlightIsSaidByTheDragsSession` (the payload's closure said it),
 //  `aNotesRowDroppedInANotesTextLeavesItsWordsAlone` (the id stood in the
 //  text) and `aNotesRowDroppedOnAnImportDoorMintsNothing` (a note, and a
 //  snippet, whose whole text was the id). `noTokenIsText` and
@@ -149,7 +150,7 @@ struct DragPayloadTests {
                typedBy: ("DragChipCanvas.swift", "struct ChipDragSource<Payload: Transferable, Chip: View>")),
         Source(file: "ReorderLineList.swift", hands: "state.began(index)",
                typedBy: ("ReorderLineList.swift", "func began(_ index: Int) -> ReorderRowToken")),
-        Source(file: "SidebarView.swift", hands: "return OpenNoteDragToken(",
+        Source(file: "SidebarView.swift", hands: "OpenNoteDragToken(noteID: noteID, listID: openListDrag.listID)",
                typedBy: ("SidebarView.swift", "struct OpenNoteDragToken: Codable, Transferable")),
         Source(file: "ShelfView.swift", hands: "payload: payload",
                typedBy: ("ShelfView.swift", "let payload: () -> BookcaseDragToken")),
@@ -354,6 +355,26 @@ struct DragPayloadTests {
                 "the session's words say the note: \(words.map(\.argument))")
         let said = try Self.sites(#"\bannounce\s*\("#).filter { $0.argument == "noteID" }
         #expect(said.count == 1, "and nothing else says one (\(said.map(\.place)))")
+    }
+
+    /// **RED ON OLD** (the Open row's and the AI section's rows said they were in
+    /// flight as their payload was made, and nowhere else). What a held drag is
+    /// judged by, and what lets a list's own drops stand, is said by the drag's
+    /// session at every word. The two lists' payloads say nothing; the
+    /// Bookcase's still do, beside its session.
+    @Test func whatIsInFlightIsSaidByTheDragsSession() throws {
+        let text = Dictionary(try Self.files().map { ($0.name, $0.text) }, uniquingKeysWith: { $0 + $1 })
+        for (file, words, count) in [
+            ("SidebarView.swift", "openListDrag.dragSessionUpdated(session.phase, of: noteID)", 1),
+            ("MCPTrailSection.swift", "drag.dragSessionUpdated(session.phase, of: entry.id)", 1),
+            ("BookcaseStrip.swift", ".saysBookcaseDrag(.shelf(shelf.id), to: model)", 2),
+            ("ShelfView.swift", ".saysBookcaseDrag(.book(reading.id), to: model)", 1),
+            ("SidebarView.swift", "openListDrag.began(", 0),
+            ("MCPTrailSection.swift", "drag.began(", 0),
+        ] {
+            let found = (text[file] ?? "").components(separatedBy: words).count - 1
+            #expect(found == count, "\(file) says `\(words)` \(found) times (\(count) wanted)")
+        }
     }
 
     /// The pasteboard a drag of `payload` offers: its own exported types.

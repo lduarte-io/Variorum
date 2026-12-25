@@ -769,6 +769,59 @@ struct OpenListDropDoorTests {
         #expect(state.dragging == nil)
     }
 
+    /// **RED ON OLD** (only the closure that makes the payload said a row was in
+    /// flight, and SwiftUI does not run it again for a row's next drag: none of
+    /// the list's drops stood, so there was no line and nowhere to land). A
+    /// row's drag ends; the same row's session speaks again and no payload is
+    /// made. By either of its words the drops stand and the line shows where the
+    /// drop would land, a later word moves neither, and the end takes both down.
+    @Test func aRowDraggedAgainIsInFlightByItsSessionAlone() {
+        let ids = ["a", "b", "c", "d"]
+        let state = OpenListDragState()
+        state.read(reading())
+        state.began("a")
+        state.dragSessionUpdated(.ended(.cancel), of: "a")
+        for word in [DragSession.Phase.initial, .active] {
+            #expect(!state.dragInFlight(among: ids), "before \(word): no row is in flight")
+            state.dragSessionUpdated(word, of: "a")
+            #expect(state.dragInFlight(among: ids), "\(word): a is dragged again, and the drops stand")
+            state.targeted(.before("c"), true)
+            state.dragSessionUpdated(.active, of: "a")
+            #expect(state.lineTop(rows: ids, rowHeight: 30) == 59, "\(word): the line at c's top")
+            state.dragSessionUpdated(.ended(.cancel), of: "a")
+            #expect(state.dragging == nil && state.target == nil, "\(word): the drag is over")
+        }
+    }
+
+    /// **RED ON OLD, but for the word after the drop** (the old state heard no
+    /// word but the end, and took any row's end for its own drag's). A drop ends
+    /// its drag before the session has said its last word: a word after it
+    /// starts nothing, or the drops would stand over a list at rest. The next
+    /// drag of the same row is heard, whichever of the two ended the last one
+    /// first; and another row's late end does not end it.
+    @Test func aDropEndsItsOwnDragAndNeverTheNext() {
+        let ids = ["a", "b", "c", "d"]
+        let workspace = workspace(ids)
+        let state = OpenListDragState()
+        let token = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
+        state.began("a")
+        #expect(OpenListDropDoor.perform([token], onto: .before("c"), state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.active, of: "a")
+        #expect(state.dragging == nil, "a word after the drop starts nothing")
+        state.dragSessionUpdated(.ended(.copy), of: "a")
+
+        state.dragSessionUpdated(.active, of: "a")
+        #expect(state.dragging == "a", "the next drag of the same row is heard")
+        state.dragSessionUpdated(.ended(.copy), of: "a")     // the end told first…
+        #expect(OpenListDropDoor.perform([token], onto: .end, state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.active, of: "a")           // …and the row dragged once more
+        #expect(state.dragging == "a", "the drop came after the end: the next drag is heard the same")
+
+        state.dragSessionUpdated(.initial, of: "b")
+        state.dragSessionUpdated(.ended(.cancel), of: "a")
+        #expect(state.dragging == "b", "a's late end does not end b's drag")
+    }
+
     /// The source's session end and the drop's action may arrive in either
     /// order; the drop lands either way, because the action names its OWN row
     /// and `land` decides on the payload. A guard (green on both sides of R-Z
@@ -889,8 +942,8 @@ struct OpenListDragFaceTests {
     /// Transferable `dropDestination(for:action:isTargeted:)` named by its
     /// note, the end zone a drop of the same kind, each landing through the
     /// door with its settle (no animation argument — the door's default). The
-    /// source keeps its half: the payload's evaluation arms the drag and the
-    /// drag session's end clears it. And none of what P-U2d-1 dropped remains
+    /// source keeps its half: the drag's session says which row is in flight, and
+    /// its end clears it. And none of what P-U2d-1 dropped remains
     /// on the list — the macOS 26 session form, the move configuration, a
     /// legacy drop, U2b's instrument.
     @Test func eachRowIsATargetedDropOnMainsRoadAndNoSessionFormRemains() throws {
@@ -908,9 +961,9 @@ struct OpenListDragFaceTests {
 
         #expect(row.contains(".modifier(OpenListRowDrop(state: openListDrag, noteID: noteID"),
                 "each Open row is its own drop, named by its note")
-        #expect(row.contains("openListDrag.began(noteID)"), "the payload's evaluation arms the drag")
-        #expect(row.contains(".onDragSessionUpdated {") && row.contains("openListDrag.dragSessionUpdated("),
-                "the source's drag session reaches the list's state (its end clears the drag)")
+        #expect(row.contains(".onDragSessionUpdated {")
+                && row.contains("openListDrag.dragSessionUpdated(session.phase, of: noteID)"),
+                "the source's drag session reaches the list's state, with the row's own note")
         #expect(endZone.contains(".modifier(OpenListEndZoneDrop("), "the end zone is a per-zone drop")
         // VX-424 — edited in place: the row's own drop names `.before(noteID)`
         // (the same slot `.row(noteID)` named — it stays as the row's floor
