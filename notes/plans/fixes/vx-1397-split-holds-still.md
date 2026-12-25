@@ -886,7 +886,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Not done so far: no pin of this batch has been seen green on the fix; `SideColumnRestsTests` has never run; the mended pins have never run. Of the existing pins only the twelve timed types have been run on the fix (leg 2a).*
+*Not done so far: no pin of this batch has been seen GREEN on the fix, and of the existing pins only the twelve timed types have been run on it. Legs 2b and 3 are owed, and the walk. The red side is complete.*
 
 | Piece | State |
 |---|---|
@@ -895,9 +895,11 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The mechanism | **CONFIRMED IN THE RUNNING SHELL** (leg 1, 17:57): the column went round the very seven places the off-screen program had gone round (below) |
 | The gate | RULED (`cef507023`): fix 2. Its condition, that the shell agree, is met |
 | The fix | COMMITTED, `3373ff7fe`, `917c524f8` and `402e4c272`, one file: `Core/Views/SideColumn.swift`. Unchanged since |
-| Leg 1, today's code | RAN 17:57 to 17:59 and DID NOT END BY ITSELF: one case red by name, then the test host hung in the case's own clean-up. Traced and mended, below |
+| Leg 1, today's code, the first form of the pins | RAN 17:57 to 17:59 and DID NOT END BY ITSELF: one case red by name, then the test host hung in the case's own clean-up. Traced and mended, below |
+| Leg 1 again, today's column, the mended pins | RAN 18:20 to 18:29 (by the orchestrator, from `old-2`) and ENDED BY ITSELF: `✘ Test run with 20 tests in 5 suites failed after 470.975 seconds with 27 issues.`, "verdict: held the front", no restart, no crash report. RED BY NAME case by case, as the table below said |
 | Leg 2a, the fix | GREEN (18:02 to 18:05, run by the orchestrator from `new`, a quiet Mac, the app in front): `✔ Test run with 95 tests in 14 suites passed after 147.712 seconds.` |
-| The pins | MENDED and compiled (`5b75c6157`), NOT RUN: one shared helper, `VariorumTests/ColumnTurns.swift` |
+| The pins | MENDED (`5b75c6157`) and RED on today's column without hanging the host: 26 loops entered in the shell, every one ended by the pin's own count at 400 places; the 20-second watch and the outside watcher never acted. Not yet green on the fix |
+| The comments | DONE (`0a2b7889a`): `SideColumn.swift` and `SeamGrip.swift` say what is true now. No code moved: with comments left out, both files are the same text as in `new-2`'s tree, and the tree compiles |
 | Leg 2's list | `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
 **No build of this batch is running, and no revert is in the tree.** Under `App/Variorum/DerivedData/vx1397-v1435-variants/`, **the turns still owed run from `old-2` and `new-2`**; `old` and `new` hold the first form of the pins and are kept only as what leg 1 and leg 2a ran.
@@ -913,23 +915,37 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **One revert, named before it started; built once and UNDONE at 18:12: R-old.** `old-2` is this branch's tree with `App/Variorum/Variorum/Core/Views/SideColumn.swift` put back to `3373ff7fe~1`, built once, its products set aside, and undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
 
-**The turns still owed** (exact commands in the head of `notes/plans/vx-1397/v1435-run.zsh.txt`):
+**The turns** (exact commands in the head of `notes/plans/vx-1397/v1435-run.zsh.txt`; leg 2b's was dry-run against a stub: `new-2`, 160 types):
 
 | Leg | Products | What | `@Test` | Minutes | Expected |
 |---|---|---|---|---|---|
-| 1 again | `old-2`, the watcher at 30 s of a still log | `SideColumnRestsTests`, `PagedReadBesideANoteTests`, `SplitPaneLivenessTests` | 15 | 9 | RED by name, case by case, and the run ENDS BY ITSELF with its close line. The table below |
-| 2b | `new-2` | the 160 types that judge no time | 974 | 21 | green |
-| 3 | `new-2` | `SplitPaneOverdrawTests`, `SplitBookTests` | 3 | 8 | RED for U3 as today, to batch 0's numbers |
+| 1 again, **RAN** | `old-2` | `SideColumnRestsTests`, `PagedReadBesideANoteTests`, `SplitPaneLivenessTests` | 16 | 8 | RED by name, and the run ended by itself |
+| 2a, **RAN** | `new`, the same app | the 12 types that judge a time by the clock | 91 | 3 | GREEN |
+| **2b, owed** | `new-2` | the 160 types that judge no time | 974 | 21 | green |
+| **3, owed** | `new-2` | `SplitPaneOverdrawTests`, `SplitBookTests` | 3 | 8 | RED for U3 as today, to batch 0's numbers |
 
-**What leg 1 should show, case by case** (written before it runs; "red" is "never came to rest", on paper and off screen):
+**What leg 1 showed, against what was written before it ran.** Nothing went the other way. *(Evidence: `notes/plans/vx-1397-screens/runs/v1435/old-2`, local; the orchestrator's account is `vx-1397-orchestrator-look.md`, section 14.)*
 
-| Test | Red | Green |
+| Test | Written before | Shown |
 |---|---|---|
-| `SideColumnRestsTests.atEveryWidthAPaneCanHave` | both edges: about 14 widths leading, 20 trailing | none |
-| `PagedReadBesideANoteTests.theThreePressesLeaveTheAppAnswering` | the laptop's even split in every form, the large window with its divider at 0.77 and 0.76, the column at 500 | the large window's even split, the divider at its floor (0.85), the column at 240 |
-| `….theColumnBroughtBackOverThePagesRests` | brought back, both voices | folded away |
-| `….aBooksPagesLeaveTheAppAnswering` | at 519: Study with the navigator at 250, 300, 360, Terminal perhaps at 300 and 360; at 560: 300 and 360; at 600: 360 | the navigator at its first width, everywhere |
-| `SplitPaneLivenessTests` | `aWaitingPanesPagesListenToNoArrow`, both ways | the other ten |
+| `SideColumnRestsTests.atEveryWidthAPaneCanHave` | red at both edges, about 14 widths leading and 20 trailing | RED: 14 and 19 |
+| `PagedReadBesideANoteTests.theThreePressesLeaveTheAppAnswering`, 18 cases | red: the laptop's even split in every form, the large window at 0.77 and 0.76, the column at 500 | RED, those twelve: both voices, either pane, 3 and 60 blocks, the other pane waiting or not |
+| | green: the large even split, the divider at its floor, the column at 240 | GREEN, those six |
+| `….theColumnBroughtBackOverThePagesRests` | red brought back, green folded away | the same, both voices |
+| `….aBooksPagesLeaveTheAppAnswering`, panes of 519, 560, 600 | Study: 250 at 519; 300 at 519 and 560; 360 at all three. Terminal: 300 at 560, 360 at 560 and 600, and "perhaps" both at 519 | Study as written. Terminal as written, and NOT at 519, where the navigator is at its least. At its first width: rests everywhere |
+| `SplitPaneLivenessTests` | `aWaitingPanesPagesListenToNoArrow` red both ways, the others green | the same; the others are ELEVEN (the table had said ten) |
+
+**A second surface has the fault, and it is measured:** a book's Read ▸ Pages beside a note, once its navigator is dragged wider than its first width. On the released code it freezes the app as Read's pages do. VX-1435 names both. The same fix covers both; its green is leg 2b's.
+
+**What the closeout still owes from this batch:**
+
+- Legs 2b and 3, then the orchestrator's walk: the three presses in a split, both panes, long and short notes, both voices; a book's Read ▸ Pages beside a note with its navigator dragged wide; and what no pin holds, by eye: the contents column and the side panel sliding in and out, and each dragged by its line.
+- `Features/BookView/BookMastheadTitleLine.swift:11–12` still says "`SideColumn`'s fixed `.frame(width:)`". The panel now fills the width its row gives it (`.frame(minWidth: 0, maxWidth: .infinity)`), and still centres what is too wide for it. One line, in the closeout's comment sweep.
+- The author is told what she can see: where a row is too wide for its room, the contents column (or the navigator, or the side panel) is narrower than before and never wider (one note in pages in a window of 700: about 251 where it was 340).
+- A contract line in `notes/SurfaceContracts.md`, with the split's (which has none yet): a side column's width comes from the room its row is offered.
+- `notes/TEXTKIT2_NOTES.md` holds the project's measured SwiftUI facts, and three were measured here on macOS 27.0.1, for whoever closes to weigh: a layout that stores a measured width and reads it back can keep the main thread for ever, inside one pass of the run loop; `.frame(maxWidth: .infinity)` offers its content the content's own width, so each one between a fixed frame and a row lets an overflowing row grow once more; and a CLOSED window's views still answer to `@AppStorage`, so a test takes the views out before it puts a setting back.
+- Blocks' own copy of the width rule (`BlocksWorkbenchView.swift:108`) still feeds itself from the width it took. It rests; it is U3's.
+- To delete once every leg is read: `App/Variorum/DerivedData/vx1397-v1435-variants/` (four products, local).
 
 #### Leg 1 on today's code (17:57 to 17:59), and what hung
 
