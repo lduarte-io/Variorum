@@ -6008,8 +6008,7 @@ Each was checked against the code beside it first:
   `mobile-round-2.md` §15 and `MobileTrashTests`' header: SwiftUI does not observe such a getter, so the dialog never presents.
 - **Row 9, when the shell mends:** `MobileKeyboardFloor.lift` is the page's foot less the keyboard guide's top, so a guide that is short by as much gives nothing to mend.
 
-**Seen beside row 3 and left, since no row names it:** `MobileShelfLayout.swift`, at `writingLineCap`, "This is about WRAPPING, never about holding several paragraphs". It is said of the line cap,
-and a pasted capture does hold several.
+**Beside row 3, at the orchestrator's word** (`5ebc7728b`): `MobileShelfLayout.swift`, at `writingLineCap`, said the same of the line cap and is corrected in step; the same command then says "comment-only: YES — 5 changed Swift file(s), each identical with comments stripped".
 
 #### For the gate: this run's own tests, counted from the code after piece 1
 
