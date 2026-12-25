@@ -6019,6 +6019,89 @@ Nine tests in seven classes. `CaptureBoxTapCase`, the case they share, holds non
 In `MobileShellView.swift`, `MobileLibraryView.swift`, `MobileStarredView.swift` and `MobileTiming.swift` this run's lines are calls alone, and a `grep` for the box and its caret found no comment there
 that the run made false.
 
+### 10.26 The sanity pass over the commits no review round read (a fresh session; it reads and reports; it changes no line of code)
+
+**Who you are.** A fresh Opus implementer, one session, reading cold. Stage 2's review ladder ran one round at the
+base `b47e36a98` (§14.3): no blocker and no major. By that round's condition 1, every commit after the base that no
+later round read gets one implementer's sanity pass and the orchestrator's own line-by-line check before the ladder
+is called closed. This is that pass. You have none of the earlier sessions' context, and that is the point: say
+what you find, not what a record says is there.
+
+**Read first, and no more of this record than this** (it is very long; never read it whole, and do not read the
+orchestrator's handoff): `CLAUDE.md`, "Comments in code (VX-1141)" and "Phase execution"'s hallucination guard
+(loaded with you). In this record: FOR A LATER READER; §2; in §10.9 "What must stay exactly as it is" and "The
+edge"; in §14.3 its head and the dispositions' table; in §10.21 "Piece A", "Piece B", "Piece C" and closing rulings
+1 to 5 and 19 to 21; in §10.22 "Piece A, the test" and "Piece B, the reader"; §10.24 whole, with the architect's
+rulings at its end; §10.25 whole; this section.
+
+**The commits, each read whole, every changed line** (`git show <sha> -- <path>`; the code beside a changed
+comment is read in the file, never taken from the old comment):
+
+| # | Commit | What it is |
+|---|---|---|
+| 1 | `fab6166f1`, under `App/` | The third test of the rise class |
+| 2 | `edea82d47`, `notes/plans/fixes/vm-296-keyboard-log.py` | The log reader's checks |
+| 3 | `9560634e4`, under `App/` | The comparison's code off the branch |
+| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, under `App/` | The comment pass |
+| 5 | `db9d4a107`, under `App/` | Two sentences of `MobileShelfLayoutTests.swift` |
+| 6 | `c2a2fbb0f`, under `App/` | Three helpers of the probe removed |
+| 7 | `f7224be80`, under `App/` | One branch in the rise test's line about the shell's mend |
+
+The merge of main (`9d17c8760`) is not yours to review: main's code had its own review. Check one thing of it:
+that it changed no file under `App/Variorum/VariorumMobile/`, `VariorumMobileTests/` or `VariorumMobileUITests/`.
+
+**What each is held to.** Answer each question with yes or no and the line that shows it.
+
+1. *The test.* Does it do what §10.21's Piece A asks and no more? Is the judged rule fed the heights of the right
+   rise, and can it pass when it should fail? Are its premises worded PREMISE? For every combination of its inputs
+   (each height present or missing, larger, equal or smaller), is the sentence it prints true of them (commit 7
+   among it)?
+2. *The reader.* Is each of Piece B's five changes made as asked, and is nothing else changed in what the reader
+   counts? Can a tap that was counted before now be dropped, or a spoiled one counted, for a reason the brief does
+   not give? Does what it parses match what the tests print (the print sites as they stood: `git show
+   9560634e4^:App/Variorum/VariorumMobileUITests/MobileOtherAppKeyboardUITests.swift`)?
+3. *The removal.* Is everything `e781300f1` added under `App/` either gone or still read by something that stands
+   (name each survivor and its reader)? Did the removal change anything of what stays? Does any tracked file under
+   `App/`, `Sources/` or `Tools/` still name what was removed?
+4. *The comment pass.* Run `Tools/comment-only --base 9560634e4 -- App/Variorum` yourself from the worktree's root
+   and quote it; it will name `MobileTapProbe.swift` (commit 6) and `MobileCaptureBoxRiseUITests.swift` (commit 7),
+   which are code by ruling, and must name no other file. Then, comment by comment:
+   - Is every changed or new sentence true of the code beside it, as that code stands now?
+   - Is every pointer the pass put in or changed right: each ruling id, each `QUESTIONS #n`, each `notes/` path and
+     section, each identifier in backticks? Open the thing pointed at; an id that cannot be found is a finding.
+   - Was a test's ORACLE explanation or a measured UIKit mechanism note removed or weakened? List each removal of
+     more than a line with what it had said and whether anything necessary went with it.
+   - Does any comment in the ten files still say that the tap's wait is the system's, iOS's or the keyboard's own,
+     or call `testTheBoxOpensOnceAfterANotesKeyboard` a pin or red on the old tree?
+   - What does the comment rule still put out that the pass left in those files (dates, her verbatim words, round,
+     batch, finding or section ids, status words, tombstones)? `MobileQuickNoteTests.swift` is exempt but for its
+     one changed comment (§10.24, ruling 4).
+5. *Commits 5 to 7.* Are the two sentences of commit 5 true (where does a software keyboard rise, and where not)?
+   Does commit 6 remove only what nothing reads? Is commit 7 exactly ruling 7 of §10.24?
+6. *The record's claims.* §10.25 against git and the disk: the commits exist and hold what it says; the build logs
+   under `App/Variorum/DerivedData/vm-296-s/` end as it quotes; the hashes it gives match the files (`shasum -a
+   256`), and no line under `App/` changed after the commit each product was built on.
+
+**What you do with what you find.** You fix nothing and you edit no file but your closeout. Each finding: the file
+and line, what is wrong, the concrete mechanism you traced yourself (these inputs, this wrong output or this false
+sentence), and a severity in the review prompt's words (BLOCKER, MAJOR, MINOR, NIT). A suspicion you could not
+trace is listed as SUSPECTED with what would settle it. "Nothing found" is said per commit, in words, with what
+was checked. The orchestrator rules on each; a fix is another session's.
+
+**You build nothing and run nothing:** no build, no test, no simulator, no app, no debugger. `git`, `grep`,
+`shasum` and `Tools/comment-only` are all you need. Never the installed app's folder path spelled out in a command
+line. **The clock:** on 2026-12-25 a quiet block runs from 6:41 to about 7:30 and no session works on this machine
+during it, reading included: at 6:35 at the latest you stop at a committed and pushed state and return, saying
+what is read and what is left.
+
+**Records.** Your closeout is "### 10.27 The sanity pass — what the reader found", directly above "## 11. Ledger",
+with a LIVE STATUS table (one row per commit above) in your first commit, and written as you go: the file on disk
+is the deliverable. Commit by path, push after each commit, no trailer, no subagents. If a file changes under you
+that you did not change, write nothing more, report and stop.
+
+**Return to the orchestrator** with the findings by severity, one line each, and what was not read if you stopped
+at the clock.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
