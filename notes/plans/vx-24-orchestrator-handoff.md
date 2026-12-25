@@ -36,6 +36,7 @@ It took the run over at 08:24 at `f8a96c4c1`, checked as the plan's LIVE STATUS 
 
 **Learned in this seat.** A HOLD that only pauses runs is written into the builder's place line; the quiet flag also makes the builder take its rehearsal folder out of the tree, so set it only for a whole core run. A builder with no place writes fast and ends unverified: plan a closer from the start. A lead's size grows by about 8,000 tokens for each builder's close and by 1,000 to 3,000 for each message read and answered; read the count from the log at every seam.
 
+**THE HOSTED LIST HAS RUN: GREEN (written 10:42; step 1 above is done).** By the twelfth orchestrator, on the stage holder's go under the claim `vx-24`, 10:40:15 to 10:41:49, on the product 17676: "✔ Test run with 395 tests in 46 suites passed after 76.012 seconds."; the tool's verdict as run: "executed 395 (passed 395, failed 0, expected failures 0) - skipped 0 - from the result bundle", "VERDICT: GREEN (0) - 395 test(s) executed over 1 run(s)"; 46 suites named and 46 started; the command's exit 0 by itself. The claim is released and the stage free. So both sheets are tested in the app's own test host on the merged build; neither is walked or shown. The next lead starts at step 2.
 
 ## WHERE THE ELEVENTH ORCHESTRATOR STANDS (2026-12-25, 07:47; newer than the section below, which still binds)
 
