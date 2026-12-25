@@ -32,6 +32,14 @@ extension VariorumFile.Failure {
         switch self {
         case .notJSON, .notAVariorumFile, .unsupportedKind, .unsupportedVersion, .malformed:
             "something in it is missing, or is not what belongs there"
+        case .notUTF8:
+            "it was saved in another text encoding"
+        case .keyTwice:
+            "it says one thing twice"
+        case .halfACharacter:
+            "half of a character in it is missing"
+        case .nullCharacter:
+            "a character in it does not belong in text"
         case .duplicateID:
             "two things in it go by one name"
         case .blockWithoutActiveTake:

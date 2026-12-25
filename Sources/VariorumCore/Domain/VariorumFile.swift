@@ -304,6 +304,13 @@ public enum VariorumFile {
         case notJSON
         /// JSON with no `variorum` number.
         case notAVariorumFile
+        /// A Variorum file in another encoding than UTF-8.
+        case notUTF8
+        /// An object names one key twice, or a reading picks twice for one
+        /// passage: `readings[0].picks.p1`.
+        case keyTwice(at: String)
+        /// A string holds one half of a character without the other.
+        case halfACharacter(at: String)
         case unsupportedVersion(Int)
         case unsupportedKind(String)
         /// A field that is missing, of the wrong type, or holding a value the
@@ -327,6 +334,8 @@ public enum VariorumFile {
 
         // A published file's own.
 
+        /// A string holds U+0000, which the store cannot (`StoredText`).
+        case nullCharacter(at: String)
         /// A field only a working copy has, in a file that says it is
         /// published: `passages[0].chosen`.
         case workingCopyField(at: String)

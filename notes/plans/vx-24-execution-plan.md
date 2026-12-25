@@ -1383,6 +1383,16 @@ So 59 of the 104 differ: of the 79 to refuse 53 open; of the 25 to open one is r
 
 PROVISIONAL with their alternatives, to be listed in the record's table: ruling 2 (the alternative: refuse to publish a passage whose frame holds U+0000, naming it) and ruling 4 (the alternative: a decoder of the Mac's own with no bound, so that the Mac opens what the page opens).
 
+**Part 2, BUILD: LIVE STATUS (begun 2026-12-25 at 01:12).** No revert is in flight.
+
+| Piece | State |
+|---|---|
+| 1. The refusals: four `Failure` cases and their phrases | DONE (the commit that opens this table) |
+| 2. U+0000 dropped from a callout's frame, on the way out and on the way in | NOT STARTED |
+| 3. S-3 and S-6 in the published file's own check; `Publishing` refuses a reading with no name to see and writes no such frame | NOT STARTED |
+| 4. The scan (`Domain/VariorumFileScan.swift`): S-1, S-2, S-4, S-5, S-6, S-7, the bound of 512; the folder test fails on a row answered differently | NOT STARTED |
+| 5. The record closed: the runs, the PROVISIONAL table, what is owed | NOT STARTED |
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |

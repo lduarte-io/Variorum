@@ -359,7 +359,8 @@ struct PublishedFileCodecTests {
     @Test func everyRefusalIsASentenceThatQuotesNothingOutOfTheFile() {
         let mark = "OUT-OF-THE-FILE-31"
         let refusals: [VariorumFile.Failure] = [
-            .notJSON, .notAVariorumFile, .unsupportedVersion(2), .unsupportedVersion(0), .unsupportedKind(mark),
+            .notJSON, .notAVariorumFile, .notUTF8, .keyTwice(at: mark), .halfACharacter(at: mark), .nullCharacter(at: mark),
+            .unsupportedVersion(2), .unsupportedVersion(0), .unsupportedKind(mark),
             .unsupportedKind("working"), .unsupportedKind("published"), .malformed(at: mark), .duplicateID(mark),
             .blockWithoutActiveTake(block: mark), .chosenTakeNotInBlock(block: mark, take: mark),
             .defaultTakeNotInBlock(block: mark, take: mark), .parentTakeNotInBlock(take: mark, parent: mark),
@@ -378,5 +379,9 @@ struct PublishedFileCodecTests {
             == "“Platform.variorum” was made by a newer Variorum. Update Variorum to open it.")
         #expect(VariorumFile.Failure.lensPickNotInFile(lens: "l1", block: "b1", take: "t9").importRefusal(fileNamed: "Platform.variorum")
             == "“Platform.variorum” is damaged: a Lens picks a take that is not in the file. Nothing was imported.")
+        #expect(VariorumFile.Failure.notUTF8.importRefusal(fileNamed: "Platform.variorum")
+            == "“Platform.variorum” is damaged: it was saved in another text encoding. Nothing was imported.")
+        #expect(VariorumFile.Failure.keyTwice(at: "title").importRefusal(fileNamed: "Platform.variorum")
+            == "“Platform.variorum” is damaged: it says one thing twice. Nothing was imported.")
     }
 }
