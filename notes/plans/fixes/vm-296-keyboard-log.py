@@ -18,10 +18,11 @@
 each tap; each field's times on each tree, the later taps by themselves and the taps set apart by themselves; the checks of
 section 10.19's item 6; the method against the probe; the outcome by the numbers of item 5 as ruled in 10.18.
 `on-file` lays an older turn's log beside the probe's printed lines, tap by tap, and prints how far apart they are.
-`clip` lays the simulator's own recording beside the log: when the lowest 30 points of the screen change, against the log's
-"starts". The recording has a clock of its own, so it is tied on where most of the log's starts have a move beside them, and
-each is read against the middle of those. It needs ffmpeg and numpy. The moves of a page change count as well as a tap's. A foot that changes before a keyboard comes
-(a field that lights up there) shows as a move that is early: look at its pictures.
+`clip` lays the simulator's own recording beside the log. The recording has a clock of its own, so it is tied on where most of
+the log's starts have a move of the lowest 30 points of the screen beside them. Then the keyboard itself is followed picture by
+picture, by its keys, and each rise is told by the moment it has half its way behind it: from the touch, and from the log's
+"starts". A tie that is off moves every rise of a clip alike, so the last number is for laying the apps beside each other. It
+needs ffmpeg and numpy.
 
 The moments of a tap, in ms from the finger's touch, all from one clock:
   asks       the field asks for its keyboard          KeyboardSignposts, reload
@@ -46,6 +47,10 @@ MOMENTS = ["asks", "announced", "starts", "stands"]
 STRETCHES = [("touch to asks", None, "asks"), ("asks to announced", "asks", "announced"), ("announced to starts", "announced", "starts"),
              ("starts to stands", "starts", "stands"), ("touch to starts", None, "starts"), ("touch to stands", None, "stands")]
 BOX_ON_FILE = 173.5        # touch to starts, seven later taps of the second turn, today's tree
+# How much later than the log says our keyboard moves beside the other app's, on the glass: half its way behind it 66 ms after
+# the log's "starts" in our fields, 55 in Contacts and 52 in Settings, in the untimed turn's recording (`clip`; later taps and
+# returns). Printed beside a gap; it changes no outcome.
+LEAN = {"contacts": 11.0, "settings": 14.0}
 LOAD_SPOILS = 8.0
 WITNESSES = ("SpringBoard", "kbd", "InputUI", "backboardd")
 PREDICATE = (
@@ -367,6 +372,8 @@ def outcome(every, runs, trees, field, limit, least, good, span, failed, spoiled
             whole = span(good(tree, "box", "later"), None, "starts")
             size = "" if gap is None else f"|{gap:+.1f} ms, {100 * gap / middle(whole):+.0f} in a hundred of the box's wait from the touch to the move ({middle(whole):.1f})"
             print(f"outcome|touch to {moment}|{tree}|the box {show(ours)}|{field} {show(theirs)}{size}|{verdict}")
+            if gap is not None and moment == "starts":
+                print(f"outcome|touch to starts|{tree}|on the glass, by the untimed turn's pictures, about {gap + LEAN[field]:+.0f} ms")
             for n, (a, b) in zip(names, by_run):
                 print(f"outcome|touch to {moment}|{tree}|{n} by itself|the box {show(a)}|{field} {show(b)}")
             if gap is not None:
@@ -452,11 +459,53 @@ def clip(args):
     beside = lambda tie: [x for x in apart_from(tie) if abs(x) < 0.06]
     tie = max((m[0] - s[1] for m in moves for s in starts), key=lambda t: (len(beside(t)), -sum(abs(x) for x in beside(t))))
     tie += statistics.median(beside(tie))
-    for process, began, _ in starts:
-        near = min(moves, key=lambda m: abs(m[0] - tie - began))
-        apart = (near[0] - tie - began) * 1000
-        print(f"clip|{say_time(began)}|{process}|" + (f"the foot moves {apart:+.0f} ms from it, at {near[0]:.3f} s of the clip, for {1000 * (near[1] - near[0]):.0f} ms, {near[2]} pictures"
-              if abs(apart) < 400 else "no move of the foot near it"))
+    print(f"clip|tied on by {len(beside(tie))} of {len(starts)} starts, which lie {1000 * min(beside(tie)):+.0f} to {1000 * max(beside(tie)):+.0f} ms from a move of the foot")
+
+    # The rises a finger made, and the pictures from a tenth of a second before each touch to 1.6 s after it.
+    rises = []
+    touches = [i for i, e in enumerate(log) if is_touch(e)]
+    for n, i in enumerate(touches):
+        until = log[touches[n + 1]]["mach"] if n + 1 < len(touches) else log[i]["mach"] + 3000 * TICKS
+        tap = read_tap(log, i, until)
+        if "stands" in tap and tap["stands"] - tap.get("starts", 0) > 300:
+            rises.append(tap)
+    inside = lambda t: any(tap["at"] + tie - 0.1 <= t <= tap["at"] + tie + 1.6 for tap in rises)
+    kept = [t for t in times if inside(t)]
+    windows = "+".join(f"between(t\\,{tap['at'] + tie - 0.1:.4f}\\,{tap['at'] + tie + 1.6:.4f})" for tap in rises)
+    raw = read("ffmpeg", "-v", "error", "-threads", "2", "-i", args.clip, "-vf", f"select={windows},scale={wide}:{tall}:flags=area,format=gray",
+               "-fps_mode", "passthrough", "-f", "rawvideo", "-")
+    whole = numpy.frombuffer(raw, numpy.uint8).reshape(-1, tall, wide)
+    if len(whole) != len(kept):
+        sys.exit(f"{len(whole)} pictures read for {len(kept)} times")
+    top, rows, way = 592, 208, 328        # the keys' rows when the keyboard stands, and how far it rises
+    edges = lambda picture: numpy.abs(numpy.diff(picture.astype(numpy.float32), axis=1))
+    halves = {}
+    for tap in rises:
+        mine = [(1000 * (t - tie - tap["at"]), k) for k, t in enumerate(kept) if -0.1 <= t - tie - tap["at"] <= 1.6]
+        if not mine or mine[-1][0] < tap["stands"] - 100:
+            print(f"clip|{say_time(tap['at'])}|{tap['process']}|no picture of it standing")
+            continue
+        model, path = edges(whole[mine[-1][1]])[top:top + rows], []
+        for ms, k in mine:
+            if not tap["announced"] - 60 <= ms <= tap["stands"] + 60:
+                continue
+            now, best = edges(whole[k]), (0.75, None)
+            for low in range(0, tall - top - 28):
+                size = min(rows, tall - top - low)
+                a, b = now[top + low:top + low + size], model[:size]
+                match = float((a * b).sum() / (numpy.sqrt((a * a).sum() * (b * b).sum()) + 1e-6))
+                if match > best[0]:
+                    best = (match, low)
+            if best[1] is not None:
+                path.append((ms, best[1]))
+        half = next((t0 + (t1 - t0) * (s0 - way / 2) / (s0 - s1) for (t0, s0), (t1, s1) in zip(path, path[1:]) if s0 >= way / 2 > s1), None)
+        if half is None:
+            print(f"clip|{say_time(tap['at'])}|{tap['process']}|its keys were not followed")
+            continue
+        halves.setdefault(tap["process"], []).append(half - tap["starts"])
+        print(f"clip|{say_time(tap['at'])}|{tap['process']}|half its way at {half:.0f} ms from the touch, {half - tap['starts']:.0f} after the log's start")
+    for process, all_of_them in halves.items():
+        print(f"clip|half its way after the log's start|{process}|{len(all_of_them)} rises|{show(all_of_them)}")
 
 
 def main():

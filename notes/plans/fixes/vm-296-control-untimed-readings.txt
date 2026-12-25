@@ -1,0 +1,58 @@
+UNTIMED|runs|fix-0 (fix, 16 taps)|a picture's threshold 17 ms
+UNTIMED|said|fix-0|start|rounds=1|other=contacts+settings|first=ours|look=true
+UNTIMED|said|fix-0|box|at rest|(32.0, 710.0, 338.0, 22.0)|Quick note
+UNTIMED|said|fix-0|bare|at rest|(60.0, 330.0, 280.0, 34.0)|
+UNTIMED|said|fix-0|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+UNTIMED|said|fix-0|bare|the keyboard|(0.0, 590.0, 402.0, 226.0)
+UNTIMED|said|fix-0|search|at rest|(32.0, 121.0, 338.0, 22.0)|
+UNTIMED|said|fix-0|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+UNTIMED|said|fix-0|contacts|sheets|alerts=0|sheets=0|the system's alerts=0
+UNTIMED|said|fix-0|contacts|at rest|(28.0, 808.0, 286.0, 28.0)|type 45|Search
+UNTIMED|said|fix-0|contacts|the keyboard|(0.0, 590.0, 402.0, 226.0)
+UNTIMED|said|fix-0|contacts|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+UNTIMED|said|fix-0|settings|sheets|alerts=0|sheets=0|the system's alerts=0
+UNTIMED|said|fix-0|settings|at rest|(28.0, 808.0, 346.0, 28.0)|type 45|Search
+UNTIMED|said|fix-0|settings|the keyboard|(0.0, 590.0, 402.0, 226.0)
+UNTIMED|said|fix-0|settings|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+UNTIMED|said|fix-0|end|taps=16
+UNTIMED|tap|fix-0|fix|1|box|launch|01:07:29.654|asks 123.2|announced 787.0|starts 820.7|stands 1216.7|top 546, 328 tall|pid 70681|no keyboard before it|the probe later by announced +0.87, stands +0.58|counted
+UNTIMED|tap|fix-0|fix|2|bare|first|01:07:38.007|asks 98.9|announced 188.2|starts 221.0|stands 603.5|top 546, 328 tall|pid 70681|rested 5.2 s|the probe later by announced +0.26, stands +0.37|counted
+UNTIMED|tap|fix-0|fix|3|search|first|01:07:49.440|asks 96.2|announced 222.7|starts 264.5|stands 654.8|top 546, 328 tall|pid 70681|rested 8.5 s|the probe later by announced +0.34, stands +0.79|counted
+UNTIMED|tap|fix-0|fix|4|contacts|launch|01:08:12.152|asks 93.4|announced 302.4|starts 376.6|stands 731.1|top 546, 328 tall|pid 71967|rested 19.7 s|no probe|counted
+UNTIMED|tap|fix-0|fix|5|settings|launch|01:08:41.879|asks 154.5|announced 509.3|starts 586.8|stands 943.1|top 546, 328 tall|pid 72229|rested 23.5 s|no probe|counted
+UNTIMED|tap|fix-0|fix|6|box|back|01:09:01.705|asks 81.4|announced 176.1|starts 221.2|stands 605.1|top 546, 328 tall|pid 70681|rested 6.1 s|the probe later by announced +0.39, stands +0.40|counted
+UNTIMED|tap|fix-0|fix|7|box|later|01:09:09.659|asks 75.8|announced 172.3|starts 210.2|stands 613.1|top 546, 328 tall|pid 70681|rested 5.2 s|the probe later by announced +0.29, stands +1.11|counted
+UNTIMED|tap|fix-0|fix|8|bare|later|01:09:17.700|asks 84.7|announced 179.5|starts 211.9|stands 599.0|top 546, 328 tall|pid 70681|rested 5.2 s|the probe later by announced +0.30, stands +0.88|counted
+UNTIMED|tap|fix-0|fix|9|box|later|01:09:25.698|asks 86.8|announced 183.6|starts 191.5|stands 591.4|top 546, 328 tall|pid 70681|rested 5.2 s|the probe later by announced +0.28, stands +0.84|counted
+UNTIMED|tap|fix-0|fix|10|search|later|01:09:34.705|asks 81.2|announced 188.4|starts 202.2|stands 590.5|top 546, 328 tall|pid 70681|rested 6.2 s|the probe later by announced +0.27, stands +1.01|counted
+UNTIMED|tap|fix-0|fix|11|contacts|back|01:09:44.849|asks 87.2|announced 173.0|starts 212.1|stands 584.6|top 546, 328 tall|pid 71967|rested 5.1 s|no probe|counted
+UNTIMED|tap|fix-0|fix|12|contacts|later|01:09:53.535|asks 86.0|announced 159.0|starts 192.1|stands 565.3|top 546, 328 tall|pid 71967|rested 5.2 s|no probe|counted
+UNTIMED|tap|fix-0|fix|13|contacts|later|01:10:02.152|asks 84.7|announced 153.6|starts 183.7|stands 565.2|top 546, 328 tall|pid 71967|rested 5.1 s|no probe|counted
+UNTIMED|tap|fix-0|fix|14|settings|back|01:10:12.947|asks 76.6|announced 175.1|starts 210.2|stands 594.5|top 546, 328 tall|pid 72229|rested 5.1 s|no probe|counted
+UNTIMED|tap|fix-0|fix|15|settings|later|01:10:21.713|asks 95.2|announced 189.5|starts 217.8|stands 596.1|top 546, 328 tall|pid 72229|rested 5.2 s|no probe|counted
+UNTIMED|tap|fix-0|fix|16|settings|later|01:10:30.457|asks 81.4|announced 173.3|starts 202.9|stands 585.2|top 546, 328 tall|pid 72229|rested 5.2 s|no probe|counted
+UNTIMED|table|later|fix|box|2 of 2|touch to asks 81.3 (75.8 to 86.8)|asks to announced 96.7 (96.5 to 96.9)|announced to starts 22.9 (7.8 to 37.9)|starts to stands 401.4 (400.0 to 402.9)|touch to starts 200.8 (191.5 to 210.2)|touch to stands 602.3 (591.4 to 613.1)
+UNTIMED|table|later|fix|bare|1 of 1|touch to asks 84.7 (84.7 to 84.7)|asks to announced 94.8 (94.8 to 94.8)|announced to starts 32.4 (32.4 to 32.4)|starts to stands 387.0 (387.0 to 387.0)|touch to starts 211.9 (211.9 to 211.9)|touch to stands 599.0 (599.0 to 599.0)
+UNTIMED|table|later|fix|search|1 of 1|touch to asks 81.2 (81.2 to 81.2)|asks to announced 107.2 (107.2 to 107.2)|announced to starts 13.8 (13.8 to 13.8)|starts to stands 388.2 (388.2 to 388.2)|touch to starts 202.2 (202.2 to 202.2)|touch to stands 590.5 (590.5 to 590.5)
+UNTIMED|table|later|fix|contacts|2 of 2|touch to asks 85.3 (84.7 to 86.0)|asks to announced 71.0 (68.9 to 73.0)|announced to starts 31.6 (30.1 to 33.1)|starts to stands 377.4 (373.3 to 381.6)|touch to starts 187.9 (183.7 to 192.1)|touch to stands 565.3 (565.2 to 565.3)
+UNTIMED|table|later|fix|settings|2 of 2|touch to asks 88.3 (81.4 to 95.2)|asks to announced 93.1 (91.9 to 94.3)|announced to starts 29.0 (28.4 to 29.6)|starts to stands 380.3 (378.3 to 382.3)|touch to starts 210.4 (202.9 to 217.8)|touch to stands 590.7 (585.2 to 596.1)
+UNTIMED|table|back|fix|box|1 of 1|touch to asks 81.4 (81.4 to 81.4)|asks to announced 94.7 (94.7 to 94.7)|announced to starts 45.1 (45.1 to 45.1)|starts to stands 383.9 (383.9 to 383.9)|touch to starts 221.2 (221.2 to 221.2)|touch to stands 605.1 (605.1 to 605.1)
+UNTIMED|table|back|fix|contacts|1 of 1|touch to asks 87.2 (87.2 to 87.2)|asks to announced 85.9 (85.9 to 85.9)|announced to starts 39.0 (39.0 to 39.0)|starts to stands 372.6 (372.6 to 372.6)|touch to starts 212.1 (212.1 to 212.1)|touch to stands 584.6 (584.6 to 584.6)
+UNTIMED|table|back|fix|settings|1 of 1|touch to asks 76.6 (76.6 to 76.6)|asks to announced 98.5 (98.5 to 98.5)|announced to starts 35.2 (35.2 to 35.2)|starts to stands 384.3 (384.3 to 384.3)|touch to starts 210.2 (210.2 to 210.2)|touch to stands 594.5 (594.5 to 594.5)
+UNTIMED|table|first|fix|bare|1 of 1|touch to asks 98.9 (98.9 to 98.9)|asks to announced 89.3 (89.3 to 89.3)|announced to starts 32.8 (32.8 to 32.8)|starts to stands 382.5 (382.5 to 382.5)|touch to starts 221.0 (221.0 to 221.0)|touch to stands 603.5 (603.5 to 603.5)
+UNTIMED|table|first|fix|search|1 of 1|touch to asks 96.2 (96.2 to 96.2)|asks to announced 126.5 (126.5 to 126.5)|announced to starts 41.8 (41.8 to 41.8)|starts to stands 390.3 (390.3 to 390.3)|touch to starts 264.5 (264.5 to 264.5)|touch to stands 654.8 (654.8 to 654.8)
+UNTIMED|table|launch|fix|box|1 of 1|touch to asks 123.2 (123.2 to 123.2)|asks to announced 663.8 (663.8 to 663.8)|announced to starts 33.7 (33.7 to 33.7)|starts to stands 396.1 (396.1 to 396.1)|touch to starts 820.7 (820.7 to 820.7)|touch to stands 1216.7 (1216.7 to 1216.7)
+UNTIMED|table|launch|fix|contacts|1 of 1|touch to asks 93.4 (93.4 to 93.4)|asks to announced 208.9 (208.9 to 208.9)|announced to starts 74.2 (74.2 to 74.2)|starts to stands 354.5 (354.5 to 354.5)|touch to starts 376.6 (376.6 to 376.6)|touch to stands 731.1 (731.1 to 731.1)
+UNTIMED|table|launch|fix|settings|1 of 1|touch to asks 154.5 (154.5 to 154.5)|asks to announced 354.8 (354.8 to 354.8)|announced to starts 77.5 (77.5 to 77.5)|starts to stands 356.3 (356.3 to 356.3)|touch to starts 586.8 (586.8 to 586.8)|touch to stands 943.1 (943.1 to 943.1)
+UNTIMED|check 1|the keyboard's place|box|top 546, 328 tall
+UNTIMED|check 1|the keyboard's place|bare|top 546, 328 tall|the box's
+UNTIMED|check 1|the keyboard's place|search|top 546, 328 tall|the box's
+UNTIMED|check 1|the keyboard's place|contacts|top 546, 328 tall|the box's
+UNTIMED|check 1|the keyboard's place|settings|top 546, 328 tall|the box's
+UNTIMED|check 7|sheets and alerts|none
+UNTIMED|check 8|the method against the probe|8 taps|announced 0.30 (0.26 to 0.87)|stands 0.82 (0.37 to 1.11)|0 beyond 2 and 3 ms|0 not laid|it holds
+UNTIMED|check 9|the box beside its later taps on file (173.5)|fix|200.8, +27.3|MORE THAN 17 OFF
+UNTIMED|spoiled|0 of 16 taps
+UNTIMED|lines|128 of the log's lines written
+UNTIMED|the five lines|contacts|4 of 4 taps have all of them
+UNTIMED|the five lines|settings|4 of 4 taps have all of them

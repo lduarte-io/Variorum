@@ -4165,7 +4165,7 @@ proposal crosses none of this brief's limits, by its own account and by the file
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done, by the brief:** no simulator was booted, no test has run and nothing was launched. The proposal is by reading: the code, the simulator's runtime
+**Not done:** the timed turn has not run, so nothing here says yet whether the box is slower than another app. The proposal was by reading: the code, the simulator's runtime
 on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
 
 #### LIVE STATUS (row 20's control, implementer; opened 2026-12-25)
@@ -4175,8 +4175,8 @@ on disk, and what this run's own simulator had already written down in its earli
 | K1 · The control, proposed (items 1 to 9, and what needs a ruling) | DONE (`d13939cd5`), and ruled: §10.18's closing block, eleven rulings (`e5a6470dc`). Items 4, 5 and 7 below are as ruled |
 | K2 · The measuring code: the UI test class, the bare field, the reader | BUILT on both trees (`e781300f1`), not tested. The reader is TRIED on what is on file. Under "The build" |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | BUILT 2026-12-25, 00:45:58 to 00:46:46: twice `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees; the UI test bundle is the same in both |
-| K4 · The untimed turn | READY: about 10 minutes of a 12-minute claim, its commands under "The untimed turn, in order". Waits for the claim |
-| K5 · The timed turn | WRITTEN for a reader with only this record: 20 minutes without the boot, 15 in the short form. Waits for K4's reading and the architect's word on the app |
+| K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** Under "The untimed turn's readings". A ruling is wanted on one point there, the log and the glass |
+| K5 · The timed turn | WRITTEN for a reader with only this record, its minutes and its form corrected after K4: Contacts, three rounds, about 22.5 minutes of 25. Waits for that ruling and the stage |
 | K6 · The readings | NOT STARTED |
 
 No revert is in flight. (One was, until 00:46:31 on 2026-12-25, for the first build.)
@@ -4237,7 +4237,7 @@ A sixth line (`TX signalKeyboardChanged`) names the app and gives the keyboard's
 - **193 rises after a touch** are in the log from all this run's turns. Not one lacks a line.
 - **Apple's own processes write these lines on this simulator:** Calendar, Spotlight and the home screen are in the log with the same category. None of them raised a
   keyboard of its own there, so that Contacts writes all five is expected and not seen. The untimed turn shows it or not.
-- **"Starts to move" is what the glass shows.** The probe has no such moment, so I laid the log on two recorded clips. In eight moves the first picture in which the
+- **"Starts to move" is what the glass shows, inside our own app** (beside another app there is a lean of 11 ms: "The untimed turn's readings"). The probe has no such moment, so I laid the log on two recorded clips. In eight moves the first picture in which the
   foot of the screen changes keeps the same distance from the log's line to within 23 ms, about one picture and a half; the four ends keep it to within 15.
 
 *Against the brief's road* (the runner's clock, the gap to the touch, the recording's clock tied on): that needs three clocks laid on each other, and each picture is
@@ -4276,7 +4276,7 @@ rise from the recording, for every field alike, the clip's clock tied to the log
 every field. The series on file rested ten seconds and more. Whether five is as good is not known: the few field taps on file after 3.4 seconds read about 13 ms later, but in a box that held words. It favours no field, and check 9 of
 item 6 shows it if it moves the box. Every field's place is found once, before the rounds, and the finger goes to that point, so nothing is looked up between a rest and its tap.
 
-*A run* (one tree, 28 taps, about 4.7 minutes): our app launched, ten seconds, then one tap on each of its three fields; Contacts launched, ten seconds, one tap; then three rounds. A field's first tap in a process is slower
+*A run* (one tree, 28 taps, 5.4 minutes by the untimed turn's clock): our app launched, ten seconds, then one tap on each of its three fields; Contacts launched, ten seconds, one tap; then three rounds. A field's first tap in a process is slower
 (the search's was, on file), so all four are **set apart**.
 
 | A round | Taps |
@@ -4294,7 +4294,7 @@ app comes back (six a tree) and a launch's first keyboard (two a tree).
 *A launch's first keyboard is not carried as a series.* Two readings a tree show its size and settle nothing. What is lost: her "worse at first" is not laid against another app here. The third turn
 showed that a launch adds about 250 ms to the keyboard standing, on both our fields, so the question is worth its own turn of about eight launches a field, or her phone, where the first tap after a launch and after an unlock is already on the sitting's list.
 
-*The minutes, without the boot and its settle:* **20** (four runs of 4.6 and the gaps). With two rounds in place of three, by a switch at the run and no new build: **15**, with 8, 8, 4 and 4 taps a tree. Under 15 I would not run it.
+*The minutes, without the boot and its settle:* **about 22.5** (four runs of 5.4 and the gaps). With two rounds in place of three, by a switch at the run and no new build: **about 18**, with 8, 8, 4 and 4 taps a tree. Under that it is not run.
 
 **5. What counts as a difference, written before the run**
 
@@ -4499,44 +4499,119 @@ grep -n 'VM296-KEY|fix-0|[a-z]*|elements' $E/k-untimed/console.log        # each
 
 **What follows.** Contacts fit by a, b, c and d: the timed turn runs with it. If not, Settings by the same four. Neither writing the lines: stop and report (§10.18's rulings, 2). A prompt on the Mac: type nothing, say so, stop. The run red for any other reason: record it as it is; it is not run again.
 
+#### The untimed turn's readings (2026-12-25)
+
+**Contacts writes the five lines, each once a tap, four taps of four. So does Settings. The timed turn can run by the log, with Contacts.** Nothing in this turn was timed: the simulator was being recorded, it had just booted, and there are one or two taps a field. **Every
+time below is UNTIMED and is no reading of anything.**
+
+**One thing is not as the proposal said, and wants a ruling before the timed turn** (below, "The log and the glass"): beside another app's, our keyboard moves on the glass about 11 ms later than the log says.
+
+**The turn.** The claim from 01:01, its end 01:13:19. One run, not repeated, no prompt, no sheet. The device was shut down and the claim released at **01:11:46**. Contacts showed only the simulator's six sample people, and no account.
+
+| Run | Tree | The run's own result line | `hosted-run`'s verdict |
+|---|---|---|---|
+| `k-untimed` | the fix | "Executed 1 test, with 0 failures (0 unexpected) in 278.727 (278.744) seconds" | "VERDICT: GREEN (0) - 1 test(s) executed over 1 run(s)" |
+
+(`k-untimed`'s meta counts two new crash reports, both of `AppIntentsLiveEntityService`, a system service.)
+
+**What it had to show**
+
+| # | The question | Seen |
+|---|---|---|
+| a | Each app opens with no sheet and no alert | YES, both: 0 alerts, 0 sheets, none of the system's |
+| b | Its search field and close button are found | YES. Both are search fields at rest (not buttons), at the foot of the page: Contacts' at (28, 808), 286 wide. The button that closes the search is called **"close"**, at (351, 493), and was found by itself: no switch is needed |
+| c | The keyboard is the box's | YES in place and height: top 546, 328 tall, on all sixteen taps, with the same three suggestions above it. Its return key is a greyed Search |
+| d | **The app writes the five lines, each once a tap** | **YES: Contacts 4 of 4, Settings 4 of 4** |
+| e | The probe and the log agree on our own taps | YES, eight of eight: the probe later by 0.30 ms (0.26 to 0.87) at the announcement and 0.82 (0.37 to 1.11) at the keyboard up |
+| f | The glass moves with the log's line | WITHIN ONE PICTURE, WITH A LEAN between the apps: below |
+| g | The switches arrived | YES: `fix-0`, one round, both apps |
+| h | The bare field is seen, clear of the books, and takes the caret | YES: a thin frame alone in the page's middle; the opened box passes under it |
+
+No tap of the sixteen was spoiled. The reader's check 9 says the box stood 27 ms off its times on file: that is the recording, as in the clips on file (from the announcement to the start 8 and 38 ms here, 35 in Unit F's clip, 6.5 in every tap that was not recorded).
+
+**The log and the glass.** The reader's `clip` now follows the keyboard itself, by its keys, picture by picture, and tells when it has half its way behind it. The foot of the screen, which I had used before, misleads in another app, where the whole page changes at once.
+
+| Half its way, after the log's "starts to move" | Later taps and returns | The process's first keyboard |
+|---|---|---|
+| Our three fields | 66 ms (64 to 67), seven rises | 59 |
+| Contacts | 55 (51 to 56), three | 36 |
+| Settings | 52 (52 to 53), three | 34 |
+
+- **So by the glass our keyboard moves about 11 ms later beside Contacts' than the log says** (14 beside Settings'), steadily, in all our fields alike, the bare one too. Why is not known. It is less than one picture, but it is most of the 17 ms the rule asks for, and it always leans the same way: the log is kind to us.
+- It moves nothing *inside* our app: the box, the search and the bare field have the same lean.
+- It is measured with the recorder on, in one clip. That it is the same without the recorder is SUSPECTED; it cannot be seen without one.
+- *The proposal's item 2 said that "starts to move" is what the glass shows, by our own app's rises.* That holds inside our app and is not enough between two apps.
+
+**A ruling is wanted, before the timed turn, on how the lean is told.** The reader prints it beside each gap already ("on the glass, … about +N ms") and it changes no outcome. What I recommend: the outcome stays the log's by the rule as ruled; and where the log's gap is under 17 ms and the glass's is 17 or more, the outcome is **"not settled:
+at the edge of one picture"** and not "no difference". It is one line in the reader, and no build.
+
+**The minutes, by the clock**
+
+| Step | Took |
+|---|---|
+| Boot, the daemon, accessibility | 01:01:29 to 01:01:39 |
+| The settle | to 01:06:35, load 3.72 |
+| The run, one round, both apps | 01:06:47 to 01:11:39, 4.9 minutes. **One of them was lost at the end:** after the last act in Settings the test tool waited sixty seconds for its animations to be reported finished |
+| Down and released | 7 seconds |
+
+*What that makes of the timed turn.* From the taps' own times: 42 seconds from a run's start to its first tap, 60 more to the first round, **71 a round,** about 12 at the end. **A run of three rounds is 5.4 minutes, not 4.7;** four with their gaps and the shutdown are **about 22.5 minutes of the 25.** The fourth starts at about 16.5, with 8.5 left:
+the six-minute floor holds. With two rounds, 4.3 a run and 18 in all. If the tool's sixty seconds came at the end of every run (it did not come once in Contacts), the fourth run would start under the floor and be left out.
+
+**Seen on the way, and measured by nothing here** (the clip's pictures, later taps, untimed). It may bear on what she feels.
+- **Contacts' and Settings' fields answer the finger at once:** the field lightens a shade within 15 to 33 ms of the touch, faintly. Nothing of ours changes until the caret shows, 110 to 128 ms after it, in the box, the search and the bare field alike. Contacts' own caret comes later than ours, at 171 to 193.
+- In Contacts the page and the keyboard start together; in ours the band in the bar's colour comes first, at about 190 ms (§8, Q-8).
+
+**Where it is kept.** The printed lines: `notes/plans/fixes/vm-296-control-untimed-readings.txt`; the clip's: `vm-296-control-untimed-clip.txt`; the 128 lines of the log that were used: `vm-296-control-untimed-lines.txt`. The log's copy: `App/Variorum/DerivedData/vm-296-s-evidence/k-untimed-log`, 342 MB. The clip: `notes/plans/vm-296-screens/control-untimed.mp4`,
+local. Contacts' and Settings' printed elements are in `k-untimed/console.log`, local.
+
+**What is mended:** the reader (its `clip`, and the line beside a gap). **What needs no mending:** the test. No build is asked for, and the two folders' hashes stand.
+
 #### The timed turn, in order
 
 For a reader who has only this record. **Read first:** §10.18's closing block (the rulings), this section's items 4 to 7, §10.7 from "Under the claim", §10.11's "One rule for every command line" and "The checkpoint rules, restated". Nothing is built and no line of code changes.
 
-**What it needs before it starts:** the untimed turn read and its app named by the architect (`OTHER` below); the rounds the claim has room for (`ROUNDS`: 3 for twenty minutes, 2 for fifteen; under fifteen it is not run); the two folders' hashes as "The build" gives them, or as the last build here has them. The
-architect says when to boot, before the claim, and holds the claim `vm-296-capture`; its end is in `$E/claim-end.txt`.
+**Settled by the untimed turn:** the app is **Contacts**, its close button is found by itself, and the rounds are **three** (two only if the claim is under 25 minutes). The two folders' hashes are "The build"'s. The runner's rulings (§10.20) govern where a word here differs.
 
 ```sh
-# Each step's shell begins with the untimed turn's first block, then this one.
-OTHER=contacts;  ROUNDS=3
-ask()  { : > $E/$1.ask; }
-wait_go() {   # up to two and a half minutes. "no go yet": call wait_go again, start nothing, and do not ask again
-  for i in $(seq 75); do [ $E/$1.go -nt $E/$1.ask ] && { cat $E/$1.go; return 0; }; sleep 2; done; echo "no go yet"; return 1; }
-quiet_enough() {   # the one-minute load at 6 or under, waited for up to three minutes
-  for i in $(seq 18); do L=$(sysctl -n vm.loadavg | awk '{print $2}'); awk -v l=$L 'BEGIN{exit !(l<=6)}' && { echo "load $L: start"; return 0; }; sleep 10; done
-  echo "LOAD $L: start nothing, and say so"; return 1; }
-leg() {   # <number> <tree: fix|today> <first: ours|other>
-  local out=k-$1-$2 products=$NEW;  [ $2 = today ] && products=$OLD
-  cat $E/claim-end.txt; date; quiet_enough || return 1
-  uptime | tee $E/$out-load.txt;  key $out $products $2-$1 $OTHER $3 $ROUNDS;  uptime | tee -a $E/$out-load.txt; }
+# Each step's shell begins with the untimed turn's first block (its definitions, to the line "# 1").
 
-# 1 — on the architect's word, before the claim: boot, quiet the daemon, arm accessibility, settle five minutes. The untimed turn's step 1, whole
+# 0 — once, any time: the run's own script. It is what each run is started by, in the background, and it leaves a .done file
+cat > $E/k-timed.zsh <<'X'
+# k-timed.zsh <number> <tree: fix|today> <first: ours|other> <rounds>
+UDID=D52829FC-D5E7-41A9-BD01-44930EF9F03C;  E=DerivedData/vm-296-s-evidence;  P=DerivedData/vm-296-s
+out=k-$1-$2;  products=$P/Build/Products;  [ $2 = today ] && products=$P/Products-reverted
+ready=no
+for i in $(seq 18); do   # the one-minute load at 6 or under, waited for up to three minutes
+  L=$(sysctl -n vm.loadavg | awk '{print $2}');  awk -v l=$L 'BEGIN{exit !(l<=6)}' && { ready=yes; break; };  sleep 10; done
+if [ $ready = yes ]; then
+  echo "load $L, started $(date)";  uptime > $E/$out-load.txt
+  env TEST_RUNNER_VM296_RUN=$2-$1 TEST_RUNNER_VM296_OTHER=contacts TEST_RUNNER_VM296_FIRST=$3 TEST_RUNNER_VM296_ROUNDS=$4 \
+    ../../Tools/hosted-run --targeted --evidence $E/$out --expect-at-least 1 \
+    -- xcodebuild test-without-building -xctestrun "$products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun" \
+       -destination "platform=iOS Simulator,id=$UDID" -only-testing:VariorumMobileUITests/MobileOtherAppKeyboardUITests
+  uptime >> $E/$out-load.txt;  echo "ended $(date)"
+else echo "LOAD $L: NOT STARTED"; fi
+touch $E/$out.done
+X
 
-# 2 — under the claim: the ask; then, in a call of its own, the go. One go is for all four runs
-ask quiet-4
-wait_go quiet-4
+# 1 — on the line to boot, before the claim: the untimed turn's step 1, whole (5.3 min). At the settle's end:
+: > $E/quiet-4.ask
+# then wait for the claim: claim-end.txt AND quiet-4.go, both newer than quiet-4.ask (calls of under three minutes, again if they have not come)
 
-# 3 — the four runs, each in a call of its own with the shell's timeout at its ten-minute most (4.7 min each; 3.5 with two rounds)
-leg 1 fix ours
-leg 2 today other
-leg 3 today ours
-leg 4 fix other
+# 2 — under the claim, the four runs in this order, one at a time (5.4 min each). First, before each: minutes left, by claim-end.txt's first line
+left() { echo $(( ($(date -j -f %H:%M:%S "$(head -1 $E/claim-end.txt | cut -c1-8)" +%s) - $(date +%s)) / 60 )); }
+left                                                                    # six or more (five with two rounds), or start nothing more
+nohup zsh $E/k-timed.zsh 1 fix ours 3 > $E/k-1-fix.out 2>&1 &
+#   poll, in calls of under three minutes:   until [ -f $E/k-1-fix.done ] || [ $SECONDS -gt 165 ]; do sleep 3; done; cat $E/k-1-fix.out | grep -E "load|LOAD|VERDICT|ended"
+nohup zsh $E/k-timed.zsh 2 today other 3 > $E/k-2-today.out 2>&1 &      # and so on: poll, left, the next
+nohup zsh $E/k-timed.zsh 3 today ours 3 > $E/k-3-today.out 2>&1 &
+nohup zsh $E/k-timed.zsh 4 fix other 3 > $E/k-4-fix.out 2>&1 &
 
-# 4 — down, then the release, and its time noted
+# 3 — down, then the release, and its time noted
 xcrun simctl shutdown "$UDID"
 (cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
 
-# 5 — no stage needed, niced, and not inside another run's quiet stretch without the architect's word. Add --short when ROUNDS was 2
+# 4 — no stage needed, niced, and not inside another run's quiet stretch without the architect's word. Add --short when the rounds were two
 keep_log k-timed-log
 nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnostics \
   --run $E/k-1-fix/console.log=fix --run $E/k-2-today/console.log=today --run $E/k-3-today/console.log=today --run $E/k-4-fix/console.log=fix \
@@ -4544,12 +4619,13 @@ nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnosti
   --lines $R/vm-296-control-lines.txt | tee $R/vm-296-control-readings.txt
 ```
 
-**The minutes, without the boot and its settle:** four runs of 4.7 and the gaps, **20**; with two rounds **15**. The boot and settle are 5.6 more, before the claim.
+**The minutes, without the boot and its settle, by the untimed turn's clock:** four runs of 5.4, the gaps and the shutdown, **about 22.5 of 25;** with two rounds **about 18** (4.3 a run). The boot and settle are 5.3 more, before the claim.
 
 **The rules of the turn**
 - **A run starts only with six minutes or more of the claim left** (five with two rounds). With less, shut down and release. A tree with one run of its two has too few taps left and is "not settled" by the rule; that is told, never filled in.
-- **A load above 6 after three minutes of waiting:** start nothing more, shut down, release, report.
-- **A run that executes 0 tests:** one fresh boot with its settle and that run once more, into `k-<n>-<tree>-b`, only if the claim has fifteen minutes left; else stop. **No other run is made twice,** whatever it says: a red run's lines stand, and the reader says what they are worth.
+- **A load above 6 after three minutes of waiting** ("NOT STARTED"): start nothing more, shut down, release, report.
+- **A run that executes 0 tests:** §10.20's halt. **No other run is made twice,** whatever it says: a red run's lines stand, and the reader says what they are worth. `--run` and `--load` are given only for the runs that were made.
+- **The test tool may wait sixty seconds at a run's end** for an app's animations. It is not a hang: `hosted-run` ends by itself.
 - **Nothing else** is opened on the simulator, no clip is recorded, and no command walks the disk while a run is under way.
 - **The stage holder's own load record** for the stretch is asked for by the architect afterwards. A reading of 8 or more inside a run spoils that run (item 6, check 6): add it as a line to that run's load file (`load averages: 8.10`), say so, and read again.
 
