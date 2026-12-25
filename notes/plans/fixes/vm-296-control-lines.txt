@@ -1,0 +1,896 @@
+03:07:01.607|6951384086265|backboardd|15489|[10AC966000001] contact 2 presence: touching
+03:07:01.678|6951385787231|backboardd|15489|[10AC966000001] contact 2 presence: none
+03:07:01.729|6951387015678|VariorumMobile|20344|reload
+03:07:01.973|6951392871297|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:02.090|6951395670829|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:02.133|6951396700735|VariorumMobile|20344|notificationWill.show
+03:07:02.160|6951397365925|VariorumMobile|20344|animationStarted
+03:07:02.559|6951406927587|VariorumMobile|20344|notificationDid.show
+03:07:09.651|6951577130762|backboardd|15489|[10ACA9A000003] contact 2 presence: touching
+03:07:09.721|6951578815544|backboardd|15489|[10ACA9A000003] contact 2 presence: none
+03:07:09.748|6951579474339|VariorumMobile|20344|reload
+03:07:09.779|6951580202188|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:09.814|6951581043086|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:09.833|6951581520749|VariorumMobile|20344|notificationWill.show
+03:07:09.862|6951582198739|VariorumMobile|20344|animationStarted
+03:07:10.250|6951591523739|VariorumMobile|20344|notificationDid.show
+03:07:21.050|6951850715922|backboardd|15489|[10ACA9A000006] contact 2 presence: touching
+03:07:21.121|6951852417190|backboardd|15489|[10ACA9A000006] contact 2 presence: none
+03:07:21.159|6951853326997|VariorumMobile|20344|reload
+03:07:21.209|6951854530059|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:21.243|6951855345012|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:21.263|6951855831036|VariorumMobile|20344|notificationWill.show
+03:07:21.278|6951856178396|VariorumMobile|20344|animationStarted
+03:07:21.666|6951865510562|VariorumMobile|20344|notificationDid.show
+03:07:43.060|6952378964847|backboardd|15489|[10ACAA0000008] contact 2 presence: touching
+03:07:43.127|6952380558250|backboardd|15489|[10ACAA0000008] contact 2 presence: none
+03:07:43.149|6952381087278|Contacts|20661|reload
+03:07:43.246|6952383421787|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:43.315|6952385078743|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:43.348|6952385861439|Contacts|20661|notificationWill.show
+03:07:43.412|6952387409084|Contacts|20661|animationStarted
+03:07:43.772|6952396045138|Contacts|20661|notificationDid.show
+03:07:59.327|6952769356930|backboardd|15489|[10F444E00000C] contact 2 presence: touching
+03:07:59.398|6952771058332|backboardd|15489|[10F444E00000C] contact 2 presence: none
+03:07:59.409|6952771333817|VariorumMobile|20344|reload
+03:07:59.442|6952772129234|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:59.476|6952772952268|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:07:59.496|6952773417246|VariorumMobile|20344|notificationWill.show
+03:07:59.504|6952773607222|VariorumMobile|20344|animationStarted
+03:07:59.892|6952782923268|VariorumMobile|20344|notificationDid.show
+03:08:07.277|6952960168948|backboardd|15489|[10F444E00000E] contact 2 presence: touching
+03:08:07.348|6952961870548|backboardd|15489|[10F444E00000E] contact 2 presence: none
+03:08:07.356|6952962063771|VariorumMobile|20344|reload
+03:08:07.389|6952962854551|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:07.422|6952963644108|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:07.441|6952964112745|VariorumMobile|20344|notificationWill.show
+03:08:07.448|6952964274239|VariorumMobile|20344|animationStarted
+03:08:07.842|6952973730941|VariorumMobile|20344|notificationDid.show
+03:08:15.239|6953151250493|backboardd|15489|[10F444E000010] contact 2 presence: touching
+03:08:15.310|6953152951864|backboardd|15489|[10F444E000010] contact 2 presence: none
+03:08:15.323|6953153263611|VariorumMobile|20344|reload
+03:08:15.354|6953154004947|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:15.387|6953154796558|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:15.406|6953155252486|VariorumMobile|20344|notificationWill.show
+03:08:15.412|6953155403568|VariorumMobile|20344|animationStarted
+03:08:15.800|6953164705356|VariorumMobile|20344|notificationDid.show
+03:08:23.186|6953341980659|backboardd|15489|[10F444E000012] contact 2 presence: touching
+03:08:23.257|6953343690922|backboardd|15489|[10F444E000012] contact 2 presence: none
+03:08:23.273|6953344064727|VariorumMobile|20344|reload
+03:08:23.306|6953344872478|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:23.339|6953345644235|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:23.358|6953346121014|VariorumMobile|20344|notificationWill.show
+03:08:23.366|6953346290647|VariorumMobile|20344|animationStarted
+03:08:23.758|6953355719543|VariorumMobile|20344|notificationDid.show
+03:08:32.158|6953557310690|backboardd|15489|[10F444E000015] contact 2 presence: touching
+03:08:32.229|6953559011950|backboardd|15489|[10F444E000015] contact 2 presence: none
+03:08:32.241|6953559293641|VariorumMobile|20344|reload
+03:08:32.284|6953560335789|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:32.318|6953561140162|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:32.338|6953561626096|VariorumMobile|20344|notificationWill.show
+03:08:32.346|6953561817321|VariorumMobile|20344|animationStarted
+03:08:32.732|6953571096406|VariorumMobile|20344|notificationDid.show
+03:08:42.213|6953798628649|backboardd|15489|[10F444E000018] contact 2 presence: touching
+03:08:42.285|6953800348291|backboardd|15489|[10F444E000018] contact 2 presence: none
+03:08:42.290|6953800477092|Contacts|20661|reload
+03:08:42.311|6953800978837|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:42.346|6953801825501|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:42.362|6953802210684|Contacts|20661|notificationWill.show
+03:08:42.396|6953803019433|Contacts|20661|animationStarted
+03:08:42.771|6953812033215|Contacts|20661|notificationDid.show
+03:08:50.849|6954005902937|backboardd|15489|[10F444E00001A] contact 2 presence: touching
+03:08:50.920|6954007586954|backboardd|15489|[10F444E00001A] contact 2 presence: none
+03:08:50.925|6954007719615|Contacts|20661|reload
+03:08:50.945|6954008199530|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:50.977|6954008968486|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:50.992|6954009320558|Contacts|20661|notificationWill.show
+03:08:51.021|6954010014425|Contacts|20661|animationStarted
+03:08:51.405|6954019236979|Contacts|20661|notificationDid.show
+03:08:59.477|6954212971635|backboardd|15489|[10F444E00001C] contact 2 presence: touching
+03:08:59.548|6954214679715|backboardd|15489|[10F444E00001C] contact 2 presence: none
+03:08:59.559|6954214931730|Contacts|20661|reload
+03:08:59.579|6954215414649|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:59.611|6954216188228|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:08:59.626|6954216551083|Contacts|20661|notificationWill.show
+03:08:59.656|6954217254230|Contacts|20661|animationStarted
+03:09:00.038|6954226435817|Contacts|20661|notificationDid.show
+03:09:11.330|6954497428180|backboardd|15489|[10F444E000020] contact 2 presence: touching
+03:09:11.400|6954499129055|backboardd|15489|[10F444E000020] contact 2 presence: none
+03:09:11.409|6954499336787|VariorumMobile|20344|reload
+03:09:11.442|6954500118442|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:11.476|6954500931434|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:11.495|6954501394564|VariorumMobile|20344|notificationWill.show
+03:09:11.503|6954501596496|VariorumMobile|20344|animationStarted
+03:09:11.892|6954510932881|VariorumMobile|20344|notificationDid.show
+03:09:20.288|6954712432975|backboardd|15489|[10F444E000023] contact 2 presence: touching
+03:09:20.354|6954714013381|backboardd|15489|[10F444E000023] contact 2 presence: none
+03:09:20.373|6954714477185|VariorumMobile|20344|reload
+03:09:20.412|6954715414970|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:20.447|6954716245570|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:20.467|6954716728003|VariorumMobile|20344|notificationWill.show
+03:09:20.475|6954716918547|VariorumMobile|20344|animationStarted
+03:09:20.862|6954726199556|VariorumMobile|20344|notificationDid.show
+03:09:29.275|6954928117176|backboardd|15489|[10F444E000026] contact 2 presence: touching
+03:09:29.346|6954929818317|backboardd|15489|[10F444E000026] contact 2 presence: none
+03:09:29.356|6954930060175|VariorumMobile|20344|reload
+03:09:29.394|6954930983695|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:29.428|6954931785556|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:29.448|6954932260271|VariorumMobile|20344|notificationWill.show
+03:09:29.453|6954932397753|VariorumMobile|20344|animationStarted
+03:09:29.842|6954941726793|VariorumMobile|20344|notificationDid.show
+03:09:37.214|6955118654286|backboardd|15489|[10F444E000028] contact 2 presence: touching
+03:09:37.285|6955120355190|backboardd|15489|[10F444E000028] contact 2 presence: none
+03:09:37.289|6955120462499|VariorumMobile|20344|reload
+03:09:37.322|6955121240781|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:37.354|6955122023658|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:37.374|6955122493967|VariorumMobile|20344|notificationWill.show
+03:09:37.381|6955122651739|VariorumMobile|20344|animationStarted
+03:09:37.776|6955132134302|VariorumMobile|20344|notificationDid.show
+03:09:45.133|6955308701228|backboardd|15489|[10F444E00002A] contact 2 presence: touching
+03:09:45.204|6955310402136|backboardd|15489|[10F444E00002A] contact 2 presence: none
+03:09:45.206|6955310458539|VariorumMobile|20344|reload
+03:09:45.238|6955311232611|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:45.272|6955312033626|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:45.291|6955312507913|VariorumMobile|20344|notificationWill.show
+03:09:45.298|6955312666821|VariorumMobile|20344|animationStarted
+03:09:45.692|6955322129905|VariorumMobile|20344|notificationDid.show
+03:09:55.203|6955550389722|backboardd|15489|[10F444E00002D] contact 2 presence: touching
+03:09:55.276|6955552133333|backboardd|15489|[10F444E00002D] contact 2 presence: none
+03:09:55.290|6955552474466|Contacts|20661|reload
+03:09:55.310|6955552961546|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:55.343|6955553758557|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:09:55.359|6955554138942|Contacts|20661|notificationWill.show
+03:09:55.393|6955554946701|Contacts|20661|animationStarted
+03:09:55.772|6955564035357|Contacts|20661|notificationDid.show
+03:10:03.798|6955756666547|backboardd|15489|[10F444E00002F] contact 2 presence: touching
+03:10:03.869|6955758369382|backboardd|15489|[10F444E00002F] contact 2 presence: none
+03:10:03.875|6955758517700|Contacts|20661|reload
+03:10:03.895|6955758999930|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:03.928|6955759784765|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:03.943|6955760153301|Contacts|20661|notificationWill.show
+03:10:03.973|6955760879827|Contacts|20661|animationStarted
+03:10:04.355|6955770026341|Contacts|20661|notificationDid.show
+03:10:12.386|6955962770852|backboardd|15489|[10F444E000031] contact 2 presence: touching
+03:10:12.457|6955964480367|backboardd|15489|[10F444E000031] contact 2 presence: none
+03:10:12.476|6955964931629|Contacts|20661|reload
+03:10:12.497|6955965435413|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:12.529|6955966208491|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:12.544|6955966584726|Contacts|20661|notificationWill.show
+03:10:12.574|6955967298326|Contacts|20661|animationStarted
+03:10:12.955|6955976445045|Contacts|20661|notificationDid.show
+03:10:23.222|6956222835924|backboardd|15489|[10F444E000034] contact 2 presence: touching
+03:10:23.293|6956224542424|backboardd|15489|[10F444E000034] contact 2 presence: none
+03:10:23.309|6956224933486|VariorumMobile|20344|reload
+03:10:23.343|6956225746433|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:23.377|6956226554934|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:23.396|6956227023543|VariorumMobile|20344|notificationWill.show
+03:10:23.405|6956227229772|VariorumMobile|20344|animationStarted
+03:10:23.792|6956236533805|VariorumMobile|20344|notificationDid.show
+03:10:31.183|6956413909474|backboardd|15489|[10F444E000036] contact 2 presence: touching
+03:10:31.254|6956415611334|backboardd|15489|[10F444E000036] contact 2 presence: none
+03:10:31.273|6956416063523|VariorumMobile|20344|reload
+03:10:31.306|6956416861719|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:31.339|6956417642523|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:31.358|6956418116148|VariorumMobile|20344|notificationWill.show
+03:10:31.365|6956418279265|VariorumMobile|20344|animationStarted
+03:10:31.760|6956427761417|VariorumMobile|20344|notificationDid.show
+03:10:39.136|6956604771448|backboardd|15489|[10F444E000038] contact 2 presence: touching
+03:10:39.206|6956606472155|backboardd|15489|[10F444E000038] contact 2 presence: none
+03:10:39.223|6956606860255|VariorumMobile|20344|reload
+03:10:39.253|6956607586727|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:39.286|6956608377224|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:39.305|6956608844704|VariorumMobile|20344|notificationWill.show
+03:10:39.335|6956609555774|VariorumMobile|20344|animationStarted
+03:10:39.727|6956618972843|VariorumMobile|20344|notificationDid.show
+03:10:47.115|6956796285258|backboardd|15489|[10F444E00003A] contact 2 presence: touching
+03:10:47.186|6956797986768|backboardd|15489|[10F444E00003A] contact 2 presence: none
+03:10:47.189|6956798059941|VariorumMobile|20344|reload
+03:10:47.220|6956798792500|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:47.253|6956799600654|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:47.272|6956800056789|VariorumMobile|20344|notificationWill.show
+03:10:47.279|6956800206294|VariorumMobile|20344|animationStarted
+03:10:47.664|6956809445678|VariorumMobile|20344|notificationDid.show
+03:10:56.064|6957011051885|backboardd|15489|[10F444E00003D] contact 2 presence: touching
+03:10:56.135|6957012752969|backboardd|15489|[10F444E00003D] contact 2 presence: none
+03:10:56.141|6957012891723|VariorumMobile|20344|reload
+03:10:56.184|6957013922318|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:56.217|6957014719907|VariorumMobile|20344|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:10:56.237|6957015200061|VariorumMobile|20344|notificationWill.show
+03:10:56.245|6957015398978|VariorumMobile|20344|animationStarted
+03:10:56.632|6957024696732|VariorumMobile|20344|notificationDid.show
+03:11:06.149|6957253099952|backboardd|15489|[10F444E000040] contact 2 presence: touching
+03:11:06.220|6957254802100|backboardd|15489|[10F444E000040] contact 2 presence: none
+03:11:06.223|6957254879193|Contacts|20661|reload
+03:11:06.244|6957255380501|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:06.278|6957256178052|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:06.294|6957256564974|Contacts|20661|notificationWill.show
+03:11:06.327|6957257362525|Contacts|20661|animationStarted
+03:11:06.705|6957266433867|Contacts|20661|notificationDid.show
+03:11:14.763|6957459841193|backboardd|15489|[10F444E000042] contact 2 presence: touching
+03:11:14.834|6957461528371|backboardd|15489|[10F444E000042] contact 2 presence: none
+03:11:14.842|6957461731061|Contacts|20661|reload
+03:11:14.862|6957462212769|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:14.894|6957462979056|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:14.909|6957463340713|Contacts|20661|notificationWill.show
+03:11:14.938|6957464036381|Contacts|20661|animationStarted
+03:11:15.322|6957473253082|Contacts|20661|notificationDid.show
+03:11:23.391|6957666906754|backboardd|15489|[10F444E000044] contact 2 presence: touching
+03:11:23.462|6957668617045|backboardd|15489|[10F444E000044] contact 2 presence: none
+03:11:23.475|6957668918840|Contacts|20661|reload
+03:11:23.496|6957669419388|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:23.528|6957670193995|Contacts|20661|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:23.543|6957670560196|Contacts|20661|notificationWill.show
+03:11:23.572|6957671248117|Contacts|20661|animationStarted
+03:11:23.955|6957680434875|Contacts|20661|notificationDid.show
+03:11:55.277|6958432156656|backboardd|15489|[10F4456000046] contact 2 presence: touching
+03:11:55.349|6958433892714|backboardd|15489|[10F4456000046] contact 2 presence: none
+03:11:55.369|6958434370048|Contacts|22441|reload
+03:11:55.476|6958436948109|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:55.541|6958438490437|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:11:55.569|6958439181579|Contacts|22441|notificationWill.show
+03:11:55.624|6958440489514|Contacts|22441|animationStarted
+03:11:55.989|6958449245333|Contacts|22441|notificationDid.show
+03:12:35.299|6959392698343|backboardd|15489|[10F4458000049] contact 2 presence: touching
+03:12:35.369|6959394363774|backboardd|15489|[10F4458000049] contact 2 presence: none
+03:12:35.406|6959395266292|VariorumMobile|22627|reload
+03:12:35.531|6959398263288|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:35.601|6959399943449|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:35.644|6959400962653|VariorumMobile|22627|notificationWill.show
+03:12:35.663|6959401437596|VariorumMobile|22627|animationStarted
+03:12:36.059|6959410922624|VariorumMobile|22627|notificationDid.show
+03:12:43.140|6959580882815|backboardd|15489|[10F445800004B] contact 2 presence: touching
+03:12:43.208|6959582504962|backboardd|15489|[10F445800004B] contact 2 presence: none
+03:12:43.225|6959582917961|VariorumMobile|22627|reload
+03:12:43.258|6959583705455|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:43.292|6959584521955|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:43.312|6959585000250|VariorumMobile|22627|notificationWill.show
+03:12:43.318|6959585149353|VariorumMobile|22627|animationStarted
+03:12:43.706|6959594470214|VariorumMobile|22627|notificationDid.show
+03:12:54.517|6959853918006|backboardd|15489|[10F445800004E] contact 2 presence: touching
+03:12:54.588|6959855618487|backboardd|15489|[10F445800004E] contact 2 presence: none
+03:12:54.612|6959856198000|VariorumMobile|22627|reload
+03:12:54.659|6959857328685|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:54.693|6959858150726|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:12:54.713|6959858624303|VariorumMobile|22627|notificationWill.show
+03:12:54.726|6959858952456|VariorumMobile|22627|animationStarted
+03:12:55.114|6959868262780|VariorumMobile|22627|notificationDid.show
+03:13:04.674|6960097700422|backboardd|15489|[10F4458000051] contact 2 presence: touching
+03:13:04.745|6960099406835|backboardd|15489|[10F4458000051] contact 2 presence: none
+03:13:04.757|6960099685668|Contacts|22441|reload
+03:13:04.779|6960100221651|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:04.814|6960101056920|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:04.830|6960101432210|Contacts|22441|notificationWill.show
+03:13:04.864|6960102249237|Contacts|22441|animationStarted
+03:13:05.238|6960111236702|Contacts|22441|notificationDid.show
+03:13:13.325|6960305312590|backboardd|15489|[10F4458000053] contact 2 presence: touching
+03:13:13.396|6960307023574|backboardd|15489|[10F4458000053] contact 2 presence: none
+03:13:13.409|6960307336752|Contacts|22441|reload
+03:13:13.430|6960307830187|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:13.462|6960308602686|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:13.477|6960308961459|Contacts|22441|notificationWill.show
+03:13:13.505|6960309646796|Contacts|22441|animationStarted
+03:13:13.889|6960318846863|Contacts|22441|notificationDid.show
+03:13:21.954|6960512422837|backboardd|15489|[10F4458000055] contact 2 presence: touching
+03:13:22.026|6960514139076|backboardd|15489|[10F4458000055] contact 2 presence: none
+03:13:22.043|6960514537516|Contacts|22441|reload
+03:13:22.064|6960515045513|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:22.096|6960515816368|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:22.111|6960516177804|Contacts|22441|notificationWill.show
+03:13:22.140|6960516878777|Contacts|22441|animationStarted
+03:13:22.522|6960526044180|Contacts|22441|notificationDid.show
+03:13:33.842|6960797729188|backboardd|15489|[10F4458000059] contact 2 presence: touching
+03:13:33.913|6960799430584|backboardd|15489|[10F4458000059] contact 2 presence: none
+03:13:33.926|6960799740435|VariorumMobile|22627|reload
+03:13:33.960|6960800552343|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:33.994|6960801374787|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:34.014|6960801860985|VariorumMobile|22627|notificationWill.show
+03:13:34.023|6960802079724|VariorumMobile|22627|animationStarted
+03:13:34.410|6960811346343|VariorumMobile|22627|notificationDid.show
+03:13:41.761|6960987784722|backboardd|15489|[10F445800005B] contact 2 presence: touching
+03:13:41.832|6960989485421|backboardd|15489|[10F445800005B] contact 2 presence: none
+03:13:41.839|6960989663763|VariorumMobile|22627|reload
+03:13:41.873|6960990470040|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:41.906|6960991255269|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:41.927|6960991762209|VariorumMobile|22627|notificationWill.show
+03:13:41.933|6960991920107|VariorumMobile|22627|animationStarted
+03:13:42.325|6961001317701|VariorumMobile|22627|notificationDid.show
+03:13:49.679|6961177822693|backboardd|15489|[10F445800005D] contact 2 presence: touching
+03:13:49.750|6961179524301|backboardd|15489|[10F445800005D] contact 2 presence: none
+03:13:49.756|6961179662377|VariorumMobile|22627|reload
+03:13:49.786|6961180383438|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:49.819|6961181177112|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:49.838|6961181637709|VariorumMobile|22627|notificationWill.show
+03:13:49.845|6961181790005|VariorumMobile|22627|animationStarted
+03:13:50.232|6961191094578|VariorumMobile|22627|notificationDid.show
+03:13:57.592|6961367729357|backboardd|15489|[10F445800005F] contact 2 presence: touching
+03:13:57.665|6961369484457|backboardd|15489|[10F445800005F] contact 2 presence: none
+03:13:57.673|6961369666289|VariorumMobile|22627|reload
+03:13:57.706|6961370468415|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:57.739|6961371244679|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:13:57.759|6961371740025|VariorumMobile|22627|notificationWill.show
+03:13:57.766|6961371910258|VariorumMobile|22627|animationStarted
+03:13:58.157|6961381285238|VariorumMobile|22627|notificationDid.show
+03:14:06.550|6961582706999|backboardd|15489|[10F4458000062] contact 2 presence: touching
+03:14:06.620|6961584408640|backboardd|15489|[10F4458000062] contact 2 presence: none
+03:14:06.641|6961584898814|VariorumMobile|22627|reload
+03:14:06.685|6961585955950|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:06.719|6961586772020|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:06.739|6961587248121|VariorumMobile|22627|notificationWill.show
+03:14:06.747|6961587433475|VariorumMobile|22627|animationStarted
+03:14:07.134|6961596740485|VariorumMobile|22627|notificationDid.show
+03:14:16.667|6961825525377|backboardd|15489|[10F4458000065] contact 2 presence: touching
+03:14:16.738|6961827228199|backboardd|15489|[10F4458000065] contact 2 presence: none
+03:14:16.757|6961827686091|Contacts|22441|reload
+03:14:16.779|6961828222694|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:16.813|6961829021068|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:16.828|6961829399467|Contacts|22441|notificationWill.show
+03:14:16.861|6961830174634|Contacts|22441|animationStarted
+03:14:17.238|6961839236629|Contacts|22441|notificationDid.show
+03:14:25.308|6962032913748|backboardd|15489|[10F4458000067] contact 2 presence: touching
+03:14:25.379|6962034603017|backboardd|15489|[10F4458000067] contact 2 presence: none
+03:14:25.392|6962034922038|Contacts|22441|reload
+03:14:25.412|6962035415956|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:25.445|6962036188420|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:25.460|6962036554359|Contacts|22441|notificationWill.show
+03:14:25.489|6962037254763|Contacts|22441|animationStarted
+03:14:25.872|6962046450786|Contacts|22441|notificationDid.show
+03:14:33.915|6962239483608|backboardd|15489|[10F4458000069] contact 2 presence: touching
+03:14:33.986|6962241185417|backboardd|15489|[10F4458000069] contact 2 presence: none
+03:14:33.992|6962241332473|Contacts|22441|reload
+03:14:34.012|6962241815043|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:34.044|6962242574404|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:34.059|6962242932654|Contacts|22441|notificationWill.show
+03:14:34.087|6962243611876|Contacts|22441|animationStarted
+03:14:34.472|6962252837223|Contacts|22441|notificationDid.show
+03:14:45.755|6962523628610|backboardd|15489|[10F445800006D] contact 2 presence: touching
+03:14:45.828|6962525392537|backboardd|15489|[10F445800006D] contact 2 presence: none
+03:14:45.842|6962525737085|VariorumMobile|22627|reload
+03:14:45.877|6962526566392|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:45.911|6962527380022|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:45.931|6962527863918|VariorumMobile|22627|notificationWill.show
+03:14:45.940|6962528081608|VariorumMobile|22627|animationStarted
+03:14:46.326|6962537343312|VariorumMobile|22627|notificationDid.show
+03:14:54.725|6962738923755|backboardd|15489|[10F4458000070] contact 2 presence: touching
+03:14:54.796|6962740624875|backboardd|15489|[10F4458000070] contact 2 presence: none
+03:14:54.807|6962740896297|VariorumMobile|22627|reload
+03:14:54.851|6962741934341|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:54.884|6962742721748|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:14:54.903|6962743197167|VariorumMobile|22627|notificationWill.show
+03:14:54.911|6962743392307|VariorumMobile|22627|animationStarted
+03:14:55.299|6962752688451|VariorumMobile|22627|notificationDid.show
+03:15:03.693|6962954150867|backboardd|15489|[10F4458000073] contact 2 presence: touching
+03:15:03.762|6962955809260|backboardd|15489|[10F4458000073] contact 2 presence: none
+03:15:03.773|6962956060257|VariorumMobile|22627|reload
+03:15:03.812|6962957014260|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:03.845|6962957806064|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:03.865|6962958277803|VariorumMobile|22627|notificationWill.show
+03:15:03.871|6962958423636|VariorumMobile|22627|animationStarted
+03:15:04.256|6962967660226|VariorumMobile|22627|notificationDid.show
+03:15:11.623|6963144476111|backboardd|15489|[10F4458000075] contact 2 presence: touching
+03:15:11.694|6963146177973|backboardd|15489|[10F4458000075] contact 2 presence: none
+03:15:11.706|6963146468953|VariorumMobile|22627|reload
+03:15:11.741|6963147295088|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:11.774|6963148082919|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:11.795|6963148586495|VariorumMobile|22627|notificationWill.show
+03:15:11.801|6963148741259|VariorumMobile|22627|animationStarted
+03:15:12.191|6963158112278|VariorumMobile|22627|notificationDid.show
+03:15:19.547|6963334656899|backboardd|15489|[10F4458000077] contact 2 presence: touching
+03:15:19.618|6963336358067|backboardd|15489|[10F4458000077] contact 2 presence: none
+03:15:19.623|6963336463301|VariorumMobile|22627|reload
+03:15:19.656|6963337252908|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:19.688|6963338026160|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:19.708|6963338505845|VariorumMobile|22627|notificationWill.show
+03:15:19.715|6963338668691|VariorumMobile|22627|animationStarted
+03:15:20.106|6963348052685|VariorumMobile|22627|notificationDid.show
+03:15:29.637|6963576814622|backboardd|15489|[10F445800007A] contact 2 presence: touching
+03:15:29.707|6963578497221|backboardd|15489|[10F445800007A] contact 2 presence: none
+03:15:29.723|6963578880736|Contacts|22441|reload
+03:15:29.746|6963579409869|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:29.779|6963580211578|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:29.795|6963580592992|Contacts|22441|notificationWill.show
+03:15:29.829|6963581403315|Contacts|22441|animationStarted
+03:15:30.205|6963590434509|Contacts|22441|notificationDid.show
+03:15:38.268|6963783957015|backboardd|15489|[10F445800007C] contact 2 presence: touching
+03:15:38.339|6963785656458|backboardd|15489|[10F445800007C] contact 2 presence: none
+03:15:38.359|6963786135234|Contacts|22441|reload
+03:15:38.381|6963786657212|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:38.413|6963787437485|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:38.429|6963787802113|Contacts|22441|notificationWill.show
+03:15:38.458|6963788499721|Contacts|22441|animationStarted
+03:15:38.839|6963797652247|Contacts|22441|notificationDid.show
+03:15:46.909|6963991328577|backboardd|15489|[10F445800007E] contact 2 presence: touching
+03:15:46.980|6963993038698|backboardd|15489|[10F445800007E] contact 2 presence: none
+03:15:46.992|6963993336540|Contacts|22441|reload
+03:15:47.013|6963993839237|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:47.046|6963994610186|Contacts|22441|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:47.061|6963994979459|Contacts|22441|notificationWill.show
+03:15:47.090|6963995670081|Contacts|22441|animationStarted
+03:15:47.472|6964004852386|Contacts|22441|notificationDid.show
+03:15:57.710|6964250568906|backboardd|15489|[10F4458000081] contact 2 presence: touching
+03:15:57.781|6964252270997|backboardd|15489|[10F4458000081] contact 2 presence: none
+03:15:57.792|6964252535231|VariorumMobile|22627|reload
+03:15:57.826|6964253342900|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:57.860|6964254159050|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:15:57.880|6964254646529|VariorumMobile|22627|notificationWill.show
+03:15:57.889|6964254863199|VariorumMobile|22627|animationStarted
+03:15:58.292|6964264522777|VariorumMobile|22627|notificationDid.show
+03:16:05.663|6964441431110|backboardd|15489|[10F4458000083] contact 2 presence: touching
+03:16:05.734|6964443131658|backboardd|15489|[10F4458000083] contact 2 presence: none
+03:16:05.740|6964443265764|VariorumMobile|22627|reload
+03:16:05.773|6964444058025|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:05.805|6964444832368|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:05.825|6964445317594|VariorumMobile|22627|notificationWill.show
+03:16:05.832|6964445479073|VariorumMobile|22627|animationStarted
+03:16:06.225|6964454914263|VariorumMobile|22627|notificationDid.show
+03:16:13.618|6964632349162|backboardd|15489|[10F4458000085] contact 2 presence: touching
+03:16:13.689|6964634050144|backboardd|15489|[10F4458000085] contact 2 presence: none
+03:16:13.706|6964634463054|VariorumMobile|22627|reload
+03:16:13.741|6964635294886|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:13.773|6964636078872|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:13.795|6964636594173|VariorumMobile|22627|notificationWill.show
+03:16:13.801|6964636753007|VariorumMobile|22627|animationStarted
+03:16:14.192|6964646116456|VariorumMobile|22627|notificationDid.show
+03:16:21.557|6964822894139|backboardd|15489|[10F4458000087] contact 2 presence: touching
+03:16:21.628|6964824595702|backboardd|15489|[10F4458000087] contact 2 presence: none
+03:16:21.640|6964824867065|VariorumMobile|22627|reload
+03:16:21.671|6964825621651|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:21.704|6964826408300|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:21.724|6964826891557|VariorumMobile|22627|notificationWill.show
+03:16:21.730|6964827039838|VariorumMobile|22627|animationStarted
+03:16:22.117|6964836335444|VariorumMobile|22627|notificationDid.show
+03:16:30.546|6965038615382|backboardd|15489|[10F445800008A] contact 2 presence: touching
+03:16:30.617|6965040317213|backboardd|15489|[10F445800008A] contact 2 presence: none
+03:16:30.624|6965040493679|VariorumMobile|22627|reload
+03:16:30.667|6965041528705|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:30.701|6965042331276|VariorumMobile|22627|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:16:30.721|6965042820790|VariorumMobile|22627|notificationWill.show
+03:16:30.729|6965043010025|VariorumMobile|22627|animationStarted
+03:16:31.116|6965052311734|VariorumMobile|22627|notificationDid.show
+03:17:11.645|6966024994342|backboardd|15489|[10F445800008D] contact 2 presence: touching
+03:17:11.716|6966026696257|backboardd|15489|[10F445800008D] contact 2 presence: none
+03:17:11.756|6966027650914|VariorumMobile|24591|reload
+03:17:11.885|6966030750913|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:11.953|6966032389775|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:11.995|6966033399209|VariorumMobile|24591|notificationWill.show
+03:17:12.015|6966033871099|VariorumMobile|24591|animationStarted
+03:17:12.408|6966043314393|VariorumMobile|24591|notificationDid.show
+03:17:19.479|6966213010803|backboardd|15489|[10F445800008F] contact 2 presence: touching
+03:17:19.550|6966214712024|backboardd|15489|[10F445800008F] contact 2 presence: none
+03:17:19.558|6966214911679|VariorumMobile|24591|reload
+03:17:19.589|6966215644880|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:19.622|6966216454671|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:19.642|6966216930276|VariorumMobile|24591|notificationWill.show
+03:17:19.671|6966217627803|VariorumMobile|24591|animationStarted
+03:17:20.059|6966226943294|VariorumMobile|24591|notificationDid.show
+03:17:30.868|6966486352264|backboardd|15489|[10F4458000092] contact 2 presence: touching
+03:17:30.938|6966488034078|backboardd|15489|[10F4458000092] contact 2 presence: none
+03:17:30.962|6966488599293|VariorumMobile|24591|reload
+03:17:31.009|6966489728929|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:31.044|6966490564413|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:31.063|6966491038273|VariorumMobile|24591|notificationWill.show
+03:17:31.071|6966491225284|VariorumMobile|24591|animationStarted
+03:17:31.460|6966500551912|VariorumMobile|24591|notificationDid.show
+03:17:52.614|6967008261467|backboardd|15489|[10F445A000094] contact 2 presence: touching
+03:17:52.682|6967009883077|backboardd|15489|[10F445A000094] contact 2 presence: none
+03:17:52.700|6967010325810|Contacts|24922|reload
+03:17:52.773|6967012079615|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:52.839|6967013655773|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:17:52.868|6967014344557|Contacts|24922|notificationWill.show
+03:17:52.923|6967015670604|Contacts|24922|animationStarted
+03:17:53.288|6967024441195|Contacts|24922|notificationDid.show
+03:18:08.878|6967398590898|backboardd|15489|[10F445A000098] contact 2 presence: touching
+03:18:08.949|6967400292475|backboardd|15489|[10F445A000098] contact 2 presence: none
+03:18:08.959|6967400528236|VariorumMobile|24591|reload
+03:18:08.992|6967401335500|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:09.027|6967402158793|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:09.047|6967402638857|VariorumMobile|24591|notificationWill.show
+03:18:09.057|6967402882326|VariorumMobile|24591|animationStarted
+03:18:09.443|6967412157903|VariorumMobile|24591|notificationDid.show
+03:18:16.817|6967589127111|backboardd|15489|[10F445A00009A] contact 2 presence: touching
+03:18:16.887|6967590815062|backboardd|15489|[10F445A00009A] contact 2 presence: none
+03:18:16.906|6967591271166|VariorumMobile|24591|reload
+03:18:16.942|6967592120243|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:16.975|6967592929066|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:16.997|6967593440197|VariorumMobile|24591|notificationWill.show
+03:18:17.003|6967593601052|VariorumMobile|24591|animationStarted
+03:18:17.392|6967602936426|VariorumMobile|24591|notificationDid.show
+03:18:24.761|6967779778614|backboardd|15489|[10F445A00009C] contact 2 presence: touching
+03:18:24.832|6967781480462|backboardd|15489|[10F445A00009C] contact 2 presence: none
+03:18:24.839|6967781660248|VariorumMobile|24591|reload
+03:18:24.870|6967782397814|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:24.903|6967783185648|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:24.922|6967783650096|VariorumMobile|24591|notificationWill.show
+03:18:24.929|6967783803854|VariorumMobile|24591|animationStarted
+03:18:25.315|6967793075199|VariorumMobile|24591|notificationDid.show
+03:18:32.692|6967970126184|backboardd|15489|[10F445A00009E] contact 2 presence: touching
+03:18:32.763|6967971826714|backboardd|15489|[10F445A00009E] contact 2 presence: none
+03:18:32.773|6967972063320|VariorumMobile|24591|reload
+03:18:32.807|6967972881186|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:32.840|6967973669440|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:32.860|6967974166152|VariorumMobile|24591|notificationWill.show
+03:18:32.867|6967974323853|VariorumMobile|24591|animationStarted
+03:18:33.259|6967983732056|VariorumMobile|24591|notificationDid.show
+03:18:41.664|6968185459422|backboardd|15489|[10F445A0000A1] contact 2 presence: touching
+03:18:41.735|6968187160713|backboardd|15489|[10F445A0000A1] contact 2 presence: none
+03:18:41.741|6968187291730|VariorumMobile|24591|reload
+03:18:41.783|6968188313856|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:41.817|6968189121505|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:41.837|6968189607768|VariorumMobile|24591|notificationWill.show
+03:18:41.850|6968189919320|VariorumMobile|24591|animationStarted
+03:18:42.238|6968199229713|VariorumMobile|24591|notificationDid.show
+03:18:51.753|6968427599349|backboardd|15489|[10F445A0000A4] contact 2 presence: touching
+03:18:51.824|6968429301461|backboardd|15489|[10F445A0000A4] contact 2 presence: none
+03:18:51.840|6968429684598|Contacts|24922|reload
+03:18:51.863|6968430219843|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:51.897|6968431050038|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:18:51.913|6968431427738|Contacts|24922|notificationWill.show
+03:18:51.947|6968432248247|Contacts|24922|animationStarted
+03:18:52.322|6968441235412|Contacts|24922|notificationDid.show
+03:19:00.407|6968635281951|backboardd|15489|[10F445A0000A6] contact 2 presence: touching
+03:19:00.477|6968636976211|backboardd|15489|[10F445A0000A6] contact 2 presence: none
+03:19:00.492|6968637332784|Contacts|24922|reload
+03:19:00.513|6968637829426|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:00.545|6968638607743|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:00.561|6968638970927|Contacts|24922|notificationWill.show
+03:19:00.589|6968639663203|Contacts|24922|animationStarted
+03:19:00.972|6968648852068|Contacts|24922|notificationDid.show
+03:19:09.021|6968842012970|backboardd|15489|[10F445A0000A8] contact 2 presence: touching
+03:19:09.091|6968843703233|backboardd|15489|[10F445A0000A8] contact 2 presence: none
+03:19:09.108|6968844116115|Contacts|24922|reload
+03:19:09.127|6968844571035|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:09.159|6968845341452|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:09.174|6968845700769|Contacts|24922|notificationWill.show
+03:19:09.203|6968846381385|Contacts|24922|animationStarted
+03:19:09.572|6968855233601|Contacts|24922|notificationDid.show
+03:19:20.899|6969127093598|backboardd|15489|[10F445A0000AC] contact 2 presence: touching
+03:19:20.970|6969128794624|backboardd|15489|[10F445A0000AC] contact 2 presence: none
+03:19:20.976|6969128934057|VariorumMobile|24591|reload
+03:19:21.009|6969129742853|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:21.043|6969130558362|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:21.064|6969131041844|VariorumMobile|24591|notificationWill.show
+03:19:21.073|6969131260212|VariorumMobile|24591|animationStarted
+03:19:21.475|6969140925912|VariorumMobile|24591|notificationDid.show
+03:19:29.898|6969343076043|backboardd|15489|[10F445A0000AF] contact 2 presence: touching
+03:19:29.969|6969344777868|backboardd|15489|[10F445A0000AF] contact 2 presence: none
+03:19:29.974|6969344892025|VariorumMobile|24591|reload
+03:19:30.017|6969345919116|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:30.050|6969346715905|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:30.070|6969347202131|VariorumMobile|24591|notificationWill.show
+03:19:30.078|6969347394399|VariorumMobile|24591|animationStarted
+03:19:30.466|6969356711811|VariorumMobile|24591|notificationDid.show
+03:19:38.906|6969559273169|backboardd|15489|[10F445A0000B2] contact 2 presence: touching
+03:19:38.980|6969561039571|backboardd|15489|[10F445A0000B2] contact 2 presence: none
+03:19:38.989|6969561261221|VariorumMobile|24591|reload
+03:19:39.028|6969562199464|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:39.062|6969563015322|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:39.082|6969563494291|VariorumMobile|24591|notificationWill.show
+03:19:39.112|6969564195851|VariorumMobile|24591|animationStarted
+03:19:39.497|6969573439473|VariorumMobile|24591|notificationDid.show
+03:19:46.880|6969750626828|backboardd|15489|[10F445A0000B4] contact 2 presence: touching
+03:19:46.950|6969752327785|backboardd|15489|[10F445A0000B4] contact 2 presence: none
+03:19:46.956|6969752461824|VariorumMobile|24591|reload
+03:19:46.989|6969753255991|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:47.022|6969754036424|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:47.042|6969754521465|VariorumMobile|24591|notificationWill.show
+03:19:47.049|6969754683388|VariorumMobile|24591|animationStarted
+03:19:47.440|6969764068201|VariorumMobile|24591|notificationDid.show
+03:19:54.826|6969941333700|backboardd|15489|[10F445A0000B6] contact 2 presence: touching
+03:19:54.897|6969943034524|backboardd|15489|[10F445A0000B6] contact 2 presence: none
+03:19:54.906|6969943264505|VariorumMobile|24591|reload
+03:19:54.940|6969944089116|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:54.973|6969944877436|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:19:54.995|6969945408503|VariorumMobile|24591|notificationWill.show
+03:19:55.002|6969945566796|VariorumMobile|24591|animationStarted
+03:19:55.392|6969954915795|VariorumMobile|24591|notificationDid.show
+03:20:04.897|6970183047629|backboardd|15489|[10F445A0000B9] contact 2 presence: touching
+03:20:04.968|6970184749922|backboardd|15489|[10F445A0000B9] contact 2 presence: none
+03:20:04.973|6970184880443|Contacts|24922|reload
+03:20:04.995|6970185402167|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:05.028|6970186200965|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:05.045|6970186594465|Contacts|24922|notificationWill.show
+03:20:05.079|6970187402193|Contacts|24922|animationStarted
+03:20:05.455|6970196436450|Contacts|24922|notificationDid.show
+03:20:13.470|6970388795603|backboardd|15489|[10F445A0000BB] contact 2 presence: touching
+03:20:13.541|6970390509246|backboardd|15489|[10F445A0000BB] contact 2 presence: none
+03:20:13.559|6970390934598|Contacts|24922|reload
+03:20:13.581|6970391449593|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:13.613|6970392222753|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:13.628|6970392585233|Contacts|24922|notificationWill.show
+03:20:13.657|6970393288395|Contacts|24922|animationStarted
+03:20:14.039|6970402448645|Contacts|24922|notificationDid.show
+03:20:22.113|6970596219656|backboardd|15489|[10F445A0000BD] contact 2 presence: touching
+03:20:22.184|6970597926544|backboardd|15489|[10F445A0000BD] contact 2 presence: none
+03:20:22.192|6970598133679|Contacts|24922|reload
+03:20:22.213|6970598625419|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:22.245|6970599395836|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:22.260|6970599761519|Contacts|24922|notificationWill.show
+03:20:22.289|6970600453515|Contacts|24922|animationStarted
+03:20:22.672|6970609647078|Contacts|24922|notificationDid.show
+03:20:32.941|6970856104183|backboardd|15489|[10F445A0000C0] contact 2 presence: touching
+03:20:33.009|6970857725540|backboardd|15489|[10F445A0000C0] contact 2 presence: none
+03:20:33.026|6970858141454|VariorumMobile|24591|reload
+03:20:33.060|6970858954947|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:33.094|6970859769416|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:33.114|6970860246440|VariorumMobile|24591|notificationWill.show
+03:20:33.123|6970860466817|VariorumMobile|24591|animationStarted
+03:20:33.525|6970870126576|VariorumMobile|24591|notificationDid.show
+03:20:40.911|6971047373401|backboardd|15489|[10F445A0000C2] contact 2 presence: touching
+03:20:40.982|6971049074907|backboardd|15489|[10F445A0000C2] contact 2 presence: none
+03:20:40.989|6971049264459|VariorumMobile|24591|reload
+03:20:41.023|6971050072507|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:41.056|6971050849661|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:41.076|6971051351167|VariorumMobile|24591|notificationWill.show
+03:20:41.083|6971051514957|VariorumMobile|24591|animationStarted
+03:20:41.474|6971060893994|VariorumMobile|24591|notificationDid.show
+03:20:48.836|6971237578041|backboardd|15489|[10F445A0000C4] contact 2 presence: touching
+03:20:48.907|6971239278038|backboardd|15489|[10F445A0000C4] contact 2 presence: none
+03:20:48.922|6971239651469|VariorumMobile|24591|reload
+03:20:48.953|6971240379818|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:48.986|6971241192463|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:49.007|6971241675462|VariorumMobile|24591|notificationWill.show
+03:20:49.014|6971241841424|VariorumMobile|24591|animationStarted
+03:20:49.408|6971251319949|VariorumMobile|24591|notificationDid.show
+03:20:56.797|6971428639024|backboardd|15489|[10F445A0000C6] contact 2 presence: touching
+03:20:56.868|6971430340444|backboardd|15489|[10F445A0000C6] contact 2 presence: none
+03:20:56.873|6971430461349|VariorumMobile|24591|reload
+03:20:56.903|6971431192909|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:56.936|6971431991544|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:20:56.955|6971432449184|VariorumMobile|24591|notificationWill.show
+03:20:56.962|6971432600265|VariorumMobile|24591|animationStarted
+03:20:57.347|6971441837494|VariorumMobile|24591|notificationDid.show
+03:21:05.776|6971644145119|backboardd|15489|[10F445A0000C9] contact 2 presence: touching
+03:21:05.847|6971645845541|backboardd|15489|[10F445A0000C9] contact 2 presence: none
+03:21:05.857|6971646091634|VariorumMobile|24591|reload
+03:21:05.901|6971647137038|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:05.934|6971647940682|VariorumMobile|24591|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:05.955|6971648426035|VariorumMobile|24591|notificationWill.show
+03:21:05.963|6971648618569|VariorumMobile|24591|animationStarted
+03:21:06.349|6971657883446|VariorumMobile|24591|notificationDid.show
+03:21:15.878|6971886591525|backboardd|15489|[10F445A0000CC] contact 2 presence: touching
+03:21:15.949|6971888292277|backboardd|15489|[10F445A0000CC] contact 2 presence: none
+03:21:15.957|6971888480877|Contacts|24922|reload
+03:21:15.978|6971888990470|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:16.011|6971889784974|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:16.027|6971890165645|Contacts|24922|notificationWill.show
+03:21:16.059|6971890927034|Contacts|24922|animationStarted
+03:21:16.439|6971900049196|Contacts|24922|notificationDid.show
+03:21:24.512|6972093808447|backboardd|15489|[10F445A0000CE] contact 2 presence: touching
+03:21:24.582|6972095491847|backboardd|15489|[10F445A0000CE] contact 2 presence: none
+03:21:24.592|6972095729746|Contacts|24922|reload
+03:21:24.612|6972096215707|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:24.645|6972096990004|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:24.660|6972097350176|Contacts|24922|notificationWill.show
+03:21:24.689|6972098048310|Contacts|24922|animationStarted
+03:21:25.072|6972107252554|Contacts|24922|notificationDid.show
+03:21:33.144|6972300975871|backboardd|15489|[10F445A0000D0] contact 2 presence: touching
+03:21:33.215|6972302677335|backboardd|15489|[10F445A0000D0] contact 2 presence: none
+03:21:33.226|6972302936145|Contacts|24922|reload
+03:21:33.246|6972303422630|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:33.278|6972304190205|Contacts|24922|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:21:33.293|6972304555883|Contacts|24922|notificationWill.show
+03:21:33.322|6972305249357|Contacts|24922|animationStarted
+03:21:33.706|6972314454731|Contacts|24922|notificationDid.show
+03:22:03.735|6973035146714|backboardd|15489|[10F445A0000D2] contact 2 presence: touching
+03:22:03.805|6973036847787|backboardd|15489|[10F445A0000D2] contact 2 presence: none
+03:22:03.835|6973037559759|Contacts|26673|reload
+03:22:03.940|6973040082640|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:04.005|6973041644561|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:04.034|6973042342221|Contacts|26673|notificationWill.show
+03:22:04.088|6973043620789|Contacts|26673|animationStarted
+03:22:04.455|6973052440865|Contacts|26673|notificationDid.show
+03:22:41.661|6973945385636|backboardd|15489|[10F445E0000D5] contact 2 presence: touching
+03:22:41.732|6973947086617|backboardd|15489|[10F445E0000D5] contact 2 presence: none
+03:22:41.773|6973948078170|VariorumMobile|26910|reload
+03:22:41.874|6973950491612|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:41.945|6973952205193|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:41.987|6973953208613|VariorumMobile|26910|notificationWill.show
+03:22:42.007|6973953696840|VariorumMobile|26910|animationStarted
+03:22:42.392|6973962919075|VariorumMobile|26910|notificationDid.show
+03:22:49.461|6974132574872|backboardd|15489|[10F445E0000D7] contact 2 presence: touching
+03:22:49.532|6974134276575|backboardd|15489|[10F445E0000D7] contact 2 presence: none
+03:22:49.542|6974134516237|VariorumMobile|26910|reload
+03:22:49.571|6974135224700|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:49.607|6974136085472|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:22:49.628|6974136586892|VariorumMobile|26910|notificationWill.show
+03:22:49.657|6974137275022|VariorumMobile|26910|animationStarted
+03:22:50.044|6974146579981|VariorumMobile|26910|notificationDid.show
+03:23:00.814|6974405047778|backboardd|15489|[10F445E0000DA] contact 2 presence: touching
+03:23:00.885|6974406748917|backboardd|15489|[10F445E0000DA] contact 2 presence: none
+03:23:00.894|6974406975006|VariorumMobile|26910|reload
+03:23:00.940|6974408069928|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:00.973|6974408870535|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:00.995|6974409391711|VariorumMobile|26910|notificationWill.show
+03:23:01.008|6974409707680|VariorumMobile|26910|animationStarted
+03:23:01.396|6974419031511|VariorumMobile|26910|notificationDid.show
+03:23:10.917|6974647528322|backboardd|15489|[10F445E0000DD] contact 2 presence: touching
+03:23:10.988|6974649229101|backboardd|15489|[10F445E0000DD] contact 2 presence: none
+03:23:11.007|6974649689218|Contacts|26673|reload
+03:23:11.031|6974650260983|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:11.065|6974651080614|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:11.081|6974651460782|Contacts|26673|notificationWill.show
+03:23:11.114|6974652243542|Contacts|26673|animationStarted
+03:23:11.488|6974661238435|Contacts|26673|notificationDid.show
+03:23:19.578|6974855385955|backboardd|15489|[10F445E0000DF] contact 2 presence: touching
+03:23:19.645|6974857002547|backboardd|15489|[10F445E0000DF] contact 2 presence: none
+03:23:19.658|6974857312304|Contacts|26673|reload
+03:23:19.679|6974857801812|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:19.711|6974858571508|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:19.726|6974858931069|Contacts|26673|notificationWill.show
+03:23:19.754|6974859622752|Contacts|26673|animationStarted
+03:23:20.138|6974868833183|Contacts|26673|notificationDid.show
+03:23:28.205|6975062442699|backboardd|15489|[10F445E0000E1] contact 2 presence: touching
+03:23:28.276|6975064144435|backboardd|15489|[10F445E0000E1] contact 2 presence: none
+03:23:28.293|6975064539693|Contacts|26673|reload
+03:23:28.314|6975065049075|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:28.346|6975065826806|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:28.361|6975066184502|Contacts|26673|notificationWill.show
+03:23:28.390|6975066882072|Contacts|26673|animationStarted
+03:23:28.772|6975076045860|Contacts|26673|notificationDid.show
+03:23:40.059|6975346930952|backboardd|15489|[10F445E0000E5] contact 2 presence: touching
+03:23:40.130|6975348632385|backboardd|15489|[10F445E0000E5] contact 2 presence: none
+03:23:40.142|6975348933524|VariorumMobile|26910|reload
+03:23:40.175|6975349728763|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:40.210|6975350547949|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:40.229|6975351016989|VariorumMobile|26910|notificationWill.show
+03:23:40.237|6975351203639|VariorumMobile|26910|animationStarted
+03:23:40.625|6975360513279|VariorumMobile|26910|notificationDid.show
+03:23:48.005|6975537630119|backboardd|15489|[10F445E0000E7] contact 2 presence: touching
+03:23:48.076|6975539331094|backboardd|15489|[10F445E0000E7] contact 2 presence: none
+03:23:48.089|6975539664352|VariorumMobile|26910|reload
+03:23:48.123|6975540465064|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:48.155|6975541244373|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:48.175|6975541716487|VariorumMobile|26910|notificationWill.show
+03:23:48.182|6975541876506|VariorumMobile|26910|animationStarted
+03:23:48.570|6975551195162|VariorumMobile|26910|notificationDid.show
+03:23:55.933|6975727918596|backboardd|15489|[10F445E0000E9] contact 2 presence: touching
+03:23:56.004|6975729619669|backboardd|15489|[10F445E0000E9] contact 2 presence: none
+03:23:56.023|6975730063103|VariorumMobile|26910|reload
+03:23:56.054|6975730819375|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:56.087|6975731604208|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:23:56.106|6975732071753|VariorumMobile|26910|notificationWill.show
+03:23:56.113|6975732220304|VariorumMobile|26910|animationStarted
+03:23:56.502|6975741554963|VariorumMobile|26910|notificationDid.show
+03:24:03.887|6975918805605|backboardd|15489|[10F445E0000EB] contact 2 presence: touching
+03:24:03.960|6975920558299|backboardd|15489|[10F445E0000EB] contact 2 presence: none
+03:24:03.973|6975920869196|VariorumMobile|26910|reload
+03:24:04.009|6975921724449|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:04.045|6975922603467|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:04.067|6975923129943|VariorumMobile|26910|notificationWill.show
+03:24:04.102|6975923966703|VariorumMobile|26910|animationStarted
+03:24:04.490|6975933269368|VariorumMobile|26910|notificationDid.show
+03:24:12.893|6976134944463|backboardd|15489|[10F445E0000EE] contact 2 presence: touching
+03:24:12.966|6976136707838|backboardd|15489|[10F445E0000EE] contact 2 presence: none
+03:24:12.974|6976136898607|VariorumMobile|26910|reload
+03:24:13.021|6976138014738|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:13.056|6976138872896|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:13.079|6976139405695|VariorumMobile|26910|notificationWill.show
+03:24:13.092|6976139722177|VariorumMobile|26910|animationStarted
+03:24:13.481|6976149054720|VariorumMobile|26910|notificationDid.show
+03:24:22.988|6976377233181|backboardd|15489|[10F445E0000F1] contact 2 presence: touching
+03:24:23.058|6976378910271|backboardd|15489|[10F445E0000F1] contact 2 presence: none
+03:24:23.074|6976379293711|Contacts|26673|reload
+03:24:23.098|6976379873514|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:23.136|6976380772663|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:23.154|6976381224633|Contacts|26673|notificationWill.show
+03:24:23.192|6976382136553|Contacts|26673|animationStarted
+03:24:23.572|6976391233348|Contacts|26673|notificationDid.show
+03:24:31.637|6976584814926|backboardd|15489|[10F445E0000F3] contact 2 presence: touching
+03:24:31.708|6976586497733|backboardd|15489|[10F445E0000F3] contact 2 presence: none
+03:24:31.726|6976586938248|Contacts|26673|reload
+03:24:31.748|6976587470768|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:31.782|6976588276584|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:31.797|6976588656546|Contacts|26673|notificationWill.show
+03:24:31.827|6976589370933|Contacts|26673|animationStarted
+03:24:32.205|6976598436449|Contacts|26673|notificationDid.show
+03:24:40.272|6976792036264|backboardd|15489|[10F445E0000F5] contact 2 presence: touching
+03:24:40.342|6976793736724|backboardd|15489|[10F445E0000F5] contact 2 presence: none
+03:24:40.359|6976794139218|Contacts|26673|reload
+03:24:40.382|6976794675761|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:40.415|6976795476947|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:40.431|6976795851486|Contacts|26673|notificationWill.show
+03:24:40.461|6976796574697|Contacts|26673|animationStarted
+03:24:40.838|6976805633812|Contacts|26673|notificationDid.show
+03:24:52.151|6977077132564|backboardd|15489|[10F445E0000F9] contact 2 presence: touching
+03:24:52.221|6977078832027|backboardd|15489|[10F445E0000F9] contact 2 presence: none
+03:24:52.244|6977079366839|VariorumMobile|26910|reload
+03:24:52.280|6977080236251|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:52.315|6977081076010|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:24:52.335|6977081559952|VariorumMobile|26910|notificationWill.show
+03:24:52.370|6977082394646|VariorumMobile|26910|animationStarted
+03:24:52.761|6977091773321|VariorumMobile|26910|notificationDid.show
+03:25:01.175|6977293712456|backboardd|15489|[10F445E0000FC] contact 2 presence: touching
+03:25:01.245|6977295406088|backboardd|15489|[10F445E0000FC] contact 2 presence: none
+03:25:01.259|6977295731152|VariorumMobile|26910|reload
+03:25:01.333|6977297500527|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:01.376|6977298529552|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:01.402|6977299157224|VariorumMobile|26910|notificationWill.show
+03:25:01.445|6977300192620|VariorumMobile|26910|animationStarted
+03:25:01.829|6977309421222|VariorumMobile|26910|notificationDid.show
+03:25:10.297|6977512638349|backboardd|15489|[10F445E0000FF] contact 2 presence: touching
+03:25:10.368|6977514348435|backboardd|15489|[10F445E0000FF] contact 2 presence: none
+03:25:10.373|6977514462687|VariorumMobile|26910|reload
+03:25:10.413|6977515436826|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:10.448|6977516269007|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:10.468|6977516753515|VariorumMobile|26910|notificationWill.show
+03:25:10.475|6977516905635|VariorumMobile|26910|animationStarted
+03:25:10.861|6977526190604|VariorumMobile|26910|notificationDid.show
+03:25:18.242|6977703315443|backboardd|15489|[10F445E000101] contact 2 presence: touching
+03:25:18.312|6977704999081|backboardd|15489|[10F445E000101] contact 2 presence: none
+03:25:18.323|6977705266409|VariorumMobile|26910|reload
+03:25:18.356|6977706061625|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:18.389|6977706843119|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:18.409|6977707323409|VariorumMobile|26910|notificationWill.show
+03:25:18.415|6977707481770|VariorumMobile|26910|animationStarted
+03:25:18.809|6977716925412|VariorumMobile|26910|notificationDid.show
+03:25:26.126|6977892546033|backboardd|15489|[10F445E000103] contact 2 presence: touching
+03:25:26.197|6977894247611|backboardd|15489|[10F445E000103] contact 2 presence: none
+03:25:26.206|6977894464925|VariorumMobile|26910|reload
+03:25:26.239|6977895254578|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:26.272|6977896044541|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:26.292|6977896514080|VariorumMobile|26910|notificationWill.show
+03:25:26.298|6977896675930|VariorumMobile|26910|animationStarted
+03:25:26.690|6977906067196|VariorumMobile|26910|notificationDid.show
+03:25:36.214|6978134655663|backboardd|15489|[10F445E000106] contact 2 presence: touching
+03:25:36.285|6978136357162|backboardd|15489|[10F445E000106] contact 2 presence: none
+03:25:36.290|6978136476647|Contacts|26673|reload
+03:25:36.310|6978136958945|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:36.344|6978137778654|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:36.361|6978138172037|Contacts|26673|notificationWill.show
+03:25:36.395|6978138990943|Contacts|26673|animationStarted
+03:25:36.771|6978148022554|Contacts|26673|notificationDid.show
+03:25:44.844|6978341773017|backboardd|15489|[10F445E000108] contact 2 presence: touching
+03:25:44.915|6978343474201|backboardd|15489|[10F445E000108] contact 2 presence: none
+03:25:44.926|6978343735358|Contacts|26673|reload
+03:25:44.947|6978344236657|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:44.979|6978345025150|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:44.995|6978345400079|Contacts|26673|notificationWill.show
+03:25:45.025|6978346128244|Contacts|26673|animationStarted
+03:25:45.405|6978355232835|Contacts|26673|notificationDid.show
+03:25:53.491|6978549295478|backboardd|15489|[10F445E00010A] contact 2 presence: touching
+03:25:53.564|6978551048531|backboardd|15489|[10F445E00010A] contact 2 presence: none
+03:25:53.576|6978551340005|Contacts|26673|reload
+03:25:53.598|6978551857921|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:53.631|6978552658942|Contacts|26673|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:25:53.646|6978553027251|Contacts|26673|notificationWill.show
+03:25:53.676|6978553749136|Contacts|26673|animationStarted
+03:25:54.055|6978562830387|Contacts|26673|notificationDid.show
+03:26:04.299|6978808699174|backboardd|15489|[10F445E00010D] contact 2 presence: touching
+03:26:04.371|6978810417289|backboardd|15489|[10F445E00010D] contact 2 presence: none
+03:26:04.394|6978810979701|VariorumMobile|26910|reload
+03:26:04.432|6978811885536|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 505}, {402, 369}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:04.469|6978812765158|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:04.489|6978813247949|VariorumMobile|26910|notificationWill.show
+03:26:04.499|6978813498205|VariorumMobile|26910|animationStarted
+03:26:04.893|6978822951937|VariorumMobile|26910|notificationDid.show
+03:26:12.278|6979000184903|backboardd|15489|[10F445E00010F] contact 2 presence: touching
+03:26:12.349|6979001886525|backboardd|15489|[10F445E00010F] contact 2 presence: none
+03:26:12.356|6979002063571|VariorumMobile|26910|reload
+03:26:12.389|6979002842654|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:12.422|6979003638541|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:12.441|6979004106220|VariorumMobile|26910|notificationWill.show
+03:26:12.448|6979004264876|VariorumMobile|26910|animationStarted
+03:26:12.842|6979013723932|VariorumMobile|26910|notificationDid.show
+03:26:20.213|6979190629236|backboardd|15489|[10F445E000111] contact 2 presence: touching
+03:26:20.284|6979192330343|backboardd|15489|[10F445E000111] contact 2 presence: none
+03:26:20.289|6979192462590|VariorumMobile|26910|reload
+03:26:20.322|6979193247329|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:20.355|6979194025444|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:20.375|6979194506360|VariorumMobile|26910|notificationWill.show
+03:26:20.381|6979194666864|VariorumMobile|26910|animationStarted
+03:26:20.768|6979203943666|VariorumMobile|26910|notificationDid.show
+03:26:28.135|6979380752401|backboardd|15489|[10F445E000113] contact 2 presence: touching
+03:26:28.206|6979382458559|backboardd|15489|[10F445E000113] contact 2 presence: none
+03:26:28.222|6979382847694|VariorumMobile|26910|reload
+03:26:28.249|6979383505166|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 529}, {402, 345}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:28.282|6979384285463|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:28.301|6979384747902|VariorumMobile|26910|notificationWill.show
+03:26:28.307|6979384895956|VariorumMobile|26910|animationStarted
+03:26:28.694|6979394176080|VariorumMobile|26910|notificationDid.show
+03:26:37.127|6979596574236|backboardd|15489|[10F445E000116] contact 2 presence: touching
+03:26:37.198|6979598274895|backboardd|15489|[10F445E000116] contact 2 presence: none
+03:26:37.207|6979598494530|VariorumMobile|26910|reload
+03:26:37.251|6979599538625|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 573}, {402, 301}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:37.284|6979600335501|VariorumMobile|26910|TX signalKeyboardChanged: <<fence:Y pos:{{0, 546}, {402, 328}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> 
+03:26:37.304|6979600824989|VariorumMobile|26910|notificationWill.show
+03:26:37.317|6979601132266|VariorumMobile|26910|animationStarted
+03:26:37.706|6979610462019|VariorumMobile|26910|notificationDid.show

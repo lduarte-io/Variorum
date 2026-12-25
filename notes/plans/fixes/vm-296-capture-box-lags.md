@@ -4184,7 +4184,7 @@ proposal crosses none of this brief's limits, by its own account and by the file
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done:** the timed turn has not run, so nothing here says yet whether the box is slower than another app. The proposal was by reading: the code, the simulator's runtime
+**Not done:** nothing here was read on her phone, and a launch's first keyboard was not carried as a series (item 4). Both turns have run; the outcome is under "The control's readings", with the one thing that did not go as planned in its second paragraph. The proposal was by reading: the code, the simulator's runtime
 on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
 
 **For whoever reads this after the turn.** (1) The numbers are the system's own moments on a simulator, in a Debug build of ours beside a finished app of Apple's; not what an eye sees, and never her phone's. (2) Between our own fields the log can be read as it stands. Beside another app it is kind to us at the start of the move, by about
@@ -4199,8 +4199,8 @@ closes, and with them the only way to check a tap.
 | K2 · The measuring code: the UI test class, the bare field, the reader | BUILT on both trees (`e781300f1`), not tested. The reader is TRIED on what is on file. Under "The build" |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | BUILT 2026-12-25, 00:45:58 to 00:46:46: twice `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees; the UI test bundle is the same in both |
 | K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** Under "The untimed turn's readings". Its one open point, the log and the glass, is ruled (§10.18, 14) and in the reader |
-| K5 · The timed turn | WRITTEN for a reader with only this record, its minutes and its form corrected after K4: Contacts, three rounds, about 22.5 minutes of 25. Waits for the stage |
-| K6 · The readings | NOT STARTED |
+| K5 · The timed turn | RUN 2026-12-25, the claim from 02:57:46 and released at 03:26:46: the fix, today's tree, today's tree, the fix, each "Executed 1 test, with 0 failures" and GREEN; Contacts, three rounds; none repeated. The search index is on record in the last run alone, the fix's: under "The control's readings" |
+| K6 · The readings | DONE 2026-12-25, under "The control's readings": 112 taps, none spoiled, the method holds against the probe; the reader's outcome is "NO DIFFERENCE THIS TURN CAN SEE: within one picture" on both trees, at both moments. Not ruled on yet. OPEN for the architect: the fix's outcome with the search index's stretches left out is "NOT SETTLED" for want of taps, its gap unchanged in kind |
 
 No revert is in flight. (One was, until 00:46:31 on 2026-12-25, for the first build.)
 
@@ -4659,6 +4659,144 @@ nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnosti
 
 **What to write,** under "#### The control's readings" at the end of this section: the runs' own result lines and `hosted-run`'s verdicts; the later taps' table for both trees; the outcome lines as the reader prints them, for the start and for the standing, and for the start the line "carried to the glass" beside each, whatever the outcome (at the edge of one picture, both numbers and where the 11 ms comes from, as the reader says it); where a gap lies; the checks, each with what it said; every spoiled tap with its
 reason; the taps set apart, in a table of their own; the log copy's size and place. No time is ever written as her phone's, and no sentence calls the wait the system's or the keyboard's own.
+
+#### The control's readings (2026-12-25)
+
+**By the reader, on both trees and at both moments: "NO DIFFERENCE THIS TURN CAN SEE: within one picture".** From the touch to the keyboard starting to move, the box's median is 8.3 ms before Contacts' on the fix and 6.3 ms before it on today's tree; carried to the glass by the 11 ms of §10.18's ruling 14, 2.7 and
+4.7 ms after it. So this simulator does not show the lag she feels. It does not say that the lag is not there, nor whose the wait is (item 7): one simulator, one system app, later taps, a Debug build of ours. No time here is her phone's.
+
+**One thing did not go as planned, and it touches the fix alone.** macOS's search index was expected to work once in every run, on both trees alike. The stage holder's record names it in none of the first three runs, and twice in the last one, which is the fix's. Twelve of the fix's later taps are marked for it below. Without them the fix keeps 8 taps on the box and 8 on Contacts, under
+the 9 the rule asks for, so its outcome by the letter would be "NOT SETTLED: 8 and 8 taps left, of at least 9"; the gap itself stays within one picture. Today's tree is untouched by it.
+
+**The turn.** The claim from 02:57:46, its end 03:28:46. Four runs in the ruled order, none repeated, no prompt on the Mac, no sheet or alert in Contacts, three rounds each, no renewal. The device was shut down and the claim released at **03:26:46**.
+
+| Run | Tree, and who opens a round | From, to | The load before it | The load after it | The run's own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|---|---|
+| `k-1-fix` | the fix, ours | 03:06:21 to 03:11:31 | 2.55 | 2.38 | "Executed 1 test, with 0 failures (0 unexpected) in 298.391 (298.397) seconds" | "VERDICT: GREEN (0) - 1 test(s) executed over 1 run(s)" |
+| `k-2-today` | today's, Contacts | 03:11:32 to 03:16:36 | 2.38 | 2.13 | "Executed 1 test, with 0 failures (0 unexpected) in 299.309 (299.313) seconds" | the same |
+| `k-3-today` | today's, ours | 03:16:37 to 03:21:39 | 2.13 | 1.85 | "Executed 1 test, with 0 failures (0 unexpected) in 297.314 (297.319) seconds" | the same |
+| `k-4-fix` | the fix, Contacts | 03:21:40 to 03:26:44 | 1.85 | 3.21 | "Executed 1 test, with 0 failures (0 unexpected) in 297.418 (297.422) seconds" | the same |
+
+- *GREEN says that the taps were made and heard.* The test judges no time.
+- *The boot* was at 02:58:15, the settle 02:58:23 to 03:03:23. *The load before the first run,* every reading: 3.22 (03:03:30), 3.36, 2.68, 3.09, 5.18, 4.46, 4.48, 3.78, 3.54, **2.84 (03:05:46), 2.65 (03:06:01), 2.55 (03:06:20)**. The last three are the three under 3; the third came 19 seconds after the second, not 15.
+- *The stage holder's own record* of the stretch, every 15 seconds: 81 readings inside the four runs, the highest 4.19 (in the last run, 03:25:05), no build at any of them. No run is spoiled by the load.
+- `k-1-fix`'s meta counts two new crash reports and names one, of `AppIntentsLiveEntityService`, a system service, as in the untimed turn. The other three runs have none.
+- The products were hashed again during the settle and are "The build"'s.
+
+**The later taps,** ms, median and range, all of them counted:
+
+| | The box | Contacts' search | The bare field | The Library's search |
+|---|---|---|---|---|
+| **The fix,** taps counted | 12 of 12 | 12 of 12 | 6 of 6 | 6 of 6 |
+| Touch to the field asking | 80.6 (73.2 to 89.8) | 82.8 (75.7 to 90.0) | 82.4 (73.9 to 89.4) | 82.0 (76.7 to 85.2) |
+| Asking to announced | 85.4 (82.7 to 94.2) | 68.5 (66.7 to 71.6) | 83.4 (79.2 to 95.5) | 97.1 (93.8 to 142.8) |
+| Announced to starting to move | 6.7 (6.6 to 34.9) | 29.5 (28.7 to 30.3) | 6.2 (5.7 to 6.3) | 10.5 (7.9 to 43.1) |
+| **Touch to starting to move** | **172.8 (165.2 to 215.0)** | **181.2 (171.3 to 189.8)** | 175.4 (163.4 to 179.2) | 188.8 (181.1 to 270.0) |
+| Starting to standing | 393.2 (386.5 to 395.1) | 381.5 (377.5 to 384.3) | 387.2 (385.0 to 388.9) | 387.1 (384.5 to 388.9) |
+| **Touch to standing** | **565.1 (554.8 to 602.7)** | **562.3 (555.6 to 569.8)** | 562.6 (548.4 to 568.2) | 576.5 (568.5 to 654.5) |
+| **Today's tree,** taps counted | 12 of 12 | 12 of 12 | 6 of 6 | 6 of 6 |
+| Touch to the field asking | 80.6 (75.3 to 89.3) | 84.0 (77.0 to 90.8) | 79.0 (75.9 to 82.8) | 79.7 (75.7 to 91.3) |
+| Asking to announced | 87.2 (84.3 to 90.4) | 67.9 (66.0 to 69.5) | 83.6 (82.3 to 93.0) | 96.7 (95.9 to 97.9) |
+| Announced to starting to move | 6.7 (6.4 to 7.1) | 28.9 (28.3 to 29.3) | 6.3 (6.1 to 29.2) | 8.0 (7.7 to 13.0) |
+| **Touch to starting to move** | **174.6 (167.2 to 186.4)** | **180.9 (172.0 to 189.3)** | 170.2 (165.1 to 205.1) | 186.0 (179.9 to 196.9) |
+| Starting to standing | 390.9 (389.0 to 394.9) | 383.0 (368.8 to 384.4) | 385.7 (384.9 to 387.7) | 387.7 (386.0 to 388.2) |
+| **Touch to standing** | **565.4 (558.2 to 575.4)** | **563.7 (550.9 to 570.6)** | 557.0 (549.9 to 590.3) | 573.0 (568.2 to 584.7) |
+
+**The outcome, as the reader printed it.** The gap is the box's median less Contacts'.
+
+| Moment | Tree | The gap by the log | Of the box's wait from the touch to the move | Carried to the glass | The reader's outcome |
+|---|---|---|---|---|---|
+| Touch to starting to move | The fix | -8.3 ms | -5 in a hundred of 172.8 | +2.7 ms | "NO DIFFERENCE THIS TURN CAN SEE: within one picture" |
+| | Today's | -6.3 ms | -4 in a hundred of 174.6 | +4.7 ms | "NO DIFFERENCE THIS TURN CAN SEE: within one picture" |
+| Touch to standing | The fix | +2.8 ms | +2 in a hundred of 172.8 | not carried (ruling 14 is for the start) | "NO DIFFERENCE THIS TURN CAN SEE: within one picture" |
+| | Today's | +1.7 ms | +1 in a hundred of 174.6 | not carried | "NO DIFFERENCE THIS TURN CAN SEE: within one picture" |
+
+- *The 11 ms,* as the reader says it beside each gap: "the log's gap and 11, by which the untimed turn's clip shows our keyboard later beside this app's (few rises, the recorder on; without it SUSPECTED)". Both numbers fall on the same side of 17 ms on both trees, so the fourth outcome does not apply.
+- *The two trees* are "the same": their gaps are 2.0 ms apart at the start and 1.1 at the standing.
+- *Each run by itself, touch to starting to move,* the box and Contacts: `fix-1` 175.3 and 177.0; `fix-4` 172.8 and 185.3; `today-2` 173.3 and 180.9; `today-3` 175.6 and 180.0. *Touch to standing:* 568.8 and 559.9; 564.7 and 565.3; 564.4 and 564.0; 566.4 and 560.9.
+
+**Where the parts differ** (the reader's `where` lines; every whole gap it prints is "within one picture"):
+
+| Stretch, the box less Contacts | The fix | Today's |
+|---|---|---|
+| Touch to the field asking | -2.2 ms | -3.4 ms |
+| Asking to announced | **+16.9 ms** | **+19.3 ms** |
+| Announced to starting to move | **-22.8 ms** | **-22.2 ms** |
+| Starting to standing | +11.7 ms | +7.9 ms |
+
+- The box takes longer to have its keyboard announced, and Contacts' keyboard then waits longer before it moves. The two nearly cancel. Why is not known, and nothing here says.
+- *Among our own, touch to starting to move:* the box less the Library's search -16.0 ms on the fix and -11.5 on today's; the box less the bare field -2.6 and +4.3; the search less the bare field +13.4 and +15.8. *Beside Contacts:* the search +7.7 and +5.1, the bare field -5.8 and -10.7 (by the log; six taps each).
+- *Four of our later taps* started to move 29 to 43 ms after their announcement, where the others took 6 to 13: `fix-1` 23 (the box), `today-3` 15 (the bare field), `fix-4` 11 (the box) and 17 (the search). They are counted. The last two lie in the search index's first stretch; the first two do not.
+
+**The checks**
+
+| # | What it said |
+|---|---|
+| 1 · The keyboard's place | Top 546, 328 tall, for every field; Contacts' is "the box's" |
+| 2 to 5 · Each tap | "0 of 112 taps" spoiled |
+| 6 · The load | 1.85 to 3.21 before and after the runs; nothing at 8 |
+| 7 · Sheets and alerts | None |
+| 8 · **The method against the probe** | "it holds": 72 taps, the probe later by 0.25 ms (0.22 to 0.48) at the announcement and 1.06 (0.36 to 1.78) at the standing; 0 beyond 2 and 3 ms, 0 not laid |
+| 9 · The box beside its later taps on file (173.5) | The fix 172.8 (-0.7); today's 174.6 (+1.1) |
+
+**The search index's stretches.** They are placed by the stage holder's record, which names only the busiest process every 15 seconds. From 02:25 to 03:02 the index (`corespotlightd`) is there about every five minutes; its last stretch before the runs ends at 03:02:08, inside the settle. It is then at none of the readings until **03:24:04 to 03:25:05** and
+**03:25:35 to 03:26:05**, both in `k-4-fix`. A tap is marked "in" when any part of it, from the touch to the standing, lies between those readings, and "may be" when it lies in the gap to the next reading (03:23:49, 03:25:20, 03:26:20). Sixteen taps, all of `fix-4`:
+
+| Tap | Field, kind | Touch | Touch to starting to move | Touch to standing | In the stretch |
+|---|---|---|---|---|---|
+| 10 | the bare field, later | 03:23:55.9 | 179.2 | 568.2 | may be |
+| 11 | the box, later | 03:24:03.9 | 215.0 | 602.7 | in |
+| 12 | the search, later | 03:24:12.9 | 199.1 | 587.9 | in |
+| 13 | Contacts, back | 03:24:23.0 | 204.3 | 583.3 | in |
+| 14 | Contacts, later | 03:24:31.6 | 189.8 | 567.6 | in |
+| 15 | Contacts, later | 03:24:40.3 | 189.1 | 566.6 | in |
+| 16 | the box, back | 03:24:52.2 | 219.3 | 610.0 | in |
+| 17 | the search, later | 03:25:01.2 | 270.0 | 654.5 | in |
+| 18 | the bare field, later | 03:25:10.3 | 177.8 | 564.7 | may be |
+| 19 | the box, later | 03:25:18.2 | 173.6 | 567.1 | may be |
+| 20 | the box, later | 03:25:26.1 | 172.1 | 563.4 | may be |
+| 21 | Contacts, back | 03:25:36.2 | 180.6 | 557.0 | in |
+| 22 | Contacts, later | 03:25:44.8 | 181.5 | 560.8 | in |
+| 23 | Contacts, later | 03:25:53.5 | 185.6 | 564.0 | in |
+| 24 | the box, back | 03:26:04.3 | 200.0 | 593.9 | in |
+| 25 | the box, later | 03:26:12.3 | 170.0 | 564.1 | may be |
+
+*The fix's later taps twice.* The second and third columns are the reader's own rule, run over the tap lines of its readings file with the marked taps left out; the reader's printed outcome is the first column's.
+
+| The fix | All counted taps | Without "in" and "may be" | Without "in" alone |
+|---|---|---|---|
+| Taps left, the box and Contacts | 12 and 12 | 8 and 8 | 11 and 8 |
+| Touch to starting to move, the box | 172.8 (165.2 to 215.0) | 174.0 (165.2 to 199.3) | 172.1 (165.2 to 199.3) |
+| The same, Contacts | 181.2 (171.3 to 189.8) | 177.4 (171.3 to 188.6) | 177.4 (171.3 to 188.6) |
+| The gap by the log, and carried to the glass | -8.3, +2.7 | -3.4, +7.6 | -5.3, +5.7 |
+| Touch to standing, the box | 565.1 (554.8 to 602.7) | 565.2 (554.8 to 591.7) | 565.1 (554.8 to 591.7) |
+| The same, Contacts | 562.3 (555.6 to 569.8) | 560.6 (555.6 to 569.8) | 560.6 (555.6 to 569.8) |
+| The gap | +2.8 | +4.5 | +4.5 |
+| By the rule's letter, both moments | "NO DIFFERENCE THIS TURN CAN SEE: within one picture" | "NOT SETTLED: 8 and 8 taps left, of at least 9" | "NOT SETTLED: 11 and 8 taps left, of at least 9" |
+| The bare field and the search, touch to starting to move | 175.4 and 188.8 | 172.8 and 187.4 (4 and 4 taps) | 175.4 and 187.4 (6 and 4 taps) |
+
+- *So leaving them out moves the fix's outcome in one way only:* too few taps are left for the rule to give one. Every gap stays under 17 ms, by the log and carried to the glass. Whether the fix's outcome is told as printed or as not settled is not the runner's to say.
+- *Today's tree* has no tap in a stretch; its numbers and its outcome are the same either way.
+
+**The taps set apart,** touch to starting to move and touch to standing, ms. They are no series and give no outcome.
+
+| Kind | Tree | The box | Contacts | The bare field | The search |
+|---|---|---|---|---|---|
+| Back from the Home screen, 6 and 6 | The fix | 180.6 (173.7 to 219.3); 568.3 (562.7 to 610.0) | 186.4 (177.6 to 204.3); 563.5 (555.6 to 583.3) | | |
+| | Today's | 180.1 (173.6 to 185.5); 573.9 (565.3 to 584.3) | 190.4 (180.6 to 193.7); 565.8 (557.9 to 571.3) | | |
+| A process's first keyboard, 2 and 2, each reading | The fix | 553.3 and 346.3; 951.7 and 730.6 | 351.8 and 353.1; 711.7 and 720.6 | | |
+| | Today's | 364.1 and 369.9; 759.3 and 763.3 | 347.2 and 308.7; 712.0 and 674.2 | | |
+| A field's first in a process that has had one, 2 and 2, each reading | The fix | | | 211.2 and 195.8; 599.7 and 583.5 | 227.6 and 194.2; 616.4 and 582.7 |
+| | Today's | | | 177.8 and 192.4; 566.1 and 580.5 | 209.8 and 203.0; 597.7 and 591.7 |
+
+- The box's 553.3 is the first keyboard of the first process after the device's boot. Two readings a tree settle nothing about a launch (item 4), and none is claimed.
+- Of the fix's twelve returns, two on the box and two on Contacts are in the search index's stretches (the table above).
+
+**What it may be said to show, by item 7 as ruled:** the log's moments, which are the system's own and not what an eye sees (§10.18's rulings, 12), do not differ by a picture between the box and Contacts' search field on this simulator, on either tree, on a later tap. It cannot say that she is right or wrong. A small extra of ours could hide behind the search
+Contacts opens on the same tap. What her eye sees is measured on her phone's video.
+
+**Where it is kept.** Every line the reader printed: `notes/plans/fixes/vm-296-control-readings.txt`. The 896 lines of the log it used: `notes/plans/fixes/vm-296-control-lines.txt`. Local, in `App/Variorum/DerivedData/vm-296-s-evidence/`: the four runs' folders, their load files, the readings before the first run (`k-before-run-1-loads.txt`), and the log's copy,
+`k-timed-log`, 383 MB, kept until the ticket closes.
 
 ### 10.20 Row 20 — the timed turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
