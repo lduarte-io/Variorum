@@ -1444,7 +1444,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | DONE: with the reply lost RED on both roads and both devices, (a) and (b), as expected; held, 20 known issues naming VX-1440 and P-1334-4. With the reply heard GREEN, plain. `LostReplyStructuralActTests/aTagsDeleteUndoneAfterItsUploadWentUnheard` |
 | 2 | m1's pin: the provisional fold pointer after a stall | DONE: RED on both roads and both devices, as expected; held, 4 known issues naming VX-1440. Where her tag and the wearing end is below, plain and green. `LostReplyStandingRuleTests/aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` |
 | 3 | The three comments | DONE, comments only: two in `Sync/Merge.swift` (`isOwnDeleteMeetingAPutBack`'s doc), one the header of `LostReplyStructuralActTests` |
-| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | IN PROGRESS: announced below |
 | 5 | The runs | NOT STARTED |
 
 ##### The pins, written before any run (what each asks, and what the code says it will show)
@@ -1476,3 +1476,11 @@ The 116 are batch 5's 92, by test and to the count, and 24 new. No value differs
 - **The same doc, "no provisional pointer is ever uploaded":** true within one transaction, which it says now; after a stall the retirement is kept and goes up, pointer and all.
 - **`LostReplyStructuralActTests`' header:** the exception is a parent's own row, a note's, a tag's or a gathering's, and the last two pins show it.
 - Every changed line under `Sources` is a `///` line (counted over the diff against `6d74c0a3e`: 0 others), and nothing under `App` changed.
+
+**The run on them** (17:52, rebuilt, no `--skip-build`, the same filter): "Test run with 55 tests in 7 suites passed after 3.360 seconds with 116 known issues." The same split.
+
+##### The control
+
+**ANNOUNCED (17:53), from the committed state `613cefe98`.** One throwaway build, never committed: in `Sources/VariorumCore/Sync/Merge.swift`, `isOwnUpload` answers no when `VX1334_REVERT=own` is in the environment (today's road on `main`) and is the committed code when it is unset. No test file changes: the failures print their values. Restored with `git restore --staged --worktree Sources/VariorumCore/Sync/Merge.swift`, then `git diff` empty, then a run WITHOUT `--skip-build`. (If a later session finds that file changed and uncommitted, this is what it is.)
+
+Due under `own`, by reading: M1's ask (a) red there too (12, held as here); ask (b) met ("Known issue was not recorded", 8), since the server's rows win whole and the delete stands whole; its proof of road red (2). m1's ask met (4 "not recorded"): her own delete lands over the retirement. Red beside it: its proof of road (2) and the three readings of the accepted corner (her tag's stamp, the wearing, what the note wears, 4 each), since on that road the wearing she put back is deleted again with her tag.
