@@ -81,9 +81,8 @@ struct SplitWaitingPlaceTests {
             registry.noteKey(other)
             try await until("no editor in a window that is not key") { editor() == nil }
             registry.noteKey(mine)
-            try await until("the editor again, with her caret in it: \(String(describing: editor()?.selectedRange()))") {
-                editor()?.selectedRange() == hers
-            }
+            let back = await HostedEventWait.until(window, hosting) { editor()?.selectedRange() == hers }
+            #expect(back, "she left her caret at \(hers); the surface made again has it at \(editor().map { "\($0.selectedRange())" } ?? "nowhere, there is no editor")")
         }
     }
 

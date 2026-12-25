@@ -1355,7 +1355,8 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
 | 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is NOT DECIDED: the two roads are below |
 | 2. Compare, the other pane's strip at the narrowest width (part 6) | HALF TRACED (below, PENDING a layout probe, which waits with the builds): beside a narrow Compare the waiting pane's bottom bar seems to leave the window's foot |
-| 6. The small comments, and the replacement pin's failing message | NOT STARTED |
+| 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
+| 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
 | 7. The products | NOT STARTED. **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
 
 **No revert is in the tree. Nothing written in this turn has been compiled.**
@@ -1399,6 +1400,15 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
 **Part 6, Compare at the narrowest pane: read from the log and one kept picture; the mechanism is PENDING.** The strip is 200 pt wide, so "reaching 200 pt" says only that its far end changed too. Compare in the LEFT pane says how much: 24,383 pixels, where today's code had none, and every other surface leaves the strip as it is. The waiting pane now ends in Write's bottom bar, black on the page's dark green and about 30 pt high; 200 pt of a band 30.5 pt high is 24,400 pixels. So what changed looks like that one band: the bar is gone from the window's foot and the page stands there. The read tier has no bar, so on today's code the same thing would show nothing.
 
 *What would do it (PENDING, to be probed):* at 155.7 pt Compare's chips and cards wrap to one word a line and may stand taller than the window; the row of panes takes its tallest pane's height, and the waiting pane is stretched with it, its foot below the window. If so the cause is Compare's floor, which is U3's by the ruling ("what a surface does below its floor"), the fault is on today's code too, and the flip only makes it visible.
+
+**The small pieces.** `ShellRouter`'s docs of `park` and `spendLanding`, and the doc of `aDetailUnmountingUnderAFocusMigrationStillLandsItsText`, in a commit of their own (`36fa07f87`); `Tools/comment-only --base 36fa07f87~1 --tip 36fa07f87` over the two files:
+
+    comment-only: base 2f726788a03d (36fa07f87~1) · tip 36fa07f87113 (36fa07f87) · paths: App/Variorum/Variorum/ShellRouter.swift App/Variorum/VariorumTests/PaneSplitTests.swift
+    SAME        App/Variorum/Variorum/ShellRouter.swift (lines 543 → 543)
+    SAME        App/Variorum/VariorumTests/PaneSplitTests.swift (lines 657 → 658)
+    comment-only: YES — 2 changed Swift file(s), each identical with comments stripped
+
+The replacement pin's last wait is now a reading and not a `#require`: a red says where the caret is ("she left her caret at …; the surface made again has it at …"). Under `park-unspent` it therefore goes red on its `#expect(back, …)` line and no longer inside the wait.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
