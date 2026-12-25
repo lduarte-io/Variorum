@@ -2084,8 +2084,8 @@ The three with no scripted break:
 
 | Piece | Status |
 |---|---|
-| 0. the two traces | IN-PROGRESS: A-1's is written below; C-1's is read from the code and PENDING a headless probe that shows it (no source line is changed for it) |
-| 1. A-1: the pins red, the mend, green, the revert verified | NOT-STARTED |
+| 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
+| 1. A-1: the pins red, the mend, green, the revert verified | IN-PROGRESS: the answer moved out of the window's half with today's behaviour, the pins written; their red run is next |
 | 2. C-1: the pin red, the mend, green, the revert verified | NOT-STARTED |
 | 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
@@ -2104,6 +2104,23 @@ Every door of Export Working Copy… ends in one line: `WorkingCopyDoor.open` or
 - *What the mend must add beside the words.* The guard stands after the read. Once it speaks, two quick presses would make the second one say "already open" of a sheet the first is just bringing. Publish… drops the second press while the first is being answered (`isOpening`); so must this.
 
 The mend needs no file the brief does not name, no operation, and nothing of the editor's seam.
+
+#### Trace C-1 (shown headless, 2026-12-25, 14:07 to 14:28)
+
+*How it was looked at.* The real sheet (`PublishSheet`, its real preview and page) in a window that is never put on the screen and says it is key, in the rehearsal's copy; every call of `makeFirstResponder` written down with its callers; the web view made the first responder; "rename" pressed. An assistive client was stood in for by setting `AXEnhancedUserInterface` on the test's own `NSApplication`, which makes SwiftUI build its accessibility tree (55 elements; 1 without it), and "rename" was then pressed by accessibility on its own element.
+
+**What the cold reading had, and what is so.** The web view does not hold on to the keyboard, and its holding it is not the cause. The cause is that the field's ask is made too early while something is reading the window by accessibility.
+
+- *With no assistive client the code as it stands works.* "rename"'s own action, the web view first responder before it: `namesHere` turns true, SwiftUI gives the window the field, the field's editor holds the keyboard, a typed letter lands in the name.
+- *With one, it fails every time,* as in turn C: the field comes up, `namesHere` never turns true, the web view keeps the keyboard, a typed letter goes nowhere. The same with nothing holding the keyboard before the press: SwiftUI's own call then hands the keyboard TO the web view. Its caller is `FocusBridge.moveFocus(to:designatedPlatformResponder:)` inside `NSHostingView.layout()`: the ask is carried out in the update that brings the field up, before the field can take it, against the first view of the window that accepts the keyboard, which in this sheet is the preview. Where the preview already has it there is nothing to do, and the ask is spent. Both asks of the code (in the button's action and in the field's `onAppear`) are made in that update, and nothing asks again. The find bar of Takes met the same misdirection (`TakesFindBar.askAgainIfTheRequestDidNotLand`, `notes/plans/vx-1170-takes-compare-follow-ups.md`).
+- *A later ask lands.* Asked again some turns after the press, `namesHere` turns true and the field has the keyboard, the web view first responder or not. So the web view need not let go, and `PublishPreview.swift` needs no change.
+- *The house's usual form of the ask, `.task { … = true }`, does not mend it:* under accessibility the task's first line runs inside that same update, and it failed the same two ways.
+- *What ⎋ did in turn C follows:* while the field is up neither button has a key and the field's own ⎋ is asked only of a field that holds the keyboard, so the key went from the web view to the window, and the window closed its sheet.
+- *What this says of the finding.* Turn C pressed by accessibility and read the window by accessibility, so it stood in the failing state throughout. That a press by the mouse with no assistive client works in the app is likely and NOT shown: no mouse press lands in a window that is not on the screen. The fault is a real one for whoever uses VoiceOver or any tool that reads windows.
+
+**Tab on a fresh sheet (recorded, nothing built).** The page hands Tab back when it has nothing further to stop at (`WebViewImpl::takeFocus`), the window looks for the next view that takes the keyboard by Tab (`-[NSWindow selectKeyViewFollowingView:]`), and the only one is the preview itself: with macOS's own setting for moving the keyboard between controls off (`isFullKeyboardAccessEnabled` false on this Mac), SwiftUI's ticks and buttons are no stops. So Tab comes back to the preview each time.
+
+The mend needs `PublishSheet.swift` alone.
 
 ## 7. Ledger
 
