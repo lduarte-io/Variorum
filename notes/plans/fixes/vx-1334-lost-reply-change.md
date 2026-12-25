@@ -1740,6 +1740,8 @@ It runs ONCE, on the commit the ready line names. Another effort's run is likely
 
 #### BATCH 8 RECORD
 
+**Not done, and owed to the orchestrator:** the app was not compiled (`App/Variorum/Shared/SyncSession.swift` changed, comments only) and no hosted suite ran. The hosted suites that read source TEXT were checked by comparison only (below, "The runs"). Everything else in the brief is done.
+
 **Started from `ec06570e225be24df73071b67f8f23c1c9a2b269`, 2026-12-25 at 0:12.** Comments only. The table is append-only: a later line on a piece supersedes the earlier one.
 
 ##### LIVE STATUS
@@ -1757,3 +1759,80 @@ It runs ONCE, on the commit the ready line names. Another effort's run is likely
 | 0:23 | 2. The sweep: `Migrations.swift` | DONE (this commit) |
 | 0:25 | 2. The sweep: the fifteen test files | DONE (this commit): `LostReplyChangeTests`, `LostReplyEdgeTests`, `LocalMachineryRecreationTests`, `MigrationTests`, `PlaintextExportImportTests`, `SyncTestHarness`; read, nothing to change: the other nine |
 | 0:26 | 3. The repo-wide grep | DONE (this commit): seven comments in seven files, five of them outside the 27; the hits are listed below |
+| 0:28 | 5. The build and the filtered run | DONE, and run again at 0:29 on `712e4a52b` after the last comment change: both lines below |
+| 0:30 | 4. `Tools/comment-only` | DONE on `712e4a52b`: YES, 22 files (output below) |
+| 0:31 | The record | DONE (this commit). BATCH 8 is closed on the builder's side |
+
+##### 1. The three named comments
+
+- **`Sync/Repairs.swift`, B1:** said the rival's arriving row always overwrites the provisional retirement. It now says: in this transaction or after a stall, with the one exception past a stall (the row is this device's own earlier delete of a tag it has since put back: the tag is still queued, so the retirement stands as a change made since and is uploaded). One pointer, SyncSpec §7.
+- **`Persistence/StorePlaintextExport.swift`, the type's doc:** the "open door" that would reconcile a re-opened export is gone. What the code shows: every synced table travels with every column, `sync_version` and `owner_id` among them, and the app reads neither back (the import reads content only; the one other reader is `LibraryClassifier`, which asks only that the columns exist). So the doc gives no reason for keeping them; it says what the export does. Recreating the local tables is for whoever opens an export as a store, which the app never does. Two more false or banned things in the same doc: a hand list of the local tables, and "the device identity … never in the library file" (it is in the protection record, a table the export drops). The file's four other comments lost their batch and ladder ids.
+- **`Sync/SyncScheduler.swift`, `pushDeferredCount`:** says what the number counts and sends the reader to `PushReport.deferred` for why.
+
+##### 2. The sweep, file by file (the 27)
+
+| File | What was corrected |
+|---|---|
+| `App/Variorum/Shared/SyncSession.swift` | Phase, batch and ladder ids, her words, what earlier builds did (the paste-in, the bridge's closure, the earlier quit). `roundsHeld`'s doc named two of the three roads that ask it; it names `roundNow()` too |
+| `Persistence/LibraryClassifier.swift` | Phase, ladder and corner ids; "§14.13's reconciliation"; the staged read's measurement kept, in the present |
+| `Persistence/LocalMachineryRecreation.swift` | The header said the DDL is restated from the migrations; four tables are, the others share their schema file's one value. Phase and corner ids out |
+| `Persistence/Migrations.swift` | Every migration's comment rewritten as what it adds, why it is shaped so, its backfill and whether it is a lockstep event with its marker. The reason a local index or a local-only table is not one is said once, at the top. Out: deploy history, her words, dates, measurements of the earlier state (the FK indexes' one is kept). Untrue before: `v1_core` "AppSpec §7 verbatim"; "both mean match-all" of a NULL rule; an arrival's reason "NULL on member rows" (a seat carries it) |
+| `Persistence/SyncSentSchema.swift`, `Sync/EchoCheck.swift`, `Sync/SentRows.swift`, `Sync/SyncRowDigest.swift` | read, nothing to change |
+| `Sync/Merge.swift` | The ride's comment (four passes laid over one another) is one account. In this effort's own docs the second and third ticket pointers left (VX-1436, VX-1407, a repeated VX-1440); each cost stays said in words |
+| `Sync/PurgeFamily.swift` | Phase, batch and ladder ids; "the arm was liveness-conditional" is now why the live arm exists |
+| `Sync/SyncEngine.swift` | Phase, review and ladder ids throughout. Untrue before: the pull window's reason (the server no longer re-sorts the whole feed per call), "retry/backoff hardening is Phase 12", "`chunk` … is what the reject path merges from" (it merges the current local row; the chunk is what the record of what was sent is taken over), "one marker read per empty pull" (two). `PushReport.deferred` says that a row an earlier purge took is counted there too. The reload's doc says what it is for. `refusalMustWait` lost its second pointer (P-1334-B2-1); its reason stands |
+| `Sync/SyncSchema.swift` | Phase, unit and design ids. Untrue before: the re-auth refusal named `sync_purge_execute`, which asks for none; `SyncEngine.reonboardFromAccount()` is `PurgeJanitor`'s; the trust boundary "Phase 14 has not closed yet"; the local-only set as "exactly the schema minus the synced registry" (with the derived and the grants families it is) |
+| `EchoCheckTests`, `LostReplyParagraphTests`, `LostReplyStructuralActTests`, `SentRowsTests`, `SyncSentSchemaTests`, `SyncRowDigestTests`, `TagPathFoldSoakTests`, `WireShapedTransport`, `WireShapedTransportTests` | read, nothing to change |
+| `LostReplyChangeTests`, `LostReplyEdgeTests` | Three sentences about what VX-1279 and VX-1407 will do are now their pointers; the provisional retirement is overwritten "later in this same download". Every account of a script stands |
+| `LocalMachineryRecreationTests`, `MigrationTests`, `PlaintextExportImportTests`, `Support/SyncTestHarness` | Dates, batch, ladder and phase ids, "A JUSTIFIED EDIT, the ritual", what a pin used to be called. In the harness: a device's identity is the protection record's (it said the Keychain item's) |
+
+##### 3. The repo-wide grep (comments under `Sources`, `App`, `Tests`)
+
+- **A provisional retirement always overwritten:** `Repairs.swift` (above) and `LostReplyEdgeTests`. `Sync/TagFold.swift`, `settleClassColour`: "neither carried nor spent until its own arriving row has landed" now says "in this transaction", which is as far as the code remembers it. Left: `TouchedRows.provisionalTagIDs` and `merge` already say "in this transaction"; `TagFoldWriteSideTests`' five accounts are each true of their own script.
+- **A refused upload always carrying newer server state:** `Sync/SyncTransport.swift`, `SyncPushOutcome` ("so the client can merge"): now settled by `meetServerRow`, merged or kept over. `Sync/ApplyProfile.swift`, the row loop ("then merge"): the same. Left: `PurgeJanitor.reonboardFromAccount` ("server-newer rows CAS-reject and merge") is true after a reload, which forgets what was sent; `FaultInjectionSyncTests` and `SyncPushTests` are true of their scripts.
+- **An own delete, or a tombstone, always winning:** `merge`'s own table and overlay are true of `merge`, which is entered only for what is news. Left: the test headings in `SyncMergeTests` and `SyncRepairTests`; the editor's two "under tombstone-wins" sentences (an editor-seam folder, and true: another device's delete).
+- **The local-only tables counted or listed by hand:** `Operations/OwnerIdentity.swift` (what the reload clears), `StoreRestoreDrillTests`, `SyncTestHarness`, `StorePlaintextExport`, all pointing at the set now. Left: `MCPGrantSchema`'s "Four local-only tables, born in ONE migration" is about that migration.
+- **A latest migration named by hand:** none. The three hits (`LineageReadP1Tests`, `PlaintextExportImportTests`, `PlaintextExportBringInRoadTests`) name a migration for what it adds, or say "the last" of whatever the list holds.
+
+##### 4. The proof (on `712e4a52b`)
+
+```
+comment-only: base ec06570e225b (ec06570e225be24df73071b67f8f23c1c9a2b269) · tip 712e4a52b104 (HEAD) · paths: Sources App Tests
+SAME        App/Variorum/Shared/SyncSession.swift (lines 531 → 507)
+SAME        Sources/VariorumCore/Operations/OwnerIdentity.swift (lines 177 → 177)
+SAME        Sources/VariorumCore/Persistence/LibraryClassifier.swift (lines 306 → 300)
+SAME        Sources/VariorumCore/Persistence/LocalMachineryRecreation.swift (lines 104 → 101)
+SAME        Sources/VariorumCore/Persistence/Migrations.swift (lines 1695 → 1382)
+SAME        Sources/VariorumCore/Persistence/StorePlaintextExport.swift (lines 93 → 87)
+SAME        Sources/VariorumCore/Sync/ApplyProfile.swift (lines 70 → 70)
+SAME        Sources/VariorumCore/Sync/Merge.swift (lines 396 → 369)
+SAME        Sources/VariorumCore/Sync/PurgeFamily.swift (lines 510 → 505)
+SAME        Sources/VariorumCore/Sync/Repairs.swift (lines 1355 → 1359)
+SAME        Sources/VariorumCore/Sync/SyncEngine.swift (lines 1355 → 1343)
+SAME        Sources/VariorumCore/Sync/SyncScheduler.swift (lines 476 → 476)
+SAME        Sources/VariorumCore/Sync/SyncSchema.swift (lines 851 → 820)
+SAME        Sources/VariorumCore/Sync/SyncTransport.swift (lines 252 → 253)
+SAME        Sources/VariorumCore/Sync/TagFold.swift (lines 372 → 372)
+SAME        Tests/VariorumCoreTests/LocalMachineryRecreationTests.swift (lines 128 → 127)
+SAME        Tests/VariorumCoreTests/LostReplyChangeTests.swift (lines 608 → 608)
+SAME        Tests/VariorumCoreTests/LostReplyEdgeTests.swift (lines 963 → 963)
+SAME        Tests/VariorumCoreTests/MigrationTests.swift (lines 598 → 572)
+SAME        Tests/VariorumCoreTests/PlaintextExportImportTests.swift (lines 396 → 394)
+SAME        Tests/VariorumCoreTests/StoreRestoreDrillTests.swift (lines 129 → 129)
+SAME        Tests/VariorumCoreTests/Support/SyncTestHarness.swift (lines 375 → 369)
+comment-only: YES — 22 changed Swift file(s), each identical with comments stripped
+```
+
+##### 5. The runs (0 builds running on the machine before each)
+
+- `nice -n 10 swift build --build-tests -j 4`: exit 0, "Build complete! (68.49 sec)" at 0:28; again after the last comment change, "Build complete! (4.83 sec)" at 0:29.
+- `nice -n 10 swift test -j 4 --filter "LostReply|SentRowsTests|EchoCheckTests"`, no `--skip-build`, on `712e4a52b`: **"Test run with 55 tests in 7 suites passed after 2.652 seconds with 116 known issues."** The first run, at 0:28, gave the same counts; by ticket named, VX-1440 80, VX-1436 14, VX-1407 14, VX-1437 8.
+- Beside the brief, since the waiver covers compiled code only: the core suites that read source text (`MCPProviderNeutralityTests`, `MCPWireNeutralityTests`, `MCPTagDeletionHersAloneTests`, `OutflowRetirementTests`, `UndoLabelVocabularyTests`, `NoteMemorySeamSourcePinTests`, `SQLiteMemoryStatisticsSourcePinTests` and four more by name), before the last comment change: "Test run with 9 tests in 3 suites passed after 17.947 seconds." and "Test run with 37 tests in 8 suites passed after 1.811 seconds."
+- The hosted ones were not run. Every string literal of the 185 test files that read a file was counted in each changed production file before and after; read through, none that appeared or vanished is one a source scan looks for there. The gate runs them.
+
+##### Found outside the batch (nothing done)
+
+- **Two expectation messages are stale, and a message is code.** `StorePlaintextExportTests`: "the sync columns ride (§14.13's reconciliation for 13x's open door)"; no such door exists. `TagFoldWriteSideTests/anOldFoldsSurvivorBeforeItsTombstone`: "nothing provisional is ever queued", true of its script and no longer true in general.
+- **`Sync/Repairs.swift` and `Sync/SyncScheduler.swift` keep ladder ids and dates in other comments** (13 lines and 4), and `SyncTransport.swift`, `TagFold.swift`, `ApplyProfile.swift` and `OwnerIdentity.swift` some phase or batch ids. Only one comment of each was in this batch.
+- **`MigrationTests/everySyncedTableCarriesSyncVersionDefaultZero`** checks four local-only tables by a hand list in code; the comment now sends the reader to `SyncSchemaTests`, which walks the whole set.
+- No comment was left because its truth could not be settled.
