@@ -864,7 +864,7 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 
 **Two sessions, one record.** Session A (coming back in: items 0, 0a, 4, 5, the import's words of item 6, the importer's tests) writes here first. Session B's rows stay NOT-STARTED until it opens them; session A builds no part of them.
 
-**No revert is in flight.** Before a deliberate break goes in, this line says so and names the file.
+**DELIBERATE BREAKS ARE IN FLIGHT (session B's closer, from 03:36 on 2026-12-25)**, never committed, in `Sources/VariorumCore/Domain/WorkingCopyCounts.swift` and `Sources/VariorumCore/Operations/Operations+WorkingCopyImport.swift`: each break sits behind one environment variable, so one build shows them all. They end with `git restore --staged --worktree` on the two files and an empty `git diff`. Before a deliberate break goes in, this line says so and names the file.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 

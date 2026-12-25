@@ -107,7 +107,7 @@ struct WorkingCopyCountsTests {
 
     /// A note of each make: which tick changes its file, and why.
     enum Make: String, CaseIterable, Sendable {
-        case plain, commented, floatingNotes, commentOnASetAsideBlock, floatingNotesInAVersion
+        case plain, commented, floatingNotes, commentOnASetAsideBlock, floatingNotesInAVersion, commentInAVersion
         case committed, archivedTake, setAsideBlock, version, cutInPlace, joined, poem, workedPoem
 
         func note(_ ops: Operations) throws -> String {
@@ -130,6 +130,10 @@ struct WorkingCopyCountsTests {
                 try ops.updateFloatingNotes(post, notes: "Read it aloud.")
                 _ = try ops.saveNoteVersion(post)
                 try ops.updateFloatingNotes(post, notes: nil)
+            case .commentInAVersion:
+                let comment = try ops.addBlockComment(to: first.block.id, text: "Too early?")
+                _ = try ops.saveNoteVersion(post)
+                try ops.deleteBlockComment(comment.id)
             case .committed: _ = try ops.commit(first.variant.id)
             case .archivedTake:
                 try ops.archiveVariant(try ops.branchVariant(first.block.id, from: first.variant.id).id)
@@ -163,7 +167,7 @@ struct WorkingCopyCountsTests {
         }
     }
 
-    /// The three makes whose counts alone would say the wrong thing.
+    /// The makes whose counts alone would say the wrong thing.
     @Test func whatNoCountNamesIsStillSaid() throws {
         func counts(_ make: Make) throws -> File.Note.Counts {
             try withLibrary(seed: 34) { ops, db, _ in try value(db, try make.note(ops)).counts }
@@ -172,6 +176,7 @@ struct WorkingCopyCountsTests {
         #expect(aside == .init(hasCommentsInHistory: true, earlierBlocks: 1))
         #expect(aside.commentsAddSomething(withHistory: true) && !aside.commentsAddSomething(withHistory: false))
         #expect(try counts(.floatingNotesInAVersion).hasCommentsInHistory)
+        #expect(try counts(.commentInAVersion).hasCommentsInHistory && counts(.commentInAVersion).comments == 0)
         #expect(try counts(.cutInPlace) == .init(hasLinks: true))
     }
 
@@ -196,6 +201,10 @@ struct WorkingCopyCountsTests {
             try holds("floating notes") { post, _ in try ops.updateFloatingNotes(post, notes: "Soon.") }
             try holds("a tag") { post, _ in _ = try ops.applyTag(try ops.createTag(name: "soon").id, toPost: post) }
             try holds("a Version") { post, _ in _ = try ops.saveNoteVersion(post) }
+            try holds("a Lens") { post, _ in _ = try ops.createLens(post: post, name: "Night") }
+            try holds("a link to a web page") { post, _ in
+                _ = try ops.addReference(to: post, kind: .url, url: "https://example.com/line")
+            }
             let named = try ops.createPost(title: "Platform").id
             #expect(!(try value(db, named).holdsNothing), "a title is something")
 
