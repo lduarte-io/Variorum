@@ -2,7 +2,30 @@
 
 Kept current. Each handover of the reader's page is listed with what was checked on receipt (`proof-with-the-reader.md` §3). The newest is the one this run pins. The page's bytes are not in this repo yet: the batch that builds the publish sheet carries the page that is current then.
 
-## The page, second handover (2026-12-24, 14:59) — CURRENT
+## The page, third handover (2026-12-24, 17:14) — CURRENT
+
+| | |
+|---|---|
+| Version line | `<meta name="variorum-reader" content="0.1.2">` |
+| Size | 32,697 bytes |
+| SHA-256 of the page | `ccd076b8c55c70d27a219a2957cf7005cd0c4721291c374764f47eb7ef864f94` |
+| The slot's instructions | SHA-256 `4f59bd441c1e1ec148c2890c959e7bb3269b7bf8cf874f306760212b754ada5c` (2,909 bytes). Its lead says that, by diff, only the version line in its example moved; the two texts were not compared by this run |
+
+**Checked on receipt, in the page's bytes, by this run (17:14):** the SHA-256 and the size are the ones sent; the version line occurs once; the opening tag `<script type="application/octet-stream" id="variorum-edition">` occurs exactly once and the element is empty; the page holds none of the 106 distinct lines of ten characters or more found in any string of the Mac's own exchange files and of every JSON file in the reader's test folders (35 files, the reader's copies of the Mac's files among them); no path of the machine it was built on, no `http://` or `https://` address, and no name of the site. The instructions' SHA-256 is the one sent.
+
+**What changed from 0.1.1, as its lead gave it:** only how the reader follows the page's address, and the version line; no line of the file's check, no refusal and nothing about the slot. Its cold review found that in a blog post the address and the piece could fall out of step (Back after going between two named readings; a link to a reading written in the post's own text), and that in Firefox, which moves the address a while after a press, very fast presses could undo a take. The reader now follows the address as it is, whatever moved it.
+
+**Its lead's own gate run on it** (the committed state, 17:09 to 17:12, one headless Chromium): every Node test "tests 366 · pass 366 · fail 0 · skipped 0"; the whole browser walk in one run "147 checks, 0 failed", the hand-written files and the Mac's own five on both routes; Firefox, a short run, "6 checks, 0 failed". Not shown on its side: Safari's engine, a real phone, the blog route in Firefox. Its second cold review round then ended with no major finding and three minor ones, none changing the page, so 0.1.2 stands; a later version can only come from her answers to its lead's questions about what a reader sees.
+
+What the first handover says of what the page does, and the two things the publish sheet's web view must do, stand for this page too.
+
+**Three more things the publish sheet's web view must do** (batch 4, beside the two under the first handover):
+
+3. A press on a reading's name now moves the address by script (`location.hash = "#reading=<id>"`) before the press is over, where before it was the link's own default action. In a preview loaded from a string the page's address is `about:blank`, so that is a same-document move to `about:blank#reading=<id>`, and the web view's navigation policy has to let it through. If it is refused the piece still changes, since the reader follows the press itself; only the address stays.
+4. The reader listens for `popstate` and `hashchange` only to look at the address again. In a preview nothing should ever fire them.
+5. The page is never put in a `srcdoc` frame. There the frame's own address and the base its links resolve against differ, and a press on a reading's name makes the frame leave the piece (seen by its reviewer). The three ways its lead has walked are the only ones: from disk, from a server, or given to a web view as text with no base address (`about:blank`).
+
+## The page, second handover (2026-12-24, 14:59), replaced by 0.1.2 above
 
 | | |
 |---|---|
