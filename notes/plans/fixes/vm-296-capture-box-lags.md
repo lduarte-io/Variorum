@@ -4730,6 +4730,15 @@ and stopped with five notes; each is answered here and binds the turn.
 4. **A hang:** each run is started in the background with a `.done` file and polled in the foreground, the form
    §10.7 allows, so that its ruling 6 can be applied.
 5. **The result lines:** XCTest's own "Executed 1 test…" line from `console.log`, beside `hosted-run`'s verdict.
+6. **The stage holder's later word (2026-12-25, about 01:32) replaces stop 2's line to boot and the go file.** The
+   other run's last run judges times by the clock, so no simulator boots beside it. One GO comes after its
+   release, for 31 minutes: the boot, the quieting and the five-minute settle are inside this run's own claim,
+   then the four runs. The orchestrator takes the claim and writes `claim-end.txt`; the runner boots only when
+   that file is newer than a marker it has just touched. No go file is asked or waited for: the stage holder's GO
+   is the go for all four runs, and the two lines `ask quiet-4` and `wait_go quiet-4` are left out. The load is
+   the runner's to read: the first run starts only at three readings fifteen seconds apart, each under 3, waiting
+   up to three minutes and then reporting and starting nothing; the later runs start under 6; every reading is
+   written down. The six-minute floor is counted against the claim's end.
 At the resume the runner is given the commit to read again, the system app and its close button's name if one is
 needed, and the number of rounds.
 
