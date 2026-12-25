@@ -198,9 +198,9 @@ enum OpenListDropDoor {
     /// half, the row itself, or the end zone), never by the hover state, against
     /// the rows as they stand: the slot before or after that row, or the last
     /// slot. `land` decides
-    /// on the payload's word (a drop never depends on the drag having been seen
-    /// to begin, nor on the order of the source session's end against the
-    /// drop). The drop ends the drag either way. Returns whether anything moved
+    /// on the payload's word, never on the row this state says is in flight, nor
+    /// on the order of the source session's end against the drop. The drop ends
+    /// the drag either way. Returns whether anything moved
     /// — false for no payload, a row no longer listed, another list's drag, or
     /// the dragged row's own place.
     ///
