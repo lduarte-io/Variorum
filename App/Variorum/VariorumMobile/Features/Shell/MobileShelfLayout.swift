@@ -259,8 +259,9 @@ nonisolated enum MobileShelfLayout {
     /// inside itself — derived from the writing region so the box fills
     /// its ruled area on a big phone and cannot overflow it on a small one.
     ///
-    /// This is about WRAPPING, never about holding several paragraphs: ⏎
-    /// opens the note at any height (A5-1).
+    /// The lines are for WRAPPING: ⏎ opens the note at any height, so no
+    /// newline is typed in the box, and a pasted capture keeps the newlines it
+    /// carries.
     static func writingLineCap(
         writingHeight: CGFloat, lineHeight: CGFloat = quickEntryLineHeight
     ) -> Int {
