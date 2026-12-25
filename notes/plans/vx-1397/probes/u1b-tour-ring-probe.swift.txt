@@ -1,0 +1,63 @@
+// The pin's own loop over the app's own TourSpotlight.swift (compiled beside this file with `import VariorumCore` taken out and
+// a Log.say in arrive, depart and report). Off screen, never shown. First the stubs, then main.swift.
+import SwiftUI
+@MainActor enum Log { static var lines: [String] = []; static func say(_ s: String) { lines.append(s) } }
+enum Tour { enum Anchor: Hashable { case readFaceSwitch, barTakes; var isInPanel: Bool { false } } }
+struct VoiceTokens { var accent = Color.red; static func fallback(for s: ColorScheme) -> VoiceTokens { VoiceTokens() } }
+@MainActor @Observable final class ThemeStore { func tokens(for s: ColorScheme) -> VoiceTokens { VoiceTokens() } }
+enum PaneMount { enum Kind { case live, waiting, readCheap } }
+private struct PMKey: EnvironmentKey { static let defaultValue = PaneMount.Kind.live }
+extension EnvironmentValues { var paneMount: PaneMount.Kind { get { self[PMKey.self] } set { self[PMKey.self] = newValue } } }
+// ---- main.swift
+import AppKit
+import SwiftUI
+@MainActor @Observable final class TwoPanes { var active = 0 }
+struct TwoControls: View {
+    let panes: TwoPanes
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<2, id: \.self) { i in
+                Text("edit · read")
+                    .tourAnchor(.readFaceSwitch)
+                    .frame(width: 300, height: 200)
+                    .environment(\.paneMount, panes.active == i ? .live : .waiting)
+            }
+        }
+    }
+}
+@MainActor func pump(_ s: Double) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+@MainActor func turn(_ w: NSWindow, _ h: NSView) async {
+    h.layoutSubtreeIfNeeded(); w.displayIfNeeded(); pump(0.02); await Task.yield(); try? await Task.sleep(for: .milliseconds(20))
+}
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+app.finishLaunching()
+Task { @MainActor in
+    for run in 1...6 {
+        let spot = TourSpotlight(); spot.setGroups([[.readFaceSwitch]])
+        let panes = TwoPanes()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: TwoControls(panes: panes).environment(spot))
+        window.contentView = host
+        // The test's own loop: on as soon as the reading holds, 2 s at most. `rest` is the wait before each change.
+        let rest = [0.0, 0.0, 0.1, 0.2, 0.3, 0.5][run - 1]
+        for active in [0, 1, 0, 1, 0] {
+            let r = Date().addingTimeInterval(rest); while Date() < r { await turn(window, host) }
+            Log.lines = []
+            panes.active = active
+            let start = Date()
+            @MainActor func ok() -> Bool {
+                spot.presence[.readFaceSwitch] == 1
+                    && (spot.frames[.readFaceSwitch]?.midX ?? -1) > (active == 0 ? 0 : 300)
+                    && (spot.frames[.readFaceSwitch]?.midX ?? 900) < (active == 0 ? 300 : 600)
+            }
+            var held = ok()
+            while !held && Date().timeIntervalSince(start) < 2 { await turn(window, host); held = ok() }
+            print("rest \(rest) active \(active): \(Log.lines) · held \(held) after \(Int(Date().timeIntervalSince(start) * 1000)) ms · presence \(spot.presence[.readFaceSwitch] ?? 0) frame \(spot.frames[.readFaceSwitch].map { "\($0.midX)" } ?? "nil")")
+            if !held { break }
+        }
+    }
+    exit(0)
+}
+app.run()

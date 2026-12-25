@@ -1350,12 +1350,28 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Piece | State |
 |---|---|
 | Required reading | DONE (04:12) |
-| 1. A click on a word lands no caret (`PanePressTests.swift:58`) | NOT TRACED |
+| 1. A click on a word (`PanePressTests.swift:58`) | TRACED: the PIN's fault. The caret does land. Not mended yet |
 | 2. Compare: the page on coming back (`SplitFocusStabilityTests.swift:288`), the page she scrolled while it waited (`SplitWaitingPlaceTests.swift:37`), the other pane's strip at the narrowest width (part 6) | NOT TRACED |
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | NOT TRACED |
-| 4. The tour's ring on the active pane's control (`PaneHeaderSignTests.swift:151`) | NOT TRACED |
+| 4. The tour's ring on the active pane's control (`PaneHeaderSignTests.swift:151`) | TRACED: the APP's fault. Not mended yet |
 | 6. The small comments, and the replacement pin's failing message | NOT STARTED |
 | 7. The products | NOT STARTED |
+
+*Changed while the turn ran (the orchestrator, 04:10):* the floor for a clone is 35 GB free; this turn builds only the first half of the products (`clean-3`, `park-unspent` and `flip-off` on the fixed tree, one revert for each fix); the first turn's other seven are the second half, built in a later turn.
+
+**The traces.** The two headless probes named here are programs of a few lines, off screen: activation prohibited, no window shown, the app not launched.
+
+**Red 1, `aClickOnAWordPutsTheCaretOnItAndMovesNoPage`: the pin's fault.** The log prints both strings whole. The editor holds one "q", at the clicked offset; the string it is compared with holds TWO there ("B20 beginsqq here"), so the "text before she typed" already held the "q". The line is `let text = editor.string as NSString`: written in one expression, Swift hands over the text view's own mutable string (class `NSBigMutableString`) and not a copy, so it changes as she types. Shown by a probe: after `insertText("q")` the object taken that way reads "abcq def", and the one taken through a Swift `String` first reads "abc def". The seven claims before that line passed at both sizes, the caret at the clicked offset and the keyboard among them. *The mend:* the text is taken as a `String`. Nothing in the app changes.
+
+**Red 4, `aStepOfTheTourLightsTheActivePanesControlAlone`: the app's fault, a small one.** The third step of the pin fails, the one that comes BACK to the first pane; the first two pass within a turn or two, which is the 2.1 seconds the bundle gives the test. A probe compiled from the app's own `TourSpotlight.swift` (its imports stubbed, three lines of logging added) and driven by the pin's own loop shows the order:
+
+| Step | What runs | The frame |
+|---|---|---|
+| to pane B | B's ring reports 450 · B arrives (1 → 2) · A departs (2 → 1) | B's |
+| back to A, less than about 0.2 s later | A's ring, still fading out (0.25 s), is taken up again where it stood: its geometry has not changed, so it says nothing · B departs (1 → 0) and **drops the frame** · A arrives | **nil, for good** |
+| back to A after 0.3 s | B departs · a new ring reports 150 · A arrives | A's |
+
+So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing makes the door that comes back say it again. What she would see: with a step of the tour pointing at a control both panes draw, a change of pane and straight back leaves the ring lit on the right control and the card in its corner, not beside it. The flip is what makes it reachable: a door used to be made again with its pane. *The mend, tried in the same probe, holds at every rest from 0 to 0.5 s:* a door remembers where its ring last stood and says so when it registers again.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

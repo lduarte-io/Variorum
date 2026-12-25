@@ -1,0 +1,11 @@
+import AppKit
+@MainActor func probe(_ tk2: Bool) {
+    let tv = tk2 ? NSTextView(usingTextLayoutManager: true) : NSTextView()
+    tv.string = "abc def"
+    let direct = tv.string as NSString            // the pin's own spelling
+    let first = tv.string                         // a Swift value first
+    let viaValue = first as NSString
+    tv.insertText("q", replacementRange: NSRange(location: 3, length: 0))
+    print("tk2=\(tk2) editor=\(tv.string) direct=\(direct) viaValue=\(viaValue) direct===storage:\(direct === tv.textStorage!.mutableString) class=\(type(of: direct))")
+}
+MainActor.assumeIsolated { probe(true); probe(false) }
