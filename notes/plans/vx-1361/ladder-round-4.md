@@ -121,7 +121,239 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 
 ## THE DOCUMENTS SESSION'S RECORD
 
-(Written by the session that makes the changes above: per finding its agree or dispute in a line, what it changed and the commit; `Tools/comment-only`'s own line for the code files; the source pins read again over the changed comments.)
+(A fresh session's. Part 1, reading and planning, 2026-12-25 from 03:50; part 2, the writing, at the orchestrator's word, after its hosted legs. Every time below is read from `date`.)
+
+### LIVE STATUS
+
+**Not done (said first):** nothing outside this section is written. Nothing was compiled, run or put on screen.
+
+| # | Piece | State |
+|---|---|---|
+| R | The reading: this file, the walk-2 record, the editor notes whole, round 3's Part B, the plan's named sections, the contract's bullet, every comment site, the probes, VX-283's and VX-1232's traces, the SDK's `DragSession`, the pins that read these files | DONE 03:57 |
+| A | Finding 4, comments: the fact's one home and its pointers | TEXT READY, below |
+| B | Finding 2, the editor notes' entry, its rows, the tags | TEXT READY, below |
+| C | Finding 1, two lines of the walk-2 record | TEXT READY, below |
+| D | Finding 3, one sentence of the contract | TEXT READY, below |
+| D2 | Finding 3, the copy list | COUNTED, below; written after A and B, whose lines move it once more |
+| E | The four closeout drafts | PLANNED, below |
+| F | `Tools/comment-only`, the source pins as a print-only program, `Tools/canon-size` | NOT STARTED: at the word |
+
+### AGREE OR DISPUTE
+
+| Finding | | In a line |
+|---|---|---|
+| 1 | AGREE | Read in the SDK myself: `DragSession.id` is public, its `ID` is `Hashable` (macOS 26 on). One caution for the limit's wording: "about two seconds" rests on ONE timed end, 1.8 s after a cancelled release; the end after a landed drop was never timed |
+| 2 | AGREE, with one correction of fact | Two of the five were NOT measured on 27.0.1. A payload kept, and a session's words, were traced in VX-283's windows of 2026-10-15 and 16; this Mac went to 27.0.1 on 2026-10-26 (its install history), so they were read on **27.0**. On 27.0.1 walk 2 saw a consequence of the first, with no trace beside it, and nothing has read the second. The tags say 27.0. And `pin: none` is right for three of the five only: the extra update has a pin on its consequence, and a text file's type has a real one |
+| 3 | AGREE, and the copy list is wider than two files | By the list's own rule: `ShelfViewModel.swift` 27 of 29 and `BookcaseStrip.swift` 13 of 17 places, as the reviewer counted, and `ShelfView.swift` 12 of 49 and `SidebarView.swift` 1 of 7 too |
+| 4 | AGREE, and a fifth comment says it as flatly | `Features/Library/SidebarView.swift:1411-1413`, the Open row's own source. Not in the finding or the brief: its text is below, at the orchestrator's yes |
+| 5 | nothing here | Deferred to VX-1468 and VX-1464 |
+
+### A — FINDING 4, THE EXACT TEXT (paths under `App/Variorum/Variorum/`; line numbers of `f59e7d79b`)
+
+**A1, the home: `Core/Views/NoteDragToken.swift`, before `:19`** (the struct has no doc of its own today; nothing is replaced). The first line is B's tag.
+
+```swift
+/// TK(macOS 27.0; pin: none)
+/// **When this is made, as any `draggable` payload in the app.** SwiftUI runs
+/// `draggable`'s closure as a row's first drag begins, and may keep what it
+/// made for the row's next drag and not run the closure again. A row that a
+/// landed move has redrawn makes it again; what decides is not known
+/// (`notes/plans/vx-1361/walk-2-note-row-light.md`). So a payload carries only
+/// what stays true of the row, and whatever must be true at every drag has to
+/// be said by the drag's session (`View.saysNoteInFlight`).
+```
+
+**A1b, the same file, `:41-46`.** Old:
+
+```swift
+    /// **A dragged note's row says which note it carries, while it is dragged.**
+    /// By the drag's SESSION, never by the closure that makes `draggable`'s
+    /// payload: SwiftUI keeps a row's payload for its next drag and does not run
+    /// that closure again, while a session speaks at every drag, as it begins
+    /// and all through the hold (`notes/plans/vx-1361/walk-2-note-row-light.md`).
+    /// Its end says nothing: it can come after another row's drag has begun.
+```
+New (the tag is B's):
+```swift
+    /// TK(macOS 27.0; pin: none)
+    /// **A dragged note's row says which note it carries, while it is dragged.**
+    /// By the drag's SESSION, which speaks as a drag begins and all through the
+    /// hold, never by the closure that makes the payload, which may not run
+    /// (`NoteDragToken`). Its end says nothing: it can come after another row's
+    /// drag has begun.
+```
+
+**A2, `Features/Library/OpenListDrag.swift:45-49`.** Old:
+```swift
+//  · The source's half: the row's drag SESSION says that it is in flight, at
+//    every word, and its end — wherever the release fell — clears it. Never
+//    the closure that makes the payload: SwiftUI keeps a row's payload for its
+//    next drag and does not run that closure again
+//    (`notes/plans/vx-1361/walk-2-note-row-light.md`).
+```
+New:
+```swift
+//  · The source's half: the row's drag SESSION says that it is in flight, at
+//    every word, and its end — wherever the release fell — clears it. Never
+//    the closure that makes the payload, which may not run (`NoteDragToken`).
+```
+
+**A3, `Features/Shelf/BookcaseStrip.swift:106-108`.** Old:
+```swift
+    /// A book's row and a shelf's name say through their drag's session what is
+    /// dragged. The closure that makes the payload says it too, but SwiftUI
+    /// keeps a payload for the same thing's next drag and does not run it again.
+```
+New:
+```swift
+    /// A book's row and a shelf's name say through their drag's session what is
+    /// dragged. The closure that makes the payload says it too, but it may not
+    /// run at a repeated drag (`NoteDragToken`).
+```
+
+**A4, `Features/MCP/MCPTrailSection.swift:248-249`.** Old:
+```swift
+    /// The payload. It says nothing of what is in flight: SwiftUI keeps it for
+    /// the row's next drag (the Open list's trace).
+```
+New:
+```swift
+    /// The payload. It says nothing of what is in flight: SwiftUI may keep it
+    /// for the row's next drag (`NoteDragToken`).
+```
+
+**A5, `Core/Views/DragChipCanvas.swift:114-118`.** Old:
+```swift
+/// **A row as a drag source whose image is a chip at the grab point** — the
+/// payload made when the drag BEGINS (`draggable`'s payload is an autoclosure
+/// SwiftUI runs then, never while drawing), the preview the chip on a canvas
+/// centred over the row, the chip where the pointer last hovered (which is
+/// where a press lands). The Bookcase's `BookDragSource` shape, generic.
+```
+New:
+```swift
+/// **A row as a drag source whose image is a chip at the grab point** — the
+/// payload made when the row's first drag BEGINS (`draggable`'s payload is an
+/// autoclosure SwiftUI runs then, never while drawing, and may not run at the
+/// row's next drag: `NoteDragToken`), the preview the chip on a canvas centred
+/// over the row, the chip where the pointer last hovered (which is where a
+/// press lands). The Bookcase's `BookDragSource` shape, generic.
+```
+
+**A6, `Core/Views/ReorderLineList.swift:94-95`.** Old:
+```swift
+    /// A drag began on row `index` (the payload is made when a drag BEGINS —
+    /// `ChipDragSource`). Returns the row's token.
+```
+New:
+```swift
+    /// A drag began on row `index`: called as the row's payload is made, so at
+    /// its first drag, and it may not be at the next (`NoteDragToken`). Returns
+    /// the row's token.
+```
+
+**A7, ONLY AT THE ORCHESTRATOR'S YES: `Features/Library/SidebarView.swift:1411-1413`.** Old:
+```swift
+        // The source's session tells the list which row is in flight, and its
+        // END clears it wherever the release fell. The payload tells it
+        // nothing: SwiftUI keeps it for the row's next drag.
+```
+New:
+```swift
+        // The source's session tells the list which row is in flight, and its
+        // END clears it wherever the release fell. The payload tells it
+        // nothing: SwiftUI may keep it for the row's next drag (`NoteDragToken`).
+```
+
+### B — FINDING 2, THE EXACT TEXT
+
+**B1, `notes/TEXTKIT2_NOTES.md` §3, a new block after `:201`** (the last dated block, before "**Spell check / completion**"):
+
+> **macOS 27.0.1 and 27.0 measured findings (VX-1361, the drags and doors run, 2026-12-24 and 25 — SwiftUI's drops, and the source's half of a drag. The first three were read on 27.0.1 by print-only programs, in windows never ordered in; the last two rest on VX-283's traced windows of driven drags, on 27.0, and have not been traced on 27.0.1. The record `notes/plans/fixes/vx-1361-drags-and-doors.md`; the programs `notes/plans/vx-1361/probes/`)**
+> - **AppKit asks only the FRONT drop target under the pointer, and it asks one that takes no hits.** Every SwiftUI drop target is an AppKit view of its own, registered for all data whatever it takes (`swiftui-drop-views.swift.txt`). Over the real sidebar AppKit's own search named an Open row's half, an AI section row's half or the Open list's end zone, for a file and for words alike, though the halves then carried `.allowsHitTesting(false)` at rest; each answered no operation, and the column's import behind them, which takes both when it is asked itself, was never asked (`open-list-at-rest.txt`). In the app it is a file that lands nothing and says nothing: over a Bookcase book's row and over an Open row (the record's walk rows C6b and S7). **The rule:** a target that stands in front of another hands on what it does not take (`OnBoardDrop`), or does not stand while it has nothing to take (`OpenListDropInFlight`, the halves of the AI section's rows); turning its hits off takes nothing out of the way. No pin holds AppKit's side: the hosted rig finds the front target itself (`SwiftUIDropDrive.targets(in:at:)`). Re-measure at the next point release.
+> - **SwiftUI sends a drop delegate one more `dropUpdated` as AppKit concludes a drop, after `performDrop`, and no `dropExited` follows** (`light-after-a-drop.swift.txt`), so a light set from an update stands after the drop. **The rule:** an update sets no light; a target puts out its own in `performDrop` and in `dropExited`. `BookcaseDropLightTests.aFileOverWhatStandsOnTheBoardIsTheBoardsImport` drives AppKit's steps to the end and asks that the outline is out: it pins the consequence, and stays green should the extra update go away. Re-measure at the next point release.
+> - **A text file held over a target that takes `[.fileURL, .plainText]` comes as its CONTENT type** (a `.md` as `net.daringfireball.markdown`, a `.txt` as `public.plain-text`) **with no `public.file-url`, and the item it loads is an `NSURL`.** A picture and a folder come as file URLs, and a target that takes `[.fileURL]` alone is handed every file as one (`dropped-file-provider.swift.txt`). A door that reads plain text as data or a string gets nil: nothing imported, nothing said. **The rule:** the door asks such an item for a URL too and sends it down the file road (`ImportModel.loadPlainText`), and what lights for a text file is the light for plain text (`PlainImportDrop`). Pinned in `SidebarImportDropTests`: the type by `theColumnLightsWhileADropThereWouldImport`, the landing by `aTextFileDroppedOnTheColumnBecomesANote`. Re-measure at the next point release.
+> - **SwiftUI may keep a row's `draggable` payload for the row's next drag, and then does not run the closure again.** Traced once, on 27.0: an Open row dragged again after a cancelled drag began a session and made no payload (VX-283's window U2c, G4a, `notes/plans/fixes/vx-283-sidebar-library-polish.md`). On 27.0.1 a Library row dragged again showed what follows from it, with no trace beside it (VX-1361's walk 2). The other side was traced on 27.0.1: one card of a book's page made its payload at each of four drags, there and back, each of them landing (VX-1232's W-T, `notes/plans/vx-1232-execution-plan.md`). What decides is not known; Apple's pages say nothing of when or how often the closure runs. **The rule:** a payload carries only what stays true of the row, and whatever must be true at every drag is said by the drag's session. The fact's home in the code is `NoteDragToken`'s doc, the trace `notes/plans/vx-1361/walk-2-note-row-light.md`; six older surfaces still record what is dragged in that closure (VX-1468). Re-measure at the next point release.
+> - **A drag's session tells its source `initial` as it begins, `active` about every 0.35 s while it is held, and `ended` after the release** (`onDragSessionUpdated`; on 27.0, VX-283's windows U2b and U2c). In the one drag that was timed, `initial` came 15 ms after the payload and `ended` 1.8 s after a cancelled release. At the drag whose payload was kept the session was heard too, 22 updates, counted and not told apart. Not on record: the end after a landed drop, and whether an `active` ever comes after a release. **What stands on it:** the Open list's and the AI section's reorders, whose drops exist only while a session has said that a row is in flight, and the Bookcase's lights. Should a release stop sending these words, those rows take no drop and draw no line, and every pin stays green, because the pins say the words by hand. **Re-measure by hand at the next point release:** an Open row dragged out over the note's text and let go, then the same row down one (the line stands and the row moves); a Library row held twice over a book that does not have its note (outlined both times).
+
+**B2, `notes/TEXTKIT2_NOTES.md` §5, six rows at the table's end (after `:303`):**
+
+> | `OpenListDropInFlight` · `OnBoardDrop` header | AppKit asks only the front drop target under the pointer, one that takes no hits included, and never the one behind it | macOS 27.0.1 | none (the hosted rig finds the front target itself; the probe `notes/plans/vx-1361/probes/open-list-at-rest.txt`, re-run by hand) |
+> | `OnBoardDrop.dropUpdated` | SwiftUI sends a drop delegate one more `dropUpdated` after `performDrop`, with no exit to follow | macOS 27.0.1 | `BookcaseDropLightTests.aFileOverWhatStandsOnTheBoardIsTheBoardsImport` (pins the consequence; the fact is the probe `notes/plans/vx-1361/probes/light-after-a-drop.swift.txt`, re-run by hand) |
+> | `PlainImportDrop.dropEntered` | a text file held over a target that takes file URLs and plain text comes as its content type, which is plain text | macOS 27.0.1 | `SidebarImportDropTests.theColumnLightsWhileADropThereWouldImport` |
+> | `ImportModel.loadPlainText` | that item carries no `public.file-url` and loads as an `NSURL` | macOS 27.0.1 | `SidebarImportDropTests.aTextFileDroppedOnTheColumnBecomesANote` (pins the consequence) |
+> | `NoteDragToken` | SwiftUI may keep a row's `draggable` payload for the row's next drag and not run its closure again | macOS 27.0 | none (§3 names the two traces) |
+> | `OpenListDragState.dragSessionUpdated` · `MCPTrailDragState.dragSessionUpdated` · `ShelfViewModel.dragSessionUpdated` · `View.saysNoteInFlight` | a drag's session says `initial`, `active` about every 0.35 s, and `ended` to its source | macOS 27.0 | none (the pins say the words by hand; §3 gives the two drags that re-measure it) |
+
+**B3, the tags** (one added line each, the first of its comment block, as §5 asks; nothing replaced but where shown):
+
+| Where | The line |
+|---|---|
+| `Core/Views/NoteDragToken.swift`, two | in A1 and A1b above |
+| `Features/Library/OpenListDrag.swift`, before `:139` (`dragSessionUpdated`'s doc) | `    /// TK(macOS 27.0; pin: none)` |
+| the same file, before `:265` (`OpenListDropInFlight`'s doc) | `/// TK(macOS 27.0.1; pin: none)` |
+| `Features/MCP/MCPTrailSection.swift`, before `:334` (`dragSessionUpdated`'s doc) | `    /// TK(macOS 27.0; pin: none)` |
+| `Features/Shelf/BookcaseStrip.swift`, before `:94` (`dragSessionUpdated`'s doc) | `    /// TK(macOS 27.0; pin: none)` |
+| `Features/Shelf/OnBoardDrop.swift`, before `:5` (the header) | `//  TK(macOS 27.0.1; pin: none)` |
+| the same file, before `:61` (in `dropUpdated`) | `        // TK(macOS 27.0.1; pin: BookcaseDropLightTests.aFileOverWhatStandsOnTheBoardIsTheBoardsImport — pins the consequence)` |
+| `Features/Import/PlainImportDrop.swift`, before `:33` (in `dropEntered`), two lines | `        // TK(macOS 27.0.1; pin: SidebarImportDropTests.theColumnLightsWhileADropThereWouldImport)` · `        // A text file is plain text here: it comes as its own content type.` |
+| `Features/Import/ImportModel.swift`, before `:271` (`loadPlainText`'s doc) | `    /// TK(macOS 27.0.1; pin: SidebarImportDropTests.aTextFileDroppedOnTheColumnBecomesANote — pins the consequence)` |
+
+A site that only points to one of these (`MCPTrailRow`'s halves, `ShelfView`'s row target) gets no tag of its own: the tag stands where the fact is stated.
+
+### C — FINDING 1, THE EXACT TEXT (`notes/plans/vx-1361/walk-2-note-row-light.md`, two lines in place)
+
+**`:86`.** Old: "**A limit, by reading:** if one row's last `active` came after another row's drag had begun, the board would judge by the first note until the second's next word, about 0.35 s, and then read again."
+
+New: "**A limit, by reading:** if one row's session went on saying `active` after another row's drag had begun, each such word would make the board judge by the first note until the second's next word (about 0.35 s), and so again and again until the first session ends; the one end that was timed came 1.8 s after a cancelled release, and no record shows an `active` after a release. A late word can be told from a new drag, by the session's id (`DragSession.id`); the rule by it is VX-1468's."
+
+**`:357`, D5.** In its "What" cell, old: "for up to about 0.35 s after b's drag began, a hover that begins is judged by a, and stays so for that hover." New: "after each such word of a's, until b's next one (about 0.35 s) and for as long as a's session goes on speaking, a hover that begins is judged by a, and stays so for that hover." In its last cell, old: "none: nothing is ever cleared there, so no condition tells a late word from a new drag". New: "none in this run: nothing is ever cleared there, so what stands cannot tell a late word from a new drag; the session's id can (`DragSession.id`), and the rule by it is VX-1468's".
+
+### D — FINDING 3, THE EXACT TEXT (`notes/SurfaceContracts.md:20`, one sentence added)
+
+After "…a refusal stands until the next act there (PROVISIONAL P-1361-W1-1)." and before "With no group at all neither target lights…":
+
+> What a card's own menu did there or refused (a snippet deleted, a snippet archived) is drawn on that line only while it was the page's last act: the page's next act of any kind, one that says nothing included, or leaving the page ends it (PROVISIONAL P-1361-L3-1).
+
+Read against the code: `messageLine` draws a card's words only past `guard area.cardSpokeLast`, which only `cardActs` (the menu's two rows) sets and every other `clear()` takes back; a page opened again has a new model, whose flag is down.
+
+### D2 — THE COPY LIST, COUNTED (03:57; a program over the list, by the list's own rule: the words' opening is on the line it names)
+
+Changed product files since `83cb5db24`: eleven. Places in the list, places that moved, and places whose words had left the file before this run (they keep the number they were compiled with, as the list's own note says):
+
+| File | Places | Moved | Words gone before |
+|---|---|---|---|
+| `ShelfViewModel.swift` | 29 | 27 | 2 |
+| `BookcaseStrip.swift` | 17 | 13 | 4 |
+| `ShelfView.swift` | 49 | 12 | 16 |
+| `SidebarView.swift` | 7 | 1 | 1 |
+| `LibraryCatalogView.swift` | 33 | 0 | 14 |
+| `PoolPostsView.swift` | 21 | 0 | 1 |
+| `NoteDragToken` · `SidebarLayout` · `OpenListDrag` · `MCPTrailSection` · `NoteRowDrop` | 0 | | |
+
+Fifty-three to move today. A and B add and take lines in `ImportModel.swift` (10 places) and in `BookcaseStrip.swift`, so the list is written after them and counted again. No word changes.
+
+### E — THE FOUR DRAFTS, WHAT CHANGES IN EACH
+
+| Draft | What is brought level |
+|---|---|
+| `appspec-record-entry.md` | its head (four rounds, walk 2 driven); the Bookcase paragraph (a note's standing read as the hold reaches a row; walk 2's one row and its mechanism) and the Open list and AI section sentence (a repeated drag; O-1361-15); what was measured about drops, two facts more; the cast (walk 2's driver, walk 2's fix, unit 2's two sessions, round 4's reviewer, this session); O-1361-15; the ladder, four rounds with their counts and which commits each read, and the limit round 4 named; the evidence (round 3's four lines and walk 2's fix's three, quoted; build 17576 of `f59e7d79b`; unit 2's three lines, the old-code leg and the gate as blanks); walk 2 as driven; canon; the tickets by number |
+| `master-plan-lines.md` | the closeout paragraph and the run-finals line: the same, by the same lines; the mobile check's command run again |
+| `questions-bundle.md` | its head; (h) and (i) as they stand; (n) unchanged in what lights, and (5) with what unit 2 changed for a repeated drag; the tickets born, by number. P-1361-L3-1 is (i) already, with its options; read again against the contract's new sentence |
+| `tickets-to-file.md` | its head: filed, VX-1452 to VX-1468; the item for VX-1468, which the draft lacks; the lines posted on VX-790, VX-1095, VX-388, VX-118, VX-1434, VX-38, VX-1464 and VX-1468, and those still owed on VX-375, VX-1339 and VX-1401 |
+
+Her fifth answer stands as the plan quotes it; no other sentence of hers enters. Blanks ⟨…⟩: unit 2's three hosted lines, the old-code leg, the three walks owed, the gate, the Release step, the numbers of the merge.
+
+### READ, TEXT READY (03:57)
+
+**The files part 2 touches.** Comments only: `Core/Views/NoteDragToken.swift` · `Core/Views/DragChipCanvas.swift` · `Core/Views/ReorderLineList.swift` · `Features/Library/OpenListDrag.swift` · `Features/MCP/MCPTrailSection.swift` · `Features/Shelf/BookcaseStrip.swift` · `Features/Shelf/OnBoardDrop.swift` · `Features/Import/PlainImportDrop.swift` · `Features/Import/ImportModel.swift` · and `Features/Library/SidebarView.swift` at a yes. Documents: `notes/TEXTKIT2_NOTES.md` · `notes/plans/vx-1361/walk-2-note-row-light.md` · `notes/SurfaceContracts.md` (its own commit) · `notes/copy-pass/all-user-facing-strings.md` · the four drafts · this section · the print-only program's text under `probes/`.
+
+**What I cannot do as the dispositions word it, and what I need:**
+1. **27.0, not 27.0.1, for the kept payload and the session's words** (AGREE OR DISPUTE, 2). The text above says so. If walk rows N5 and U1 pass on this Mac before the merge, both tags and both rows move to 27.0.1, and the two bullets gain one sentence each; that is a comment and a note, and yours to ask for then.
+2. **A7, yes or no:** the fifth flat comment, in `SidebarView.swift`.
+3. **Six docs in five test files say it as flatly, and I leave them** (the brief keeps the tests out of my hands): `DragPayloadTests.swift:341-346` (also "the session speaks at every drag was measured") · `OpenListDragTests.swift:772-774` · `MCPTrailTests.swift:643-645` · `BookcaseDropLightTests.swift:538-540` · `BookcaseDragFaceTests.swift:144-145`. VX-1463 is the ticket for comments of that kind; or say the word and they change with A, comments only.
+4. **`MCPTrailSection.swift` changes at two comments, not one:** A4, and the tag before `:334`, since finding 2 names that function. Nothing else of the file.
+5. **A sixth thing measured, left out because the disposition names five:** AppKit has its answer before SwiftUI runs a `dropDestination`'s action, so the `false` an action returns reaches nobody and the image does not slide back (`probes/drop-answers.swift.txt`). Round 2 corrected seven comments to it. One bullet more, if you want it in the list that is read after every update.
 
 ## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S CHANGES
 
