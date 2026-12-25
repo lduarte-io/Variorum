@@ -2087,7 +2087,7 @@ The three with no scripted break:
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
 | 1. A-1: the pins red, the mend, green, the revert verified | DONE headless: three pins, each red on its revert and green on the mend; hosted PENDING (OWED) |
 | 2. C-1: the pin red, the mend, green, the revert verified | DONE headless: both pins red on the revert and green on the mend; hosted PENDING (OWED) |
-| 3. `build-for-testing` on the final tree; the product's number and code hash | IN-PROGRESS: it starts on this commit |
+| 3. `build-for-testing` on the final tree; the product's number and code hash | IN-PROGRESS: the first build succeeded with two warnings in the new suite; they are mended, and the last build starts on this commit |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
 
@@ -2159,6 +2159,12 @@ The mend needs `PublishSheet.swift` alone.
 - Green on the committed tree, every rehearsed suite of both sheets with the nine that read the app's sources (14:49 to 14:50): "✔ Test run with 175 tests in 26 suites passed after 15.716 seconds."
 
 *What the rehearsal does not show.* The assistive client is stood in for by the attribute such a client sets; no real one read the window. The window is never on the screen, so: no press by the mouse; no real sheet, so that ⎋ leaves it standing is read from the field having taken the key and none having reached the window; the web view was made the first responder, not pressed in. The app's session, routers and theme are stand-ins.
+
+#### The app targets compiled
+
+From `App/Variorum/`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, under the place, 49 GB free at each start.
+
+- The first, at `babdcf3de`, 14:50 to 14:55: "** TEST BUILD SUCCEEDED **", with two warnings in the new suite (an unused result) and none in the files of the mends. The commit after it mends the two.
 
 ## 7. Ledger
 

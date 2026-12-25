@@ -75,6 +75,7 @@ private final class RenameWindow: NSWindow {
     override var isKeyWindow: Bool { true }
     override var canBecomeKey: Bool { true }
 
+    @discardableResult
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         if let responder { given.append(responder) }
         return super.makeFirstResponder(responder)
