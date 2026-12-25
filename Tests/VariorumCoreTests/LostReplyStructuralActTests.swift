@@ -327,4 +327,100 @@ struct LostReplyStructuralActTests {
             try expectAtRest(client)
         }
     }
+
+    // MARK: Her delete of a tag, undone
+
+    /// She deletes a tag from Settings, confirmed with the delete's own plan:
+    /// the tag comes off two notes, a gathering whose rule named it alone goes
+    /// to the Trash, another gathering loses the lane that named it alone, and
+    /// a book's tagging list loses its entry. The upload's reply is lost, and
+    /// ⌥⌘Z puts all of it back in one entry.
+    ///
+    /// The tag's row and the first gathering's are each a parent's own delete,
+    /// which wins over the put-back (`isOwnDeleteMeetingAPutBack`), and the
+    /// tag's death takes both wearings down again. The other two readings never
+    /// died: their rows are known for B's own and stand as the undo left them.
+    /// So the tag is off both notes, with no Trash and no undo left to bring it
+    /// back, and the lane and the entry name a dead tag.
+    ///
+    /// HELD for VX-1440, one assertion to a known issue: the undo standing (the
+    /// tag, its wearings), and the act standing or falling whole (the lane and
+    /// the entry are back exactly when the tag is). The gathering in the Trash
+    /// goes the tag's way in every arm. With the reply HEARD all of it stands.
+    @Test(arguments: [true, false], [NextSync.download, .upload])
+    func aTagsDeleteUndoneAfterItsUploadWentUnheard(replyHeard: Bool, next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let undo = UndoStack()
+        let (notes, tag, wearings, ruled, laned, book) = try world.b.with { ops, _ in
+            let notes = try ["one", "two"].map { try ops.createPost(title: $0, profile: .generic).id }
+            let tag = try ops.createTag(name: "ideas").id
+            let wearings = try notes.map { RowRef(table: "post_tag", id: try ops.applyTag(tag, toPost: $0).id) }
+            let ruled = try ops.createReading(
+                name: "its own rule", kind: .gathering, querySpec: RuleGrammar.encode(.tag(tag))).id
+            let laned = try ops.createReading(
+                name: "one lane", kind: .gathering, querySpec: RuleGrammar.encode(.star),
+                lanes: [.init(name: "ideas", rule: .tag(tag))]).id
+            let book = try ops.createReading(name: "tags what is written in it", kind: .book, autoTagIDs: [tag]).id
+            return (notes, RowRef(table: "tag", id: tag), wearings, RowRef(table: "reading", id: ruled),
+                    RowRef(table: "reading", id: laned), RowRef(table: "reading", id: book))
+        }
+        try await world.settle()
+
+        func isLive(_ row: RowRef, _ client: SyncClient) throws -> Bool {
+            try client.db.deletedAt(row.table, row.id) == nil
+        }
+        func hasItsLane(_ client: SyncClient) throws -> Bool {
+            try GatheringLanes.decode(client.db.fetchString("SELECT lanes FROM reading WHERE id = ?", [laned.id]))
+                == [.init(name: "ideas", rule: .tag(tag.id))]
+        }
+        func hasItsEntry(_ client: SyncClient) throws -> Bool {
+            try Reading.decodeOutflow(client.db.fetchString("SELECT auto_tag_ids FROM reading WHERE id = ?", [book.id]))
+                == [tag.id]
+        }
+        /// All of the act's rows, in one word each.
+        func act(_ client: SyncClient) throws -> [Bool] {
+            try ([tag, ruled] + wearings).map { try isLive($0, client) } + [hasItsLane(client), hasItsEntry(client)]
+        }
+        #expect(try act(world.b) == Array(repeating: true, count: 6))
+
+        try world.b.with { _, db in
+            let plan = try db.read { db in
+                try Queries.tagDeletionPlan(db, tagID: tag.id, now: Date(timeIntervalSince1970: 1_782_864_000 + 10_000))
+            }
+            #expect(plan.gatheringsToTrash.map(\.id) == [ruled.id] && plan.lanes.map(\.gathering.id) == [laned.id]
+                    && plan.taggingListEntries.map(\.reading.id) == [book.id], "what the door shows her")
+            try Operations(undoStack: undo).deleteTag(tag.id, removing: plan)
+        }
+        #expect(try act(world.b) == Array(repeating: false, count: 6), "deleted, whole")
+        let rows = [tag, ruled, laned, book] + wearings
+        if replyHeard {
+            #expect(try await world.b.push().accepted == rows.count)
+        } else {
+            try await world.upload(landing: rows)
+        }
+        #expect(try world.b.with { ops, _ in try undo.undoReporting(with: ops)?.changed } == true)
+        #expect(try act(world.b) == Array(repeating: true, count: 6), "put back, whole")
+
+        #expect(try await world.sync(next, meeting: tag) == (replyHeard ? 0 : 2),
+                "with the reply lost, B's own: the two readings that never died; never the tag nor the gathering")
+        try await world.settle()
+        for client in world.both {
+            let tagStands = try isLive(tag, client)
+            #expect(try isLive(ruled, client) == tagStands, "\(client.name): the gathering goes the tag's way")
+            for row in [tag] + wearings {
+                let stands = try isLive(row, client)
+                withKnownIssue("VX-1440, P-1334-4: her delete of a tag wins over its undo, with no way back") {
+                    #expect(stands, "\(client.name): \(row.table) \(row.id) stands")
+                } when: { !replyHeard }
+            }
+            for (part, isBack) in [("the lane", try hasItsLane(client)), ("the entry", try hasItsEntry(client))] {
+                withKnownIssue("VX-1440, P-1334-4: a tag's delete undone after a lost reply ends in half") {
+                    #expect(isBack == tagStands, "\(client.name): \(part) is back exactly when the tag is")
+                } when: { !replyHeard }
+            }
+            let worn = try notes.map { try liveWearings(client, note: $0) }
+            #expect(worn == notes.map { _ in tagStands ? [tag.id] : [] }, "\(client.name): what the notes wear")
+            try expectAtRest(client)
+        }
+    }
 }

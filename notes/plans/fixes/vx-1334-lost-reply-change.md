@@ -1434,15 +1434,35 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 6 RECORD
 
-**OPEN (2026-12-24, from 17:55), started from `6d74c0a3e`. Nothing is built or run yet; every line below that is not DONE is not yet true.** No revert and no throwaway line is applied.
+**OPEN (2026-12-24, from 17:47), started from `6d74c0a3e`. Every line below that is not DONE is not yet true.** No revert and no throwaway line is applied.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
-| R | Required reading | IN PROGRESS: the canon, SyncSpec whole, the resiliency protocol, this file's sections 3.6, 4 and 6 and the rounds 4 and 5, `ladder-r5-opus.md`, `Merge.swift`, `LostReplyStructuralActTests` read; the tag delete, the fold's B1 and the remaining tests next |
-| 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | NOT STARTED |
-| 2 | m1's pin: the provisional fold pointer after a stall | NOT STARTED |
+| R | Required reading | DONE |
+| 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | DONE: with the reply lost RED on both roads and both devices, (a) and (b), as expected; held, 20 known issues naming VX-1440 and P-1334-4. With the reply heard GREEN, plain. `LostReplyStructuralActTests/aTagsDeleteUndoneAfterItsUploadWentUnheard` |
+| 2 | m1's pin: the provisional fold pointer after a stall | WRITTEN, not run (PENDING): `LostReplyStandingRuleTests/aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` |
 | 3 | The three comments | NOT STARTED |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
 | 5 | The runs | NOT STARTED |
+
+##### The pins, written before any run (what each asks, and what the code says it will show)
+
+- **M1, `aTagsDeleteUndoneAfterItsUploadWentUnheard`** (in `LostReplyStructuralActTests`, on the real undo entry). The delete's real plan lists all three beside the tag: a gathering whose own rule names the tag alone, another gathering's one lane, a book's tagging-list entry; the pin asserts that plan. Six rows go up. By reading, with the reply LOST: the tag and the first gathering take `merge` and die, the cascade takes the two wearings, whose own rows then come back as this device holds them (`merge`, nothing to keep); the two readings that never died are kept (2 known for its own). Asks held, one to a known issue: (a) the tag, each wearing live, 3 rows; (b) the lane back exactly when the tag is, the entry likewise, 2. Due red: 5 asks, 2 devices, 2 roads, **20**. Plain, due green in every arm: the gathering in the Trash goes the tag's way. With the reply HEARD every ask is plain and due green.
+- **m1, `aStallLeavesThePutBackTagRetiredIntoTheOtherDevices`** (in `LostReplyStandingRuleTests`, beside the standing pin whose script it takes). The stall is the standing one: a held server transaction carries a tag, and a child of it follows. Her tag is worn on a note, so a wearing is put back with it. Then her own delete is met by the refused upload, or by the next download. By reading both keep the retirement (2 known for its own: the tag and the wearing). Ask held: her tag carries no fold pointer. Due red: 2 devices, 2 roads, **4**. Plain, as the accepted corner's record, due green: her tag dead on the retirement's stamp and not her delete's, the wearing live under A's tag.
+
+So the lost-reply filter's known issues are due to go from 92 to 116.
+
+##### The pins as run
+
+17:50, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`, on a build made for it (`swift build --build-tests`, 17:50); nothing under `Sources` differs from `6d74c0a3e`:
+
+> Test run with 55 tests in 7 suites passed after 2.570 seconds with 116 known issues.
+
+The 116 are batch 5's 92, by test and to the count, and 24 new. No value differs from what was written before the run.
+
+| Pin | What the tree shows | Issues |
+|---|---|---|
+| M1, `aTagsDeleteUndoneAfterItsUploadWentUnheard`, the reply LOST | RED on both roads and both devices. 2 kept (the two readings that never died). At rest the tag and both wearings are dead and neither note wears anything; the gathering whose own rule named the tag is back in the Trash; the lane and the tagging-list entry are back, naming the dead tag | 20, held (VX-1440, P-1334-4): the tag and its wearings 12, the lane and the entry 8 |
+| The same, the reply HEARD | GREEN on both roads: 0 kept, and all six parts of the act stand on both devices. Plain | 0 |
