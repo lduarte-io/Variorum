@@ -233,6 +233,31 @@ struct PublishingTests {
         #expect(throws: Publishing.Refusal.notOffered("b0t1")) { try Publishing.publish(note, choices) }
     }
 
+    @Test func blocksWhoseEveryTakeIsArchivedAreNamedBeforeATickIsAskedFor() throws {
+        var note = note([["One."], ["Two.", "Due."], ["Three."], ["Four."], ["", "Five."]])
+        for block in [1, 3, 4] {
+            for take in note.blocks[block].takes.indices { note.blocks[block].takes[take].archived = true }
+        }
+        // The fourth block's too, but the take the note shows there is blank.
+        var choices = Publishing.defaults(for: note)
+        #expect(choices.takes == ["b0t0", "b2t0"])
+        choices.takes = []
+        #expect(throws: Publishing.Refusal.everyTakeArchived(blocks: ["b1", "b3"])) { try Publishing.publish(note, choices) }
+        // With a take of each brought back, the missing ticks are what is said.
+        note.blocks[1].takes[1].archived = false
+        note.blocks[3].takes[0].archived = false
+        #expect(throws: Publishing.Refusal.noTakeTicked(blocks: ["b0", "b1", "b2", "b3"])) { try Publishing.publish(note, choices) }
+        #expect(try Publishing.publish(note, Publishing.defaults(for: note)).notices == [
+            .blankBlock(block: "b4"), .readsAnotherTake(reading: .note, block: "b1", picked: "b1t0", reads: "b1t1"),
+        ])
+        // Alone in a note, such a block is named and not called wordless.
+        note.blocks = [note.blocks[1]]
+        note.blocks[0].takes[1].archived = true
+        #expect(throws: Publishing.Refusal.everyTakeArchived(blocks: ["b1"])) {
+            try Publishing.publish(note, Publishing.defaults(for: note))
+        }
+    }
+
     @Test func aNoteWithNoWordsHasNothingToPublish() {
         for empty in [note([]), note([[""], ["  ", ""]])] {
             #expect(throws: Publishing.Refusal.nothingToPublish) {

@@ -1,11 +1,12 @@
 import Foundation
 import GRDB
 
-// The export half of a working copy (`Domain/VariorumFile.swift`). Reads only:
-// no export path writes a row. It asks the app's own reads for the fan, the
-// commits, the comments, the tags, the Lenses, the tray's kept blocks, the
-// saved Versions and the references, so a file holds what the note shows and
-// nothing deleted. Cost ∝ the note with its own history.
+// A note as a value, for a working copy's file (`Domain/VariorumFile.swift`)
+// and for publishing (`Domain/Publishing.swift`). Reads only: no export path
+// writes a row. It asks the app's own reads for the fan, the commits, the
+// comments, the tags, the Lenses, the tray's kept blocks, the saved Versions and
+// the references, so the value holds what the note shows and nothing deleted.
+// Cost ∝ the note with its own history.
 extension Queries {
     /// **A note as the value a working copy holds**, with the writer's two
     /// choices about what else goes along. Nil when `postID` names no live note.
@@ -15,26 +16,54 @@ extension Queries {
     public static func workingCopy(
         _ db: Database, postID: String, contents: VariorumFile.Contents = .everything
     ) throws -> VariorumFile.Note? {
-        guard let post = try Container.fetchOne(db, key: postID),
-              post.deletedAt == nil, post.kind == .post
-        else { return nil }
-        var reader = WorkingCopyReader(db: db, contents: contents)
+        guard let post = try liveNote(db, postID) else { return nil }
+        var reader = WorkingCopyReader(db: db, contents: contents, givesEveryBlockALiveTake: true)
         return try reader.note(post)
+    }
+
+    /// **A note as publishing is given it**: the one read the publish sheet
+    /// calls. Nil when `postID` names no live note.
+    ///
+    /// Everything is in it, comments and history too, for the list of what is
+    /// left out counts them. It is `workingCopy` with everything in it, save
+    /// that every take keeps the archive status the library stores. A working
+    /// copy gives a block whose every take is archived a live one, since the
+    /// library that opens the file needs it. Publishing offers every live take,
+    /// so a take made live on the way would be offered, ticked and sent.
+    ///
+    /// Such a block is here with its takes as they are, for publishing to name.
+    /// So the value is not a working copy: where it holds one, the working
+    /// copy's own check refuses it (`blockWithoutActiveTake`) and
+    /// `VariorumFile.data(for:)` writes nothing.
+    public static func noteForPublishing(_ db: Database, postID: String) throws -> VariorumFile.Note? {
+        guard let post = try liveNote(db, postID) else { return nil }
+        var reader = WorkingCopyReader(db: db, contents: .everything, givesEveryBlockALiveTake: false)
+        return try reader.note(post)
+    }
+
+    private static func liveNote(_ db: Database, _ postID: String) throws -> Container? {
+        guard let post = try Container.fetchOne(db, key: postID), post.deletedAt == nil, post.kind == .post
+        else { return nil }
+        return post
     }
 }
 
-/// One export: what is in the file so far, under the ids the file gives it.
+/// One read: what is in the value so far, under the ids the file gives it.
 private struct WorkingCopyReader {
     let db: Database
     let contents: VariorumFile.Contents
+    /// Whether a block whose every take is archived is given a live one. A file
+    /// needs it; publishing must never see it.
+    let givesEveryBlockALiveTake: Bool
     /// `b1`, `b2`, `t1` …: one count per kind of thing, in document order.
     private var counts: [String: Int] = [:]
     /// Library block id → its file id, and its takes' library ids → theirs.
     private var written: [String: (id: String, takes: [String: String])] = [:]
 
-    init(db: Database, contents: VariorumFile.Contents) {
+    init(db: Database, contents: VariorumFile.Contents, givesEveryBlockALiveTake: Bool) {
         self.db = db
         self.contents = contents
+        self.givesEveryBlockALiveTake = givesEveryBlockALiveTake
     }
 
     private mutating func nextID(_ prefix: String) -> String {
@@ -96,8 +125,9 @@ private struct WorkingCopyReader {
         guard let block = try Block.fetchOne(db, key: blockID), block.deletedAt == nil else { return nil }
         let takes = travellingTakes(try Queries.blockFan(db, blockID: block.id), default: block.defaultVariantId)
         let living = takes.filter { $0.status == .active }
-        // `standIn` is the default when the stored one is not in the file.
-        guard let standIn = living.first(where: { $0.id == chosen }) ?? living.first else { return nil }
+        // `standIn` is the default when the stored one is not in the file: a
+        // live take, or the first of a block that has none.
+        guard let standIn = living.first(where: { $0.id == chosen }) ?? living.first ?? takes.first else { return nil }
 
         let id = nextID("b")
         let takeIDs = Dictionary(uniqueKeysWithValues: takes.map { ($0.id, nextID("t")) })
@@ -120,7 +150,7 @@ private struct WorkingCopyReader {
 
     /// The takes of a block that go in the file, in fan order.
     private func travellingTakes(_ fan: [Variant], default defaultID: String?) -> [Variant] {
-        if fan.contains(where: { $0.status == .active }) {
+        if !givesEveryBlockALiveTake || fan.contains(where: { $0.status == .active }) {
             return contents.history ? fan : fan.filter { $0.status == .active }
         }
         // Every take archived is a state sync repairs (SyncSpec §7). The take

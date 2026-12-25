@@ -1,8 +1,11 @@
 import Foundation
 
 /// **Publishing a note.** What a reader gets is a pure function of two values:
-/// the note's working copy, whole (`Queries.workingCopy`), and the author's
-/// choices about it. It reads no store and writes none.
+/// the note as `Queries.noteForPublishing` reads it, and the author's choices
+/// about it. It reads no store and writes none.
+///
+/// The note comes from that read and no other. A working copy's own read gives a
+/// block whose every take is archived a live one, and a live take is offered.
 ///
 /// The road a sheet takes: `defaults(for:)` when it opens, `publish(_:_:)` on
 /// every change (its notices are what to say before anything is saved),
@@ -10,7 +13,7 @@ import Foundation
 /// piece decoded from those bytes for the list of what is in the file and what
 /// is left out.
 ///
-/// The working copy's ids are what the choices name, and they are numbered at
+/// The ids that value gives are what the choices name, and they are numbered at
 /// each read. So choices belong to the one value they were made on: a note read
 /// again needs its choices made again.
 ///
@@ -73,7 +76,7 @@ public enum Publishing {
     /// Something the published piece does that the ticks alone do not say. None
     /// of them stops the act.
     public enum Notice: Equatable, Sendable {
-        /// Every live take of the block is blank, so the piece has no passage
+        /// No live take of the block has words, so the piece has no passage
         /// for it, whatever is ticked there.
         case blankBlock(block: String)
         /// The reading's own take on this block is not in the file, so there it
@@ -87,6 +90,12 @@ public enum Publishing {
 
     /// Why nothing can be published from these choices.
     public enum Refusal: Error, Equatable, Sendable {
+        /// Blocks whose every take is archived and which the note still shows
+        /// words in. An archived take is not offered, and a passage the note
+        /// shows is not left out unsaid, so the author brings a take of each
+        /// back first (PROVISIONAL P-24-F-1). It comes before every refusal a
+        /// tick can answer, for no tick answers this one.
+        case everyTakeArchived(blocks: [String])
         /// Blocks that have words and no take ticked. Every block keeps one
         /// (PROVISIONAL P-24-2).
         case noTakeTicked(blocks: [String])
@@ -116,11 +125,15 @@ public enum Publishing {
         var notices: [Notice] = []
 
         var passages: [Passage] = []
-        var bare: [String] = []
+        var archived: [String] = [], bare: [String] = []
         for block in note.blocks {
             let live = offered(block)
             guard live.contains(where: hasWords) else {
-                notices.append(.blankBlock(block: block.id))
+                if live.isEmpty, let shown = block.shownTake, hasWords(shown) {
+                    archived.append(block.id)
+                } else {
+                    notices.append(.blankBlock(block: block.id))
+                }
                 continue
             }
             let ticked = live.filter { choices.takes.contains($0.id) }
@@ -132,6 +145,7 @@ public enum Publishing {
             passages.append(Passage(
                 block: block, takes: ticked, own: own, opens: ticked.first { $0.id == own } ?? first))
         }
+        guard archived.isEmpty else { throw .everyTakeArchived(blocks: archived) }
         guard bare.isEmpty else { throw .noTakeTicked(blocks: bare) }
         guard !passages.isEmpty else { throw .nothingToPublish }
 
@@ -247,7 +261,7 @@ extension Publishing {
         public let passages: [Passage]
         /// The readings' names, in the file's order.
         public let readings: [String]
-        /// The blocks that are no passage, every live take of them being blank.
+        /// The blocks that are no passage, no live take of them having words.
         public let blankBlocks: [String]
         public let leftOut: LeftOut
     }

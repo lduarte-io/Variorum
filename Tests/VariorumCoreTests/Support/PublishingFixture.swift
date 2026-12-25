@@ -121,9 +121,9 @@ struct PublishingExample {
 }
 
 extension AppDatabase {
-    /// The note as publishing takes it: whole, comments and history included.
+    /// The note as publishing is given it, by the one read the sheet calls.
     func wholeCopy(_ postID: String) throws -> VariorumFile.Note {
-        try #require(try read { try Queries.workingCopy($0, postID: postID) })
+        try #require(try read { try Queries.noteForPublishing($0, postID: postID) })
     }
 }
 

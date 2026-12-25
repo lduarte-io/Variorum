@@ -1158,11 +1158,11 @@ The first is new. The second to the sixth are the import's and export's existing
 
 | Piece | Status |
 |---|---|
-| 1. an archived take never reaches Publish (finding 1) | IN PROGRESS: the design is below, no code yet |
+| 1. an archived take never reaches Publish (finding 1) | WRITTEN, not compiled: `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`, the pins in `PublishingReadTests.swift` and one in `PublishingTests.swift`. PENDING: the red runs, then the green |
 | 2. the list names each callout frame that goes out (finding 8) | NOT STARTED: the design is below |
 | 3. the list never infers a take from its words (finding 11) | NOT STARTED: its proposal is written here, then the turn ends for the ruling |
 
-No revert is in flight.
+**No revert is in flight.** The reverts to come, each on committed code, for piece 1: (A) `Queries.noteForPublishing` hands back the promoted copy, in `Queries/WorkingCopyExport.swift`; (B) `Publishing.publish` without the refusal, in `Domain/Publishing.swift`, in one build with (C) the publishing read without its comments, in `Queries/WorkingCopyExport.swift`.
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
