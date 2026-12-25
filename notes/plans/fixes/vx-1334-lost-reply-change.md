@@ -1607,3 +1607,22 @@ This table is the state at the opening. What came out is appended below it, unde
 **The format.** With rows compared: `7 echoes compared (block 2, container 1, container_block 2, variant 2), 0 differed`. With none: `0 echoes compared, 0 differed`. Tables in name order, each with its count of the rows compared (a table's differing rows are in its count too). The differing part is as before: `9 echoes compared (…), 1 differed · container: churn_accumulator, title`.
 
 **No function and no pin, and why.** The text stays inline in the hook's closure: the brief keeps the change inside the one `#if DEBUG` block, and a function the app's tests could reach would have to stand outside it. So no suite covers the format. Its evidence is the throwaway run (piece 2), the app bundles' compile and turn 3's own reading.
+
+##### What landed
+
+**BATCH 7 IS CLOSED (2026-12-24, 18:10), as far as an implementer can close it. Still owed, to the orchestrator: both app test bundles rebuilt on `ad840afed` (no `xcodebuild` was run here, so the app has not compiled this change), and the line read from the running Debug app in turn 3.**
+
+- **The change, `ad840afed`:** one file, `App/Variorum/Shared/SyncSession.swift`, 7 lines in and 3 out. Inside the `#if DEBUG` block, four lines of code in (three that build the tally, and the `notice` line rewritten). Outside it, only the comment directly over the block: three lines out, four in. The `#else` line, the engine's composition below it and everything under `Sources/` are as they were.
+- **The format is the one written at the opening.** The tally is one more `privacy: .public` string holding table names and counts. No value can reach it: the hook hands over a table name and column names and nothing else.
+- **The throwaway run.** The block was cut from the changed file by a script, beside `EchoCheckHook` cut from `EchoCheck.swift` (only the log's subsystem renamed, so no reader of the app's log meets these lines), compiled alone in Swift 6 mode with and without main-actor default isolation, and run with the unified log mirrored to the terminal, as the walk mirrors it. Its lines:
+
+```
+7 echoes compared (block 2, container 1, container_block 2, variant 2), 0 differed
+0 echoes compared, 0 differed
+4 echoes compared (block 1, container 2, setting 1), 2 differed · container: churn_accumulator, title · block: name
+```
+
+- **All 21 synced tables at once,** 12345 rows each: the line came out whole, 449 bytes with its time stamp.
+- **Not pinned.** No suite covers this text; nothing would turn red if the format changed.
+- **For turn 3's reader:** with rows compared, `echoes compared` is now followed by ` (` and not by a comma. A search for `echoes compared, ` finds only the lines where nothing was compared; search for `echoes compared`.
+- **Rows:** the line FIXED (no red-on-old pin, by the brief: a log line's wording, not a bug). Nothing DISMISSED, nothing DEFERRED, no PROVISIONAL, no question. Captures: none, by the brief (no app launched). Nothing was found outside the batch.
