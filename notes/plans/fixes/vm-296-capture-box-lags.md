@@ -5772,6 +5772,23 @@ the sanity pass's and the orchestrator's own check, still owed.
 5. Comments that keep one ruling id for each rule they state: **left.** One pointer a rule is the comment rule's
    sense.
 
+**Two more, at the implementer's second return (05:58).** Checked first: `db9d4a107` (ruling 1) changes two comments of
+`MobileShelfLayoutTests.swift` and no code; `c2a2fbb0f` (ruling 2) removes the three helpers and nothing else, and
+both build logs on it end `** TEST BUILD SUCCEEDED **` (05:56:13 and 05:56:38).
+
+6. The same too-wide sentence in `MobileKeyboardBarGeometryTests.swift` (its header) and in
+   `Features/Write/MobileKeyboardBar.swift`: **left.** Both are the phone editor's files, and this run changes not
+   one line under `Features/Write/`, a comment included (§2). A ticket at the close carries the two sentences
+   (ledger row 25).
+7. **From the orchestrator's own line-by-line check of `fab6166f1`:** `sayWhetherTheShellMended` says "NOT SEEN: the
+   system gave the page the keyboard's whole room" whenever the page was given no more than 2 points above the
+   ordinary rise's, so a page given LESS than on the ordinary rise would be told with that same sentence, which
+   would be false of it. The run that was read is untouched by this (484 and 484). **Fixed, test code only:** one
+   branch before that one, for a page given more than `unmended` less than on the ordinary rise, saying
+   "NOT TOLD: the page was given N less than on the ordinary rise". The judged rule (`faults(ofTheRise:)`), the
+   premises and every other line of the test stay. The UI scheme is built again on that commit, and its products
+   with the app's unchanged code library are the gate's.
+
 ### 10.25 The final comment pass and the control's code off — the implementer's closeout
 
 *(The implementer's: LIVE STATUS first.)*
