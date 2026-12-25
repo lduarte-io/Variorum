@@ -1924,17 +1924,17 @@ The road HOLDS if every context in which a real fire site can run goes on. If on
 
 #### Session B1a, the builder's record
 
-**NOT DONE: turn 2, the three-way run (piece 1). It waits for its own go.** Part 1 was a writing part and one build; turn 1, the stop's check, is run and its results are at the end of this section.
+**NOT DONE, because the brief leaves it out: what listening costs on the long note.** NOT SHOWN by this session: anything on a phone, on iOS 26, or typed on a real software keyboard. Both turns are run; their results are at the end of this section.
 
 *Amended by the orchestrator, two turns (told to this session on 2026-12-24, noted here 2026-12-24 19:43):* the simulator work is two turns and not one, each with its own READY, its own claim and its own boot. Turn 1 is piece 2's check: 15 minutes, two minutes of settle after the boot because nothing in it is timed. Turn 2 is piece 1's hosted run: 25 minutes, with the five-minute settle. Each script ends with the device shut down by its id and has its own halt list.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-24 19:43)
 
 - Reading: DONE, in the brief's order.
-- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. RAN ON A SIMULATOR (2026-12-24 20:03): the app goes on past the stop at each of the four places a real fire site was found to stand in, and ends at the two where none was ("Turn (c), results"). PENDING: that the handler tells the real sentences apart (`MeasuringStopTests`, turn 2).
-- Piece 1, the three-way run: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringListening.swift` and the hosted suite `VariorumMobileTests/MeasuringListeningTests.swift`. PENDING: turn 2, below.
+- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. RAN ON A SIMULATOR (2026-12-24 20:03): the app goes on past the stop at each of the four places a real fire site was found to stand in, and ends at the two where none was ("Turn (c), results"). The handler tells the two kinds apart (`MeasuringStopTests`, turn 2). DONE.
+- Piece 1, the three-way run: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringListening.swift` and the hosted suite `VariorumMobileTests/MeasuringListeningTests.swift`. RAN ON A SIMULATOR (2026-12-25 08:30): way 1 and way 2 are BOTH observers by the brief's two tests ("Turn (c), results: turn 2"). DONE; which one stays is not this session's to choose.
 - The build and the product read: DONE, below.
-- The scripts of the two turns: WRITTEN below. Turn 1's has run as written. Turn 2's has met no simulator.
+- The scripts of the two turns: WRITTEN below. Both have run as written.
 
 **The build.** Two, both `** TEST BUILD SUCCEEDED **`, exit 0: 19:47:04 to 19:49:11 of the tree at `15e84d7e0`, and, after a change of a few lines, 19:50:47 to 19:51:23 of the tree at `bbe7ad293`, which is the product of both turns. No compile error in either and no warning in a file of this session's. One other build ran on the machine at each start. The line, from `App/Variorum/`:
 `nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
@@ -2152,7 +2152,7 @@ Every block is one command, `TURN=1 zsh -f`, that begins with `source ~/dev/vari
 
 *What it leaves:* on the device, shut down: this app, one made-up library with one empty made-up note, its two keychain rows, the device's log. On the Mac: a crash report in `~/Library/Logs/DiagnosticReports` for each place that ends the app (two are expected). If a crash were to raise a system prompt on the screen, nothing is answered and the turn stops.
 
-#### Turn 2 — the three-way run (25 minutes; commands only, not run)
+#### Turn 2 — the three-way run (25 minutes; RUN as written, "Turn (c), results: turn 2")
 
 The same start, with `TURN=2`.
 
@@ -2274,6 +2274,71 @@ The sitting's owner keeps a draft of the card she follows; every label of the bu
 7. **The long note's end:** flicking to the bottom of 100,000 words is dozens of flicks. How she reaches the end is reported by session B4 from a simulator.
 8. **If the app closes itself:** the notes and the switches stay; the note she was in is recorded up to about its last second (P8's batches); she lands on the Bookcase and opens the sitting's book again. The one-page plan says so.
 9. **The takes button's place and look** go into the one-page plan with the labels.
+
+#### Turn (c), results: turn 2, the three-way run (2026-12-25, 08:22:32 to 08:29:24; written 2026-12-25 08:30)
+
+On `b-phone-measure` alone, by its id, booted with no window; the product of `bbe7ad293`, unchanged. The settle ran 08:22:43 to 08:27:43 and the load read 3.42 at its end. Steps 1, 2, 3 and 5 ran as written; step 4 was not needed, since no host died. No halt, no red, no skipped line. **At the end the device reads `(Shutdown)`, 0 booted (08:29:24).**
+
+- `hosted stops MeasuringStopTests` (08:27:50 to 08:28:08): "Test run with 3 tests in 1 suite passed after 0.179 seconds."
+- `hosted rigs MeasuringListeningTests` (08:28:10 to 08:29:15): "Test run with 3 tests in 1 suite passed after 58.792 seconds."; one of the three "with 7 test cases passed". The rig file holds 241 lines, 178 of them "rig:" lines.
+
+**The stock control gave one reading all three times in each of the seven sets,** so the comparison is sound. 63 runs, 21 to a rig.
+
+**Piece 1's table.** "Same" is: reports, index, page, caret, saved texts, trace, counters and stops equal, line for line, to the first stock run's. "Ours" is how often the view's storage and the content storage's were still the listening object, still of its class, over the three runs, and the canary. "Heard" is replacements in passes, in one run.
+
+| Edits | Rig | Same | Ours; canary | Heard | Misses, all runs | Hears |
+|---|---|---|---|---|---|---|
+| (a) typed | stock | 3 of 3 (the control) | 66 of 66, quiet | | | |
+| (a) typed | way 1 | 3 of 3: **HARMLESS** | 66 of 66, quiet | 10 in 10 | 0 | not asked of this set |
+| (a) typed | way 2 | 3 of 3: **HARMLESS** | 66 of 66, quiet | 10 in 10 | 0 | not asked of this set |
+| (b) U, three blocks | stock | 3 of 3 (the control) | 12 of 12, quiet | | | |
+| (b) U, three blocks | way 1 | 3 of 3: **HARMLESS** | 12 of 12, quiet | 3 in 2 | 0 | **HEARS** both, in order: (4,3) "B\nc" to "Z"; then (1,1) "x" to "X" |
+| (b) U, three blocks | way 2 | 3 of 3: **HARMLESS** | 12 of 12, quiet | 3 in 2 | 0 | **HEARS** both, in order: (4,3) "B\nc" to "Z"; then (1,1) "x" to "X" |
+| (b) V, three blocks | stock | 3 of 3 (the control) | 12 of 12, quiet | | | |
+| (b) V, three blocks | way 1 | 3 of 3: **HARMLESS** | 12 of 12, quiet | 3 in 2 | 0 | **HEARS** both, in order: (6,1) "c" to "pZ"; then (1,4) "x\npB" to "X" |
+| (b) V, three blocks | way 2 | 3 of 3: **HARMLESS** | 12 of 12, quiet | 3 in 2 | 0 | **HEARS** both, in order: (6,1) "c" to "pZ"; then (1,4) "x\npB" to "X" |
+| (b) U, one block | stock | 3 of 3 (the control) | 9 of 9, quiet | | | |
+| (b) U, one block | way 1 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 2 in 1 | 0 | **HEARS** both, in order: (4,3) "B\nc" to "Z"; then (1,1) "x" to "X" |
+| (b) U, one block | way 2 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 2 in 1 | 0 | **HEARS** both, in order: (4,3) "B\nc" to "Z"; then (1,1) "x" to "X" |
+| (b) V, one block | stock | 3 of 3 (the control) | 9 of 9, quiet | | | |
+| (b) V, one block | way 1 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 2 in 1 | 0 | **HEARS** both, in order: (6,1) "c" to "pZ"; then (1,4) "x\npB" to "X" |
+| (b) V, one block | way 2 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 2 in 1 | 0 | **HEARS** both, in order: (6,1) "c" to "pZ"; then (1,4) "x\npB" to "X" |
+| (c) the view's replace | stock | 3 of 3 (the control) | 9 of 9, quiet | | | |
+| (c) the view's replace | way 1 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 1 in 1 | 0 | not asked of this set |
+| (c) the view's replace | way 2 | 3 of 3: **HARMLESS** | 9 of 9, quiet | 1 in 1 | 0 | not asked of this set |
+| (d) UIKit's input calls | stock | 3 of 3 (the control) | 60 of 60, quiet | | | |
+| (d) UIKit's input calls | way 1 | 3 of 3: **HARMLESS** | 60 of 60, quiet | 9 in 9 | 0 | not asked of this set |
+| (d) UIKit's input calls | way 2 | 3 of 3: **HARMLESS** | 60 of 60, quiet | 9 in 9 | 0 | not asked of this set |
+
+**Verdict: BOTH candidates are observers by the two tests of D-11 and D-12.** On all the sets neither one missed a change of the page. In (d) neither was passed by: a bare insert, a bare delete, a replace, marked text set twice, an insert with alternatives, an attributed insert, an undo and a redo each reached the storage as one attributed replacement and were heard (settling the marked text changed no character).
+
+*Why the delegate is not enough* (the control): the storage's own two reports of history U and of history V are the same, "first {1, 4} change -2, final {1, 5} change -2", though both listeners read them apart. *The comparison can see a difference:* one attribute write more in a stock run was named, "reports, line 21".
+
+*What the storage is on iOS 27.0:* `NSConcreteTextStorage`, which fixes attributes lazily. Way 1's object becomes `MeasuringListening_NSConcreteTextStorage`, still lazy, and has its own class back when the listening is taken off. Way 2's fixes attributes at once: the one property in which it was seen to differ from today's storage.
+
+**What these runs do not show, and it bears on the choice:**
+1. *A widened final report was compared in (b) only.* In (a), (c) and (d) the stock storage's final report was exactly as wide as its first in every pass. `notes/TEXTKIT2_NOTES.md` section 3 says that width depends on the state of the process, and P2's first doubt about way 2 was exactly that it may widen otherwise. The four (b) sets, whose runs carry no paragraph style, were widened by one and both ways matched there. That a TYPED key's widened report would match under way 2 is not shown.
+2. *The page's attributes were not compared,* only its characters, the block identities (by the audit, 0 failures) and the reports. Nor was where anything is drawn.
+3. *No software keyboard typed.* The keys went through the gate and then `insertText`. Autocorrection, a grey completion, dictation, a paste and a drag were not tried.
+4. *iOS 27.0 on a simulator.* Not iOS 26 and not a phone.
+5. *The cost on the long note* is session B1b's.
+
+*Found on the way, for the record's item 3:* the editor's own attribute writes made INSIDE the final report (the re-stamp of the identity, the face) make no report of their own to the storage's delegate. In (a) the only attribute pass reported is the one that stamps the freshly made block, "first {35, 2} change 0". So "how many attribute-only passes the editor's writers then made" (P1, item 3) cannot be counted from the delegate.
+
+**The stop's handler.** A real desync in a hosted editor was written as "editor stop 1, passed: the desync recovery, at VariorumMobile/MobileEditorViewModel.swift:2403", and the page was healed from the library behind it. The shared audit, called by the test over an index that disagrees with its page, was written as "editor stop 2, passed: the identity audit"; the editor's own call of it was not made to fail. Each was counted as its kind and as nothing else. In the test host nothing was bound.
+
+*Crash reports:* none of this app's and no host died. Three new files came from this device's own `AppIntentsLiveEntityService`, a service of iOS's: `AppIntentsLiveEntityService-2026-12-25-082255.ips` (08:22:54), `…-082307.ips` (08:23:06), `…-082804.ips` (08:28:03). The Mac's screen was not looked at.
+
+*What the device holds, shut down:* what turn 1 left, the app now with its test bundle, and `measuring-rigs.txt` in its Documents folder, a copy of which is in the evidence folder (`b1a-turn-2/rigs.txt`).
+
+#### What the next session must know
+
+- **Choosing between the two is the orchestrator's, with the design work (D-10, B-1).** This session's proposal is way 1. It keeps today's storage object, its class's own code and its lazy fixing, so limit 1 above does not touch it; it needs no line in `MobileEditorTextView.make()`; and it can be put on and taken off with a note, so with Record off nothing is installed. Its own risk is that it stands on a class of the system's: `MeasuringListening.listen` answers false where the subclass cannot be made, and that answer has to be written into the record.
+- Way 1 is put on after the view is made and before the first edit. Take it off with `stopListening` before the view goes.
+- `MeasuringEar` keeps what it heard until `take()` is called, and holds whole old and new texts: a full render is one replacement of the whole page. On the long note the record needs its own shortening (D-10, B-8).
+- The loser is deleted by the next session: `MeasuringTextStorage`, or `MeasuringListening` with its class; and `MeasuringListeningTests` keeps the winner's rig and the stock one.
+- The stop is bound at the app's start by `MeasuringEntry` and holds wherever a real fire site was found to stand. `MeasuringStop.reachesHere` read at each report would show whether iOS ever changes the text from a place it does not reach. The fallback canary's stop is not on the seam and still ends this build.
+- A stop that is passed is written with "STOP: " in front, as the build's own halts are. A script that halts on "STOP: " has to leave "STOP: editor stop " out, as `gate` in `b1a.zsh` does.
 
 ## 5. Ledger
 
