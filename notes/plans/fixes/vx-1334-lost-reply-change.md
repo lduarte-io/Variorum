@@ -1993,3 +1993,41 @@ comment-only: YES — 17 changed Swift file(s), each identical with comments str
 **The early look at the whole phone target** (a first look, never the gate): 35 minutes of claim, after the quiet part, at the lead's READY. It runs on the bundles compiled on `f6e3b6491`, which the stage coordinator checked against the tip itself (`Tools/comment-only` from `f6e3b6491` to `dd3342380` over `App`, `Sources` and `Tests`: "comment-only: YES — 13 changed Swift file(s), each identical with comments stripped"), so no rebuild. **One limit, to be said with the look's result:** a suite that reads source text also reads comments, so for those suites the look speaks for `f6e3b6491` and not for the tip; the gate runs on the tree that merges and settles it. The claim is released by hand after the simulator is shut down (the run is not the claim's last act, so no `--claim`).
 
 **The gate** stands as "THE SECOND LEAD" and "BATCH 9 — the orchestrator's verification" have it, once, after the run ahead of this one has merged: `main` merged in once more, both bundles rebuilt on that tip, the lost-reply suites from a fresh build, then the whole phone target, the whole Mac target in front in four parts with the normal-host pass for the tests the in-front road skips, and the whole core run at width 24 on the stage coordinator's line. Between the gate and the merge the stage coordinator gives the studies that walk older builds a test library of their own; its merge GO comes only after that.
+
+### CLOSEOUT, piece 2 — drafted before the gate: what was found outside, the rulings read against what shipped (the orchestrator, 2026-12-25 01:10)
+
+Written while nothing of this effort may run. Slots marked PENDING are filled at the closeout proper; nothing here changes a line under `Sources`, `App` or `Tests`.
+
+**Found outside, each ticketed or dismissed in writing** (every batch's "Found outside the batch" list, read again):
+
+| Where it was found | The item | Disposition |
+|---|---|---|
+| Batch 1 | Three comments that counted the local-only tables or named the last migration as it once was | DONE: corrected by the narrowed comment pass (this effort's new table made each untrue again); no such sentence is left |
+| Batch 2 | The scheduler's `pushDeferredCount` comment named one reason of three | DONE: corrected by the comment pass; it now sends the reader to `PushReport.deferred` |
+| Batch 2 | A `lens` row's death takes its picks with it, so the reason for the three excepted tables would fit a fourth; with a lost reply a lens and its picks are kept row by row, as when the reply is heard; no words are in it | TO THE DELETE RULE'S DESIGN: a comment on VX-1443, as one more family for its cases. PENDING(the comment) |
+| Batch 3 | A second road to VX-1437's end state | HELD: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere`, a known failure under VX-1437 |
+| Batch 4 | The third form of round 3's M1, not run then | HELD since round 4: `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce`, a known failure under VX-1436 |
+| Batch 4 | A compiler warning in this effort's pin `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag` (an unused result) | TO THE SWEEP'S TICKET: a warning, no behaviour; the tree is not reopened for it after the ladder closed |
+| Batch 5 | A paragraph deleted twice also loses the other device's uploaded words, and no test asks that half | TO VX-1436: a comment naming the script in `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce`. PENDING(the comment, unless the ticket already carries it) |
+| Batch 6 | `notes/plans/vx-1186/design.md` still says a provisional retirement is always overwritten | LEFT AS WRITTEN: another effort's record; the corner is in SyncSpec §7 and is named in this effort's dated entry |
+| Batches 8 and 9 | Two expectation messages that are out of date and are code; `MigrationTests`' hand list of four local-only tables; older round ids and dates in the comments of `Sync/Repairs.swift`, `Sync/SyncScheduler.swift` and four more files; the older comments BATCH 8's record found untrue, back in the tree by the narrowing; `StorePlaintextExport.swift`'s hand list of tables and its sentence about keys | TO THE SWEEP'S TICKET, with the wide pass's commits `5575e7b55`..`712e4a52b`. PENDING(the ticket's number) |
+| From the lead of the effort for VX-1407, by its reading, run by nobody, and the same on `main` | A note deleted, put back and deleted again, with no lost reply at all: words the other device typed on in a take both hold are overwritten by the ride of a deleted row's text | THAT EFFORT'S: its record holds it as an edge of its own and it brought it to the author; nothing of this effort's. The nearest test here is `LostReplyParagraphTests/wordsUploadedElsewhereFromANoteDeletedAndPutBack` (VX-1440) |
+
+**VX-1436's state, weighed:** it moves to "Needs Lillian" at the closeout. Her call P-1334-2 rides on it (does a put-back paragraph stand), its cure is a change inside `merge`'s text rescue, and she has said nothing is built from the sync design review until her own sync session. PENDING(the state change and its comment).
+
+**Her rulings, re-read against what shipped:**
+
+- **R-1334-1.** Its words: "A row coming back from the server that is identical to one this device sent is its own upload and never replaces your later change. Anything else is handled exactly as today." Shipped for every synced table through one function (`Sync/Merge.swift`), on the download and on a refused upload. Where what shipped is narrower or stricter than the words, each in SyncSpec §6 and held by a test:
+  1. "identical" also asks that the server's version be the local version plus one (the cold design read's M3), and that the local row differ, since a row the device still holds unchanged has no later change to keep and lands as today (M2);
+  2. "never replaces your later change" does not hold for her own delete of a note's, a book's or a tag's own row meeting her later put-back: the delete wins as today. PROVISIONAL, P-1334-1 for a note and a book, ruled for a tag by R-1334-3. The remainder is ticketed: VX-1440;
+  3. on a refused upload, her own delete of any other row waits for the download while a parent's row has been put off earlier in the same upload (P-1334-B2-1), so the family is decided parent first. It is part of the same remainder (VX-1440);
+  4. one case cannot be told apart and is accepted (the sending never arrived and another device wrote the same bytes as the very next version);
+  5. after a stalled download, a provisional retirement of a tag she had put back is uploaded and stands (P-1334-B1-1; VX-1440).
+  "Anything else is handled exactly as today": `merge`'s body and every repair are untouched; one count moved between two fields of the push report, which no face reads (D-7). Her limit, "if ANOTHER device changed the same row in the gap, today's rule still applies", shipped as said and is pinned (`LostReplyStandingRuleTests/anotherDevicesChangeInTheGapStillWinsTheRowWhole`); VX-1279 stays open.
+- **R-1334-2.** No rider was built. The three offered tickets stand as they were.
+- **R-1334-3.** No rule for a tag's undo, no sixth review round; the lost tag and the half act are known failures under VX-1440 (`LostReplyStructuralActTests/aTagsDeleteUndoneAfterItsUploadWentUnheard`).
+- **Still hers, PROVISIONAL as built:** P-1334-1, P-1334-2, P-1334-3 (section 4). **Objection O-2** stays OPEN (section 5a).
+
+**MOBILE PARITY:** nothing mobile-visible, and nothing owed. The rule lives in the shared core's sync engine, so the phone keeps a later change the same way from its next build and its library takes the same local-only table; the one line under `App/Variorum/Shared/` is Debug-only evidence wiring. No phone face changed.
+
+**The author handoff** is drafted at `notes/handoffs/vx-1334-handoff.md`, its gate lines, ticket list and canon-size line PENDING.
