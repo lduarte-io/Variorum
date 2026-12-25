@@ -305,3 +305,53 @@ Against batch 0's numbers, fault by fault:
 My expectation, a guess and not a reading: the two runs agree with each other.
 
 *The look that follows in the same claim* (what no pin holds, by eye, on the fix's Debug app from `new-2`, one note of the walk's own): Read's contents column dragged by its line, wider and back to its least; the column folded away and brought back; a note's side panel opened, dragged by its line, closed. What would count against the fix: a line that does not follow the pointer, a column that jumps or does not come to rest (the app's processor not back to idle), a page drawn over its column, or a width remembered that the rule does not allow (under the column's least, or over 640).
+
+## 18. Batch V1435 — the control for the nine pixel counts (2026-12-24, 23:38 to 23:51, the claim `vx-1397`, the test app in front; `old-2` and then `new-2` again, back to back; run by the second orchestrator)
+
+Both runs closed "0 resign(s), 0 other app(s) took the front … verdict: held the front"; no restart, no crash report by time, no Problem Reporter, no host left. Evidence: `notes/plans/vx-1397-screens/runs/v1435/old-2-overdraw` and `…/new-2-overdraw-2` (local). The runs' own records name the tree `c184455e2` beside products built from `5b75c6157`: the turn ran from the set-aside products, whose hashes were read again at 23:29.
+
+| Run | Products | The run's own line | As predicted (section 17) |
+|---|---|---|---|
+| Control 1, 23:38:44 to 23:45:13 | `old-2`, this tree with today's column | `✘ Test run with 7 tests in 4 suites failed after 378.746 seconds with 6 issues.` | RED by name: 7 executed, 5 passed, 2 failed, the same six issues |
+| Control 2, 23:45:14 to 23:51:42 | `new-2`, the fix | `✘ Test run with 7 tests in 4 suites failed after 378.808 seconds with 6 issues.` | the same |
+
+**The nine counts, against the rule written before the run.** `old-2` gives the same nine counts as `new-2`, and `new-2`'s second run repeats its first: across the three runs of tonight (leg 3, control 1, control 2) every pixel count is the same (36 of 36 lines) and so is every other fault. **By the rule, the fix is cleared: it moved nothing.** The counts are also stable from run to run on one tree.
+
+| Surface at the narrowest pane | Batch 0 | `old-2` | `new-2`, twice |
+|---|---|---|---|
+| Right pane, laptop, Terminal: Write · Takes · Write with its side panel · a snippet group | 28726 · 58810 · 174102 · 27430 | 28860 · 58944 · 174212 · 27586 | the same as `old-2` |
+| The same in Study | 16412 · 42607 · 147758 · 14541 | 16577 · 42772 · 147923 · 14732 | the same as `old-2` |
+| Right pane, large window, Terminal: Write with its side panel | 105637 | 105724 | the same as `old-2` |
+
+**What the difference from batch 0 is, as far as this run shows.** It came between batch 0's tree and `old-2`'s, which is batch U1a's code, and only in the four surfaces that hold an editor; Read, Lenses, Compare, Blocks, Canvas, the Bookcase, Snippets, a saved version and a book's Outline read the same number in batch 0 and tonight. The differences are about the area of a text caret at this scale (134 in Terminal, 165 in Study for Write and Takes). That is a reading of the numbers and is traced to no line: nothing here says what is drawn there. Owner: U3, whose pins these are, and the cold reviewer of the run's whole diff is pointed at it — say what U1a's code draws over the other pane in those four surfaces that today's code did not.
+
+## 19. Batch V1435 — the look at what no pin holds (2026-12-24, 23:51 to 23:55, the same claim; the fix's Debug app from `new-2`, the app's code `a2b27c898da4a92c`, on the dev store's Home; a window of 1270 × 840, Terminal, dark; one note of the walk's own)
+
+Every act through the walk kit's guard, the pointer's left button read after every click and drag, six stills read (kept outside the repo). After every act the app's processor read 0 to 0.6 %.
+
+| # | What was done | What the app did |
+|---|---|---|
+| 1 | The note opened in Read, on `edit` | The contents column at its first width, 340 |
+| 2 | The column's line dragged right by 120 | The line followed the pointer: the width remembered is 461, and the still shows the line there and the page re-wrapped beside it |
+| 3 | The line dragged far left, past the column's least | The column stopped at its least: 240 remembered, 240 drawn |
+| 4 | "outline" pressed, and pressed again | The column folded away and came back at 240; the page took the room and gave it back |
+| 5 | The note's side panel opened (References) | The panel at its first width, 420; the masthead, the column and the page moved left inside the window, nothing over anything |
+| 6 | The panel's line dragged left by 100 | 521 remembered and drawn; Read's own column kept its 240 and the page stood between them, narrow and whole |
+| 7 | The line dragged far right, past the panel's least | 280 remembered: the panel's least |
+| 8 | The line dragged back, and the panel closed by its icon | 421, then the page as in row 3 |
+
+**Against what section 17 said would count against the fix:** no line that failed to follow the pointer; no column that jumped or failed to come to rest; no page drawn over its column; no remembered width outside the rule (240 to 461 for the contents column, 280 to 521 for the panel). **Nothing counted against it.** "pages" was not pressed.
+
+*Not seen by this look:* the slide itself, which stills do not show (the states before and after each slide are right); a book's navigator dragged (the first orchestrator's walk, section 15, row 4, dragged it); the second voice.
+
+**Left as found, and what is left, named.** The note was sent to the Trash through the app (its row's menu, Delete Note…; the toast seen; the Open list as at launch, nobody else's note opened); the app quit from Home's Bookcase. Against an export of the Debug app's preferences taken before the launch: the two width keys the drags wrote (`readModeIndexColumnWidth`, `noteSideColumnWidth`) were deleted again, both having been unset before; two keys the app added are still there, the Trash note's own memories (`currentBlock.F9FBD79C-…` and `postMode.F9FBD79C-…`), named to the stage holder; three keys the app writes at every launch changed. **One slip of the walker's:** after the drag in row 6 the left button read as down. The stage holder's rule is to release it at that act's own end point; the next act was instead begun there (a press at the same point) and ended with the button up. From then the helper released at the end point by itself, and the button never read down again.
+
+## 20. Batch V1435 is ACCEPTED (the architect, 2026-12-24, 23:56)
+
+On this evidence: the cause confirmed in the running shell and the pins red by name on today's column, with the run ending by itself (sections 13 and 14); the twelve timed types and the other 160 green on the fix, every pin of the batch by its own line, nothing skipped for VX-1435 (sections 13 and 16); the two overflow suites red as on today's code, and the one reading that went the other way settled by a control whose rule was written first (sections 16 to 18); the first orchestrator's walk, with no freeze in a note's pages in either pane nor in a book's pages beside a note (section 15); and the look at the columns dragged and folded (section 19). No existing pin was edited by the batch but U1a's own case, which came back enabled as its brief asked.
+
+**What the acceptance does not rest on, and who owns it.** The brief's evidence line asks for the three presses by hand in both voices and with a short note, and for paged Read read and turned as before. By hand they were made in one window size with long notes, in either pane; the short note, the second voice and the divider's other places are held by the pins in the real shell (`theThreePressesLeaveTheAppAnswering`, 18 cases, green), and turning the pages by hand was not recorded. Owner: the acceptance walk of batch U1b, which stands in a split in both voices anyway: press "pages" there in each voice, with a three-block note once, and turn a page.
+
+**Still owed by the closeout from this batch** (the batch record's own list): the stale sentence in `BookMastheadTitleLine.swift`; a contract line in `notes/SurfaceContracts.md` for the side column's width; the three measured SwiftUI facts for `notes/TEXTKIT2_NOTES.md`; Blocks' own copy of the width rule, which is U3's. The author has been told what she can see of the fix (a side column narrower than before where its row is too wide for its room, never wider). The caution to her stands until 1.8 ships the fix.
+
+**The set-aside products of batches U1a and V1435 may go** (`App/Variorum/DerivedData/vx1397-u1a-variants`, `vx1397-u1a-logs`, `vx1397-v1435-variants`): every leg that was owed from them has run and is read. The two fences in U1b's brief (the fix's file, that folder) are lifted with this acceptance.
