@@ -1,9 +1,52 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08).**
+**WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
+20:09).**
 
-**READY FOR A FOURTH LEAD AT THE SEAM "UNIT F BUILT", 2026-12-24 20:01. This block is the newest word in this
-file.**
+**A FOURTH LEAD HOLDS THE SEAT since 2026-12-24 20:09. This block is the newest word in this file; the block
+"READY FOR A FOURTH LEAD" below it stands but for the order of step 1, which this block replaces.**
+
+*Checked before taking over:* the worktree clean and level with origin at `b263678fa`; no build or test of this run
+running; this run's device shut down; no stage claim of this run open. The third lead's seat was closed at 20:09.
+Nothing changed in scope, cast or permission.
+
+*The order of the simulator turn, as it now runs.* A fresh Opus runner, briefed from the record's §10.11, first
+reads in and makes the four short builds of §10.10's part A, and stops at "ready for the claim line". Only then is
+READY sent to the stage holder. On its GO the orchestrator takes the claim itself and resumes the runner with the
+claim's end time; the runner shuts the device down and releases.
+
+*The stage holder's terms at this takeover* are the record's §7, last bullet: builds need no claim, counted first;
+the claim name stays `vm-296-capture`; the installed app's folder path is never spelled out in a command line.
+
+*What she was told at this takeover* (2026-12-24 20:11, in plain chat and on her page): the three PROVISIONAL calls
+of the fix's design. P-296-F2 is put to her as a question (the record's §8, Q-7), because the option she chose said
+the wait is unchanged: **no ready line before she answers it**, as with ledger row 13.
+
+*A repair of the record at this takeover.* The build's two sections ("The build" and "The stage turn, in order")
+had been written into the middle of §10.9's brief, at the brief's own quoted words "## 11. Ledger". They are moved,
+unchanged, to the end of §10.10, where LIVE STATUS and this file say they are, and the brief's sentence is whole
+again.
+
+*The fourth lead's context, by its own log:* about 109,000 tokens when the seat opened; about 300,000 after reading
+in (20:09); about 343,000 when the record's first commit was written (20:14). At 450,000 it finishes the piece in
+hand to a clean seam and asks for a successor. **The simulator turn, its reading and her question about the shell
+fit in this seat; the ladder, the gate and the close are planned for a successor.**
+
+*What the reading list let this seat leave out.* Of the record: §3.1 to §3.10, §4, §10.1 to §10.8 but for the first
+readings' frame table, §13, the two review files but for round 2's findings 5 and 6, the trace file, and the box's
+and the shelf's code beyond the fix's own diff. Of the app's rules: `notes/OperationContracts.md` (no operation is
+touched), the other three sections of `notes/SurfaceContracts.md`, the sync, MCP, protection and TextKit files,
+umbrella 5's plan, audit F and the three earlier phone records (the design is ruled; they are read only if the
+ladder disputes it). Read: the record's named sections, the fix's diff, the master plan's in-flight table and
+latest closeout, the board's head and this run's rows, the resiliency protocol, the sizing guidance and the
+workflow record whole, `notes/SurfaceContracts.md` "The app" and "The Bookcase and books" in full,
+`notes/QUESTIONS.md` by search (#222, #280 with its addenda, #286's keyboard calls), `notes/REVIEW_PROMPT.md` and
+`notes/KnownFlakes.md`. **Still owed, by piece:** `notes/MobileSoul.md`'s principle sections before a ladder fix is
+briefed; "The Library" and "The note" of `notes/SurfaceContracts.md` in full before she is asked about the shell's
+part of the rise.
+
+**READY FOR A FOURTH LEAD AT THE SEAM "UNIT F BUILT", 2026-12-24 20:01** (the third lead's block; the block above
+it is newer).
 
 *What happened since 15:08.* She answered the tap question on 2026-12-24 at about 19:14, an option she chose: fix
 it now, in the box and the shelf under it only (the record's §12, R-296-2). The shell's bar and band are not in

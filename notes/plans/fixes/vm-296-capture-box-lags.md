@@ -21,13 +21,13 @@ exception on 2026-12-23, for these two tickets only (§1).
 allows it without touching the editor. Only trace the Open lag. The capture box's rebuild (VM-73, VM-74) is not this
 run's.
 
-**Where it stands.** §9 LIVE STATUS is the current state. Nothing is fixed yet and nothing has been measured on her
+**Where it stands.** §9 LIVE STATUS is the current state. The tap fix she chose is built (`8451651a9`) and not yet tested or walked; nothing has been measured on her
 phone in this run. Her kickoff answers are in §12: the tap, Open and leaving the box another way all feel slow to
 her, always, and worse right after opening the app. Her phone's own table on today's build is in §3.9, with what
 it suggests: the tap's time is mostly the keyboard's own rise, and Open's is one keyboard down and one up. The instrument that counts what a tap sets off is built and has
 run in three simulator turns (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
-number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (565 ms against 561 from the touch to the keyboard up), and as a launch's first keyboard, which waits about 220 ms longer before its rise, the box is again no slower than a plain field (§3.13; that none of that extra is the box's own first use is not shown); and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. **She answered the tap question on 2026-12-24 (§12, R-296-2): fix it now, in the box and the shelf under it only;** the shell's band is outside it and is asked of her again before it is touched, and the fix reaches her phone with the next phone build. Unit F is open on that answer and nothing is built yet. Q-6 (Open as a proposal) and the earlier commits of ledger row 13 are unanswered; neither holds the fix, and row 13 is answered before any ready-to-merge line.
+number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (565 ms against 561 from the touch to the keyboard up), and as a launch's first keyboard, which waits about 220 ms longer before its rise, the box is again no slower than a plain field (§3.13; that none of that extra is the box's own first use is not shown); and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. **She answered the tap question on 2026-12-24 (§12, R-296-2): fix it now, in the box and the shelf under it only;** the shell's band is outside it and is asked of her again before it is touched, and the fix reaches her phone with the next phone build. Unit F is built on that answer (§10.10: the box stays one line until the room under it has stood still, then opens once) and is not yet tested or walked: the simulator turn, the ladder and the gate are owed (§9). Three calls of its design are PROVISIONAL and were told to her on 2026-12-24; one of them, the half second a hardware keyboard now waits, is asked of her (§8, Q-7). Q-6 (Open as a proposal) and the earlier commits of ledger row 13 are unanswered; neither holds the fix, and row 13 and Q-7 are answered before any ready-to-merge line.
 
 **Open with her.** §8.
 
@@ -492,6 +492,17 @@ or Unit M gives one; written onto VM-77, which stays open.
   exact claim line, RELEASE with the run's own result line. On the phone simulator: `intelligencetasksd` off, five
   minutes to settle after the boot, no timed run with the load in double figures. A quiet stretch the stage holder
   announces binds this run until it is lifted in writing.
+- **The stage holder's terms at the fourth lead's takeover (2026-12-24 20:10), which replace the lines above where
+  they differ.** Builds need no claim: before each start the builds on the machine are counted
+  (`ps -axo command | grep -cE '^/Applications/Xcode.*/usr/bin/(xcodebuild|swift-build|swift-test)'`) and one starts
+  only at two or fewer; one of this run's at a time, Debug only, `nice -n 10`, `-jobs 4`, into the worktree's own
+  `DerivedData/vm-296-s`; below 40 GB free no new build folder, below 25 GB everything stops; never a Release build
+  of the app but the phone's one compile before a merge, asked first; a quiet order pauses the builds and is
+  confirmed. One line to the stage holder at the builds' start and end. The simulator turn is 25 minutes under the
+  claim `vm-296-capture`: READY when the four products stand, with the device's id, the tip, the tests by count, the
+  source of the recorded tap and what counts as a halt; the GO comes only from the stage holder with the claim
+  line, and a free stage is no invitation. **No command line spells out the installed app's folder path while a walk
+  may run** (a walk's guard reads any match as the real app running): one letter of it is bracketed.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -514,6 +525,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Q-4 | later | Which way a fix reaches her phone (§6) | ANSWERED 2026-12-24 by the wording of the option she chose for Q-5 (§12, R-296-2): with the next phone build |
 | Q-5 | 2026-12-24 | The tap: on a later tap the wait is the keyboard's own and a fix would make the rise look right, not shorter (§3.11, §3.12); a launch's first tap waits about 220 ms longer, and there the box is no slower than a plain field; that none of that extra is the box's own first use is not shown (§3.13). Make it now, in the box and the shelf, or leave it for the box's rebuild | ANSWERED 2026-12-24 at about 19:14 (§12, R-296-2), an option she chose: fix it now, in the box and the shelf under it only. The shell's band is not in it |
 | Q-6 | 2026-12-24 | Open: the likely cause is the keyboard sent away before the note takes it (§3.11). Her ruling is trace only. Does she want the cure brought to her as a proposal now, or left with VM-77 for wave 2 | ASKED 2026-12-24, the same way; its facts brought up to date after the second turn (§3.12: the cause shown on the simulator); UNANSWERED |
+| Q-7 | 2026-12-24 | The fix's cost with a hardware keyboard (P-296-F2): with no keyboard on screen the box opens half a second after the tap, where today it opens at once, against the option she chose, which said the wait is unchanged. Keep it, or open at once by hearing one keyboard notice as a signal | ASKED 2026-12-24 at 20:11, in plain chat and on her questions page; UNANSWERED. No ready-to-merge line before her answer. Told to her the same minute, as calls that are hers to reverse: P-296-F1 (the box rides and does not jump) and P-296-F3 (the two timings are not numbers she ruled; a keyboard slower than half a second looks as it does today) |
 
 ## 9. LIVE STATUS
 
@@ -533,6 +545,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Unit F (the fix) | BUILT 2026-12-24 (`8451651a9`), NOT YET TESTED OR WALKED. On her answer (§12, R-296-2): the box and the shelf under it only. The design proposed (§10.10, `be3f04fc7`), ruled (§10.9's rulings, `a9c949e9b`) and built by a fresh builder (`bf9438f34` the fix; `03a737a2e` the pin and ledger row 14; `592c9b905` the closeout): the box stays one line until the room under it has stood still, then opens once; nothing in the shell's files, `Features/Write/`, `Shared/` or `Sources/`; no existing pin touched; both phone test schemes `** TEST BUILD SUCCEEDED **` (the builder's lines, 19:59 to 20:00; the orchestrator checked the commits, the edge and the fix's diff against the rulings, and ran nothing). Owed: the simulator turn (the pin and the hosted shelf suite red on the reverted tree and green on the fix, the tap suite, one recorded tap; §10.10, "The stage turn, in order"), the orchestrator's own look at the recorded tap, the ladder, the gate. The phone's Release compile on file no longer stands, since app code moved: one is owed before a merge, asked of the stage holder first |
 | The orchestrator's seat | A SUCCESSOR TAB TOOK OVER 2026-12-24 06:45, before the second simulator turn (her word of 2026-12-24 allows successor tabs for a lead at its context limit). The state table of `vm-296-orchestrator-handoff.md` was checked against git: the worktree clean and level with origin at `48e3bd62e`; no Swift moved since the 05:18 build; no claim open; the device shut down. Messages go to `L-capture-2`; the queue place and the claim name `vm-296-capture` are unchanged. The second turn was run by a fresh builder briefed from §10.7. The successor's own preflight, finished after the turn: the resiliency protocol whole; the master plan's in-flight table and latest closeout (no overlap with this run's surfaces); the board snapshot's head and this run's rows, and the run's sub-issue listing read from the board itself (VM-77 and VM-79); `notes/QUESTIONS.md` at #280 and its addenda; SurfaceContracts "The app", the phone's bullets. Owed before any fix is briefed, and read by the orchestrator itself: umbrella 5's plan, audit F §1 and §10, the first section of the VM-64 record, and the box's and the shelf's code. **2026-12-24 14:55: resumed after a stop of every session on the machine (about 12:10 to 14:50).** Nothing of this run's was running at the stop and nothing was lost: the worktree clean and level with origin at `0f0c591ca`, no claim, no build, the device shut down, her three questions still unanswered. This seat is at its context guideline (about 515 thousand tokens by its own log) at a clean seam, the first stage closed, so a successor is asked of the wave coordinator; `vm-296-orchestrator-handoff.md` names what it reads. **2026-12-24 15:08: a third lead took over,** at the same clean seam, having checked for itself: the worktree clean and level with origin at `24158aed3`, no build or test of this run running, the device shut down, no claim open; the second lead's seat was closed at 15:17. It read in by the sections the handoff names, FOR A LATER READER first (her ruling of 2026-12-24), about 233 thousand tokens by its own log, and left the contract files and the code for the piece her answers call for. Her three questions are unanswered and nothing is briefed or built. The stage holder's terms as sent at this takeover are §7's last bullet |
 | Unit T (the road out of the box, traced: Open, and leaving another way) | TRACED by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`), and the cause of the even wait SHOWN ON THE SIMULATOR the same day (§3.12): the note's call for the caret while the box's keyboard leaves. The diagnosis is written onto VM-77 (its comment of 2026-12-24), which stays open. Owed: her phone's own reading of an Open with the keyboard already away (Unit M) |
+| The orchestrator's seat, the fourth lead | TOOK OVER 2026-12-24 20:09, at the seam "Unit F built", having checked for itself: the worktree clean and level with origin at `b263678fa`, no build or test of this run running, the device shut down, no claim open; the third lead's seat was closed at 20:09. It read in by the sections the handoff names (about 300 thousand tokens by its own log). The stage holder's terms as sent at this takeover are §7's last bullet. The three PROVISIONAL calls were told to her at 20:11 and P-296-F2 is asked of her (§8, Q-7). The simulator turn's runner is briefed in §10.11; the build's two sections, which had been written into the middle of §10.9's brief, are moved unchanged to the end of §10.10 |
 
 ## 10. Briefs
 
@@ -1032,233 +1045,7 @@ shell's files, stop and report before writing anything. A keyboard's notificatio
 something happened; they never decide a height (the constitution's P-4, §13).
 
 **The fork reserved for the architect: propose before you build.** Open your closeout section as "### 10.10 Unit F
-— the implementer's closeout", directly above "#### The build (stop 2: built, not tested, not walked)
-
-**Not done at this stop, by the brief:** no test has run on either tree, no simulator was booted, no app launched and no
-revert made. The phone app was not compiled in Release, and its code has moved since `804a3673c`, so the Release compile on
-file no longer stands for it: one is owed before a merge is asked for, and it is asked of the stage holder first (§7).
-
-**What was built**
-
-- **The rule** (`Features/Shell/MobileShelfLayout.swift`, `bf9438f34`): `split(…, openIn:)`, which gives the split by the room
-  the box is open in, over today's; the two waits as named constants, `openingBeat` (30 ms) and `openingBackstop` (500 ms),
-  each with what it was read from; and `wait(region:atCaret:)`, which picks between them.
-- **The shelf** (`Features/Shell/MobileShelfView.swift`, the same commit): the room the box is open in (`openedIn`) and the room
-  the caret came in (`roomAtCaret`), one `.onChange`, one `.task(id:)`, and the animation on the opening instead of on the caret.
-  It hears no keyboard notice.
-- **The box's face** (`Features/Shell/MobileQuickNote.swift`, the same commit): one optional value, `isOpen`. The model is
-  untouched, `AppTiming.boxFocused` stays where it was, and the probe has not changed by a line.
-- **The pin** (`VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`, `03a737a2e`), two tests on the real keyboard:
-  `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` (four taps, the launch's first among them, and the way back after each) and
-  `testHerWordsAndTheCaretStandThroughARise`.
-- **The hosted suites in the place of `MobileCaptureBoxTapTests`** (`VariorumMobileTests/MobileShelfOpeningTests.swift`,
-  `03a737a2e`, `32a58d4e1` and this commit): `MobileShelfOpeningRuleTests`, the rule by itself, five tests; and
-  `MobileShelfOpeningTests`, the real shelf with no keyboard, eight. Neither is gated: they run in every ordinary phone run.
-- **Ledger row 14** (`03a737a2e`). One look-up finds either field (`fieldOnThePage`, moved into the shared case and used by all
-  the UI suites of this run); the wrong comment went with the look-up it stood on. Every record a hold is read from is first held to
-  having one (`theHoldsWereHeard`). Each door a launch presses is asked whether a keyboard rose, at that press, which takes in
-  launch 7's Library press.
-- **Two instruments for the turn:** `notes/plans/fixes/vm-296-unit-f-revert.patch`, the revert; and
-  `notes/plans/fixes/vm-296-rise-frames.py`, which measures the box in a recorded tap picture by picture. Tried on the first
-  turn's pictures, it gives the tops, heights and carets of the table above.
-
-**The road the shelf takes its time by** (ruling 5). The box's mint clock waits on `MobileQuickNoteModel.sleep`, a stored closure
-whose default is `Task.sleep` and which a test replaces. The shelf has one of its own, the same shape under the same name
-(`MobileShelfView.sleep`). The app hands nothing, so the shell's file needs no line; the hosted suite hands a clock it holds and
-ends each wait when it says so. Not the model's own closure: a test that ended the box's opening would file its words too. No
-dependency was added.
-
-**What differs from the proposal, and why**
-
-1. **The room is remembered as it was before the caret's pass,** not in it. The caret and the room are watched as one value, so a
-   keyboard that took its room in the caret's own pass would still read as a change and get the beat, not the backstop. No
-   reading on file has the two in one pass; it costs nothing.
-2. **The animation is a small function** (`MobileShelfView.boxMotion(reduceMotion:)`), so that "none under Reduce Motion" can be
-   tested.
-3. **The revert is two lines, not the whole hunk.** With the whole hunk out, the hosted suite would not compile (it hands the shelf
-   a clock). The two lines put back what decides the shape today, the split read from the caret and the animation on the caret; by
-   reading, nothing else the hunk added then reaches the screen.
-4. **The pin puts the keyboard away with the probe's own element** after each tap, not by a page change, so every tap gives its way
-   back too. It names the rise and the way back in two separate failures. Whether today's tree is red on the way back is still not
-   known and not claimed.
-
-**Its costs and its fallback, said plainly**
-
-- **With a hardware keyboard attached the box opens half a second after the tap, where today it opens at once** (P-296-F2).
-- **A keyboard that takes its room more than half a second after the caret** meets a box already open in the whole page, and that
-  one tap looks as it does today. On file the caret comes 53 to 69 ms before the room on a later tap, 116 to 140 as a launch's
-  first, and 158 and 199 as a boot's first; one launch's first in a spoiled window read 327.
-- The keyboard comes no sooner. Nothing here was made to shorten the wait and nothing measured says it does.
-
-**Every input that can move the box** (ruling 7). "Hosted" is `MobileShelfOpeningTests`, "rule" `MobileShelfOpeningRuleTests`,
-"pin" `MobileCaptureBoxRiseUITests`. All of it is PENDING until they run; the rows marked "by reading" stay so after it.
-
-| Input | What the box does | Held by, or why it is safe |
-|---|---|---|
-| Her tap, a keyboard coming | Stays one line; moves with the page's foot in the pass that takes the room; 30 ms after the room last changed it opens once, to its settled height | Pin (four taps); hosted `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce`. A tap on the dashed margin sets the same focus as a tap on the words (by reading) |
-| Her tap, no software keyboard | Stays one line for 500 ms, then opens in the page as it stands | Hosted `withNoKeyboardTheBoxOpensInThePageAsItStands`; the existing pins, unmodified, which open it this way |
-| Her tap with a keyboard already up or on its way out | If the room does not change after the caret, the backstop: it opens in that room half a second later | Rule (`theWaitIsTheBeatOnceTheRoomHasChanged`). No road to it on the shelf is known |
-| The caret dropped by the system or by the model (Open, Return, a filing refused) | Folds to one line in that same pass, over 0.18 s, then goes down with the page's foot | Hosted `theBoxOnlyFoldsAsTheKeyboardLeaves`, the caret first; pin, the way back |
-| The page given back before the caret is reported gone | Keeps the height it has; never the whole page's | The same hosted test, the room first |
-| A page change: a tab, a swipe, another wing, a push | The filing lets go of the caret, and it folds | The same hosted test, by the filing itself. A push takes the shelf off the screen too, which gives up any wait |
-| The caret gone before the box has opened | Stays one line; the wait is given up | Hosted `withoutTheCaretTheBoxStaysOneLine` |
-| Another page's keyboard (the Library's search) | One line, moved with the page's foot; no wait begins | The same hosted test |
-| A taller keyboard under an open box | Loses the height in the pass that takes the room, as today | Hosted `aKeyboardThatChangesUnderAnOpenBoxNeverOvershoots` |
-| A shorter keyboard under an open box | Keeps its height, the books taking the rest; grows 30 ms after the room last changed | The same hosted test |
-| The page's foot mended after a note's keyboard (`MobileKeyboardFloor`) | A second change before the beat is out starts the wait again, so it opens once, in the last room. A mend that came after the box had opened is the taller keyboard's row | Hosted `aRoomStillChangingIsWaitedOut`, the two heights by hand. The shell's real mend: by reading |
-| Her text size | The split and its six-line floor follow at once, as today | Hosted `theOpenBoxFollowsHerBooksAndHerTextSize`, at the largest |
-| The number of books | The split follows at once, as today | The same hosted test |
-| Her words, typed or pasted before the box has opened | None: the split reads no text, and the one line already holds the status row's room | By reading. That they and the caret's place stand through the opening: hosted `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut`; pin, the words test |
-| Reduce Motion | The same heights in the same order; the shape changes in one step, with no travel of the shelf's | Rule `underReduceMotionTheShapeChangesWithoutTravel`; that the shelf hands it the system's setting: by reading |
-| A sheet over the shelf with the box open | If the system takes the keyboard down and keeps the caret, the box keeps its height for 500 ms, then opens in the whole page behind the sheet (today: at once); as the keyboard returns it loses that height in the same pass | Not held: it needs the shell's sheets and a real keyboard. By reading it is safe, since the shelf is told only heights, and those are the rows above |
-| The app leaving the foreground with the box open | Into the background the box files as on a page change and folds. Only inactive (the app switcher, a call), nothing is filed, and a keyboard that goes and returns is the rows above | The filing road is the page change's row; that the background reaches it: `MobileQuickNoteTests.theScenePhaseHandlerRoutesBackgroundToTheFlush`, there today |
-
-**For QUESTIONS at the merge** (ruling 9), three PROVISIONAL calls:
-
-- **P-296-F1 · The box rides up on the bar and opens as it goes.** Her answer asks for one motion. On the way it passes behind a
-  strip of the bar's colour that the shell puts in place early, so the hint is out of sight for a picture or two. *The other arm:*
-  the box cuts to its new foot and grows there. It never meets the strip, and it changes place by 294 points between two pictures.
-- **P-296-F2 · With no software keyboard the box opens half a second after the tap.** One rule and no listener; today it opens at
-  once. *The other arm:* the shelf hears one keyboard notice as a signal ("announced, and no room was taken: open now"), which
-  costs a listener. The notice would decide no height.
-- **P-296-F3 · The two numbers, 30 ms and 500 ms.** They live in `MobileShelfLayout` with what each was read from, a simulator's
-  recorded rises; neither is a number she has ruled. *The other arm of the first:* longer, and the box starts to open later on
-  every tap; shorter, and a room changed twice opens it twice. *Of the second:* shorter, and a slow first keyboard meets a box
-  already open; longer, and a hardware keyboard waits longer.
-
-**For the closeout's implementer or the orchestrator.** `notes/SurfaceContracts.md` has no line that says when the box opens, so
-none is made false by this; whether one is owed is the closeout's.
-
-#### The stage turn, in order (stop 3)
-
-For a runner who has read §10.9 and this section. From `App/Variorum/` in this worktree. The claim is `vm-296-capture`,
-**25 minutes**, held by whoever the orchestrator says; the runner never claims. Suites are named by type. Nothing here is timed, so
-no quiet window is asked for.
-
-**A, before the claim (no stage needed): the two trees' products.** Four short builds, one at a time, each started with two or fewer
-builds running on the machine and 25 GB or more free. First name the revert in LIVE STATUS ("a revert is in flight: two lines of
-`MobileShelfView.swift`, by the patch"), commit and push. The tree must be clean.
-
-```sh
-P=DerivedData/vm-296-s/Build/Products;  FIX=../../notes/plans/fixes
-SHELF=VariorumMobile/Features/Shell/MobileShelfView.swift
-bft() { pgrep -fl xcodebuild; df -g /; nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
-  -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
-  > DerivedData/vm-296-s/bft-$1.log 2>&1; echo "exit $?"; grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$1.log
-  grep -q "TEST BUILD SUCCEEDED" DerivedData/vm-296-s/bft-$1.log; }
-both() {   # the UI scheme, its quiet run file (XCTest's own screen recording off), then the hosted scheme, always last
-  XU=$P/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64.xctestrun
-  bft TK2SpikeUITests && cp "$XU" "${XU%.xctestrun}-quiet.xctestrun" && \
-  plutil -replace TestConfigurations.0.TestTargets.0.SystemAttachmentLifetime -string keepNever "${XU%.xctestrun}-quiet.xctestrun" && \
-  bft VariorumMobile; }
-
-git status --short                                      # nothing under App/
-(cd ../.. && git apply notes/plans/fixes/vm-296-unit-f-revert.patch) && git diff --stat -- $SHELF     # one file, two lines
-both                                                    # two "** TEST BUILD SUCCEEDED **"
-cp -Rc $P DerivedData/vm-296-s/Products-reverted        # a clone inside this run's own folder; it takes no space
-
-git checkout -- $SHELF && git diff --quiet && echo "the fix is back"      # safe: the fix is committed
-both
-cmp -s $P/Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib \
-  DerivedData/vm-296-s/Products-reverted/Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib \
-  && echo "STOP: the two products are the same app" || echo "two different apps"
-```
-
-Then "no revert is in flight" in LIVE STATUS, commit, push. From here the tree is not touched.
-
-**B, under the claim.** Each step's shell begins with the first block.
-
-```sh
-UDID=$(xcrun simctl list devices | sed -n 's/.*vm-296-capture (\([0-9A-F-]*\)).*/\1/p');  DEST="platform=iOS Simulator,id=$UDID"
-NEW=DerivedData/vm-296-s/Build/Products;  OLD=DerivedData/vm-296-s/Products-reverted
-XM=VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64.xctestrun
-XQ=TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
-E=DerivedData/vm-296-s-evidence;  SCREENS=../../notes/plans/vm-296-screens
-run() {   # <evidence> <at least> <run file> <suite…>
-  local out=$1 least=$2 file=$3; shift 3; local only=(); for s in "$@"; do only+=(-only-testing:$s); done
-  ../../Tools/hosted-run --targeted --evidence $E/$out --expect-at-least $least \
-    -- xcodebuild test-without-building -xctestrun "$file" -destination "$DEST" "${only[@]}"; }
-
-# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (6.5 min)
-xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
-xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
-xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
-xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
-sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
-sleep 150; uptime
-
-# 2 — TODAY'S TREE, both suites: RED is the wanted answer (1 min, then 3)
-run f-old-hosted 13 $OLD/$XM VariorumMobileTests/MobileShelfOpeningRuleTests VariorumMobileTests/MobileShelfOpeningTests
-run f-old-rise 2 $OLD/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
-
-# 3 — THE FIX: the same two and the three existing suites, unmodified: GREEN (2 min, then 3)
-run f-new-hosted 79 $NEW/$XM VariorumMobileTests/MobileShelfOpeningRuleTests VariorumMobileTests/MobileShelfOpeningTests \
-  VariorumMobileTests/MobileShelfLayoutBrainTests VariorumMobileTests/MobileShelfRenderedLayoutTests VariorumMobileTests/MobileQuickNoteTests
-run f-new-rise 2 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
-
-# 4 — one tap on the fix, recorded by the simulator itself (1.5 min)
-xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/rise-after.mp4 & REC=$!
-sleep 2
-run f-new-clip 1 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxTapClipUITests
-kill -INT $REC; wait $REC
-
-# 5 — the whole tap suite on the fix (6 min). Start it only with eight minutes or more of the claim left
-uptime; run f-new-tap 1 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxTapUITests; uptime
-
-# 6 — down, then the claim released by whoever the orchestrator says
-xcrun simctl shutdown "$UDID"
-```
-
-- **The size of the claim: about 24 minutes of the 25,** with no room for a retry. **If the time runs short, step 5 goes, whole.** It
-  judges nothing. Never steps 2 to 4. Shut down at a whole step, never past the end.
-- **A run that executes 0 tests** is one fresh boot with its settle and one retry, into a new evidence folder (`f-new-rise-b`), if
-  the claim has the time (about ten minutes more); then stop. `hosted-run` refuses a folder that already holds a run.
-- **If the fix's pin is RED,** take step 4 all the same, leave step 5, and stop. No line of the code is changed in the turn.
-
-**C, after the release (no stage needed).**
-
-```sh
-grep -hE 'Test run with|Executed [0-9]+ test' $E/f-*/result.txt
-grep -h '|heights|' $E/f-old-rise/console.log;  echo ---;  grep -h '|heights|' $E/f-new-rise/console.log
-grep -hE 'THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE' $E/f-old-rise/console.log $E/f-new-rise/console.log
-grep -hE 'recorded an issue|failed after' $E/f-old-hosted/console.log $E/f-new-hosted/console.log
-grep -h 'VM296-TAP|' $E/f-old-rise/console.log $E/f-new-rise/console.log $E/f-new-clip/console.log $E/f-new-tap/console.log \
-  > $FIX/vm-296-unit-f-readings.txt                     # FIX as in A
-# the stretches of the clip that move. The rise OPENS the last long one: several seconds of it, since the caret blinks on after
-# the rise. After it come only two under a second, the page changes. (On the first turn's clip: "57.56 to 66.86, 144 frames".)
-F="mpdecimate=hi=256:lo=128:frac=0.001,showinfo"
-ffmpeg -v info -y -i $SCREENS/rise-after.mp4 -vf "$F" -f null - 2> $SCREENS/rise-after-frames.log
-grep -o 'pts_time:[0-9.]*' $SCREENS/rise-after-frames.log | cut -d: -f2 | \
-  awk 'NR==1{s=p=$1;n=1;next}{if($1-p>1){printf "%.2f to %.2f, %d frames\n",s,p,n;s=$1;n=0}p=$1;n++}END{printf "%.2f to %.2f, %d frames\n",s,p,n}'
-FROM=0; LONG=1.5      # FROM: a tenth of a second before that stretch begins (57.46 on the first turn's clip)
-mkdir -p $SCREENS/rise-after
-ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/rise-after.mp4 -vf "$F" -fps_mode passthrough \
-  $SCREENS/rise-after/%04d.png 2> $SCREENS/rise-after/frames.log
-python3 $FIX/vm-296-rise-frames.py $SCREENS/rise-after
-python3 $FIX/vm-296-rise-frames.py $SCREENS/tap-rise    # today's, to lay beside it
-```
-
-**What the turn has to show**
-
-1. **Today's tree RED for the right reason.** In the pin, `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` fails with "THE RISE", each
-   tap "handed 542, above the 248 it settles at" (586 and 292 on a library with no books). In the hosted suite,
-   `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce` fails first on "a height above the one it settles at". An "INCONCLUSIVE" or a
-   "PREMISE" is not that red.
-2. **And green on it where it should be:** `testHerWordsAndTheCaretStandThroughARise`, all of `MobileShelfOpeningRuleTests`,
-   `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut` and `theOpenBoxFollowsHerBooksAndHerTextSize`. If one is red there, say so: it
-   is not then a check the fix kept.
-3. **The fix GREEN in both, and the three existing suites with it.** If one of those goes red or passes only sometimes, stop and
-   name it; the margin under the backstop is the first suspect and the remedy is a ruling (ruling 8).
-4. **The settled height the same number on both trees** (the `settles at` lines): R27's room is today's to the point.
-5. **The rise's series on the fix:** 84 in every pass until the box opens, then the settled height and nothing else.
-6. **The glass, from the clip, in a table beside §10.2's:** the frame drawn in every picture in which it is not behind the strip
-   (490 to 546); its height never over the settled one (the settled split less 40); its foot 40 to 42 points above the bar's line all
-   the way; the caret 10 points under the frame's top in every picture that shows both.
-7. **Stop and show, mending nothing,** if the frame, the hint and the caret part while they ride (ruling 2), if the heights fall while
-   rising, or if the bar still crosses the box. What is left of the mess and is the shell's is shown in pictures and put to her with
-   them: the strip standing early, the hint behind it, the bar's words rising without their ground.
-
-## 11. Ledger", with a LIVE STATUS table, and write under it "The
+— the implementer's closeout", directly above "## 11. Ledger", with a LIVE STATUS table, and write under it "The
 design, proposed". Commit it, push it, then **stop and report; build nothing.** The proposal says:
 1. **The mechanism of each visible fault, traced to lines:** why the dashed frame vanishes; why a flat frame
    appears and grows (the split made against the whole page and then against the keyboard's); why the hint and the
@@ -2685,6 +2472,313 @@ caret; the wait for the keyboard is the same.
    its place.
 4. **The two numbers,** 30 ms and 500 ms, PROVISIONAL. Neither is a product number she has ruled.
 
+#### The build (stop 2: built, not tested, not walked)
+
+**Not done at this stop, by the brief:** no test has run on either tree, no simulator was booted, no app launched and no
+revert made. The phone app was not compiled in Release, and its code has moved since `804a3673c`, so the Release compile on
+file no longer stands for it: one is owed before a merge is asked for, and it is asked of the stage holder first (§7).
+
+**What was built**
+
+- **The rule** (`Features/Shell/MobileShelfLayout.swift`, `bf9438f34`): `split(…, openIn:)`, which gives the split by the room
+  the box is open in, over today's; the two waits as named constants, `openingBeat` (30 ms) and `openingBackstop` (500 ms),
+  each with what it was read from; and `wait(region:atCaret:)`, which picks between them.
+- **The shelf** (`Features/Shell/MobileShelfView.swift`, the same commit): the room the box is open in (`openedIn`) and the room
+  the caret came in (`roomAtCaret`), one `.onChange`, one `.task(id:)`, and the animation on the opening instead of on the caret.
+  It hears no keyboard notice.
+- **The box's face** (`Features/Shell/MobileQuickNote.swift`, the same commit): one optional value, `isOpen`. The model is
+  untouched, `AppTiming.boxFocused` stays where it was, and the probe has not changed by a line.
+- **The pin** (`VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`, `03a737a2e`), two tests on the real keyboard:
+  `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` (four taps, the launch's first among them, and the way back after each) and
+  `testHerWordsAndTheCaretStandThroughARise`.
+- **The hosted suites in the place of `MobileCaptureBoxTapTests`** (`VariorumMobileTests/MobileShelfOpeningTests.swift`,
+  `03a737a2e`, `32a58d4e1` and this commit): `MobileShelfOpeningRuleTests`, the rule by itself, five tests; and
+  `MobileShelfOpeningTests`, the real shelf with no keyboard, eight. Neither is gated: they run in every ordinary phone run.
+- **Ledger row 14** (`03a737a2e`). One look-up finds either field (`fieldOnThePage`, moved into the shared case and used by all
+  the UI suites of this run); the wrong comment went with the look-up it stood on. Every record a hold is read from is first held to
+  having one (`theHoldsWereHeard`). Each door a launch presses is asked whether a keyboard rose, at that press, which takes in
+  launch 7's Library press.
+- **Two instruments for the turn:** `notes/plans/fixes/vm-296-unit-f-revert.patch`, the revert; and
+  `notes/plans/fixes/vm-296-rise-frames.py`, which measures the box in a recorded tap picture by picture. Tried on the first
+  turn's pictures, it gives the tops, heights and carets of the table above.
+
+**The road the shelf takes its time by** (ruling 5). The box's mint clock waits on `MobileQuickNoteModel.sleep`, a stored closure
+whose default is `Task.sleep` and which a test replaces. The shelf has one of its own, the same shape under the same name
+(`MobileShelfView.sleep`). The app hands nothing, so the shell's file needs no line; the hosted suite hands a clock it holds and
+ends each wait when it says so. Not the model's own closure: a test that ended the box's opening would file its words too. No
+dependency was added.
+
+**What differs from the proposal, and why**
+
+1. **The room is remembered as it was before the caret's pass,** not in it. The caret and the room are watched as one value, so a
+   keyboard that took its room in the caret's own pass would still read as a change and get the beat, not the backstop. No
+   reading on file has the two in one pass; it costs nothing.
+2. **The animation is a small function** (`MobileShelfView.boxMotion(reduceMotion:)`), so that "none under Reduce Motion" can be
+   tested.
+3. **The revert is two lines, not the whole hunk.** With the whole hunk out, the hosted suite would not compile (it hands the shelf
+   a clock). The two lines put back what decides the shape today, the split read from the caret and the animation on the caret; by
+   reading, nothing else the hunk added then reaches the screen.
+4. **The pin puts the keyboard away with the probe's own element** after each tap, not by a page change, so every tap gives its way
+   back too. It names the rise and the way back in two separate failures. Whether today's tree is red on the way back is still not
+   known and not claimed.
+
+**Its costs and its fallback, said plainly**
+
+- **With a hardware keyboard attached the box opens half a second after the tap, where today it opens at once** (P-296-F2).
+- **A keyboard that takes its room more than half a second after the caret** meets a box already open in the whole page, and that
+  one tap looks as it does today. On file the caret comes 53 to 69 ms before the room on a later tap, 116 to 140 as a launch's
+  first, and 158 and 199 as a boot's first; one launch's first in a spoiled window read 327.
+- The keyboard comes no sooner. Nothing here was made to shorten the wait and nothing measured says it does.
+
+**Every input that can move the box** (ruling 7). "Hosted" is `MobileShelfOpeningTests`, "rule" `MobileShelfOpeningRuleTests`,
+"pin" `MobileCaptureBoxRiseUITests`. All of it is PENDING until they run; the rows marked "by reading" stay so after it.
+
+| Input | What the box does | Held by, or why it is safe |
+|---|---|---|
+| Her tap, a keyboard coming | Stays one line; moves with the page's foot in the pass that takes the room; 30 ms after the room last changed it opens once, to its settled height | Pin (four taps); hosted `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce`. A tap on the dashed margin sets the same focus as a tap on the words (by reading) |
+| Her tap, no software keyboard | Stays one line for 500 ms, then opens in the page as it stands | Hosted `withNoKeyboardTheBoxOpensInThePageAsItStands`; the existing pins, unmodified, which open it this way |
+| Her tap with a keyboard already up or on its way out | If the room does not change after the caret, the backstop: it opens in that room half a second later | Rule (`theWaitIsTheBeatOnceTheRoomHasChanged`). No road to it on the shelf is known |
+| The caret dropped by the system or by the model (Open, Return, a filing refused) | Folds to one line in that same pass, over 0.18 s, then goes down with the page's foot | Hosted `theBoxOnlyFoldsAsTheKeyboardLeaves`, the caret first; pin, the way back |
+| The page given back before the caret is reported gone | Keeps the height it has; never the whole page's | The same hosted test, the room first |
+| A page change: a tab, a swipe, another wing, a push | The filing lets go of the caret, and it folds | The same hosted test, by the filing itself. A push takes the shelf off the screen too, which gives up any wait |
+| The caret gone before the box has opened | Stays one line; the wait is given up | Hosted `withoutTheCaretTheBoxStaysOneLine` |
+| Another page's keyboard (the Library's search) | One line, moved with the page's foot; no wait begins | The same hosted test |
+| A taller keyboard under an open box | Loses the height in the pass that takes the room, as today | Hosted `aKeyboardThatChangesUnderAnOpenBoxNeverOvershoots` |
+| A shorter keyboard under an open box | Keeps its height, the books taking the rest; grows 30 ms after the room last changed | The same hosted test |
+| The page's foot mended after a note's keyboard (`MobileKeyboardFloor`) | A second change before the beat is out starts the wait again, so it opens once, in the last room. A mend that came after the box had opened is the taller keyboard's row | Hosted `aRoomStillChangingIsWaitedOut`, the two heights by hand. The shell's real mend: by reading |
+| Her text size | The split and its six-line floor follow at once, as today | Hosted `theOpenBoxFollowsHerBooksAndHerTextSize`, at the largest |
+| The number of books | The split follows at once, as today | The same hosted test |
+| Her words, typed or pasted before the box has opened | None: the split reads no text, and the one line already holds the status row's room | By reading. That they and the caret's place stand through the opening: hosted `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut`; pin, the words test |
+| Reduce Motion | The same heights in the same order; the shape changes in one step, with no travel of the shelf's | Rule `underReduceMotionTheShapeChangesWithoutTravel`; that the shelf hands it the system's setting: by reading |
+| A sheet over the shelf with the box open | If the system takes the keyboard down and keeps the caret, the box keeps its height for 500 ms, then opens in the whole page behind the sheet (today: at once); as the keyboard returns it loses that height in the same pass | Not held: it needs the shell's sheets and a real keyboard. By reading it is safe, since the shelf is told only heights, and those are the rows above |
+| The app leaving the foreground with the box open | Into the background the box files as on a page change and folds. Only inactive (the app switcher, a call), nothing is filed, and a keyboard that goes and returns is the rows above | The filing road is the page change's row; that the background reaches it: `MobileQuickNoteTests.theScenePhaseHandlerRoutesBackgroundToTheFlush`, there today |
+
+**For QUESTIONS at the merge** (ruling 9), three PROVISIONAL calls:
+
+- **P-296-F1 · The box rides up on the bar and opens as it goes.** Her answer asks for one motion. On the way it passes behind a
+  strip of the bar's colour that the shell puts in place early, so the hint is out of sight for a picture or two. *The other arm:*
+  the box cuts to its new foot and grows there. It never meets the strip, and it changes place by 294 points between two pictures.
+- **P-296-F2 · With no software keyboard the box opens half a second after the tap.** One rule and no listener; today it opens at
+  once. *The other arm:* the shelf hears one keyboard notice as a signal ("announced, and no room was taken: open now"), which
+  costs a listener. The notice would decide no height.
+- **P-296-F3 · The two numbers, 30 ms and 500 ms.** They live in `MobileShelfLayout` with what each was read from, a simulator's
+  recorded rises; neither is a number she has ruled. *The other arm of the first:* longer, and the box starts to open later on
+  every tap; shorter, and a room changed twice opens it twice. *Of the second:* shorter, and a slow first keyboard meets a box
+  already open; longer, and a hardware keyboard waits longer.
+
+**For the closeout's implementer or the orchestrator.** `notes/SurfaceContracts.md` has no line that says when the box opens, so
+none is made false by this; whether one is owed is the closeout's.
+
+#### The stage turn, in order (stop 3)
+
+For a runner who has read §10.9 and this section. From `App/Variorum/` in this worktree. The claim is `vm-296-capture`,
+**25 minutes**, held by whoever the orchestrator says; the runner never claims. Suites are named by type. Nothing here is timed, so
+no quiet window is asked for.
+
+**A, before the claim (no stage needed): the two trees' products.** Four short builds, one at a time, each started with two or fewer
+builds running on the machine and 25 GB or more free. First name the revert in LIVE STATUS ("a revert is in flight: two lines of
+`MobileShelfView.swift`, by the patch"), commit and push. The tree must be clean.
+
+```sh
+P=DerivedData/vm-296-s/Build/Products;  FIX=../../notes/plans/fixes
+SHELF=VariorumMobile/Features/Shell/MobileShelfView.swift
+bft() { pgrep -fl xcodebuild; df -g /; nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
+  -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
+  > DerivedData/vm-296-s/bft-$1.log 2>&1; echo "exit $?"; grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$1.log
+  grep -q "TEST BUILD SUCCEEDED" DerivedData/vm-296-s/bft-$1.log; }
+both() {   # the UI scheme, its quiet run file (XCTest's own screen recording off), then the hosted scheme, always last
+  XU=$P/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64.xctestrun
+  bft TK2SpikeUITests && cp "$XU" "${XU%.xctestrun}-quiet.xctestrun" && \
+  plutil -replace TestConfigurations.0.TestTargets.0.SystemAttachmentLifetime -string keepNever "${XU%.xctestrun}-quiet.xctestrun" && \
+  bft VariorumMobile; }
+
+git status --short                                      # nothing under App/
+(cd ../.. && git apply notes/plans/fixes/vm-296-unit-f-revert.patch) && git diff --stat -- $SHELF     # one file, two lines
+both                                                    # two "** TEST BUILD SUCCEEDED **"
+cp -Rc $P DerivedData/vm-296-s/Products-reverted        # a clone inside this run's own folder; it takes no space
+
+git checkout -- $SHELF && git diff --quiet && echo "the fix is back"      # safe: the fix is committed
+both
+cmp -s $P/Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib \
+  DerivedData/vm-296-s/Products-reverted/Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib \
+  && echo "STOP: the two products are the same app" || echo "two different apps"
+```
+
+Then "no revert is in flight" in LIVE STATUS, commit, push. From here the tree is not touched.
+
+**B, under the claim.** Each step's shell begins with the first block.
+
+```sh
+UDID=$(xcrun simctl list devices | sed -n 's/.*vm-296-capture (\([0-9A-F-]*\)).*/\1/p');  DEST="platform=iOS Simulator,id=$UDID"
+NEW=DerivedData/vm-296-s/Build/Products;  OLD=DerivedData/vm-296-s/Products-reverted
+XM=VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64.xctestrun
+XQ=TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence;  SCREENS=../../notes/plans/vm-296-screens
+run() {   # <evidence> <at least> <run file> <suite…>
+  local out=$1 least=$2 file=$3; shift 3; local only=(); for s in "$@"; do only+=(-only-testing:$s); done
+  ../../Tools/hosted-run --targeted --evidence $E/$out --expect-at-least $least \
+    -- xcodebuild test-without-building -xctestrun "$file" -destination "$DEST" "${only[@]}"; }
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (6.5 min)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — TODAY'S TREE, both suites: RED is the wanted answer (1 min, then 3)
+run f-old-hosted 13 $OLD/$XM VariorumMobileTests/MobileShelfOpeningRuleTests VariorumMobileTests/MobileShelfOpeningTests
+run f-old-rise 2 $OLD/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
+
+# 3 — THE FIX: the same two and the three existing suites, unmodified: GREEN (2 min, then 3)
+run f-new-hosted 79 $NEW/$XM VariorumMobileTests/MobileShelfOpeningRuleTests VariorumMobileTests/MobileShelfOpeningTests \
+  VariorumMobileTests/MobileShelfLayoutBrainTests VariorumMobileTests/MobileShelfRenderedLayoutTests VariorumMobileTests/MobileQuickNoteTests
+run f-new-rise 2 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
+
+# 4 — one tap on the fix, recorded by the simulator itself (1.5 min)
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/rise-after.mp4 & REC=$!
+sleep 2
+run f-new-clip 1 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxTapClipUITests
+kill -INT $REC; wait $REC
+
+# 5 — the whole tap suite on the fix (6 min). Start it only with eight minutes or more of the claim left
+uptime; run f-new-tap 1 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxTapUITests; uptime
+
+# 6 — down, then the claim released by whoever the orchestrator says
+xcrun simctl shutdown "$UDID"
+```
+
+- **The size of the claim: about 24 minutes of the 25,** with no room for a retry. **If the time runs short, step 5 goes, whole.** It
+  judges nothing. Never steps 2 to 4. Shut down at a whole step, never past the end.
+- **A run that executes 0 tests** is one fresh boot with its settle and one retry, into a new evidence folder (`f-new-rise-b`), if
+  the claim has the time (about ten minutes more); then stop. `hosted-run` refuses a folder that already holds a run.
+- **If the fix's pin is RED,** take step 4 all the same, leave step 5, and stop. No line of the code is changed in the turn.
+
+**C, after the release (no stage needed).**
+
+```sh
+grep -hE 'Test run with|Executed [0-9]+ test' $E/f-*/result.txt
+grep -h '|heights|' $E/f-old-rise/console.log;  echo ---;  grep -h '|heights|' $E/f-new-rise/console.log
+grep -hE 'THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE' $E/f-old-rise/console.log $E/f-new-rise/console.log
+grep -hE 'recorded an issue|failed after' $E/f-old-hosted/console.log $E/f-new-hosted/console.log
+grep -h 'VM296-TAP|' $E/f-old-rise/console.log $E/f-new-rise/console.log $E/f-new-clip/console.log $E/f-new-tap/console.log \
+  > $FIX/vm-296-unit-f-readings.txt                     # FIX as in A
+# the stretches of the clip that move. The rise OPENS the last long one: several seconds of it, since the caret blinks on after
+# the rise. After it come only two under a second, the page changes. (On the first turn's clip: "57.56 to 66.86, 144 frames".)
+F="mpdecimate=hi=256:lo=128:frac=0.001,showinfo"
+ffmpeg -v info -y -i $SCREENS/rise-after.mp4 -vf "$F" -f null - 2> $SCREENS/rise-after-frames.log
+grep -o 'pts_time:[0-9.]*' $SCREENS/rise-after-frames.log | cut -d: -f2 | \
+  awk 'NR==1{s=p=$1;n=1;next}{if($1-p>1){printf "%.2f to %.2f, %d frames\n",s,p,n;s=$1;n=0}p=$1;n++}END{printf "%.2f to %.2f, %d frames\n",s,p,n}'
+FROM=0; LONG=1.5      # FROM: a tenth of a second before that stretch begins (57.46 on the first turn's clip)
+mkdir -p $SCREENS/rise-after
+ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/rise-after.mp4 -vf "$F" -fps_mode passthrough \
+  $SCREENS/rise-after/%04d.png 2> $SCREENS/rise-after/frames.log
+python3 $FIX/vm-296-rise-frames.py $SCREENS/rise-after
+python3 $FIX/vm-296-rise-frames.py $SCREENS/tap-rise    # today's, to lay beside it
+```
+
+**What the turn has to show**
+
+1. **Today's tree RED for the right reason.** In the pin, `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` fails with "THE RISE", each
+   tap "handed 542, above the 248 it settles at" (586 and 292 on a library with no books). In the hosted suite,
+   `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce` fails first on "a height above the one it settles at". An "INCONCLUSIVE" or a
+   "PREMISE" is not that red.
+2. **And green on it where it should be:** `testHerWordsAndTheCaretStandThroughARise`, all of `MobileShelfOpeningRuleTests`,
+   `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut` and `theOpenBoxFollowsHerBooksAndHerTextSize`. If one is red there, say so: it
+   is not then a check the fix kept.
+3. **The fix GREEN in both, and the three existing suites with it.** If one of those goes red or passes only sometimes, stop and
+   name it; the margin under the backstop is the first suspect and the remedy is a ruling (ruling 8).
+4. **The settled height the same number on both trees** (the `settles at` lines): R27's room is today's to the point.
+5. **The rise's series on the fix:** 84 in every pass until the box opens, then the settled height and nothing else.
+6. **The glass, from the clip, in a table beside §10.2's:** the frame drawn in every picture in which it is not behind the strip
+   (490 to 546); its height never over the settled one (the settled split less 40); its foot 40 to 42 points above the bar's line all
+   the way; the caret 10 points under the frame's top in every picture that shows both.
+7. **Stop and show, mending nothing,** if the frame, the hint and the caret part while they ride (ruling 2), if the heights fall while
+   rising, or if the bar still crosses the box. What is left of the mess and is the shell's is shown in pictures and put to her with
+   them: the strip standing early, the hint behind it, the bar's words rising without their ground.
+
+### 10.11 Unit F — the stage turn's runner (a fresh session; it makes the two trees' products, runs and records; it changes no line of code)
+
+**You are the runner of Unit F's stage turn in the run VM-296.** One session. Work only in `~/dev/variorum-vm-296` on
+the branch `vm-296-capture-box-lags`. You write no app code and no test code: if a run seems to need a code change,
+you stop and report.
+
+**What you are running.** The tap fix of §10.9 is built (`bf9438f34` the fix; `03a737a2e`, `32a58d4e1`, `592c9b905`
+and `8451651a9` the pin, the hosted suites and the closeout) and has never been run. Your turn shows whether its pin
+is red on today's tree and green on the fix, and records one tap on the fix, picture by picture.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 (its last bullets
+are the build terms and the environment traps); §10.9 whole, with "The architect's rulings on Unit F's proposal";
+§10.10 whole ("The build" for what exists, "The stage turn, in order" for your commands, "What the turn has to
+show" for your checklist); in §10.2, "The recorded tap, frame by frame"; `notes/SessionResiliencyProtocol.md`;
+`Tools/hosted-run --help` and `Tools/assert-tests-ran --help`. Not the app's code, beyond what a failing line sends
+you to: the design is ruled.
+
+**Two stops.**
+
+*Stop 1, "ready for the claim line": part A of "The stage turn, in order", and nothing more.* The revert is named
+in §10.10's LIVE STATUS, committed and pushed, before it is applied. Then both schemes on the reverted tree, the
+products cloned to `Products-reverted`; the fix restored from its commit; both schemes again; the `cmp` line saying
+"two different apps"; then "No revert is in flight" in LIVE STATUS, committed and pushed. The tree is clean and on
+the fix when you stop. Report each build's own `** TEST BUILD SUCCEEDED **` line with its start and end from `date`,
+the `cmp` line, `git status --short` and the tip. Boot nothing, run no test, launch nothing.
+
+*Stop 2, under the claim: parts B and C.* You are resumed with the claim's end time. The claim `vm-296-capture` is
+then already held: you never claim. Run part B's steps 1 to 6 in order, each run through `Tools/hosted-run` as
+written. When the device is shut down, release with `cd ~/dev/variorum && Tools/stage release --who vm-296-capture`
+and note the time. Then part C: each run's own result line, the heights of both trees, the readings file, the clip's
+moving stretch and its frame table laid beside §10.2's. Write it under "#### The turn's readings (2026-12-24)" at
+the end of §10.10, flip LIVE STATUS row F6 in the same commit, commit by path, push.
+
+**The terms for builds, as the stage holder sent them on the evening of 2026-12-24** (where the `bft` function's
+first line differs, these hold). Before each start, count the builds on the machine with
+`ps -axo command | grep -cE '^/Applications/Xcode.*/usr/bin/(xcodebuild|swift-build|swift-test)'` and start only at
+two or fewer, waiting in the foreground otherwise. One of yours at a time, Debug only, `nice -n 10`, `-jobs 4`, into
+`DerivedData/vm-296-s` and nowhere else. `df -g /` before each: below 40 GB free, no new build folder (the
+`Products-reverted` clone inside this run's own folder is not one); below 25 GB, stop everything and report. Never a
+Release build. If you are told of a quiet order while building, stop the build, say so in LIVE STATUS, and wait for
+the word to go on.
+
+**One rule for every command line you type, in both stops:** never spell out the installed app's folder path.
+Another session's walk guard reads any process whose command line matches it as the real app running. Where a check
+needs that name, bracket one letter of it (`pgrep -fl '[V]ariorum.app/Contents/MacOS'`). You never open, quit or
+touch that app.
+
+**The turn's terms.** This run's device only, by its id (`D52829FC-D5E7-41A9-BD01-44930EF9F03C`), found by its name
+as the commands do. In the device: `intelligencetasksd` disabled and booted out, the five-minute settle, then
+`uptime`; nothing in this turn is timed, so the load is recorded and judges nothing. The recorded tap is the
+simulator's own recording (`simctl io … recordVideo`), never the Mac's screen. No debugger, no Instruments, nothing
+that makes macOS ask for a password or a permission; if any prompt appears on the Mac, type nothing, write it into
+LIVE STATUS and stop.
+
+**Halts.**
+1. A run that executes 0 tests: one fresh boot with its settle and one retry into a new evidence folder, if the
+   claim has ten minutes left; otherwise stop. Never a verdict.
+2. The fix's pin red: take step 4's recorded tap all the same, leave step 5, shut down, release, report.
+3. One of the three existing suites red on the fix, or passing only sometimes: stop after that step, shut down,
+   release, and name it. No line is edited.
+4. Today's tree not red for the reason §10.10 names ("THE RISE", the heights on file), or an "INCONCLUSIVE" or a
+   "PREMISE" line: record it as it is, go on to step 3, and say it first in your report. It is not the wanted red.
+5. Short of time: step 5 goes, whole; never steps 2 to 4. Shut down at a whole step and never past the claim's end.
+
+**What you report, and in which words.** "Built", "tested" and "walked" are three different things. For each run:
+its evidence folder, the run's own result line copied from its `result.txt` or console log, and `hosted-run`'s
+verdict line. For the two trees: which tests failed on today's tree and with which message, and that the same tests
+pass on the fix. The settled height on both trees. The rise's series on the fix. The glass, from the clip: the seven
+points of "What the turn has to show", each answered with its picture numbers, and **what is still on screen that
+is the shell's** (the strip standing early, the hint behind it, the bar's words rising without their ground),
+described and not mended. If the frame, the hint and the caret part while they ride, or a height falls while
+rising, or the bar still crosses the box: show it and stop. That is ruling 2's stop.
+
+**The checkpoint rules, restated.** Commit per coherent piece and push after every commit (the pre-push guard runs
+and is never bypassed). No commit trailer. Add by path, never `git add -A`. Never `git checkout` over uncommitted
+work (part A's one checkout restores a committed file, and LIVE STATUS names the revert first). Every unverified
+claim is PENDING. Wait in the foreground only, polling a log with `grep -q … && break; sleep 5`; never end your turn
+waiting on a background run. No subagents, but at most one Sonnet lookup for an external fact. Screens, clips and
+logs stay in the gitignored folders the commands name. The repo is public: nothing you commit names a session, and
+her words go in only as this file already quotes them. Every time you write comes from `date`.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
@@ -2711,6 +2805,7 @@ caret; the wait for the keyboard is the same.
 | 12 | The launch's first keyboard read for a plain field beside the box (the ladder's finding 1) | DONE 2026-12-24 (the third turn; §3.13): as a launch's first keyboard the plain field waits about as long, so the box is no slower there. NOT READ: the search first and then the box, which would show whether part of the extra is the box's own first use; it rides a later turn if one runs, and no turn is asked for it alone | implementer |
 | 14 | Round 2's two nits in the test code: the tap suite's comment that a wrapping field reads as a text view (every run found it as a text field, after a three-second miss), and hold series that would print 0 at full length if the run-loop watch died, with launch 7's Library press outside the no-keyboard check | BUILT in Unit F (`03a737a2e`, §10.10 "What was built"), not yet run; the orchestrator checks each line against its finding | orchestrator |
 | 13 | Earlier commits of this pushed branch name the business repo's planning folders in two records; the text is reworded going forward and history is not rewritten. Whether that matters at the merge is hers | asked of her (a line on her questions page) | her |
+| 15 | The three PROVISIONAL calls of Unit F's design (P-296-F1 to F3) told to her before the simulator turn; P-296-F2 put as a question, since it goes against the wording of the option she chose | TOLD 2026-12-24 20:11 (plain chat and her questions page); Q-7 UNANSWERED (§8); no ready-to-merge line before her answer | her |
 
 ## 12. Her answers and sittings (her words, as she said them)
 
