@@ -2441,7 +2441,8 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
 - The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
 - The two decisions: DONE (11:54, read from the rigs, below). The three marked-text overrides STAY; the hearing of the four attribute calls STAYS. No code goes.
-- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced (11:55, below): the test's own construction, no stop was fired. Its mend is PROPOSED, not made.
+- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced: the test's own construction, no stop was fired. MENDED as ruled in D-34, R-B8 (11:58, written, NOT BUILT, not run; below).
+- The rebuild: NOT-STARTED, waiting for the go-on. The short turn: its script and halt list are written (11:58), nothing of it run.
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
 **The mends** (one line each: the file, the error, what was changed)
@@ -2571,6 +2572,32 @@ With it goes the one `try` that nothing needs (`MeasuringRecorderTests.swift:298
 **What it needs to be shown.** One incremental rebuild of the hosted scheme into the same folder, two test files changed. The app's own code does not change, so its library should keep its hash `bd6b0c09…`: that is read after the build. If it is the same, everything the turn showed stands; if not, that is said before anything runs. Then one short hosted turn of the four small suites: "Test run with 23 tests in 4 suites passed". Nothing timed. 12 minutes: the boot, five of settling, about one of running, the shutdown.
 
 *One risk, said beforehand:* the mended test does reach the stop. If the second layer did not hold there, the seam's own default would end the test host, and a crash report and the crash reporter's window could follow. By the reading it holds.
+
+#### The mend as made, and the short turn (R-B8; written 2026-12-25 11:58, NOT BUILT, nothing run)
+
+In `MeasuringStopTests.swift` alone, with the one `try` in `MeasuringRecorderTests.swift`; no line of the build's code. The proposal above stands, with the ruled control, so the risk named there is gone: no stop in these two tests meets the seam's default.
+
+- *The act is made from one place,* `fromATaskTheFirstDoesNotReach`: a detached task, then the main actor; a handler of the test's own that only counts is bound round the whole, and inside it the second layer is off or on. The seam is a task-local, so the innermost binding answers: the layer's when it is on, the test's when it is off.
+- *Each test does it twice, on a FRESH NOTE each time* (not on the healed page): first the layer off, then on.
+  - Off: the test's own count is 1 and the build's counts have not moved, any of them.
+  - On: the build's desync count is one more, its whole count is one more, and the test's own is 0.
+  - Both: the first binding does not reach the task (the storage's test), the answer is `false` (the gate's), the model's own recovery count is 1, and the heal behind the stop ran. For the storage that is the page back as it was. For the gate, whose page never moved, it is the second full render, which a forced heal makes even over a page that already agrees (`EditorProjectionPolicy.decide`).
+- *The gate's test keeps its model.*
+
+The count of tests does not change: 23 in 4 suites.
+
+**The rebuild,** after the go-on: the same line and terms as the first, into the same folder. Then the three hashes. The launcher (`56b64ade…`) and the app's library (`bd6b0c09…`) must read as in the table above; the tests' binary is new and is written here. If the library's differs, nothing runs.
+
+**The short turn's script** (12 minutes, nothing timed; every block one command, `TURN=2 zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1b.zsh`, so the first turn's files stay as they are):
+
+0. The three hashes again.
+1. `up 300`
+2. `load; hosted ours 23 $OURS`: "Test run with 23 tests in 4 suites passed".
+3. `down`, a command of its own.
+
+If a source-scan suite is found to read the tests' folder, it joins step 2 as a run of its own (looked at when the quiet is over, before READY).
+
+*What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; 0 executed after one fresh boot (with its five minutes) and one retry; any system prompt or crash window, which nobody answers. A red is read, not repeated. *What it leaves:* the device shut down, the app with the new test bundle over the last, the library and both rig files untouched; one log and one result bundle in `b1b-turn-2`.
 
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 

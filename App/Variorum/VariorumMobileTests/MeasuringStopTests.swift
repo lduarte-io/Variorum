@@ -74,48 +74,85 @@ struct MeasuringStopTests {
         #expect(!reaches, "the hosted suites keep the seam's own default")
     }
 
-    /// A task that has no binding of the first layer's: made detached, as iOS might make one of its own. A stop fired
-    /// inside the editor's own callback is passed there by the second, and the heal the editor starts from inside it
-    /// runs. `standsInForTheApp` gives the second layer the handler it has in the app and lacks in a test runner's host.
-    @Test func theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach() async throws {
-        try await withEditorWorld { session, _ in
-            let postID = try await makePost(session, blocks: ["Alpha beta.", "Gamma delta."])
-            let (model, surface) = await makeSurfaceEditor(session, postID: postID)
-            let page = surface.textView.textStorage.string
-            let before = MeasuringStop.counts
-            let reached = await Task.detached {
-                await MainActor.run {
-                    MeasuringStop.$standsInForTheApp.withValue(true) {
-                        systemPathEdit(
-                            surface.textView.textStorage, range: NSRange(location: 9, length: 5), replacement: "Z")
-                        return MeasuringStop.reachesHere
-                    }
+    // MARK: The second layer, there and not there
+
+    /// Counts the stops that reach a handler of a test's own.
+    @MainActor private final class Reached { var count = 0 }
+
+    /// Runs `act` on the main thread from a task that has no binding of the first layer's: made detached, as iOS might
+    /// make one of its own. `layerOn` gives the second layer the handler it has in the app and lacks in a test runner's
+    /// host. A handler of the test's own stands round it all, so that a stop the second layer does not take is counted in
+    /// `own` and never meets the seam's default, which ends the host.
+    private func fromATaskTheFirstDoesNotReach<T: Sendable>(
+        layerOn: Bool, own: Reached, _ act: @escaping @Sendable @MainActor () -> T
+    ) async -> T {
+        let counting: @Sendable @MainActor (String, StaticString, UInt) -> Void = { _, _, _ in own.count += 1 }
+        return await Task.detached {
+            await MainActor.run {
+                EditorAssertionSeam.$handler.withValue(counting) {
+                    MeasuringStop.$standsInForTheApp.withValue(layerOn) { act() }
                 }
-            }.value
-            #expect(!reached, "the first binding does not reach this task")
-            #expect(model.desyncRecoveryCount == 1, "the stop's place was come to")
-            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1, "and passed by the second layer")
-            await settleEditor(until: { surface.textView.textStorage.string == page })
-            #expect(surface.textView.textStorage.string == page, "the heal ran")
+            }
+        }.value
+    }
+
+    /// Whose the one stop was: with the layer off it goes past to the test's own handler and the build counts nothing;
+    /// with it on the build counts it and the test's handler never hears of it.
+    private func expectOneStop(layerOn: Bool, own: Reached, since before: MeasuringStop.Counts) {
+        if layerOn {
+            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1, "passed by the second layer")
+            #expect(MeasuringStop.counts.all == before.all + 1, "and it was counted as nothing else")
+            #expect(own.count == 0, "it went no further")
+        } else {
+            #expect(own.count == 1, "with the second layer off the stop goes past it")
+            #expect(MeasuringStop.counts == before, "and the build counts nothing")
         }
     }
 
-    /// The same for the gate's question: its own index check fires inside the callback.
+    /// A stop fired inside the storage's final report is passed there by the second layer, and the heal the editor starts
+    /// from inside it runs. Twice, the layer off and then on, each on a fresh note.
+    @Test func theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach() async throws {
+        try await withEditorWorld { session, _ in
+            for layerOn in [false, true] {
+                let postID = try await makePost(session, blocks: ["Alpha beta.", "Gamma delta."])
+                let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+                let page = surface.textView.textStorage.string
+                let before = MeasuringStop.counts
+                let own = Reached()
+                let reached = await fromATaskTheFirstDoesNotReach(layerOn: layerOn, own: own) {
+                    systemPathEdit(
+                        surface.textView.textStorage, range: NSRange(location: 9, length: 5), replacement: "Z")
+                    return MeasuringStop.reachesHere
+                }
+                #expect(!reached, "the first binding does not reach this task")
+                #expect(model.desyncRecoveryCount == 1, "the stop's place was come to")
+                expectOneStop(layerOn: layerOn, own: own, since: before)
+                await settleEditor(until: { surface.textView.textStorage.string == page })
+                #expect(surface.textView.textStorage.string == page, "the heal ran")
+            }
+        }
+    }
+
+    /// The same for the gate's question: its own index check fires inside the callback. The model is kept, because it
+    /// keeps the gate: the text view holds its delegate weakly.
     @Test func theSecondLayerPassesAStopInsideTheGatesQuestion() async throws {
         try await withEditorWorld { session, _ in
-            let postID = try await makePost(session, blocks: ["Alpha beta."])
-            let (_, surface) = await makeSurfaceEditor(session, postID: postID)
-            let before = MeasuringStop.counts
-            let answer = await Task.detached {
-                await MainActor.run {
-                    MeasuringStop.$standsInForTheApp.withValue(true) {
-                        surface.textView.delegate?.textView?(
-                            surface.textView, shouldChangeTextIn: NSRange(location: 900, length: 1), replacementText: "")
-                    }
+            for layerOn in [false, true] {
+                let postID = try await makePost(session, blocks: ["Alpha beta."])
+                let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+                let before = MeasuringStop.counts
+                let own = Reached()
+                let answer = await fromATaskTheFirstDoesNotReach(layerOn: layerOn, own: own) {
+                    surface.textView.delegate?.textView?(
+                        surface.textView, shouldChangeTextIn: NSRange(location: 900, length: 1), replacementText: "")
                 }
-            }.value
-            #expect(answer == false, "a question past the page's end is refused")
-            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1)
+                #expect(answer == false, "a question past the page's end is refused")
+                #expect(model.desyncRecoveryCount == 1, "the stop's place was come to")
+                expectOneStop(layerOn: layerOn, own: own, since: before)
+                // The page never moved, so the heal is told by its render.
+                await settleEditor(until: { model.fullRenderCount == 2 })
+                #expect(model.fullRenderCount == 2, "the heal ran")
+            }
         }
     }
 }

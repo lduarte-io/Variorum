@@ -295,7 +295,7 @@ struct MeasuringRecorderTests {
                     MeasuringStop.note(message, file: file, line: line)
                     onTheDisk.files.append(own.linesOnTheDisk)
                 }
-                try await EditorAssertionSeam.$handler.withValue(handler) {
+                await EditorAssertionSeam.$handler.withValue(handler) {
                     textView.selectedRange = caret
                     let page = textView.textStorage.string
                     systemPathEdit(textView.textStorage, range: NSRange(location: 9, length: 5), replacement: "Z")
