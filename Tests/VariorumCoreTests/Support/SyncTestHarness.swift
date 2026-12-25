@@ -261,8 +261,8 @@ final class SyncClient {
     }
 
     /// A canonical dump of every synced table — the byte-equality surface
-    /// two converged devices are compared on. Local-only tables (outbox,
-    /// cursors, seq bookkeeping) AND local-only columns
+    /// two converged devices are compared on. Local-only tables
+    /// (`SyncSchema.localOnlyTables`) AND local-only columns
     /// (`reference.file_bookmark`) are deliberately absent: per-device
     /// machinery and per-machine data are not synced state.
     func syncedDump() throws -> String {

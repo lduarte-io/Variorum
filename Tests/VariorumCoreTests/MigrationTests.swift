@@ -10,8 +10,10 @@ struct MigrationTests {
         "container_block", "reading", "reading_post", "tag",
         "post_tag", "block_tag", "reference", "setting",
         "sync_outbox", "sync_state", "sync_row_seq", "_sync_applying",
-        // (v1_4's `bridge_state`/`bridge_day` are absent: v1_16 drops them —
-        // pinned below.) v1_5/v1_7: canvas card positions + saved lenses.
+        // v1_4's `bridge_state`/`bridge_day` are absent: v1_16 drops them
+        // (pinned below).
+        //
+        // v1_5/v1_7: canvas card positions + saved lenses.
         "canvas_layout", "lens", "lens_choice",
         // v1_8/v1_10: block comments + reading sections (chapters).
         "block_comment", "reading_section",

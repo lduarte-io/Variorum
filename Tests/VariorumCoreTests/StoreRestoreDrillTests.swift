@@ -76,9 +76,9 @@ struct StoreRestoreDrillTests {
             #expect(try Queries.blockComments(db, blockID: world.blockID).count == 1)
             #expect(try Queries.readingSections(db, readingID: world.readingID).count == 1)
             // The restore-and-sync rule the runbook documents: the copy
-            // carries the ORIGINAL's sync bookkeeping (cursor, outbox,
-            // per-row seqs) verbatim — a restored store must not pair with
-            // the production mirror until that state is deliberately
+            // carries the ORIGINAL's sync bookkeeping (the local-only set,
+            // these three among it) verbatim — a restored store must not pair
+            // with the production mirror until that state is deliberately
             // reconciled (the A4-fence posture; runbook step 6).
             let syncTables = ["sync_state", "sync_outbox", "sync_row_seq"]
             for table in syncTables {
