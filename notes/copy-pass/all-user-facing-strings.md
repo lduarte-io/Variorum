@@ -100,7 +100,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\(notes) note\(notes == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:129` (templated)
 - `"finished"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:130`
 - `"unfiled"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:208`
-- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:1445`
+- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:1442`
 - `"\(multiCount) notes selected — the Tag, Untag and Delete doors above act on all of them."` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:294` (templated)
 - `"Open Book"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:306`
 - `"Open this book — a double-click on the row does the same"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:311`
@@ -118,7 +118,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Bookcase"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:178`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:398`
 - `"Pool"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:180`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:400`
 - `"Snippets"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:184`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:401`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:406`
-- `"this note"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:929`
+- `"this note"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:926`
 - `"Close this row — the note itself is untouched"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:740` (tooltip)
 - `"Toggle Star"` — `App/Variorum/Variorum/Features/Stars/StarsModel.swift:117`
 - `"Star"` — `App/Variorum/Variorum/Features/Stars/StarsModel.swift:118`
@@ -312,9 +312,9 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"No tags yet — create one in Settings"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:456`
 - `"in \(PoolNaming.title(home))"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:551` (templated)
 - `"Drag into an open editor — a copy with lineage; ⌥ carries the whole fan"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:562` (tooltip)
-- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:706`
-- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:719`
-- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:727` (templated)
+- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:705`
+- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:718`
+- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:726` (templated)
 - `"Pool"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:308`, `App/Variorum/Variorum/Features/Pool/PoolSection.swift:105`
 - `"Add to Book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:417`
 - `"add to book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:534`
