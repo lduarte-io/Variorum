@@ -1119,13 +1119,36 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 | Row 10 and the press on a popover | the two MEASUREMENTS are written, `SplitStandingMeasurements`. PENDING |
 | The typing cost, what a change of pane lays out, the five SwiftUI lines | the instrument is written, `WaitingPaneCostMeasurements`. PENDING |
 | An existing pin that cannot stay as it is | ONE, and it is not one of the name line's: see "For the architect" |
-| Red on the old code | PENDING: eight reverts, named below before any of them starts |
+| Red on the old code | PENDING: eight reverts, BUILT and set aside (22:51 to 22:57), none has run |
 
 **The suites:** `notes/plans/vx-1397/u1b-suites.txt`, 292 types in six parts, made and checked by `u1b-suites-make.py.txt` (which says the rule). **The runner:** `u1b-run.zsh.txt`, V1435's with its watcher, dry-run against a stub; the exact commands are in its head. **The products:** `App/Variorum/DerivedData/vx1397-u1b-variants/`.
 
 | Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
 |---|---|---|
 | `clean` | `aa8f43109`, built 22:47 | `66b199346bffdf1c` · `123b9e34c2ede153` |
+| `flip-off` | the same with its revert, set aside 22:51 | `125f882bcfd5c903` · `9428218c1db39619` |
+| `find-gate` | the same, 22:52 | `403ea0836eca5fe0` · `9a2d8fca7bdcb54e` |
+| `place-write` | the same, 22:53 | `3c83738a155a5e76` · `65a9193e20d017a6` |
+| `place-takes` | the same, 22:53 | `d9e2923d8a405f6d` · `67ec56db1d72325c` |
+| `place-read` | the same, 22:54 | `ab450d151e8f0260` · `9f99353bff8d487c` |
+| `place-blocks` | the same, 22:54 | `5f3f22124e75055a` · `525928bb7f217c68` |
+| `rules-1` | the same, 22:55 | `cef873fac99942f3` · `d1698ca23401b46b` |
+| `rules-2` | the same, 22:57 | `3d8fb3612772c89d` · `6be8d9ecff7da628` |
+
+**No revert is in the tree** (undone at 22:57, `git diff` empty), and `DerivedData/vx1397` holds the clean tree's build again.
+
+**READY, as one claim or as two.** The clean run first; the reverts only after its part 1 is green. No freeze is expected: the pages beside a note are V1435's fixed ones, and the runner has its watcher all the same.
+
+| Turn | Types | `@Test` | Minutes | The Mac |
+|---|---|---|---|---|
+| Part 1: this batch and what it stands on | 15 | 70 | 15 | quiet, in front |
+| Part 2: the measuring suites | 2 | 5 | 9 | quiet, in front, nothing else running: the ruling's condition (ii) is read here |
+| Part 3: existing types that judge a time, and the tour's | 17 | 134 | 5 | quiet, in front |
+| Part 4 · Part 5: the rest | 127 · 129 | 776 · 881 | 11 · 11 | in front; may run beside builds |
+| Part 6: red for U3 | 2 | 3 | 7 | in front |
+| The eight reverts | the batch's own | | 20 | in front |
+
+*(The minutes are the earlier runs' own seconds for the types that have run before, and a guess from their waits for the seven that have not.)*
 
 #### What is built, and the readings it rests on
 
@@ -1160,7 +1183,7 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 #### The reverts, named before any of them starts
 
-Each is one edit to the committed tree, built, its products set aside under its name, and undone with `git checkout -- App/Variorum/Variorum` before the next. A fresh session that finds such an edit in `git diff` undoes it.
+Each is one edit to the committed tree, built, its products set aside under its name, and undone with `git checkout -- App/Variorum/Variorum` before the next (`notes/plans/vx-1397/u1b-reverts.py.txt` makes each edit). A fresh session that finds such an edit in `git diff` undoes it.
 
 | Products | The edit | What must go RED |
 |---|---|---|
