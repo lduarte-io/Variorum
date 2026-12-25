@@ -2287,7 +2287,7 @@ second session took the unit over on 2026-12-24 at 19:39 for the build, and its 
 |---|---|
 | F1 · The design, proposed (the fork reserved for the architect) | DONE (`be3f04fc7`), and ruled: §10.9, nine rulings (`a9c949e9b`) |
 | F2 · The fix, in the shelf's layout rule, the shelf and the box's face | BUILT (`bf9438f34`; compiled in F5), as ruled. READ in the turn: the settled height is today's (248 on both trees), and the recorded tap shows one motion, behind the shell's band for a moment |
-| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | BUILT (`03a737a2e`, `32a58d4e1` and this row's commit; compiled in F5), RUN in the turn. The pin is `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`; the hosted suites are `MobileShelfOpeningRuleTests` and `MobileShelfOpeningTests` (`VariorumMobileTests/MobileShelfOpeningTests.swift`); the self-failing suite is off the branch. **The pin's rise test is RED on today's tree (542 then 248, four taps of four) and GREEN on the fix; the hosted rule the same (434 then 247).** Two tests are red on BOTH trees and hold nothing yet: `testHerWordsAndTheCaretStandThroughARise` and `theOpenBoxFollowsHerBooksAndHerTextSize`. Their mend is a ruling's |
+| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | BUILT (`03a737a2e`, `32a58d4e1` and this row's commit; compiled in F5), RUN in the turn. The pin is `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`; the hosted suites are `MobileShelfOpeningRuleTests` and `MobileShelfOpeningTests` (`VariorumMobileTests/MobileShelfOpeningTests.swift`); the self-failing suite is off the branch. **The pin's rise test is RED on today's tree (542 then 248, four taps of four) and GREEN on the fix; the hosted rule the same (434 then 247).** Two tests are red on BOTH trees and hold nothing yet: `testHerWordsAndTheCaretStandThroughARise` and `theOpenBoxFollowsHerBooksAndHerTextSize`. Their mend is briefed (§10.12), proposed (§10.13) and ruled on (§10.12's rulings) |
 | F4 · Ledger row 14 (test code only) | BUILT (`03a737a2e`; compiled in F5). The look-up and the holds' check ran in the turn, in the pin and in the recorded tap; launch 7's check has not run. One look-up for both fields (`fieldOnThePage`, in the shared case, for all four UI suites); the holds' own check (`theHoldsWereHeard`) at every reading of them; the no-keyboard check asked at each door a launch presses, launch 7's Library press among them |
 | F5 · `build-for-testing`, the UI scheme and then the hosted one | BUILT 2026-12-24 on this row's commit, one at a time, no other build running on the machine at either start, 43 GB free. `TK2SpikeUITests`, 19:59:24 to 20:00:03: `** TEST BUILD SUCCEEDED **`, exit 0; the quiet run file made again from it. `VariorumMobile`, last, 20:00:03 to 20:00:23: `** TEST BUILD SUCCEEDED **`, exit 0, the hosted tests in the app. No warning in this unit's files. Earlier the same evening both had been green once, after one failure of the hosted scheme (exit 65, `MobileShelfOpeningTests.swift:40`, "cannot convert value of type 'Any' to expected argument type 'CGFloat'"), mended. The device is still shut down |
 | F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | RUN AND RECORDED 2026-12-24 ("The turn's readings"): five runs, 21:18:13 to 21:26:03, the device shut down and the claim released at 21:26:12. The pin's rise test red on today's tree and green on the fix; the three existing suites green on it (66 of 66); one tap recorded and measured. **Step 5, the whole tap suite, NOT RUN:** the pin's class came back red on the fix by its words test, red on today's tree too, and halt 2 was kept. *Part A, before it:* the four builds, one at a time, no other build running on the machine at any start, 48 GB free. *The reverted tree* (named in this table and pushed first, `5a5d7e724`): `TK2SpikeUITests` 20:16:35 to 20:16:53, `VariorumMobile` 20:16:53 to 20:17:01, each `** TEST BUILD SUCCEEDED **`, exit 0; cloned to `Products-reverted`, the clone equal to its source by `diff -rq`. *The fix, restored from its commit:* `TK2SpikeUITests` 20:17:19 to 20:17:33, `VariorumMobile` 20:17:33 to 20:17:40, each `** TEST BUILD SUCCEEDED **`, exit 0. The quiet run file was made again after each UI build. The `cmp` line: "two different apps". Two binaries can differ for reasons other than the code, so which is which was read too: the shelf's file was compiled again each time, and the app in `Build/Products` calls the fix's `boxMotion` once where the clone's never does |
@@ -2983,6 +2983,50 @@ LIVE STATUS that no log or record reads from it: the red runs' evidence folders 
 the new one, one `grep` shows its run file holds no absolute path back into `Build/Products`, and the hashes of
 the app's executable and of the test bundle in both folders are in your report. (c) You start no build before the
 architect's word on the proposal, and no run, boot or launch before you are resumed with a claim's end time.
+
+**The architect's rulings on the mend's proposal (2026-12-24, before its build).** The proposal is §10.13
+(`cd70ece13`), read whole. Its reading of where the test's tap lands (131 points past the word's end, on its line,
+inside the field) and its cause for the text size (the size put on a window's traits, which the shelf never reads)
+are accepted as traced; which of its four candidates moves the caret stays SUSPECTED until the turn. Each ruling
+below binds the build.
+
+1. **The reading: ACCEPTED.** One test in a class of its own, `MobileCaptureBoxCaretUITests`, six taps, judging no
+   place, on both trees, with the simulator's own recording beside that class alone. One condition: **the two
+   pictures after each tap must outlive a run that passes.** The build's closeout says how they are kept and with
+   which command they are taken out of the run's own bundle, shown by reading before the turn. If that cannot be
+   shown, the recording is the reading's picture, and the rest after each tap stays a second or more so that the
+   clip shows the caret before the letter.
+2. **The words test holds her words and "xKept.": ACCEPTED,** as the brief asks (the caret where the same tap puts
+   it on today's tree). The test names it as today's place and not the place a writer would want, with this record
+   as its one pointer, and its comment says its limit: on the real keyboard it cannot see an opening that throws the
+   caret to the start; the hosted caret at 7 holds that. **After the turn, a second small edit, on the architect's
+   word first:** if the reading says the tap was the test's (c or d), the tap and the expectation change as
+   proposed; if it says a folded box does place the caret by the finger on a word (tap 5), the test's tap moves onto
+   a word, so that the real keyboard's test can see a caret thrown. The gate's turn reads either.
+3. **The reading's class comes off the branch once its readings are recorded.** It judges nothing, so it is an
+   instrument and not a pin. Its commit is cited here, and by the ticket if the reading makes one. The same hand
+   that makes the second edit takes it off, before the ladder.
+4. **The size by SwiftUI's environment: ACCEPTED,** with the PREMISE as proposed, and the test's comment saying
+   what it does not show (that the phone's own setting reaches that environment). The existing
+   `theWritingRoomHoldsAtTheLargestTextSize` and its comment are not edited (ruling 8 of §10.9): ledger row 18 is
+   shown by the lines on file and is a ticket at close, which carries the comment's two claims and the one-line
+   check of the hosting controller's own traits.
+5. **The reading runs on the fix too: ACCEPTED.**
+6. **The turn: 25 minutes are asked for, eleven tests on each tree, nothing timed, the halts as proposed.** It is
+   run by a FRESH runner: the proposing session stood near 385 thousand tokens at its report, so it ends at
+   "built". It writes the turn's commands, under "#### The stage turn, in order" in §10.13, for a runner who has
+   read §10.11's terms and halts, §7's bullet for the fifth lead's takeover, and §10.13, and nothing else.
+7. **The hashes are three a folder:** the app's executable, `VariorumMobile.debug.dylib` and each test bundle. In a
+   Debug build the executable is a stub, so the library's hash is the one that must differ between the two trees;
+   the READY says so to the stage holder in those words.
+8. **Small things, accepted:** the header's sentence in `MobileCaptureBoxRiseUITests.swift` is corrected with the
+   mend; `vm-296-rise-frames.py` gains the caret's x. **Not this session's:** `MobileQuickNote.swift`'s comment
+   that a tap anywhere lands the caret is an app file's. If the reading shows the box's own tap gives a caret
+   without a place, it is corrected in the closeout's final comment pass, the fix having touched that file.
+9. **The order at stop 2.** The test code is committed and pushed before the first build. The revert is named in
+   LIVE STATUS, committed and pushed, before it is applied; "no revert is in flight" after the fix is back. The
+   report at "built" has the four `** TEST BUILD SUCCEEDED **` lines with their times, the `grep` on the new run
+   file, the hashes of ruling 7, the tests counted from the built bundles, and the exact minutes of the turn.
 
 ### 10.13 Unit F — the two tests' mend: the implementer's closeout
 
