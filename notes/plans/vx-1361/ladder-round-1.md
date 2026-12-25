@@ -399,3 +399,21 @@ done
 | `BookcaseDropLightTests.aGatheringLightsOnlyWhereTheDropWouldWrite` | 5 | "its tag, hidden: the row stays dark"; "…: lights true, the drop writes false" for four gatherings |
 
 Green on both sides, by design: `aDropWhoseDragEndsBeforeItsActionStillLands`, `anAISectionRowLandsWhereItsLineShowed`, `aRefusalThatHadWordsKeepsThem`, the two blanks' case, `aBooksRowTakesANotesTokenThroughItsOneHandler`. A red that says "is the list's" is the premise and not red on old; so is one of the AI section's that says "it is laid out", "all in view" or "each change is a row". Every number here was read off screen on the old library; a pin green in the leg is hollow: recorded, never "fixed".
+
+## THE WINDOW AND RED ON OLD, AS RUN (the orchestrator's hands; 2026-12-24 19:46; the full record is THE LADDER in `notes/plans/fixes/vx-1361-drags-and-doors.md`)
+
+Main (`6ad788f43`) was merged into the branch at 19:00:48, between the AI section's fix and the round's one build (19:08:13, from `1e3f35094`). On that build, each leg the gate for the next:
+
+| Leg | The run's own line | Reading |
+|---|---|---|
+| P0 | "✔ Test run with 61 tests in 8 suites passed after 88.694 seconds." | 61 executed, 61 passed |
+| F1 | "✔ Test run with 218 tests in 35 suites passed after 138.838 seconds." | 218 executed, 218 passed |
+| F2 | "✔ Test run with 702 tests in 115 suites passed after 210.690 seconds." | 700 executed, 700 passed; 2 skipped by their own knob |
+| O1, the five files back to `d0116a962`'s, in place | "✘ Test run with 61 tests in 8 suites failed after 88.780 seconds with 40 issues." | 61 executed, 54 passed, 7 failed: exactly the 7 predicted, by name and by issue count |
+
+The five files were restored at 19:45:03 with an empty diff. Evidence: `App/Variorum/DerivedData/vx1361-r1-w/` (ignored by git). **Not walked:** nothing of this round has met the running app; its rows are in the third walk's kit.
+
+## THE ORCHESTRATOR'S OWN DISPOSITIONS (findings 2, 7 and 8)
+
+Recorded in THE LADDER of the plan file: finding 2 and finding 7 corrected in place in CLOSEOUT — WHAT SHIPPED (the grips' three roads; where the run's sentence is not yet true, by surface), finding 8 noted on VX-15. Finding 4's cure was taken by the publishing run into its drops batch. Finding 11's cure (a grip that loses its drag) is a ticket owed at the closeout, for both of its cases.
+
