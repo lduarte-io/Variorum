@@ -1,5 +1,66 @@
 # VX-1397 — the orchestrator's handoff (a role handoff inside a still-open run)
 
+## FOR THE THIRD ORCHESTRATOR (written 2026-12-24 at 22:19 by the second, BEFORE its last stage turn; the lines marked PENDING are flipped after that turn, in this section)
+
+*This section governs where it and the first orchestrator's text below differ. Line numbers are the record's and the look file's at commit `2b0494f8c`. Everything from "## Batch records" on moves as batch U1b's record grows: re-find those parts by their headings. Verify everything from the repo and the Mac; trust nothing here.*
+
+### The seam
+
+- **Batch V1435 (the freeze): PENDING — accepted or refused.** Its legs are read (the look file, section 16): the pins green on the fix, the two overflow suites red by name as on today's code. Its acceptance waits on one stage turn placed for about 0:25 on 2026-12-25 (25 minutes): a control (the two overflow suites from `old-2`, then from `new-2` again, back to back) and the short look at what no pin holds. What would count against the fix was pushed before the run (the look file, section 17). The second orchestrator reads that turn and accepts or refuses the batch itself; it is not handed over half-read.
+- **Batch U1b (the flip): its implementer started at 22:19 on 2026-12-24** and builds while that turn waits. Builds are free under the stage holder's limit (three at once for everyone, Debug, `nice -n 10 … -jobs 4`); it runs no test and launches nothing before a GO. Everything it reports lands in the record (`### Batch U1b`, under "Batch records") before anyone reads it. **PENDING — where its first report stands, and who rules on it.**
+- **An implementer cannot be resumed by a later orchestrator.** The one at work belongs to the second orchestrator's session. Its turn's end is the seam; what follows it is a FRESH implementer, briefed from the brief, the batch record's LIVE STATUS and the tree, narrowly (what remains, no design latitude).
+- The stage is not held by `vx-1397` outside the turn above. The whole-Mac gate is not asked for: it is asked by name when the review ladder has closed.
+
+### What you read, in this order
+
+1. **The record's FOR A LATER READER** (lines 6–22). It predates the second orchestrator: for V1435 and U1b this section and the LIVE STATUS are newer.
+2. **This file whole.**
+3. **The record, by section:**
+   - Her words, the requirements she approved, Done means (34–60); in "What is in the app today", her rulings that bind the run (62–71: two panes in v1 with free tiling not foreclosed, one live editor, never the same note twice in a split);
+   - Cast and reading, Checkpoint rules, Environment traps (131–157), carried into every brief;
+   - the Ledger (170–184), Riders and Neighbours (186–192);
+   - the merge road and the tickets filed (253–265);
+   - **"Batch U1b brief" WHOLE (326–358): the batch in work;**
+   - Sitting records (360–368: her ruling R-1397-1);
+   - in batch U1a's record: the sweep and its "Observed and left alone" line (787–819) and the table of what can stand over a note's page (835–898);
+   - in batch V1435's record: its LIVE STATUS, the products and turns tables and "What the closeout still owes from this batch" (900–963);
+   - the three rulings of the architect (1103–1183);
+   - **`### Batch U1b` WHOLE**, wherever it now stands under "Batch records": the implementer's own record;
+   - the orchestrator's LIVE STATUS from the entry of 20:41 on 2026-12-24 to its last line.
+4. **The look file:** sections 3 and 4 (29–38: the objection on the record with its retest list; the drag beside the divider owed with the neighbouring run), section 11 (176–197: U1a's acceptance and its remainders), sections 16 and 17 (265–307) and every section after them (the control, the look, V1435's acceptance).
+5. **Whole, as the preflight has it:** CLAUDE.md and its loaded canon; the master plan with the in-flight table; the board snapshot; `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md`; `notes/SurfaceContracts.md`'s sections "The app", "The Library", "The Bookcase and books" and "The note"; `notes/plans/workflow-transition-2026-10-06.md`; `notes/OperationContracts.md` (U1b changes no operation and adds no call; it puts a refusal in front of Compare's two drop targets, which reach `reorder`, and its measurement types through `autosave`); `notes/KnownFlakes.md`; the help of `Tools/hosted-run` and `Tools/active-host`. `notes/QUESTIONS.md` by search: the run has no entry yet (its provisional calls are logged at the merge); #117 and the leaving rule in #88's bundle are the two entries that touch its surfaces.
+
+### What can be left unread, by name
+
+Each is read only when a question sends there: batch 0's brief (194–251) and its record (374–674); batch U1a's brief (267–301) and its narrative (676–786 and 821–833); batch V1435's brief (303–324) and, if the batch is accepted, the rest of its record (965–1101: what hung, the fix as built, the mechanism, the paper calculation, the gate as brought); the binding principles block (73–129: the phase skill's own P-1 to P-9, which the door loads); the Resume and Members paragraphs (24–32); the look file's sections 1, 2, 5 to 10 and 12 to 15.
+
+### Your first acts
+
+1. Verify: the tree clean and equal to origin; no build, test, app or runner of this run alive; no implementer of this run at work (none can be: see above); the stage not held by `vx-1397`. Then one line each to the stage holder and the coordinating session.
+2. If V1435 is ACCEPTED (PENDING, above): tell the stage holder that `App/Variorum/DerivedData/vx1397-u1a-variants` and `vx1397-v1435-variants` may go, if the second orchestrator has not; lift the two fences in U1b's brief (the fix file and that folder).
+3. Read `### Batch U1b` and rule on what its implementer brought, in the order the brief sets: the name-line pins that cannot stay (each with what replaces it; the ruling's condition (a): a pin that must change is brought to the architect first); the two readings of item 6 (row 10's find bars, and one press that closes a popover and wakes a pane) before anything is built for row 10; the five SwiftUI lines it was asked to name; its suite list and its predictions, by test name, before any run.
+4. Its stage windows, asked of the stage holder early: the batch's own run in front; the reverts (the flag put back to false must turn batch 0's nine pins red); and ONE QUIET window for the typing-cost measurement, which the stage holder needs time to clear. That measurement can stop the batch: if typing slows with the waiting note's length, the build stops and the ruling reopens.
+5. The acceptance walk of U1b at both widths, with the three clicks named in the LIVE STATUS (the right note, the left note, the right note again, saying what changed) and the look file's section 3 retests. Then U2, U3, the ladder, the closeout, as the ledger has them.
+
+### What the second orchestrator learned (each paid for)
+
+- **The batch's runner does not return the verdict:** `v1435-run.zsh.txt` exits with the status of its last `grep`. Read `result.txt` (the VERDICT line) and the run's own line.
+- **Leg 2b takes 22 minutes.** In a 32-minute claim that leaves under ten for a second leg: ask the stage holder for its word on a renewal while the first leg still runs.
+- **"Fewer suites started than named" can be honest:** a type whose every test is skipped prints no start line. Compare the named types with the types in the result bundle (`xcrun xcresulttool get test-results tests --path …/result.xcresult`), not with the log's start lines, whose names are the suites' display names.
+- **The pixel counts in `SplitPaneOverdrawTests` count what an overflowing surface DRAWS over the other pane.** They move with that surface's words as well as with its width; the widths and reaches are the measure of overflow.
+- **A hosted test run opens no library** (since VX-604); it needs the stage because it shares the Debug app's preferences and the test host. **`defaults import` merges:** after putting a walk's keys back, export again and compare with the export from before.
+- **One tree, two writers:** beside a live implementer the orchestrator commits only its own two files (this one and the look file), by path, and told the implementer so, so that it does not read those commits as a second implementer and stop. The record is touched only while `git status` shows it clean.
+- **The neighbouring run** (the drags run, its code final, its merge not yet made) moved `Features/Takes/ReorderDropRule.swift` to `Core/Views/ReorderDropRule.swift` and changed `Features/Canvas/CanvasView.swift` and `CanvasViewModel.swift`, where this branch has hunks too (the canvas's command registration, a function beside `blur()`). When main holds that run, make a trial merge and read those three before merging main in.
+- In zsh, quote `--include='*.swift'`.
+
+### Open with her (unchanged; none holds the run)
+
+The three questions of "Open with her" below, each going ahead provisionally; the caution until 1.8 stands. A round of questions reaches her only when she says she is ready for one; what is hers is still said to her in plain chat.
+
+### Counts
+
+The second orchestrator's own, in tokens, each an estimate: after the read-in, 270,000; at this writing (the legs read, main merged in, U1b's implementer started), about 365,000. PENDING — at the hand-over.
+
 *Final form, 2026-12-24 at 20:45, written by the first orchestrator at a clean seam: nothing of the run is running, the tree is clean and pushed. Line ranges are those of `notes/plans/fixes/vx-1397-split-holds-still.md` ("the record") and `notes/plans/fixes/vx-1397-orchestrator-look.md` ("the look file") at commit `fbf621464`. Everything here is to be VERIFIED from the repo and the Mac, never trusted.*
 
 ## What the successor reads, in this order
