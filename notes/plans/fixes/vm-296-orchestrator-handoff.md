@@ -20,8 +20,11 @@ has taken over.**
   closing block, `340a1cf61`), written and built on both trees (`8338601eb`; the sixth lead checked the tip, the
   clean tree, the test change against the rulings, and the hashes: the app's code library `9501451cef914b9c` on the
   fix and `6325aeb37d7a81d0` on today's tree, the UI test bundle `ef1194e503c61aaa` in both). No test has run.
-  **The second pass's turn: PENDING**, placed by the stage holder at about 0:55 on 2026-12-25, READY by 0:45; the
-  runner's brief is §10.17. The seventh lead reads §10.16's last section to see whether it ran and what it read.
+  **The second pass's turn: RUN AND READ, 2026-12-25, 00:02:37 to 00:13:16.** Two tests on each tree, each as
+  predicted: the pin red on today's tree and green on the fix again; the words test green on both, the next
+  letter at the finger. The readings are under "#### The second pass's readings" in the record's §10.16, and the
+  architect's rulings on them under those ("The architect's rulings on the second pass's readings"). The stage
+  holder has each run's own line.
 - **Three notes from the builder at "built".** (1) One pushed commit, `8ad5fc1c4`, carries the wrong message: it
   says it names the revert and holds the deleted reading's file and some status rows; history is not rewritten,
   and §10.16's LIVE STATUS says what it holds. (2) The two hosted test bundles' hashes stand in the other folder
@@ -30,9 +33,8 @@ has taken over.**
   have not run since; ledger row 19 now names them for the gate's turn beside the whole tap suite.
 
 *What is left, in order.*
-1. **If the second pass's turn has not run or is not read:** READY as §7's newest bullet lists it; on the GO the
-   orchestrator takes the claim itself and resumes or starts the runner of §10.17; each run's own line to the
-   stage holder; the readings ruled under them in §10.16.
+1. **Done 2026-12-25:** the second pass's turn run, read and ruled (the record's §10.16), each run's own line
+   sent to the stage holder.
 2. **The control her report asks for (ledger row 20), before the ladder closes.** Measuring code only, a FRESH
    implementer, its proposal first, its brief written into the record as §10.18 before it starts. The sixth
    lead's thinking, which is not a ruling: a plain field outside the app's shell on the same simulator, read from
@@ -106,7 +108,7 @@ and out and the builder's reports, about 15,000; the rest in checks of the tree,
 *The sixth lead's context, by its own log:* about 304,000 after the kickoff, the permission, this file's blocks,
 the record's sections and the master plan whole; 332,000 at the takeover (23:31); about 462,000 at 23:42, after
 the two contract sections, §3.11 to §3.13, her page, the answer to her report, the brief, the rulings and the
-memory note. It asked for a successor then and carries only the second pass's turn. The second pass's builder
+memory note. It asked for a successor then and carries only the second pass's turn. About 503,000 at the hand-over (00:15 on 2026-12-25), the turn read and ruled. The turn's runner stood at about 178,000 and is not to be resumed. The second pass's builder
 stood at about 192,000 at its proposal and about 244,000 at "built"; it is not to be resumed.
 
 **READY FOR A SIXTH LEAD AT THE SEAM "THE MEND'S TURN RUN AND READ", written 2026-12-24 22:08, before that turn.
