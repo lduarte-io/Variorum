@@ -261,6 +261,14 @@ private func handing<T>(_ storage: NSTextStorage, to build: () -> T) throws -> T
 struct MeasuringListeningTests {
     private static let repeats = 3
 
+    /// All three, or the ones named in `MEASURING_RIGS` (a comma between them), so that a run can go on without a rig that
+    /// ends the host.
+    private static let rigs: [Rig] = {
+        guard let named = ProcessInfo.processInfo.environment["MEASURING_RIGS"] else { return Rig.allCases }
+        let names = named.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        return Rig.allCases.filter { $0 == .stock || names.contains($0.rawValue) }
+    }()
+
     // MARK: The experiment
 
     /// One edit set through the three rigs, three times each, turn about, so that what one run leaves in the process is
@@ -268,8 +276,9 @@ struct MeasuringListeningTests {
     @Test(arguments: RigEdits.allCases)
     func theThreeRigsTakeTheSameEdits(_ edits: RigEdits) async throws {
         var runs: [Rig: [RigRun]] = [:]
-        for _ in 0..<Self.repeats {
-            for rig in Rig.allCases {
+        for turn in 1...Self.repeats {
+            for rig in Self.rigs {
+                Self.keep("now: \(edits.rawValue) | \(rig.rawValue) | \(turn) of \(Self.repeats)")
                 if let run = try await Self.run(edits, in: rig) { runs[rig, default: []].append(run) }
             }
         }
@@ -278,7 +287,7 @@ struct MeasuringListeningTests {
             #expect(again.reading.firstDifference(from: stock.reading) == nil,
                     "the stock rig gives one reading every time, or nothing can be compared with it")
         }
-        for rig in Rig.allCases {
+        for rig in Self.rigs {
             guard let mine = runs[rig], let first = mine.first else {
                 Self.say("\(edits.rawValue) | \(rig.rawValue) | COULD NOT BE MADE")
                 continue
@@ -544,10 +553,15 @@ struct MeasuringListeningTests {
         "(\(one.range.location),\(one.range.length)) \(one.old.debugDescription) to \(one.new.debugDescription)"
     }
 
-    /// One line, printed and kept in the host's Documents folder.
+    /// One line, printed and kept.
     private static func say(_ line: String) {
-        let line = "rig: \(line)"
-        print(line)
+        print("rig: \(line)")
+        keep("rig: \(line)")
+    }
+
+    /// One line in the host's Documents folder: it is there whatever ends the run, and its last "now:" names the rig a
+    /// host died in.
+    private static func keep(_ line: String) {
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = folder.appendingPathComponent("measuring-rigs.txt")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

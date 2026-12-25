@@ -110,10 +110,11 @@ enum MeasuringRehearsal {
     }
 
     /// Every place but the two of SwiftUI's is reached from a timer, so that this function's own task is not the one that
-    /// is asked. The line that says the app still runs is a timer's too.
+    /// is asked. The line that says the app still runs is a timer's too. Three seconds first, so that the fence has said
+    /// its line and the shell stands before a stop that may end the app.
     private static func fireTheStop(from place: StopPlace, in session: AppSession) {
         MeasuringLog.say("stop check, \(place.rawValue): asked for")
-        soon {
+        soon(3) {
             switch place {
             case .timer: fire(from: place)
             case .task: Task { fire(from: place) }
@@ -144,7 +145,7 @@ enum MeasuringRehearsal {
         EditorAssertionSeam.fire("the stop's own check, from \(place.rawValue)")
     }
 
-    private static func soon(_ seconds: TimeInterval = 0.5, _ act: @escaping @MainActor () -> Void) {
+    private static func soon(_ seconds: TimeInterval, _ act: @escaping @MainActor () -> Void) {
         _ = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
             // A timer made on the main thread fires on it.
             MainActor.assumeIsolated { act() }
