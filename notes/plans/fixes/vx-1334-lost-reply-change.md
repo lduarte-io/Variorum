@@ -1626,3 +1626,4 @@ This table is the state at the opening. What came out is appended below it, unde
 - **Not pinned.** No suite covers this text; nothing would turn red if the format changed.
 - **For turn 3's reader:** with rows compared, `echoes compared` is now followed by ` (` and not by a comma. A search for `echoes compared, ` finds only the lines where nothing was compared; search for `echoes compared`.
 - **Rows:** the line FIXED (no red-on-old pin, by the brief: a log line's wording, not a bug). Nothing DISMISSED, nothing DEFERRED, no PROVISIONAL, no question. Captures: none, by the brief (no app launched). Nothing was found outside the batch.
+- **Correction to the first bullet's count of the comment:** the comment over the block is two lines out and three in (its first line stands). With the code's one out and four in, that is the 3 out and 7 in.
