@@ -497,7 +497,7 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 
 **Green on both sides, three guards:** `RawErrorSweepTests.theFinderBites` · `RefusalFaceWordsTests.aRefusalThatHadWordsKeepsThem` · `RefusalFaceWordsTests.theSharedRoadsAnswerAsTheyDid`.
 
-## THE WINDOW, IN OUTLINE (made exact after the build)
+## THE WINDOW, IN OUTLINE (replaced by THE WINDOW PLAN, at the end of this record)
 
 - **P0**, the five suites alone, 42 tests by reading: `RawErrorSweepTests` (2) · `RefusalFaceWordsTests` (11) · `CaptureMicrosyntaxDoorTests` (14) · `QuickEntryFileWithoutOpeningModelTests` (7) · `QuickNoteParkTests` (8).
 - **F1**, the pins of the table above, the seven wording suites among them, with `TagsRefusalWordsTests`, `ImportFacesTests`, `CRLFImportDoorTests`, `SidebarImportDropTests`, `SnippetsDropTests`, `CaptureTagDoorsTests`, `CaptureMicrosyntaxTests`, `LaneMoveFacesTests`, `NewNoteInBookTests`, `QuickNoteTests`.
@@ -517,11 +517,15 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 | S1 | Every hunk read as a compiler would, product and tests | DONE 2026-12-24 15:37. It found no line that will not compile, and the build found two, both in the tests (S5) |
 | S2 | The pins read as a reviewer would; the sweep's list against its own patterns | DONE. No pin found that cannot fail, or fails for another reason |
 | S3 | The mends | ONE, in the copy list (two places); no line under `App/` changed |
-| S4 | The left-windows scan as a print-only program over the tree | DONE 16:38: 925 files, 346 make a window, 0 tests uncovered, nothing unparsed. `RefusalFaceWordsTests` and `RawErrorSweepTests` make no window |
+| S4 | The left-windows scan as a print-only program over the tree | DONE 16:38, and again on the built tree: 925 files, 346 make a window, 0 tests uncovered, nothing unparsed. `RefusalFaceWordsTests` and `RawErrorSweepTests` make no window |
 | S5 | **The fixed state built** into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", exit 0, ended 2026-12-24 16:55:47** (begun 16:48:19), from `c73df1045`. Two builds before it failed on one error each, test target only: 16:38:37 to 16:42:39 (mended `c69a23b45`), 16:43:21 to 16:47:58 (mended `c73df1045`). Logs `bft-b5-fixed-1.log` to `-3.log` |
-| S6 | The table renamed on a real in-memory store, headless (O-1361-11) | NEXT. If the store refuses it, the four pins' rig changes and one more small build follows |
-| S7 | The four core-package suites by filter | after S6 |
-| S8 | The DEBUG-only text sweep, the exact WINDOW PLAN, O1 | after S7 |
+| S6 | The table renamed on a real in-memory store, headless (O-1361-11) | DONE 16:57. The store takes it, so the rig stays as written ("The rename" below; `probes/refusal-rig-offscreen.txt`) |
+| S7 | The four core-package suites by filter | DONE, GREEN, 17:04:33: "✔ Test run with 6 tests in 2 suites passed after 15.437 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.599 seconds.", exit 0. All 11 of their tests; log `core-b5-pins.log` |
+| S8 | The DEBUG-only text sweep | DONE. Against the batch's start only line numbers differ, all for the word `_`, an argument without a label. Against main (`e76b976bc`) the new entries by name and file are batches 1 to 4's, each the same `_`. None is a DEBUG name |
+| S9 | The exact WINDOW PLAN and O1's part | DONE (THE WINDOW PLAN, below) |
+| S10 | The window, the old state in place with batch 4's, the way back, the walk | PENDING the orchestrator |
+
+**What a fresh session does next:** nothing under `App/` before the orchestrator's word; then part 4 of THE WINDOW PLAN.
 
 **The two errors the reading missed.** (1) A local function inside a main-actor closure does not take the closure's isolation, so its call of the page model's initializer was refused; it says `@MainActor` now, as other suites' do. (2) A closure whose only `try` stands inside `#expect` is taken for one that does not throw; the read stands before the expectation now. Neither changes what a pin asks.
 
@@ -539,19 +543,148 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 ## WHAT IT FOUND
 
 1. **The copy list, two places** (`notes/copy-pass/all-user-facing-strings.md`): the bullet of the undo label "Import" pointed at the import's old line, and a second "Import" bullet at a line whose code left that file (it is the open panel's button, in `DocumentImporter.swift`). MENDED. The record's B5 row claimed more than was done and is corrected in place.
-2. **The table of standing source pins above covers the hosted target only.** Four suites of the core package read the Mac app's sources too: `MCPWireNeutralityTests` (it reads `OpsRefusalCopy.swift` by name), `MCPProviderNeutralityTests`, `UndoLabelVocabularyTests`, `OutflowRetirementTests`. By reading the diff trips none: no pronoun and no provider's name in a new literal, no undo label changed, no retired column named. No hosted leg runs them.
+2. **The table of standing source pins above covers the hosted target only.** Four suites of the core package read the Mac app's sources too: `MCPWireNeutralityTests` (it reads `OpsRefusalCopy.swift` by name), `MCPProviderNeutralityTests`, `UndoLabelVocabularyTests`, `OutflowRetirementTests`. By reading the diff trips none: no pronoun and no provider's name in a new literal, no undo label changed, no retired column named. No hosted leg runs them; they are green (S7).
 
-## WHAT READING COULD NOT SETTLE
+## THE RENAME, AND THE PINS OFF SCREEN
 
-- **The store with a table taken away.** Nothing in the repo renames a table under a finished schema. SQLite rewrites every trigger, the search view and the foreign keys that name it, and refuses the rename if one of them does not parse. If it refuses, the four tests that take a table away (`aFileTheStoreCannotTakeIsSkippedInWords`, `aBookcaseActTheStoreCannotDoSaysThePlainSentence`, `aBookPagesActTheStoreCannotDoSaysThePlainSentence`, `aBookPageThatCannotBeReadSaysSo`) stop at the rename on both sides, with an error that names a trigger or a view and not a face. That is a red for the rig's sake, visible only at run time. The other way to the same fault, if it is needed, is `DROP TABLE` with foreign keys off, or a store closed under the model.
-- **How long the type checker takes** over the sweep's `groups` literal and the sentence that says a count is off. Both are typed; each would be split in two if the compiler complains.
+- **The store takes the rename.** Each of the seven tables the pins take away was renamed on an in-memory store with the finished schema. SQLite rewrote the views and triggers that name it (2 to 28 of them), and the next read of it threw "SQLite error 1: no such table: …". So the four pins fail on the old state for the store's own text on a face, the fault they name.
+- **The pins' own bodies,** taken from the four test files that make no window, ran in the same print-only program against the built app library: 35 tests, every case, all as they ask. That is a reading, not the hosted run.
+- **The sweep's own code over the old state's files** answers the 26 issues O1's table has, file by file, with batch 4's three old files in place too.
+- **The type checker** took the sweep's list as it is.
 
-## FOR PART 2
-
-1. The four package suites by filter (`swift test --filter`), headless, no stage.
-2. The rename asked of a real in-memory store first, before a stage slot is spent on it: a throwaway package test or a print-only program, if the orchestrator allows it at BUILD FREE.
+**Machinery.** One compile at a time, at `nice -n 10`. Two builds of the app failed and one stood (S5); two small compiles of the print-only program; one of the scan's; one cold build of the core package (`.build`, 2.2 GB, ignored). **One slip:** the first small compile of the print-only program (16:56:45 to 16:57:10) began while the count of builds read 3, not 2 or fewer. The command printed the count and did not wait on it. Every other start waited. No debugger, sampler or tracer; no stage claim; no app started. The program's preference file was removed.
 
 ## FOR THE ORCHESTRATOR (none built)
 
 - **#127(f)** in `notes/QUESTIONS.md` still says a capture of nothing but tokens files nothing and the box clears. P-1361-B5-1 and -2 take its other form. At the merge.
 - **`notes/SurfaceContracts.md`** says nothing about a capture of tokens alone, so its microsyntax line gains a clause at the merge and loses none.
+
+## THE WINDOW PLAN (exact; every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
+
+**1. The products.** FIXED: `App/Variorum/DerivedData/vx1361-b3`, built from `c73df1045` (every commit after it is `notes/` only: `git diff --stat c73df1045 HEAD -- App Sources Package.swift` prints nothing). It holds batches 1 to 5. The app's and the test bundle's signatures verify, and both hold this batch's words. OLD: the same folder, in place, only at the orchestrator's word (part 4).
+
+**2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1361-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+own=(RawErrorSweepTests RefusalFaceWordsTests CaptureMicrosyntaxDoorTests
+  QuickEntryFileWithoutOpeningModelTests QuickNoteParkTests)
+pins=($own
+  DeadVocabularyTests VocabularySweepTests Phase13pCopySweepTests CopyRegisterPinTests StatusSeamVocabularyTests
+  VM61MacStatusSeamPinTests VM62MacRefusalWordsPinTests CommitVocabularyTests SnippetsVocabularyTests
+  NoLiteralColourTests ChromeLineLimitTests VM63MacWingBrainsHoistPinTests MCPWireRefusalSweepTests
+  RefusalTableConvergenceTests OpsRefusalTableIntegrityTests RawErrorWordsTests QuickEntryWingLabelTests
+  QuickNoteWingLandingTests WingChordsAndLabelDoorTests QuickEntryFileWithoutOpeningDeclarationTests
+  AddToBookMintTests BookRenameRepaintTests LeftWindowsCoverageTests TagsRefusalWordsTests ImportFacesTests
+  CRLFImportDoorTests SidebarImportDropTests SnippetsDropTests CaptureTagDoorsTests CaptureMicrosyntaxTests
+  LaneMoveFacesTests NewNoteInBookTests QuickNoteMintTests QuickNoteDoorTests QuickNoteWindowTests QuickNoteWordTests
+)
+rega=(
+  BlockGripDropLineTests BlockHighlightTests BlockHistoryPaletteDoorTests BlockSelectionRegistryTests
+  BlockSelectionRuleTests BlockTOCStatusTests BoardBlockSelectionTests BookDoorsEverywhereTests BookOwnFlushFirstTests
+  BookSealFlushFirstTests BookcaseBoardBrainTests BookcaseCensusMenuTests BookcaseCensusOverlayTests
+  BookcaseDragFaceTests BookcaseDropLightTests BookcaseGatheringCountTests BookcaseHintYieldsTests
+  BookcaseMastheadPopoverTests BookcaseOutsideWriteTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests
+  BookcaseStarredShelfBrainTests BookcaseStarredShelfDropTests BookcaseViewModelTests CaptureFocusReattachTests
+  CaptureHandOffTests CaptureHostsUndoFilingTests CaptureKeysTests CaptureLineEndingDoorTests
+  CaptureMicrosyntaxLineEndingTests CaptureOpeningFocusBoxTests CaptureOpeningFocusRuleTests CaptureTextViewKeyTests
+  CaptureTourFocusTests CaptureUndoHistoryTests CaptureUndoSyncTests CommandRouterTests CommentPanelFixLeg2Tests
+  CommentPanelGeometryRuleTests CommentPanelWordsTests CommentTextAreaMountedTests CompareCompositionTests
+  CompareViewModelTests ConfirmationsSettingTests DragPayloadTests GatheringRuleGateTests LifecycleFacesTests
+  MCPGatheringIconTests MCPNavigationTests MCPSharedIconClickTests MCPWingFacesTests MoveAndExecuteTests
+  MoveToShelfGateTests PaletteDerivationTests PoolTuckFaceTests PromoteAndPaletteTests QuickEntryBarTests
+  QuickEntryFileWithoutOpeningKeyTests QuickEntryOpeningScopeTests QuickEntryReturnFlightKeyTests
+  QuickEntryReturnFlightModelTests ReorderDropRuleTests SavepointCommitDoorTests SavepointNameAskTests
+  SavepointNameCopyTests SavepointNameFaceTests SavepointRenameDoorTests SavepointSealedDoorTests
+  SavepointTakesDoorTests SealDoorTests SealedBookMemberDoorTests ShelfModelTests SpawnAndBindLimbTests
+  StaleWriteIntentTests StatusCenterTests StatusToastCardsBandTests StatusToastEmptyBandRuleTests TakeCardDoorTests
+  TakesLandingTests TakesWordCountTests TimelineAndReadingsTests TitleSuggestionChipTests TourOfferCardTests
+  TrashConfirmEdgeTests TrashPoolHonestyTests TrashPurgeDoorsTests TrashPurgeSharedLayerTests TrashSurfaceTests
+  VX347CommitLeavesMountTests VX385PoolQuietReceiptTests VX889GatheringMintWingTests WingBookMoveDoorTests
+  WingOrderBrainTests WingSwitcherTests WriteBlockSelectionTests
+)
+regb=(
+  ArchivedBooksGroupTests ArchivedMarkTests ArrivalArmsTests AscentDoorTests AscentRoutingTests BindDoorTests
+  BookAnchorTests BookArchiveDeclarationTests BookArchiveDoorActTests BookArchivedLineTests BookArrivalsReviewTests
+  BookArrivalsTests BookAscentDeclarationTests BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests
+  BookCarryTests BookChooserOrderTests BookDragPayloadTests BookDropFaceTests BookDropLineRuleTests BookDropTests
+  BookEditHereRiderTests BookFilterBarTests BookFocusFoldTests BookFoldDisclosureTests BookIndexCarryAnchorTests
+  BookIndexCarryBlockTests BookIndexColumnHeightsTests BookIndexEditingTests BookIndexLandingTests BookIndexTakesTests
+  BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests BookLeavingRegistryTests BookLeavingSavepointTests
+  BookListAIMarksFaceTests BookListAIMarksHoldTests BookListAIMarksHostTests BookListAIMarksMountedTests
+  BookListModeRulesTests BookListMountedTests BookListPanelMountedTests BookListPanelRuleTests BookListPanelStateTests
+  BookListPanelWidthTests BookListRowsTests BookListSelectionTests BookListTagsSwitchPlaceTests
+  BookListTitleClickTests BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests BookMastheadModeRowRuleTests
+  BookMastheadMountedTests BookMastheadRowHeightTests BookMastheadSourceTests BookMastheadStableWidthsTests
+  BookMintArrivalTests BookMintLandingTests BookNamePerWingDoorTests BookNavigatorFollowTests
+  BookNavigatorViewedPairTests BookNoteBoxOpenDoorTests BookNoteStepTests BookOpenDoorMountTests BookOpenDoorRuleTests
+  BookOpenDoorShellTests BookOrderConversionTests BookOrderDialNamesTests BookOrderDialSavesTests BookOutlineCostTests
+  BookOutlineLandingTests BookOutlineRowsTests BookOutlineTravelTests BookOutlineViewedTests BookPanelActingTests
+  BookPanelBrainTests BookPanelDeclarationTests BookPanelMCPMarksTests BookPinBoundaryTests BookPinRegistryTests
+  BookPinStoreTests BookPlaceMemoryTests BookReadMintTests BookRedesignMountTests BookSearchChapterRowsTests
+  BookSearchTests BookSettingsArchiveRowTests BookSettingsSheetTests BookStateDoorsTests BookStructureModelTests
+  BookTagChordTests BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests BookViewDropGateTests
+  BookViewTests BookWindowRoadTests CalloutEmojiPickerTests CalloutSwatchTests CapabilityRegistryTests
+  ChapterDropLineTests ComesBackReceiptTests CompareLeavingSavepointTests ContextBarTests DeadGatheringFacesTests
+  DebugOracleTwoWindowTests DivergeDoorTests DocumentImportDoorTests DuplicateBookNameDoorTests DuplicateDoorsTests
+  EmptyBookFirstMintTests EmptyLaneDropTests IndexClickCaretTests IndexLandingCaretTests IndexTierMetricsTests
+  InlineEditorWidthReflowTests JournalBooksTests LaneDropLineTests LaneEditFacesTests LaneMintFacesTests
+  LanePlusFlashTests LaneReorderTests LaneTagsSwitchTests LanedCardDropTests LibrarySearchFaceTests
+  ListLaneRowDropTests MembershipChipGatheringRowsTests MembershipChoiceTests MintArrivalScrollTests
+  ModesSherlockMeasureTests MultiBookEditNoteRuleTests MultiBookEditNoteTriggerTests NavigatorReadRowsTests
+  NoteBoxCompositionTests NoteBoxGeometryTests NoteBoxSlotTests OutlineCollapseFaceTests OutlineExpandPageTests
+  OutlineFirstHeadingGapTests OutlineLandingTeardownTests OutlineRoomTests OutlineWritingSurfaceTests
+  OwnershipBadgeTests PageDomainTests PagePaginatorTests PagedAnchorReportTests PagedReadViewTests PaneBookBlurTests
+  PaneFocusCatcherTests PaneHeldModeTests PaneLayoutTests PaneLineMetricsScopeTests PaneMountTests PaneSplitDoorTests
+  PaneSplitModelTests PaneUnmountTests RemoveReleaseDoorTests ScrubAndOutlineTests SearchBandQuoteBesideATagTests
+  SearchFoldedWordsRoutingTests SharedMarkDoorTests SidebarNoteBoxDoorFacesTests SidebarNoteBoxTakesCellClickTests
+  SpreadBookViewTests TagMatchListOverPageTests TagPathHeadingIdentityTests TourClosingCardTests
+  TourEndCardAsideGateTests TourEndCardTests TourEngineTests TourEntryTests TourPoolTuckTests TourScriptTests
+  TourSpotlightTests TutorialBookShapeTests TutorialBooksLessonTests TutorialBooksRitualTests TutorialCurrencyTests
+  TutorialDeletionActsTests TutorialDoorTests TutorialFannedMatrixTests TutorialLibraryActsTests
+  TutorialLookingActsTests TutorialPrivacyChapterTests TutorialStructureActsTests TutorialTakesActsTests
+  TutorialWherePlacesActsTests TutorialWritingActsTests WingContentsArchivedWordsTests
+)
+own=(${own/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/})
+rega=(${rega/#/-only-testing:VariorumTests/}); regb=(${regb/#/-only-testing:VariorumTests/})
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-b5-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+`rega` and `regb` are together every suite of every test file that names a changed type, minus `pins`: `regb` where the file names one of the book page's (`BookStructureModel`, `BookViewModel`, `BookSearchModel`, `PagedReadModel`, `MembershipChip`), `rega` the rest (the Bookcase, the import, the two capture doors, the books' and the table's words). In two, so that each fits its own claim. **Left out:** `LibraryListFaceRigTests` (5), `MCPAsksWaitCaptureTests` (1), `MCPShareFacesCaptureTests` (1), which skip whole by their own knobs; and the 50 suites (299 tests) that only mount a page (`BookView`, `ShelfView` and their like) and name no changed type: the merge gate's whole run has them. The counts are of tests that execute, from the declarations with comments and strings taken out (a parameterized test counts once). Every name is a declared type; none is an XCTest class.
+
+**3. The legs on the FIXED state, in this order. P0 first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0**, the batch's own suites ALONE | `own` · 42 | "✔ Test run with 42 tests in 5 suites passed", no issue, no restart. The bodies of 35 of the 42 answered as asked off screen; the seven of `QuickEntryFileWithoutOpeningModelTests` were not in that program | ≈ 1 |
+| **F1**, the pins | `pins` · 233 | "✔ Test run with 233 tests in 41 suites passed" | ≈ 3 |
+| **F2a** | `rega` · 547 | "✔ Test run with 547 tests in 95 suites passed", none skipped | ≈ 5 |
+| **F2b** | `regb` · 1027 | "✔ Test run with 1027 tests in 190 suites passed", none skipped. 163 of the two lists' 285 suites are in no earlier leg of this run, so a red in one is asked first whether main shows it too | ≈ 9 |
+
+The minutes are from batch 3's 1008 tests in 8.7 minutes under load and batch 4's 825 in about 5. After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`.
+
+**4. The OLD state, in place, with batch 4's (O-1361-10), at the orchestrator's word.** With everything committed, and named in the plan first. Fifteen product files go back, and no test file:
+
+```zsh
+cd ~/dev/variorum-vx-1361; P=App/Variorum/Variorum
+for f in Registry/OpsRefusalCopy.swift Core/Views/CaptureLanding.swift Features/Readings/ReadingsViewModel.swift \
+  Features/Shelf/ShelfViewModel.swift Features/Shelf/QuickEntryBar.swift Features/QuickNote/QuickNoteView.swift \
+  Features/Import/ImportModel.swift Features/BookView/BookStructureModel.swift Features/BookView/BookViewModel.swift \
+  Features/BookView/BookSearchModel.swift Features/BookView/PagedReadModel.swift Features/BookView/MembershipChip.swift; do
+  git show 22f296d1f:$P/$f > $P/$f                                              # batch 5's twelve
+done
+for f in Features/Editor/BlockDecor.swift Features/Canvas/CanvasView.swift Features/Canvas/CanvasViewModel.swift; do
+  git show 5601efc94:$P/$f > $P/$f                                              # batch 4's three
+done
+```
+
+Checked: `git diff --name-only 22f296d1f HEAD -- App/Variorum/Variorum Sources Package.swift` names the twelve and `BookView.swift` (one comment; it stays). The two lists share no file. No test names a symbol the fix added, so the old state compiles by reading. The way back: `git restore --worktree` of the fifteen, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1**, both batches' own suites on the OLD state | `own` with `BlockGripDropLineTests ReorderDropRuleTests CanvasUnplaceDragTests` · 53 | 53 tests in 8 suites. **Exactly 22 fail:** batch 4's six (its record, part 4) and batch 5's sixteen, by name in O1's table above. Batch 5's print a sentence, a raw error or an emptied box; batch 4's speak of a bar, a chip or a bank | ≈ 2 |
+
+Of the sixteen, `everyRawErrorSiteIsNamed` is read already: its own code over the fifteen old files answers exactly the 26 issues, 25 lines and one count. The other fifteen are predictions. A pin green here is HOLLOW: recorded, never "fixed".
+
+**≈ 20 minutes of legs in all, and the walk ((g) above).**

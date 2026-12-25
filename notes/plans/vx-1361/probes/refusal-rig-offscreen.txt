@@ -11,7 +11,7 @@ swapped for ones that print. These are readings, not the hosted run.
 
 It left one small preference file named for the program; removed.
 
-What it answered (2026-12-24, 16:57 and 16:59, macOS 27.0.1):
+What it answered (2026-12-24, 16:57 to 16:58, macOS 27.0.1):
 (eval):1: command not found: timeout
 == the rename itself, on an in-memory store with the finished schema
 renamed container_block: a read of it throws SQLite error 1: no such table: container_block - while executing `SELECT * FROM container_block`; rewritten: 4 of its views and triggers
