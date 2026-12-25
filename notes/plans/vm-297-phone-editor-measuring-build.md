@@ -2474,6 +2474,14 @@ If the host dies in a rig, the last "now:" line of the rig file names the rig, a
 
 *What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; a run with 0 executed after one fresh boot (with its five minutes) and one retry; any system prompt, which nobody answers. A red is read, not repeated. *What it leaves:* on the device, shut down, the app with its test bundle over the last ones, the library untouched, the rig file in the app's Documents folder; four or five logs and result bundles in the evidence folder. No turn ends the app on purpose; a host that dies by itself would leave a crash report, and the crash reporter's window with it.
 
+### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
+
+Verified by the orchestrator, from git, the built product and the simulator's list: the tip level with origin and the tree clean; since the first builder's tip the only code changes are the closer's two mends, in four files under `Measuring/` and two test files, and no editor file, nothing under `App/Variorum/Shared/` or `Sources/`; the D-3 check names no protected path; the second build's log ends "** TEST BUILD SUCCEEDED **"; the product's own `Info.plist` reads `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1); its three hashes, computed again, are the closer's table's; `b-phone-measure` is shut down and nothing of this effort runs. Read by the orchestrator: the closer's record, the turn's script and its helper file as it stands on disk.
+
+- **The turn's script is accepted, with one change before it runs:** its `rigsfresh` step moves the earlier turn's rig file aside under another name in the same folder and does not remove it. A copy of that file is in the evidence folder (`b1a-turn-2/rigs.txt`, 241 lines), but nothing of this effort's evidence is deleted yet.
+- **Asked of the turn's report beside each run's own line:** how many tests were executed and how many skipped, since a run's count includes tests that skip.
+- **READY went to the stage coordinator at 09:50** with the tip, the hashes, the five runs' expected lines, the minutes (35) and the halt list, and with this said beforehand: no step ends the app on purpose; should the test host die by a fault in the new code, the system's crash window could come up, and nobody answers it.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -2516,3 +2524,4 @@ If the host dies in a rig, the last "now:" line of the rig file names the rig, a
 - 2026-12-25 09:09 — a third orchestrator holds the seat since 09:06, the state verified and its reading recorded (D-29). FOR A LATER READER brought level; session B1b's brief corrected in place; the stage coordinator's terms as restated recorded (D-29). Its builder is started next and writes first; its build waits for the stage coordinator's go-on.
 - 2026-12-25 09:37 — session B1b's writing turn ended at `270ea17f1`, nothing compiled; its hooks read by the orchestrator (D-30); its last piece, the typed comparison, moved to session B1c (R-B7). The build waits for the stage coordinator's go-on and for the disk (38 GB free, 40 needed).
 - 2026-12-25 09:39 — session B1b's first builder closed at "written" and a fresh closer briefed for the compile, the mends, the hosted turn and the closing report (D-31). The stage coordinator lets an incremental build start at 38 GB free; its go-on is expected about 09:50.
+- 2026-12-25 09:49 — the closer's first build is green on its second attempt (two mends, neither in an editor file); the product, its hashes and the turn's script read by the orchestrator (D-32); READY sent to the stage coordinator at 09:50 for the one hosted turn.
