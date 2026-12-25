@@ -3668,7 +3668,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 *(Opened by the orchestrator. The closer writes below this line.)*
 
-**NOT DONE at this line (2026-12-25 15:16): nothing of session B1d has RUN.** It is BUILT, at the first attempt and with no mend (step 2); the one hosted turn waits for its go.
+**NOT DONE at this line (2026-12-25 15:55):** the visit's file is not read, and the closing report is not written. The one hosted turn RAN and every run is green.
 
 | Step | State |
 |---|---|
@@ -3676,7 +3676,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 | 1. The input language read again (D-43, (b)) | written at `6d93dc8c3`, BUILT; what it shows, PENDING on the turn |
 | 2. The build, the product's names and its three hashes | BUILT 15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **", one build, no mend |
 | 3. READY | written, below |
-| 4. The one hosted turn, in two parts (R-B18) | not started: waits for its go |
+| 4. The one hosted turn, in two parts (R-B18) | RAN on a simulator 15:43:17 to 15:54:58, six runs green; its results below |
 | 5. The visit read, the closing report | not started |
 
 **Step 1, as written.** Where the opening line reads "not told", the recorder asks the text view again in `selectionTold`, the hook both selection callbacks already call after the app's own line, right after the selection's own line. The first time a language is told it is one line of its own, and it is not asked for again:
@@ -3727,6 +3727,25 @@ The app's code has moved from session B1c's `f6171ad5…`, as it must: it now ho
 293 tests in 50 suites in all. The numbers of ours, the listening suite, the two takes suites and the timed one are counted in the source at this tip; the scans' and the editor suites' are the earlier turn's result lines. "Test run with N tests" counts a skipped test too, so the `skipped` lines are read beside it.
 
 **What halts it, the device left up as it is:** `up` refusing (the device not shut down, an app that draws devices running, a proxy set, no boot); a "STOP: " of the build's own other than "STOP: editor stop" (`stops`, added to the script for this and tried on an earlier turn's logs); any system prompt or crash window, which nobody answers; a second run that executes nothing after one fresh boot and one retry. The timed run does not start with the load at ten or over. A red is read and not repeated, and does not stop the runs after it. Nothing ends the app on purpose.
+
+#### The one hosted turn, its results (written 2026-12-25 15:55)
+
+On `b-phone-measure` alone, 2026-12-25, 15:43:17 to 15:54:58 by the closer's own clock, under one stage claim. Before the boot the product's three hashes read as at READY (`5f3c8e4c…`, `abdc9a21…`, `00e60b33…`) and the device was shut down. Booted 15:43:28; five minutes of settle; the load 6.62 before the first run.
+
+| Run | From, to | Its own line | Executed / skipped / failed | The editor's stops passed |
+|---|---|---|---|---|
+| ours | 15:48:33, 15:49:11 | "✔ Test run with 32 tests in 6 suites passed after 19.565 seconds." | 32 / 0 / 0 | 7 |
+| listening | 15:49:11, 15:51:31 | "✔ Test run with 3 tests in 1 suite passed after 132.015 seconds." | 3 / 0 / 0 | 0 |
+| takes | 15:51:31, 15:51:39 | "✔ Test run with 30 tests in 2 suites passed after 1.542 seconds." | 30 / 0 / 0 | 0 |
+| scans | 15:51:44, 15:52:25 | "✔ Test run with 34 tests in 11 suites passed after 34.022 seconds." | 34 / 0 / 0 | 0 |
+| editor | 15:52:25, 15:53:14 | "✔ Test run with 189 tests in 29 suites passed after 42.496 seconds." | 189 / 0 / 0 | 0 |
+| timed, alone, the other efforts' builds held | 15:54:26, 15:54:51 | "✔ Test run with 5 tests in 1 suite passed after 13.883 seconds." | 5 / 0 / 0 | 0 |
+
+293 executed, none skipped, none failed, no run repeated; each ended "** TEST EXECUTE SUCCEEDED **". The counts are the result bundles'. The load: 4.73 as part one ended, 3.31 before the timed run and 4.65 right after it. No "STOP: " of the build's own but the editor's stops the tests set off. The device was shut down at 15:54:58, before any result was interpreted.
+
+**The turn's one halt.** A crash window of the Mac's stood on the shared screen through part one: Problem Reporter had started at 15:43:45, the second the simulator's own PosterBoard crashed at the boot. The closer saw the process and the report, not the window, and only after the fifth run; it pressed nothing and ended part one. The stage coordinator closed the window and gave its "quiet", and part two ran with no such process. Two more reports are of the simulator's own `AppIntentsLiveEntityService` (15:48:49, 15:48:58, as the first run began). None is of this app, and none came after them.
+
+*One thing of the script.* `visitfile` uses a zsh file pattern that the tool's own shell did not take ("no matches found"); run in a plain `zsh -f` the same function copied the one file, 135 lines. The script is unchanged.
 
 ## 5. Ledger
 
@@ -3798,3 +3817,4 @@ The app's code has moved from session B1c's `f6171ad5…`, as it must: it now ho
 - 2026-12-25 15:13 — the closer of session B1d has read in and written D-43's (b) (tip `884e4f381`, nothing compiled); read and accepted by the orchestrator (D-44). The stage coordinator has given the build's word; the turn runs in two parts (R-B18) and is placed from about 17:00 or in a gap. The closer builds next.
 - 2026-12-25 15:16 — session B1d is BUILT, at the first attempt and with no mend (15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **"); the product's names and its three hashes read from the product. READY for its one hosted turn in two parts (R-B18), 30 minutes, `MobilePerfWalkTests` timed. Nothing has been booted, installed or run.
 - 2026-12-25 15:16 — session B1d is BUILT: "** TEST BUILD SUCCEEDED **" at the first attempt (15:13:39 to 15:15:18), no mend. Verified by the orchestrator from git, the log and the product: the tip `1a927c13e` level with origin and clean; the D-3 check names exactly the one shared file; the product's `Info.plist` reads `io.lduarte.VariorumMeasuring`, "Measuring", 1.0; its three hashes, computed again, are the closer's (the app's code `5f3c8e4c…`, the tests' binary `abdc9a21…`, the launcher `00e60b33…`); `b-phone-measure` is shut down and nothing was booted. The harness's figure for the closer at READY: 389,407. READY goes to the stage coordinator for the one hosted turn, in two parts (R-B18), placed from about 17:00 or in a gap.
+- 2026-12-25 15:55 — session B1d's one hosted turn RAN (15:43:17 to 15:54:58), six runs green: 293 executed, none skipped, none failed. One halt: a crash window for the simulator's own PosterBoard, closed by the stage coordinator. The visit's file is copied and not yet read.
