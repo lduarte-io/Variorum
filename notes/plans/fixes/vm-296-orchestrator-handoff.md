@@ -34,8 +34,9 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
 - **The ladder for stage 2, round 1.** The wave's coordinator allowed it to read in the gap between the control's
   two turns, on three conditions that stand (§14.3's head). Its base commit: `b47e36a98`. A fresh Opus reviewer,
   `notes/REVIEW_PROMPT.md` verbatim: STARTED 2026-12-25 at 01:20, to end before 2:45 (the stage holder's quiet part
-  begins at about 2:50). Whether it ended and wrote its file: PENDING. Its findings, kept whole: PENDING
-  (`notes/plans/fixes/vm-296-review-round-3.md`). **No finding is ruled on, and none was read by this seat for a
+  begins at about 2:50). ENDED at 01:30: by its own count no blocker, no major, six minor (three
+  SUSPECTED), four nits; it did not reach the record's closed briefs or her questions page (§14.3). Its findings, kept whole and committed as written:
+  `notes/plans/fixes/vm-296-review-round-3.md`. **No finding is ruled on, and none was read by this seat for a
   ruling.**
 - The run ticket's sub-issues, listed from the board itself on 2026-12-25: VM-77 and VM-79, both In Progress.
 

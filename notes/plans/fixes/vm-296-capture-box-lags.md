@@ -4952,4 +4952,10 @@ since the control's readings change no line of the fix. Three conditions stand:
 3. If the control shows the box slower than the field outside the app on the fix, that is told to her before
    anything else, and the round's findings wait for nothing of hers.
 
-**Findings and dispositions:** PENDING. No finding is ruled on at this head.
+**The round ended 2026-12-25 at 01:30.** By the reviewer's own count: no blocker, no major, six minor (three of them
+marked SUSPECTED) and four nits, so no round 2 is earned by a blocker or a major. It reached the whole code diff, the
+tests, the log reader and the printed readings it relies on; by its file's head it left out the record's closed
+briefs and turn commands (§10.1 to §10.8, §10.11, §10.12, §10.14, §10.15, §10.17) and her questions page. Its file
+was committed as written, unread for any ruling.
+
+**Dispositions:** PENDING. No finding is ruled on. Each gets a written disposition here before any fix is briefed.
