@@ -16,9 +16,8 @@
 //  row at all.
 //
 //  **U2d — the orchestrator's P-U2d-1: F2, the book navigator's road on MAIN's
-//  own per-row API.** No synthetic road reaches a drop in the sidebar, on main
-//  either (the U2c main-build control), so the drop stays on the API her hands
-//  have used, and gains what she asked for:
+//  own per-row API.** The drop stays on the API her hands have used (a slow
+//  driven drag lands there too), and gains what she asked for:
 //
 //  · EACH ROW IS ITS OWN DROP (`OpenListRowDrop`) — a classic Transferable
 //    `dropDestination(for:action:isTargeted:)`, main's own call — and the

@@ -494,8 +494,7 @@ final class SnippetsAreaModel {
     /// What was dropped on the page came to, said where its other acts are. A
     /// refusal stands until the next act. What landed passes as a receipt does
     /// on the status seam, on the seam's clock, and goes at once when the drop
-    /// is undone, since it is then no longer so (PROVISIONAL P-1361-W1-1,
-    /// `notes/plans/vx-1361/walk-1-snippets-line.md`).
+    /// is undone, since it is then no longer so (P-1361-W1-1).
     func say(_ outcome: ImportModel.Outcome) {
         clear()
         guard !outcome.refusing else {
