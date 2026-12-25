@@ -247,6 +247,7 @@ A new residual umbrella, **VX-1452** (Umbrella · Residual umbrella · Todo · L
 | VX-1453 | Medium · Bug · Suspected · Editor | VX-1212 | Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays on the page |
 | VX-1456 | Medium · Bug · Confirmed · Library & sidebar | VX-1452 | Snippets: the entry box empties before the snippet is made, so a refusal loses what was typed |
 | VX-1457 | Medium · Bug · Confirmed · Import & export | VX-1452 | Exporting a note or a book from its row says nothing, whether it worked or failed |
+| VX-1475 | Low · Bug · Suspected · App shell | VX-1452 | Three small things the last walks saw: a refusal line across a book page's side column, an old status sentence kept for VoiceOver, the quick note's File It not greyed (filed 2026-12-25 10:05) |
 | VX-1472 | Medium · Bug · Confirmed · Editor | VX-1397 | Two notes side by side: after Find is closed with Esc, typing goes nowhere until you click in the note (seen on the released code and on this run's build; the split-view run's to fix; filed 2026-12-25 07:19 at the coordinator's ruling) |
 | VX-1468 | Medium · Bug · Suspected · App shell | VX-1452 | A drag repeated after a cancelled one shows no landing line: the Wings pane, the reorder lists, the Book page, the Book Panel, and the grips in Lenses and Compare (O-1361-15's ticket, filed 2026-12-25 02:26) |
 | VX-1454 | Low · Improvement · Suspected · Editor | VX-1212 | Esc does not cancel the drag of a block's grip in Write, or of a card on the Canvas |
@@ -264,7 +265,7 @@ A new residual umbrella, **VX-1452** (Umbrella · Residual umbrella · Todo · L
 
 **A line on a ticket that exists, in place of a new one (posted the same hour):** VX-790 (the new-note box's undo is named "Import"; the draft had it as a ticket of its own, and the board already holds the undo-label pass) · VX-1095 (a tag put on by a drop on a gathering does not show on the note's row in another window's Library; the same look as that ticket's) · VX-388 (a gathering that hides owned notes: what this run built and what it left) · VX-118 (the Bookcase's outline lights for a file it can only refuse) · VX-1434 (the Book Panel's three chapter refusals; `ChipRefusals.message`'s comment) · VX-38 (a Canvas drag cancelled without its end).
 
-**Still owed at the closeout:** a line on VX-375 with what the third walk shows of the Open list's reorder on the fixed app; a line on VX-1339 and VX-1401 (a press on a resting window's mode row, read in the code and never seen; the truer title batch 6 offers); the Evidence label of VX-1453 and VX-1454 turned to Confirmed if the third walk's rows see them; whatever the walks still find.
+**Done 2026-12-25 10:05, after the last walk:** VX-1455 and VX-1454 turned to Evidence Confirmed, each with the walk row that saw it (L1; W6 and N8); VX-1453 stays Suspected (no walk row looked at a grip under a scrolling page); a line on VX-1468 that the Lenses and Compare grips DID show their line at a repeated drag, so its prediction did not hold for those two; a line on VX-38 (the Canvas board standing 48 points lower after one drag); a line on VX-375 (driven drags do reach the sidebar's drops, and by which drag form); a line on VX-1339 with the trace's finding and the truer title. **Still owed at the merge:** VX-1354, VX-1404 and VX-1408 moved under VX-1452; the members' states; whatever the gate finds.
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
@@ -289,6 +290,8 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 - **For her to know (batch 1):** a note's row dragged out of Variorum into another app now drops nothing, where it dropped the raw id.
 
 ## OWED AT THE CLOSE (gathered as the run goes; beyond CLAUDE.md's standing ritual)
+
+- **MAIN IS MERGED IN (2026-12-25 10:05): merge commit `533a5e92b`** (this branch at `6bbf643f0`, main at `909921d0f`), no conflict, no file changed on both sides. **Read by name, for O-1361-14:** main brought core `Sync/` (12 files), `Persistence/` (5), one `Operations/` file, 16 core test files and `App/Variorum/Shared/SyncSession.swift`: the lost-upload-reply fix (VX-1334). No Mac app file, nothing in the editor, the split view or a drag's road, so the divider row's steps, walked on build 17576, are NOT walked again. The ONE build of the merged tip was started at once (the gate's product).
 
 - **At the close, into the closeout drafts' blanks, beyond what they name:** P-1361-W3-1 (the quick entry's sentence; HER BUNDLE) joins the questions bundle; VX-1472 joins the record entry's tickets; the control on main's code and walk 3a join the record entry's walks; the `TEXTKIT2_NOTES` tag for a drag session's words moves from macOS 27.0 to 27.0.1 on walk 3a's rows U1 to U3 (and walk 4's N5 if it passes), a notes-only change; the handoff draft `notes/handoffs/vx-1361-handoff.md` has its own blanks.
 
