@@ -227,12 +227,13 @@ private struct MCPTrailRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // VX-874 — the slot line where a drop would act (the 2-pt ring line,
         // centred on the row's edge so the two halves of one boundary draw one
-        // line), then the two drop halves, live only while this section's own
-        // drag is in flight (at rest they take no hits — every door above is
-        // the row's exactly as before).
+        // line), then the two drop halves, which STAND only while this
+        // section's own drag is in flight: at rest every door above is the
+        // row's, and the column's import is asked for a file or words, which a
+        // half in front of it would refuse (`OpenListDropInFlight`'s reason).
         .overlay(alignment: .top) { slotLine(.top) }
         .overlay(alignment: .bottom) { slotLine(.bottom) }
-        .overlay { halves }
+        .overlay { if drag.inFlight(in: trail) { halves } }
         // The system drag with the row's own image (the Open list's title chip
         // stays its own — SurfaceContracts; VX-70 is Parked); the payload, made
         // when the drag begins, arms the section's drag.
@@ -269,7 +270,6 @@ private struct MCPTrailRow: View {
             half(.before(entry.id))
             half(.after(entry.id))
         }
-        .allowsHitTesting(drag.inFlight(in: trail))
         .accessibilityHidden(true)
     }
 
