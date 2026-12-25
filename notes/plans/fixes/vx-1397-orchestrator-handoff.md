@@ -8,7 +8,7 @@
 
 Batch U1b (the flip) with its tests read and its last narrow implementer turn ended; nothing of the run running. Batch 0, U1a and V1435 (the freeze fix) are done and accepted.
 
-- **U1b's second implementer turn** (tests and comments only: the measurement also reads the whole process's CPU time; a ninth revert `park-unspent`; two comments; products `clean-2`, `flip-off-2`, `park-unspent`): PENDING — ended, with its products' hashes.
+- **U1b's second implementer turn** (tests and comments only: the measurement also reads the whole process's CPU time; a ninth revert `park-unspent`; two comments; products `clean-2`, `flip-off-2`, `park-unspent`): **ENDED READY at 00:16 on 2026-12-25** (tip `573bbbb6a`, spot-checked; no line of the app). Every part of the clean run now runs from `clean-2` (`1cc0db02b25d28df` · `78ef4d9845c21be0`), the control from `flip-off-2` (`c7e61048b9e97a29` · `f28d11b80c23592e`), the ninth revert from `park-unspent` (`892fb83e3856cf64` · `143911a496300c94`); the ruling is amended before any run (the record, under "on batch U1b's first report").
 - **U1b's windows**, each read against the predictions in the look file (sections 21 on): parts 4, 5, 6 — PENDING. The quiet stretch (part 1; part 2 on the flip and then the cost suite on today's code; part 3) — PENDING. The nine reverts — PENDING.
 - **The P3 condition (ii)** (the ruling "on batch U1b's first report", item 11: what stops the batch and what the control decides): PENDING — holds, or stops and why.
 - **Row 10** (a find bar in each pane) **and one press on a popover**, measured: PENDING — the readings and the architect's ruling on them.
