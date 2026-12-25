@@ -6499,3 +6499,36 @@ readings and rulings, this commit, the fix round's commits, the comment pass) ge
 the orchestrator's own line-by-line check before the ladder is called closed. If finding 1's test is red, the finding
 is confirmed as a fault on a road the contract names; what is then built, if anything, is ruled first and read by a
 second round.
+
+### 14.4 Stage 2, after round 1: the sanity pass and the orchestrator's own check (condition 1 of §14.3) — 2026-12-25
+
+**Which commits were read by whom.** Round 1 read the run's whole diff at its base `b47e36a98`. After it, under
+`App/` and in the log reader, came: `fab6166f1` (the third rise test), `edea82d47` (the reader's checks),
+`9560634e4` (the comparison's code off), `07a56b365`, `5bc13c95a` and `ff0475b7d` (the comment pass), `db9d4a107`,
+`c2a2fbb0f` and `f7224be80` (the rulings of §10.24's end). No round read these. Each was read line by line by the
+orchestrator (its notes: §10.24's rulings, the second block) and, cold, by one fresh implementer (§10.26 the brief,
+§10.27 what it found, last commit `3422e5687`). The merge of main (`9d17c8760`) brought no file under the phone's
+three folders. Everything else after the base is records.
+
+**The sanity pass's count, its own:** no blocker, no major, one minor, eight nits, one suspicion older than this
+run. No finding changes what a test judges, what the log reader counts or what the app does. So no second round is
+earned.
+
+**Dispositions (06:10, by the orchestrator; the findings whole are §10.27).**
+
+| # | Severity | The finding, in short | Disposition | Who, and where |
+|---|---|---|---|---|
+| 1 | MINOR | The mend's line can say "SEEN … its room was changed again" of a page that was left short: where the six-line floor decides the box's height, the box settles at the same height in two rooms, so the same height proves no mend | **CONFIRMED by its trace; no code.** The line has no other evidence to read, and the test's verdict does not turn on it. Its limit is said where it is read: the function's comment, in place, and §10.21's ruling 1, which is read from now with this: a SEEN line counts as a mend seen only where the heights printed beside it show the box's height not held by the floor; otherwise it is read as NOT TOLD. The run on file printed NOT SEEN with the pages level, and is untouched | Implementer, the comment; this row, the reading |
+| 2 | NIT | "The keyboard's whole room" and "was left so" are chosen without every check they imply | **ACCEPTED, no change:** the line prints its heights, and it is read with them (row 1) | — |
+| 3 | NIT | `MobileQuickNote.swift`: "so the box holds ONE wrapped paragraph" is false of a pasted capture, which keeps its newlines (pinned) | **CONFIRMED:** corrected in place | Implementer |
+| 4 | NIT | `MobileShelfView.swift`: the cases with no Journal row leave out an archived Journal and a Journal in another wing | **CONFIRMED:** corrected in place | Implementer |
+| 5 | NIT | `MobileShelfView.swift`: the header's top line leaves out the New Note glyph; `onOpenForWriting`'s comment leaves out the box's own Open | **CONFIRMED:** corrected in place | Implementer |
+| 6 | NIT | `MobileShelfView.swift`: "never a computed `Binding(get:set:)`" lost its reason | **CONFIRMED:** the reason back in a clause, from the rule's home (`MobileShelfViewModel.deleteBookPresented`) | Implementer |
+| 7 | NIT | The log reader: "a tap has one of each" is false of the start's line, and it names the removed class | **LEFT,** by §10.21's ruling 19: the reader stays as it is beside this record, and whoever brings the comparison back rules first how a start written twice is counted; ledger row 24 names `e781300f1` | — |
+| 8 | NIT | §10.25, "For the gate": "no other hosted file but the one comment" is stale since `db9d4a107` | **CORRECTED here:** `db9d4a107` also changed two comments of `MobileShelfLayoutTests.swift`, and no code of it | This row |
+| 9 | NIT | The rise test's header and `MobileShelfOpeningTests`: "the shell mends" holds only where the system's own keyboard guide shows the shortfall; in the shortfall on file it did not, and the shell mended nothing | **CONFIRMED:** corrected in place | Implementer |
+| — | SUSPECTED, older | `MobileShelfLayoutTests.swift` names 430 × 932 as a phone it may not be | **LEFT:** older than this run, and no assertion turns on it; it rides ledger row 25's ticket | — |
+
+**What follows.** One comment-only commit by the comment pass's implementer for rows 1, 3, 4, 5, 6 and 9, proven by
+`Tools/comment-only --base f7224be80 -- App/Variorum`; no later round reads it, so the orchestrator checks it line
+by line against each row. The gate's products stay those built on `f7224be80`.
