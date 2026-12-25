@@ -980,3 +980,9 @@ Prepared while the machine was quiet: no screen act, nothing compiled; each kit 
 **The put-back and the end checks.** Six notes deleted through their own menus to the dev Trash; no tag, group or book made; TextEdit quit without saving. PREFS EQUAL, 1,498 keys against 1,498; no crash report since 09:41; no Variorum or TextEdit in a plain process listing at 10:02:43; the copy's CDHash unchanged after the quit.
 
 **ALL WALKS ARE DONE (2026-12-25 10:03).** Batches 4 and 5 are closed on walk 3a's and this walk's rows with their hosted evidence. Nothing of this run needs the shared library with an older build again (said to the stage holder at the release).
+
+### THE MERGE GATE (2026-12-25; on the merged tip, the code of merge commit `533a5e92b`: this run with main's `909921d0f` inside)
+
+**The product.** ONE Debug `build-for-testing` of the merged tip into `DerivedData/vx1361-b3`, by count: 10:03:48 to 10:08:40, "** TEST BUILD SUCCEEDED **", no error line: Variorum Debug 1.7, build 17792, CDHash `49b2c406df74eabc5803a98aa7ba88ad05cf2aa2`.
+
+**The whole core package, off the stage (10:09:32–10:14:55; width 24, `PurgeSweepTeardownTests` skipped, then alone; started at count 1).** "━ Test run with 4885 tests in 685 suites passed after 145.466 seconds with 123 known issues." · the MCP tests beside it, "✔ Test run with 1020 tests in 175 suites passed after 30.440 seconds." · `PurgeSweepTeardownTests` alone, "✔ Test run with 4 tests in 1 suite passed after 3.700 seconds.". No failed test. The counts and the 123 known issues are main's own at its last gate (the lost-upload-reply fix's handoff quotes the same 4885, 685 and 123): this run changes no core file, and the known issues are that fix's, by its tickets.
