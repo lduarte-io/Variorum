@@ -1431,3 +1431,18 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 **Not in this batch:** releasing `tag` (P-1334-4 is hers); D-5; any rule change; `merge`'s body; the repairs.
 
 **The record:** LIVE STATUS first; each pin's line; the control; the runs; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 6 RECORD
+
+**OPEN (2026-12-24, from 17:55), started from `6d74c0a3e`. Nothing is built or run yet; every line below that is not DONE is not yet true.** No revert and no throwaway line is applied.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | IN PROGRESS: the canon, SyncSpec whole, the resiliency protocol, this file's sections 3.6, 4 and 6 and the rounds 4 and 5, `ladder-r5-opus.md`, `Merge.swift`, `LostReplyStructuralActTests` read; the tag delete, the fold's B1 and the remaining tests next |
+| 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | NOT STARTED |
+| 2 | m1's pin: the provisional fold pointer after a stall | NOT STARTED |
+| 3 | The three comments | NOT STARTED |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
+| 5 | The runs | NOT STARTED |
