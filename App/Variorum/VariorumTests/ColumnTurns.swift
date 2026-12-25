@@ -114,7 +114,7 @@ final class ColumnTurns {
 
     private func pass(_ turns: Int) async {
         for _ in 1...turns {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            HostedEventWait.pump(0.02)
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(20))
         }
