@@ -6,10 +6,8 @@
 //  — what the press sets off in the app and when: the box's keyboard told to leave
 //  and gone, every time the shell makes the note's screen, the note's words in its
 //  page and then on screen, the note's keyboard announced and up, and the stretches
-//  in which the main thread did not come to rest. The road as traced by reading is
-//  `notes/plans/fixes/vm-296-open-trace.md` (its §7 has the candidates this can
-//  tell apart); the commands and the readings are in §10.2 of
-//  `notes/plans/fixes/vm-296-capture-box-lags.md`.
+//  in which the main thread did not come to rest. The road as traced by reading,
+//  with the candidates this can tell apart: `notes/plans/fixes/vm-296-open-trace.md`.
 //
 //  HOW IT READS THE APP: as `MobileCaptureBoxTapUITests` does, whose shared case it
 //  builds on. The probe's clock starts at the finger. The press and the words are

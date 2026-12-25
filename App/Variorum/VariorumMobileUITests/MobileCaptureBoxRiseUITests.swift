@@ -29,7 +29,7 @@
 //  whose shared case it builds on. WHAT IT WRITES: one short note and one empty one, into
 //  the simulator's throwaway library. The rule by itself, and the shelf's side of it
 //  without a keyboard, are `MobileShelfOpeningTests`' in the phone's unit target. The
-//  record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9, §10.10, §10.16 and §10.22.
+//  record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
 //
 
 import XCTest

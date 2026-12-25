@@ -33,7 +33,7 @@
 //  A test in the app's own process turns it on with `start()` and reads
 //  `snapshot()`. A UI test launches the app with `launchKey` in its environment
 //  and reads the same snapshot as the value of one accessibility element. The
-//  record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.
+//  record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
 //
 
 import QuartzCore

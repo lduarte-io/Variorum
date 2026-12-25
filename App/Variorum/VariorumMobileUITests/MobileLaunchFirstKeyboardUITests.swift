@@ -33,7 +33,7 @@
 //  **Every duration is a simulator's**, of a Debug build, never a phone's.
 //
 //  WHAT IT WRITES: nothing. No key is pressed, and an empty box files nothing.
-//  The record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.2.
+//  The record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
 //
 
 import XCTest

@@ -4,9 +4,8 @@
 //
 //  **ONE TAP INTO THE CAPTURE BOX, WITH A REAL SOFTWARE KEYBOARD** — what it sets
 //  off in the app, and how long each part takes; and the same tap in the
-//  Library's search field as the control. The record is
-//  `notes/plans/fixes/vm-296-capture-box-lags.md` (§3.4 the road as traced by
-//  reading; §10.2 this instrument and the commands that run it).
+//  Library's search field as the control. The record, with the commands that run
+//  it: `notes/plans/fixes/vm-296-capture-box-lags.md`.
 //
 //  HOW IT READS THE APP: it launches the app with `VARIORUM_TAP_PROBE=1`, which
 //  turns on the Debug build's `MobileTapProbe` and puts one accessibility element

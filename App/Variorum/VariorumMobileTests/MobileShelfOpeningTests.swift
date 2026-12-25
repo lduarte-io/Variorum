@@ -16,7 +16,7 @@
 //  to the shelf. The waits end when the test says so (`HeldClock`). No keyboard is asked for,
 //  and one that rose would be heard and fail the test: its passes would be in the counts.
 //  The same rule under a finger and a real keyboard is `MobileCaptureBoxRiseUITests`'.
-//  The record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9 and §10.10.
+//  The record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
 //
 
 import Foundation
@@ -45,8 +45,7 @@ struct MobileShelfOpeningRuleTests {
         }
     }
 
-    /// Settled, nothing about the open box is new: opened in the region as it stands it is
-    /// the expanded split to the point.
+    /// Opened in the region as it stands, the split is the expanded one to the point.
     @Test func openedInTheRegionTheSplitIsTheExpandedOne() {
         Self.everyShelf { region, books, extra, line in
             let opened = MobileShelfLayout.split(
@@ -168,8 +167,8 @@ struct MobileShelfOpeningTests {
     }
 
     /// **A room changed again before it has stood still is waited out:** the box opens once,
-    /// in the last of them. (After a note's keyboard the shell mends the page's foot a moment
-    /// after the next one has taken its room: `MobileKeyboardFloor`.)
+    /// in the last of them. (Where the system takes less of the page than a keyboard covers,
+    /// the shell mends the page's foot a moment later: `MobileKeyboardFloor`.)
     @Test func aRoomStillChangingIsWaitedOut() async throws {
         try await withShelf { shelf in
             shelf.listen()
@@ -282,7 +281,7 @@ struct MobileShelfOpeningTests {
         }
     }
 
-    /// Under an open box the split follows her books and her text size as it always has.
+    /// Under an open box the split follows her books and her text size.
     /// **What it does not show:** that the phone's own text-size setting reaches SwiftUI's
     /// environment, where the shelf reads it. The size is set there (`SizedShelf`).
     @Test func theOpenBoxFollowsHerBooksAndHerTextSize() async throws {
