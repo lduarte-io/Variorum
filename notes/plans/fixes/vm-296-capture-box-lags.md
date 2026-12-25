@@ -27,7 +27,7 @@ her, always, and worse right after opening the app. Her phone's own table on tod
 it suggests: the tap's time is mostly the keyboard's own rise, and Open's is one keyboard down and one up. The instrument that counts what a tap sets off is built and has
 run in three simulator turns (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
-number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (565 ms against 561 from the touch to the keyboard up), and as a launch's first keyboard, which waits about 220 ms longer before its rise, the box is again no slower than a plain field (§3.13; that none of that extra is the box's own first use is not shown); and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. **She answered the tap question on 2026-12-24 (§12, R-296-2): fix it now, in the box and the shelf under it only;** the shell's band is outside it and is asked of her again before it is touched, and the fix reaches her phone with the next phone build. Unit F is built on that answer (§10.10: the box stays one line until the room under it has stood still, then opens once) and its stage turn has run (§10.10, "The turn's readings" and the rulings under them): the pin is red on today's tree and green on the fix, the settled height is the same on both, the three existing suites pass on the fix, and the recorded tap shows the frame drawn in every picture and one motion. Two of the unit's own new tests were red on both trees; they are mended in test code, and the mend's turn (2026-12-24, 22:56 to 23:10; §10.13, "The mend's readings") ran eleven tests on each tree, each as predicted: the pin red on today's tree and green on the fix again, both mended tests green on both. A reading in that turn settled what one of them had seemed to find: a finger's tap into a folded box that holds words puts the caret at the finger, on today's tree and on the fix alike, and the caret before her words was the test's own way of tapping. One small pass in test code is left from it (§10.13, the architect's rulings on the readings); then the ladder and the gate (§9). What is still on screen is the shell's, a band in the bar's colour standing early, and is asked of her (§8, Q-8). Three calls of its design are PROVISIONAL and were told to her on 2026-12-24; one of them, the half second a hardware keyboard now waits, is asked of her (§8, Q-7). Q-6 (Open as a proposal) and the earlier commits of ledger row 13 are unanswered; neither holds the fix, and row 13 and Q-7 are answered before any ready-to-merge line.
+number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (565 ms against 561 from the touch to the keyboard up), and as a launch's first keyboard, which waits about 220 ms longer before its rise, the box is again no slower than a plain field (§3.13; that none of that extra is the box's own first use is not shown); and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. **She answered the tap question on 2026-12-24 (§12, R-296-2): fix it now, in the box and the shelf under it only;** the shell's band is outside it and is asked of her again before it is touched, and the fix reaches her phone with the next phone build. Unit F is built on that answer (§10.10: the box stays one line until the room under it has stood still, then opens once) and its stage turn has run (§10.10, "The turn's readings" and the rulings under them): the pin is red on today's tree and green on the fix, the settled height is the same on both, the three existing suites pass on the fix, and the recorded tap shows the frame drawn in every picture and one motion. Two of the unit's own new tests were red on both trees; they are mended in test code, and the mend's turn (2026-12-24, 22:56 to 23:10; §10.13, "The mend's readings") ran eleven tests on each tree, each as predicted: the pin red on today's tree and green on the fix again, both mended tests green on both. A reading in that turn settled what one of them had seemed to find: a finger's tap into a folded box that holds words puts the caret at the finger, on today's tree and on the fix alike, and the caret before her words was the test's own way of tapping. One small pass in test code is left from it (§10.13, the architect's rulings on the readings); then the ladder and the gate (§9). What is still on screen is the shell's, a band in the bar's colour standing early, and is asked of her (§8, Q-8). Three calls of its design are PROVISIONAL and were told to her on 2026-12-24; of one of them, the half second a hardware keyboard now waits, she said the same day that nothing is built for a hardware keyboard now (§12, R-296-3), so it stays as built; and she said the earlier commits of ledger row 13 stay (§12, R-296-4). Neither holds a ready-to-merge line any longer. Q-6 (Open as a proposal) and Q-8 (the band) are unanswered and hold nothing. The small pass in test code is briefed in §10.15.
 
 **Open with her.** §8.
 
@@ -543,7 +543,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Q-4 | later | Which way a fix reaches her phone (§6) | ANSWERED 2026-12-24 by the wording of the option she chose for Q-5 (§12, R-296-2): with the next phone build |
 | Q-5 | 2026-12-24 | The tap: on a later tap the wait is the keyboard's own and a fix would make the rise look right, not shorter (§3.11, §3.12); a launch's first tap waits about 220 ms longer, and there the box is no slower than a plain field; that none of that extra is the box's own first use is not shown (§3.13). Make it now, in the box and the shelf, or leave it for the box's rebuild | ANSWERED 2026-12-24 at about 19:14 (§12, R-296-2), an option she chose: fix it now, in the box and the shelf under it only. The shell's band is not in it |
 | Q-6 | 2026-12-24 | Open: the likely cause is the keyboard sent away before the note takes it (§3.11). Her ruling is trace only. Does she want the cure brought to her as a proposal now, or left with VM-77 for wave 2 | ASKED 2026-12-24, the same way; its facts brought up to date after the second turn (§3.12: the cause shown on the simulator); UNANSWERED |
-| Q-7 | 2026-12-24 | The fix's cost with a hardware keyboard (P-296-F2): with no keyboard on screen the box opens half a second after the tap, where today it opens at once, against the option she chose, which said the wait is unchanged. Keep it, or open at once by hearing one keyboard notice as a signal | ASKED 2026-12-24 at 20:11, in plain chat and on her questions page; UNANSWERED. No ready-to-merge line before her answer. Told to her the same minute, as calls that are hers to reverse: P-296-F1 (the box rides and does not jump) and P-296-F3 (the two timings are not numbers she ruled; a keyboard slower than half a second looks as it does today) |
+| Q-7 | 2026-12-24 | The fix's cost with a hardware keyboard (P-296-F2): with no keyboard on screen the box opens half a second after the tap, where today it opens at once, against the option she chose, which said the wait is unchanged. Keep it, or open at once by hearing one keyboard notice as a signal | ANSWERED 2026-12-24 at about 23:31 (§12, R-296-3): nothing is built for a hardware keyboard now, so the fix stays as built. Asked that day at 20:11, in plain chat and on her questions page. Told to her the same minute, as calls that are hers to reverse: P-296-F1 (the box rides and does not jump) and P-296-F3 (the two timings are not numbers she ruled; a keyboard slower than half a second looks as it does today) |
 | Q-8 | 2026-12-24 | What is still on screen after the fix is the shell's: a band in the bar's colour stands across the page for about a quarter of a second before the bar reaches it, and the box passes behind it for about 0.08 s, the hint wholly hidden in one picture (§10.10, "The turn's readings"). Leave it, have the bar's part traced and brought to her before any line of it is written, or make the box jump | ASKED 2026-12-24 at 21:33, in plain chat and on her questions page, with the clip's and the contact sheets' paths; UNANSWERED. It holds nothing: the fix goes on as built |
 
 ## 9. LIVE STATUS
@@ -568,6 +568,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Unit F, after its stage turn | RUN 2026-12-24, 21:12:39 to 21:26:12, by a fresh runner (§10.11), five runs, none repeated; recorded in §10.10's "The turn's readings" (`069e493df`) and ruled on under them. TESTED: the pin red on today's tree and green on the fix; the settled height 248 on both; the three existing suites green on the fix, 66 of 66. WALKED: the recorded tap, by the runner's frame table and the orchestrator's own look at the contact sheets. NOT GREEN AS A WHOLE: two of the unit's own new tests are red on both trees (the words test, the text-size test); their mend is briefed in §10.12, test code only, with a short stage turn after it. NOT RUN: the whole tap suite, which rides the gate's turn. Owed after the mend: the ladder for stage 2, the final comment pass, main merged in, the phone's gate, the phone's Release compile, the close |
 | The orchestrator's seat, the fifth lead | TOOK OVER 2026-12-24 21:41, at the seam "the stage turn run and read", having checked for itself: the worktree clean and level with origin at `00cb76322`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the fourth lead's seat was closed at 21:41. It read in by the sections the handoff names, FOR A LATER READER first (about 247 thousand tokens by its own log at the takeover, about 316 thousand after the app's own preflight). The stage holder's terms as sent at this takeover are §7's bullet of that name. Her four questions are unanswered (§8: Q-6, Q-7, Q-8, and ledger row 13). Next: the mend of the two tests (§10.12), a fresh implementer, its proposal first |
 | The mend of Unit F's two tests | PROPOSED (`cd70ece13`), RULED (§10.12's closing block, `60f39c470`), WRITTEN in test code only and BUILT on both trees (`3c616b219`), RUN 2026-12-24, 22:56:06 to 23:10, by a fresh runner (§10.14): eleven tests on each tree, each as predicted (§10.13, "The mend's readings" and the rulings under them). TESTED: the pin red on today's tree and green on the fix again; both mended tests green on both trees. READ: the caret before her words was the test's own tap, not the app's (ledger row 17 closed, no ticket). Nothing here is walked. Owed, in order: the second small pass in test code (the words test taps by a finger's coordinate on a word; the reading's class off the branch); `notes/MobileSoul.md`'s principle sections; the ladder for stage 2; the final comment pass; main merged in; the phone's gate with the whole tap suite; the phone's Release compile; her answers to Q-7 and ledger row 13 before any ready line; the close |
+| The orchestrator's seat, the sixth lead | TOOK OVER 2026-12-24 23:32, at the seam "the mend's turn run and read", having checked for itself: the worktree clean and level with origin at `fdb7b9d55`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the fifth lead's seat was closed at 23:32. It read in by the sections the handoff names, FOR A LATER READER first, and the app's own preflight (about 332 thousand tokens by its own log at the takeover). Her answers to Q-7 and ledger row 13 came the same minute (§12, R-296-3 and R-296-4), so neither holds a ready-to-merge line. Q-6 and Q-8 are unanswered and hold nothing. Next: the second small pass in test code (§10.15), a fresh implementer, its proposal first; then a short stage turn for the pin's class on both trees; then the ladder for stage 2 |
 
 ## 10. Briefs
 
@@ -3565,6 +3566,70 @@ at "ready for the claim line"; it found nothing that blocks the turn.
    readings say so, and the device's shutdown ends it. The test command does not change.
 4. **The halts are those of "The stage turn, in order".**
 
+### 10.15 Unit F — the words test's second pass (a fresh session; test code only)
+
+**You are the implementer of the second small pass in test code of the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`. **You change no line of the app.** Your files are
+`App/Variorum/VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift` (the words test, its constant, its comments,
+the header's sentence), `App/Variorum/VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` (deleted whole), and,
+only if a press by a point needs one helper there, the shared case in `MobileCaptureBoxTapUITests.swift` (say so in
+the proposal). No other test, no existing suite, nothing under `VariorumMobile/`, `Shared/` or `Sources/`.
+
+**Read first, yourself:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 whole (its last bullet of the
+stage holder's terms is the one in force; its last bullet of all is the environment traps); §10.12's rulings 2, 3
+and 8; in §10.13, "The build", "The stage turn, in order", "The mend's readings" and the architect's rulings under
+them; §10.11 for the rule on command lines and the checkpoint rules, which bind you as written;
+`notes/SessionResiliencyProtocol.md`; then the two test files named above and `CaptureBoxTapCase`.
+
+**What the reading settled** (§10.13, on both trees alike). A press at a point in the folded box puts the caret by
+the finger: on a word (the point 44 pt into the field on its first line, the words "one two three.") the next
+letter landed at 7 of 14; past the end and on the dashed margin, at the end. Only `XCUIElement.tap()` on the element
+left the caret at the start. So the words test's "xKept." is what the element's own tap gives, and its comment,
+which calls that the place today's box leaves the caret, is false now.
+
+**The pass, three things.**
+1. **The words test presses the folded box at a point on a word of her text and holds the next letter at the
+   finger, the same on both trees.** The opening that follows the press must be able to fail it: a caret thrown to
+   the start or to the end by the opening has to read differently from the place the finger gave. The reading's own
+   words and point have their outcome on file on both trees; use them, or say why another point is better. The
+   rise's heights are still read on that press as they are on the element's tap today (`tapAndRead`'s record, the
+   `heights` check), and her words are still held unchanged through the fold and the opening.
+2. **The constant "xKept." and the comment over it go.** The header's sentence about the caret says what the test
+   now holds. Comments follow `CLAUDE.md`'s rule: what is true now and why, one pointer at most, no dates, no
+   history of the mend.
+3. **`MobileCaptureBoxCaretUITests.swift` comes off the branch** (it is an instrument whose readings are recorded;
+   its commit `5eff48290` is cited in §10.12 and §10.13). The test files are not listed in the Xcode project, so
+   this is one deleted file. `notes/plans/fixes/vm-296-rise-frames.py` stays.
+
+**Stops.**
+1. **"Proposed":** one paragraph under "#### The second pass, proposed" in a closeout section you open as
+   "### 10.16 Unit F — the words test's second pass: the implementer's closeout", a LIVE STATUS table first:
+   the words, the point, the expected value, why a thrown caret would fail it, whether the shared case gains a
+   helper. Committed and pushed. Build nothing.
+2. **After the architect's word: written, then built.** The test code is committed and pushed before the first
+   build. Then the phone's UI test scheme and the phone's own scheme, each `build-for-testing` on both trees, as
+   §10.13's "The build" has it: the revert (`notes/plans/fixes/vm-296-unit-f-revert.patch`, two lines of the shelf)
+   named in LIVE STATUS, committed and pushed before it is applied, and "no revert is in flight" after the fix is
+   back; the old `Products-reverted` removed first and its successor kept under §7's four conditions. **You start
+   no build until the orchestrator has passed you your place and the terms in force.** Your report at "built" has
+   the four `** TEST BUILD SUCCEEDED **` lines with their times, the `grep` on the new run files (no absolute path
+   back into `Build/Products`), the hashes three a folder (the app's library must differ between the trees and be
+   the two on file, `9501451cef914b9c` and `6325aeb37d7a81d0`, since no app line changed: say so if either differs),
+   and the tests counted from the built bundles. Stop at "built". You run no test, boot nothing and launch nothing.
+3. **The turn's commands,** written under "#### The stage turn, in order" in your section for a fresh runner who has
+   read §7, §10.11's halts and your section: `MobileCaptureBoxRiseUITests` alone, two tests on each tree, with
+   §10.13's shell block as the form. Expected: on today's tree the pin RED for the reason on file ("THE RISE",
+   "handed 542, above the 248 it settles at") and the words test GREEN; on the fix both GREEN. Say its minutes, the
+   boot and the five-minute settle included.
+
+**The checkpoint rules, restated.** Commit per coherent piece and push after every commit (the pre-push guard runs
+on each; a refusal is fixed in the commit, never bypassed); a LIVE STATUS table from your first commit, flipped in
+the same commit as each piece, every unverified claim marked PENDING; waits in the foreground only; no subagent
+but one Sonnet lookup for an external fact; no commit trailer; never `git add -A`; the repo is public, so no
+commit, comment or record names a session, a tab or a private folder.
+
+**Report back** at each stop with the commit, and at stop 1 with the paragraph itself.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
@@ -3590,8 +3655,8 @@ at "ready for the claim line"; it found nothing that blocks the turn.
 | 11 | **The suite is off the branch (Unit F, `03a737a2e`), by the architect's ruling 6;** `MobileShelfOpeningTests` stands in its place; it ran in the stage turn (§10.10, "The turn's readings"), red on today's tree and green on the fix but for one test red on both (row 16). What the row said: the hosted test (`MobileCaptureBoxTapTests`) fails itself whenever it is run: a real keyboard rises beside its stand-in. Its comments are corrected now (part four). Its mend does not hang on Q-5: if a fix is built the stand-in is mended as the fix's pin; if none is, the suite is taken off the branch before a merge is asked for | DONE as to the suite; its successor has run | implementer |
 | 12 | The launch's first keyboard read for a plain field beside the box (the ladder's finding 1) | DONE 2026-12-24 (the third turn; §3.13): as a launch's first keyboard the plain field waits about as long, so the box is no slower there. NOT READ: the search first and then the box, which would show whether part of the extra is the box's own first use; it rides a later turn if one runs, and no turn is asked for it alone | implementer |
 | 14 | Round 2's two nits in the test code: the tap suite's comment that a wrapping field reads as a text view (every run found it as a text field, after a three-second miss), and hold series that would print 0 at full length if the run-loop watch died, with launch 7's Library press outside the no-keyboard check | BUILT in Unit F (`03a737a2e`, §10.10 "What was built"), CHECKED 2026-12-24 by the orchestrator against round 2's findings 5 and 6: one look-up (`fieldOnThePage`) with a true comment; `theHoldsWereHeard` at every reading of the holds, in the tap, the Open and the launch suites; each door a launch presses asked whether a keyboard rose. Done as the fixes ask; the Open and the launch suites have not run since | orchestrator |
-| 13 | Earlier commits of this pushed branch name the business repo's planning folders in two records; the text is reworded going forward and history is not rewritten. Whether that matters at the merge is hers | asked of her (a line on her questions page) | her |
-| 15 | The three PROVISIONAL calls of Unit F's design (P-296-F1 to F3) told to her before the simulator turn; P-296-F2 put as a question, since it goes against the wording of the option she chose | TOLD 2026-12-24 20:11 (plain chat and her questions page); Q-7 UNANSWERED (§8); no ready-to-merge line before her answer | her |
+| 13 | Earlier commits of this pushed branch name the business repo's planning folders in two records; the text is reworded going forward and history is not rewritten. Whether that matters at the merge is hers | ANSWERED 2026-12-24 at about 23:31 (§12, R-296-4): they stay, and history is not rewritten. Records still name no such folder going forward | her |
+| 15 | The three PROVISIONAL calls of Unit F's design (P-296-F1 to F3) told to her before the simulator turn; P-296-F2 put as a question, since it goes against the wording of the option she chose | TOLD 2026-12-24 20:11 (plain chat and her questions page); Q-7 ANSWERED the same day at about 23:31 (§12, R-296-3): nothing is built for a hardware keyboard now, and P-296-F2 stands as built | her |
 | 16 | Two of Unit F's own new tests are red on both trees: `testHerWordsAndTheCaretStandThroughARise` ("xKept." for "Kept.x") and `theOpenBoxFollowsHerBooksAndHerTextSize` (the size never reached the shelf) | MENDED in test code (`5eff48290`), built on both trees and RUN 2026-12-24 (§10.13, "The mend's readings"): both green on both trees. One small pass is left: the words test's tap by a finger's coordinate on a word, and the reading's class off the branch (§10.13, the architect's rulings on the readings) | implementer |
 | 17 | SUSPECTED, not known: a tap into a folded box that holds words leaves the caret before them, on today's tree and on the fix alike (one simulator run, the test's own tap). If §10.12 shows it is the app's: a ticket (Bug) and her to be told; no fix in this run | CLOSED 2026-12-24: NOT the app's. The reading (§10.13) shows that a finger's tap in a folded box puts the caret at the finger on a word and at the end past it or on the margin, on both trees; only XCTest's own tap on the element left it at the start. No ticket | orchestrator |
 | 18 | SUSPECTED: the existing `theWritingRoomHoldsAtTheLargestTextSize` sets the text size the way that did not reach the shelf, so it may not test the largest size. Not edited here | SHOWN by lines on file (§10.13, Piece 2): it draws the default size's split and asks only for the default size's floor. A ticket at close (Debt, Test-only, Tests & tooling), carrying its comment's two claims | orchestrator |
@@ -3625,6 +3690,34 @@ option's wording taken from this run's choice (a).
 - **Still unanswered, and waiting at her word** (she answers her questions a few at a time, the most pressing
   first): Q-6 (Open as a proposal) and the earlier commits of ledger row 13. Neither holds the fix. Row 13 is
   answered before any ready-to-merge line.
+
+**2026-12-24, at about 23:31, Q-7 (the hardware keyboard) and ledger row 13 (the earlier commits) answered: R-296-3
+and R-296-4.** These are her own sentences, typed to the wave's coordinator in one message that answered her open
+questions by number; each question had been put to her earlier in this run's own words.
+
+- **R-296-3, the hardware keyboard (Q-7, P-296-F2).** The question: with a hardware keyboard attached the box now
+  opens half a second after the tap, where today it opens at once; keep that, or open at once. **Her words: "let's
+  assume there's no hardware keyboard attached. I don't want to build for that eventuality at the moment."**
+  What it settles: nothing is built for a hardware keyboard now. The fix stays as built, the other arm (the shelf
+  hearing one keyboard notice as a signal) is not briefed, and P-296-F2 goes to `notes/QUESTIONS.md` at the merge as
+  built, with this sentence beside it.
+- **R-296-4, the earlier commits of this branch that name private planning folders (ledger row 13).** The question:
+  leave them, or clean the branch's history before the merge. **Her words: "that's fine it's not a secret 2.0 is
+  coming out."** What it settles: they stay, and history is not rewritten. Records go on naming no such folder.
+- **What both lift:** neither question holds a ready-to-merge line any longer.
+- **Still unanswered, and holding nothing:** Q-8 (the band in the bar's colour) and Q-6 (Open as a proposal).
+
+**2026-12-24, at about 22:57, her word on the wave this run belongs to:** "we won't start any more new work in this
+wave". For this run: it is finished as scoped, and nothing new is opened from it.
+
+**2026-12-24, at about 23:36, her report on the tap, after she read this run's questions page.** Her own words,
+typed to the wave's coordinator, whole: "I also want to say that I don't get what the deal is with "the wait is ios
+raising its keyboard". on other apps, when i click a field to enter, it moves up smoothly and constantly and the
+keyboard is instantly up. on variorum, there's a distinct lag after pressing before the keyboard is raised"
+
+- **What it is:** her own hands against a sentence this run told her, that the tap's wait is the system raising its
+  keyboard. It is a finding. What the readings show and do not show against it, and what is measured next, is
+  ledger row 20.
 
 ## 13. Binding principles (the architect shape's constitution, carried verbatim)
 
