@@ -1,49 +1,51 @@
-# VX-24 — sharing and publishing a note: where it stops for now
+# VX-24 — sharing and publishing a note: ready for you to try
 
-**For Lillian. Nothing here needs reading first.** Both new sheets are built and were tried by hand in the test build on December 25, on empty libraries. **Two faults were found and are not mended** (below), so the working copy's sheet is not accepted yet and the publish sheet is handed to you with its fault said. **Not cold-reviewed, not merged, not ready to merge:** everything is on the branch `vx-24-13m-variorum-edition`.
+**For Lillian. Nothing here needs reading first.** Both new sheets are built, tested, and were tried by hand in the test build on December 25. The two faults that turned up were fixed and tried again the same day. **Not cold-reviewed, not merged, not ready to merge:** everything is on the branch `vx-24-13m-variorum-edition`.
 
 ## What you can try
 
-- **The build.** This branch's Debug build, number 17676: `open ~/dev/variorum-vx-24/App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app`, with no other Debug Variorum running. It carries `main` as of the morning of December 25 (without the drags run, which merged at midday) and database version `v1_41`. The shared test library stands in its usual place again, untouched by this run, and is still at `v1_40`: no build with `v1_41` has opened it yet. This build is **expected** to open it as usual, and doing so raises that library to `v1_41`; from then on no older build may open it (VX-1474). Expected, not tried: every hands-on turn of this run ran on an empty library the app made, and this build has never opened the test library.
-- **Export Working Copy…** and **Publish…** are in the File menu, in ⌘K, and in the `note ▾` menu in Write and in Takes, right after Export Note…. Neither has a shortcut. Neither is on a right-click menu yet.
-- **Coming back in:** File ▸ Import… reads both new files. A working copy becomes a new note with its takes, Lenses, comments, commits and saved Versions; a published file becomes an ordinary note.
-- **What Publish… gives you:** a file for readers (`‹title›.edition.json`) holding only what you left ticked, and, with one tick, a web page with the reader built in (`‹title›.html`) that opens by double-click with no internet. Nothing is uploaded.
+- **The build**, on the Pro, number 17699, with no other test Variorum running: `open ~/dev/variorum-vx-24/App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app`. It carries `main` as of the morning of December 25, without the drags run.
+- **The library it opens.** It is expected to open the shared test library as usual. That has not been tried: every hands-on turn used an empty library of its own. Two things to know first:
+  - Opening it raises that library from `v1_40` to `v1_41`, unless a build from `main` already has. After that, no test build from before `v1_41` may open it, because an older build writes to it without a word (VX-1474).
+  - While the design studies still run, their own copy can stand in its place, and this build must not open that one. The stage's closing note (`notes/handoffs/coordinator-2026-12-23-handoff.md`, on `main`) says which library stands there at the end.
+- **Export Working Copy…** and **Publish…** are in the File menu, in ⌘K, and in the `note ▾` menu in Write and in Takes, right after Export Note…. Neither has a shortcut or a right-click door yet.
+- **What each gives you.** A working copy (`‹title›.variorum`) is the whole note, for someone else to go on working with in Variorum. Publish… saves a file for readers (`‹title›.edition.json`) holding only what you left ticked and, with one tick, a web page with the reader built in (`‹title›.html`). Nothing is uploaded. File ▸ Import… reads the first two back in.
 
 ## What was tried by hand
 
-Three turns on the screen, on empty libraries, driven step by step from a written list and judged by what the screen said. **The working copy:** the sheet opened from File, ⌘K and both `note ▾` menus with the drawn words and the right counts; a note was exported, imported again with its takes, Lens, comment, commit and saved Version, the import undone and redone; then the same file was opened in a second library, a take changed, the app quit and reopened, and the change and the Lens were still there. **Publish…:** the sheet opened from the same four doors with the drawn words; the reader's page showed in the preview for the first time in a window, and changing readings and takes inside it worked; unticks, the held ticks and the notices behaved as drawn; an edition was saved, then again with its web page, and outside the app the page's file was checked to hold exactly the edition's bytes inside the reader's page unchanged; the sheet opened again as it was left and pointed out a take added since. **Not shown:** nothing was seen by eye, since the walking tools could take no picture (a known fault of theirs, VX-658; every line was read through accessibility or from the files); light appearance; the saved page opened in a browser; Safari; VoiceOver; a long piece.
+Four turns on the screen, from a written list of steps, judged by the words on the screen and the files saved.
 
-## Two faults you will meet, not mended
+- **The working copy:** exported; imported with its takes, Lens, comment, commit and saved Version; undone and redone; then opened in a second library, edited, and still right after a restart. Its sheet was opened from every door.
+- **Publish…:** opened from every door; readings and takes changed inside the preview; takes unticked; an edition saved, then again with its web page; the sheet opened again as it was left.
+- **Not tried:** light appearance, the saved web page in a browser, Safari, VoiceOver, a long piece.
+- **Nobody has seen either sheet by eye.** The walking tools read the words on the screen and could take no picture (VX-658), so how the sheets look is yours to judge first.
 
-- **"rename" on the publish sheet does not take the keyboard.** The field appears, but typing goes nowhere, and pressing ⎋ then closes the whole sheet and loses the choices made on it. Click into the field first: then ⏎ keeps the name and ⎋ puts the old one back. (Seen four times of four with the walking tools' presses; not tried with a real mouse click on "rename".)
-- **Export Working Copy… can do nothing and say nothing:** with Write's take panel up and the ⌘K palette open over it, the File menu's row can be pressed and nothing happens. Publish… says why in that state; Export Working Copy… does not.
+## The two faults, fixed
 
-Both are written up with what a fix needs (`notes/plans/vx-24-execution-plan.md`, findings A-1 and C-1).
+- **"rename" on the publish sheet.** Pressed through the accessibility tools, the field came up without the keyboard: typing went nowhere, and ⎋ closed the whole sheet. The cause: the field lost the keyboard only while something was reading the window, as VoiceOver and the walking tools do. Whether you would have met it with the mouse is not known; nobody tried that on the old build. Now the field takes the keyboard either way, tried with the mouse and through accessibility.
+- **Export Working Copy… could do nothing and say nothing,** with Write's take panel up and ⌘K open over it. It now says why, as Publish… does.
 
-## Where the built publish sheet differs from the drawing
+## Where the publish sheet differs from the drawing
 
-- Three controls are not there: the author line, "Show the date", "Show take labels to readers". The published file has no place for them yet and the reader's page shows none. The way back is three new fields agreed with the reader's side.
-- With the web page ticked, Publish… asks for a folder and writes both files there (the app may only write the one file a save panel names). It asks before replacing either.
-- "Night picks a take you have unticked" where the drawing says "an ending".
-- A passage with no name is headed "Passage 1", "Passage 2".
-- The save panels offer "Platform" and "Platform.edition" without the endings the drawing shows; the files are saved as `Platform.variorum` and `Platform.edition.json`.
-- Two things noticed: the long "Imported …" line is cut on the bottom bar even at the default window width (whole on hover); and Cancel at the "already there" question drops you back in the note, the sheet does not return.
+- Three controls are missing: the author line, "Show the date" and "Show take labels to readers". The published file has no place for them yet.
+- With the web page ticked, Publish… asks for a folder and saves both files there. It asks before replacing either.
+- One notice says "a take you have unticked" where the drawing says "an ending", and a passage with no name is headed "Passage 1".
+- The save panels show "Platform" and "Platform.edition" without their endings. The files are named rightly.
 
-## Calls made for you, each yours to reverse
-
-They are on your questions page with the other choice beside each: unticks are remembered on this Mac, at the press that saves; a blank take you later write in stays unticked; a draft you unticked, archived and later brought back is ticked again and pointed out; and eight smaller ones (a note with no words, a web page that fails to save, which reading opens, a lone take's tick, passage numbers, Publish… greyed while a change settles, the preview's right-click menu, the replace alert).
-
-## Not done
-
-- No cold review and no merge. The review rounds run over the whole diff when the effort is taken up again.
-- The right-click doors and dropping a Variorum file on the sidebar or Snippets. They waited for the drags run, which merged on December 25; they are built when the effort is taken up again.
-- The Mac and the browser reader proven together on the Mac's own files.
-- The format's independent re-read. The Mac's fixes are in; the re-read has not been done, and no finding of that read is closed.
-- Two tests of the Publish… door have run and passed, and have never been shown to fail on a deliberate break. That is owed with the review rounds.
-- A whole book as a working copy is the next run (your ruling R-24-3).
+Two more things you may notice: the long "Imported …" line is cut on the bottom bar (hover shows it whole), and Cancel at the "already there" question drops you back in the note.
 
 ## What you are asked
 
-Six questions are open on your questions page, none stopping work; each is built at its recommended answer: what a reader is told about a piece; whether readers see take labels; whether an untick is remembered; what the two files and their doors are called; how the web page is offered; whether a callout's frame is published. And your word on what comes next for the effort.
+Six questions are open on your questions page. None stops work, and each is built at its recommended answer: what a reader is told about a piece; whether readers see take labels; whether an untick is remembered; the names of the two files and their doors; how the web page is offered; whether a callout's frame is published. The calls made for you are on the same page, each with its other choice.
 
-Tickets filed in this run, none fixed in it: VX-1409, VX-1410, VX-1412, VX-1413, VX-1451 (all Low).
+And your word on what comes next for this effort.
+
+## Not done
+
+- The review rounds and the merge. Two of the Publish… door's tests have also never been shown to fail on a deliberate break; that is owed with the review.
+- The right-click doors, and dropping a Variorum file on the sidebar or Snippets. They waited for the drags run, which has merged.
+- The Mac and the browser reader proven together on the Mac's own files.
+- The format's independent re-read. The Mac's fixes are in, and no finding of the first read is closed.
+- A whole book as a working copy: the next run, as you ruled.
+
+Tickets filed on the way, none fixed here, all Low: VX-1409, VX-1410, VX-1412, VX-1413, VX-1451. The full record is `notes/plans/vx-24-execution-plan.md`; its first section is the short version.
