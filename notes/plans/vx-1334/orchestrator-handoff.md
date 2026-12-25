@@ -27,6 +27,16 @@ Written 2026-12-24 at 23:38 by the first lead, at the word of the coordinator of
 
 **The second lead's count** (read from the session's own usage line): 264,399 after the read-in (00:06); 383,820 when the wide comment pass came back (00:32); 435,755 at this seam.
 
+### The third lead holds the seat (2026-12-25 01:02)
+
+Taken over at this seam, with the checks of "Verify, do not trust" run and passed at `dd3342380` (the record's "THE THIRD LEAD"). The list "What is left, in order" above stands and item 1 is next. What changed with the stage coordinator's word of 01:04, binding and written whole in the record's "THE THIRD LEAD": **the quiet part comes at about 2:50** (its message about 20 minutes ahead counts; nothing of this effort starts or runs from then until it is lifted in writing); the early look is not before about 4:00, at the lead's READY, on the bundles compiled on `f6e3b6491` with no rebuild (for suites that read source text it speaks for `f6e3b6491`, not for the tip: say so with its result); the simulator is made and never booted (`vx1334-phone`, its id in the gitignored `App/Variorum/DerivedData/vx-1334-evidence/phone-udid`), so the instrument's `make` step is done and the look starts at `boot`; the claim is released by hand after `down`. Between the gate and the merge the stage coordinator sets up the studies' own test library and says when; its merge GO comes only after that.
+
+**A later lead's reading list of the record adds** "THE THIRD LEAD". The record's first section, section 5's evidence 4 and section 8 are level with this handoff since the commit that added this block.
+
+**How the count is read:** the last usage line of the session's own transcript under `~/.claude/projects/` (its four token fields summed).
+
+**The third lead's count:** 276,908 after the read-in, at the takeover (01:02).
+
 ## The seam
 
 **TURN 3, THE REAL ROUND ON THE REAL SERVER: DONE AND PASSED (2026-12-24 23:56 to 2026-12-25 0:02).** The first-run walk passed both arms on this branch's app ("first-run-walk PASSED for 'std' (arm 'both' …)"), and the Debug app's comparison lines total 33 of this device's own rows read back from the real server and equal to the rows held: `setting` 3, `block` 7, `container_block` 7, `variant` 7, `container` 3, `commit_point` 6; 0 differed on each of the 13 lines. The shared dev library was set aside by one rename and returned by one: "dev slot returned, 263 files equal, inode 198725396 as before"; the Debug preferences restored to 0 lines' difference; the stage released at 0:02:07; the test account at rest. The record's "TURN 3 — the result" has it whole. **The seat is the second lead's from the moment it says it has taken over; until then it is the first lead's.**
