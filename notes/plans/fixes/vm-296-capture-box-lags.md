@@ -1061,7 +1061,9 @@ is not empty, with launch 7's Library press brought under the no-keyboard check.
 **Builds, tests and the screen. You start none on your own.** Nothing of this run builds or tests, the headless
 core runs included, and no simulator boots, without a place the orchestrator passes you. The terms are §7's last
 bullet: Debug only, `nice -n 10 xcodebuild build-for-testing … -jobs 4`, one build at a time, from `App/Variorum/`,
-your own `-derivedDataPath DerivedData/vm-296-f`, the phone's schemes only. No Release compile. No `xcodebuild
+`-derivedDataPath DerivedData/vm-296-s` (this run's existing folder: the machine is near the free-space line under
+which no new build folder may be made, so make none), the phone's schemes only, the UI scheme first and the hosted
+scheme last, with the quiet run file made again after the UI scheme's build (§10.2 says why). No Release compile. No `xcodebuild
 test`, no `test-without-building`, no simulator boot and no app launch before the orchestrator resumes you with a
 claim's end time; you never claim. No debugger and nothing that makes macOS ask for a password.
 
