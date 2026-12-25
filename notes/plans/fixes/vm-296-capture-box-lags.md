@@ -965,6 +965,129 @@ four: the launch's first keyboard, proposed".
   difference can be seen.
 - **The turn's size:** 15 minutes are granted by the stage holder; the suite starts only with nine or more left.
 
+### 10.9 Unit F — the tap's rise made one motion (a fresh session; the box and the shelf only)
+
+**You are the implementer of Unit F of the run VM-296.** One session, one unit. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`.
+
+**What this unit is built on.** Her answer of 2026-12-24 (§12, R-296-2), an option she chose: "Fix it now, box only
+(Recommended)": "In the box and the shelf under it only. The tap becomes one clean motion; the wait is unchanged. It
+reaches your phone with the next phone build. If the wait itself is what bothers you, this will not cure it." The
+choice that added the shell's bar and the page's foot was offered and not chosen.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §3.4, §3.11 to §3.13,
+§5 (Unit F), §7 (its last bullet is the build terms), §10.1 (the edge and the checkpoint rules), §10.5, §12, ledger
+rows 11 and 14, and in §10.2 "What was built", "What the code says that §3.4 does not" and the first readings' frame
+table of the recorded tap; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md`, "The app" (the bullets
+on the phone's bottom bar, the phone's sizes and the timing readout); `notes/MobileSoul.md` §1 to §5; audit F §1
+(`notes/plans/vm-44/audit/F-performance-trace.md`). Then the code under `App/Variorum/VariorumMobile/`:
+`Features/Shell/MobileShelfLayout.swift` whole; `MobileShelfView.swift`, its body; `MobileQuickNote.swift`, the face
+(`MobileQuickNoteBox`) and the model's `isFocused` and `setFocused`; **read and never changed:**
+`MobileShellView.swift`'s body (the band) and `MobileKeyboardFloor.swift`; `Features/Perf/MobileTapProbe.swift`. Then
+the tests that pin the shelf's shapes (`MobileShelfLayoutTests`, `MobileShelfRenderedLayoutTests`,
+`MobileQuickNoteTests`), the measuring tests (`VariorumMobileTests/MobileCaptureBoxTapTests.swift`,
+`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`), and findings 5 and 6 of
+`notes/plans/fixes/vm-296-review-round-2.md`.
+
+**What is wrong today (§3.11; the frames are in §10.2).** In the first third of a second after a tap the box's
+dashed frame vanishes, the hint and the caret are gone for a frame, and a flat frame appears and grows up over the
+book rows. By reading (§3.4, and §10.2's "What the code says"): the shelf goes from one line to the expanded split
+at the caret, sized against the whole page and animated over 0.18 s, and the split is made again a moment later
+when the keyboard's rise shrinks the page; the field's line limit and minimum height change while it is taking the
+caret. So the box moves twice, on two clocks. That reading is not yet a trace of each visible fault: the trace is
+your first piece.
+
+**The goal.** One motion. From the one-line box at rest to the settled box above the keyboard, the box only ever
+grows toward its settled shape: its frame is drawn in every frame, it is never taller than it will settle, and the
+hint and the caret never drop out. The same holds in reverse when the keyboard leaves. **The wait is not the goal:**
+nothing measured says this changes how long the keyboard takes (§3.12, §3.13), and nothing you write may claim it.
+
+**What must stay exactly as it is** (each is ruled or pinned):
+1. At rest the box is one line and the books have everything else (her ruling, `MobileShelfLayout`'s header).
+2. Settled with the keyboard up, the split, the line cap and the field's height are today's, to the point: R27's
+   proportions, her six-line floor guarantee, the books bounded and scrolling inside themselves,
+   `books + writing == region`. What changes is the road between the two shapes and nothing else.
+3. With no software keyboard (a hardware keyboard attached) a tap still opens the box into its ruled room.
+4. The caret's rules: no autofocus; only her tap raises a keyboard; the model can only let the caret go; on blur
+   the box collapses with its text in it.
+5. Her words, the caret's place, Return, the filing roads, the mint clock, the saved line, the open door, the
+   hint's fit rule and Terminal's block cursor. Nothing in `MobileQuickNoteModel` beyond `isFocused` and
+   `setFocused` is yours, and those only if your design needs them.
+6. The timing marks: `AppTiming.boxFocused` stays where it is, so her phone's table stays comparable.
+7. Reduce Motion: the change of shape happens without animated travel. Say how in the proposal.
+8. The accessibility text sizes: at the largest the box takes the room as it does today (PROVISIONAL P-47-32, hers).
+9. The existing pins pass UNMODIFIED: `MobileShelfLayoutTests`, `MobileShelfRenderedLayoutTests` and
+   `MobileQuickNoteTests`, every test of them. If your design needs one to move, stop and say which and why before
+   touching it.
+10. P1 and P3: no store work on a tap, and nothing here wakes a text layer.
+
+**The edge.** You may change `Features/Shell/MobileQuickNote.swift` (the face, and the two members named in item 5),
+`MobileShelfView.swift` and `MobileShelfLayout.swift`; `Features/Perf/` for the probe; and tests. **Not one line**
+in `MobileShellView.swift`, `MobileKeyboardFloor.swift`, the bar's files, anything under `Features/Write/`,
+`App/Variorum/Shared/` or `Sources/`. The shell's are: the band's foot, the one bar riding on the keyboard's top,
+the floor's lift and its ease, the grounds at the screen's edges. **If the rise still looks wrong after your fix
+because of the shell's part** (the bar crossing the box, the page's foot jumping), you do not mend it: you show it,
+frame by frame, and it is asked of her. If your design needs a signal the shelf cannot have without a line in the
+shell's files, stop and report before writing anything. A keyboard's notifications may tell the shelf that
+something happened; they never decide a height (the constitution's P-4, §13).
+
+**The fork reserved for the architect: propose before you build.** Open your closeout section as "### 10.10 Unit F
+— the implementer's closeout", directly above "## 11. Ledger", with a LIVE STATUS table, and write under it "The
+design, proposed". Commit it, push it, then **stop and report; build nothing.** The proposal says:
+1. **The mechanism of each visible fault, traced to lines:** why the dashed frame vanishes; why a flat frame
+   appears and grows (the split made against the whole page and then against the keyboard's); why the hint and the
+   caret drop out. Mark SUSPECTED whatever reading cannot settle, and say what reading would settle it.
+2. **The design:** what puts the box into its expanded shape and when; how that meets the keyboard's own motion so
+   the two are one; the case with no software keyboard; Reduce Motion; the road back when the keyboard leaves or the
+   caret is dropped by the model.
+3. **The alternatives you weighed** and why not.
+4. **The pin** (below): what is red on today's tree and green on the fix, where it runs, and why it is honest.
+5. **What of the mess is the shell's** and will still be on screen.
+6. **Risks**, and what would make you stop.
+
+**The pin (binding).** One reading of a real tap that is red on today's tree and green on the fix, for example that
+the writing region is never handed a height above the one it settles at, read from the probe's split series. It is
+verified by behavioural revert: commit the fix first, name the revert in LIVE STATUS before it starts, take the fix's
+hunk out of the tree, see red, restore from the commit, see green (the resiliency protocol's addenda 2 and 11). The
+box's text and the caret's place are asserted unchanged beside it. The hosted stand-in (ledger row 11) fails itself
+today: either mend it so that it is honest and can be the pin, or take that suite off the branch and pin on the UI
+test's real keyboard. Propose which.
+
+**Riding this session, ledger row 14** (the review's round 2, findings 5 and 6): the tap suite's comment that a
+wrapping field reads as a text view is wrong, since every run found the box as a text field, so use one look-up for
+both fields or correct the comment; and give each reading of the main thread's holds one assertion that its series
+is not empty, with launch 7's Library press brought under the no-keyboard check. Test code only.
+
+**Builds, tests and the screen. You start none on your own.** Nothing of this run builds or tests, the headless
+core runs included, and no simulator boots, without a place the orchestrator passes you. The terms are §7's last
+bullet: Debug only, `nice -n 10 xcodebuild build-for-testing … -jobs 4`, one build at a time, from `App/Variorum/`,
+your own `-derivedDataPath DerivedData/vm-296-f`, the phone's schemes only. No Release compile. No `xcodebuild
+test`, no `test-without-building`, no simulator boot and no app launch before the orchestrator resumes you with a
+claim's end time; you never claim. No debugger and nothing that makes macOS ask for a password.
+
+**The session's three stops.** (1) "Design proposed": the proposal committed and pushed, nothing built. (2) After
+the architect's rulings land in this file and you are resumed with a build place: the fix, the pin and row 14
+written, `** TEST BUILD SUCCEEDED **` quoted for each scheme, the stage turn's commands written into your closeout
+in order with its size in minutes; stop at "built". (3) Under the claim, when resumed with its end time: the pin
+red on the reverted tree and green on the fix, each with its run's own result line; the whole tap suite; one
+recorded tap, its frames laid in a table beside the "before" table of §10.2; the device shut down, then the
+release. "Built", "tested" and "walked" are three different words in your report.
+
+**The checkpoint rules, restated.** Commit per coherent piece and push after every commit (the pre-push guard runs
+and is never bypassed). No commit trailer. The LIVE STATUS table opens at your first commit and flips in the same
+commit as each piece; every unverified claim is marked PENDING. Wait in the foreground only: never end your turn
+waiting on a background build. Never `git add -A`; add by path. Never `git checkout` over uncommitted work. At most
+one Sonnet subagent, read-only, for an external fact only (an Apple API's documented behaviour); never for repo
+reading. The repo is public: nothing you commit names a session, and her words go in only as this file already
+quotes them.
+
+**Comments in code** follow CLAUDE.md's rule: what is true now and why, one pointer at most
+(`notes/plans/fixes/vm-296-capture-box-lags.md`); no dates, no quotes of her, no round or batch ids. Where your
+change makes an existing comment in a touched file false, correct it in place.
+
+**Report back (stop 1) with:** the proposal's six parts in short, its commit, and every place where you would
+rather have a ruling than choose.
+
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
 - **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
