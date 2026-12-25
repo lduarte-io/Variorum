@@ -388,7 +388,7 @@ Each red is on the line the record predicted, for its reason. The first column w
 
 **The mends.** (1) `3c319da88`, test only: in both pins a drop lands, another row's drag begins, and the first row's session says `active` and then its end; the one question that stood there stands after them. (2) `0f37bf18e`: `.active` names the row in flight only when none is named. It changes what the fix does, at the orchestrator's call; the trace is D1. What it rests on: a drag that begins while another row still stands as the one in flight is heard by its `initial`. (3) `f59e7d79b`: the door's comment. Nothing failed to compile, and D7 did not come up.
 
-**Machinery.** One build of the app, seven small compiles of print-only programs (six programs and the scan) and one core run, all at `nice -n 10`; nothing compiled or run after 03:40:01. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
+**Machinery.** One build of the app, eight small compiles of print-only programs (six programs, one of them twice, and the scan) and one core run, all at `nice -n 10`; nothing compiled or run after 03:40:01. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
 
 **The MCP file since `6b2ed4195`:** one line, `:344`, `dragging != id` now `dragging == nil`.
 
