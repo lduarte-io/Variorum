@@ -289,39 +289,6 @@ struct PublishedFileCodecTests {
         #expect(try VariorumFile.published(from: try VariorumFile.data(for: file)) == file)
     }
 
-    // MARK: - One passage picked twice
-
-    /// A reading whose `picks` names ONE passage twice, its id spelled once with
-    /// a composed é and once with an e and a combining accent: one id by
-    /// canonical equivalence, two keys in the bytes. Neither exporter can write
-    /// such a file, and the browser reader refuses it. The check here opens it
-    /// and keeps the pick written first, as it does with one key written twice.
-    /// This records what happens (`agreed-with-the-reader.md` §3a) and does not
-    /// say it is right.
-    @Test func aPassagePickedTwiceInTwoCompositionsOfItsId() throws {
-        let composed = "caf\u{E9}", decomposed = "cafe\u{301}"
-        #expect(composed == decomposed && Array(composed.utf8) != Array(decomposed.utf8))
-        func file(passage: String, picks: [(String, String)]) -> String {
-            """
-            { "variorum": 1, "kind": "published", "opening": "r1",
-              "passages": [ { "id": "\(passage)", "takes": [ { "id": "a", "text": "One." }, { "id": "b", "text": "Two." } ] } ],
-              "readings": [ { "id": "r1", "name": "First",
-                              "picks": { \(picks.map { "\"\($0)\": \"\($1)\"" }.joined(separator: ", ")) } } ] }
-            """
-        }
-        func reads(_ passage: String, _ picks: [(String, String)]) throws -> [String] {
-            let piece = try read(file(passage: passage, picks: picks))
-            #expect(piece.readings[0].picks.count == 1)
-            return piece.takes(in: piece.readings[0]).map(\.id)
-        }
-        for passage in [composed, decomposed] {
-            #expect(try reads(passage, [(composed, "a"), (decomposed, "b")]) == ["a"])
-            #expect(try reads(passage, [(decomposed, "b"), (composed, "a")]) == ["b"])
-        }
-        // The same key written twice, byte for byte.
-        #expect(try reads(composed, [(composed, "a"), (composed, "b")]) == ["a"])
-    }
-
     @Test func aKnownFieldOfTheWrongTypeIsNamedByItsPlace() {
         for (target, replacement, place) in [
             (#""title": "Small""#, #""title": 7"#, "title"), (#""title": "Small""#, #""title": null"#, "title"),

@@ -112,7 +112,15 @@ extension VariorumFile {
 
     /// The published piece in a file's bytes, checked whole.
     public static func published(from data: Data) throws(Failure) -> Published {
+        try published(in: data, try VariorumFileScan(data))
+    }
+
+    /// The piece in a file whose text is scanned. The decoder keeps one of two
+    /// picks for one passage and passes over a field it does not know, so what
+    /// the scan found there is asked before the piece is.
+    static func published(in data: Data, _ scan: VariorumFileScan) throws(Failure) -> Published {
         let file = try decoded(PublishedFile.self, from: data).file
+        if let fault = scan.publishedFault { throw fault }
         try file.validate()
         return file
     }

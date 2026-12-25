@@ -1390,7 +1390,7 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 | 1. The refusals: four `Failure` cases and their phrases | DONE (the commit that opens this table) |
 | 2. U+0000 dropped from a callout's frame, on the way out and on the way in | DONE (this row's commit) |
 | 3. S-3 and S-6 in the published file's own check; `Publishing` refuses a reading with no name to see and writes no such frame | DONE (this row's commit) |
-| 4. The scan (`Domain/VariorumFileScan.swift`): S-1, S-2, S-4, S-5, S-6, S-7, the bound of 512; the folder test fails on a row answered differently | NOT STARTED |
+| 4. The scan (`Domain/VariorumFileScan.swift`): S-1, S-2, S-4, S-5, S-6, S-7, the bound of 512; the folder test fails on a row answered differently | DONE (this row's commit); each part of it taken out and shown red: PENDING |
 | 5. The record closed: the runs, the PROVISIONAL table, what is owed | NOT STARTED |
 
 ## 7. Ledger

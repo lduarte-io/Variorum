@@ -351,30 +351,30 @@ struct PublishedImportTests {
         }
     }
 
-    /// The 104 files of `shared/` in the reader's folder, one for each case the
+    /// The rows this check answers otherwise than the table, each by a ruling:
+    /// its decoder stops at 512 levels and a browser does not (P-24-S-3,
+    /// `notes/plans/vx-24-execution-plan.md` §6k).
+    private static let answeredOtherwise: Set<String> = ["s4-opens-600-deep.json"]
+
+    /// The files of `shared/` in the reader's folder, one for each case the
     /// seven shared rules settle (`agreed-with-the-reader.md` §8), read by their
-    /// bytes. It says what this check answers for each and holds only the files
-    /// to their hashes: an answer that differs from the table's is printed and
-    /// fails nothing.
+    /// bytes. Each is refused by both roads or opened by both, as the table has
+    /// it, and one that opens reads as a reader has it.
     @Test(.enabled(if: readersFolder != nil, "VX24_READER_FIXTURES names no folder"))
-    func whatTheCheckAnswersForEverySharedCase() throws {
+    func theCheckAnswersEverySharedCaseAsTheTableDoes() throws {
         let folder = URL(filePath: try #require(readersFolder)).appending(path: "shared")
         let cases = SharedCase.all(in: try String(contentsOf: folder.appending(path: "README.md"), encoding: .utf8))
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".json") }
         #expect(cases.map(\.name).sorted() == names.sorted(), "the table and the folder do not name the same files")
         #expect(cases.count == 104 && cases.count(where: \.opens) == 25, "the table has changed")
 
-        func answer(_ read: () throws(File.Failure) -> File.Published?) -> (opens: Bool, says: String, file: File.Published?) {
+        func answer(_ read: () throws(File.Failure) -> File.Published?) -> (says: String, file: File.Published?) {
             do throws(File.Failure) {
-                guard let file = try read() else { return (false, "opens as a working copy", nil) }
-                return (true, "opens", file)
+                guard let file = try read() else { return ("opens as a working copy", nil) }
+                return ("opens", file)
             } catch {
-                return (false, "refused: \(error)", nil)
+                return ("refused: \(error)", nil)
             }
-        }
-        func spelled(_ text: String?) -> String {
-            text.map { "\"" + $0.unicodeScalars.map { $0.isASCII && $0.value > 31 ? String($0) : "<\(String($0.value, radix: 16))>" }.joined() + "\"" }
-                ?? "none"
         }
         var differ: [String] = []
         for shared in cases {
@@ -385,17 +385,17 @@ struct PublishedImportTests {
                 if case .published(let file) = try File.open(data) { file } else { nil }
             }
             #expect(published.file == opened.file, "\(shared.name): one road opens it")
-            var line = "shared case | \(shared.name) | \(shared.opens ? "open" : "refuse") | \(published.says)"
-            if opened.says != published.says { line += " | by its kind, \(opened.says)" }
-            if let file = published.file {
-                let texts = file.readings.first { $0.id == file.opening }.map { file.takes(in: $0).map(\.text) } ?? []
-                line += " | title \(spelled(file.title)) | reads \(texts.map(spelled).joined(separator: " / "))"
-                if shared.says.hasSuffix("there is no title"), file.title != nil { differ.append("\(shared.name) (a title)") }
-            }
-            if published.opens != shared.opens { differ.append(shared.name) }
-            print(line)
+            print("shared case | \(shared.name) | \(shared.opens ? "open" : "refuse") | \(published.says)"
+                + (opened.says == published.says ? "" : " | by its kind, \(opened.says)"))
+            if (published.file != nil) != shared.opens { differ.append(shared.name) }
+            guard shared.opens, let file = published.file, let opening = file.readings.first(where: { $0.id == file.opening })
+            else { continue }
+            let page = try ReaderPage(data)
+            #expect(file.takes(in: opening).map(\.text) == page.reads, "\(shared.name)")
+            #expect(file.title == (shared.says.hasSuffix("there is no title") ? nil : page.title), "\(shared.name)")
         }
         print("shared cases | \(cases.count) | answered as the table does but for \(differ.count): \(differ.joined(separator: ", "))")
+        #expect(Set(differ) == Self.answeredOtherwise)
     }
 
     // MARK: - A refused file leaves nothing behind

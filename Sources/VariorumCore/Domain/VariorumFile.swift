@@ -359,8 +359,16 @@ public enum VariorumFile {
         return try encoded(WorkingCopy(note: note))
     }
 
+    // Every road into a file goes through one scan of its text and then one
+    // check of what it holds (`VariorumFileScan`).
+
     /// The note in a working copy's bytes, checked whole.
     public static func workingCopy(from data: Data) throws(Failure) -> Note {
+        _ = try VariorumFileScan(data)
+        return try workingCopy(inScanned: data)
+    }
+
+    private static func workingCopy(inScanned data: Data) throws(Failure) -> Note {
         let note = try decoded(WorkingCopy.self, from: data).note
         try note.validate()
         return note
@@ -375,9 +383,10 @@ public enum VariorumFile {
     /// Reads a file by what its bytes say it is, checked whole. A file's name
     /// is never asked.
     public static func open(_ data: Data) throws(Failure) -> Opened {
-        switch try decoded(Header.self, from: data).kind {
-        case .working: .working(try workingCopy(from: data))
-        case .published: .published(try published(from: data))
+        let scan = try VariorumFileScan(data)
+        return switch try decoded(Header.self, from: data).kind {
+        case .working: .working(try workingCopy(inScanned: data))
+        case .published: .published(try published(in: data, scan))
         }
     }
 
