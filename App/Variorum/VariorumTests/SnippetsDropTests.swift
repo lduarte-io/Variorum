@@ -75,6 +75,11 @@ private struct SnippetsPage {
             await SwiftUIDropDrive.wait(upTo: 20) { !session.structuralUndoDoorInFlight }, "the undo is over")
     }
 
+    /// A card's own "delete", through the door its menu calls.
+    func deleteFromItsCard(_ blockID: String) async {
+        await view.cardActs(area) { await cards.deleteScrap(blockID) }.value
+    }
+
     func texts() async throws -> [String] {
         try await session.database.read { try String.fetchAll($0, sql: "SELECT working_text FROM variant") }
     }
@@ -248,7 +253,7 @@ struct SnippetsDropTests {
         try await withPage { page in
             let group = try #require(page.area.pools.first?.id)
             let block = try page.session.operations.newBlock(in: group, text: "An older one.")
-            await page.cards.deleteScrap(block.block.id)
+            await page.deleteFromItsCard(block.block.id)
             #expect(page.line != nil, "the card's own act is said")
 
             page.session.status.dismissAfter = .milliseconds(40)
@@ -256,6 +261,47 @@ struct SnippetsDropTests {
             #expect(page.line?.words == "Added to scraps.")
             _ = await SwiftUIDropDrive.wait(upTo: 4) { page.line == nil }
             #expect(page.line == nil, "past the clock the line says: \(page.line?.words ?? "")")
+        }
+    }
+
+    /// **RED ON OLD** (the page's next silent act let them up again). The line
+    /// draws the last act's words, the page's or a card's. A card's older ones,
+    /// which the window keeps, do not come back once a drop has spoken; they are
+    /// drawn again when a card acts again.
+    @Test func aCardsOlderWordsStayDown() async throws {
+        try await withPage { page in
+            let group = try #require(page.area.pools.first?.id)
+            let first = try page.session.operations.newBlock(in: group, text: "An older one.")
+            let second = try page.session.operations.newBlock(in: group, text: "A later one.")
+            await page.deleteFromItsCard(first.block.id)
+            let older = try #require(page.line?.words, "the card's own act is said")
+
+            page.session.status.dismissAfter = .milliseconds(40)
+            page.area.say(ImportModel.Outcome(words: "Added to scraps.", refusing: false))
+            #expect(page.line?.words == "Added to scraps.")
+            try #require(
+                await SwiftUIDropDrive.wait(upTo: 10) { page.line?.words != "Added to scraps." }, "the drop's words have passed")
+            await page.area.renameGroup(group, to: "loose")
+            #expect(page.area.pools.first?.title == "loose", "a page act that says nothing")
+            #expect(page.line == nil, "after it the line says: \(page.line?.words ?? "")")
+
+            await page.deleteFromItsCard(second.block.id)
+            #expect(page.line?.words == older && page.line?.refusing == false, "a card's next act is said")
+        }
+    }
+
+    /// **RED ON OLD** (the card's words were on the line again). She leaves the
+    /// page and comes back: the page's own model is a new one, the cards' is the
+    /// window's and still holds what it said.
+    @Test func comingBackToThePageSaysNothing() async throws {
+        try await withPage { page in
+            let group = try #require(page.area.pools.first?.id)
+            let block = try page.session.operations.newBlock(in: group, text: "An older one.")
+            await page.deleteFromItsCard(block.block.id)
+            #expect(page.line != nil, "the card's own act is said")
+
+            let line = page.view.messageLine(SnippetsAreaModel(session: page.session))
+            #expect(line == nil, "back on the page the line says: \(line?.words ?? "")")
         }
     }
 
@@ -306,6 +352,38 @@ struct SnippetsDropTests {
             await SwiftUIDropDrive.turn(0.3)
             #expect(page.area.lastError?.isEmpty == false, "and it says so")
             #expect(try await page.texts().isEmpty)
+        }
+    }
+
+    /// **RED ON OLD** (the sentence stood over a group). That there is no group
+    /// to add to is said only while there is none. A group she types a snippet
+    /// into is heard in the page's own listing; one made EMPTY elsewhere leaves
+    /// that listing as it was, and only the window's list of groups hears of it
+    /// (handed to it here). Neither touches any other refusal.
+    @Test(arguments: ["a typed snippet", "an empty group"])
+    func thatThereIsNoGroupIsSaidOnlyWhileThereIsNone(_ made: String) async throws {
+        try await withPage(groups: []) { page in
+            let board = Self.words("A loose line.")
+            defer { board.releaseGlobally() }
+            let zone = try page.targets().zone
+            #expect(await page.drop(board, on: zone) == false)
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.line != nil }, "the drop says why")
+            #expect(page.line?.words == SnippetsCopy.noGroupToAddTo && page.line?.refusing == true)
+
+            let group = try #require(await page.cards.createPool())
+            if made == "a typed snippet" {
+                _ = try page.session.operations.newBlock(in: group, text: "Typed.")
+                try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.area.activePool != nil }, "the page hears of it")
+            } else {
+                page.cards.adopt(pools: try await page.session.database.read { try Queries.pools($0) }, items: [])
+            }
+            #expect(page.line == nil, "with a group there the line says: \(page.line?.words ?? "")")
+
+            page.area.say(ImportModel.Outcome(words: "Skipped: Photo.png (not plain text).", refusing: true))
+            let before = page.area.items.count
+            _ = try page.session.operations.newBlock(in: group, text: "Typed after it.")
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.area.items.count > before }, "the page hears of it")
+            #expect(page.line?.words == "Skipped: Photo.png (not plain text)." && page.line?.refusing == true)
         }
     }
 }
