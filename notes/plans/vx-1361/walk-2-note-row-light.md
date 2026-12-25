@@ -57,7 +57,7 @@ So the light was wrong while the SAME row was dragged again, with no other note'
 
 **What stays UNPROVEN without the screen:**
 - That a Library or a Pool row's own session speaks at a repeated drag. It was measured on an Open row, whose source is the same `.draggable` with the same `onDragSessionUpdated`.
-- What makes SwiftUI make a row's payload again. In VX-283's G4a the list's own record of its drag had been cleared between the two drags (by reading) and the payload was not made again; nobody has measured a row that was redrawn. The fix does not depend on the answer.
+- What makes SwiftUI make a row's payload again. In VX-283's G4a the list's own record of its drag had been cleared between the two drags (by reading) and the payload was not made again; VX-1232's traced look (2026-12-13, `notes/plans/vx-1232-execution-plan.md`, W-T, round B) measured the other side: one card of a book's page moved there and back four times, a landing each time, and every drag made its payload. So a row that a landed move has redrawn makes it again, and a row at rest since its last drag does not. The fix does not depend on the answer; the walk does (below).
 - That this mechanism is what walk 2 saw: it fits every row of its table, and no trace ran beside that walk.
 
 No probe is needed to choose the fix: it is right whether a payload is made once or every time.
@@ -206,7 +206,7 @@ The app is the one in `vx1361-b3`, or a copy of it. Two windows as in walk 2: th
 | Piece | State |
 |---|---|
 | The trace, three surfaces | DONE, by reading |
-| The seam, the pins, the fix | planned below as text; into `App/` at the orchestrator's word, in that order, a commit each |
+| The seam, the pins, the fix | WRITTEN AS PATCHES (`unit-2-patches.txt`), read line by line, not in `App/`; they go in at the orchestrator's word, in that order, a commit each |
 | Compile, the pins off screen before and after, the build | wait for the orchestrator's word |
 
 **Test files this unit touches, named first:** `OpenListDragTests.swift` · `SidebarImportDropTests.swift` (one call's spelling) · `MCPTrailTests.swift` · `BookcaseDragFaceTests.swift` · `DragPayloadTests.swift`.
@@ -222,3 +222,97 @@ The app is the one in `vx1361-b3`, or a copy of it. Two windows as in walk 2: th
 **(a) and (b): agreed.** Both are regressions of this run, by `3ab99fd65` and `3614d5e5a`: the targets were made to stand only on a record that a repeated drag does not set. `OpenListDropDoor.perform`'s own doc says a drop never depends on the drag having been seen to begin; since those two commits it did.
 
 **(c): agreed in part.** Within one window it is as old as the rule. **What this run added is the case across two windows:** a board now hears what another window drags (batch 3), so A here, B in the other window, A here again is judged as B, where on main this window's record would still have said A. What would be seen, with A on Work and B on Ideas: over Ideas' name, dark where the drop files A there; over Work's name, **lit where the drop does nothing**; the headers the same; "starred" by B's star; and after a book, a shelf dragged again would be judged as that book, so an outline where its line belongs. What a drop does is right in every case.
+
+**What bounds the fault in (a) and (b): a cancelled drag, not a landed one.** A row that moved is redrawn and makes its payload again (VX-1232's W-T); a row let go over nothing is not (VX-283's G4a, an Open row after a cancel). So the rows of the third walk begin with a cancel, and walk 1's S9, which landed both ways, could not have shown it.
+
+### THE PINS (before the fix; each asks the state or the model, no window)
+
+| The pin | What it will read before the fix, and why |
+|---|---|
+| `OpenListDropDoorTests.aRowDraggedAgainIsInFlightByItsSessionAlone`: a drag ends; the same row's session says `initial`, then, after another end, `active` alone, and no payload is made; the drops stand, the line is at the target, a later word moves neither, the end takes both down | **RED, 4 issues**, two a word: "a is dragged again, and the drops stand" (the old state hears only the end, so `dragging` stays nil) and "the line at c's top" (no line without `dragging`) |
+| `OpenListDropDoorTests.aDropEndsItsOwnDragAndNeverTheNext`: a word after the drop starts nothing; the next drag is heard, whether the drop or the end came first; another row's late end does not end it | **RED, 3 issues**: the two "next drag" lines and "a's late end does not end b's drag". Its first line is a guard, green on both sides |
+| `MCPTrailHandModelTests.aRowDraggedAgainIsInFlightByItsSessionAlone` · `.aDropEndsItsOwnDragAndNeverTheNext`: the same two, on the section's own state | **RED, 4 issues · RED, 3 issues**, for the same reasons |
+| `BookcaseDragFaceTests.whatIsDraggedAgainIsWhatIsJudged`: A, B, then A by its session; four lights for a book, a late end, two lights for a shelf | **RED, 7 issues**: all seven lines after the first repeat (the seam's `dragSessionUpdated` hears nothing, so B is judged) |
+| `DragPayloadTests.whatIsInFlightIsSaidByTheDragsSession`, a source pin: each of the five sources says itself through its session; the two lists' payloads say nothing | **RED, 2 issues**: `openListDrag.began(` and `drag.began(` are each still said once by a payload. Its five wiring lines are green from the seam on |
+| Edited in place, green on both sides | `OpenListDragFaceTests.eachRowIsATargetedDropOnMainsRoadAndNoSessionFormRemains` (the row's session line with the row's own note, where it asked for the payload's `began`) · `DragPayloadTests`' entry for the Open row's payload · the spelling of six calls that now name their row |
+
+**What no pin shows:** that a real session speaks at a repeated drag of these rows. For the Open row it was measured (G4a); for the AI section, the Bookcase's rows and names it is the walk's.
+
+### THE FIX
+
+- **(a) `OpenListDragState.dragSessionUpdated(_:of:)`**: `initial` and `active` say which row is in flight; `ended` ends that row's drag and no other's. The Open row's payload says nothing any more. Nothing needs it to: `initial` was measured 15 ms after it, on a pointer that has not left the row.
+- **One thing the road needed here that the note's did not:** these drops STAND on the record. A session goes on speaking until its end, measured 1.8 s after a release, so a word after a landed drop would leave the list's targets standing over rows at rest, eating their clicks. `landed` holds from the list's own drop to the session's end (or the next session's `initial`), and a word in between starts nothing. It is not set when the end came first, so no order of the two can deafen the next drag.
+- **(b) `MCPTrailDragState`**: the same, line for line, on its own state.
+- **(c) `ShelfViewModel.dragSessionUpdated(_:of:)`** (in `BookcaseStrip.swift`, which imports SwiftUI; the model does not), through one helper, `View.saysBookcaseDrag(_:to:)`, on the book's row, the strip's names and the panel's rows. **The payload keeps its own announcement here:** `dragInFlight` is not observed and a target asks once, as its hover begins, so on a thing's first drag the record made with the payload is the earliest there is. It closes A, B, A in one window and across two.
+- **What a drop does, says and moves is untouched;** what lights where changes for a repeated drag alone.
+- **Cost:** about three words a second while a drag is held; (a) and (b) write nothing after the first, (c) writes one unobserved value a board.
+
+**The lines of `Features/MCP/MCPTrailSection.swift`** (numbers of the file as it stands at `2942d00bc`), for the MCP run:
+- `:238-239` a comment · `:241` the session's call names its row (`of: entry.id`)
+- `:248-251` `beginDrag()`'s comment, and its `drag.began(entry.id)` gone
+- after `:314` one new private value, `landed`
+- `:331-335` `dragSessionUpdated` · `:337-340` `ended()`
+- Nothing else: no view, no word, no row order, nothing the section lists, nothing of the wire.
+
+### COMMENTS
+
+Corrected in the files of the fix: `OpenListDrag.swift` (its head, `began`, the halves), `SidebarView.openRow`, `MCPTrailSection` (two), `ShelfViewModel.dragInFlight` and `dragBegan`, `BookDragSource`, the Bookcase drag's notification. **Left for the ticket**, each saying that a payload is made when a drag begins: `Core/Views/DragChipCanvas.swift:115` · `Core/Views/ReorderLineList.swift:94` · `Features/Settings/WingsPane.swift:220` · `Features/Takes/TakesStructureController.swift:328` and `CompareBoardView.swift:913` (both also name `ShelfViewModel.dragInFlight` as resting on it, which it no longer does) · `CompareBoardView.swift:2193` · `LensesBoardView.swift:640` · `Features/BookView/BookPanelModel.swift:754` · `BookLanes.swift:288` and `:317` · in the tests `BookDropFaceTests.swift:22` and `ChapterDropLineTests.swift:17`.
+
+### EVERY OTHER READER (by reading; the whole app and test target searched)
+
+| Reader | Verdict |
+|---|---|
+| `OpenListDropInFlight`, the halves' hits, the line, `dragInFlight(among:)` | read `dragging` as before; a row closed mid-drag still stands them down |
+| `OpenListDropDoor.perform` · `MCPTrailDropDoor.perform` | call `ended()` first, as before; it now also marks the drop |
+| The pins that set a flight by hand (`began`, `ended`) in `OpenListDragTests`, `OpenListStarredFilterTests`, `SidebarImportDropTests`, `MCPTrailTests` | `began` and `ended()` keep their names and what they do; none says a session's word after a drop but the new ones |
+| `aDropWhoseDragEndsBeforeItsActionStillLands` · `aSessionEndBeforeTheDropsActionStillLands` · `anAISectionRowLandsWhereItsLineShowed` (end first) | the end now names the dragged row, which is the one in flight: cleared as before, and the drop lands on its token |
+| `aDragWhoseRowWentAwayLeavesTheRowsDoorsActing` | no session word in it; unchanged |
+| `MCPTrailHandModelTests.theFaceRendersItsDeclaredDoors` · `MCPTrailFoldTests` · `MCPIconTwinsTests` | ask for `.draggable(beginDrag())`, the ✕, the symbol, the header: all stand |
+| `BookcaseDropLightTests` · `BookcaseDragFaceTests`' older bodies | start a drag by `beginDrag`, unchanged; `mountingTheBoardBeginsNoDrag` still asks that drawing makes no payload |
+| `BookcaseCensusMenuTests` · `BookcaseStripChipTests` · `BookcaseMastheadPopoverTests` | read `BookcaseStrip.swift` for other lines |
+| The twelve other suites that read `ShelfView.swift`, and those that read `SidebarView.swift` | ask for no changed line |
+| `WingsPaneDragState` · `ReorderLineState` | types of their own with the old signature; untouched |
+
+### THE ROWS FOR THE THIRD WALK
+
+**R1 above becomes U1.** A hover off the row and back before every press; let go over the note's text or the margin where it says "let go".
+
+| # | Drag | Must show |
+|---|---|---|
+| U1 | (a) an Open row X out over the text, let go; X again, down one, dropped | the line in the gap, and X moves |
+| U2 | (a) X again at once, up one, dropped; within two seconds click another row's title | the line, X moves, and the click opens that note at once (no target left standing) |
+| U3 | (a) X out, let go; another row Y down one, dropped | the line for Y; Y moves |
+| U4 | (a) then a text file held over an Open row | the whole column outlined, as at rest |
+| U5 | (b) with three rows of one client in the AI section: the first out, let go; the same row again under the last, dropped | the line under the last row; the row lands there |
+| U6 | (c) window 1, "last edited" or a–z, All: book A (on Work) out, let go; book B (on Ideas) out, let go; A again, held over "Ideas", then over "Work", let go in the margin | "Ideas" outlined, "Work" dark. On the old code the other way round |
+| U7 | (c) A out in window 1, let go; B out in window 2, let go; A again in window 1, held over "Ideas", let go | "Ideas" outlined |
+| U8 | (c) the shelf Work's name out, let go; a book out, let go; Work's name again over the last shelf's name, let go | the line in the gap before it, not an outline round it |
+
+**For the ticket, seen or not seen** (one row each: the thing dragged out and let go, then the same thing again onto another place of its own list, dropped; say whether the line shows and whether it lands): **V1** a wing's card in Settings ▸ Wings · **V2** a row of a reorder list (Book Settings' lanes) · **V3** a note's card on the Book page, and one in a laned gathering held over another lane's heading · **V4** a note's row in the Book Panel · **V5** a grip in Lenses · **V6** a grip in Compare.
+
+### THE OLDER SURFACES, FOR THE ONE TICKET (by reading; none changed; all six the same on main)
+
+On each, a thing dragged, let go over nothing and dragged again would set no record, and the drop, which acts on its token, would still land.
+
+| Surface | Set (in the payload's closure) | Cleared | What a repeated drag would show |
+|---|---|---|---|
+| The Wings pane | `Settings/WingsPane.swift` `token(_:)` → `WingsPaneDragState.began` (the grip and the name, two sources) | its session's end; `placement(_:onto:rows:)` | no line; the card moves |
+| The reorder lists (Book Settings' lanes, the mint gathering sheet) | `Core/Views/ReorderLineList.swift` → `began(_:)` | the session's end; `accept` | no line; the row moves |
+| The Book page: cards, chapter headings, the navigator, a laned List | `BookView/BookStructureModel.swift` `postDragPayload`, `chapterDragPayload` | `dragEnded`; `acceptDrop` | no line; on a laned gathering **no lane lights at all** (`LaneMoveDoor.dragged` and `lit` are set there too); the drop still files or moves |
+| The Book Panel | `BookView/BookPanelModel.swift` `dragToken(_:)` | `dragEnded`; `drop` | no line; the drop lands |
+| The grips in Lenses | `Takes/LensesBoardView.swift` `beginDrag(_:)` → `TakesStructureController.beginReorderDrag` | `reorderDragEnded` | no line; the block moves |
+| The grips in Compare | `Takes/CompareBoardView.swift` `beginDrag()` → `beginReorderDrag(postID:blockID:)` | `reorderDragEnded` | no line; the block moves |
+
+### THE WINDOW AND THE OLD STATE (plans; the product is not built)
+
+- **P0, the suites this unit changes, 69 tests in 7 suites:** `OpenListDropDoorTests` 18 (was 16) · `OpenListDragFaceTests` 4 · `OpenListDragMountTests` 8 · `SidebarImportDropTests` 11 · `MCPTrailHandModelTests` 9 (was 7) · `BookcaseDragFaceTests` 10 (was 9) · `DragPayloadTests` 9 (was 8).
+- **F1, `pins`: 229 to 233** (two, one and one; 35 suites). **F2, `reg`: 700 to 702 executing of 704** (`MCPTrailHandModelTests`' two; 115 suites).
+- **One old state for all three fixes, twelve product files, no test file.** `ShelfView.swift` and `ShelfViewModel.swift` are in both of tonight's lists; the older content serves both, since this unit's part of them is one line of wiring and comments.
+
+| Goes back to | Files under `App/Variorum/Variorum/` |
+|---|---|
+| `bdebca902` (round 3) | `Features/Pool/SnippetsSurface.swift` · `Features/Pool/BlocksAreaView.swift` |
+| `f73b5e6ef` (the note's row) | `Core/Views/NoteDragToken.swift` · `Features/Library/LibraryCatalogView.swift` · `Features/Pool/PoolPostsView.swift` · `Features/Shelf/NoteRowDrop.swift` · `Features/Shelf/ShelfView.swift` · `Features/Shelf/ShelfViewModel.swift` |
+| this unit's pins' commit (named when it is made) | `Features/Library/OpenListDrag.swift` · `Features/Library/SidebarView.swift` · `Features/MCP/MCPTrailSection.swift` · `Features/Shelf/BookcaseStrip.swift` |
+
+- **O1: P0's seven, `BookcaseDropLightTests` (13) and `SnippetsDropTests` (11): 93 tests in 9 suites. Exactly 13 fail, by 38 issues:** this unit's six by 24 (4 · 3 · 4 · 3 · 7, and 3 for `whatIsInFlightIsSaidByTheDragsSession`, since the older `ShelfView` lacks its wiring line too); the note's row's four by 10; round 3's three by 4.
