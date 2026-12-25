@@ -149,13 +149,15 @@ nonisolated enum MobileShelfLayout {
     /// The two states are a LAYOUT fact, not a decoration: at rest the
     /// books get everything above one collapsed line, and the ~8-row cap
     /// does not apply — the cap exists only to protect a writing area, and
-    /// at rest there is none to protect. On focus the R27 split takes over
-    /// and her floor guarantee binds, which is exactly when writing room
-    /// matters most.
+    /// at rest there is none to protect. Once the box opens, the R27 split
+    /// takes over and her floor guarantee binds, which is exactly when
+    /// writing room matters most. The caret asks for the opening; when it
+    /// comes is `wait(region:atCaret:)`'s.
     enum WritingState: Equatable {
-        /// Not focused: one line, anchored at the bottom of the shelf.
+        /// One line, anchored at the bottom of the shelf: at rest, and with
+        /// the caret taken while the room under the box is still changing.
         case collapsed
-        /// Focused: R27's proportions, and her floor guarantee.
+        /// Open: R27's proportions, and her floor guarantee.
         case expanded
     }
 
@@ -235,6 +237,60 @@ nonisolated enum MobileShelfLayout {
             region - wanted, min(region, minimumWritingHeight(lineHeight: lineHeight)))
         return Split(
             booksHeight: max(0, region - writing), writingHeight: writing)
+    }
+
+    // MARK: - Opening once, in the room that stands
+
+    /// **The split, by the room the box is open in** (nil: it is not open).
+    ///
+    /// The caret alone never opens the box. A keyboard that rises shrinks the
+    /// region a moment after the caret comes, so a box opened at the caret is
+    /// handed the whole page's height first and the keyboard's after it: two
+    /// heights on two clocks. Here it stays one line until the shelf names the
+    /// room, so the pass that takes the keyboard's room moves it whole, and it
+    /// then opens once. With `room` equal to the region this is the expanded
+    /// split to the point.
+    ///
+    /// A region smaller than the room is split as it is, since the box never
+    /// keeps height it has lost. In a larger one the box keeps the height it
+    /// has and the books take the rest, until the shelf opens it in the new
+    /// room. So no pass hands the box a height above the one it settles at.
+    /// The record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
+    static func split(
+        region: CGFloat, bookRows: Int, extraRows: Int, openIn room: CGFloat?,
+        lineHeight: CGFloat = quickEntryLineHeight
+    ) -> Split {
+        guard let room else {
+            return split(
+                region: region, bookRows: bookRows, extraRows: extraRows,
+                writing: .collapsed, lineHeight: lineHeight)
+        }
+        let writing = split(
+            region: min(room, region), bookRows: bookRows, extraRows: extraRows,
+            writing: .expanded, lineHeight: lineHeight).writingHeight
+        return Split(booksHeight: max(0, region - writing), writingHeight: writing)
+    }
+
+    /// How long a room that has changed since the caret came must stand still
+    /// before the box opens in it. Read from a simulator's recorded rises: the
+    /// keyboard takes its room in one pass and every pass after it finds the
+    /// same height, so about two frames tell a room that stands from one that
+    /// is changed again at once. PROVISIONAL (P-296-F3).
+    static let openingBeat: Duration = .milliseconds(30)
+
+    /// How long the box waits for a room that does not change: no software
+    /// keyboard is coming (a hardware one is attached), and it opens in the page
+    /// as it stands. Read from the same rises: the caret comes before the room
+    /// is taken by about 55 ms on a later tap, and by 116 to 199 as a launch's
+    /// or a boot's first. A keyboard that takes its room later than this meets a
+    /// box already open in the whole page. PROVISIONAL (P-296-F2, P-296-F3).
+    static let openingBackstop: Duration = .milliseconds(500)
+
+    /// Which of the two the box waits: the beat once the room differs from the
+    /// one the caret came in, the backstop while it does not.
+    static func wait(region: CGFloat, atCaret: CGFloat?) -> Duration {
+        guard let atCaret, region != atCaret else { return openingBackstop }
+        return openingBeat
     }
 
     /// How many lines the quick-note field may grow to before it scrolls

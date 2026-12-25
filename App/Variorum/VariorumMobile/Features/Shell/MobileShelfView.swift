@@ -84,9 +84,21 @@ struct MobileShelfView<TabBar: View>: View {
     // (The Trash room's SECOND renderer — batch 6c's finding 1, a deleted book
     // rows in the Trash — retired at VM-255, her words: "let's just only show
     // the trash icon within library." The Library's top line is its one door.)
+    /// The clock the box's opening waits on, on the road the box's own mint clock
+    /// takes its time (`MobileQuickNoteModel.sleep`): the app hands nothing; a
+    /// test hands one it holds.
+    var sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     /// VM-48: the quick-entry box types in the note body, which follows the
     /// text size; the layout brain's floor is in lines of it.
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The room the box is open in; nil at rest, and with the caret taken until the
+    /// room under the box has stood still (`MobileShelfLayout.wait`). Only the
+    /// shelf's own size is ever put here: no keyboard notice is heard.
+    @State private var openedIn: CGFloat?
+    /// The room the shelf had when the caret came.
+    @State private var roomAtCaret: CGFloat?
 
     @State private var createBookPresented = false
     /// VM-259: the books region's own scroll, read for the top line.
@@ -107,12 +119,16 @@ struct MobileShelfView<TabBar: View>: View {
             // and (the §53 row 6 case) the keyboard's own inset — so the
             // brain never has to guess at any of them.
             GeometryReader { proxy in
+                let region = proxy.size.height
+                // One line until she clicks in, and then until the room under
+                // the box has stood still (`openedIn`). The caret's going
+                // closes it in the same pass.
+                let openIn = quickNote.isFocused ? openedIn : nil
                 let split = MobileShelfLayout.split(
-                    region: proxy.size.height,
+                    region: region,
                     bookRows: model.orderedBooks.count,
                     extraRows: extraBooksRegionRows,
-                    // Her 2026-08-30 ruling: one line until she clicks in.
-                    writing: quickNote.isFocused ? .expanded : .collapsed,
+                    openIn: openIn,
                     // VM-48 (W-024): her floor in lines of the box's own
                     // text, at the current text size.
                     lineHeight: MobileShelfLayout.quickEntryLineHeight(
@@ -125,6 +141,7 @@ struct MobileShelfView<TabBar: View>: View {
                     MobileQuickNoteBox(
                         model: quickNote, tokens: tokens,
                         writingHeight: split.writingHeight,
+                        isOpen: openIn != nil,
                         onOpen: onOpenForWriting)
                         .frame(height: split.writingHeight, alignment: .top)
                         .accessibilityIdentifier("shelf.writingRegion")
@@ -137,9 +154,26 @@ struct MobileShelfView<TabBar: View>: View {
                 // status lines and the tab bar stay on the room.
                 .background(tokens.surface)
                 // The two shapes are a state change she asked for, so it
-                // reads as one motion rather than a jump. Chrome-only:
-                // nothing here wakes the text layer (P3).
-                .animation(.easeOut(duration: 0.18), value: quickNote.isFocused)
+                // reads as one motion rather than a jump. The motion is the
+                // opening's and the closing's alone: the pass in which the
+                // keyboard takes or gives back its room is the system's.
+                // Chrome-only: nothing here wakes the text layer (P3).
+                .animation(Self.boxMotion(reduceMotion: reduceMotion), value: openIn)
+                .onChange(of: ShelfRoom(hasCaret: quickNote.isFocused, height: region)) { was, now in
+                    guard was.hasCaret != now.hasCaret else { return }
+                    openedIn = nil
+                    // The room before the caret, so a keyboard that takes its
+                    // room in the caret's own pass still reads as a change.
+                    roomAtCaret = now.hasCaret ? was.height : nil
+                }
+                // Started again by every change of the caret or of the room, so
+                // what it waits out is always a room that has stood still.
+                .task(id: ShelfRoom(hasCaret: quickNote.isFocused, height: region)) {
+                    guard quickNote.isFocused, openedIn != region else { return }
+                    let wait = MobileShelfLayout.wait(region: region, atCaret: roomAtCaret)
+                    guard (try? await sleep(wait)) != nil, !Task.isCancelled else { return }
+                    openedIn = region
+                }
             }
             // VM-61: the shelf's report, its error and a star refusal speak
             // on the shell's one line (`MobileMessageLine`), never here.
@@ -180,6 +214,12 @@ struct MobileShelfView<TabBar: View>: View {
         .onChange(of: model.pendingDeleteBook) { _, book in
             if let book { deleteTitle = MobileShelfFaces.deleteConfirmTitle(for: book.reading.kind) }
         }
+    }
+
+    /// The motion between the box's two shapes; none under Reduce Motion, where it
+    /// takes the new one in a single step.
+    static func boxMotion(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeOut(duration: 0.18)
     }
 
     // MARK: - The books region (R27.2 — bounded, and it scrolls)
@@ -461,6 +501,13 @@ struct MobileShelfView<TabBar: View>: View {
             }
         }
     }
+}
+
+/// What the box's opening waits on: whether the box has the caret, and the height
+/// the shelf shares between the books and the box.
+private nonisolated struct ShelfRoom: Equatable {
+    var hasCaret: Bool
+    var height: CGFloat
 }
 
 /// The terminal quick-entry idiom: a blinking block cursor

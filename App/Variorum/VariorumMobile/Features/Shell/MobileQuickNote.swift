@@ -1072,7 +1072,8 @@ final class MobileQuickNoteModel {
 ///
 /// **TWO SHAPES:** one line until she clicks into it. At rest it is a
 /// single line anchored at the shelf's bottom, and the books have the
-/// room; on focus it opens into the ruled region. **On blur it collapses
+/// room; with the caret in it, it opens into the ruled region when the
+/// shelf says so (`isOpen`). **On blur it collapses
 /// again, WITH TEXT STILL IN IT** — the rule is about focus, not
 /// emptiness: the text is already durable (the mint clock has fired, or
 /// leaving the shelf files it), and a box that stayed open whenever it
@@ -1088,6 +1089,10 @@ struct MobileQuickNoteBox: View {
     /// The ruled writing region (`MobileShelfLayout.split`). `nil` keeps
     /// the compact five-line box — the shape every other host would get.
     var writingHeight: CGFloat?
+    /// Whether the box is open in that region: the shelf's to say, since it
+    /// opens a box with the caret only once the room under it has stood still
+    /// (`MobileShelfLayout.wait`). `nil`, from every other host, follows the caret.
+    var isOpen: Bool?
     /// Where a hand-off lands — the shelf's own open-for-writing road.
     let onOpen: (String) -> Void
 
@@ -1160,14 +1165,16 @@ struct MobileQuickNoteBox: View {
                 voice: tokens.voice, typeSize: typeSize))
     }
 
-    /// One line until she clicks into it.
+    /// One line until the box opens (`isOpen`), so its line limit and its
+    /// field's height change at the opening and never while the field is taking
+    /// the caret.
     ///
     /// **Hosted WITHOUT a ruled region the box keeps the five-line shape**
     /// (`writingHeight == nil`) — nothing but the shelf asks for the
     /// two-state behaviour, and the standalone hosts in
     /// `MobileQuickNoteTests` keep testing the five-line box.
     private var collapsed: Bool {
-        writingHeight != nil && !model.isFocused
+        writingHeight != nil && !(isOpen ?? model.isFocused)
     }
 
     private var field: some View {
@@ -1232,8 +1239,8 @@ struct MobileQuickNoteBox: View {
         }
     }
 
-    /// What the box's own chrome leaves for the field. `nil` at rest —
-    /// a collapsed box asks for nothing and renders at one line.
+    /// What the box's own chrome leaves for the field. `nil` until the box
+    /// opens — a collapsed box asks for nothing and renders at one line.
     private var fieldMinHeight: CGFloat? {
         guard let writingHeight, !collapsed else { return nil }
         return max(0, writingHeight - MobileShelfLayout.writingBoxChromeHeight)

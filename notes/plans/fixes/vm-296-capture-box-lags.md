@@ -2242,19 +2242,20 @@ Every printed line is in `notes/plans/fixes/vm-296-third-readings.txt`.
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done at this stop, by the brief:** nothing is built, run or launched, and no Swift file has changed. Every claim
-below about how the fix will look is PENDING until the stage turn.
+**Not done, by the brief:** nothing has been run, launched, tested or walked. Every claim below about how the fix will look
+is PENDING until the stage turn. The proposal under this table is the proposing session's, accepted by §10.9's rulings; a
+second session took the unit over on 2026-12-24 at 19:39 for the build, and its part is under "The build", below.
 
 #### LIVE STATUS (Unit F, implementer; opened 2026-12-24)
 
 | Piece | State |
 |---|---|
-| F1 · The design, proposed (the fork reserved for the architect) | WRITTEN below, 2026-12-24, before anything is built. Waits on the architect's rulings |
-| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | NOT STARTED: the settled shape is "The design", below |
-| F3 · The pin, red on today's tree | NOT STARTED. The numbers that make it red are already on file (542 then 248, 586 then 292) |
+| F1 · The design, proposed (the fork reserved for the architect) | DONE (`be3f04fc7`), and ruled: §10.9, nine rulings (`a9c949e9b`) |
+| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | WRITTEN in this row's commit, as ruled; NOT YET COMPILED |
+| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | NOT STARTED: the settled shape is part 4 of the proposal with rulings 5 to 7. The numbers that make the pin red are on file (542 then 248, 586 then 292) |
 | F4 · Ledger row 14 (test code only) | NOT STARTED |
-| F5 · `build-for-testing`, the UI scheme and then the hosted one | NOT STARTED: waits on a build place |
-| F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | NOT STARTED: waits on a claim |
+| F5 · `build-for-testing`, the UI scheme and then the hosted one | NOT STARTED. No build place is needed (§10.9): two builds or fewer running before each start |
+| F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | NOT STARTED: waits on a claim. Its commands are F5's to write |
 
 No revert is in flight.
 
