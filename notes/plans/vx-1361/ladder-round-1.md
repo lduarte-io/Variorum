@@ -196,7 +196,7 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 
 ## THE FIXES AS APPLIED
 
-**Not done (said first).** No hosted test has run and nothing was on screen: every red and green below was read OFF SCREEN, by print-only programs that run the pins' own bodies against the app library of a built tree (before the fixes, the library of `c73df1045`; after them, the build of `31a6861aa`). They are readings, not the gate. **The AI section's rows still swallow a file or words** (finding 1's other half; its file is closed to this round). Nothing here is walked, and her hand check of the Open list's reorder now matters more: the fix changes WHEN those drops stand, and no driven drag has ever reached those rows.
+**Not done (said first).** No hosted test has run and nothing was on screen: every red and green below was read OFF SCREEN, by print-only programs that run the pins' own bodies against the app library of a built tree (before the fixes, the library of `c73df1045`; after them, the build of `31a6861aa`). They are readings, not the gate. **The AI section's rows still swallowed a file or words when this was written** (finding 1's other half; fixed since, FINDING 1, THE AI SECTION'S HALF). Nothing here is walked, and her hand check of the Open list's reorder now matters more: the fix changes WHEN those drops stand, and no driven drag has ever reached those rows.
 
 | # | The pin | On the code before the fix | The fix |
 |---|---|---|---|
@@ -219,7 +219,7 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 
 ### FOR THE ORCHESTRATOR (none built)
 
-1. **The AI section's rows** (finding 1's other half): in `Features/MCP/MCPTrailSection.swift`, `MCPTrailRow.half(_:)`, the `dropDestination` should stand only `if drag.inFlight(in: trail)`, as `OpenListDropInFlight` does; `.allowsHitTesting` stays, for the clicks. A pin like finding 1's, over a mounted section (the rig is in `probes/open-list-at-rest.txt`). No other branch on origin changes that file (checked 18:49).
+1. **DONE since (FINDING 1, THE AI SECTION'S HALF). The AI section's rows** (finding 1's other half): in `Features/MCP/MCPTrailSection.swift`, `MCPTrailRow.half(_:)`, the `dropDestination` should stand only `if drag.inFlight(in: trail)`, as `OpenListDropInFlight` does; `.allowsHitTesting` stays, for the clicks. A pin like finding 1's, over a mounted section (the rig is in `probes/open-list-at-rest.txt`). No other branch on origin changes that file (checked 18:49).
 2. **A gathering that hides owned notes answers a drop untruly:** "Already showing — it matches this gathering's rule." and "… the gathering shows it now." for a note it hides (`BookcaseCopy.collectReceipt`, half of it in `App/Variorum/Shared/`). And an owned note whose tag it lacks still lights and is tagged, though the gathering will not show it: refuse, tag and say so, or as it is. Hers; a ticket.
 3. **The walk.** Row S7 (a file on an Open row, and in the room under the list): the whole column is outlined, one note, one receipt. Beside it a file on an AI section row: nothing lights and nothing lands, until item 1. And her hand check of the reorder (down one, up one, into the room under the last row), before anything else of finding 1 is called done.
 4. **The copy list** gains "dropped text" (`Features/Import/ImportModel.swift`), and its lines for that file's other words have moved.
@@ -248,8 +248,12 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 | A3 | The standing source pins read against the diff | DONE, **by reading** (this commit; below) |
 | A4 | The left-windows scan over the merged tree, a print-only program, 19:02 | DONE: 925 files, 346 make a window, **0 tests uncovered**, nothing unparsed |
 | A5 | **The build into `App/Variorum/DerivedData/vx1361-b3`** | **"\*\* TEST BUILD SUCCEEDED \*\*", exit 0, ended 2026-12-24 19:08:13** (begun 19:02:44), from `1e3f35094` (its code is the merge commit `4ee8656bb`'s: `git diff --stat 4ee8656bb 1e3f35094 -- App Sources Tests Package.swift` prints nothing), no error line; log `bft-r1-fixed-2.log`. The app's and the test bundle's signatures verify |
-| A6 | The pins off screen on the fixed build | NEXT |
-| A7 | The four core suites on the merged core; the DEBUG-only sweep; THE WINDOW PLAN corrected | NOT STARTED |
+| A6 | The suite's bodies off screen on the fixed build, 19:09 (`probes/ai-section-rows-offscreen.txt`) | DONE: both cases of the pin and both of the guard green; the Open list's four and the rest of the suite's bodies green, 19 readings of 10 tests; no window on screen |
+| A7 | The four core suites on the merged core, by filter, 19:10:47 | DONE: "✔ Test run with 6 tests in 2 suites passed after 15.012 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.569 seconds." (log `core-r1-pins-2.log`) |
+| A8 | The source walks that are this run's own, headless over the merged tree: `DragPayloadTests`' three, `RawErrorSweepTests`' two | DONE: all as they ask, so main's two product files trip neither |
+| A9 | The DEBUG-only text sweep, over the tip and over main at `6ad788f43` | DONE: the new entries by name and file are five, all the word `_`, an argument without a label, in files of batches 1 to 4. The AI section's fix adds none. None is a DEBUG name |
+| A10 | THE WINDOW PLAN corrected for these two tests and for main | DONE (this commit) |
+| A11 | The window, red on old in place, the way back; the walk | PENDING the orchestrator. **No hosted leg has run on any of this** |
 
 ### THE TRACE
 
@@ -259,7 +263,7 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 - **The state the fix needs is there.** `MCPTrailDragState` is the section's own, set when the row's payload is made (`beginDrag`) and cleared by the drag session's end or the drop, and `inFlight(in:)` already answers no for a row that has left the trail. The fix stays inside the row.
 - **What it does not touch.** The row order and what the section lists are the trail's (`MCPTrail.groups(showing:)`, `MCPTrail.reordered`), which no drop target decides; `notes/MCPSpec.md` rules both (asks float, one row per place, a row moves among its own kind), and nothing of the wire is in this file.
 
-### THE FIX AS WRITTEN, AND WHAT EACH PIN SHOULD READ (by reading; nothing here has been compiled or run)
+### THE FIX AS WRITTEN, AND WHAT EACH PIN READS (written by reading, before any compile; read off screen since, exactly so)
 
 **The fix.** In `MCPTrailRow`, `.overlay { halves }` is now `.overlay { if drag.inFlight(in: trail) { halves } }`, and the halves' `.allowsHitTesting(drag.inFlight(in: trail))` is gone: the same condition, which decided whether the halves took hits, decides whether they stand, so a half that stands takes them. Those two lines and their comment are the whole product diff. The conditional is in an overlay behind which the row itself does not change, so the drag that began on the row is not cut when the halves come up (the Open list's drops were read to behave so).
 
@@ -270,7 +274,7 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 
 - **How the test makes the rows stand.** A real `MCPDoor` attached to the test's session, its server off, is handed three write receipts through `landReceipt`, the road a client's landed write takes; each is a row. The column is given the section through the same `FooterSection` the root composes. The section itself asks nothing about an approved client: its rows come from the trail and the dial alone, and only an approved client has a tool to write with.
 - **Where a row stands** is read from the section's own layout (its frame and the row pitch the column hands it), and required before it is used: one header and three rows, all in view.
-- **How the guard says that a row is in flight.** The section keeps its drag in private state and has no DEBUG handle, unlike the Open list, and no drag can be started in a test. The guard therefore holds the real section as a property of a small test view, so that SwiftUI installs its state there, draws its body, and reads the drag that body reads. This is the one part of the pins that rests on reading alone, and the first thing to try off screen at BUILD NOW. The red pin does not use it: it mounts the section as the root does. *If it does not hold,* the guard needs a handle in `MCPTrailSection.swift` (one line under `#if DEBUG`, as `SidebarGeometry` has for the Open list), which is past O-1361-13 and is the orchestrator's to allow.
+- **How the guard says that a row is in flight.** The section keeps its drag in private state and has no DEBUG handle, unlike the Open list, and no drag can be started in a test. The guard therefore holds the real section as a property of a small test view, so that SwiftUI installs its state there, draws its body, and reads the drag that body reads. It held off screen on both sides, so no handle was added to the section. The red pin does not use it: it mounts the section as the root does.
 - **O-1361-5.** The import's drop runs inside AppKit's call (a `DropDelegate`), so its note is made in the test's scope. The row's landing runs after it, outside the test's scope, and reads no dependency: `moveTrailEntry` reorders the trail in memory.
 - **The Open list's pin** now asks through the helper both pins share. What it asks is unchanged but for one thing: the status line is cleared before each drop, so the second drop's receipt is its own and not the first's, still standing.
 
@@ -293,18 +297,18 @@ The product diff adds no string, no colour, no alert, no `fixedSize`, no drag or
 | Core: `MCPWireNeutralityTests` · `MCPTagDeletionHersAloneTests` · `NoteMemorySeamSourcePinTests` | the wire's files; the acts that delete a tag; the note memory's store, the tests' folder too | none of them met |
 | `LeftWindowsCoverageTests` | every test that can make a window | the file's one suite carries the trait and both new tests are in it; the scan itself runs at BUILD NOW |
 
-### WHAT BUILD NOW OWES
+### MAIN, MERGED IN BEFORE THE BUILD (`4ee8656bb`, main at `6ad788f43`)
 
-1. After the merge: that main did not change `MCPTrailSection.swift`, `SidebarView.swift` or `SidebarImportDropTests.swift` under the fix.
-2. The two pins' bodies off screen on the code before the fix (the library in `DerivedData/vx1361-b3` as it stands holds exactly that until the build), then on the fixed build. The guard's view is tried first.
-3. The left-windows scan, the four core suites, the one incremental build.
-4. THE WINDOW PLAN corrected. By this diff alone: P0 61, F1 218 (two tests more, no suite more); F2 gains `MCPIconTwinsTests` (it reads the changed file and is in no list; the five `MCPTrail…` suites are already there); the fifth product file is `Features/MCP/MCPTrailSection.swift`, which `d0116a962` holds exactly as it was before the fix; O1 then reads 7 of 61 failing by 40 issues. Main's own tests may move F1 and F2.
+- Under `App/` main brought two product files (`MCPPaneCopy.swift`, `TutorialSeeder.swift`) and two test files. It touched none of the five product files this round changes, nor `SidebarView.swift`, nor `SidebarImportDropTests.swift`.
+- `MCPWingFacesTests.swift` names one type this run changes, `OpsRefusalCopy` (batch 5's; it asks `message(for:)`, which did not change). `TutorialMCPChapterTests.swift` names `MCPTrailSection` (its list of doors, unchanged). Both join F2. Neither makes a window.
+
+**Machinery, said plainly.** Five small compiles of print-only programs (the first failed), one build, one core run, one at a time, none beside another build. The scratch folder is shared by the whole run: this session's first program was written into a folder an earlier, finished session had used, over five of its throwaway files (`build.sh`, `gen.py`, and `pins/`' `Main.swift`, `Drive.swift` and `build.log`); what those programs answered stands in THE CHECKS; their own text there is gone. Nothing in the repo or the build folders was touched by it.
 
 **For the walk:** the row "a file on an AI section row: nothing lights" of FOR THE ORCHESTRATOR, item 3, turns round: the whole column is outlined, one note, one receipt. And her hand check of the Open list's reorder should take one AI section row down and up as well: no driven drag reaches either list.
 
 ## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
-**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `31a6861aa`; every commit after it is `notes/` only (`git diff --stat 31a6861aa HEAD -- App Sources Package.swift` prints nothing). The app's and the test bundle's signatures verify. It holds batches 1 to 5 and this round.
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `1e3f35094` (19:08:13); every commit after it is `notes/` only (`git diff --stat 1e3f35094 HEAD -- App Sources Package.swift` prints nothing). The app's and the test bundle's signatures verify. It holds batches 1 to 5, this round with the AI section's half, and main at `6ad788f43`.
 
 **2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
 
@@ -334,7 +338,8 @@ reg=(
   CapabilityRegistryTests CreationTargetTests DebugOracleOwnershipTests DebugOracleScopingTests
   DebugOracleTwoWindowTests DocumentImportDoorTests DuplicateBookNameDoorTests DuplicateDoorsTests
   GatheringKindWordTests IAAndTrashShapeTests IconTooltipTests IndependentWorkspaceTests MCPGatheringIconTests
-  MCPTrailDoorTests MCPTrailFoldTests MCPTrailHandDoorTests MCPTrailHandModelTests MCPTrailModelTests
+  MCPIconTwinsTests MCPTrailDoorTests MCPTrailFoldTests MCPTrailHandDoorTests MCPTrailHandModelTests
+  MCPTrailModelTests MCPWingFacesTests
   MembershipChoiceTests MoveToShelfGateTests NewBookSheetTests NoteBoxCompositionTests NoteBoxGeometryTests
   NoteBoxSlotTests NoteDeleteConfirmEdgeTests NoteDeletionActTests NoteDeletionDeclarationTests
   NoteDeletionNavigateAwayTests NoteExportTests NoteOnlyWindowTests OneTimeCodeAutoFillTests OpenListCloseDoorTests
@@ -347,7 +352,7 @@ reg=(
   SidebarSectionWindowRuleTests SidebarSmokeTests SidebarTransitionBeatTests SpawnAndBindLimbTests StarActingTests
   StarDeclarationTests StarTargetingTests StarredScrollLayoutTests StarredScrollMountTests StatusToastCardsBandTests
   StatusToastEmptyBandRuleTests TourOfferCardTests TutorialBooksLessonTests TutorialBooksRitualTests
-  TutorialCurrencyTests TwoWindowMountTests WindowRegistryTests WindowUnmountTests WingActAcrossWindowsTests
+  TutorialCurrencyTests TutorialMCPChapterTests TwoWindowMountTests WindowRegistryTests WindowUnmountTests WingActAcrossWindowsTests
   WingChordsAndLabelDoorTests WingDeliberateLandingTests WingPaletteDoorsTests WingSwitcherChordTests
   WingSwitcherTests WordsBandSurfaceTests WorkspaceCloseActTests WriteTakesPanelTests
 )
@@ -356,39 +361,41 @@ own=(${own/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:Varior
 #   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
 ```
 
-`reg` is every suite of every test file that names a changed type (the Open list's drag types, `ImportModel`, `PlainImportCopy`, `NoteStanding`, `ShelfViewModel`), or the sidebar or its oracle, or reads a changed file by name; minus `pins`. Left out: `LibraryListFaceRigTests`, `MCPAsksWaitCaptureTests`, `MCPShareFacesCaptureTests`, `NoteExportMenuGateTests`, which skip whole. The counts are from the declarations with comments and strings taken out, a parameterized test counted once; the same count gives batch 5's two regression lists exactly (one more in the first, this round's own). Every name is a declared type, none is named twice, none is an XCTest class.
+`reg` is every suite of every test file that names a changed type (the Open list's drag types, `ImportModel`, `PlainImportCopy`, `NoteStanding`, `ShelfViewModel`), or the sidebar or its oracle, or reads a changed file by name; minus `pins`. Left out: `LibraryListFaceRigTests`, `MCPAsksWaitCaptureTests`, `MCPShareFacesCaptureTests`, `NoteExportMenuGateTests`, which skip whole. The counts are from the declarations with comments and strings taken out, a parameterized test counted once; the same count gives batch 5's two regression lists exactly (one more in the first, this round's own). Every name is a declared type, none is named twice, none is an XCTest class. **Since then `reg` gained three**: `MCPIconTwinsTests` (7; it reads the AI section's file by name), `TutorialMCPChapterTests` (8; it names `MCPTrailSection`) and `MCPWingFacesTests` (12; it names `OpsRefusalCopy`). A fresh count of the same kind gives this plan's first three totals exactly on `31a6861aa` (59, 216, 675) and the ones below on the merged tree; of the suites already listed only `SidebarImportDropTests` moved, 9 to 11.
 
 **3. The legs, in this order. P0 first and alone: if it is not green, stop there.**
 
 | Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
-| **P0**, the changed suites alone | `own` · 59 | "✔ Test run with 59 tests in 8 suites passed", no issue, no restart, no warning of a missing random source (every new drop lands through a delegate, and the Open list's landing mints nothing) | ≈ 3 |
-| **F1**, the pins | `pins` · 216 | "✔ Test run with 216 tests in 35 suites passed" | ≈ 5 |
-| **F2**, the regression list | `reg` · 673 | "✔ Test run with 675 tests in 112 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 673 execute | ≈ 6 |
+| **P0**, the changed suites alone | `own` · 61 | "✔ Test run with 61 tests in 8 suites passed", no issue, no restart, no warning of a missing random source (every new drop lands through a delegate, and the Open list's and the AI section's landings mint nothing) | ≈ 3 |
+| **F1**, the pins | `pins` · 218 | "✔ Test run with 218 tests in 35 suites passed" | ≈ 5 |
+| **F2**, the regression list | `reg` · 700 | "✔ Test run with 702 tests in 115 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 700 execute | ≈ 6 |
 
-**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after P0, F1 and F2.** With everything committed, and named in the plan first. Four product files go back to `d0116a962`, uncommitted, and no test file:
+**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after P0, F1 and F2.** With everything committed, and named in the plan first. **Five** product files go back to `d0116a962`, uncommitted, and no test file. (Checked on the merged tree: main touched none of the five, and since `d0116a962` each was changed by this round's one fix commit alone, so putting that content back loses nothing of main's.)
 
 ```zsh
 cd ~/dev/variorum-vx-1361; P=App/Variorum/Variorum
 for f in Features/Library/OpenListDrag.swift Features/Import/ImportModel.swift \
-  Features/Shelf/ShelfViewModel.swift Features/Shelf/NoteRowDrop.swift; do
+  Features/Shelf/ShelfViewModel.swift Features/Shelf/NoteRowDrop.swift \
+  Features/MCP/MCPTrailSection.swift; do
   git show d0116a962:$P/$f > $P/$f
 done
 ```
 
-`SidebarView.swift`, `ShelfView.swift` and `BlockDecor.swift` changed by comments alone and stay. No test names a symbol the fixes added; the pins compiled and ran against the old library already. The way back: `git restore --worktree` of the four, an empty `git diff`, a clean `git status`, one more incremental build.
+`SidebarView.swift`, `ShelfView.swift` and `BlockDecor.swift` changed by comments alone and stay. No test names a symbol the fixes added; the pins compiled and ran against the old library already. The way back: `git restore --worktree` of the five, an empty `git diff`, a clean `git status`, one more incremental build.
 
 | Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
-| **O1** | `own` · 59 | 59 tests in 8 suites. **Exactly these 6 fail, by 32 issues** | ≈ 3 |
+| **O1** | `own` · 61 | 61 tests in 8 suites. **Exactly these 7 fail, by 40 issues**; 54 pass | ≈ 3 |
 
 | The red | Issues | What they print |
 |---|---|---|
 | `SidebarImportDropTests.aDropOverTheOpenListIsTheColumnsImport` (4 cases) | 16 | "a text file over a row's upper half: a drop there would act", "… so the column is lit"; the same for words, and at the other three places |
+| `SidebarImportDropTests.aDropOverAnAISectionRowIsTheColumnsImport` (2 cases) | 8 | "a text file over an AI section row, just above its middle: a drop there would act", "… so the column is lit"; the same for words, and just below |
 | `ImportFacesTests.aDropOfSeveralPiecesOfTextIsOneImport` | 2 | the outcome "Imported 1 note."; "one undo takes back the drop" |
 | `ImportFacesTests.whatADropRefusesIsSaidBesideWhatItLands` (3 of its 4 cases) | 3 | "Imported 1 note." twice, "nothing to import" once |
 | `RefusalFaceWordsTests.aBookcaseActTheStoreCannotDoSaysThePlainSentence` (the 5 new cases of 9) | 5 | "SQLite error 1: no such table: shelf …" or "… reading …" |
 | `RawErrorSweepTests.everyRawErrorSiteIsNamed` | 1 | "ShelfViewModel.swift:805 can show an error's own text" |
 | `BookcaseDropLightTests.aGatheringLightsOnlyWhereTheDropWouldWrite` | 5 | "its tag, hidden: the row stays dark"; "…: lights true, the drop writes false" for four gatherings |
 
-Green on both sides, by design: `aDropWhoseDragEndsBeforeItsActionStillLands`, `aRefusalThatHadWordsKeepsThem`, the two blanks' case, `aBooksRowTakesANotesTokenThroughItsOneHandler`. A red that says "is the list's" is the premise and not red on old. Every number here was read off screen on the old library; a pin green in the leg is hollow: recorded, never "fixed".
+Green on both sides, by design: `aDropWhoseDragEndsBeforeItsActionStillLands`, `anAISectionRowLandsWhereItsLineShowed`, `aRefusalThatHadWordsKeepsThem`, the two blanks' case, `aBooksRowTakesANotesTokenThroughItsOneHandler`. A red that says "is the list's" is the premise and not red on old; so is one of the AI section's that says "it is laid out", "all in view" or "each change is a row". Every number here was read off screen on the old library; a pin green in the leg is hollow: recorded, never "fixed".
