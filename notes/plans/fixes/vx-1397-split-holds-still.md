@@ -1353,11 +1353,11 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend WRITTEN (the text is taken as a `String`; its message says where the caret is, and no longer prints two whole notes), NOT COMPILED |
 | 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
-| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is NOT DECIDED: the two roads are below |
+| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is ASKED of the orchestrator (04:23): the two roads are below, (b) recommended |
 | 2. Compare, the other pane's strip at the narrowest width (part 6) | HALF TRACED (below, PENDING a layout probe, which waits with the builds): beside a narrow Compare the waiting pane's bottom bar seems to leave the window's foot |
 | 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
 | 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
-| 7. The products | NOT STARTED. **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
+| 7. The products | NOT BUILT. The new revert and every run line, both halves, are written (`u1b-reverts.py.txt`, `u1b-run.zsh.txt`). **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
 
 **No revert is in the tree. Nothing written in this turn has been compiled.**
 
@@ -1409,6 +1409,21 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
     comment-only: YES — 2 changed Swift file(s), each identical with comments stripped
 
 The replacement pin's last wait is now a reading and not a `#require`: a red says where the caret is ("she left her caret at …; the surface made again has it at …"). Under `park-unspent` it therefore goes red on its `#expect(back, …)` line and no longer inside the wait.
+
+**The revert of this turn's one app fix, named before it starts.** `ring-forgotten`: in `TourSpotlight.swift`, the line where a door that registers says where its ring stood, taken out; made by `u1b-reverts.py.txt`, built, set aside, undone with `git checkout -- App/Variorum/Variorum`. A fresh session that finds that line missing in `git diff` undoes it. *What must go RED:* `PaneHeaderSignTests.aStepOfTheTourLightsTheActivePanesControlAlone`, alone, on its third step ("and it says where it is", nil), as in the two runs. The two pins mended have no revert of the app: what they were red for was their own.
+
+**What each part is expected to say on the fixed tree** (written before any build; the Compare rows stand as they are until the orchestrator has answered):
+
+| Run | Expected |
+|---|---|
+| Part 1 | GREEN but for the two Compare cases of red 2, unless their pins are changed at the orchestrator's word. `aSurfaceBornWaitingStandsWhereSheWasInItsNote` has four cases, not five |
+| Part 3 | GREEN, as from `clean-2` |
+| Part 4 | GREEN, as from `clean-2`; `TourSpotlightTests` is the existing suite nearest the app's one change |
+| Part 5 | GREEN but for `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`, red as before: the old pin is still unedited |
+| Part 6 | RED as from `clean-2`, the Compare strip included: nothing is built for it |
+| `park-unspent-2` | `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` red on "the landing is spent", and on its last `#expect`, which now names the caret it found: the start of the sixth block |
+| `flip-off-3` | as the first turn's table has `flip-off`, less nothing: `aStepOfTheTour…` stays green there (its rig hands the verdict itself) |
+| The seven of the second half | as the first turn's table, but `place-takes` turns the takes case red alone |
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

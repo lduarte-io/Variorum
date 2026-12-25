@@ -8,22 +8,24 @@
 # The turns, typed from the repo root (the same shell for all of them):
 #   R=notes/plans/vx-1397/u1b-run.zsh.txt; L=notes/plans/vx-1397/u1b-suites.txt
 #   part() { awk -v p="^# Part $1\\." '/^# Part/{f=($0 ~ p)} f&&/^[A-Za-z]/' $L }
-#   0. the second turn's three. The first two in the same quiet window, one straight after the other: the second is the
-#      first's control, today's code under the same test. The third goes with the reverts of b
-#      zsh $R clean-2 part-2 5 "measurements, the other pane keeps its surface" $(part 2)
-#      zsh $R flip-off-2 part-2-today 3 "the control: the cost suite on today's code" WaitingPaneCostMeasurements
-#      zsh $R park-unspent red-park-unspent 3 "the landing is never spent" SplitWaitingPlaceTests
-#   a. the clean run, in front; parts 1 and 3 (and 2, above) on a quiet Mac, 4 and 5 may run beside other work
-#      zsh $R clean part-1 60 "this batch and what it stands on" $(part 1)
-#      zsh $R clean part-3 120 "existing types that judge a time, and the tour" $(part 3)
-#      zsh $R clean part-4 700 "the rest, first half" $(part 4)
-#      zsh $R clean part-5 800 "the rest, second half" $(part 5)
-#      zsh $R clean part-6 3 "red for U3" $(part 6)
-#   b. the reverts, only after part 1 is green (the record's table says what each must turn red)
-#      zsh $R flip-off red-flip 12 "the flag put back to false" SplitFocusStabilityTests SplitModeStabilityTests SplitWaitingPlaceTests PaneHeaderSignTests PanePressTests
+#   The third turn's products are the fixed tree's; a revert is read only against a clean run of the same tree.
+#   a. the clean run, in front; parts 1 and 3 on a quiet Mac, 4 and 5 may run beside other work
+#      zsh $R clean-3 part-1-fixed 60 "this batch and what it stands on, the fixed tree" $(part 1)
+#      zsh $R clean-3 part-3-fixed 120 "existing types that judge a time, and the tour" $(part 3)
+#      zsh $R clean-3 part-4-fixed 700 "the rest, first half" $(part 4)
+#      zsh $R clean-3 part-5-fixed 800 "the rest, second half" $(part 5)
+#      zsh $R clean-3 part-6-fixed 3 "red for U3" $(part 6)
+#   b. the first half of the reverts, only after part 1 is green (the record's tables say what each must turn red)
+#      zsh $R park-unspent-2 red-park-unspent 3 "the landing is never spent" SplitWaitingPlaceTests
+#      zsh $R flip-off-3 red-flip 12 "the flag put back to false" SplitFocusStabilityTests SplitModeStabilityTests SplitWaitingPlaceTests PaneHeaderSignTests PanePressTests
+#      zsh $R ring-forgotten red-ring 5 "a door that registers again does not say where its ring stands" PaneHeaderSignTests
+#   c. the second half, built after the first has run and been deleted
 #      for v in find-gate place-write place-takes place-read place-blocks; do zsh $R $v red-$v 2 "one guard out" WaitingGuardTests; done
 #      zsh $R rules-1 red-rules-1 8 "the drop's guard; the verdict's delivery" WaitingBoardDropTests PanePressTests
 #      zsh $R rules-2 red-rules-2 10 "the right button; the ink; the receipt; the ring" PanePressTests PaneHeaderSignTests
+#   d. the measuring suites, only if they are wanted again (no fix of this turn touches what they time)
+#      zsh $R clean-3 part-2-fixed 5 "measurements, the other pane keeps its surface" $(part 2)
+#      zsh $R flip-off-3 part-2-today-fixed 3 "the control: the cost suite on today's code" WaitingPaneCostMeasurements
 #
 # The whole script is one function, called on a line that also leaves: zsh reads a script as it runs.
 ROOT=${0:A:h:h:h:h}
