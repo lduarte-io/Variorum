@@ -5067,8 +5067,8 @@ compiles is PENDING. The reader has not been run again on the kept logs, and the
 
 | Piece | State |
 |---|---|
-| A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | WRITTEN (this commit). Not compiled. **Its expected outcome is NOT KNOWN** |
-| B · The log reader's checks and its new line (findings 2, 3 and 5) | NOT STARTED |
+| A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | WRITTEN (`fab6166f1`). Not compiled. **Its expected outcome is NOT KNOWN** |
+| B · The log reader's checks and its new line (findings 2, 3 and 5) | WRITTEN and tried on made-up lines (this commit) |
 | B · The reader run again on both kept logs, and its `clip` on both trees' clips | PENDING its place |
 | C · The control's code off the branch (finding 10) | PENDING B's second run: only if its four outcome lines are word for word those on file, no tap spoiled |
 | The one build, the run file's `grep`, the hashes | PENDING its place |
@@ -5112,6 +5112,36 @@ there under their own word, INCONCLUSIVE, and I left that word alone, since ever
 
 So by the record the likeliest line on this road is "NOT SEEN: the system gave the page the keyboard's whole room". That is reading, on an older system, and the outcome stays NOT KNOWN. **For a ruling before the turn:** §14.3 says that green with no mend seen leaves the
 finding not known. Whether green with *that* line closes it for the road the contract names (no second change came, so none could be met by an open box), or not, is the architect's.
+
+**The turn's minutes, reckoned** (nothing timed in it): boot and settle 5.6; the class about 3.5 (on file 79 and 58 seconds for its two tests, and about a minute for the third, by its own waits); the test tool's start about 0.5; down 0.3. **About 10 of 15.** The five left
+do not hold a second boot with its settle and a run (9.6), so in 15 minutes a run that executes 0 tests ends the turn; 20 would hold the retry.
+
+#### Piece B, the reader
+
+What changed in `notes/plans/fixes/vm-296-keyboard-log.py`, by the brief's five numbers:
+
+1. **A doubled "asks" or "starts" spoils its tap,** as the other two do. The lines are counted over the whole tap, so a start that came before the announcement counts too, and the reason says so ("started to move 2 times, 1 before the keyboard was announced"); it was passed over in silence before. One new line a
+   field, `check 5|each line once a tap|…`, says for each of the five lines on how many of the field's taps it came once.
+2. **In a timed turn, an app's taps after a sheet or an alert in it are spoiled.** The test counts sheets when it opens the app, so a sheet spoils all of that run's taps on Contacts; one that came later is still not seen, and cannot be from what the test prints. An untimed turn spoils none: there a sheet means Settings in its place (item 6's check 7).
+3. **A `--load` name that is no run's stops the reader** before it reads the log, with the runs' names.
+4. **The new outcome line:** `outcome|the box on the fix less the box on today's tree|…`, both moments, each with the two medians and the taps left. A number and no verdict: item 5's rule is for the box beside another app, and none was ruled for this.
+5. **The comment on `LEAN`** says that the recording is of the fix alone, that the number is added on both trees, and the counts: five of ours, three of Contacts', three of Settings'.
+
+**How it was tried.** The reader's own `events` was replaced by one that returns made-up lines (a script in the session's scratch folder, not kept); every other line of it ran as it is. A made-up turn of four runs and 112 taps, read by the reader before the change and after it:
+
+| The made-up turn | The reader before | The reader now |
+|---|---|---|
+| Clean | 0 spoiled | 0 spoiled; its output is the same to the letter but for the four lines of `check 5` and the new outcome line |
+| One tap on the box asks twice | 0 spoiled | That tap: "asked for 2 times"; 11 of the box's 12 left |
+| One starts twice, the second after the announcement; or the first before it | 0 spoiled, both | That tap: "started to move 2 times"; "…, 1 before the keyboard was announced" |
+| One of Contacts' starts twice | 0 spoiled | That tap |
+| An alert as Contacts opens, in one run | 0 spoiled, the alert printed | All ten of Contacts' taps in that run; that tree "NOT SETTLED: 12 and 6 taps left, of at least 9" |
+| Two sheets midway through one run | 0 spoiled, the sheets printed | Contacts' taps after them only |
+| The same alert, untimed | | 0 spoiled, the alert printed |
+| A load file under a name no run has | Printed and passed over | "no run has that name; the runs are …", and nothing read |
+
+**And once on the turn's own committed lines** (`vm-296-control-lines.txt` and the tap lines of `vm-296-control-readings.txt`, 120 KB; no log copy was opened): all sixteen outcome lines come out word for word as on file. That shows that the change moves no outcome. It shows nothing of doubled lines, since that file holds only the first of each; the kept log does.
+The new line reads **-1.7 ms and -0.2 ms** there. §14.3 (finding 2) says 1.8 and 0.3: those are the rounded medians taken from each other, and these the medians themselves.
 
 ## 11. Ledger
 

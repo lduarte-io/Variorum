@@ -8,7 +8,7 @@
 
 --log       the device's `diagnostics` folder, or a copy of it with `uuidtext` beside it (Devices/<id>/data/var/db)
 --run       a run's console log and its tree, `fix` or `today`, in the order the runs were made
---load      a file with the `uptime` lines before and after a run, and that run's name
+--load      a file with the `uptime` lines before and after a run, and that run's name; a name no run has stops the reader
 --untimed   prints every table under UNTIMED and gives no outcome
 --short     two rounds a run: 8 taps a tree for the box and the other app, of which 6 must be left
 --pictures  the threshold of the pictures' road: 34 ms in place of 17
@@ -48,9 +48,10 @@ STRETCHES = [("touch to asks", None, "asks"), ("asks to announced", "asks", "ann
              ("starts to stands", "starts", "stands"), ("touch to starts", None, "starts"), ("touch to stands", None, "stands")]
 BOX_ON_FILE = 173.5        # touch to starts, seven later taps of the second turn, today's tree
 # How much later than the log says our keyboard moves beside the other app's, on the glass: half its way behind it 66 ms after
-# the log's "starts" in our fields, 55 in Contacts and 52 in Settings, in the untimed turn's recording (`clip`; later taps and
-# returns). Few rises, with the recorder on; that it holds without the recorder is suspected and not known. It is for the start
-# of the move alone: at the standing the clip shows no steady lean.
+# the log's "starts" in our fields, 55 in Contacts and 52 in Settings, in the untimed turn's recording (`clip`; the medians of
+# its later taps and returns, five of ours, three of Contacts' and three of Settings'). That recording is of the fix alone, and
+# the number is added on both trees. Few rises, with the recorder on; that it holds without the recorder is suspected and not
+# known. It is for the start of the move alone: at the standing the clip shows no steady lean.
 LEAN = {"contacts": 11.0, "settings": 14.0}
 LOAD_SPOILS = 8.0
 WITNESSES = ("SpringBoard", "kbd", "InputUI", "backboardd")
@@ -99,7 +100,7 @@ def read_tap(log, at, until):
     """What the log says of the touch at place `at`, up to the clock time `until`."""
     touch = log[at]
     ms = lambda e: (e["mach"] - touch["mach"]) / TICKS
-    tap = {"at": touch["epoch"], "mach": touch["mach"], "touch": touch, "why": [], "used": [touch]}
+    tap = {"at": touch["epoch"], "mach": touch["mach"], "touch": touch, "why": [], "used": [touch], "lines": {}}
     after = [e for e in log[at + 1:] if e["mach"] < until]
     for e in after:
         if e["process"] == "backboardd" and "presence: none" in e["text"]:
@@ -115,23 +116,24 @@ def read_tap(log, at, until):
     tap["process"] = shown[0]["process"]
     own = [e for e in after if e["pid"] == pid]
 
-    def first(name, key, since=0.0):
-        found = [e for e in own if e["begins"] and e["name"] == name and ms(e) >= since]
+    def first(name, key, said, since=0.0):
+        """The moment is the first of its lines from `since` on. A tap has one of each, so a second one anywhere in it spoils it."""
+        lines = [e for e in own if e["begins"] and e["name"] == name]
+        found = [e for e in lines if ms(e) >= since]
+        tap["lines"][key] = len(lines)
+        if len(lines) > 1:
+            early = len(lines) - len(found)
+            tap["why"].append(f"{said} {len(lines)} times" + (f", {early} before the keyboard was announced" if early else ""))
         if not found:
             tap["why"].append(f"no line for '{key}'")
-            return None
+            return
         tap[key] = ms(found[0])
         tap["used"].append(found[0])
-        return len(found)
 
-    first("reload", "asks")
-    count = first("notificationWill.show", "announced")
-    if count and count > 1:
-        tap["why"].append(f"announced {count} times")
-    first("animationStarted", "starts", since=tap.get("announced", 0.0))
-    count = first("notificationDid.show", "stands")
-    if count and count > 1:
-        tap["why"].append(f"up {count} times")
+    first("reload", "asks", "asked for")
+    first("notificationWill.show", "announced", "announced")
+    first("animationStarted", "starts", "started to move", since=tap.get("announced", 0.0))
+    first("notificationDid.show", "stands", "up")
     order = [tap.get(k) for k in MOMENTS]
     if None not in order and order != sorted(order):
         tap["why"].append("its moments are out of order")
@@ -148,8 +150,9 @@ def read_tap(log, at, until):
 
 
 def parse_run(path):
-    """A run's own name, its taps as the test printed them, and whatever else it said."""
-    name, taps, said = None, [], []
+    """A run's own name, its taps as the test printed them, whatever else it said, and the sheets and alerts it counted: the
+    app's name, how many taps came before, and the line."""
+    name, taps, said, sheets = None, [], [], []
     for line in open(path, errors="replace"):
         at = line.find("VM296-KEY|")
         if at < 0:
@@ -163,7 +166,9 @@ def parse_run(path):
                          "expects": values["bundle"], "probe": (number("announced"), number("up"))})
         else:
             said.append("|".join(parts[2:]))
-    return name, taps, said
+            if parts[3:4] == ["sheets"] and re.search(r"alerts=[1-9]|sheets=[1-9]", said[-1]):
+                sheets.append((parts[2], len(taps), said[-1]))
+    return name, taps, said, sheets
 
 
 def middle(values):
@@ -194,12 +199,15 @@ def turn(args):
     runs = []
     for spec in args.run:
         path, tree = spec.rsplit("=", 1)
-        name, taps, said = parse_run(path)
+        name, taps, said, sheets = parse_run(path)
         if not taps:
             sys.exit(f"no tap lines in {path}")
-        runs.append({"name": name, "tree": tree, "taps": taps, "said": said, "why": []})
+        runs.append({"name": name, "tree": tree, "taps": taps, "said": said, "sheets": sheets, "why": []})
     if len({r["name"] for r in runs}) != len(runs):
         sys.exit("two runs have one name")
+    for spec in args.load:
+        if spec.rsplit("=", 1)[-1] not in [r["name"] for r in runs]:
+            sys.exit(f"--load {spec}: no run has that name; the runs are " + ", ".join(r["name"] for r in runs))
     every = [t for r in runs for t in r["taps"]]
     log = events(args.log, min(t["epoch"] for t in every), max(t["epoch"] for t in every))
     touches = [i for i, e in enumerate(log) if is_touch(e)]
@@ -228,6 +236,7 @@ def turn(args):
             if following is not None:
                 until = min(until, log[following]["mach"])
             tap.update(read_tap(log, found, until))
+            tap["lines"]["touch"] = sum(tap["mach"] <= log[i]["mach"] < tap["mach"] + 1400 * TICKS for i in touches)
             used += tap["used"]
             why = tap["why"]
             if tap.get("bundle") not in (None, tap["expects"]):
@@ -256,14 +265,19 @@ def turn(args):
                 r["why"].append(f"{bundle} was {len(pids)} processes")
     for spec in args.load:
         path, name = spec.rsplit("=", 1)
-        r = next((r for r in runs if r["name"] == name), None)
+        r = next(r for r in runs if r["name"] == name)
         read = loads(path)
         print(f"{mark}load|{name}|" + ", ".join(f"{x:.2f}" for x in read))
-        if r and any(x >= LOAD_SPOILS for x in read):
+        if any(x >= LOAD_SPOILS for x in read):
             r["why"].append(f"the load read {max(read):.2f}")
     for r in runs:
         for tap in r["taps"]:
             tap["why"] += [f"its run: {w}" for w in r["why"]]
+        # In an untimed turn a sheet makes the app unfit for the timed one, and spoils no tap.
+        for field, before, _ in [] if args.untimed else r["sheets"]:
+            for tap in r["taps"][before:]:
+                if tap["field"] == field:
+                    tap["why"].append("a sheet or an alert came before it")
 
     for tap in every:
         times = "|".join(f"{k} {tap[k]:.1f}" if k in tap else f"{k} none" for k in MOMENTS)
@@ -300,8 +314,13 @@ def turn(args):
               + ("" if field == "box" else "|the box's" if same else "|NOT THE BOX'S"))
         if field in ("contacts", "settings") and not same:
             spoiled = True
-    sheets = [f"{r['name']}: {line}" for r in runs for line in r["said"]
-              if "|sheets|" in line and re.search(r"alerts=[1-9]|sheets=[1-9]", line)]
+    for field in fields:
+        made = [t for t in every if t["field"] == field]
+        times = lambda key: [t.get("lines", {}).get(key, 0) for t in made]
+        print(f"{mark}check 5|each line once a tap|{field}|" + "|".join(
+            f"{key} {times(key).count(1)} of {len(made)}" + (f", MORE THAN ONCE on {n}" if (n := sum(x > 1 for x in times(key))) else "")
+            for key in ["touch"] + MOMENTS))
+    sheets = [f"{r['name']}: {line}" for r in runs for _, _, line in r["sheets"]]
     print(f"{mark}check 7|sheets and alerts|" + (" · ".join(sheets) if sheets else "none"))
     offs = [t for t in every if "off announced" in t or "off stands" in t]
     beyond = [t for t in offs if abs(t.get("off announced", 0)) > 2 or abs(t.get("off stands", 0)) > 3]
@@ -334,6 +353,15 @@ def turn(args):
         return
     for field in others:
         outcome(every, runs, trees, field, limit, 6 if args.short else 9, good, span, failed, spoiled, args)
+    # The box beside itself on the two trees: its number and no verdict, since the rule of item 5 is for the box beside another app.
+    if len(trees) == 2 and not failed:
+        cells = []
+        for moment in ("starts", "stands"):
+            fix, today = (span(good(tree, "box", "later"), None, moment) for tree in ("fix", "today"))
+            if fix and today:
+                cells.append(f"touch to {moment} {middle(fix) - middle(today):+.1f} ms ({middle(fix):.1f} and {middle(today):.1f},"
+                             f" {len(fix)} and {len(today)} taps)")
+        print("outcome|the box on the fix less the box on today's tree|" + ("|".join(cells) or "not told: no counted tap of it on one of them"))
 
 
 def judge(ours, theirs, by_run, limit, least, lean=0.0):
