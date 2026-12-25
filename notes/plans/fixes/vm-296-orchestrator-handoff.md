@@ -34,11 +34,42 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
    After piece C the app's code library and the UI test bundle are new: every product is built again before the
    gate.
 
-*What a tenth lead reads.* This block and the two below it by what they name; §10.21's closing rulings (1, and 8
-to 19); §10.22 with the short turn's readings; ledger rows 20 to 24; §7's bullets from the eighth lead's takeover
-on. By piece, each at its moment: before the comment pass, findings 7 and 8 in §14.3 and item 4 of the block
-"READY FOR A SIXTH LEAD"; before the gate, `notes/KnownFlakes.md` and item 5 of the block "READY FOR A FOURTH
-LEAD"; before the close, item 7 there and "At close".
+*What a tenth lead reads, by piece, and what it leaves.* Before any piece: this block, the block "A NINTH LEAD
+HOLDS THE SEAT" and "What is left" of the block "READY FOR A NINTH LEAD"; the record's FOR A LATER READER, §9's
+last row only, §11's rows 19 to 24, §12, and §7's bullets from the eighth lead's takeover on with its
+"Environment traps" bullet.
+- **The sanity pass and the line-by-line check:** §14.3's head (condition 1) and its dispositions for findings 1,
+  2, 3 and 5; §10.21's pieces A and B and its closing rulings 1 to 5; §10.22's "Piece A, the test" and "Piece B,
+  the reader"; `git show fab6166f1 -- App` (95 lines) and
+  `git show edea82d47 -- notes/plans/fixes/vm-296-keyboard-log.py` (82 lines). *Leaves:* the reader's file whole,
+  unless a line of the diff sends it there; §10.19; the readings and lines files.
+- **The comment pass with piece C:** §14.3's dispositions for findings 7, 8 and 10; §10.21's "Piece C" and its
+  ruling 19; item 4 of the block "READY FOR A SIXTH LEAD"; the comment rule in `CLAUDE.md`;
+  `notes/MobileSoul.md`'s principle sections before the brief. *Leaves:* the App diff whole, which is the
+  implementer's to read; §10.9 and §10.10 but for "What must stay exactly as it is" and "The edge", which any
+  brief needs.
+- **Main merged in:** nothing of the record. The stage holder sends the other run's merge commit; no builder is
+  live; main then holds a local migration, `v1_41`, so every product is built again and none built before it runs
+  on this run's device.
+- **The gate:** `notes/KnownFlakes.md`; the skill's "Reading a gate"; item 5 of the block "READY FOR A FOURTH
+  LEAD" and item 4 of the block "READY FOR AN EIGHTH LEAD" (the suites by name: the hosted phone suites, the rise
+  suite, the whole tap suite, the Open and the launch suites, and the gated speed suite as a leg of its own,
+  `TEST_RUNNER_VM66_PERF=1`); ledger row 19. *Leaves:* every earlier turn's commands.
+- **The Release compile:** the last sentence of §9's row for Unit F, and the block "READY FOR A NINTH LEAD" on
+  `DerivedData/vm-296-rel`; one line to the stage holder first.
+- **The close:** item 7 of the block "READY FOR A FOURTH LEAD"; "At close" at this file's foot; items 6 and 7 of
+  the block "READY FOR AN EIGHTH LEAD"; ledger rows 4a, 8a to 8e, 10, 18, 21 and 22; §10.9's ruling 9 with
+  P-296-F1 to F3; the trace file's §9; `notes/MobileSoul.md` §6's protocol paragraphs; `notes/AppSpecRecord.md`
+  §12 and its newest dated entry. **Whether VM-79 closes on what shipped or returns to its umbrella was put to her
+  on her questions page on 2026-12-25 at 04:23;** unanswered, the ticket stays open with what was found.
+
+*What costs most to open by mistake* (sizes at this tip). The record whole, about 135,000 tokens, and its §9 table
+alone about 8,000: read its last row. `notes/QUESTIONS.md` whole, about 300,000: search it. The master plan whole,
+about 40,000: its table of running efforts and its latest closeout. `notes/SurfaceContracts.md`: the two owed
+sections are about 30,000 together, read once, before the first ruling on a surface. The memory note below its
+"## HISTORY", about 20,000: read it with a limit. Her questions page whole, about 9,000, and any diff of it across
+a rename. `vm-296-control-second-lines.txt`, `vm-296-control-lines.txt` and the readings files, which are printed
+lines: `grep` them. §10.19's readings, about 9,000 and ruled: §10.21's rulings 14 to 19 have what stands.
 
 *Machinery lessons from this seat.*
 - **Never print the diff of a file that has been moved:** `git diff A B -- old-path` gives the whole file as
