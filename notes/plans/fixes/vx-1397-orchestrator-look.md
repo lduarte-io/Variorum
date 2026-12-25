@@ -448,3 +448,21 @@ Green in part 1, each by the run's own lines: batch 0's `SplitFocusStabilityTest
 | The run's own line, if all five repeat | failed, 21 tests in 7 suites, 6 issues; the close "verdict: held the front" |
 
 Evidence: `notes/plans/vx-1397-screens/runs/u1b/reds-alone` (local).
+
+## 25. The small turn — part 1's five red suites alone (2026-12-25, 03:58:07 to 04:04:13, the claim `vx-1397`, the test app in front; `clean-2`, the app's code `1cc0db02b25d28df`, the tests `78ef4d9845c21be0`; run by the fourth orchestrator with the batch's runner and watcher; written 2026-12-25, 04:05)
+
+The run's own line: `✘ Test run with 21 tests in 7 suites failed after 354.558 seconds with 6 issues.` From the bundle: executed 21, passed 16, failed 5, skipped 0. The close: "0 resign(s), 0 other app(s) took the front … verdict: held the front". No restart, no new crash report, no Problem Reporter; the watcher never acted; no build ran on the Mac. Released 04:04:19. Evidence: `notes/plans/vx-1397-screens/runs/u1b/reds-alone` (local).
+
+**Against section 24: ALL FIVE REPEATED, each in its same case on its same line.** The three predicted red are red; the two not predicted are red too. Every other test and case of the five suites is green, as in part 1.
+
+**The Mac was not fully still, and the reading does not rest on that.** The stage holder's load record (a sample every 15 seconds) shows the search index above 90 % of a core from about 03:59:54 to 04:01:24 (three cores at 04:00:39) and from 04:02:55 to 04:03:25. So each failing case is read by its own times, in this run's bundle and in part 1's (the index's windows in part 1: 02:40:29 to 02:42:00, 02:45:31 to 02:47:02, 02:50:33 to 02:52:04):
+
+| Test, the failing case | Its line | In this run | In part 1 | Read |
+|---|---|---|---|---|
+| `PaneHeaderSignTests.aStepOfTheTourLightsTheActivePanesControlAlone` | `PaneHeaderSignTests.swift:151`: `spotlight.frames[.readFaceSwitch]` is nil | 03:58:45, no index activity | 02:42:24, 24 s after a window closed | not load |
+| `PanePressTests.aClickOnAWordPutsTheCaretOnItAndMovesNoPage`, laptop and large | `PanePressTests.swift:58`: the text is not the text with "q" at the clicked offset | 03:58:45 to 03:58:55, no index activity | 02:42:25 to 02:42:35 | not load |
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage`, laptop, Compare | `SplitFocusStabilityTests.swift:288`: `back.stands(where: left, within: Self.tolerance)` | 03:59:41 to 03:59:49; the first sample with the index busy is 03:59:54 | the whole test 02:45:31 to 02:47:00, inside a window | time alone does not clear the index for this case. Against load: the same pin's large-size Compare case passed at 04:00:30, while the index was at its busiest, and the case that fails is the same one twice |
+| `SplitWaitingPlaceTests.aBoardSheScrolledWhileItWaitedOpensThere`, Compare | `SplitWaitingPlaceTests.swift:37`: `active.stands(where: waiting, within: 1)` | 04:02:34 to 04:02:42, no index activity | the whole test 02:51:49 to 02:52:23, across a window's end | not load |
+| `WaitingGuardTests.aSurfaceBornWaitingStandsWhereSheWasInItsNote`, Lenses | `WaitingGuardTests.swift:108`: the ring is not on one of her places | 04:03:37 to 04:03:46, as the index's second stretch ended | the whole test 02:53:02 to 02:53:39, outside every window | not load |
+
+**What it says and what it does not.** None of the five is a miss made by a loaded Mac: each is the app's or the pin's. It does not say which; that is the third implementer turn's, trace first. The red-on-the-tree-before evidence for any fix of these five is these two runs from `clean-2`.
