@@ -1737,3 +1737,18 @@ It runs ONCE, on the commit the ready line names. Another effort's run is likely
 **Not in this batch:** any line of code; any test's behaviour, name or known-issue words; anything under `notes/` but this batch's own record; the reviewers' files; `merge`'s body; the repairs' rules.
 
 **The record:** LIVE STATUS first; per file, what was corrected (the claim that was false or banned, in a few words) or "read, nothing to change"; the grep's hits and what was done with each; the tool's output; the two run lines; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 8 RECORD
+
+**Started from `ec06570e225be24df73071b67f8f23c1c9a2b269`, 2026-12-25 at 0:15.** Comments only. The table is append-only: a later line on a piece supersedes the earlier one.
+
+##### LIVE STATUS
+
+| When | Piece | State |
+|---|---|---|
+| 0:15 | The brief, SyncSpec, the resiliency protocol and the named record sections | read, whole |
+| 0:15 | 1. The three named comments | NOT STARTED |
+| 0:15 | 2. The sweep of the 27 files | NOT STARTED |
+| 0:15 | 3. The repo-wide grep | NOT STARTED |
+| 0:15 | 4. `Tools/comment-only` | NOT STARTED |
+| 0:15 | 5. The build and the filtered run | NOT STARTED (nothing starts after 2:45) |
