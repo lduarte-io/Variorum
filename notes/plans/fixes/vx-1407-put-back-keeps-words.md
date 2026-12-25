@@ -1,6 +1,6 @@
 # VX-1407 — a paragraph typed on one device into a note the other device deletes and then puts back is not lost
 
-**STATUS: OPEN (2026-12-24) — A DESIGN READ ONLY.** `/architect-phase`, one ticket. Branch `vx-1407-put-back-keeps-words`, worktree `~/dev/variorum-vx-1407` (the Pro), made from `vx-1334-lost-reply-change` and not from `main` (section 1 says why). Cast: Fable orchestrates and designs; an `opus-reviewer` reads the design cold. No builder, no change under `Sources/`, no `Sync/` slot and no stage claim until the three conditions of section 5 are met.
+**STATUS: OPEN (2026-12-24) — A DESIGN READ ONLY, AND THE DESIGN BELOW IS NOT TO BE BUILT AS WRITTEN: she chose the behaviour and put the rule underneath in question (section 4, 2026-12-24).** `/architect-phase`, one ticket. Branch `vx-1407-put-back-keeps-words`, worktree `~/dev/variorum-vx-1407` (the Pro), made from `vx-1334-lost-reply-change` and not from `main` (section 1 says why). Cast: Fable orchestrates and designs; an `opus-reviewer` reads the design cold. No builder, no change under `Sources/`, no `Sync/` slot and no stage claim until the three conditions of section 5 are met.
 
 ## FOR A LATER READER
 
@@ -429,6 +429,15 @@ Nothing else is ruled. The repair itself is hers to rule: the ticket calls it "a
 - **P-1407-2 — the order.** Whether A is built in the two parts of D-11, the emptied note (VX-1431) first, or as one build. Recommended: two parts. VX-1431 was filed Urgent as the architect's proposal; the priority is hers.
 - **P-1407-3 — what the app says.** Under A, whether a line says so when a paragraph returns this way. Recommended: nothing. If the build starts before she answers, it is built saying nothing and marked PROVISIONAL.
 
+**P-1407-1 — her answer (2026-12-24, about 15:15), her words:** "comes back by itself is the only thing that makes sense from a product perspective, but I am a little bit concerned about what you're saying about the delicate parts. what do yo umean changing "a delete wins over edits"? I think that if we need to look into rules to make this easier (like once deleted on one device, edits on another device won't be saved style of rule - i'm not saying that exactly, but I don't think that we should contort ourselves unnecessarily. do you get what I mean from an architectural perspective? "
+
+- **What is ruled:** the behaviour. What another device deleted along with a note comes back by itself when the note is put back.
+- **What is NOT ruled:** the rule underneath. She has not said to build section 3's option A, and asks whether a simpler rule would do. Nothing is built from section 3 until she says so.
+
+**How the rule is being settled (2026-12-24, about 19:14).** In a dialog she chose the option "Two sides argue first (Recommended)"; she typed nothing, and the option's wording was not hers. Its substance: this design read, and a fresh reader who has seen none of it, each write down the simplest rule for delete, put back and edits on another device under which no words are lost, and what it costs a writer; one page then comes to her.
+
+**The architect's answer to her question, as given to that argument on 2026-12-24** (the writing itself is with the wave's planning records, not in this repository): section 3's option A is not the simplest rule. It keeps today's way of deleting, in which one decision is stored and sent as a separate delete mark on every row under the note, and repairs what those copies break; that is why each cold read found another case. The simpler rule put forward for weighing: **a delete is a change to the deleted thing's own row and nothing else on the wire; what is under it is deleted with it only as each device's own bookkeeping, derived from that row, never sent as deletes of its own and never honoured when it arrives.** On paper it gives the behaviour she chose in every case of section 2 and 3.3, needs no per-device record and none of D-3's readings, and also covers a paragraph, a book and a tag put back. Its price is a change in what `deleted_at` means on a child row on the wire, which is a SyncSpec §12 event (the marker moves; no mirror column) and a wider review. It is reasoned, not traced through the code, and unread. Part 1 of D-11 (VX-1431's fix) is what every candidate does at that moment and was recommended to her as buildable first whatever she chooses. P-1407-2 and P-1407-3 are unanswered.
+
 She was also shown, as notices that need no answer: that the fix does not by itself return paragraphs of notes that have already emptied (a recovery is its own work); what A leaves out on purpose (3.10); and the tickets VX-1418 to VX-1421.
 
 ## 5. What starts the build
@@ -516,6 +525,8 @@ The design read builds nothing and runs nothing. If a filtered headless test is 
 | 0i | Her questions put to her (P-1407-1 to P-1407-3), in plain chat and on her questions page | DONE (2026-12-24, 10:15) — section 4. NONE IS ANSWERED |
 | 0j | A fourth cold read of the text no reader has seen (3.13's last paragraph) | OWED before part 2 of D-11 is built; not owed for the stop. To be run by whoever starts the build, a successor of this session included: this session ran three reads and is near the length at which a lead hands over |
 | 0k | The stop: the wave's coordinator told, with this file's path | DONE (2026-12-24) |
+
+**2026-12-24, 19:20 to 20:00 — her answer, and the two-sided argument.** Her answer to P-1407-1 is in section 4: the behaviour is chosen, the rule is in question, nothing is built from section 3 as written. At the wave coordinator's asking this session wrote the neutral list of every case found in this corner (this effort's and VX-1334's) and then its own side of the argument, both in the wave's planning records. Next: each side reads the other's and replies; one page goes to her. Whatever rule she chooses gets its own design and cold reads before any build; section 3 stays as the record of the per-device design and of what three readings found in it.
 
 **Resumed on 2026-12-24 at 14:52** after every tab stopped at a usage limit at about 12:10. Nothing of this effort was running when it stopped (no builder, no reader, no build, no probe file in the tree), so nothing was lost. Her three questions were still unanswered and VX-1334 still held the `Sync/` slot. The one act on resuming: VX-1334's branch merged in and the design checked against it (the merges line below).
 
