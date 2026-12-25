@@ -2984,6 +2984,212 @@ the new one, one `grep` shows its run file holds no absolute path back into `Bui
 the app's executable and of the test bundle in both folders are in your report. (c) You start no build before the
 architect's word on the proposal, and no run, boot or launch before you are resumed with a claim's end time.
 
+### 10.13 Unit F — the two tests' mend: the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done at this stop, by the brief:** nothing is built, no test has run, no simulator was booted and no line of code has
+changed, the tests' own included. What follows is by reading: the code, and the evidence folders and pictures of the turns already
+run. SUSPECTED means reading cannot settle it.
+
+#### LIVE STATUS (the mend, implementer; opened 2026-12-24)
+
+| Piece | State |
+|---|---|
+| N1 · Both pieces, proposed | DONE with this commit, below. Waits for the architect's word |
+| N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | NOT STARTED. The design is below |
+| N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | NOT STARTED. The design is below |
+| N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | NOT STARTED. `vm-296-unit-f-revert.patch` still applies to today's tip (`git apply --check`) |
+| N5 · The stage turn | NOT STARTED. Its size and what is expected of each test are below |
+
+No revert is in flight.
+
+#### Piece 1, the words test: the app or the test's tap
+
+**Where the test's tap lands, by the evidence on file.** The folded box's field stands at x 32 to 370, y 710 to 732 (the tree
+XCTest printed in the first turn, evidence folder `ui`), so its middle is **(201, 721)**. In the box's own type (Iowan at 16 points; the
+width checked on the second turn's picture of a folded box, whose line is 330.4 worked out and 329.7 measured) "Kept." is 37.6 points wide and ends
+at **x 69.6**. The tap is **131 points past the word's end, on the word's own line and inside the field.**
+
+**What follows from that.**
+- A field that puts the caret by the finger says "the end" there. The first letter's middle is at x 38: only a tap left of that
+  reads as "the start", and it would have to miss the middle by 163 points.
+- A field that keeps its last caret says "the end" too: the word had just been typed and the keyboard put away.
+- Both trees said "the start" ("xKept."). So **something puts the caret at 0 while the box takes it, or the tap was not where the
+  frame's middle is.** Four candidates:
+
+| | Candidate | Whose | What speaks for or against it now |
+|---|---|---|---|
+| a | The box's own tap sets the focus and no place (`MobileQuickNote.swift` 1224 to 1225, `.contentShape`, `.onTapGesture { focused = true }`), and the field takes the caret at its start | the app's | The only road in the app's code that gives a caret without a place. The comment at 1206 to 1208 says the field is meant to take a tap anywhere itself |
+| b | The tap puts it at the end and the opening then throws it to the start: on both trees the line limit and the least height change after the caret has come | the app's | Against: in `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut` a caret at 7 stays at 7 through the opening, on both trees. That was without a finger or a real keyboard |
+| c | `XCUIElement.tap()` does not press the frame's middle | the test's | Not known: the runs keep no record of where XCTest pressed |
+| d | `typeText` moves the caret before it types | the test's | Not known. The field's value was only ever read after the letter |
+
+**What the probe and the field can say of the place.** The probe says **when** a field took the caret (the `caret` moment) and the heights the
+box was handed, never where the caret stands; to make it say so would be an app line, so it is not proposed. The field's value
+says her words and no caret. A typed letter says where the caret was, but only after typing, which leaves (d) open. So the place is read
+in three ways that do not lean on each other: a picture before the letter, the letter, and the simulator's own recording.
+
+**The reading: one test in a class of its own,** `MobileCaptureBoxCaretUITests` in `MobileCaptureBoxRiseUITests.swift`, about seventy
+lines, on the shared case as it is. It judges no place. It fails only when the instrument did (no keyboard, or the words not back as
+they were between two taps). The words are "one two three." (103 points, x 32 to 135). Every finger but the first is a **coordinate**, and
+its point is printed beside the field's frame and the words' end.
+
+| Tap | Box | Where | What it tells |
+|---|---|---|---|
+| 1 | open, keyboard up | on "two" | The control: a pressed point reaches the field and puts the caret at the finger |
+| 2 | the same | the first line, past the end | The control for "past the end" |
+| 3 | folded | `box.tap()`, the words test's own | Ties this run to the two on file |
+| 4 | folded | the coordinate (201, 721) | (c): the same place pressed without XCTest choosing it |
+| 5 | folded | on "two" | Whether the finger's place counts at all when the box is folded |
+| 6 | folded | (201, 705): inside the dashed frame, above the field | Only the box's own tap can take it, so this is what (a) leaves by itself |
+
+After each tap a second's rest, then two pictures half a second apart (`XCUIScreen.main.screenshot()`, kept in the run's bundle; two,
+since the caret blinks), then the letter, the value, and the letter taken out again. Before each fold a tap past the end of the open box
+puts the caret back at the end, so "it kept its last place" would still say "the end". One line a tap:
+`VM296-TAP|ui|caret|<tap>|finger (x, y)|field (frame)|words end at x|"<value>"|the letter landed at <n> of 14`.
+
+**The moment right after the tap** comes from the simulator's own recording (`simctl io … recordVideo`), run beside this class only, on
+both trees. The first picture that shows a caret says where it came. On the fix it answers (b) by itself: there the box stands one
+line high with the caret in it for about eight pictures before it opens (the last clip's 2 to 9). The start is x 32 and the end
+x 135, so the eye tells them. `vm-296-rise-frames.py` looks for the caret at x 28 to 40 only; it gains the caret's x.
+
+**How the answer is read**
+
+| The reading | The verdict |
+|---|---|
+| 1 and 2 at the finger; 3 to 6 all at the start; the first picture already at x 32 | **The app's, (a).** A ticket, and hers to hear |
+| The same, but the first picture shows the caret at the end and a later one at x 32 | **The app's, (b):** the opening moves it, on both trees |
+| 3 at the start, 4 and 5 at the finger | **The test's, (c)** |
+| The picture before the letter at the end, the letter at the start | **The test's, (d)** |
+| 4 at the start, 5 on the word | The finger counts on her words and not past them: said as read, and the ticket's to place |
+| 1 or 2 not at the finger | Nothing is known of the app: this simulator's taps place no caret. A real finger has to say |
+
+**Expected: the app's, by (a). SUSPECTED,** on the two inferences above and on the box's tap being the only road in the code that
+gives a caret without a place. *Why* the field then stands at 0 and not at its last place is not traced here; that is the ticket's.
+
+**The words test itself, mended so that it can be built before the answer is known.** It keeps the very tap whose outcome is on file
+on both trees (`tapAndRead`, `box.tap()`), so it is green on both whichever way the reading falls:
+- *held as now:* the words are "Kept." when the box folds and when it has opened again;
+- *held anew:* the next letter gives **"xKept."**, named in the test as the place today's tree gives that tap, not the place a writer
+  would want, with this record as its one pointer;
+- *said in its comment and in the file's header:* on the real keyboard it cannot see an opening that throws the caret to the start,
+  because it stands there already. That is held by the hosted caret at 7. The header's sentence "Her words and the caret stand through
+  it" is corrected with it.
+
+If the reading says (c) or (d), the asserted tap changes to the finger's coordinate and the expectation to "Kept.x". That is a second
+edit after the turn, and the gate's turn, where the UI classes run by name, reads it.
+
+#### Piece 2, the text-size test: why the size never reached the shelf
+
+**The cause.** The test puts the size on the **window's** trait overrides (`MobileShelfOpeningTests.swift` 298). That window is made
+without a scene (`UIWindow(frame:)`, `MobileSurfaceDriver.swift` 218). The shelf does not read traits: it reads SwiftUI's own
+text size (`@Environment(\.dynamicTypeSize)`, `MobileShelfView.swift` 93) and hands it to the split as one line of the box
+(`quickEntryLineHeight(voice:typeSize:)`, 134 to 135). The split runs again only when a value it reads changes, and it did not run
+again: 13 heights for 13 books and none after, on both trees. **So the override never became the environment's size.**
+
+**Shown twice, not only here.** `theWritingRoomHoldsAtTheLargestTextSize` sets the size the same way *before* the box opens, so it is not a
+matter of when. On the last turn (`f-new-hosted/console.log` 186 and 191):
+
+| 320 × 693, 40 books | Books | Writing |
+|---|---|---|
+| The default size | 295.67 | 295.33 |
+| "AX5" by the window's override | 295.67 | 295.33 |
+| What the rule gives at AX5 there | 126.4 | **464.57** (six lines of 67.4, and the box's chrome of 60) |
+
+A cold review of 2026-08-30 measured the same nothing on that test (`mobile-batch-5-cold-review.md`, the finding on the largest-Dynamic-Type
+pin) and put it down to Terminal's type, which did not scale then. It scales now, and the override still changes nothing, so the
+voice was not the cause.
+
+*Why* UIKit does not carry it from this window to SwiftUI is SUSPECTED to be the missing scene. One line would settle it (the hosting
+controller's own `traitCollection` after the override); the mend does not need it, and it goes with the ticket.
+
+**The mend.** The size is set where the shelf reads it. The shelf in hand is hosted inside a small view of the test's own, holding one
+observable size:
+
+```swift
+/// The shelf at a text size the test can change while it stands; the device's own until the test names one.
+private struct SizedShelf: View {
+    let shelf: MobileShelfView<EmptyView>
+    let size: SizeInHand                     // @Observable: var now: DynamicTypeSize?
+    var body: some View {
+        let named = size.now
+        shelf.transformEnvironment(\.dynamicTypeSize) { if let named { $0 = named } }
+    }
+}
+```
+
+The shelf keeps its place in the tree, so the box stays open across the change, and until a test names a size nothing differs for the
+seven other tests of the suite. The road is the one this target's other suites use to stand at a size (`.dynamicTypeSize(_:)`), on this very view in
+`MobileShelfMarkerColumnTests` 82, where the size does arrive: that pin measured a column 28 points wider at AX5.
+
+**The test, after:** its first half is not touched. Its second begins a fresh list of heights, names `.accessibility5`, lets the shelf
+settle and rings the clock as now, and holds: *PREMISE* the largest size settles higher than the books left it (464.57 against 434), so
+that a shelf deaf to the size is red here and not green by chance; the last height given is that one; and it is drawn there. That
+the check can fail is on file: with the size not arriving it read 434 against 464.57 and was red.
+
+**What it will not show:** that the phone's own setting reaches SwiftUI's environment. That is the system's part, and no test in this target
+shows it.
+
+**`theWritingRoomHoldsAtTheLargestTextSize` does NOT test the largest size** (`MobileShelfLayoutTests.swift` 755 to 774; not edited). It
+sets the size at 762 to 763 on the same window without a scene, renders the default size's split (the table above), and asks at 770 to 772 only for
+the default size's floor (204, less a point), which any size gives. Its comment (748 to 754) says the override travels as on a device and that
+Terminal's type is fixed; neither holds now. Ledger row 18 can be written as shown. Whether her room holds at the largest size on that
+smallest screen is, by the rule, yes (464.57 of 591); on glass it has not been read.
+
+#### The stage turn proposed (nothing in it is timed; no quiet window)
+
+**Ask for 25 minutes; about 16 are expected.** The rest is one fresh boot with its settle and one retry of the longest run (5.6 and
+2.2 minutes), for a run that executes 0 tests.
+
+| Step | Minutes | From |
+|---|---|---|
+| Boot, `intelligencetasksd` off, accessibility armed, the five-minute settle | 5.6 | the last turn, claim to first run |
+| Today's tree: `MobileShelfOpeningTests`, 8 tests | 0.8 | 47 s for 13 |
+| Today's tree: `MobileCaptureBoxRiseUITests`, 2 tests | 2.2 | 133 s |
+| Today's tree: `MobileCaptureBoxCaretUITests`, 1 test, recorded | 1.8 | an estimate: a launch and six taps |
+| The fix: the same three | 4.8 | |
+| Down, then the release | 0.3 | |
+
+**Eleven tests on each tree, twenty-two in all.** The three this unit is about are among them; suites are named by type, so their
+neighbours run too. The hosted eight are all wanted, since the hand that hosts the shelf changes under every one of them.
+`MobileShelfOpeningRuleTests` (5, pure) and the three existing suites are left out: nothing under them changes, and the gate runs them.
+
+| Test | Today's tree | The fix |
+|---|---|---|
+| **The pin,** `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | **RED:** "THE RISE", four taps "handed 542, above the 248 it settles at", and "THE WAY BACK" | **GREEN** |
+| **Mended:** `testHerWordsAndTheCaretStandThroughARise` | GREEN | GREEN |
+| **Mended:** `theOpenBoxFollowsHerBooksAndHerTextSize` | GREEN, ending at 464.57 | GREEN, the same number |
+| `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut` | GREEN | GREEN |
+| The six other tests of `MobileShelfOpeningTests` | RED, each with the message on file | GREEN |
+| `testWhereATapLeavesTheCaret` (the reading; it judges no place) | Passes. SUSPECTED: taps 1 and 2 at the finger, 3 to 6 at the start | Passes, the same six places |
+
+So `hosted-run` answers RED for two of today's tree's three runs, which is wanted, and GREEN for the third and for all three on the fix. The heights: 542 then 248
+on today's tree, 84 until it opens and then 248 on the fix.
+
+**Halts.** 0 executed: one fresh boot and one retry, then stop. The pin not red on today's tree for that reason, or red on the fix; a
+mended test red on either tree; an INCONCLUSIVE line: finish the step, shut down, release, report; no line changes in the turn.
+Short of time: the reading on the fix, which runs last, is dropped, and nothing else is.
+
+**The builds before it (stop 2),** by §7's terms: the old `Products-reverted` is removed first. The last turn's logs name that path as the command they ran;
+none reads anything from it, and the readings are in the evidence folders. Its successor holds a different product under the same
+name, which LIVE STATUS will say. Today's run files hold no absolute path (`__TESTROOT__` only); the new ones are shown the same. The
+hashes given will be three a folder: in a Debug build the app's executable is a 40 KB stub and its code is in
+`VariorumMobile.debug.dylib`, so **the library's hash is the one that shows two different apps.** The two test bundles should be the same in both
+folders, as they are today.
+
+#### Where a ruling is wanted
+
+1. **The words test holds "xKept.".** §10.10's ruling 2 asks for the same place on both trees if the cause is the app's; this holds it
+   before the cause is shown. *The other arm:* hold her words only, and say nothing of the caret on the real keyboard. Recommended:
+   hold it, named as what is so and not as what is right.
+2. **The reading's class after the turn.** Recommended: it comes off the branch once it is read (its commit is cited by the ticket, whose
+   first pin would be tap 4 with "the end"). *The other arm:* it stays, ungated, as the ticket's instrument.
+3. **The size by SwiftUI's environment** and not by a trait on a window with a scene. Recommended: the environment, the road the
+   shelf reads and this target already uses. *The other arm* is closer to a device and may raise a real keyboard, which this suite must not.
+4. **The reading on the fix too** (1.8 minutes, in the 16). Recommended: yes, since only there does the box stand one line high with
+   the caret in it, which is what parts (a) from (b).
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
