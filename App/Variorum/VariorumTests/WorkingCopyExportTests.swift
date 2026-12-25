@@ -266,6 +266,11 @@ struct WorkingCopyExportTests {
             #expect(session.status.spoken?.text == alreadyOpen && session.status.spoken?.kind == .refusal)
         }
         try await withCopySession { session in
+            let bare = try await session.runner.run { try $0.createPost(title: nil).id }
+            #expect(await adopt(bare, session, window: UUID(), sheetIsUp: { true }) == nil)
+            #expect(session.status.spoken?.text == alreadyOpen, "asked before the note is read")
+        }
+        try await withCopySession { session in
             let post = try await workedNote(session).post
             var asked = 0
             #expect(await adopt(post, session, window: UUID(), sheetIsUp: {

@@ -2080,7 +2080,7 @@ The three with no scripted break:
 
 ### The mend's record
 
-**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERTS STARTING, one after the other, both in `App/Variorum/Variorum/Core/Views/WorkingCopyExportSheet.swift` alone: (1) `adopt` back to the silent guard after the read; (2) the line `guard !isOpening else { return }` taken out.** Each is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
+**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERT STARTING, the second of two, in `App/Variorum/Variorum/Core/Views/WorkingCopyExportSheet.swift` alone: the line `guard !isOpening else { return }` and `adopt`'s first ask, the one before the read, taken out.** (The first, `adopt` back to the silent guard, is made and restored.) It is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
 
 | Piece | Status |
 |---|---|
@@ -2128,7 +2128,7 @@ The mend needs `PublishSheet.swift` alone.
 
 *The pins* (`WorkingCopyExportTests`, three tests added, 18 where there were 15; one `import SwiftUI`; no existing test changed):
 
-- `theWindowShowsItAndASecondOneIsRefusedInWords`: the sheet up at the press, and the sheet coming up while the note is being read;
+- `theWindowShowsItAndASecondOneIsRefusedInWords`: the sheet up at the press, asked before the note is read, and the sheet coming up while it is being read;
 - `overTheTakePanelItIsHandedOnOrRefusedInWords`: handed on, then refused in words while something stands there, then handed on again; another window's panel changes nothing;
 - `aSecondPressWhileTheFirstIsAnsweredSaysNothing`: the ruling's third sentence, with the window's own half mounted. It is a guard, green on the old code too, which was silent everywhere; its red is the second revert.
 
@@ -2136,6 +2136,7 @@ The mend needs `PublishSheet.swift` alone.
 
 - Red first, on the answer moved out with the old behaviour unchanged (14:29 to 14:31): "✘ Test run with 16 tests in 1 suite failed after 3.015 seconds with 5 issues.", all five in the first two pins.
 - On the mend (14:31 to 14:32): "✔ Test run with 16 tests in 1 suite passed after 2.945 seconds."
+- Revert 1, `adopt` back to the silent guard, on the committed mend (14:32 to 14:33): "✘ Test run with 16 tests in 1 suite failed after 2.980 seconds with 5 issues.", the same five in the same two pins. Restored; `git diff` empty.
 
 ## 7. Ledger
 
