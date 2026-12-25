@@ -346,11 +346,13 @@ struct MCPServerTests {
         // The read rung, with VX-261's list_my_activity (a read of the
         // caller's own log rows), VX-392's list_wings (the wings the caller
         // holds a grant on — R-VX348-5), VX-817's list_note_lineage (a note's
-        // lineage peers, both ends readable) and VX-1168's list_shelves (a
-        // wing's shelves in strip order).
+        // lineage peers, both ends readable), VX-1168's list_shelves (a wing's
+        // shelves in strip order), VX-1064's list_arrivals (what waits at a
+        // book's Arrivals) and VX-1066's list_tags (the tags the notes in reach
+        // wear).
         #expect(Set(MCPToolCatalog.read.map(\.name))
                 == ["list_books", "list_notes", "read_note", "search", "export_note", "list_my_activity",
-                    "list_wings", "list_note_lineage", "list_shelves"])
+                    "list_wings", "list_note_lineage", "list_shelves", "list_arrivals", "list_tags"])
         // Suggest, with VX-173's batch doors, add_takes and add_comments, and
         // VX-188's delete_comment.
         #expect(Set(MCPToolCatalog.suggest.map(\.name))
@@ -514,9 +516,11 @@ struct MCPServerTests {
             // list_my_activity, listed for every approved client (P-VX261-2);
             // VX-811's propose_notes_to_book, the read rung's one write (a book
             // grant reaches a book — A-808-8); VX-817's list_note_lineage (a
-            // read under any scope).
+            // read under any scope); VX-1064's list_arrivals (a book's own);
+            // VX-1066's list_tags (a read under any scope).
             #expect(names == ["list_books", "list_notes", "read_note", "search", "export_note", "show_in_app",
-                              "list_my_activity", "list_note_lineage", "propose_notes_to_book"])
+                              "list_my_activity", "list_note_lineage", "propose_notes_to_book", "list_arrivals",
+                              "list_tags"])
 
             let books = try json(try await connection.client.callTool(name: "list_books"))["books"] as? [[String: Any]]
             #expect(books?.map { $0["id"] as? String } == [shared.id], "only the shared book is listed")

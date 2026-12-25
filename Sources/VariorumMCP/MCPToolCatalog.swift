@@ -107,6 +107,10 @@ enum MCPToolCatalog {
         listNoteLineage,
         // A wing's shelves in strip order (`MCPToolCatalog+Shelves`).
         listShelves,
+        // What waits at a book's Arrivals (`MCPToolCatalog+Arrivals`).
+        listArrivals,
+        // The tags the notes in reach wear (`MCPToolCatalog+Tags`).
+        listTags,
     ]
     static let suggest: [MCPToolDeclaration] = [
         addTake, addComment, saveLens,
@@ -299,6 +303,7 @@ enum MCPToolCatalog {
             or false (absent: it follows the author's default; set_hide_owned sets it). \
             A book or gathering on a shelf says shelf_id and shelf, the shelf's name (absent when \
             it is unshelved; set_book_shelf sets it). \
+            A starred book or gathering says starred: true (absent otherwise; set_starred sets it). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
@@ -340,8 +345,9 @@ enum MCPToolCatalog {
             as cursor. Archived notes appear only with include_archived: true (marked archived). \
             Daily Journal entries and Private notes appear only when shared one ask at a time. Returns JSON: \
             each note's id, title, edited, wing_id, the book_ids you can read, entry_date (null when the \
-            note has none), and tag_ids and tags (the paths of the tags the note itself wears, as \
-            read_note's header lists them).
+            note has none), tag_ids and tags (the paths of the tags the note itself wears, as \
+            read_note's header lists them), and starred: true when it is starred (absent otherwise; \
+            set_starred sets it).
             """,
         inputSchema: .object([
             "type": "object",
@@ -373,10 +379,13 @@ enum MCPToolCatalog {
             sentence saying it is empty, naming it, in place of empty text. With with_ids: true it returns \
             JSON instead — the note's blocks in order, each with its block_id, its name if the \
             author named it, shown_take_id (the take the block shows), every take (take_id, label, \
-            chosen, text — each text once, on its take) and its comments — the ids add_take, \
+            chosen, text — each text once, on its take — and locked: true while it is locked, absent \
+            otherwise: lock_take and unlock_take) and its comments — the ids add_take, \
             add_comment and save_lens address — plus the note's \
             entry_date, its tag_ids and tags (the paths of the tags the note itself wears, as the \
-            header lists them), its word_target when it has one (set_word_target sets it) and the \
+            header lists them), its word_target when it has one (set_word_target sets it), sealed: \
+            true while it is sealed, on its own or by a sealed book, absent otherwise (nothing written \
+            in it can change until the author unseals it) and the \
             books (and chapters) holding it that you can read. Ids are live: the \
             author's own merges and divides make new blocks, so an id can go stale between calls \
             (a write with a stale id is refused) — read again to get current ids. with_commits: true \
@@ -389,7 +398,14 @@ enum MCPToolCatalog {
             take's parent_take_id; a relative outside what you can read is left out, and \
             beyond_reach says so — a take's parent you can't read shows only \
             parent_beyond_grant); with_lenses: true (its saved lenses and the take each shows per block); \
-            with_versions: true (its saved versions — version_id reads one, in either form). \
+            with_versions: true (its saved versions — version_id reads one, in either form, and a \
+            version's read says neither locked nor sealed); with_references: true (references: the \
+            sources kept beside the note, in the author's order — reference_id, kind ("url" or "file"), \
+            its name when it has one, and a link's url unless it points at a file on the author's \
+            Mac; a file is named, never sent; past 200, references_truncated: true; a saved version \
+            has none); with_deleted_comments: true (on each block that has any, \
+            deleted_comments: comment_id, text and deleted_at, newest first — restore_comment takes the \
+            comment_id and brings one back). \
             lens_id reads the note through one of its lenses, in either form: each block shows the \
             take the lens shows there, else its chosen take; with with_ids each block's \
             shown_take_id is that take and via says which ("lens" or "chosen"), and chosen still \
@@ -397,9 +413,9 @@ enum MCPToolCatalog {
             1–200), then each answer's next_cursor as cursor until none comes back (a cursor alone \
             reads 50). A page also ends once the answer reaches about 32,000 characters (a block is \
             never split; a single larger block comes alone), and commit text rides in what is left \
-            of that; the first page says block_count. Pages imply with_ids; with_tray and \
-            with_versions ride the first page, and each page's lenses pick only among its own \
-            blocks. Pages are read one at a time, \
+            of that; the first page says block_count. Pages imply with_ids; with_tray, \
+            with_versions and with_references ride the first page, and each page's lenses pick only \
+            among its own blocks. Pages are read one at a time, \
             not as a snapshot — if the note may have changed, read it again. A note shared once is \
             read in one call. ids_only: true gives each take without its text, with its sha256 \
             instead — page it to check a whole note against your source cheaply. \(digestSentence)
@@ -424,6 +440,10 @@ enum MCPToolCatalog {
                                         "description": "Add the note's saved lenses (implies with_ids)."]),
                 "with_versions": .object(["type": "boolean",
                                           "description": "Add the note's saved versions (implies with_ids)."]),
+                "with_references": .object(["type": "boolean",
+                                            "description": "Add the note's references (implies with_ids)."]),
+                "with_deleted_comments": .object(["type": "boolean",
+                                                  "description": "Add each block's deleted comments (implies with_ids)."]),
                 "version_id": .object(["type": "string",
                                        "description": "Read this saved version of the note instead."]),
                 "lens_id": .object(["type": "string",
@@ -531,14 +551,13 @@ enum MCPToolCatalog {
         description: """
             The Variorum wings shared with this client — a wing is a separate library in Variorum; \
             this lists every wing you hold a grant on, empty ones too, Home first. Each has its \
-            wing_id ("" is Home) — what create_note, create_book, import_document, list_notes, \
-            move_note_to_wing and show_in_app take as wing_id — and its name; rungs (what you may do \
-            in it now: read, suggest, write_new, edit, each including those before it); duration \
-            (how long the grant giving those rungs lasts: "once", "until_disconnect" or "always"); \
-            grants (each grant you hold on it, strongest first: rung and duration); and notes, books \
-            and gatherings (how many list_notes and list_books would show there now, archived ones \
-            aside). A wing you reach only through a book or a note grant inside it is not listed — \
-            list_books and list_notes give those wing_ids. Returns JSON.
+            wing_id ("" is Home) — what every tool that takes a wing_id expects — and its name; \
+            rungs (what you may do in it now: read, suggest, write_new, edit, each including those \
+            before it); duration (how long the grant giving those rungs lasts: "once", \
+            "until_disconnect" or "always"); grants (each grant you hold on it, strongest first: \
+            rung and duration); and notes, books and gatherings (how many of each you can list there \
+            now, archived ones aside). A wing you reach only through a book or a note grant inside \
+            it is not listed — each book and note you can list says its own wing_id. Returns JSON.
             """,
         inputSchema: .object([
             "type": "object",
@@ -1839,8 +1858,9 @@ enum MCPToolCatalog {
     static let restoreComment = MCPToolDeclaration(
         name: "restore_comment", rung: .edit, title: "Bring back a deleted comment",
         description: """
-            Bring a deleted comment back to its block, as the author's own restore does. Use the id \
-            from a read before it was deleted, or of one you deleted (delete_comment). A comment the \
+            Bring a deleted comment back to its block, as the author's own restore does. read_note with \
+            with_deleted_comments: true gives the comment_id; the id of one you deleted \
+            (delete_comment), or read before it was deleted, works too. A comment the \
             author chose to delete for good can't come back. One undo for the author deletes it \
             again. Returns JSON.
             """,
@@ -2699,11 +2719,12 @@ enum MCPToolCatalog {
             block, and select — words in that block's shown take — selects them with the find \
             bar ready), "takes" (note_id + block_id: the note's Takes, that block's takes open), \
             "lens" (note_id + lens_id: the Lenses board showing that lens), "book" (book_id, \
-            optionally section_id: that chapter), "wing" (wing_id; "" is Home: Variorum switches \
-            to that wing, as its own wing switcher does) or "compare" (note_id + peer_ids — one to \
-            three other notes in the same wing: Variorum's Compare with note_id first and each peer \
-            beside it, replacing the columns open; rows line up where the notes share history, as \
-            duplicate_note's copies do, and "related blocks only" opens off when they don't), or \
+            optionally section_id: that chapter), "wing" (wing_id — list_wings gives them; \
+            "" is Home: Variorum switches to that wing, as its own wing switcher does) or \
+            "compare" (note_id + peer_ids — one to three other notes in the same wing: Variorum's \
+            Compare with note_id first and each peer beside it, replacing the columns open; rows \
+            line up where the notes share history, as duplicate_note's copies do, and "related \
+            blocks only" opens off when they don't), or \
             "version" (note_id + version_id — one of the note's saved versions, as read_note's \
             with_versions lists them: that version full size, read-only). Returns JSON, or why \
             nothing was shown.

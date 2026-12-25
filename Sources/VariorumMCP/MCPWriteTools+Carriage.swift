@@ -363,8 +363,9 @@ extension MCPBookFacts {
         "Saved — this book isn't collecting right now (it's finished or archived), so new matches wait "
         + "until the author reopens it."
 
-    /// VX-811: the key of `set_book_rule`'s count of the matches its
-    /// write rang that the client can read (QUESTIONS #267).
+    /// The key that counts waiting notes the client can READ: in
+    /// `set_book_rule`'s answer the matches that write rang (QUESTIONS #267),
+    /// in `list_arrivals`' all that wait at the book.
     static let waitingCountKey = "waiting_count"
 
     /// The answer's sentence whenever a rule LANDS on this road (P-13nb-U4-16):

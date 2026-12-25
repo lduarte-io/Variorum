@@ -1,9 +1,10 @@
 import Foundation
 import GRDB
 
-// **IS A TAG STILL WORN? — THE ONE BRAIN** (VX-825, the VX-809 run, batch 1 —
-// A-809-9; shared with VX-840's Settings ▸ Tags unused-tag sweep, built in
-// VX-828's run: both doors consume THIS predicate, never a twin).
+// **IS A TAG STILL WORN? — THE ONE BRAIN** (A-809-9), shared by the wire's
+// `remove_tag` and Settings ▸ Tags' unused-tag sweep: both doors consume THIS
+// predicate, never a twin. `tagsWorn` below reads the same rule from the notes'
+// side.
 //
 // A tag is WORN while it — or any live tag under it (its subtree, by the
 // materialized path: `deleteTag` deletes the subtree, so a tag whose child is
@@ -16,12 +17,11 @@ import GRDB
 //
 // The SCOPE decides which wearers count:
 // - `.library` — her own surface: every live wearer in the library, snippets
-//   included. `countingTrashRevivable` (VX-840's Trash judgment — A-809-1's
-//   lean, TRANSFERRED with VX-840 to VX-828, theirs to pass): also count an
+//   included. `countingTrashRevivable` (VX-840): also count an
 //   application a restore would bring back — a tombstoned row on the exact
 //   stamp of its tombstoned (not purged) wearer, the cascade victims
 //   `restoreContainer` / `restoreBlock` revive;
-// - `.reach` — the MCP door (her R-825: an answer is a pure function of the
+// - `.reach` — the MCP door (R-825: an answer is a pure function of the
 //   client's reachable state): only wearers whose NOTE `readable` admits. The
 //   closure takes candidate note ids in batches and answers the ones the
 //   client can read; nothing else about the library enters the answer, so a
@@ -146,6 +146,71 @@ extension Queries {
             CROSS JOIN container c ON c.id = wearers.id AND c.deleted_at IS NULL AND c.kind = 'post'
             ORDER BY wearers.id
             """, arguments: ["tags": try json(Array(Set(subtree)).sorted())])
+    }
+
+    /// One note and one tag it wears.
+    public struct TagWearing: Equatable, Hashable, Sendable {
+        public let noteID: String
+        public let tagID: String
+    }
+
+    /// **Which tags each of these notes wears** (`list_tags`): THE ONE wearer rule
+    /// read from the NOTE's side — a live application on the note itself, or on a
+    /// live block it places — each pair once, however many of its blocks wear the tag.
+    /// The rule's own text (`tagWearersSQL`) starts from the tags, so it would read
+    /// every application of every tag to answer about a few notes; this one starts
+    /// from the notes asked, and a pin holds the two equal over every state.
+    ///
+    /// A tag counts only where it belongs to the note's OWN wing, each read as surfaces
+    /// read it (`effectiveWingSQL`): `applyTag(_:toBlock:)` takes any wing's tag, and
+    /// saying one here would name its wing to a client that reaches nothing there
+    /// (A-1169-11, `notes/plans/vx-1169-execution-plan.md`). Reach-blind; a retired or
+    /// deleted tag is worn by nothing.
+    ///
+    /// P1: ∝ the notes asked, their applications and the blocks they place — each note
+    /// a primary-key seek, then `idx_post_tag_post`, `idx_cblock_order` and
+    /// `idx_block_tag_block` — never the library's applications.
+    public static func tagsWorn(_ db: Database, byNotes noteIDs: [String]) throws -> [TagWearing] {
+        guard !noteIDs.isEmpty else { return [] }
+        return try Row.fetchAll(db, sql: tagsWornByNotesSQL, arguments: ["notes": try json(noteIDs)])
+            .map { TagWearing(noteID: $0["note_id"], tagID: $0["tag_id"]) }
+    }
+
+    /// `:notes` is a JSON array of note ids. CROSS JOIN keeps the notes driving, as in
+    /// `notesWearingTag`.
+    static let tagsWornByNotesSQL = """
+        SELECT worn.note_id, worn.tag_id FROM (
+            SELECT c.id AS note_id, c.wing_id AS wing_id, pt.tag_id AS tag_id FROM json_each(:notes) j
+            CROSS JOIN container c ON c.id = j.value AND c.deleted_at IS NULL AND c.kind = 'post'
+            CROSS JOIN post_tag pt ON pt.post_id = c.id AND pt.deleted_at IS NULL
+            UNION
+            SELECT c.id, c.wing_id, bt.tag_id FROM json_each(:notes) j
+            CROSS JOIN container c ON c.id = j.value AND c.deleted_at IS NULL AND c.kind = 'post'
+            CROSS JOIN container_block cb ON cb.container_id = c.id AND cb.deleted_at IS NULL
+            CROSS JOIN block_tag bt ON bt.block_id = cb.block_id AND bt.deleted_at IS NULL
+            CROSS JOIN block b ON b.id = bt.block_id AND b.deleted_at IS NULL
+        ) worn
+        CROSS JOIN tag t ON t.id = worn.tag_id AND t.deleted_at IS NULL
+        WHERE \(effectiveWingSQL("t.wing_id")) = \(effectiveWingSQL("worn.wing_id"))
+        """
+
+    /// A live tag's path and its wing as surfaces read it (a dangling pointer is Home's).
+    public struct TagPlace: Equatable, Sendable {
+        public let id: String
+        public let path: String
+        public let wingID: String
+    }
+
+    /// **Live tags by id, each with its path and its wing, by path then id.** Missing
+    /// and deleted ids are absent. ∝ the ids named.
+    public static func tagPlaces(_ db: Database, ids: [String]) throws -> [TagPlace] {
+        guard !ids.isEmpty else { return [] }
+        return try Row.fetchAll(db, sql: """
+            SELECT t.id, t.path, \(effectiveWingSQL("t.wing_id")) AS wing FROM json_each(?) j
+            CROSS JOIN tag t ON t.id = j.value AND t.deleted_at IS NULL
+            ORDER BY t.path, t.id
+            """, arguments: [try json(ids)])
+            .map { TagPlace(id: $0["id"], path: $0["path"], wingID: $0["wing"]) }
     }
 
     private static func json(_ ids: [String]) throws -> String {

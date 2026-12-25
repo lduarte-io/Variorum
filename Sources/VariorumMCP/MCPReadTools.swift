@@ -23,7 +23,8 @@ import VariorumCore
 ///
 /// P1: every call costs ∝ its scope — a book's members, a wing's page by the
 /// recency index, the grants' own candidates, the search engine's matches —
-/// never the corpus.
+/// never the corpus. A gathering is the exception: assembling one costs the
+/// library's notes, whatever it gathers (`Queries.assembleReading`).
 struct MCPReadTools: Sendable {
     let database: AppDatabase
     let operations: Operations
@@ -60,6 +61,8 @@ struct MCPReadTools: Sendable {
             case MCPToolCatalog.listWings.name: return try listWings(clientName: clientName)
             case MCPToolCatalog.listNoteLineage.name: return try listNoteLineage(args, clientName: clientName)
             case MCPToolCatalog.listShelves.name: return try listShelves(args, clientName: clientName)
+            case MCPToolCatalog.listArrivals.name: return try listArrivals(args, clientName: clientName)
+            case MCPToolCatalog.listTags.name: return try listTags(args, clientName: clientName)
             default: return Outcome(text: "Unknown tool: \(name).", isError: true)
             }
         } catch let failure as ArgumentFailure {
@@ -79,6 +82,10 @@ struct MCPReadTools: Sendable {
         "list_note_lineage",
         // A wing's shelves (`MCPToolCatalog+Shelves`).
         "list_shelves",
+        // What waits at a book's Arrivals (`MCPToolCatalog+Arrivals`).
+        "list_arrivals",
+        // The tags the notes in reach wear (`MCPToolCatalog+Tags`).
+        "list_tags",
     ]
 
     // MARK: - read_note / export_note
@@ -106,6 +113,8 @@ struct MCPReadTools: Sendable {
             options.withLineage = try optionalBool(args, "with_lineage") ?? false
             options.withLenses = try optionalBool(args, "with_lenses") ?? false
             options.withVersions = try optionalBool(args, "with_versions") ?? false
+            options.withReferences = try optionalBool(args, "with_references") ?? false
+            options.withDeletedComments = try optionalBool(args, "with_deleted_comments") ?? false
             options.now = hooks.now()
             versionID = try optionalString(args, "version_id")
             // VX-172: read THROUGH a lens of this note — either
@@ -134,7 +143,7 @@ struct MCPReadTools: Sendable {
             }
         }
         let carriage = options.includeArchived || options.withTray || options.withLineage
-            || options.withLenses || options.withVersions
+            || options.withLenses || options.withVersions || options.withReferences || options.withDeletedComments
         let withIDs = plain ? false
             : (try optionalBool(args, "with_ids") ?? false) || options.withCommits || !options.commitIDs.isEmpty
                 || carriage || options.page != nil || options.idsOnly
@@ -197,6 +206,9 @@ struct MCPReadTools: Sendable {
                     // is membered nowhere, and the key is the live read's).
                     // The version's echoes ride INTO the read, so a page's
                     // answer budget weighs them as the wire sends them.
+                    // The asks a version has no answer for are not passed: its
+                    // tray, lenses and versions, and its references (a save
+                    // copies the blocks, never the reference panel).
                     var echo = ["version_id": versionID, "version_of": noteID, "note_id": noteID]
                     if let savedAt = try String.fetchOne(
                         db, sql: "SELECT created_at FROM container WHERE id = ?", arguments: [versionID]) {
@@ -207,7 +219,8 @@ struct MCPReadTools: Sendable {
                         options: MCPNoteStructure.Options(
                             withCommits: options.withCommits, commitIDs: options.commitIDs,
                             includeArchived: options.includeArchived, withLineage: options.withLineage,
-                            now: options.now, idsOnly: options.idsOnly, page: options.page),
+                            withDeletedComments: options.withDeletedComments, now: options.now,
+                            idsOnly: options.idsOnly, page: options.page),
                         versionOf: noteID, echo: echo))
                 } else {
                     text = try Queries.variorumDocumentText(db, postID: versionID)
@@ -409,34 +422,44 @@ struct MCPReadTools: Sendable {
                     """,
                 arguments: ["all": standing.openBook, "books": try json(bookIDs), "wings": try json(wingIDs),
                             "archived": includeArchived])
-            var books: [[String: Any]] = []
+            // Which of them are starred: the UNION her Starred list reads and
+            // `set_starred` decides `changed` by, so a row and that act agree.
+            // Read once a call — one pass over the live readings (shelf-scale).
+            let starred = rows.isEmpty ? [] : try Queries.starredReadingIDs(db)
+            // A place's count IS what list_notes(book_id:) would emit — the same
+            // ids, the same facts, the same rule (a fenced member never lists, so
+            // it never counts; counting it would disclose a hidden member's
+            // existence and break honest counts both ways). Never a parallel SQL
+            // fence that could drift from mcpNoteFacts. Every reached place's
+            // listed notes are gathered first, so the facts behind all the counts
+            // are asked once (`readableCounts`).
+            var listed: [String: [String]] = [:]
             for row in rows {
                 let id: String = row["id"]
                 if (row["kind"] as String) == ReadingKind.gathering.rawValue {
-                    if let entry = try gatheringEntry(db, row, standing: standing) { books.append(entry) }
+                    guard MCPGrantAuthority.decide(
+                        standing, gathering: try Queries.mcpGatheringFacts(db, readingID: id)).isAllowed
+                    else { continue }
+                    listed[id] = try Self.gatheringListedNoteIDs(db, gatheringID: id)
+                } else {
+                    guard MCPGrantAuthority.decide(
+                        standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read).isAllowed
+                    else { continue }
+                    listed[id] = try Self.bookListedNoteIDs(db, bookID: id, includeArchived: includeArchived)
+                }
+            }
+            let counts = try Self.readableCounts(db, of: listed, standing: standing)
+            var books: [[String: Any]] = []
+            for row in rows {
+                let id: String = row["id"]
+                guard let readable = counts[id] else { continue }
+                if (row["kind"] as String) == ReadingKind.gathering.rawValue {
+                    var entry = try gatheringEntry(db, row, notes: readable)
+                    if starred.contains(id) { entry["starred"] = true }
+                    books.append(entry)
                     continue
                 }
-                let decision = MCPGrantAuthority.decide(
-                    standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read)
-                guard decision.isAllowed else { continue }
                 let wing: String = row["wing"]
-                // The count IS what list_notes(book_id:) would
-                // emit — the same member rows, the same facts, the same rule
-                // (a fenced member never lists, so it never counts; counting
-                // it would disclose a hidden member's existence ambient and
-                // break honest counts both ways). Never a parallel SQL fence
-                // that could drift from mcpNoteFacts. Cost ∝ the book.
-                // VX-1026: the SAME ids the listing
-                // lists — every living member in the order she sees, the
-                // archived line with include_archived (`bookListedNoteIDs`, one
-                // rule for both).
-                let memberIDs = try Self.bookListedNoteIDs(db, bookID: id, includeArchived: includeArchived)
-                let memberFacts = try Queries.mcpNoteFacts(db, noteIDs: memberIDs)
-                let readable = memberIDs.count { memberID in
-                    MCPGrantAuthority.decide(
-                        standing, note: memberFacts[memberID], rung: .read, consumes: false
-                    ).isAllowed
-                }
                 var entry: [String: Any] = [
                     "id": id, "name": row["name"] as String, "kind": "book", "archived": row["archived"] as Bool,
                     "wing": try Queries.mcpScopeTitle(db, kind: .wing, id: wing) ?? Queries.mcpHomeWingName,
@@ -444,8 +467,9 @@ struct MCPReadTools: Sendable {
                     "notes": readable,
                 ]
                 // R-13nb-26 f: what the book collects and how it stands —
-                // readable books only (this loop's own decision above).
+                // readable books only (only a reached place has a count).
                 for (key, value) in try MCPBookFacts.facts(db, readingID: id) { entry[key] = value }
+                if starred.contains(id) { entry["starred"] = true }
                 books.append(entry)
             }
             return Outcome(text: try encode(["books": books]), isError: false)
@@ -454,27 +478,17 @@ struct MCPReadTools: Sendable {
         return outcome
     }
 
-    /// **A gathering's `list_books` entry** (VX-273): listed only when
-    /// the rule's `decideGathering` reaches it (wing-level reach on its wing,
-    /// or its own grant);
-    /// `notes` counts exactly what `list_notes(book_id:)` would emit — its
-    /// assembly (the ONE membership function, through `assembleReading`)
-    /// filtered note by note through the same rule (a fenced member never
-    /// lists, so it never counts); its `rule` is how it gathers. Cost ∝ the
-    /// gathering's assembly — the Bookcase's own gathering counts' class.
-    private func gatheringEntry(
-        _ db: Database, _ row: Row, standing: MCPGrantAuthority.Standing
-    ) throws -> [String: Any]? {
-        let id: String = row["id"]
-        guard let facts = try Queries.mcpGatheringFacts(db, readingID: id),
-              MCPGrantAuthority.decide(standing, gathering: facts).isAllowed
-        else { return nil }
-        let readable = try Self.readableGatheringNoteCount(db, gatheringID: id, standing: standing)
+    /// **A gathering's `list_books` entry** (VX-273), for one the rule's
+    /// `decideGathering` reaches (wing-level reach on its wing, or its own
+    /// grant); `notes` is its count (`readableCounts`), its `rule` how it
+    /// gathers. ∝ its rule, its lanes and the tags they name.
+    private func gatheringEntry(_ db: Database, _ row: Row, notes: Int) throws -> [String: Any] {
+        let id: String = row["id"], wing: String = row["wing"]
         var entry: [String: Any] = [
             "id": id, "name": row["name"] as String, "kind": "gathering", "archived": row["archived"] as Bool,
-            "wing": try Queries.mcpScopeTitle(db, kind: .wing, id: facts.wingID) ?? Queries.mcpHomeWingName,
-            "wing_id": facts.wingID,
-            "notes": readable,
+            "wing": try Queries.mcpScopeTitle(db, kind: .wing, id: wing) ?? Queries.mcpHomeWingName,
+            "wing_id": wing,
+            "notes": notes,
         ]
         let bookFacts = try MCPBookFacts.facts(db, readingID: id)
         // VX-813: a gathering's order too (set_book_order sets it on one).
@@ -491,20 +505,45 @@ struct MCPReadTools: Sendable {
         return entry
     }
 
-    /// **A gathering's `notes` as `list_books` counts it** — its assembly (the
-    /// ONE membership function, through `assembleReading`) filtered note by
-    /// note through the one rule at read (a fenced member never counts). The
-    /// one count, shared by `create_gathering`'s answer (VX-769), so the
-    /// mint's number is the resting listing's, never a second rule. ∝ the
-    /// gathering's assembly.
+    /// **How many of each place's listed notes this client can read** — the one
+    /// count behind `list_books`' `notes`: each note decided by the one rule at
+    /// read (non-consuming; a fenced note counts nowhere).
+    ///
+    /// The facts of every note named are asked ONCE for all the places together:
+    /// they ask each gathering any live grant names about the notes they are
+    /// given, so asking place by place would repeat those asks for each place and
+    /// read a note in several places again in each (A-1169-12,
+    /// `notes/plans/vx-1169-execution-plan.md`). ∝ the distinct notes listed × the
+    /// granted gatherings.
+    static func readableCounts(
+        _ db: Database, of listed: [String: [String]], standing: MCPGrantAuthority.Standing
+    ) throws -> [String: Int] {
+        let facts = try Queries.mcpNoteFacts(db, noteIDs: Array(Set(listed.values.joined())))
+        let readable = Set(facts.values.lazy.filter {
+            MCPGrantAuthority.decide(standing, note: $0, rung: .read, consumes: false).isAllowed
+        }.map(\.id))
+        return listed.mapValues { ids in ids.count(where: readable.contains) }
+    }
+
+    /// The notes `list_notes(book_id:)` lists for a gathering, before the per-note
+    /// rule: its assembly (the ONE membership function, through `assembleReading`).
+    ///
+    /// Its cost is not the gathering's own size but the library's notes × its rule's
+    /// terms × the wing's tags (`assembleReading` says why).
+    static func gatheringListedNoteIDs(_ db: Database, gatheringID: String) throws -> [String] {
+        try Queries.assembleReading(db, readingID: gatheringID).map(\.postID)
+    }
+
+    /// **One gathering's `notes` as `list_books` counts it** — the same ids and
+    /// the same count (`readableCounts`), for `create_gathering`'s answer
+    /// (VX-769), so the mint's number is the resting listing's, never a second
+    /// rule. Costs what its assembly does (`gatheringListedNoteIDs`).
     static func readableGatheringNoteCount(
         _ db: Database, gatheringID: String, standing: MCPGrantAuthority.Standing
     ) throws -> Int {
-        let memberIDs = try Queries.assembleReading(db, readingID: gatheringID).map(\.postID)
-        let memberFacts = try Queries.mcpNoteFacts(db, noteIDs: memberIDs)
-        return memberIDs.count { memberID in
-            MCPGrantAuthority.decide(standing, note: memberFacts[memberID], rung: .read, consumes: false).isAllowed
-        }
+        try readableCounts(
+            db, of: [gatheringID: gatheringListedNoteIDs(db, gatheringID: gatheringID)], standing: standing
+        )[gatheringID] ?? 0
     }
 
     // MARK: - list_wings (R-VX348-5)
@@ -541,17 +580,8 @@ struct MCPReadTools: Sendable {
                 return refusal(MCPGrantAuthority.decide(standing, note: nil, rung: .read, consumes: false), .wing)
             }
             let byWing = Dictionary(grouping: standing.liveGrants.filter { $0.scopeKind == .wing }, by: \.scopeID)
-            // Home first (virtual — never gone), then the switcher's order; a
-            // wing deleted since its grant is absent.
-            let additional = try String.fetchAll(
-                db,
-                sql: """
-                    SELECT id FROM wing WHERE deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))
-                    ORDER BY position, id
-                    """,
-                arguments: [try json(byWing.keys.filter { !$0.isEmpty }.sorted())])
             var wings: [[String: Any]] = []
-            for wingID in (byWing[""] == nil ? [] : [""]) + additional {
+            for wingID in try wingsInOrder(db, Set(byWing.keys)) {
                 guard let grants = byWing[wingID], let highest = grants.map(\.rung).max(),
                       let name = try Queries.mcpScopeTitle(db, kind: .wing, id: wingID, calendar: calendar)
                 else { continue }
@@ -581,6 +611,18 @@ struct MCPReadTools: Sendable {
         return outcome
     }
 
+    /// **The order an answer gives wings in**: Home first (virtual — never gone), then
+    /// the others by their position; a deleted one is absent.
+    private func wingsInOrder(_ db: Database, _ wingIDs: Set<String>) throws -> [String] {
+        (wingIDs.contains("") ? [""] : []) + (try String.fetchAll(
+            db,
+            sql: """
+                SELECT id FROM wing WHERE deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))
+                ORDER BY position, id
+                """,
+            arguments: [try json(wingIDs.filter { !$0.isEmpty }.sorted())]))
+    }
+
     /// A grant's duration on the wire (P-VX392-4 — the advice's
     /// own "until you disconnect", as a token).
     static func durationWord(_ duration: MCPGrantRule.Duration) -> String {
@@ -606,25 +648,52 @@ struct MCPReadTools: Sendable {
     private func readableNoteCount(
         _ db: Database, wingID: String, standing: MCPGrantAuthority.Standing
     ) throws -> Int {
-        let scope = Queries.wingScope(column: "c.wing_id", wingID: wingID)
-        let ids = try String.fetchAll(
+        var readable = 0
+        try forEachReadable(db, noteIDs(db, inWing: wingID, includeArchived: false), standing: standing) { _ in
+            readable += 1
+        }
+        return readable
+    }
+
+    /// A wing's notes — or, `wingID` nil, every wing's — before the rule: the living
+    /// ones, with `includeArchived` the archived ones too, never a saved version and
+    /// never Snippets. ∝ `container`'s scan, as `list_notes(wing_id:)`'s filter.
+    private func noteIDs(_ db: Database, inWing wingID: String?, includeArchived: Bool) throws -> [String] {
+        let scope = wingID.map { Queries.wingScope(column: "c.wing_id", wingID: $0) } ?? (sql: "1", arguments: [])
+        return try String.fetchAll(
             db,
             sql: """
                 SELECT c.id FROM container c
-                WHERE c.deleted_at IS NULL AND c.kind = 'post' AND c.archived_at IS NULL AND \(scope.sql)
+                WHERE c.deleted_at IS NULL AND c.kind = 'post' AND \(Self.archiveFence(includeArchived)) AND \(scope.sql)
                 """,
             arguments: StatementArguments(scope.arguments))
-        var readable = 0
+    }
+
+    /// The living corpus by default; `includeArchived` lifts the archive fence —
+    /// never the version fence (a saved version is born archived,
+    /// `archived_at = created_at`, and lists under no facet).
+    private static func archiveFence(_ includeArchived: Bool) -> String {
+        includeArchived
+            ? "NOT (c.archived_at IS NOT NULL AND c.archived_at = c.created_at)"
+            : "c.archived_at IS NULL"
+    }
+
+    /// Each of these notes the client can read, by the ONE rule on its current facts
+    /// (non-consuming), read a batch at a time.
+    private func forEachReadable(
+        _ db: Database, _ ids: [String], standing: MCPGrantAuthority.Standing, _ body: (MCPGrantRule.NoteFacts) -> Void
+    ) throws {
         var start = 0
         while start < ids.count {
             let chunk = Array(ids[start..<min(start + 500, ids.count)])
             let facts = try Queries.mcpNoteFacts(db, noteIDs: chunk)
-            readable += chunk.count { id in
-                MCPGrantAuthority.decide(standing, note: facts[id], rung: .read, consumes: false).isAllowed
+            for id in chunk {
+                guard let note = facts[id], MCPGrantAuthority.decide(
+                    standing, note: note, rung: .read, consumes: false).isAllowed else { continue }
+                body(note)
             }
             start += chunk.count
         }
-        return readable
     }
 
     /// How many books and gatherings `list_books` would list in the wing at
@@ -685,6 +754,191 @@ struct MCPReadTools: Sendable {
         }
         try logAfter(clientName, MCPToolCatalog.listShelves.name, "wing", wingID, allowed: !outcome.isError)
         return outcome
+    }
+
+    // MARK: - list_arrivals
+
+    /// **What waits at a book's Arrivals** (A-1169-5,
+    /// `notes/plans/vx-1169-execution-plan.md`): her review's rows
+    /// (`Queries.bookArrivals` — its one predicate, its order, its since-when and
+    /// its tag names), kept only where this client can READ the note.
+    ///
+    /// The book is decided by `list_notes(book_id:)`'s own functions (`readPlace`,
+    /// `decide(_:reading:)`): non-consuming, no ask raised, the one not-shared shape
+    /// for a hidden book and an id naming nothing alike. A waiting note is no member,
+    /// so a grant on this book alone reaches none of them; each passes the one rule on
+    /// its own. One the client cannot read is absent whole — its row, its tag, its
+    /// proposer — and never counted: `waiting_count` is the readable rows', and
+    /// `beyond_reach` is always said (R-825). No arrival row's id crosses: adding
+    /// and dismissing are hers (QUESTIONS #278).
+    ///
+    /// The cursor is the book listing's (VX-859): it names a note and resumes only
+    /// after one that waits here now and that this client can read; anything else
+    /// answers the stale sentence, a hidden waiter's id exactly as one naming nothing.
+    ///
+    /// One read snapshot, then the activity line in its own short write. ∝ the book's
+    /// own rows, members and arrivals alike (`bookArrivals`' own bound), then the page.
+    private func listArrivals(_ args: [String: Value], clientName: String) throws -> Outcome {
+        let bookID = try requiredString(args, "book_id")
+        let limit = min(max(try optionalInt(args, "limit") ?? Self.defaultPageSize, 1), Self.maxPageSize)
+        let cursor = try optionalString(args, "cursor").map { raw in
+            guard let cursor = PageCursor(encoded: raw), cursor.shape == .waiting else {
+                throw ArgumentFailure(message: Self.staleCursorMessage)
+            }
+            return cursor
+        }
+        let outcome: Outcome = try database.read { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let place = try MCPGrantAuthority.readPlace(db, readingID: bookID)
+            let decision = MCPGrantAuthority.decide(standing, reading: place)
+            guard decision.isAllowed else { return refusal(decision, .book) }
+            if case .gathering = place {
+                return Outcome(
+                    text: Self.gatheringArrivalsWords(try Queries.mcpScopeTitle(db, kind: .gathering, id: bookID)),
+                    isError: true)
+            }
+            let waiting = try Queries.bookArrivals(
+                db, readingID: bookID, limit: Int(Int32.max), calendar: calendar).rows
+            let facts = try Queries.mcpNoteFacts(db, noteIDs: waiting.map(\.postID))
+            let readable = waiting.filter {
+                MCPGrantAuthority.decide(standing, note: facts[$0.postID], rung: .read, consumes: false).isAllowed
+            }
+            var start = 0
+            if let cursor {
+                guard let index = readable.firstIndex(where: { $0.postID == cursor.id }) else {
+                    return Outcome(text: Self.staleCursorMessage, isError: true)
+                }
+                start = index + 1
+            }
+            let page = readable.dropFirst(start).prefix(limit)
+            func readsBook(_ id: String) throws -> Bool {
+                MCPGrantAuthority.decide(
+                    standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read).isAllowed
+            }
+            let namingTheirTag = try MCPArrivals.notesNamingTheirTag(db, page, bookID: bookID)
+            let arrivals = try page.map { arrival in
+                var entry: [String: Any] = [
+                    "note_id": arrival.postID, "title": arrival.title, "waiting_since": arrival.waitingSince,
+                ]
+                if arrival.archived { entry["archived"] = true }
+                if let why = try MCPArrivals.why(
+                    db, arrival, bookID: bookID, namesTag: namingTheirTag.contains(arrival.postID), readsBook: readsBook) {
+                    entry["why"] = why
+                }
+                return entry
+            }
+            var answer: [String: Any] = [
+                "arrivals": arrivals, MCPBookFacts.waitingCountKey: readable.count,
+                MCPWriteTools.beyondReachKey: MCPWriteTools.beyondReachNotesListedWords,
+            ]
+            if start + page.count < readable.count, let last = page.last {
+                answer["next_cursor"] = PageCursor(
+                    shape: .waiting, key: String(start + page.count - 1), id: last.postID).encoded
+            }
+            return Outcome(text: try encode(answer), isError: false)
+        }
+        try logAfter(clientName, MCPToolCatalog.listArrivals.name, "book", bookID, allowed: !outcome.isError)
+        return outcome
+    }
+
+    // MARK: - list_tags
+
+    /// **The tags the notes in reach wear** (A-1169-6,
+    /// `notes/plans/vx-1169-execution-plan.md`): one row per tag, with how many notes
+    /// this client can READ wear exactly it, on the note or on a block it places
+    /// (`Queries.tagsWorn`, the tag filter's one wearer rule from the note's side).
+    ///
+    /// The reach is the existing listings': the candidates are the shared listing's own
+    /// (the reached wings' notes and `narrowCandidates`), a wing's every note being one
+    /// only where `decideWing` reads that wing, and each WEARER passes the one rule on
+    /// its own, non-consuming. So a fenced wearer never counts, and a tag worn only
+    /// beyond reach is absent exactly as one nothing wears (R-825). Archived notes count,
+    /// since the client can read them; a saved version has no facts and never does.
+    ///
+    /// `wing_id` narrows, it is never decided: a wing the client reaches nothing in, a
+    /// gone one and an id naming nothing give the same empty listing, and a wing reached
+    /// through a note's or a book's own grant alone gives that note's tags.
+    ///
+    /// The cursor names a tag and resumes only after one this listing still holds (the
+    /// book listing's rule, VX-859); anything else answers the stale sentence, a hidden
+    /// tag's id exactly as one naming nothing.
+    ///
+    /// One read snapshot, then the activity line in its own short write. ∝ the notes in
+    /// the client's reach within the asked scope, with the blocks they place — the class
+    /// `list_wings`' note counts sit in, each page reading the whole scope again; a
+    /// granted gathering costs its assembly (`gatheringListedNoteIDs`). (A wing asked for
+    /// without a grant on it reads the narrower grants' notes, whatever their wing, and
+    /// keeps that wing's.) One statement for each
+    /// reached wing's notes, one in all under the open book; one for the tags they wear;
+    /// one for those tags' paths; and the facts of the wearers alone, a batch at a time.
+    private func listTags(_ args: [String: Value], clientName: String) throws -> Outcome {
+        let wingID = try optionalString(args, "wing_id")
+        let limit = min(max(try optionalInt(args, "limit") ?? Self.maxPageSize, 1), Self.maxPageSize)
+        let cursor = try optionalString(args, "cursor").map { raw in
+            guard let cursor = PageCursor(encoded: raw), cursor.shape == .tag else {
+                throw ArgumentFailure(message: Self.staleCursorMessage)
+            }
+            return cursor
+        }
+        let outcome: Outcome = try database.read { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            guard standing.state == .approved else {
+                return refusal(MCPGrantAuthority.decide(standing, note: nil, rung: .read, consumes: false), .note)
+            }
+            let tags = try wornTagRows(db, wingID: wingID, standing: standing)
+            var start = 0
+            if let cursor {
+                guard let index = tags.firstIndex(where: { $0.place.id == cursor.id }) else {
+                    return Outcome(text: Self.staleCursorMessage, isError: true)
+                }
+                start = index + 1
+            }
+            let page = tags.dropFirst(start).prefix(limit)
+            var answer: [String: Any] = [
+                "tags": page.map { tag -> [String: Any] in
+                    ["tag_id": tag.place.id, "tag": tag.place.path, "wing_id": tag.place.wingID, "notes": tag.notes]
+                },
+                MCPWriteTools.beyondReachKey: MCPWriteTools.beyondReachTagsWords,
+            ]
+            if start + page.count < tags.count, let last = page.last {
+                answer["next_cursor"] = PageCursor(
+                    shape: .tag, key: String(start + page.count - 1), id: last.place.id).encoded
+            }
+            return Outcome(text: try encode(answer), isError: false)
+        }
+        try logAfter(clientName, MCPToolCatalog.listTags.name, wingID == nil ? nil : "wing", wingID,
+                     allowed: !outcome.isError)
+        return outcome
+    }
+
+    /// `list_tags`' whole listing in its order (`wingsInOrder`, then path), before the
+    /// page is cut.
+    private func wornTagRows(
+        _ db: Database, wingID: String?, standing: MCPGrantAuthority.Standing
+    ) throws -> [(place: Queries.TagPlace, notes: Int)] {
+        // Every note of a wing the client reads as a wing; else the notes its narrower
+        // grants name.
+        var candidates: Set<String> = []
+        if let wingID {
+            candidates = MCPGrantAuthority.decideWing(standing, wingID: wingID, rung: .read).isAllowed
+                ? Set(try noteIDs(db, inWing: wingID, includeArchived: true))
+                : try narrowCandidates(db, standing: standing)
+        } else if standing.openBook {
+            candidates = Set(try noteIDs(db, inWing: nil, includeArchived: true))
+        } else {
+            candidates = try narrowCandidates(db, standing: standing)
+            for wing in Set(standing.liveGrants.filter { $0.scopeKind == .wing }.map(\.scopeID)) {
+                candidates.formUnion(try noteIDs(db, inWing: wing, includeArchived: true))
+            }
+        }
+        let worn = Dictionary(grouping: try Queries.tagsWorn(db, byNotes: candidates.sorted()), by: \.noteID)
+        var notes: [String: Int] = [:]
+        try forEachReadable(db, Array(worn.keys), standing: standing) { facts in
+            guard wingID == nil || facts.wingID == wingID else { return }
+            for wearing in worn[facts.id] ?? [] { notes[wearing.tagID, default: 0] += 1 }
+        }
+        let places = Dictionary(grouping: try Queries.tagPlaces(db, ids: notes.keys.sorted()), by: \.wingID)
+        return try wingsInOrder(db, Set(places.keys)).flatMap { places[$0] ?? [] }.map { ($0, notes[$0.id] ?? 0) }
     }
 
     // MARK: - list_notes
@@ -897,6 +1151,10 @@ struct MCPReadTools: Sendable {
             // (`tag_ids` + `tags`, the header's — the mint answers' pairing) and
             // its `entry_date` (null when undated — the VX-758 rider). ∝ the page.
             let worn = try Queries.wornTags(db, noteIDs: kept.map(\.row.id))
+            // Which of them are starred: the notes her Starred list reads and
+            // `set_starred` decides `changed` by, so a row and that act agree.
+            // Read once a call, ∝ the stars she keeps — never the corpus.
+            let starred = kept.isEmpty ? [] : Set(try Queries.starredNoteIDs(db))
             var notes: [[String: Any]] = []
             for (row, noteFacts) in kept {
                 let tags = worn[row.id] ?? []
@@ -924,6 +1182,7 @@ struct MCPReadTools: Sendable {
                 if row.archived { note["archived"] = true }
                 // A note pinned to the top of the listed book (absent: not pinned).
                 if row.pinned { note["pinned"] = true }
+                if starred.contains(row.id) { note["starred"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]
@@ -986,8 +1245,9 @@ struct MCPReadTools: Sendable {
     /// note from a book's index and outline and keeps it a member). VX-810's
     /// `tagged` keeps only the tag's wearers, still in that order. `list_books`
     /// counts the same ids (`bookListedNoteIDs` — the count IS what
-    /// this lists). The ORDER is ∝ the book (the gathering listing's own class);
-    /// each page's details are read for that page alone (`bookPage`).
+    /// this lists). The ORDER is ∝ the book's own rows (a gathering's listing costs
+    /// its assembly instead, `Queries.assembleReading`); each page's details are read
+    /// for that page alone (`bookPage`).
     private func bookListing(
         _ db: Database, bookID: String, includeArchived: Bool, tagged: [String]?
     ) throws -> [String] {
@@ -1124,12 +1384,7 @@ struct MCPReadTools: Sendable {
             "c.deleted_at IS NULL", "c.kind = 'post'",
             "(:after IS NULL OR (COALESCE(c.last_touched_at, c.created_at), c.id) < (:after, :afterID))",
         ]
-        // The living corpus by default; `include_archived` lifts the
-        // archive fence — never the version fence (a saved version is born
-        // archived, `archived_at = created_at`, and lists under no facet).
-        clauses.append(includeArchived
-            ? "NOT (c.archived_at IS NOT NULL AND c.archived_at = c.created_at)"
-            : "c.archived_at IS NULL")
+        clauses.append(Self.archiveFence(includeArchived))
         var arguments: [String: (any DatabaseValueConvertible)?] = [
             "after": cursor?.key, "afterID": cursor?.id ?? "", "limit": limit,
         ]
@@ -1171,32 +1426,12 @@ struct MCPReadTools: Sendable {
         _ db: Database, standing: MCPGrantAuthority.Standing, includeArchived: Bool,
         after cursor: PageCursor?, limit: Int
     ) throws -> [PageRow] {
-        let live = standing.liveGrants
         if standing.openBook {
             return try recencyPage(
                 db, wingID: nil, candidates: nil, includeArchived: includeArchived, after: cursor, limit: limit)
         }
-        let noteIDs = live.filter { $0.scopeKind == .note }.map(\.scopeID)
-        let bookIDs = live.filter { $0.scopeKind == .book }.map(\.scopeID)
-        let wingIDs = Set(live.filter { $0.scopeKind == .wing }.map(\.scopeID))
-        var candidates = Set(noteIDs)
-        if !bookIDs.isEmpty {
-            candidates.formUnion(try String.fetchAll(
-                db,
-                sql: """
-                    SELECT rp.post_id FROM reading_post rp
-                    WHERE rp.reading_id IN (SELECT value FROM json_each(?))
-                      AND rp.deleted_at IS NULL AND rp.status = 'member'
-                    """,
-                arguments: [try json(bookIDs)]))
-        }
-        // VX-549: a granted gathering's notes are its ASSEMBLY (the ONE
-        // membership function, through `assembleReading` — empty while it is
-        // archived or rule-less); ∝ each granted gathering's assembly. Every
-        // candidate still passes the per-note rule below.
-        for grant in live where grant.scopeKind == .gathering {
-            candidates.formUnion(try Queries.assembleReading(db, readingID: grant.scopeID).map(\.postID))
-        }
+        let wingIDs = Set(standing.liveGrants.filter { $0.scopeKind == .wing }.map(\.scopeID))
+        let candidates = try narrowCandidates(db, standing: standing)
         if wingIDs.isEmpty {
             return try recencyPage(
                 db, wingID: nil, candidates: candidates.sorted(), includeArchived: includeArchived,
@@ -1219,6 +1454,32 @@ struct MCPReadTools: Sendable {
             .filter { seen.insert($0.id).inserted }
             .prefix(limit)
             .map { $0 }
+    }
+
+    /// The notes the client's note, book and gathering grants name: with the reached
+    /// wings' own notes, every note the rule could read for it. Candidates only — each
+    /// still passes the per-note rule.
+    private func narrowCandidates(_ db: Database, standing: MCPGrantAuthority.Standing) throws -> Set<String> {
+        let live = standing.liveGrants
+        let bookIDs = live.filter { $0.scopeKind == .book }.map(\.scopeID)
+        var candidates = Set(live.filter { $0.scopeKind == .note }.map(\.scopeID))
+        if !bookIDs.isEmpty {
+            candidates.formUnion(try String.fetchAll(
+                db,
+                sql: """
+                    SELECT rp.post_id FROM reading_post rp
+                    WHERE rp.reading_id IN (SELECT value FROM json_each(?))
+                      AND rp.deleted_at IS NULL AND rp.status = 'member'
+                    """,
+                arguments: [try json(bookIDs)]))
+        }
+        // VX-549: a granted gathering's notes are its ASSEMBLY (the ONE
+        // membership function, through `assembleReading` — empty while it is
+        // archived or rule-less); ∝ each granted gathering's assembly.
+        for grant in live where grant.scopeKind == .gathering {
+            candidates.formUnion(try Queries.assembleReading(db, readingID: grant.scopeID).map(\.postID))
+        }
+        return candidates
     }
 
     // MARK: - list_my_activity (VX-261)
@@ -1545,6 +1806,12 @@ struct PageCursor: Equatable, Sendable {
         /// VX-273: a GATHERING's assembly order — `(index, post id)`;
         /// resumes after the note it names.
         case gathering = "g"
+        /// What waits at a book's Arrivals (`list_arrivals`) — the readable
+        /// ordinal and the note it resumes after, as a book's cursor is.
+        case waiting = "w"
+        /// The tags the notes in reach wear (`list_tags`) — the row's ordinal and the
+        /// TAG it resumes after.
+        case tag = "t"
     }
 
     let shape: Shape

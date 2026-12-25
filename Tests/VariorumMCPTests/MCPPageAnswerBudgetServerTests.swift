@@ -381,6 +381,41 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
+    /// The references (`with_references`, VX-146) are note-wide carriage too: 28,000
+    /// characters of them leave room for one 2,000-character block on the first page, which
+    /// stays within 32,000; the pages after it, free of them, hold several.
+    @Test func theReferencesCountTowardTheFirstPagesAnswer() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "drafts", kind: .book)
+            let note = try h.operations.createPost(title: "sourced")
+            _ = try h.operations.addPostToReading(note.id, to: book.id)
+            for index in 0..<12 {
+                _ = try h.operations.newBlock(
+                    in: note.id, text: String(repeating: "\(index % 10)", count: 2_000), registeringUndo: false)
+            }
+            for index in 0..<4 {
+                _ = try h.operations.addReference(
+                    to: note.id, kind: .url, name: "source \(index)",
+                    url: "https://example.com/" + String(repeating: "\(index)", count: 7_000))
+            }
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.book, book.id))
+
+            let read = try await pages(connection, ["note_id": .string(note.id), "with_references": true, "limit": 50])
+            print("VX-146 the references: \(sizes(read))")
+            try expectTheBudgetRule(read, limit: 50) { try cursor(h, container: note.id, block: $0) }
+            #expect(read.first?.blocks.count == 1, "28,000 of references leaves room for one block")
+            #expect((read.first?.size ?? .max) <= answerBudget)
+            #expect(read.dropFirst().first.map { $0.blocks.count > 1 } == true, "a page free of them holds several")
+            #expect((read.first?.json["references"] as? [Any])?.count == 4)
+            #expect(read.dropFirst().allSatisfy { $0.json["references"] == nil })
+            #expect(read.flatMap(\.blocks).count == 12)
+            await h.hangUp(connection)
+        }
+    }
+
     /// The one-block floor stands over the carriage too (P-VX256-1's edge e1): a page
     /// always holds one whole block, so when the first page's carriage alone leaves no room
     /// (a 31,800-character tray) the first block still rides on it, the answer past the
@@ -478,6 +513,42 @@ struct MCPPageAnswerBudgetServerTests {
                 .flatMap { $0["commits"] as? [[String: Any]] ?? [] }
             #expect(riding.contains { $0["text"] != nil } && riding.contains { $0["text_omitted"] as? Bool == true },
                     "commit text rides in what each page has left, the rest omitted")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// Deleted comments (`with_deleted_comments`, VX-148) weigh with their block: a note of
+    /// twelve short blocks, each with a deleted 6,000-character comment, reads whole without
+    /// them and in full pages of at most 32,000 with them, tiling the note; a block whose
+    /// deleted comment is larger than the budget comes alone, whole.
+    @Test func deletedCommentsCountTowardThePage() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "drafts", kind: .book)
+            let note = try h.operations.createPost(title: "discussed")
+            _ = try h.operations.addPostToReading(note.id, to: book.id)
+            for index in 0..<12 {
+                let block = try h.operations.newBlock(in: note.id, text: "block \(index)", registeringUndo: false).block
+                let comment = try h.operations.addBlockComment(
+                    to: block.id, text: String(repeating: "c", count: index == 7 ? 40_000 : 6_000))
+                try h.operations.deleteBlockComment(comment.id)
+            }
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.book, book.id))
+
+            let unasked = try await pages(connection, ["note_id": .string(note.id), "limit": 50])
+            #expect(unasked.map(\.blocks.count) == [12], "without the ask, one page")
+            let asks: [String: Value] = ["note_id": .string(note.id), "with_deleted_comments": true]
+            let whole = try json(try await readNote(connection, asks))
+            for extra in [[:], ["ids_only": true]] as [[String: Value]] {
+                let read = try await pages(connection, asks.merging(["limit": 50]) { $1 }.merging(extra) { $1 })
+                print("VX-148 the deleted comments: \(sizes(read))")
+                try expectTheBudgetRule(read, limit: 50) { try cursor(h, container: note.id, block: $0) }
+                #expect(read.map(\.blocks.count) == [4, 3, 1, 4], "the 40,000-character one alone")
+                #expect(read.flatMap(\.blocks).map { canonical($0["deleted_comments"] ?? "none") }
+                        == blocksOf(whole).map { canonical($0["deleted_comments"] ?? "none") }, "tiled whole")
+            }
             await h.hangUp(connection)
         }
     }

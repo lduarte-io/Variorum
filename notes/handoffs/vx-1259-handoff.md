@@ -4,12 +4,12 @@
 
 ## Your checklist
 
-*Variorum 1.7 was released on 2026-12-24: the server updated at 05:04, the installer and the update feed published at 05:19, 1.7 installed on the Pro at 05:22. What is left is yours.*
+*Variorum 1.7 was released on 2026-12-24: the server updated at 05:04, the installer and the update feed published at 05:19, 1.7 installed on the Pro at 05:22 and on your phone at 05:49; you opened it on both and updated your Air that morning. What is left is small, and yours.*
 
-- [ ] **Open Variorum on the Pro.** It is 1.7 (build 17175) and has not been opened: the first open migrates your library. A safety copy was taken first, `Backups/safety-copies/A1-20261224T122124Z-pre-1.7-install` inside the library's own folder, 129 MB, six files, each compared equal. It is the only road back to 1.6.
-- [ ] **Update your Air.** It offers 1.7 by itself; until then it shows "Sync paused: the app and the server are on different schema versions" and loses nothing.
-- [ ] **One small edit on each Mac,** to see it arrive on the other.
-- [ ] **Your phone:** connected and unlocked, and your go in the release session's tab. It gets the build as it stands, your choice (R-1259-17). Until then it pauses the same way.
+- [x] **Open Variorum on the Pro.** *Done 2026-12-24: "I also opened my variorum on the pro, confirmed it synced to the air."* It is 1.7 (build 17175) and has not been opened: the first open migrates your library. A safety copy was taken first, `Backups/safety-copies/A1-20261224T122124Z-pre-1.7-install` inside the library's own folder, 129 MB, six files, each compared equal. It is the only road back to 1.6.
+- [x] **Update your Air.** *Done 2026-12-24: "i updated my air's variorum already".* It offers 1.7 by itself; until then it shows "Sync paused: the app and the server are on different schema versions" and loses nothing.
+- [ ] **One small edit on each Mac,** to see it arrive on the other. *From the Pro to the Air: seen (your words above). From the Air to the Pro: not said yet.*
+- [x] **Your phone:** the 1.7 build went on at 05:49 on 2026-12-24, over the old one, at your go. *Done: "ok phone build installed, merged, and is syncing successfully."*
 - [ ] **One press, when you next have a take panel open in Write:** the panel's own history button, with the palette closed. VX-687 stays open until you have seen it open History & Lineage.
 - [ ] **At your leisure:** Codex with your own setup, and the two phone checks still on VX-1286 (the tag-delete confirm, and the gathering page after a tag delete).
 - [ ] **VX-1411, if it bothers you:** on the test builds of 1.6 and 1.7 alike, Tag Note's shortcut (⌘⇧I) shows the tag box but leaves the keyboard in the note, so a tag's name typed at once goes into the note's text. You said it does not hold 1.7. It is a Medium ticket, seen only with a test driver's key presses so far.
