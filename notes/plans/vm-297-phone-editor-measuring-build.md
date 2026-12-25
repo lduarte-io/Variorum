@@ -2441,7 +2441,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
 - The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
 - The two decisions: DONE (11:54, read from the rigs, below). The three marked-text overrides STAY; the hearing of the four attribute calls STAYS. No code goes.
-- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; its trace PENDING.
+- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced (11:55, below): the test's own construction, no stop was fired. Its mend is PROPOSED, not made.
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
 **The mends** (one line each: the file, the error, what was changed)
@@ -2517,7 +2517,7 @@ The five: the stock storage with the three marked-text overrides out; characters
 - "rig: (e) more marked text | stock, marked-text overrides out | identical to the stock rig 3 of 3 | still ours 66 of 66 | canary quiet | HARMLESS"
 - "rig: (e) more marked text | attributes heard too | identical to the stock rig 3 of 3 | still ours 66 of 66 | canary quiet | HARMLESS | heard 12 in 9 passes, misses 0 in all runs"
 
-**DECISION 1: the three marked-text overrides STAY** (that brief's piece 4). The rig with them and the rig without them read the same in all eight sets, (d) and (e) among them, where marked text is set six times (one of them empty), typed over, deleted from and settled. So the names of the attributes set on inserted text are not kept in the app's record; the code for it stays behind `Hearing.marks`, which only the tests turn off.
+**DECISION 1: the three marked-text overrides STAY** (that brief's piece 4). The rig with them and the rig without them read the same in all eight sets, (d) and (e) among them, where marked text is set seven times (one of them empty), typed over, deleted from and settled. So the names of the attributes set on inserted text are not kept in the app's record; the code for it stays behind `Hearing.marks`, which only the tests turn off.
 
 **DECISION 2: the hearing of the four attribute calls STAYS** (that brief's piece 8). Its rig is harmless in all eight sets, and the recorder, which hears them, is too. So the editor's own attribute writes made inside a final report are counted on each change's line ("editor's attribute writes 1 over (5,1)").
 
@@ -2539,6 +2539,38 @@ The five: the stock storage with the three marked-text overrides out; characters
 - *Marked text can end with none of the three calls made.* In (e), a word put in over it, a Backspace in it and a letter typed over it each ended it unseen. The record says so, as it was built to: "marked (5,2) -> none · no call was seen to do it: UNKNOWN", three times. So item 4's "every call" is every call that is made, and an ending without one stands as UNKNOWN.
 - *A key over marked text reads "NOT ASKED FOR: question 3 was about another change".* The question named the caret, (38,0) "t", and UIKit replaced the marked word, (36,2). The first builder's rule 4 is doing what it says. In the rigs the test asked the question at the caret; what range a real keyboard names there is not shown.
 - *Lines stand in the order things ended, and carry the time they began.* A marked-text call's line comes after the lines of what it set off, with the earlier time (512.2 after 526.0). Read by the times, not by the place.
+
+#### The red, traced (written 2026-12-25 11:55; read from the code and from the run's own lines, nothing run again)
+
+**No stop was fired, because nobody was asked. The fault is in the test.** The other possibility, a stop fired and passed uncounted, is ruled out by the same line.
+
+1. `MeasuringStopTests.swift:107` takes the editor as `let (_, surface) = await makeSurfaceEditor(…)`. The model is dropped there and then.
+2. The model is the only thing that keeps the gate: `MobileEditorViewModel.swift:148` holds `gateDelegate`, set at line 552, and its comment says why ("`UITextView.delegate` is weak; this is the strong home"). The text view, the takes chrome and the storage's observer all hold the model weakly. So the model goes, the gate goes with it, and `textView.delegate` is nil.
+3. The test then asks `surface.textView.delegate?.textView?(…)`, which with no delegate answers nil. The run's line is "answer → nil". A gate that was there answers `true` or `false`: its own arm for a model that has gone (`guard let model else { return true }`) would have read `true`. So nothing past the delegate ran: not `passedHere`, not `shouldChangeText`, and not the place the test means to reach (`.refuse(.indexDesync)`, `MobileEditorViewModel.swift:1928` to 1931, then `desyncRecovery`, whose stop is line 2435).
+4. The run agrees: between the test's start and its first issue there is no "editor stop" line, the count stood at 4 before and after, and the host went on.
+
+The test beside it, for the storage's report, keeps its model and passed ("editor stop 5, passed: the desync recovery"). No other test of ours drops its model.
+
+**What this leaves:** the second layer is SHOWN for the storage's final report, from a detached task the first binding does not reach. For the gate's question it is built and read from the code (the flagged arm runs `shouldChangeText` inside `passedHere`), and NOT SHOWN. The two selection callbacks and the storage's first report are bound the same way and no test fires a stop in them.
+
+**The mend, PROPOSED and not made:** in the test alone, keep the model, and ask of it that the stop's place was come to and that the heal behind it ran. Nothing is loosened; both present expectations stay.
+
+```swift
+            // The model keeps the gate: the text view holds its delegate weakly.
+            let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+            …
+            #expect(answer == false, "a question past the page's end is refused")
+            #expect(model.desyncRecoveryCount == 1, "the stop's place was come to")
+            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1, "and passed by the second layer")
+            await settleEditor(until: { model.fullRenderCount == 2 })
+            #expect(model.fullRenderCount == 2, "the heal ran")
+```
+
+With it goes the one `try` that nothing needs (`MeasuringRecorderTests.swift:298`).
+
+**What it needs to be shown.** One incremental rebuild of the hosted scheme into the same folder, two test files changed. The app's own code does not change, so its library should keep its hash `bd6b0c09…`: that is read after the build. If it is the same, everything the turn showed stands; if not, that is said before anything runs. Then one short hosted turn of the four small suites: "Test run with 23 tests in 4 suites passed". Nothing timed. 12 minutes: the boot, five of settling, about one of running, the shutdown.
+
+*One risk, said beforehand:* the mended test does reach the stop. If the second layer did not hold there, the seam's own default would end the test host, and a crash report and the crash reporter's window could follow. By the reading it holds.
 
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 
