@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 19:06).** Unit A's two simulator turns are done (D-17, D-18): the start of its own works; the stand-in for the released app is untouched, byte for byte, by the measuring build beside it. **OPEN: the stand-in turn's last count-only word scan printed 2, not 0 (D-18).** The device `b-phone-measure` is shut down, not erased, and nothing boots, reads or erases it before the stage coordinator's word. Still owed for unit A: what only the signed device build can show. Unit B is PROPOSED, not built (D-10 to D-12). Held: what the build does at a Debug-only stop (D-10 B-2, D-11).
+- **Where it stands (2026-12-24 19:13).** Unit A's simulator evidence is complete (D-17, D-18): the start of its own works with no protected file changed; the stand-in for the released app is untouched, byte for byte, by the measuring build beside it. The halt at the stand-in turn's last word scan is closed as explained (D-19); the device `b-phone-measure` is shut down and its erase is asked for. Still owed for unit A: what only the signed device build can show. Unit B is PROPOSED, not built (D-10 to D-12). Held: what the build does at a Debug-only stop (D-10 B-2, D-11).
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1692,6 +1692,20 @@ The turn ran on `b-phone-measure` alone, 18:47:51 to 19:05:42 by the stage claim
 - **For every later first launch:** a scan block tests its number before anything else runs, and a shutdown never shares a block with a scan.
 - **S2's later blocks in section 9 are the old text** and must be rewritten before any second run.
 
+### D-19 — the count behind the halt: all explained (run by the orchestrator, 2026-12-24 19:13, at `f146ba9c8`; the script is section 9, S3)
+
+Run with the device shut down, the system's own log tool reading the device's log in place: no copy, no boot, 19:12:45 to 19:13:08, status 0. 691,534 entries read, none unreadable, both first launches present. Only fields came out (seconds, process, subsystem and category names, a run's length, alphabetical yes or no); a second guard of the orchestrator's, which withholds any output line holding four or more list words in a row, withheld none.
+
+- **When a words card was up** (from the turn's own launch lines): the stand-in's, 18:54:17 to 18:54:26; the measuring build's, 19:01:14 to 19:01:16.
+- **The hits.** Read with nothing left out there are six, where the turn's scan (which counts new runs against earlier ones) had counted 2.
+  - Five at 19:01:00 to 19:01:02: process `BackgroundShortcutRunner`, subsystem `com.apple.shortcuts`, six list words in a row each, not in alphabetical order. No card was up: twelve seconds before the measuring build's first launch, at its install.
+  - One at 19:01:53: process `VariorumMobile`, seven list words in a row across several log categories, near a "note:" line of the measuring build, 37 seconds after its card was gone.
+  - All six lie outside the short stretches the two per-card scans covered; those scans could not have seen them. That is a limit of the scan, not a second finding.
+- **The control:** this device's own log from 18:48:00 to 18:54:17, when no card was ever up and neither app had run, holds 239 runs of six or more list words. Ordinary system lines give such runs by themselves. Over the turn itself, nothing left out: 50.
+- **Verdict: all explained.** Every hit has a named process at a second when no words card was up in either app. And none can be a library's words for a second reason: the words exist only while the first launch's card is up, and nothing stores them (CastleRules rule 2).
+- **What this changes in the scan.** A bare count of such runs says little. What means something is the count inside the seconds a card is up, which was 0 for both cards. From now on a first launch's scan reports that number for the card's own window, and the whole-turn count is reported beside the control and stops nothing by itself. A run inside a card's window still stops everything.
+- **The erase:** asked of the stage coordinator as a turn of its own, for this one device by its id. Nothing of the six places left the device: no line, no word, no copy of the log.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -1700,7 +1714,7 @@ The turn ran on `b-phone-measure` alone, 18:47:51 to 19:05:42 by the stage claim
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
 | 4 | The start (D-1, Road A) built and shown on a simulator | SHOWN on a simulator 2026-12-24 (D-17): A1 to A4, A7 and A8; A6 in part. Road B is not needed |
-| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | SHOWN on a simulator 2026-12-24 (D-18): the stand-in untouched, byte for byte. The turn ended in a HALT at its last word scan (2, not 0), open |
+| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | SHOWN on a simulator 2026-12-24 (D-18): the stand-in untouched, byte for byte. The halt at the last word scan is CLOSED as explained (D-19); the device's erase is asked for |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
 | 8 | Each row run once on a simulator, its record exported and read | not started |
@@ -1721,3 +1735,4 @@ The turn ran on `b-phone-measure` alone, 18:47:51 to 19:05:42 by the stage claim
 - 2026-12-24 17:02 — the stand-in is built (D-16); the four launch conditions recorded (D-15); the first simulator turn moved by the stage coordinator to about 18:50, READY by about 18:35.
 - 2026-12-24 18:41 — the first simulator turn done and read (D-17); the stage claim released at 18:40:44 with the device shut down.
 - 2026-12-24 19:06 — the stand-in turn done (A5 shown) and HALTED at its last word scan (D-18); the stage claim released at 19:05:42 with the device shut down and not erased.
+- 2026-12-24 19:13 — the count behind the halt read with the device shut down: all explained (D-19).
