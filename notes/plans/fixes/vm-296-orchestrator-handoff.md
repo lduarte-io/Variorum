@@ -3,7 +3,7 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41).**
 
-**READY FOR A SIXTH LEAD AT THE SEAM "THE MEND'S TURN RUN AND READ", written 2026-12-24 22:10, before that turn.
+**READY FOR A SIXTH LEAD AT THE SEAM "THE MEND'S TURN RUN AND READ", written 2026-12-24 22:08, before that turn.
 This block is the newest word in this file. The fifth lead stays in the seat until the sixth has taken over.**
 
 *What happened since 21:41.* The mend of the two tests red on both trees: proposed by a fresh builder (the record's
