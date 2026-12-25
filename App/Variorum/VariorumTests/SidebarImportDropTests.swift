@@ -482,11 +482,11 @@ struct SidebarImportDropTests {
     }
 
     /// **RED ON OLD** (the row's half, and the end zone, stood in front and
-    /// refused both while they were held: no light, and no drop to land). Over an open note's row and
-    /// in the room under the list, a text file and words are the column's
-    /// import, held and dropped on the target AppKit asks there. The premise
-    /// holds each place to the list: with a row of its own in flight, the front
-    /// target there is one of the list's and takes the row.
+    /// refused both while they were held: no light, and no drop to land). Over
+    /// an open note's row and in the room under the list, a text file and words
+    /// are the column's import, held and dropped on the target AppKit asks
+    /// there. The premise holds each place to the list: with a row of its own in
+    /// flight, the front target there is one of the list's and takes the row.
     @Test(arguments: OpenPlace.allCases)
     func aDropOverTheOpenListIsTheColumnsImport(_ place: OpenPlace) async throws {
         try await withColumn(openNotes: 3) { column in

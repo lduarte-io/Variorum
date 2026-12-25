@@ -154,9 +154,9 @@ struct ImportFacesTests {
         }
     }
 
-    // Round 2, MINOR: the pin must drive the DROP DOOR itself — a Finder
-    // drag delivers one NSItemProvider per file, and round 1's fix only
-    // batched the array path the File-menu door uses.
+    // The pin drives the DROP DOOR itself: a Finder drag delivers one
+    // NSItemProvider per file, and an array handed to `importFiles` would not
+    // say that the door gathers them.
     @Test func aMultiProviderDropRegistersOneCompoundAndOneReport() async throws {
         try await withImportSession { session, importer in
             let urls = try (1...3).map { index in
