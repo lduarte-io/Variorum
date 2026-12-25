@@ -142,11 +142,11 @@ struct BookcaseDragFaceTests {
     }
 
     /// **RED ON OLD** (only the closure that makes the payload said what was
-    /// dragged, and SwiftUI does not run it again for a row's next drag). A
-    /// book's drag, another's, then the first one's again, with no payload made
-    /// for the third: it is judged by its own shelf, not the other's. A shelf's
-    /// name the same. A session's end says nothing: it can come after another
-    /// drag has begun.
+    /// dragged, and SwiftUI may not run it again for a row's next drag,
+    /// `NoteDragToken`). A book's drag, another's, then the first one's again,
+    /// with no payload made for the third: it is judged by its own shelf, not
+    /// the other's. A shelf's name the same. A session's end says nothing: it
+    /// can come after another drag has begun.
     @Test func whatIsDraggedAgainIsWhatIsJudged() async throws {
         try await withSession { session in
             let ops = session.operations

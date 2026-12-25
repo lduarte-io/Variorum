@@ -112,10 +112,11 @@ struct DragTitleChip: View {
 }
 
 /// **A row as a drag source whose image is a chip at the grab point** — the
-/// payload made when the drag BEGINS (`draggable`'s payload is an autoclosure
-/// SwiftUI runs then, never while drawing), the preview the chip on a canvas
-/// centred over the row, the chip where the pointer last hovered (which is
-/// where a press lands). The Bookcase's `BookDragSource` shape, generic.
+/// payload made when the row's first drag BEGINS (`draggable`'s payload is an
+/// autoclosure SwiftUI runs then, never while drawing, and may not run at the
+/// row's next drag: `NoteDragToken`), the preview the chip on a canvas centred
+/// over the row, the chip where the pointer last hovered (which is where a
+/// press lands). The Bookcase's `BookDragSource` shape, generic.
 struct ChipDragSource<Payload: Transferable, Chip: View>: ViewModifier {
     let payload: () -> Payload
     @ViewBuilder let chip: () -> Chip

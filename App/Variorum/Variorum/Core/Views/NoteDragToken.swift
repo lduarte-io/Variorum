@@ -16,6 +16,13 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// **When this is made, as any `draggable` payload in the app.** SwiftUI runs
+/// `draggable`'s closure as a row's first drag begins, and may keep what it
+/// made for the row's next drag and not run the closure again. A row that a
+/// landed move has redrawn makes it again; what decides is not known
+/// (`notes/plans/vx-1361/walk-2-note-row-light.md`). So a payload carries only
+/// what stays true of the row, and whatever must be true at every drag has to
+/// be said by the drag's session (`View.saysNoteInFlight`).
 nonisolated struct NoteDragToken: Codable, Transferable, Sendable, Equatable {
     let noteID: String
 
@@ -39,11 +46,10 @@ extension NoteDragToken {
 
 extension View {
     /// **A dragged note's row says which note it carries, while it is dragged.**
-    /// By the drag's SESSION, never by the closure that makes `draggable`'s
-    /// payload: SwiftUI keeps a row's payload for its next drag and does not run
-    /// that closure again, while a session speaks at every drag, as it begins
-    /// and all through the hold (`notes/plans/vx-1361/walk-2-note-row-light.md`).
-    /// Its end says nothing: it can come after another row's drag has begun.
+    /// By the drag's SESSION, which speaks as a drag begins and all through the
+    /// hold, never by the closure that makes the payload, which may not run
+    /// (`NoteDragToken`). Its end says nothing: it can come after another row's
+    /// drag has begun.
     func saysNoteInFlight(_ noteID: String) -> some View {
         onDragSessionUpdated { session in
             switch session.phase {

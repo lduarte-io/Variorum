@@ -535,10 +535,11 @@ struct BookcaseDropLightTests {
         return !light.changed.isEmpty
     }
 
-    /// **RED ON OLD** (the note's facts were read once, as its row's payload was
-    /// first made, and SwiftUI keeps that payload for the row's next drag: the
-    /// row lit for the book its own first drop had put the note in). Nothing is
-    /// said between the two drags, so what is asked is the board's own reading.
+    /// **RED ON OLD** (the note's facts were read once, as its row's payload
+    /// was first made, and SwiftUI may keep that payload for the row's next
+    /// drag (`NoteDragToken`): the row lit for the book its own first drop had
+    /// put the note in). Nothing is said between the two drags, so what is
+    /// asked is the board's own reading.
     @Test func aBookTheNoteWasJustDroppedInIsDarkForItsNextDrag() async throws {
         var world = Notes()
         try await withBoard { world = try Self.dress($0) } _: { board in

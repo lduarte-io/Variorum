@@ -91,8 +91,9 @@ final class ReorderLineState {
     private(set) var dragging: Int?
     private(set) var target: Int?
 
-    /// A drag began on row `index` (the payload is made when a drag BEGINS —
-    /// `ChipDragSource`). Returns the row's token.
+    /// A drag began on row `index`: called as the row's payload is made, so at
+    /// its first drag, and it may not be at the next (`NoteDragToken`). Returns
+    /// the row's token.
     func began(_ index: Int) -> ReorderRowToken {
         dragging = index
         if target != nil { target = nil }

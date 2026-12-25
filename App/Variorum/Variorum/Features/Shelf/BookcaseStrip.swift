@@ -104,8 +104,8 @@ extension ShelfViewModel {
 
 extension View {
     /// A book's row and a shelf's name say through their drag's session what is
-    /// dragged. The closure that makes the payload says it too, but SwiftUI
-    /// keeps a payload for the same thing's next drag and does not run it again.
+    /// dragged. The closure that makes the payload says it too, but it may not
+    /// run at a repeated drag (`NoteDragToken`).
     func saysBookcaseDrag(_ drag: BookcaseDrag, to model: ShelfViewModel) -> some View {
         onDragSessionUpdated { session in model.dragSessionUpdated(session.phase, of: drag) }
     }

@@ -339,11 +339,12 @@ struct DragPayloadTests {
     }
 
     /// **RED ON OLD** (the note was said by the closure that makes the payload,
-    /// which SwiftUI does not run again for a row's next drag: the board went on
-    /// judging by what it had heard before). Each row says its own note through
-    /// its drag's SESSION, and nothing else says one. That the session speaks at
-    /// every drag was measured on a driven screen
-    /// (`notes/plans/vx-1361/walk-2-note-row-light.md`), and is not shown here.
+    /// which SwiftUI may not run again for a row's next drag (`NoteDragToken`):
+    /// the board went on judging by what it had heard before). Each row says its
+    /// own note through its drag's SESSION, and nothing else says one. That a
+    /// session speaks at a drag whose payload was kept was measured on a driven
+    /// screen (`notes/plans/vx-1361/walk-2-note-row-light.md`), and is not shown
+    /// here.
     @Test func aNotesRowSaysItsNoteWheneverItIsDragged() throws {
         for (row, id) in [(NoteRow.library, "hit.id"), (.pool, "item.postID")] {
             let site = try #require(try Self.sites(#"\bdraggable\s*\("#).first { $0.file == row.rawValue })

@@ -769,12 +769,13 @@ struct OpenListDropDoorTests {
         #expect(state.dragging == nil)
     }
 
-    /// **RED ON OLD** (only the closure that makes the payload said a row was in
-    /// flight, and SwiftUI does not run it again for a row's next drag: none of
-    /// the list's drops stood, so there was no line and nowhere to land). A
-    /// row's drag ends; the same row's session speaks again and no payload is
-    /// made. By either of its words the drops stand and the line shows where the
-    /// drop would land, a later word moves neither, and the end takes both down.
+    /// **RED ON OLD** (only the closure that makes the payload said a row was
+    /// in flight, and SwiftUI may not run it again for a row's next drag
+    /// (`NoteDragToken`): then none of the list's drops stood, so there was no
+    /// line and nowhere to land). A row's drag ends; the same row's session
+    /// speaks again and no payload is made. By either of its words the drops
+    /// stand and the line shows where the drop would land, a later word moves
+    /// neither, and the end takes both down.
     @Test func aRowDraggedAgainIsInFlightByItsSessionAlone() {
         let ids = ["a", "b", "c", "d"]
         let state = OpenListDragState()

@@ -1410,7 +1410,7 @@ struct SidebarView: View {
         })
         // The source's session tells the list which row is in flight, and its
         // END clears it wherever the release fell. The payload tells it
-        // nothing: SwiftUI keeps it for the row's next drag.
+        // nothing: SwiftUI may keep it for the row's next drag (`NoteDragToken`).
         .onDragSessionUpdated { session in
             openListDrag.dragSessionUpdated(session.phase, of: noteID)
         }

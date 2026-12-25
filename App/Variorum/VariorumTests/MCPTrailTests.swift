@@ -640,12 +640,12 @@ struct MCPTrailHandModelTests {
         #expect(drag.dragging == nil && !drag.inFlight(in: trail))
     }
 
-    /// **RED ON OLD** (only the closure that makes the payload said a row was in
-    /// flight, and SwiftUI does not run it again for a row's next drag: neither
-    /// half stood, so there was no line and nowhere to land). A row's drag ends;
-    /// the same row's session speaks again and no payload is made. By either of
-    /// its words the halves stand and the line shows, a later word moves
-    /// neither, and the end takes both down.
+    /// **RED ON OLD** (only the closure that makes the payload said a row was
+    /// in flight, and SwiftUI may not run it again for a row's next drag
+    /// (`NoteDragToken`): then neither half stood, so there was no line and
+    /// nowhere to land). A row's drag ends; the same row's session speaks again
+    /// and no payload is made. By either of its words the halves stand and the
+    /// line shows, a later word moves neither, and the end takes both down.
     @Test func aRowDraggedAgainIsInFlightByItsSessionAlone() throws {
         var trail = MCPTrail()
         trail.record(write: receipt(note: "n1"), at: at)

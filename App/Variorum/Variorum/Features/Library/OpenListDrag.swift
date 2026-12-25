@@ -44,9 +44,7 @@
 //    list's id — P-U2-3).
 //  · The source's half: the row's drag SESSION says that it is in flight, at
 //    every word, and its end — wherever the release fell — clears it. Never
-//    the closure that makes the payload: SwiftUI keeps a row's payload for its
-//    next drag and does not run that closure again
-//    (`notes/plans/vx-1361/walk-2-note-row-light.md`).
+//    the closure that makes the payload, which may not run (`NoteDragToken`).
 //
 //  What a drop does to the scrolling section's FOLLOW state (U1d): nothing
 //  (P-U2-1). A drop is neither one of her acts (it changes no current row) nor

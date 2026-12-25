@@ -245,8 +245,8 @@ private struct MCPTrailRow: View {
         }
     }
 
-    /// The payload. It says nothing of what is in flight: SwiftUI keeps it for
-    /// the row's next drag (the Open list's trace).
+    /// The payload. It says nothing of what is in flight: SwiftUI may keep it
+    /// for the row's next drag (`NoteDragToken`).
     private func beginDrag() -> MCPTrailDragToken {
         MCPTrailDragToken(entryID: entry.id.uuidString, listID: drag.listID)
     }
