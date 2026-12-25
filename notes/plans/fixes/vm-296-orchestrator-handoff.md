@@ -1,7 +1,18 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53).**
+
+**AN ELEVENTH LEAD HOLDS THE SEAT since 2026-12-25 06:53** (the block "READY FOR AN ELEVENTH LEAD" below it stands
+but for what this one says). What it checked at the takeover: the record's §9, last row. The stage holder's terms:
+the record's §7, the bullet dated 06:58. **Next, in order:** the gate's turn 1 at about 7:40 (the brief is the
+record's §10.28; a fresh runner reads in and stops; on the GO the lead takes the claim and resumes the runner with
+the claim's end; the lead watches the clock and holds the one approved renewal); turn 2's brief and READY by
+itself, after turn 1 is read; the Release compile; the close. If this seat dies mid-turn: `git log`, the stage's
+claim file and `App/Variorum/DerivedData/vm-296-s-evidence/gate-*/result.txt` first; a booted device of this run is
+shut down and the claim released before anything else.
+*The eleventh lead's context, by its own log:* about 223,000 after the read-in and at the takeover (06:53); about
+285,000 when the first turn's brief was in (06:58).
 
 **READY FOR AN ELEVENTH LEAD AT THE SEAM "THE LADDER CLOSED", written 2026-12-25 at 06:14, every slot filled: THE
 SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it replaces.
