@@ -3,6 +3,131 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53).**
 
+**READY FOR A TWELFTH LEAD AT THE SEAM "THE GATE'S LINES RECORDED", written 2026-12-25 at 09:06, every slot filled: THE
+SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it replaces.
+The eleventh lead stays in the seat until the twelfth has taken over, and starts nothing of the close.**
+
+*The gate, leg by leg* (the record's §10.28 and §10.29: each turn's readings, the architect's reading under them,
+and the stage holder's word). No code line changed after `f7224be80`, on which the gate's products were built
+(`Tools/comment-only --base f7224be80 -- App/Variorum`: "comment-only: YES — 5 changed Swift file(s), each
+identical with comments stripped"); the app's code library is `24d507b82c0c6df6` in every leg.
+- **Leg 1, the whole phone target** (turn 1; tip `985ac1175`; iPhone 17 Pro, iOS 26.2 (23C54), a simulator of this
+  run's own; claim 07:30:51 to 07:56:16, the run 07:37:36 to 07:55:58). The run's own line: "Test run with 1359
+  tests in 245 suites passed after 958.197 seconds with 6 known issues." The tool's verdict as run: "VERDICT: ZERO
+  EXECUTED (2) - 1344 test(s) executed over 1 run(s)", asked for 1346, **not green and never called so**: the run
+  hung after its verdict (VX-1313), its result bundle was never finished, and the console count takes two tests of
+  one name as one. Counted from the log, by the orchestrator, the runner and the stage holder each: 1346 passed, 0
+  failed, 13 skipped (the gated speed suite). The six known issues are main's, two each in
+  `anEmptyAccessibilityTreeIsDiagnosedRatherThanReadAsAnAbsentDoor`, `noFilterDoorIsShrunkToFitEvenAtDisplayZoom`
+  and `theRealLibrarysRowFitsWithoutShrinkingAtDisplayZoom`. This run's two hosted suites passed. **The stage
+  holder's word: the turn stands, no second whole run; the gate line quotes the run's own line and the tool's
+  verdict both, in the form §10.28 records;** the tool's second reading at 1344 ("VERDICT: GREEN (0)") is an
+  explanation, never the gate's verdict. Evidence: the main checkout's ignored
+  `App/Variorum/DerivedData/vm-296-evidence/gate-phone/`, kept until VX-1473 closes.
+- **Leg 2, this run's UI classes** (turn 2; tip `9af7a9692`; this run's own iOS 27.0 device; claim 08:31:14,
+  released by 09:03:41; nothing built beside it): four runs, each "VERDICT: GREEN (0)" by the tool. The rise
+  class: "Executed 3 tests, with 0 failures (0 unexpected) in 191.866 (191.881) seconds". The tap class with the
+  search's tap: "Executed 2 tests, with 0 failures (0 unexpected) in 519.490 (519.500) seconds". Open: "Executed 1
+  test, with 0 failures (0 unexpected) in 380.903 (380.911) seconds". The launch's first keyboard: "Executed 1
+  test, with 0 failures (0 unexpected) in 323.644 (323.650) seconds". Evidence: this worktree's
+  `App/Variorum/DerivedData/vm-296-s-evidence/gate-ui-*`.
+- **Leg 3, the speed leg: RED** (the end of turn 2, the same iOS 27.0 device, hosted, a host of its own): "Test
+  run with 13 tests in 1 suite failed after 135.534 seconds with 1 issue."; "VERDICT: RED (1) - 13 test(s)
+  executed over 1 run(s)"; 12 passed, 1 failed, none skipped. The one:
+  `aLibraryRowOpensItsNoteThroughTheShellsPush()`, "VM-69 (100k): a Library row's open reads the note ONCE — read
+  [1.0, 2.0, 2.0, 2.0, 2.0]". Evidence: `gate-speed`, copied beside turn 1's in the main checkout's kept folder.
+  **THE GATE IS NOT GREEN. No ready line has been sent.**
+- **Which tip each leg ran on.** Turn 1 on `985ac1175`; turn 2 and the Release compile on `9af7a9692`.
+  `git diff --stat 985ac1175 9af7a9692` names files under `notes/` alone, so the gate ran on one code.
+- **Main** has moved since the merge (`9d17c8760`) by board snapshots alone. Check once more right before the
+  merge: `git fetch origin && git diff --stat 03f9c121b..origin/main -- . ':!notes/TICKETS.md'`. Empty: take main
+  in once, right before the merge, and neither the gate nor the compile goes stale (the stage holder's word of
+  08:01). Not empty (the drags run merged first): ask the stage holder before anything runs.
+
+*The phone's Release compile is DONE* (08:01:41 to 08:04:13, on `9af7a9692`, by the lead, at the stage holder's
+yes): "** BUILD SUCCEEDED **", 0 errors, 21 warnings in the log and none in a file this run touches; its log is kept as
+`App/Variorum/DerivedData/vm-296-s-evidence/release-compile-2026-12-25.log` (the build folder `vm-296-rel` was
+removed at 08:22 at the stage holder's word, for disk). A notes-only commit after it does not void it. Checked
+in its product: the measuring probe is not in the Release binary (0 occurrences each of `VARIORUM_TAP_PROBE`,
+`VM296-TAP`, `MobileTapProbe` and `MobileTapSnapshot`; the Debug code has the first).
+
+*What is left, in order.* The eleventh lead started none of it.
+0. **THE SPEED LEG'S RED, before anything else** (the record's §10.29, "The architect's reading of turn 2", whole;
+   ledger row 27). It is on no flake list, so it is a red gate, and the run's own lines stand on the test's road,
+   so a reading alone does not pass it (the skill's "Reading a gate", lines 1 and 3). **Not known:** whether main
+   reads the 100k note twice on iOS 27.0, and whether this run's tree reads it once on iOS 26.2. **Two runs settle
+   it,** put to the stage holder at 09:06 with turn 2's lines; ask it for their place: (a) the suite alone on this
+   run's iOS 26.2 device (§10.28's step 3 with its boot and settle; about 12 minutes); (b) the suite on main's
+   code on the iOS 27.0 device, which needs main's hosted products built once, in a folder the stage holder
+   allows. Red on main too: main's own, a ticket and a named gate line, and whether the merge may pass it is the
+   stage holder's word and the coordinator's. Green on main: this run's; nothing merges until it is traced, and
+   the coordinator is told before a line of the shell's file is changed. A code line changed for it makes the
+   Release compile and every leg of the gate owed again. Nothing of this has been said to her; her page is as it
+   was.
+1. **The close.** Its records are drafted in this worktree, on the branch, and land in ONE notes commit made after
+   the pull request is opened, so that its number is in them; it is merged only on the stage holder's GO. The
+   list: the skill's "Closeout" whole; in this file, item 3 of "What is left" in the block "READY FOR AN ELEVENTH
+   LEAD", "The close" under "What a tenth lead reads, by piece", items 6 and 7 of the block "READY FOR AN EIGHTH
+   LEAD" with its "What of the two contract sections this run touches, bullet by bullet", item 7 of the block
+   "READY FOR A FOURTH LEAD", and "At close" at this file's foot. **What this seat holds of it, so that it is not
+   found twice:**
+   - **The gate line** is made of each leg's own line in the form above; nothing in it is called green that the
+     tool did not call green.
+   - **Tickets.** FILED by this run so far: **VX-1473** (the count that reads two tests of one name as one; Bug,
+     Confirmed, Tests & tooling, Medium; filed 2026-12-25 at the stage holder's word so another gate can cite it;
+     its project or state is still to be triaged at the close), and a sighting line on VX-1313 (Done) with the
+     hang's sample. OWED at the close, each triaged: ledger rows 8a to 8e, 18 and 25; row 4a only if the trace's §9
+     gives leaving the box a cause of its own; ledger row 20's remainder (her phone's video at the sitting) a
+     named owner or a ticket. The ticket tools take a team's key, label names and a state's name; loading three
+     of them cost about 12,000 tokens.
+   - **For `notes/QUESTIONS.md` at the merge:** P-296-F1 to F3 in the record's own words (§10.10, "For QUESTIONS
+     at the merge"), with ledger row 22 inside P-296-F3 and §14.4's row 1 beside them; R-296-3 beside P-296-F2.
+   - **The contract line** for how the phone's box opens has no home today and no line is made false by the fix;
+     both contract sections are owed in full by the lead who writes it, and this seat read neither.
+   - **VM-79 stays open** with what was found unless she answers; VM-77 goes back to its umbrella VM-72 with its
+     diagnosis. Her page (`questions/` in the planning folder, this seat's name) holds three questions that hold
+     nothing; nothing was added, answered or dropped in this seat.
+   - **The mobile parity line:** the fix is the phone's own and is visible there; its row is written by
+     `notes/MobileSoul.md` §6's protocol, which this seat did not read.
+   - **For the product read,** a sentence each in the author handoff: (a) in the shell's files this run's lines
+     are calls to the measuring probe alone (`MobileShellView.swift` three lines, `MobileLibraryView.swift` and
+     `MobileStarredView.swift` one each; §10.25, "Left for the orchestrator"); (b) the probe is Debug-only:
+     `MobileTapProbe.ran` is an always-inlined function whose body stands inside `#if DEBUG` and whose value is
+     an autoclosure a Release build never evaluates, the rest of its file is inside `#if DEBUG`, and the Release
+     binary holds no string of it; (c) finding 1's test was run on a simulator and never walked: twice, on 2026-12-25 at 05:22 and in the
+     gate's turn 2, both green with the line "NOT SEEN: the system gave the page the keyboard's whole room"; her
+     page still says once and is corrected at the close; and the
+     keyboard's start has no result (§10.21, rulings 14 to 19); (d) the gate's line is each run's own line.
+   - **Kept evidence:** only `vm-296-evidence/gate-phone` in the main checkout, until VX-1473 closes. The reds in
+     this worktree's `vm-296-s-evidence` are the pin's wanted reds on today's tree, not failures with a ticket,
+     and go with the worktree.
+   - **The simulators:** `vm-296-gate-ios26` (iOS 26.2) is KEPT for item 0's first run and is deleted when the gate is
+     read whole; `vm-296-capture` (iOS 27.0) is deleted at the cleanup after the merge.
+2. **The ready line** to the wave's coordinator and the stage holder, naming one whole commit; the coordinator's
+   product read; at most one notes-only commit of corrections; the merge on the stage holder's GO; the cleanup;
+   `Tools/vx sync` on main; "nothing further owed" to the stage holder.
+
+*What a twelfth lead reads, by piece.* Before any piece: this block and the one under it; the record's FOR A
+LATER READER, §9's last four rows, §11's rows 19 to 26, §12, §7's bullet for the eleventh lead's takeover and
+"Environment traps"; in §10.28 and §10.29, each turn's readings with the reading and the stage holder's word under
+them, and not the briefs. For the close: the list in item 1. *Leaves:* every brief of §10; the gate's logs, which
+are read.
+
+*Machinery lessons from this seat.*
+- **A read-in of 223,000 became 324,000 before the first GO:** the gate's sections, the earlier turns' command
+  forms and the close's items in this file were about 100,000. Read the close's list only when the close is the
+  piece in hand, and never both.
+- **A runner's halts are split by cause before the turn, not after:** a red or a crash ends a turn; a hang after a
+  green line of the run's own does not. This seat's first brief sent a runner home with 9 minutes left and the
+  speed leg unrun.
+- **On a whole phone run `--expect-at-least` takes 1346, and the tool counts 1344 when the bundle is lost**
+  (VX-1473): read `result.txt` before calling a verdict.
+- **A GO is a message with the exact claim line;** the claim's end is read from the claim file, and a runner
+  reads its minutes from there too.
+
+*The eleventh lead's context, by its own log:* about 223,000 at the takeover (06:53); about 324,000 at turn 1's
+READY (07:02); about 354,000 when turn 1 was read (07:58); about 436,000 at the hand-over (09:06).
+
 **AN ELEVENTH LEAD HOLDS THE SEAT since 2026-12-25 06:53** (the block "READY FOR AN ELEVENTH LEAD" below it stands
 but for what this one says). What it checked at the takeover: the record's §9, last row. The stage holder's terms:
 the record's §7, the bullet dated 06:58. **Next, in order:** the gate's turn 1 at about 7:40 (the brief is the
