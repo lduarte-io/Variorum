@@ -8,9 +8,13 @@
 # The turns, typed from the repo root (the same shell for all of them):
 #   R=notes/plans/vx-1397/u1b-run.zsh.txt; L=notes/plans/vx-1397/u1b-suites.txt
 #   part() { awk -v p="^# Part $1\\." '/^# Part/{f=($0 ~ p)} f&&/^[A-Za-z]/' $L }
-#   a. the clean run, in front; parts 1, 2 and 3 on a quiet Mac, 4 and 5 may run beside other work
+#   0. the second turn's three. The first two in the same quiet window, one straight after the other: the second is the
+#      first's control, today's code under the same test. The third goes with the reverts of b
+#      zsh $R clean-2 part-2 5 "measurements, the other pane keeps its surface" $(part 2)
+#      zsh $R flip-off-2 part-2-today 3 "the control: the cost suite on today's code" WaitingPaneCostMeasurements
+#      zsh $R park-unspent red-park-unspent 3 "the landing is never spent" SplitWaitingPlaceTests
+#   a. the clean run, in front; parts 1 and 3 (and 2, above) on a quiet Mac, 4 and 5 may run beside other work
 #      zsh $R clean part-1 60 "this batch and what it stands on" $(part 1)
-#      zsh $R clean part-2 5 "measurements" $(part 2)
 #      zsh $R clean part-3 120 "existing types that judge a time, and the tour" $(part 3)
 #      zsh $R clean part-4 700 "the rest, first half" $(part 4)
 #      zsh $R clean part-5 800 "the rest, second half" $(part 5)

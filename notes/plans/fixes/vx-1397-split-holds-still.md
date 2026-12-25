@@ -1245,10 +1245,13 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Piece | State |
 |---|---|
 | Required reading | DONE (00:04) |
-| 1. The instrument: the whole process's time beside the main thread's, and what the other pane holds | WRITTEN; compiling is PENDING |
-| 2. The ninth revert, `park-unspent` | NAMED below, not started |
+| 1. The instrument: the whole process's time beside the main thread's, and what the other pane holds | BUILT (`6d9960c08`): it compiles, no warning in it |
+| 2. The ninth revert, `park-unspent` | BUILT, set aside at 00:13, UNDONE (`git diff` empty) |
 | 3. The two comments | DONE (`a899882c1`), shown comment-only |
-| 4. Three products: `clean-2`, `flip-off-2`, `park-unspent` | not started |
+| 4. Three products: `clean-2`, `flip-off-2`, `park-unspent` | BUILT and set aside, 00:09 to 00:13. **`clean-2` does NOT carry `clean`'s linker identity**; what was shown instead is in part 4 |
+| The three runs | at the head of `u1b-run.zsh.txt`, dry-run against a stub. READY; none has run |
+
+`DerivedData/vx1397` holds the committed tree's build again (00:13). The first nine products are untouched: each one's hashes still match its own `BUILT.txt`.
 
 **1. The instrument** (`WaitingPaneCostMeasurements.aKeystrokeBesideAWaitingNote`). Beside every reading of the main thread's time stands one of the process's, over the same two stretches: `CLOCK_PROCESS_CPUTIME_ID`, which counts every thread, the ended ones too (checked with a probe of a few lines: a second thread that computed 300 ms added 300.1 ms to it and 0.08 ms to the main thread's clock; a second of nothing added 0.01). A row now reads, in the same three numbers each: key · display · whole · the same stretch at rest · **every thread, whole · every thread, at rest · every thread, whole less rest** · load. The totals carry the same.
 
@@ -1278,6 +1281,32 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
     SAME        App/Variorum/VariorumTests/PaneSplitTests.swift (lines 656 → 657)
     SAME        App/Variorum/VariorumTests/PaneVerdictTests.swift (lines 135 → 136)
     comment-only: YES — 2 changed Swift file(s), each identical with comments stripped
+
+**4. The products.** Clones of `Build/Products` alone, beside the first nine. The hashes are taken as the first turn took its own: the first 16 hex of `shasum -a 256` over `Variorum.app/Contents/MacOS/Variorum.debug.dylib` (the app's code) and over `VariorumTests.xctest/Contents/MacOS/VariorumTests` (the tests); done on `clean` it gives the two values in the first table.
+
+| Products | Tree | The app's code · the tests | Linker's identity: app · tests |
+|---|---|---|---|
+| `clean-2` | the committed tree (its last commit to code is `a899882c1`), 00:09 | `1cc0db02b25d28df` · `78ef4d9845c21be0` | `2F86AA03…` · `87B25D85…` |
+| `flip-off-2` | the same with the `flip-off` edit, 00:11 | `c7e61048b9e97a29` · `f28d11b80c23592e` | `0A40BA27…` · `87B25D85…` |
+| `park-unspent` | the same with its revert, 00:13 | `892fb83e3856cf64` · `143911a496300c94` | `3DD1B6A4…` · `D1874601…` |
+
+**Is `clean-2`'s app the app of `clean`?** The same source, not the same link. `git diff aa8f43109..HEAD` over the app, `Shared/` and `Sources/` is empty. But the linker's identity differs (`E89F4C32…` for `clean`), and it already differed before this turn built anything: the build folder the first turn left, the same tree built again after its eight reverts were undone, carried `2F86AA03…`. The identity says "one link", which V1435's pair were, and these two are not. What it is made of was read, function by function, with the addresses taken out of the instructions:
+
+- 215,656 of the 215,661 functions both hold are the same instructions. The other five are the bodies of three views (`WingDestinationSheet`, `MCPPane`, `CompareBoardView`), and the few functions only one of them holds (12 and 11) are look-ups of those bodies' type names. The compiler spells a long SwiftUI type by its short or its long name depending on which files it compiled together. No function of Write, of the split or of the store is among them.
+- `clean-2` against `flip-off-2`, the pair that is measured: **one function of 215,672 differs, the one that sets the flag.** The control differs from the flip in nothing else.
+- *If one product for the whole clean run is wanted:* every part's types are in `clean-2` too, and its tests are `clean`'s but for the measuring suite and the line numbers of the two commented files. The run lines follow the brief (parts 1 and 3 to 6 from `clean`).
+
+**The three runs** (their exact lines are at the head of `u1b-run.zsh.txt`), **and what each is expected to print, written before any of them:**
+
+| Run | Expected |
+|---|---|
+| `part-2`, from `clean-2`: 5 tests, about 9 minutes | GREEN: they assert only that they could read. Nine `typing ·` rows and three `TYPING ·` totals; the six rows beside a note say "the other pane holds a waiting surface". The key, its display and the main thread's "whole": as the first turn wrote (the same beside 120 and beside 1,200). **"Every thread, whole less rest": HIGHER beside 1,200 blocks than beside 120, and it may well pass the 15 %** (why, below) |
+| `part-2-today`, from `flip-off-2`: 3 tests, about 7 minutes | GREEN. The six rows say "the other pane holds the read tier". "Every thread, whole less rest" grows from 120 to 1,200 blocks as it does on the flip, by about as much. `whatAChangeOfPaneLaysOut` prints counts that are no measure here (the table above); its main thread's times should be higher than the flip's. `whichActMakesSwiftUIComplain` prints what part 2 printed |
+| `red-park-unspent`, from `park-unspent`: 3 tests, about 2 minutes | RED, one test, two issues: lines 72 and 65 of `SplitWaitingPlaceTests.swift` (part 2 above). The other two tests green, eight cases |
+
+*Why the process's time is expected to grow, on both apps (read, not measured).* A waiting editor and the read tier hold the same live read of their note (`observePost`, the whole note's rows). It is woken by any write to a take, and a save in the active note is one: so each save makes the other pane's whole note be read again and compared, and then nothing is shown, since nothing changed. That is VX-618's class, off the main thread, and its size follows the note beside. If this is right, the ruling's second reading meets its stop on the flip, the control meets it too, and the cost is today's.
+
+*What the instrument cannot say:* the tests' library is in memory and not encrypted. A read of the author's library costs more than the one measured here, on both apps alike.
 
 **Found and left alone** (reported, not built):
 
