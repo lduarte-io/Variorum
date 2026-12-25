@@ -20,9 +20,10 @@ public struct SyncPulledRow: Equatable, Sendable, Codable {
 
 /// Per-row push verdict (SyncSpec §4). The server merges nothing: accept is
 /// a compare-and-set (`base == current sync_version`), reject carries the
-/// current server row so the client can merge deterministically and push
-/// again. `rejected(current: nil)` is the degenerate mismatch where the
-/// server has no row at all for a non-zero base.
+/// current server row, which the client settles deterministically
+/// (`SyncEngine.meetServerRow`: merged, or this device's own earlier upload,
+/// kept over) and pushes again. `rejected(current: nil)` is the degenerate
+/// mismatch where the server has no row at all for a non-zero base.
 ///
 /// `purged` (Phase 13j — the memo's §2 ledger): the pushed row's id is in
 /// the account's content-free purged-ids ledger. The client DROPS the

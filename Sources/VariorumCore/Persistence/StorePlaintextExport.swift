@@ -13,13 +13,14 @@ import GRDB
 /// seq bookkeeping, the apply flag — pinned by `SyncSchemaTests` as exactly
 /// the schema minus the synced registry), never a hand list that drifts.
 /// There is no key in the file to strip (§3.3: the sync keys and the device
-/// identity live in per-store custody, never in the library file). Every
-/// synced table keeps `sync_version` and `owner_id`, so 13x's open door can
-/// reconcile a re-opened export (§14.13).
+/// identity live in per-store custody, never in the library file).
 ///
-/// Recorded consequence for that door: the copied outbox triggers still
-/// name the dropped tables, so a re-opened export cannot take a WRITE until
-/// its local tables are recreated — the open door's reconciliation step.
+/// Every synced table travels with every column, `sync_version` and
+/// `owner_id` among them; the app reads neither back. It brings an export in
+/// by minting its content fresh (`Operations+PlaintextExportImport.swift`)
+/// and never opens one as a store. The copied outbox triggers still name the
+/// dropped tables, so whoever did open one could not WRITE to it until those
+/// tables existed again (`LocalMachineryRecreation`).
 ///
 /// The DERIVED set (`SyncSchema.derivedTables` — the 13o search-index
 /// family) is deliberately NOT dropped (the §FORK RULINGS derived-set
