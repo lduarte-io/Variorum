@@ -1404,7 +1404,7 @@ xcrun simctl shutdown $U; xcrun simctl list devices | grep "$U"; xcrun simctl li
 
 **What to ask for.** Twelve minutes of fixed waits (five to settle, five between the two first readings, two of shorter ones) and up to a minute for each of seven launches.
 
-#### S3 — the script of the ten-minute turn on the two hits (written 2026-12-24 19:11; NOT RUN on the device; tried on made-up text only)
+#### S3 — the script of the ten-minute turn on the two hits (written 2026-12-24 19:11; `read` run by the orchestrator, D-19; `table` tried on made-up text only)
 
 It answers one thing: what the 2 of turn (b)'s last scan were, in numbers and names. It launches no app, looks at no screen, and copies nothing of the log.
 
@@ -1565,6 +1565,9 @@ case $1 in
   read)     # the shut-down way, in place: nothing copied, nothing booted
     [[ $(state) == "(Shutdown)" ]] || { print "the device is not shut down: STOP"; exit 9 }
     python3 -I $V/hits.py down ~/Library/Developer/CoreSimulator/Devices/$U; s=$? ;;
+  table)    # every run of the turn by process and by when: whole numbers and process names. The same way as `read`
+    [[ $(state) == "(Shutdown)" ]] || { print "the device is not shut down: STOP"; exit 9 }
+    python3 -I $V/table.py down ~/Library/Developer/CoreSimulator/Devices/$U; s=$? ;;
   boot)     # only after `read` was refused (status 5). No window, no settle: nothing is timed and no app runs
     pgrep -lf 'DeviceHub.app|Simulator.app' && { print "an app that draws windows is running: STOP"; exit 9 }
     xcrun simctl boot $U && xcrun simctl bootstatus $U -b >/dev/null; s=$? ;;
@@ -1580,6 +1583,124 @@ case $1 in
 esac
 print "$(date) step $1 done, status $s, device $(state)"; exit $s
 STEPS
+```
+
+**The step `table`** (added 2026-12-24 19:16; tried on made-up text only): `zsh -f ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/s3.zsh table`, with the device shut down, the same way of reading as `read`, the same door for every line, and the same refusals and fixed sentence. It counts every run of the turn, nothing left out, in whole numbers.
+
+- *Rows:* one to a process name, as the log tool gives it. `VariorumMobile` is told apart by process id from the turn's own launch files: "stand-in", "measuring build", and "VariorumMobile, unmatched" for any other. "several processes" is a run whose lines carry more than one name; "not told" a name that is not one plain token.
+- *Columns, for runs of six or more and again for runs of twelve or more:* (a) any second of the run inside a card's window; (b) from the card's end to the end of that launch; (c) elsewhere.
+- *(b) needs a word.* The windows given already run to the end of each first launch, so (b) can only hold what that launch's own process still logged after its window. The script reads that from the log, and says in a fixed sentence whether (b) has any seconds in it at all; when it has none, its 0 says nothing.
+- *A length counts different words:* the longest stretch of the run in which no word comes twice. Numerals and punctuation may stand between the words, as on a numbered card, and did already in `read` and in the scan. A library's twelve words may hold a word twice (about three libraries in a hundred), and such a twelve would be counted in the six-or-more columns and not in the twelve-or-more.
+- *After the totals:* the stand-in's (a) and (b); the runs of twelve or more inside a card's seconds; the longest run in the control and in the turn; the runs of twelve or more in the control.
+
+*Tried* (`try-table.py`): a numbered run of twelve inside a card's window, a six by a made-up process elsewhere, one by each of two process ids of the one name, one by a third id, one by the first launch just after its card, one word said nine times (not a run), and a broken entry (the fixed sentence). Each fell in its row and column; the planted words in the output count 0.
+
+```zsh
+cat > ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/table.py <<'TABLE'
+# S3, the table: every run of six or more list words over turn (b), counted by process and by when. Whole numbers and process names only.
+# table.py down <device folder>            table.py test <made-up log> <folder of made-up .pid files>
+# Nothing the log says is ever printed, kept or named. Output passes `say`; everything else, the tool's own errors included, goes nowhere.
+import json, os, re, subprocess, sys
+OUT = os.fdopen(os.dup(1), "w"); NOWHERE = os.open(os.devnull, os.O_WRONLY); os.dup2(NOWHERE, 1); os.dup2(NOWHERE, 2)
+DAY, START, T0, END = "2026-12-24 ", "18:48:00", "18:54:17", "19:04:02"
+CARDS = (("s-one", "18:54:17", "18:54:26"), ("m-one", "19:01:14", "19:01:16"))   # that first launch, and its card's window
+OURS = {"stand-in": ("s-one", "s-two", "s-three"), "measuring build": ("m-one", "m-two", "m-three")}
+HERE = os.path.dirname(os.path.abspath(__file__)); RUN, LONG = 6, 12
+WORDS = os.path.join(HERE, "../../../../Sources/VariorumCore/Resources/bip39-english.txt")
+T, ROW = r"\d\d:\d\d:\d\d", r"(?:[A-Za-z0-9._+-]{1,60}|not told|stand-in|measuring build|VariorumMobile, unmatched|several processes|TOTAL)"
+FIXED = [
+    "S3 failed. Nothing of the log is shown.",
+    "REFUSED: this way does not give the log whole. Nothing is concluded from it.",
+    "(a) in a card's seconds; (b) from the card's end to the end of that launch; (c) elsewhere. A length counts different words.",
+    f"{'process':<34} |  six or more: a    b    c | twelve or more: a    b    c",
+    "(b) has no seconds in it: each card's window already runs to the end of its launch, and that launch logged nothing after it.",
+    "(b) has seconds in it: a first launch still logged after its card's window."]
+SHAPES = [re.compile(s) for s in (
+    r"way: (?:down|test)", r"entries read \d+, unreadable \d+", rf"the turn itself, {T} to {T}: \d+ such runs",
+    rf"{ROW} *\| +\d+ +\d+ +\d+ \| +\d+ +\d+ +\d+", r"stand-in: \(a\) \d+, \(b\) \d+",
+    r"runs of twelve or more inside a card's seconds, any process: \d+", r"runs of twelve or more in the control: \d+",
+    rf"longest run in the (?:control|turn) \({T} to {T}\): \d+ list words")]
+def say(line):
+    if line not in FIXED and not any(s.fullmatch(line) for s in SHAPES):
+        line = "a line was held back by the filter"
+    OUT.write(line + "\n"); OUT.flush()
+def different(run):                                        # the longest stretch of a run in which no word comes twice
+    best = low = 0; at = {}
+    for n, word in enumerate(run):
+        low = max(low, at.get(word, -1) + 1); at[word] = n; best = max(best, n - low + 1)
+    return best
+def main():
+    way, what = sys.argv[1], sys.argv[2]
+    pids = sys.argv[3] if way == "test" else os.path.join(HERE, "turn-2")
+    whose = {int(open(os.path.join(pids, l + ".pid")).read()): (row, l) for row, launches in OURS.items() for l in launches}
+    known = set(open(WORDS, encoding="utf-8").read().split())
+    if len(known) != 2048 or len(whose) != 6: raise ValueError
+    if way == "down":
+        store = next(p for p in (os.path.join(what, "data", *q) for q in (("var", "db", "diagnostics"), ("private", "var", "db", "diagnostics"))) if os.path.isdir(p))
+        tool = subprocess.Popen(["/usr/bin/log", "show", "--directory", store, "--start", DAY + START, "--end", DAY + END,
+                                 "--info", "--debug", "--style", "ndjson"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        lines = tool.stdout
+    elif way == "test": tool, lines = None, open(what, "rb")
+    else: raise ValueError
+    say("way: " + way)
+    control, turn, read, unreadable, created, card, last = {}, {}, 0, 0, False, False, {}
+    for line in lines:
+        try: e = json.loads(line)
+        except ValueError: continue
+        said, when, pid = e.get("eventMessage"), str(e.get("timestamp", ""))[11:19], e.get("processID")
+        if said is None or not re.fullmatch(T, when): continue
+        read += 1; unreadable += "compose failure" in said or said.startswith(("<Missing", "<decode"))
+        if when > END: continue
+        image = os.path.basename(str(e.get("processImagePath") or ""))
+        if when >= T0:
+            created = created or "road: created" in said; card = card or "root: words card" in said
+            if pid in whose and image == "VariorumMobile": last[whose[pid][1]] = when
+        (turn if when >= T0 else control).setdefault(pid, []).append((when, said, image))
+    status = tool.wait() if tool else 0
+    say(f"entries read {read}, unreadable {unreadable}")
+    if status or not read or unreadable * 200 > read or not (created and card):
+        say(FIXED[1]); return 5
+    def runs(streams):                                     # numerals and punctuation may stand between the words; other letters end a run
+        for pid, entries in streams.items():
+            run = []
+            for n, (_, said, _) in enumerate(entries):
+                for word in re.findall(r"[a-z]+", said.lower()):
+                    if word in known: run.append((word, n)); continue
+                    if different([w for w, _ in run]) >= RUN: yield pid, run, entries
+                    run = []
+            if different([w for w, _ in run]) >= RUN: yield pid, run, entries
+    after = [(end, max(end, last.get(launch, end))) for launch, _, end in CARDS]        # (b): later than the first, up to the second
+    table, longest = {}, 0
+    for pid, run, entries in runs(turn):
+        at = [entries[n] for n in sorted({n for _, n in run})]; first, final, images = at[0][0], at[-1][0], {i for _, _, i in at}
+        image = next(iter(images))
+        if len(images) > 1: row = "several processes"
+        elif image == "VariorumMobile": row = whose[pid][0] if pid in whose else "VariorumMobile, unmatched"
+        else: row = image if re.fullmatch(r"[A-Za-z0-9._+-]{1,60}", image) else "not told"
+        in_card = any(first <= high and final >= low for _, low, high in CARDS)
+        column = 0 if in_card else 1 if any(high > low and final > low and first <= high for low, high in after) else 2
+        length = different([w for w, _ in run]); longest = max(longest, length)
+        counts = table.setdefault(row, [0] * 6); counts[column] += 1; counts[column + 3] += length >= LONG
+    total = [sum(c[i] for c in table.values()) for i in range(6)]
+    say(f"the turn itself, {T0} to {END}: {sum(total[:3])} such runs"); say(FIXED[2]); say(FIXED[3])
+    line = lambda row, c: say(f"{row:<34} | {c[0]:>15} {c[1]:>4} {c[2]:>4} | {c[3]:>17} {c[4]:>4} {c[5]:>4}")
+    ours = table.pop("stand-in", [0] * 6)
+    line("stand-in", ours)
+    for row in ("measuring build", "VariorumMobile, unmatched"): line(row, table.pop(row, [0] * 6))
+    for row, c in sorted(table.items(), key=lambda kv: (-sum(kv[1][:3]), kv[0])): line(row, c)
+    line("TOTAL", total)
+    say(FIXED[5] if any(high > low for low, high in after) else FIXED[4])
+    say(f"stand-in: (a) {ours[0]}, (b) {ours[1]}")
+    say(f"runs of twelve or more inside a card's seconds, any process: {total[3]}")
+    before = [different([w for w, _ in run]) for _, run, _ in runs(control)]
+    say(f"longest run in the control ({START} to {T0}): {max(before, default=0)} list words")
+    say(f"longest run in the turn ({T0} to {END}): {longest} list words")
+    say(f"runs of twelve or more in the control: {sum(n >= LONG for n in before)}")
+    return 0
+try: code = main()
+except BaseException: say(FIXED[0]); code = 4
+OUT.flush(); os._exit(code)
+TABLE
 ```
 
 #### What the two scripts are not certain of
