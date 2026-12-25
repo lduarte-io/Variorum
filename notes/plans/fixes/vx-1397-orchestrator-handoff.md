@@ -359,6 +359,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | The fourth turn's trace read and ruled (the look file, section 30), her list corrected (07:53) | 285,000 |
 | The fourth implementer turn closed (READY-4), its end state checked, the predictions and the walk's brief written (08:09) | 310,000 |
 | The quiet block run and read: the third sample and part 1 of the final tree (12:25) | 370,000 |
+| The stop's texts drafted; the final tree's other thirteen runs run, read and ruled on; the fifth turn briefed (16:40) | 445,000 |
 
 ## Where things are
 
