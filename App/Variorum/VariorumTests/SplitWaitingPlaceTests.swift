@@ -28,14 +28,11 @@ struct SplitWaitingPlaceTests {
     }
 
     /// The same, after one jump far into a waiting Compare whose columns are
-    /// narrow: VX-1469's fault, and nothing else is excused here.
-    @Test func aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier() async throws {
+    /// narrow: it lands among rows that were never drawn.
+    @Test func aCompareSheJumpedFarIntoWhileItWaitedOpensThere() async throws {
         try await opens(.compare, after: .jump) { waiting, active in
-            let known = active.stands(aFewRowsBefore: waiting)
-            withKnownIssue("VX-1469: rows a jump lands among are placed before their panes have their height") {
-                #expect(active.stands(where: waiting, within: 1),
-                        "Compare, after a jump: waiting, she scrolled it to \(waiting); active, it stands at \(active)")
-            } matching: { _ in known }
+            #expect(active.stands(where: waiting, within: 1),
+                    "Compare, after a jump: waiting, she scrolled it to \(waiting); active, it stands at \(active)")
         }
     }
 
@@ -52,6 +49,7 @@ struct SplitWaitingPlaceTests {
             await shell.rest(1.2)
             let waiting = SplitModeStabilityTests.Page(shell, 1)
             #expect(waiting.offset > 100, "the instrument scrolled the waiting board: \(waiting)")
+            if how == .jump { shell.sayTopPane(in: 1, beside: waiting, "laptop, \(mode.rawValue), jumped while it waited") }
             await shell.activate(1)
             await shell.rest(1)
             let active = SplitModeStabilityTests.Page(shell, 1)
@@ -167,22 +165,23 @@ extension SplitShell {
             await HostedEventWait.turn(window, hosting)
         }
     }
-}
 
-extension SplitModeStabilityTests.Page {
-    /// Whose block the topmost text pane shows: the seeded words begin with the
-    /// note's letter and the block's number (`SplitWorld.prose`).
-    var firstBlock: (note: Character, number: Int)? {
-        guard line == nil, let words = top?.name, let note = words.first,
-              let number = Int(words.dropFirst().prefix(while: \.isNumber)) else { return nil }
-        return (note, number)
-    }
-
-    /// The one state VX-1469 leaves a page in: the offset it had, over the same
-    /// note, from one to six rows earlier in it, and not at its first.
-    func stands(aFewRowsBefore other: Self) -> Bool {
-        guard let mine = firstBlock, let theirs = other.firstBlock else { return false }
-        return mine.note == theirs.note && mine.number > 1 && (1...6).contains(theirs.number - mine.number)
-            && abs(offset - other.offset) <= 1
+    /// The topmost text pane of a page with the hidden ones counted, printed
+    /// beside what a pin read there. It asserts nothing: the log says whether
+    /// what the column has hidden stands above what it shows.
+    func sayTopPane(in index: Int, beside read: SplitModeStabilityTests.Page, _ act: String) {
+        let pane = paneRect(index)
+        let top = mainPage(in: index).flatMap { page -> (view: PaneTextView, frame: CGRect)? in
+            let shown = page.convert(page.bounds, to: hosting)
+            return Self.views(PaneTextView.self, in: page)
+                .filter { $0.window != nil && !$0.string.isEmpty }
+                .map { (view: $0, frame: $0.convert($0.bounds, to: hosting)) }
+                .filter { $0.frame.maxY > shown.minY + 1 && $0.frame.minY < shown.maxY }
+                .min { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+        }
+        let words = top.map {
+            "\"\($0.view.string.prefix(24))\" at \(pt($0.frame.minY - pane.minY)), \($0.view.isHiddenOrHasHiddenAncestor ? "hidden" : "not hidden")"
+        } ?? "none"
+        print("[VX-1397] \(act) · topmost pane, the hidden ones counted: \(words) · the pin reads: \(read)")
     }
 }

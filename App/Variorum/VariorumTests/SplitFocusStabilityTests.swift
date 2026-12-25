@@ -285,15 +285,12 @@ struct SplitModeStabilityTests {
         }
     }
 
-    /// The same, after one jump far into a Compare whose columns are narrow:
-    /// VX-1469's fault, and nothing else is excused here.
-    @Test func aCompareSheJumpedFarIntoComesBackAFewRowsEarlier() async throws {
+    /// The same, after one jump far into a Compare whose columns are narrow: it
+    /// lands among rows that were never drawn.
+    @Test func aCompareSheJumpedFarIntoComesBackOnItsPage() async throws {
         try await comesBack(.laptop, .compare, after: .jump) { left, back in
-            let known = back.stands(aFewRowsBefore: left)
-            withKnownIssue("VX-1469: rows a jump lands among are placed before their panes have their height") {
-                #expect(back.stands(where: left, within: Self.tolerance),
-                        "laptop, Compare, after a jump: left at \(left); came back at \(back)")
-            } matching: { _ in known }
+            #expect(back.stands(where: left, within: Self.tolerance),
+                    "laptop, Compare, after a jump: left at \(left); came back at \(back)")
         }
     }
 
@@ -303,6 +300,7 @@ struct SplitModeStabilityTests {
     ) async throws {
         try await SplitWorld.withSplit(fit, fanned: true) { shell in
             let left = try await leaveScrolled(shell, in: mode, how)
+            if how == .jump { shell.sayTopPane(in: Self.pane, beside: left, "\(fit), \(mode.rawValue), jumped while active") }
             await shell.activate(0)
             await shell.activate(Self.pane)
             await shell.rest(1)
@@ -341,7 +339,9 @@ struct SplitModeStabilityTests {
     /// sees, never off the scroll offset where something better exists: the
     /// first line of prose on screen where one text view holds the whole note
     /// (Write), the topmost text pane where the mode draws its words in panes
-    /// (Takes, Lenses, Compare). TextKit and a lazy column both re-estimate the
+    /// (Takes, Lenses, Compare) — of those nothing hides: a lazy column leaves
+    /// the panes of rows it has taken off the page in the view tree, hidden,
+    /// where they last stood. TextKit and a lazy column both re-estimate the
     /// text above the page, so an offset can move with the page standing still.
     /// Read and Blocks draw their words in neither, and there the offset is all
     /// this can read.
@@ -369,7 +369,8 @@ struct SplitModeStabilityTests {
             top = SplitShell.views(PaneTextView.self, in: page)
                 .compactMap { view -> (name: String, y: CGFloat, x: CGFloat, width: CGFloat)? in
                     let r = view.convert(view.bounds, to: shell.hosting)
-                    guard view.window != nil, r.maxY > shown.minY + 1, r.minY < shown.maxY, !view.string.isEmpty
+                    guard view.window != nil, !view.isHiddenOrHasHiddenAncestor,
+                          r.maxY > shown.minY + 1, r.minY < shown.maxY, !view.string.isEmpty
                     else { return nil }
                     return (name: String(view.string.prefix(24)), y: r.minY - pane.minY,
                             x: r.minX - pane.minX, width: r.width)
