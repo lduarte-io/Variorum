@@ -41,8 +41,10 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
 2. **The final comment pass** by an implementer (the block "READY FOR A SIXTH LEAD", item 4).
 3. **Main merged in** while no builder is live.
 4. **The phone's gate** under a stage turn: the hosted phone suites, and by name the rise suite, the whole tap
-   suite, the Open and the launch suites (ledger row 19). The control's class is an instrument: it is compiled by
-   the gate's build and is not one of the gate's tests. `notes/KnownFlakes.md` holds no phone test today.
+   suite, the Open and the launch suites (ledger row 19), **and the gated speed suite as a leg of its own
+   (`TEST_RUNNER_VM66_PERF=1`), as the block "READY FOR A FOURTH LEAD", item 5, requires.** The control's class is
+   an instrument: it is compiled by the gate's build and is not one of the gate's tests. `notes/KnownFlakes.md`
+   holds no phone test today.
 5. **The phone's Release compile,** asked of the stage holder first.
 6. **The close** (the block "READY FOR A FOURTH LEAD", item 7, and "At close" below): P-296-F1 to F3 into
    `notes/QUESTIONS.md` at the merge; ledger rows 8a to 8e, 4a and 18 as tickets; VM-77 back to its umbrella; the
@@ -54,13 +56,28 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
    of the unit's own is red.
 
 *What an eighth lead reads, by piece.* FOR A LATER READER first. Before any piece: the record's §1, §2, §7 (its
-bullet for the seventh lead's takeover and the one after it), §8, §9's last two rows, §11, §12. For the rulings on
-round 1: §14 whole; the findings' file; §10.9's rulings; §10.10's "The build" (what exists, every input that can
-move the box, the three PROVISIONAL calls); the fix's own diff (`git show bf9438f34 -- App`); §10.18's rulings and
-§10.19's "The control's readings" with the rulings under them; `notes/REVIEW_PROMPT.md`; `notes/KnownFlakes.md`;
-`notes/MobileSoul.md`'s principle sections before a fix is briefed. It can leave: §3, §4, §5, §6, §10.1 to §10.8,
-§10.11 to §10.17, §13, the two earlier review files but where a finding repeats one, the trace file until the
-close.
+bullet for the seventh lead's takeover and the one after it), §8, §9's last two rows, §11, §12. **For the rulings
+on round 1, which reads the whole diff:** §7 WHOLE (the four conditions a red-on-old run needs for its reverted
+products stand only in the bullet for the fifth lead's takeover); §14 whole; the findings' file; §10.5 and the
+rulings that close §10.8; §10.9 WHOLE ("What must stay exactly as it is", "The edge", its rulings); in §10.10,
+"The build" (what exists, every input that can move the box, the three PROVISIONAL calls) and "The turn's
+readings" with the rulings under them; the fix's own diff (`git show bf9438f34 -- App`), and the whole App diff
+against the merge base, file by file as findings need it; §10.18's rulings and §10.19's "The control's readings"
+with the rulings under them; `notes/REVIEW_PROMPT.md`; `notes/KnownFlakes.md`; `notes/MobileSoul.md`'s principle
+sections before a fix is briefed. *For a finding on test code:* the rulings that close §10.12 and §10.15, and
+those under the readings in §10.13 and §10.16. *For a finding on a measurement:* §3.11 to §3.13. It can leave,
+until a finding sends it there: §3.1 to §3.10, §4, §5, §6, §10.1 to §10.4, §10.6, §10.7, §10.11, §10.14, §10.17,
+§13, the two earlier review files but where a finding repeats one, and the trace file until the close.
+
+*Her two open questions, and where their passages are.* Neither holds anything. **The band (Q-8):** when she
+answers, the last sentence of item 3 of "What is left" in the block "READY FOR A FIFTH LEAD". **Open (Q-6):**
+"Open as a proposal" and "What each of her answers sets off" in the block "READY FOR A SUCCESSOR", and the trace
+file whole. Her words go into the record's §12 the same turn.
+
+*One rule for this seam.* **If the control's timed turn is spoiled, or its outcome is "not settled" by §10.18's
+ruling 5, the comparison is NOT done.** It is then said to her in plain words and in this block, the wave's
+coordinator is told, and the stage holder is asked for another timed window. An eighth lead may still take over
+and rule on round 1; the ladder does not close and no ready line goes out until the comparison is read.
 
 *What of the two contract sections this run touches, bullet by bullet.* They are owed in full by the rules as they
 stand before a ladder finding is ruled on or the close's contract line is written; this seat read both in full on
