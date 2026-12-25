@@ -4612,6 +4612,23 @@ down at a whole step.
 
 **Report** what was measured by the run's own lines; nothing here is tested as a pass or walked.
 
+**The architect's rulings on the runner's notes at "read in" (2026-12-25, before the turn).** The runner read in
+and stopped with five notes; each is answered here and binds the turn.
+1. **The minutes.** Four runs of 4.7 minutes do not fit a claim of twenty with the floor of six minutes before a
+   run's start. The floor stays: no run is cut by the claim's end. The claim is asked of the stage holder at 25
+   minutes for three rounds; if it has no more than twenty, the turn runs two rounds (about 17 minutes); the
+   untimed turn's own step times are laid against both before the turn. The runner writes `quiet-4.ask` when the
+   settle ends, before the claim, and the orchestrator writes `claim-end.txt` and `quiet-4.go` together on the
+   stage holder's GO, which is given only with the load low and the quiet standing.
+2. **`claim-end.txt`** holds a stale time from an earlier turn. The orchestrator overwrites it when it takes the
+   claim, the end's clock time on its first line; a file not rewritten after the boot is no claim.
+3. **A run that executes 0 tests:** this brief governs. Nothing further starts unless `claim-end.txt` moves.
+4. **A hang:** each run is started in the background with a `.done` file and polled in the foreground, the form
+   §10.7 allows, so that its ruling 6 can be applied.
+5. **The result lines:** XCTest's own "Executed 1 test…" line from `console.log`, beside `hosted-run`'s verdict.
+At the resume the runner is given the commit to read again, the system app and its close button's name if one is
+needed, and the number of rounds.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
