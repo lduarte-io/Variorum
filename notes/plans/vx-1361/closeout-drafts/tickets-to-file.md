@@ -8,7 +8,7 @@
 
 ---
 
-## To file (fifteen; 12 to 15 are walk 1's and the third round's)
+## To file (seventeen; 12 to 15 are walk 1's and the third round's, 16 and 17 walk 2's)
 
 **1. Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays on the page**
 A grip is taken down while it is in hand when its block scrolls off the page (seams hidden), or when the page redraws with fewer blocks (seams shown); the release is never heard, the block does not move and the bar stays up — `notes/plans/vx-1361/ladder-round-1.md` finding 11, `notes/plans/vx-1361/batch-4-grips.md` FOR THE ORCHESTRATOR 3.
@@ -69,6 +69,14 @@ Bug · Confirmed (seen in the menu) · Wording · App shell · **Low** · the ne
 **15. Snippets: an empty group made in another window does not show in the list of groups until something else changes**
 The page reads its groups again only when its snippets change, and an empty group changes none; a group's new name, given elsewhere, waits the same way — `notes/plans/vx-1361/ladder-round-3.md`, FOR THE ORCHESTRATOR 2.
 Bug · Confirmed (the group read off screen, the name by reading) · Library & sidebar · **Low** · the new umbrella. Older than the run. *Not on the plan's own list of owed tickets: the third round's fix session met it.*
+
+**16. The Bookcase: a click on the word "Unshelved" folds the group and may not unfold it again**
+On walk 2 a click on the word folded Unshelved; later two clicks on the word did not unfold it, and a click on its triangle did — `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 3 — WALK 2", seen beside the rows.
+Bug · Suspected (seen once, by driven clicks, one of which needed a late release; not read in the code) · Books · **Low** · the new umbrella. Older than the run.
+
+**17. A tag put on a note by a drop on a gathering does not show on that note's row in another window's Library until the page is opened again**
+On walk 2 the drop said "Tagged #… — the gathering shows it now." and the other window's open Library went on drawing the row without the tag — `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 3 — WALK 2", seen beside the rows.
+Bug · Suspected (seen once; not read in the code) · Library & sidebar · **Low** · the new umbrella. Older than the run, by its look: the row's tags are read when the page is.
 
 ## Not new tickets: a line on one that exists
 
