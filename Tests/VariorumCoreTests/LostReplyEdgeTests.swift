@@ -217,8 +217,7 @@ extension LostReplyStandingRuleTests {
     /// no surface while the note lies in the Trash, and one Put back of the
     /// note does not return it.
     ///
-    /// HELD for VX-1407, whose repair follows a note's past deletes. A reply
-    /// that came leaves the same two stamps.
+    /// HELD for VX-1407. A reply that came leaves the same two stamps.
     @Test(arguments: [NextSync.download, .upload])
     func aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain(next: NextSync) async throws {
         let world = try LostReplyWorld(next)
@@ -637,10 +636,11 @@ extension LostReplyStandingRuleTests {
     /// Her delete of a tag, unheard, then undone, while A makes its own tag at
     /// the path. B's download brings A's tag ahead of B's own delete: the fold
     /// sees in the batch that B's tag is dead and retires it PROVISIONALLY
-    /// into A's (B1), a state its own arriving row overwrites. By the time
-    /// that row arrives the local one is therefore dead, but it is the
-    /// put-back tag it was, and her delete meets it as one (P-1334-1): the
-    /// tag is deleted on both devices, no pointer pushed, and A's stands.
+    /// into A's (B1), a state its own row overwrites later in this same
+    /// download. When that row arrives the local one is therefore dead, but
+    /// it is the put-back tag it was, and her delete meets it as one
+    /// (P-1334-1): the tag is deleted on both devices, no pointer pushed, and
+    /// A's stands.
     @Test func herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag() async throws {
         let world = try LostReplyWorld()
         try await world.settle()
@@ -788,8 +788,8 @@ struct LostReplyAcrossDevicesTests {
     /// and read them again after both stores have been closed and reopened.
     /// Without another device both end on her later change. With one, the
     /// server's row is that device's and wins whole, her later change dropped:
-    /// the standing rule for two devices changing one row, which VX-1279
-    /// changes. Words are the one detail that is never dropped: there the
+    /// the standing rule for two devices changing one row (VX-1279). Words
+    /// are the one detail that is never dropped: there the
     /// other device's words are the take's and hers stand in a conflict take
     /// beside them; without another device no conflict take is minted.
     @Test(arguments: cells)

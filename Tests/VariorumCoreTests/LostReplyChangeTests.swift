@@ -336,7 +336,7 @@ struct LostReplyStandingRuleTests {
     /// landed and never heard about, dates the note and uploads; B retitles
     /// it. The row B meets is A's, so the server's row wins whole and B's
     /// title is dropped. That is the standing rule for two devices changing
-    /// one row, and the ticket that changes it is VX-1279.
+    /// one row (VX-1279).
     @Test func anotherDevicesChangeInTheGapStillWinsTheRowWhole() async throws {
         let world = try LostReplyWorld()
         let note = try world.b.with { ops, _ in RowRef.note(try ops.createPost(title: "draft", profile: .generic).id) }

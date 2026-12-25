@@ -10,48 +10,40 @@ struct MigrationTests {
         "container_block", "reading", "reading_post", "tag",
         "post_tag", "block_tag", "reference", "setting",
         "sync_outbox", "sync_state", "sync_row_seq", "_sync_applying",
-        // (Phase 9b's v1_4 `bridge_state`/`bridge_day` were DROPPED by
-        // v1_16 at the bridge's 2026-09-04 retirement — pinned below.)
-        // Phase 11 (v1_5/v1_7, the one §12 lockstep event): canvas card
-        // positions + saved lenses.
+        // (v1_4's `bridge_state`/`bridge_day` are absent: v1_16 drops them —
+        // pinned below.) v1_5/v1_7: canvas card positions + saved lenses.
         "canvas_layout", "lens", "lens_choice",
-        // Phase 13 (v1_8/v1_10, the Phase 13 §12 lockstep event): block
-        // comments + reading sections (chapters).
+        // v1_8/v1_10: block comments + reading sections (chapters).
         "block_comment", "reading_section",
-        // Phase 13j (v1_14, the purge §12 lockstep event, marker 6→7):
-        // the purge intent — "this is going, everywhere".
+        // v1_14: the purge intent — "this is going, everywhere".
         "purge_intent",
-        // 13i-a (v1_18, the wings/shelves/books §12 event, marker 9→10):
-        // in-store libraries + Bookcase shelves. The Home wing is VIRTUAL
-        // (no row; '' pointers) — the table holds additional wings only.
+        // v1_18: in-store libraries + Bookcase shelves. The Home wing is
+        // VIRTUAL (no row; '' pointers) — the table holds additional wings
+        // only.
         "wing", "shelf",
-        // 13o (v1_22): the DERIVED, LOCAL-ONLY search family — the doc
+        // v1_22: the DERIVED, LOCAL-ONLY search family — the doc
         // table, the FTS5 virtual table and its four external-content
         // shadows (no `_content` — the text lives in the source rows).
         "search_doc", "search_fts",
         "search_fts_config", "search_fts_data", "search_fts_docsize", "search_fts_idx",
-        // 13n-b (v1_24): the MCP door's LOCAL-ONLY grants store (A-5/A-6) —
-        // no sync_version, no outbox trigger, no §12 event; marker 12.
+        // v1_24: the MCP door's LOCAL-ONLY grants store — no sync_version, no
+        // outbox trigger.
         "mcp_client", "mcp_grant", "mcp_activity", "mcp_switch",
-        // VX-168 (A JUSTIFIED EDIT, the ritual): v1_26's per-setup key
-        // table joins the local-only grants family.
+        // v1_26's per-setup key table, in the same family.
         "mcp_setup_key",
-        // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-188): v1_27's
-        // comment-authorship record joins it too (no explicit index — its key
-        // is the comment id).
+        // v1_27's comment-authorship record, in it too (no explicit index —
+        // its key is the comment id).
         "mcp_comment_author",
-        // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1): v1_28's waiting
-        // re-binds join the local-only grants family.
+        // v1_28's waiting re-binds, in it too.
         "mcp_rebind_request",
-        // VX-306 U1a (A JUSTIFIED EDIT, the ritual): v1_31's protection
-        // record — LOCAL-ONLY by registration (`SyncSchema.localOnlyTables`).
+        // v1_31's protection record — LOCAL-ONLY by registration
+        // (`SyncSchema.localOnlyTables`).
         "protection_record",
-        // VX-494 (A JUSTIFIED EDIT, the ritual): v1_32's pull stage —
-        // LOCAL-ONLY by registration, no index (its key is the row's PK).
+        // v1_32's pull stage — LOCAL-ONLY by registration, no index (its key
+        // is the row's PK).
         "sync_pull_stage",
-        // VX-1334 (A JUSTIFIED EDIT, the ritual): v1_41's record of what this
-        // device sent — LOCAL-ONLY by registration, no index (WITHOUT ROWID:
-        // the table is its key).
+        // v1_41's record of what this device sent — LOCAL-ONLY by
+        // registration, no index (WITHOUT ROWID: the table is its key).
         "sync_sent",
     ]
 
@@ -67,53 +59,47 @@ struct MigrationTests {
         "uq_post_tag_live", "idx_post_tag_tag", "idx_post_tag_post",
         "uq_block_tag_live", "idx_block_tag_tag", "idx_block_tag_block",
         "idx_reference_container",
-        // Phase 11 (v1_5/v1_7).
+        // v1_5/v1_7.
         "uq_canvas_layout_live", "idx_canvas_layout_block",
         "idx_lens_container",
         "uq_lens_choice_live", "idx_lens_choice_block",
-        // Phase 13 (v1_8/v1_10). Deliberately NO unique indexes — neither
+        // v1_8/v1_10. Deliberately NO unique indexes — neither
         // comments nor chapters have a natural key.
         "idx_block_comment_block",
         "idx_reading_section_order",
-        // Phase 13j (v1_14): the intent's live-unique pair (two devices
+        // v1_14: the intent's live-unique pair (two devices
         // asking to purge the same row dedupe as a pure duplicate,
         // SyncSpec §7) + the lookup index.
         "uq_purge_intent_live", "idx_purge_intent_row",
-        // Pre-13u Act 4 (17c P20, v1_15): the version-history classifier's
-        // own partial index — LOCAL only, no §12 lockstep event (the
-        // mirrors carry no indexes beyond the PK by design, SyncSpec §2).
+        // v1_15: the version-history classifier's own partial index — LOCAL
+        // only, like every index here (the mirrors carry none beyond the PK
+        // by design, SyncSpec §2).
         "idx_container_note_version",
-        // 18h batch 2's ladder (R1-1, v1_17): the day search's driver — the
-        // savepoints written in a window, so the arm is driven by the DAY
-        // and not walked per note. LOCAL only, no §12 event, marker 8.
+        // v1_17: the day search's driver — the savepoints written in a
+        // window, so the arm is driven by the DAY and not walked per note.
         "idx_commit_created",
-        // 13i-a (v1_18): the shelf strip's per-wing order walk.
+        // v1_18: the shelf strip's per-wing order walk.
         "idx_shelf_wing",
-        // 13o (v1_22): the search doc's source key (the capture triggers'
+        // v1_22: the search doc's source key (the capture triggers'
         // lookup) + the worn-day arm's partial index over undated live
-        // containers. Both LOCAL, no §12 event.
+        // containers.
         "uq_search_doc_src", "idx_container_undated_created",
-        // 13n-b (v1_24): the grants store's client identity (a BARE unique —
+        // v1_24: the grants store's client identity (a BARE unique —
         // never synced, never tombstoned) and its per-client grant walk.
         "uq_mcp_client_name", "idx_mcp_grant_client",
-        // VX-168: v1_26's bound-key uniqueness + the unclaimed keys' order.
+        // v1_26's bound-key uniqueness + the unclaimed keys' order.
         "uq_mcp_client_setup_key", "idx_mcp_setup_key_minted",
-        // VX-258 (A JUSTIFIED EDIT, the ritual): v1_28's one wait per client
-        // and one per key.
+        // v1_28's one wait per client and one per key.
         "uq_mcp_rebind_request_client", "uq_mcp_rebind_request_key",
-        // VX-393 (A JUSTIFIED EDIT, the ritual — VX-348 U5): v1_30's one live
-        // standing grant per client × place.
+        // v1_30's one live standing grant per client × place.
         "uq_mcp_grant_standing_place",
-        // VX-647 (A JUSTIFIED EDIT, the ritual — VX-648 batch 1, A-648-1):
         // v1_34's DEAD placements by block (partial on `deleted_at IS NOT
         // NULL`) — the tray badge's cascade-victim fence seeks instead of
-        // scanning the library. LOCAL only, no §12 event, marker 14.
+        // scanning the library.
         "idx_cblock_dead_block",
-        // VX-720 (A JUSTIFIED EDIT, the ritual — VX-500 U4): v1_36's two
-        // deferred-FK child indexes on the columns pointing at `variant` —
-        // without them a first catch-up's apply scanned `block` per take
-        // insert, O(N²) (the deferred-FK child scan; the U1b record).
-        // LOCAL only, no §12 event, marker 14.
+        // v1_36's two deferred-FK child indexes on the columns pointing at
+        // `variant` — without them a first catch-up's apply scans `block` per
+        // take insert, O(N²).
         "idx_block_default_variant", "idx_cblock_chosen_variant",
     ]).union(Self.ownerAdoptionIndexes).union(Self.foldPointerIndexes)
 
@@ -122,11 +108,9 @@ struct MigrationTests {
     /// (notes/plans/vx-1186/design.md §3).
     static let foldPointerIndexes: Set<String> = ["idx_tag_folded_into"]
 
-    /// VM-67 (A JUSTIFIED EDIT, the ritual — the VM-64 run, batch 4): v1_38's
-    /// eleven partial indexes on the rows still lacking an owner, one per
+    /// v1_38's partial indexes on the rows still lacking an owner, one per
     /// owner-carrying synced table — owner adoption seeks them instead of
-    /// scanning every owner table at each launch and unlock. LOCAL only, no
-    /// §12 event, marker 15.
+    /// scanning every owner table at each launch and unlock.
     static let ownerAdoptionIndexes: Set<String> = [
         "idx_container_unowned", "idx_block_unowned", "idx_tag_unowned",
         "idx_wing_unowned", "idx_shelf_unowned", "idx_reading_unowned",
@@ -142,7 +126,7 @@ struct MigrationTests {
         "canvas_layout", "lens", "lens_choice",
         "block_comment", "reading_section",
         "purge_intent",
-        // 13i-a (v1_18): the wings/shelves event's two tables.
+        // v1_18's two tables.
         "wing", "shelf",
     ]
 
@@ -155,7 +139,7 @@ struct MigrationTests {
         #expect(tables == Self.expectedTables)
     }
 
-    /// The Fragments bridge's retirement (2026-09-04, pre-13x batch 0b): a
+    /// The Fragments bridge's retirement: a
     /// store that ran every migration up to v1_15 still carries the bridge's
     /// two LOCAL-ONLY tables from v1_4; `v1_16_drop_bridge_tables` takes them
     /// and nothing else, contents included (per-device bookkeeping nothing
@@ -184,7 +168,7 @@ struct MigrationTests {
                 "the drop takes exactly the two bridge tables and nothing else")
     }
 
-    /// **The day search's index** (18h batch 2's ladder, R1-1 — v1_17). A
+    /// **The day search's index** (v1_17). A
     /// store that ran every migration up to v1_16 does not have it; migrating
     /// the rest of the way adds it and nothing else. Red on the pre-fix tree
     /// by construction: no such migration existed and `expectedIndexes` did
@@ -204,14 +188,8 @@ struct MigrationTests {
                 "a v1_16 store walks the savepoints per note")
         try AppDatabase.migrator.migrate(queue)
         let after = try indexes()
-        // 13i-a: the full chain past v1_16 now adds v1_17's day-search
-        // index AND v1_18's shelf-order index; 13o: v1_22's two; 13n-b:
-        // v1_24's two grants-store indexes; VX-168: v1_26's two; VX-258 (A
-        // JUSTIFIED EDIT, the ritual): v1_28's two. VX-393 (A JUSTIFIED EDIT,
-        // the ritual — VX-348 U5): v1_30's one. VX-647 (A JUSTIFIED EDIT, the
-        // ritual — VX-648 batch 1): v1_34's one. VX-720 (A JUSTIFIED EDIT,
-        // the ritual — VX-500 U4): v1_36's two. VM-67 (A JUSTIFIED EDIT, the
-        // ritual — the VM-64 run, batch 4): v1_38's eleven.
+        // The full chain past v1_16 adds v1_17's day-search index and the
+        // indexes of the migrations after it, listed in their order.
         #expect(after.subtracting(before) == Set([
             "idx_commit_created", "idx_shelf_wing",
             "uq_search_doc_src", "idx_container_undated_created",
@@ -226,8 +204,8 @@ struct MigrationTests {
         #expect(after == Self.expectedIndexes)
     }
 
-    /// **VX-647 — v1_34's dead-placement-by-block index** (VX-648 batch 1,
-    /// A-648-1). A store that ran every migration up to v1_33 does not have
+    /// **v1_34's dead-placement-by-block index** (VX-647). A store that ran
+    /// every migration up to v1_33 does not have
     /// it; the next migration adds exactly it, on `(block_id, deleted_at)`
     /// PARTIAL on `deleted_at IS NOT NULL` — the tombstoned placements are
     /// what it exists to find, and a live seek must keep I2's own
@@ -246,11 +224,9 @@ struct MigrationTests {
         let before = try indexes()
         #expect(!before.contains("idx_cblock_dead_block"))
         try AppDatabase.migrator.migrate(queue)
-        // VX-720 (A JUSTIFIED EDIT, the ritual — VX-500 U4): the full chain
-        // past v1_33 now also adds v1_36's two FK child indexes; v1_34's
-        // claim is unchanged — it adds exactly `idx_cblock_dead_block`.
-        // VM-67 (A JUSTIFIED EDIT, the ritual — the VM-64 run, batch 4): and
-        // v1_38's eleven unowned-row indexes.
+        // The full chain past v1_33 also adds v1_36's two FK child indexes,
+        // v1_38's unowned-row ones and v1_40's fold pointer one; v1_34 itself
+        // adds exactly `idx_cblock_dead_block`.
         #expect(try indexes().subtracting(before) == Set([
             "idx_cblock_dead_block",
             "idx_block_default_variant", "idx_cblock_chosen_variant",
@@ -264,11 +240,11 @@ struct MigrationTests {
         #expect(sql.contains("WHERE deleted_at IS NOT NULL"), "partial on the dead rows: \(sql)")
     }
 
-    /// **VX-720 — v1_36's two deferred-FK child indexes** (VX-500 U4,
-    /// R-500-7). A store that ran every migration up to v1_35 does not have
+    /// **v1_36's two deferred-FK child indexes** (VX-720). A store that ran
+    /// every migration up to v1_35 does not have
     /// them; the next migration adds exactly the two, each a PLAIN
     /// single-column index on an FK child column pointing at `variant` —
-    /// the measured shape (the U1b bisection's arm F), deliberately not
+    /// the measured shape, deliberately not
     /// partial. Red on the pre-fix tree by construction: no such migration
     /// existed. The behavioral red-on-old is `DeferredFKChildScanPinTests`.
     @Test func theDeferredFKChildIndexesArriveForAnOlderStore() throws {
@@ -286,9 +262,8 @@ struct MigrationTests {
                 && !before.contains("idx_cblock_chosen_variant"),
                 "a v1_35 store pays the deferred-FK child scan")
         try AppDatabase.migrator.migrate(queue)
-        // VM-67 (A JUSTIFIED EDIT, the ritual — the VM-64 run, batch 4): the
-        // full chain past v1_35 now also adds v1_38's eleven; v1_36's claim
-        // is unchanged — it adds exactly the two.
+        // The full chain past v1_35 also adds v1_38's and v1_40's, subtracted
+        // here; v1_36 itself adds exactly the two.
         #expect(try indexes().subtracting(before).subtracting(Self.ownerAdoptionIndexes)
                     .subtracting(Self.foldPointerIndexes)
                 == ["idx_block_default_variant", "idx_cblock_chosen_variant"],
@@ -312,11 +287,11 @@ struct MigrationTests {
         }
     }
 
-    /// **VM-67 — v1_38's unowned-row indexes** (the VM-64 run, batch 4). A
+    /// **v1_38's unowned-row indexes** (VM-67). A
     /// store that ran every migration up to v1_37 has none; the next migration
     /// adds exactly eleven, one per OWNER-CARRYING synced table (the set is
     /// derived here from the registry and the live DDL, never listed by hand
-    /// — so a future owner-carrying table without its index turns this red),
+    /// — so an owner-carrying table added without its index turns this red),
     /// each on `(owner_id)` PARTIAL on `owner_id IS NULL`. Red on the pre-fix
     /// tree by construction: no such migration existed. The behavioural
     /// red-on-old is `OwnerAdoptionTests` (no table scanned, no write
@@ -350,13 +325,13 @@ struct MigrationTests {
         #expect(Set(indexes.keys.map { "idx_\($0)_unowned" }) == Self.ownerAdoptionIndexes)
     }
 
-    /// **13o — v1_22's BACKFILL** (the rebuild engine run once inside the
+    /// **v1_22's BACKFILL** (the rebuild engine run once inside the
     /// migration): a store that already holds words when the index arrives
     /// has every live field findable the moment the migration lands — takes,
     /// a take label, a block name, a comment, a title, floating notes, a book
     /// and a chapter — while a TOMBSTONED take is not, an ARCHIVED take is
-    /// indexed with its fact, and accents/case fold (R-13o-11). Red on the
-    /// pre-13o tree by construction: no such migration or table existed.
+    /// indexed with its fact, and accents/case fold (R-13o-11). Red on a tree
+    /// without it by construction: no such migration or table existed.
     @Test func theSearchIndexBackfillsAnOlderStoreAtMigration() throws {
         let queue = try DatabaseQueue()
         try AppDatabase.migrator.migrate(queue, upTo: "v1_21_reading_archive")
@@ -412,11 +387,11 @@ struct MigrationTests {
         }
     }
 
-    /// **VX-72 — v1_23's BACKFILL** (the rebuild road run once over v1_23's
+    /// **v1_23's BACKFILL** (VX-72; the rebuild road run once over v1_23's
     /// nine kinds): a store that already holds savepoints when the ninth kind
     /// arrives has every one findable the moment the migration lands —
     /// including a savepoint of a TOMBSTONED take, because the savepoint doc
-    /// mirrors its `commit_point` ROW (the §U-C RULINGS' FORK 1 = A: the
+    /// mirrors its `commit_point` ROW (the
     /// take's liveness resolves at query time, under the facet) — each
     /// carrying its own parent fact; v1_22's eight kinds are re-derived
     /// beside it and the index passes FTS5's integrity check. Red on the
@@ -486,8 +461,8 @@ struct MigrationTests {
     }
 
     @Test func stampIndexesAreCompositeLiveRow() throws {
-        // v1_2 (author decision 2026-07-06): the keyset sort key is
-        // `(stamp, id)` over live rows — the indexes must match it exactly.
+        // v1_2: the keyset sort key is `(stamp, id)` over live rows — the
+        // indexes must match it exactly.
         let db = try AppDatabase.inMemory()
         let expected: [(name: String, column: String)] = [
             ("idx_container_entry_date", "entry_date"),
@@ -530,7 +505,8 @@ struct MigrationTests {
                 #expect(syncVersion?["dflt_value"] == "0", "\(table).sync_version default is not 0")
                 #expect(syncVersion?["notnull"] == 1, "\(table).sync_version is nullable")
             }
-            // The local-only tables must NOT carry it.
+            // The sync machinery's own tables must NOT carry it (the whole
+            // local-only set is `SyncSchemaTests`' walk).
             for table in ["sync_outbox", "sync_state", "sync_row_seq", "_sync_applying"] {
                 let columns = try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))")
                 #expect(!columns.contains { $0["name"] == "sync_version" }, "\(table) must not carry sync_version")
@@ -547,12 +523,8 @@ struct MigrationTests {
         #expect(seeds.count == 3)
         #expect(seeds.contains { $0 == ("default_segmentation", "paragraph") })
         #expect(seeds.contains { $0 == ("major_revision_threshold", "0.8") })
-        // 13j J11 (her cadence ruling — a CONSEQUENTIAL pin edit, annotated
-        // in place per the batch-2/3/4 precedent, never quietly relaxed):
-        // the backstop seeds at 2 h, not the original 24. The claim is
-        // unchanged — the three settings seed, with these exact values;
-        // only the ruled value moved. Existing stores are carried by
-        // `v1_13_savepoint_backstop`, pinned separately.
+        // The backstop seeds at 2 h; a store that seeded the older default is
+        // carried by `v1_13_savepoint_backstop`, pinned separately.
         #expect(seeds.contains { $0 == ("idle_commit_hours", "2") })
     }
 
