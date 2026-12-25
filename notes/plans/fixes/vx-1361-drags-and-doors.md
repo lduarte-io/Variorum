@@ -297,6 +297,8 @@ Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no re
 
 *(Findings and dispositions land here, repo-first, before any fix session sees them.)*
 
+**Round 2 — spawned 2026-12-24 19:46.** A FRESH `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `VX-1361`, one environment line (the worktree, the branch, the record's and round 1's paths, CLAUDE.md's rule that the editor notes and the MCP spec are read in full before judging those files, the machine's rules), zero framing. Tree reviewed: the tip at the spawn, the code of `1e3f35094` (main at `6ad788f43` inside). Round 1 found a MAJOR, so this round is earned; it re-reviews the fixes and what they touched, and the whole diff cold. Still not walked: batches 2 to 5 and round 1's fixes.
+
 ## BATCH BRIEFS AND RECORDS
 
 ### BATCH 1 BRIEF — a note row's drag carries a declared type (VX-1336)
