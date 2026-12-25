@@ -6102,6 +6102,26 @@ that you did not change, write nothing more, report and stop.
 **Return to the orchestrator** with the findings by severity, one line each, and what was not read if you stopped
 at the clock.
 
+### 10.27 The sanity pass — what the reader found
+
+*(The reader's: LIVE STATUS first. Read, and nothing built, run or fixed.)*
+
+**Not done:** every row marked PENDING below has not been read yet.
+
+#### LIVE STATUS (the sanity pass, reader; opened 2026-12-25, 06:03)
+
+| # | Commit | State |
+|---|---|---|
+| 1 | `fab6166f1`, the third rise test | PENDING |
+| 2 | `edea82d47`, the log reader's checks | PENDING |
+| 3 | `9560634e4`, the comparison's code off | PENDING |
+| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, the comment pass | PENDING |
+| 5 | `db9d4a107`, two sentences of the layout tests | PENDING |
+| 6 | `c2a2fbb0f`, three helpers removed | PENDING |
+| 7 | `f7224be80`, one branch in the mend's line | PENDING |
+| | The merge of main, its paths alone | PENDING |
+| | §10.25's claims | PENDING |
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
