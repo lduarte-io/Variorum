@@ -29,7 +29,7 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 ## Where every session stands (2026-12-25 09:11)
 
 - **The third orchestrator holds the seat since 2026-12-25 09:06** (the record's D-29). The second's session is closed.
-- **Session B1b's builder is started right after this file's commit:** one fresh Opus builder, from the corrected brief. If no builder is alive when this is read, its own record ("Session B1b, the builder's record", LIVE STATUS) and `git log` say how far it came. An unfinished builder is continued by message first (the resiliency protocol's recovery order); one that has given its closing report is not started again.
+- **Session B1b's builder was started at 09:13 on 2026-12-25 and ended its writing turn at 09:35 (`270ea17f1`): pieces 1 to 8 and their hosted tests written, nothing compiled.** It is continued by message with the stage coordinator's go-on for builds; piece 9 is no longer its (the record's D-30). It is one fresh Opus builder, from the corrected brief. If no builder is alive when this is read, its own record ("Session B1b, the builder's record", LIVE STATUS) and `git log` say how far it came. An unfinished builder is continued by message first (the resiliency protocol's recovery order); one that has given its closing report is not started again.
 - No stage claim is held and nothing boots; `b-phone-measure` is shut down. No build has started: the stage coordinator's go-on for builds is expected about 10:15 on 2026-12-25.
 - Session B1a's builder gave its closing report at 08:30 on 2026-12-25 and is not started again. No reviewer has been started.
 
@@ -85,6 +85,8 @@ Each by the session's own estimate unless it says otherwise (no meter is availab
 - The first orchestrator at its cutover: about 700,000.
 - The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. At its hand-over, 2026-12-25 08:33: about 520,000.
 - The third orchestrator after the kickoff's reading (the handoff's ranges, the diff, the master plan and the board in part), 09:06 on 2026-12-25: about 195,000. After the specs owed whole (TEXTKIT2_NOTES, CastleRules, OperationContracts, three sections of SurfaceContracts) and the first notes commit, 09:11: about 275,000.
+- Session B1b's builder, by the harness's own figure: 643,530 at the end of its writing turn (09:35 on 2026-12-25), before any compile; its own estimate then was about 380,000. So its last piece moved to session B1c (the record's D-30).
+- The third orchestrator after reading that turn's hooks, 09:37: about 305,000.
 - Session B1a's builder, by the harness's own figure: 537,293 at its READY (19:55); 549,716 after its first turn (20:03); 527,034 at its closing report (08:30 on 2026-12-25). Its own estimate at its close was about 350,000: the harness's figure is the one to plan by.
 
 ## Paste-ready kickoff for a successor
