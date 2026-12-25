@@ -31,7 +31,7 @@
 
 **What would ever clear it:** another act of the page or of a card (`clear()`), another drop (`say` clears first), or leaving the page.
 
-**A refusal on that line stands the same way**, by the same two properties, and nothing makes it untrue: a drop that lands nothing registers no undo entry, so no ⌥⌘Z can take back what it speaks of. "Skipped: b2-photo.png (not plain text)." stays so whatever is undone.
+**A refusal on that line stands the same way**, by the same two properties, and no ⌥⌘Z makes it untrue: a drop that lands nothing registers no undo entry, so nothing takes back what it speaks of. "Skipped: b2-photo.png (not plain text)." stays so whatever is done. **One refusal does become untrue, by another road:** "There is no group to add it to yet — make one first." is no longer so once there is a group, and a typed snippet, another window or a sync can make one. The ladder's third round found it (`ladder-round-3.md`, finding 2); the line now says it only while there is none.
 
 **How the page can hear the undo.** The stack already tells it: `UndoStack.addWalkObserver` says which entry a finished undo walked, by its token (the MCP door counts its receipts by it), and `entryIDs(newerThan:)` gives the door that ran an act the token of what it registered. A drop is one compound, so it has one token. No label is compared: two drops are both "Import".
 
@@ -77,7 +77,7 @@
 
 - **`Features/Import/ImportModel.swift`** — what a gesture came to (`Outcome`) carries the undo entry of what landed, read on the store's runner in the same turn that registered it (`UndoStack.newestEntryID` before, `entryIDs(newerThan:)` after: the road the stack documents and the MCP door uses). Nil where nothing landed. No words, no landing and no undo entry changes; the sidebar does not read it.
 - **`Features/Pool/SnippetsSurface.swift`** — `say`: a refusal stands as it did; a receipt keeps its entry and starts the seam's clock (`StatusCenter.dismissAfter`, the app's one auto-dismiss number, read when it is said). `start`, which runs while the page is up, listens to the stack's finished undos and takes the receipt off when the entry undone is the receipt's own; the listener goes with the page. Whatever sets or clears the receipt ends the clock and forgets the entry, so an older drop's clock can never take a newer act's words.
-- **`Features/Pool/BlocksAreaView.swift`** — the line's rule gains one step. A card's words sit behind the page's (`PoolViewModel` keeps its own, in a file this fix may not edit), so once a drop's receipt goes by itself an older "… ⌥⌘Z puts it back …" of a card's would have come up in its place. After a drop has spoken they stay down until the next act.
+- **`Features/Pool/BlocksAreaView.swift`** — the line's rule gains one step. A card's words sit behind the page's (`PoolViewModel` keeps its own, in a file this fix may not edit), so once a drop's receipt goes by itself an older "… ⌥⌘Z puts it back …" of a card's would have come up in its place. After a drop has spoken they stay down until the next act. *(The ladder's third round turned this step round, since an act that says nothing let them up again: a card's words are drawn only while a card's own act was the last on the page; `ladder-round-3.md`, finding 1.)*
 
 **What does not change:** what a drop does, its words, what it lights, one ⌥⌘Z entry a drop; every other act's words on that line; the sidebar's import; the seam. ⇧⌥⌘Z brings the snippet back and says "Redid: Import" on the seam; the line stays empty.
 
