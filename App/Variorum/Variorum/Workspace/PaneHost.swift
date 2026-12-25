@@ -138,7 +138,8 @@ struct PaneHost<Content: View>: View {
         // their own door. A background, so it draws nothing and eats
         // nothing; see `PaneFocusCatcher` for the trace and the reasoning.
         .background {
-            PaneFocusCatcher(active: split && !mount.isLive, onFocus: onFocus)
+            PaneFocusCatcher(
+                active: split && !mount.isLive, waits: mount == .waiting, onFocus: onFocus)
         }
         .background { PaneKeyboardReader(keyboard: keyboard) }
         .environment(\.paneMount, mount)

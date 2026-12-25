@@ -45,16 +45,17 @@
 //  is pure (`PaneFocusClick`) and pinned as arithmetic; the view is the wire.
 //
 //  ── THE PANE IS THE ACTIVE ONE BEFORE THE PRESS DOES ANYTHING ────────────
-//  Either button wakes it: a right press opens a menu, and every menu acts on
-//  the note it was opened over (P-1397-5, PROVISIONAL). And the verdict is
-//  DELIVERED before the event goes on, not only asked for: AppKit asks a view
-//  for its menu inside the very dispatch of the press, before SwiftUI would
-//  have told anyone below that their pane is live, so a menu would open with
-//  the rows of a page that waits. SwiftUI marks its hosting view as needing
-//  layout the moment the model changes, and a layout asked for here runs that
-//  update (measured on macOS 27.0.1: `window.layoutIfNeeded()` and the hosting
-//  view's own `layoutSubtreeIfNeeded()` deliver it, `displayIfNeeded()` does
-//  not — `notes/plans/vx-1397/probes/u1b-verdict-probe.swift.txt`).
+//  Either button wakes a pane that waits: a right press opens a menu, and every
+//  menu acts on the note it was opened over (P-1397-5, PROVISIONAL). And the
+//  verdict is DELIVERED before the event goes on, not only asked for: AppKit
+//  asks a view for its menu inside the very dispatch of the press, before
+//  SwiftUI would have told anyone below that their pane is live, so a menu
+//  would open with the rows of a page that waits. SwiftUI marks its hosting
+//  view as needing layout the moment the model changes, and a layout asked for
+//  here runs that update (measured on macOS 27.0.1: `window.layoutIfNeeded()`
+//  and the hosting view's own `layoutSubtreeIfNeeded()` deliver it,
+//  `displayIfNeeded()` does not —
+//  `notes/plans/vx-1397/probes/u1b-verdict-probe.swift.txt`).
 //
 
 import AppKit
@@ -87,6 +88,11 @@ final class PaneFocusCatcherView: NSView {
 
     /// The presses that make a pane the active one.
     static let presses: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
+
+    /// The pane holds its own surface while it waits (`PaneMount.Kind.waiting`).
+    /// Only such a pane is woken by a right press: a window that is not the key
+    /// one is not made so by it, and is left as it is.
+    var waits = false
 
     /// Installed only while the pane is unfocused in a split.
     var active = false {
@@ -125,7 +131,7 @@ final class PaneFocusCatcherView: NSView {
     /// The monitor's body, exposed so a pin can drive the real decision with
     /// a real event in a real window.
     func handleLocalMouseDown(_ event: NSEvent) {
-        guard let window else { return }
+        guard let window, waits || event.type != .rightMouseDown else { return }
         guard PaneFocusClick.shouldFocus(
             clickInWindow: event.locationInWindow,
             paneFrameInWindow: convert(bounds, to: nil),
@@ -163,17 +169,20 @@ final class PaneFocusCatcherView: NSView {
 /// pane's rectangle.
 struct PaneFocusCatcher: NSViewRepresentable {
     let active: Bool
+    var waits = false
     let onFocus: () -> Void
 
     func makeNSView(context: Context) -> PaneFocusCatcherView {
         let view = PaneFocusCatcherView()
         view.onFocus = onFocus
+        view.waits = waits
         view.active = active
         return view
     }
 
     func updateNSView(_ nsView: PaneFocusCatcherView, context: Context) {
         nsView.onFocus = onFocus
+        nsView.waits = waits
         nsView.active = active
     }
 

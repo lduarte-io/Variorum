@@ -115,7 +115,7 @@ struct SplitStandingMeasurements {
             } else {
                 // The path chip leads the masthead's second row.
                 let pane = shell.paneRect(0), page = shell.read(0).pageTop
-                try await shell.click(CGPoint(x: pane.minX + 40, y: pane.minY + page - 17), in: 0)
+                try await shell.click(CGPoint(x: pane.minX + 40, y: pane.minY + page - 21), in: 0)
             }
             let up = await HostedEventWait.until(shell.window, shell.hosting, within: 4) { popovers().count > before }
             say("popover · \(which) · up: \(up) (\(popovers().count) on screen) · commits \(try commits())")

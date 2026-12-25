@@ -63,8 +63,9 @@ private struct PaneLivenessFollower: ViewModifier {
 /// **Whether something in this pane holds the window's keyboard.** A pane whose
 /// surfaces stay on screen would keep it where AppKit left it — a title being
 /// renamed, a comment, a find field — and the next key would land in the pane
-/// she just left; so a pane that starts to wait lets it go. And a pane woken by
-/// a click on one of those must leave it there. Asked by RECTANGLE because that
+/// she just left; so a pane that starts to wait lets it go. And a surface that
+/// becomes the live one takes it only where nothing in its pane holds it
+/// already. Asked by RECTANGLE because that
 /// is all a pane is (`PaneFocusClick`'s rule): the thing holding the keyboard
 /// belongs to the pane its page stands in, a field scrolled out of view
 /// included.

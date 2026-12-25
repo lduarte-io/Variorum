@@ -848,9 +848,9 @@ final class TakesViewModel {
     /// the keys its find was still collecting. Her typing lands first, and what
     /// stands over the board closes, as both do when the board leaves.
     ///
-    /// Taking the ring up again reports where it is: a click that wakes the
-    /// pane moves the ring BEFORE the note is the registered one, and that
-    /// report was dropped. The memory takes this one whichever order the pane's
+    /// Taking the ring up again reports where it is: while the board was held
+    /// its note was not the registered one, so what it said of its place then
+    /// was dropped. The memory takes this one whichever order the pane's
     /// surfaces hear the verdict in.
     func followPane(live: Bool) {
         guard authority.isHeld == live else { return }

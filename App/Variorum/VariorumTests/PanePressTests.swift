@@ -109,6 +109,35 @@ struct PanePressTests {
         }
     }
 
+    /// A right press does not make a window the key one, so it leaves the panes
+    /// of one that is not as they are; a left press wakes a pane there as it
+    /// always has.
+    @Test func aRightPressLeavesAWindowThatIsNotTheKeyOneAlone() throws {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
+            backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let catcher = PaneFocusCatcherView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        window.contentView?.addSubview(catcher)
+        var woken = 0
+        catcher.onFocus = { woken += 1 }
+        catcher.active = true
+        defer { catcher.remove() }
+        @MainActor func press(_ type: NSEvent.EventType) throws {
+            catcher.handleLocalMouseDown(try #require(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: 200, y: 100), modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        try press(.rightMouseDown)
+        #expect(woken == 0, "a pane that draws the read tier is not woken by it")
+        try press(.leftMouseDown)
+        #expect(woken == 1)
+        catcher.waits = true
+        try press(.rightMouseDown)
+        #expect(woken == 2, "a pane that waits is")
+    }
+
     /// A board's pane keeps its own menu, whose acts run on its own note: the
     /// board is the live one by the time it is asked.
     @Test func aRightPressOnABoardMakesItsNoteTheActiveOneFirst() async throws {

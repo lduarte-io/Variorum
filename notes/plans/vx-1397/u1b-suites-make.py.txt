@@ -1,0 +1,100 @@
+# Makes and checks U1b's suite list. Run from the repo root:
+#   python3 -I notes/plans/vx-1397/u1b-suites-make.py.txt [write]
+# A type is in when its own code (comments and strings blanked) names one of the TARGETS below, or names a helper of
+# the test target whose code does. TARGETS are the types declared in the product files whose CODE this batch changed,
+# the shell and the pane host that the flip changes, and the views that draw the two changed bars. Only types declared
+# at FILE scope that hold tests are named: a nested or misnamed type runs nothing and says nothing. The parser is
+# u1a-suites-check.py.txt's; the walk over the test files is v1435-suites-make.py.txt's.
+import re,glob,os,sys,collections,subprocess
+root=os.getcwd()+'/'; T=root+'App/Variorum/VariorumTests/'
+src=open(root+'notes/plans/vx-1397/u1a-suites-check.py.txt').read()
+exec(src[src.index('def blank(s):'):src.index("D=re.compile")])
+BASE='2b0494f8c'
+word=re.compile(r'\b[A-Za-z_]\w*\b')
+top=re.compile(r'[{}]|\b(private\s+|fileprivate\s+)?(?:final\s+)?(?:struct|class|enum|actor)\s+([A-Za-z_]\w*)')
+def norm(s): return re.sub(r'\s+',' ',blank(s))
+TARGETS={'RootView','PaneHost','PaneMount','WorkspaceModel','EditorView','TakesBoardView','LensesBoardView'}
+files=subprocess.run(['git','diff','--name-only',BASE,'--','App/Variorum/Variorum'],capture_output=True,text=True).stdout.split()
+for f in files:
+    old=subprocess.run(['git','show',f'{BASE}:{f}'],capture_output=True,text=True).stdout
+    now=open(root+f).read()
+    if norm(old)==norm(now): print('comments only, its types not targets:',os.path.basename(f)); continue
+    depth=0
+    for m in top.finditer(blank(now)):
+        if m.group(0)=='{': depth+=1
+        elif m.group(0)=='}': depth-=1
+        elif depth==0 and not m.group(1): TARGETS.add(m.group(2))
+decl=re.compile(r'[{}]|\b(?:struct|class|enum|actor|extension)\s+(?!func\b|var\b|let\b)[A-Za-z_]\w*|@Test\b|\bfunc\s+test\w*\s*\(')
+where={}; names=collections.defaultdict(set); tests=collections.Counter(); suite={}; bad=[]
+for p in sorted(glob.glob(T+'**/*.swift',recursive=True)):
+    raw=open(p,errors='replace').read(); s=blank(raw); f=os.path.basename(p)
+    depth=0; stack=[]; pend=None; at=0
+    for m in decl.finditer(s):
+        t=m.group(0)
+        if stack: names[stack[0][0]]|=set(word.findall(s[at:m.start()]))
+        at=m.start()
+        if t=='{':
+            depth+=1
+            if pend: stack.append((pend,depth)); pend=None
+        elif t=='}':
+            if stack and stack[-1][1]==depth: stack.pop()
+            depth-=1
+        elif t[0]=='@' or t.startswith('func'):
+            if stack and (t[0]=='@' or 'XCTestCase' in s): tests[stack[0][0]]+=1
+        else:
+            k,n=t.split(None,1); pend=n
+            if depth==0 and k!='extension':
+                where.setdefault(n,f)
+                q=re.findall(r'@Suite\(\s*"((?:[^"\\]|\\.)*)"',raw[max(0,m.start()-500):m.start()])
+                suite[n]=q[-1] if q else n
+    if depth: bad.append(f)
+helpers={n for n in where if not tests[n]}|{n for n in names if n not in where and not tests[n]}
+hot=set(TARGETS)
+while True:
+    more={h for h in helpers if h not in hot and names[h]&hot}
+    if not more: break
+    hot|=more
+chosen={n for n in where if tests[n] and names[n]&hot}
+walk={n for n in where if where[n]=='TutorialWalkTests.swift' and tests[n]}
+mine=['WaitingBoardDropTests','PanePressTests','PaneHeaderSignTests','WaitingGuardTests','SplitWaitingPlaceTests']
+nine=['SplitFocusStabilityTests','SplitModeStabilityTests']
+u1a=['StructuralFlightPerNoteTests','PaneVerdictTests','PaneAuthorityHoldTests','WaitingEditorTests','SplitPaneLivenessTests','SplitWindowsUnchangedTests']
+v1435=['SideColumnRestsTests','PagedReadBesideANoteTests']
+measure=['SplitStandingMeasurements','WaitingPaneCostMeasurements']
+old_measure=['SplitFocusMeasurements','SplitSwitchMeasurements']
+u3=['SplitPaneOverdrawTests','SplitBookTests']   # red for U3, with the other pane now drawing its own surface
+asked=mine+nine+u1a+v1435+['SplitLibraryOverdrawTests','PaneSplitDoorTests','PaneMountTests','PaneMountWindowTests']
+every=(chosen|walk|set(asked))-set(measure)-set(old_measure)-set(u3)
+timed=[];on=False
+for l in open(root+'notes/plans/vx-1397/u1a-suites.txt'):
+    if l.startswith('# (a) measured time'): on=True; continue
+    if l.startswith('# (b)'): on=False
+    if on and l.strip() and l[0]!='#': timed.append(l.strip())
+timed+=['ModesSherlockMeasureTests','LanePlusFlashTests','BookOutlineCostTests','BookMintArrivalTests']
+first=mine+nine+u1a+v1435
+quiet=sorted(n for n in every if n in timed and n not in first)
+tour=sorted(walk-set(first)-set(quiet))
+rest=sorted(every-set(first)-set(quiet)-set(tour))
+took=collections.defaultdict(float)
+for log in glob.glob('/Users/*/dev/variorum-vx-1169/App/Variorum/DerivedData/vx1169-gate/whole/part-[1234]/console.log')+glob.glob(root+'notes/plans/vx-1397-screens/runs/*/*/console.log'):
+    for m in re.finditer(r'Suite (?:"((?:[^"\\]|\\.)*)"|(\w+)) (?:passed|failed) after ([\d.]+) seconds',open(log,errors='replace').read()):
+        took[m.group(1) or m.group(2)]=max(took[m.group(1) or m.group(2)],float(m.group(3)))
+def sec(ns): return round(sum(took[suite[n]] for n in ns if suite.get(n) in took))
+half=[[],[]]; load=[0,0]
+for n in sorted(rest,key=lambda n:-took.get(suite[n],1)):
+    i=0 if load[0]<=load[1] else 1
+    half[i].append(n); load[i]+=took.get(suite[n],1)
+half=[sorted(h) for h in half]
+print('targets',len(TARGETS),sorted(TARGETS))
+print('files whose braces did not balance:',bad)
+print('named but not a file-scope type with tests:',[n for n in asked+measure+old_measure+u3 if n not in where or not tests[n]])
+parts=[('1. This batch and the batches it stands on: its five suites, batch 0\'s two, U1a\'s six, V1435\'s two',first),
+       ('2. The two measuring suites of item 6 and of the ruling\'s condition (ii): a quiet Mac',measure),
+       ('3. Existing types that judge a time by the clock, and the tour\'s: a quiet Mac',quiet+tour),
+       ('4. The rest, first half',half[0]),('5. The rest, second half',half[1]),
+       ('6. Batch 0\'s overflow suites: red for U3',u3)]
+for name,ns in parts: print(name.split('.')[0],len(ns),'types',sum(tests[n] for n in ns),'@Test',sec(ns),'s on earlier runs; no reading for',len([n for n in ns if suite.get(n) not in took]))
+if sys.argv[1:]==['write']:
+    with open(root+'notes/plans/vx-1397/u1b-suites.txt','w') as o:
+        o.write('# VX-1397, batch U1b: the suites to run, one test TYPE to a line, in parts (made and checked by\n# u1b-suites-make.py.txt, which says the rule). %d types.\n'%sum(len(ns) for _,ns in parts))
+        for name,ns in parts: o.write('\n# Part %s: %d types, %d @Test\n'%(name,len(ns),sum(tests[n] for n in ns))+'\n'.join(ns)+'\n')

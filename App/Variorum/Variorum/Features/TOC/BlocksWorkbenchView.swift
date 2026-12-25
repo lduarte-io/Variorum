@@ -279,8 +279,9 @@ struct BlocksWorkbenchView: View {
             await model.awaitPrimed()
             allTags = (try? await session.database.read { try Queries.allTags($0) }) ?? []
         }
-        // The one live block is the live pane's; and a row clicked to wake this
-        // pane was reported before the note was the registered one, and dropped.
+        // The one live block is the live pane's; and the current row is said
+        // again, because a waiting note is not the registered one and what it
+        // reported was dropped.
         .followsPaneLiveness { live in
             model.followPane(live: live)
             if live, let focusedBlockID {

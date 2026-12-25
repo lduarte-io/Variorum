@@ -73,11 +73,11 @@ final class EditorPaneClaims {
         if live {
             claim(textView)
             showEditability(textView)
-            // The caret context says which editor she is in, and where: a click
-            // that woke this pane moved the caret before anyone was listening.
+            // The caret context says which editor she is in, and where: nothing
+            // it said while the pane waited was heard.
             model.updateCaretContext()
-            // A click may have woken the pane by its title, a comment or the
-            // find field, and that is where she is typing.
+            // Something else in the pane may hold the keyboard (its title, a
+            // comment, the find field), and that is where she is typing.
             if paneKeyboard?.isHeldHere != true { takeKeyboard(textView) }
         } else {
             letGo()

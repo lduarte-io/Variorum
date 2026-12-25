@@ -41,6 +41,52 @@ struct SplitWaitingPlaceTests {
         }
     }
 
+    /// A door into a note at a block is spent when it lands. The shell makes a
+    /// note's surface again when its window is the key one again, and that is
+    /// not a navigation: she comes back to the caret she left, never to the block
+    /// the door had named.
+    @Test func aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock() async throws {
+        try await SplitWorld.withStore(voice: .terminal) { session in
+            let note = try SplitWorld.seed(session, title: "The note", mark: "A", count: 12, fanned: false)
+            defer { SplitWorld.forget([note], session) }
+            let registry = WindowRegistry(), router = ShellRouter()
+            let (window, hosting) = SplitWorld.mount(
+                session: session, router: router, registry: registry, size: SplitFit.laptop.size)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            @MainActor func editor() -> EditorTextView? {
+                SplitShell.views(EditorTextView.self, in: hosting).first {
+                    $0.window != nil && $0.string.utf16.count >= note.length
+                }
+            }
+            @MainActor func until(_ what: String, _ predicate: () -> Bool) async throws {
+                try #require(await HostedEventWait.until(window, hosting, predicate), "\(what)")
+            }
+            try await until("the shell at the Bookcase") { router.workspace.history().current == .shelf }
+            router.adopt(.post(note.id), in: .primary, landing: note.blocks[5])
+            try await until("the door's block has the caret") {
+                editor()?.selectedRange().location == note.ranges[5].location
+            }
+            #expect(router.landing(for: note.id) == nil, "the landing is spent")
+            let hers = NSRange(location: note.ranges[0].location + 4, length: 0)
+            try #require(editor()).setSelectedRange(hers)
+            try await until("her caret's block is remembered") {
+                session.commandRouter.currentBlock(for: note.id)?.blockID == note.blocks[0]
+            }
+
+            let mine = try #require(registry.activeWindowID), other = UUID()
+            registry.register(other, router: ShellRouter(), kind: .full)
+            registry.noteKey(other)
+            try await until("no editor in a window that is not key") { editor() == nil }
+            registry.noteKey(mine)
+            try await until("the editor again, with her caret in it: \(String(describing: editor()?.selectedRange()))") {
+                editor()?.selectedRange() == hers
+            }
+        }
+    }
+
     enum Place: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case library, bookcase, book
         var testDescription: String { rawValue }

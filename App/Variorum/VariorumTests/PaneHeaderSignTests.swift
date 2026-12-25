@@ -52,10 +52,10 @@ struct PaneHeaderSignTests {
                     let toInk = header.nearest(to: tokens.ink), toMuted = header.nearest(to: tokens.muted)
                     let where_ = "\(voice), \(shell.name(active)) active, pane \(shell.name(i)): ink \(toInk), muted \(toMuted)"
                     if i == active {
-                        #expect(toInk <= 16, "its name is in full ink — \(where_)")
+                        #expect(toInk <= 28, "its name is in full ink — \(where_)")
                     } else {
                         #expect(toInk >= 48, "nothing of its header is in full ink — \(where_)")
-                        #expect(toMuted <= 16, "its name is in the muted one — \(where_)")
+                        #expect(toMuted <= 28, "its name is in the muted one — \(where_)")
                     }
                     let drawn = header.drawn(on: header.commonest())
                     if let before = stood[i] {

@@ -1,0 +1,58 @@
+#!/bin/zsh
+# U1b's one way to run its suites: Tools/hosted-run with a watcher over it (v1435-run.zsh.txt's shape and its reasons).
+# TERM goes to the hosted-run process this script itself started and to nothing else, when the console log has not
+# grown for QUIET seconds or the whole run has passed CEILING.
+#
+#   zsh u1b-run.zsh.txt <products> <label> <expect-at-least> <note> <TYPE> [TYPE …]
+#
+# The turns, typed from the repo root (the same shell for all of them):
+#   R=notes/plans/vx-1397/u1b-run.zsh.txt; L=notes/plans/vx-1397/u1b-suites.txt
+#   part() { awk -v p="^# Part $1\\." '/^# Part/{f=($0 ~ p)} f&&/^[A-Za-z]/' $L }
+#   a. the clean run, in front; parts 1, 2 and 3 on a quiet Mac, 4 and 5 may run beside other work
+#      zsh $R clean part-1 60 "this batch and what it stands on" $(part 1)
+#      zsh $R clean part-2 5 "measurements" $(part 2)
+#      zsh $R clean part-3 120 "existing types that judge a time, and the tour" $(part 3)
+#      zsh $R clean part-4 700 "the rest, first half" $(part 4)
+#      zsh $R clean part-5 800 "the rest, second half" $(part 5)
+#      zsh $R clean part-6 3 "red for U3" $(part 6)
+#   b. the reverts, only after part 1 is green (the record's table says what each must turn red)
+#      zsh $R flip-off red-flip 12 "the flag put back to false" SplitFocusStabilityTests SplitModeStabilityTests SplitWaitingPlaceTests PaneHeaderSignTests PanePressTests
+#      for v in find-gate place-write place-takes place-read place-blocks; do zsh $R $v red-$v 2 "one guard out" WaitingGuardTests; done
+#      zsh $R rules-1 red-rules-1 8 "the drop's guard; the verdict's delivery" WaitingBoardDropTests PanePressTests
+#      zsh $R rules-2 red-rules-2 10 "the right button; the ink; the receipt; the ring" PanePressTests PaneHeaderSignTests
+#
+# The whole script is one function, called on a line that also leaves: zsh reads a script as it runs.
+ROOT=${0:A:h:h:h:h}
+run() {
+  products=$1 label=$2 least=$3 note=$4; shift 4
+  E=$ROOT/notes/plans/vx-1397-screens/runs/u1b/$label
+  : ${QUIET:=180} ${CEILING:=2400}
+  only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+  X=($ROOT/App/Variorum/DerivedData/vx1397-u1b-variants/$products/Build/Products/*.xctestrun)
+  [[ -f $X[1] ]] || { print "no products for $products"; exit 1 }
+  print "[$label] products: $products · $(cat ${X[1]:h:h:h}/BUILT.txt)"
+  mkdir -p ${E:h}
+  cd $ROOT/App/Variorum || exit 1
+  ${HOSTED:-$ROOT/Tools/hosted-run} --targeted --evidence $E --expect-at-least $least --note "$note" \
+    -- $ROOT/Tools/active-host -- xcodebuild test-without-building -xctestrun $X[1] \
+    -destination platform=macOS $only > ${E}.out 2>&1 &
+  mine=$!
+  print "[$label] $(date '+%H:%M:%S') hosted-run is pid $mine · load $(uptime | sed 's/.*averages: //')"
+  began=$SECONDS size=-1 grew=$SECONDS
+  while kill -0 $mine 2>/dev/null; do
+    sleep 3
+    now=$(stat -f %z $E/console.log 2>/dev/null || print 0)
+    [[ $now != $size ]] && { size=$now; grew=$SECONDS }
+    why=""
+    (( SECONDS - grew > QUIET )) && why="its log has been still for $QUIET s"
+    (( SECONDS - began > CEILING )) && why="$CEILING s have passed"
+    [[ -n $why ]] && { print "[$label] $(date '+%H:%M:%S') TERM to $mine: $why"; kill -TERM $mine; break }
+  done
+  wait $mine; code=$?
+  print "[$label] $(date '+%H:%M:%S') ended, exit $code · load $(uptime | sed 's/.*averages: //')"
+  grep -E "Test run with [0-9]+ tests? in " $E/console.log | tail -1
+  grep "ACTIVE-HOST|CLOSE" $E/console.log | grep -v RECORD | tail -1 | cut -c1-300
+  print "restarts: $(grep -c 'Restarting after' $E/console.log)"
+  grep -E "VERDICT|executed|suites:" $E/result.txt | cut -c1-220
+}
+run "$@"; exit $?

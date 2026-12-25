@@ -2019,8 +2019,9 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
             // in the field (the Write bar's convention — ⏎ keeps stepping; Esc
             // hands it back). The pane is live all the same: ring, selection.
             if find?.fieldHoldsKeyboard == true { return }
-            // A pane woken by a click on its title, a comment or a field: that
-            // is where she is typing, and the ring takes nothing from it.
+            // Something else in the pane may hold the keyboard (its title, a
+            // comment, a field): that is where she is typing, and the ring takes
+            // nothing from it.
             if case .resume = caretOnGoingLive, !clickBroughtPlace,
                paneKeyboard?.isHeldHere == true { return }
             if let window = view.window {
