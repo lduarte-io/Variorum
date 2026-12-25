@@ -1,5 +1,7 @@
 # DRAFT — the tickets this run owes
 
+**APPLIED 2026-12-25:** every ticket is on the board, listed in `notes/plans/fixes/vx-1361-drags-and-doors.md`, TICKETS FILED BY THIS RUN, and in `notes/handoffs/vx-1361-handoff.md`, Tickets filed.
+
 **FILED 2026-12-25 01:54: this draft was filed by the orchestrator, and the numbers are in the run's plan, `notes/plans/fixes/vx-1361-drags-and-doors.md`, TICKETS FILED BY THIS RUN** (items 1 to 13 and 15, 16 are VX-1453 to VX-1467 in the plan's table; item 14 became a line on VX-790 and item 17 a line on VX-1095, which the board already held; the new umbrella is VX-1452). What follows is the draft as it stood.
 
 **Added since the filing (last made level 2026-12-25 10:11, after the last walk; nothing below this block is changed):**

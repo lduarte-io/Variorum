@@ -1,6 +1,6 @@
 # DRAFT — the dated entry for `notes/AppSpecRecord.md`
 
-**DRAFT, not canon. Last made level 2026-12-25 10:10**, with the run after its last walk and after main was merged in (`533a5e92b`). **What its blanks still wait for:** the whole core run's line; the whole Mac target's result in four parts and the normal-host pass; the release archive's line; the independent product read; `Tools/canon-size` at the merge; the PR number, the merge commit and the day; the QUESTIONS number. The orchestrator appends the text below the rule to the end of `notes/AppSpecRecord.md` at the merge moment, on latest main; no `⟨…⟩` may be left in the ledger. If she answers one of the three open questions before then, the first paragraph changes with it.
+**APPLIED 2026-12-25:** the entry below landed at the end of `notes/AppSpecRecord.md`, under its own heading, "VX-1361 — the drags and doors the drag sweep wrote down".
 
 ---
 

@@ -1,6 +1,6 @@
 # DRAFT — the bundle entry for `notes/QUESTIONS.md`, and the correction of #127(f)
 
-**DRAFT, not canon. Last made level 2026-12-25 10:11**, with the run after its last walk and after main was merged in. **No letter moved:** (a) to (v) name the calls they named before, and one is new at the end, (w), P-1361-W3-1 from walk 3a. **Its blanks still wait for** the entry's own number (`#305` was the newest when this was written) and the day. If she answers a question before the merge, her words replace its item. Two texts, both for the merge moment on latest main. PART 1 goes at the end of `notes/QUESTIONS.md` under the next free number (`#NNN` stands here). PART 2 goes under #127, after its item (g). P-1361-B5-4 is not listed: its lines went to VX-1434 and nothing of it was built.
+**APPLIED 2026-12-25:** PART 1 landed at the end of `notes/QUESTIONS.md` as #306, PART 2 under #127, after its item (g).
 
 ---
 

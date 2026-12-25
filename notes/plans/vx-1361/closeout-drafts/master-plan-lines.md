@@ -1,6 +1,6 @@
 # DRAFT — the lines for `notes/DetailedPlanForPhases.md`, `notes/plans/run-finals-ledger.md`, and the mobile parity line
 
-**DRAFT, not canon. Last made level 2026-12-25 10:11**, with the run after its last walk and after main was merged in (`533a5e92b`). **What its blanks still wait for:** the whole core run's line; the whole Mac target's result in four parts and the normal-host pass; the release archive's line; the independent product read; the PR number, the merge commit and the day; the QUESTIONS number. All of it is applied at the merge moment, on latest main, by the merging session.
+**APPLIED 2026-12-25:** part 1 in `notes/DetailedPlanForPhases.md` (the in-flight row retired; the paragraph under "Latest closeout", the outgoing one at the end of `notes/PhaseCloseoutArchive.md`), part 2 at the end of `notes/plans/run-finals-ledger.md`, part 3 in the handoff, the closeout paragraph and the record's entry.
 
 ---
 
