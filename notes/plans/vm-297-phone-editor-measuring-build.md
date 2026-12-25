@@ -2267,7 +2267,7 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 
 #### Session B1b, the builder's record
 
-**NOT DONE YET: everything below that is not marked DONE.** Pieces 1 to 8 are built and have run hosted on a simulator (the closer's turn of 2026-12-25; its record has the lines); piece 9 is session B1c's.
+**Pieces 1 to 8 are DONE: built, and run hosted on a simulator (the closer's two turns of 2026-12-25; its record has the lines and the closing report). Not done here: piece 9, moved to a session of its own.**
 
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:19)
 
@@ -2276,12 +2276,12 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - Piece 2, Record and the seeded notes: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `Measuring/MeasuringRecord.swift`: the stored switch (`VariorumMeasuringRecord`, off until set) and the table by note id, empty until something fills it.
 - Piece 3, the listener, way 1: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringListening.swift` without way 2; put on in `attach(textView:)`, off as the leaving ends. The ear makes each heard change on a copy of the page at once and keeps a bounded account of it (`MeasuringPage.swift`).
 - Piece 4, items 1 to 5, 7 and 8 of 6.2: DONE hosted (written 09:28; compiled 09:45; its tests and its rigs ran and passed 11:46 to 11:49). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift` and STAY: the rigs with and without them read the same (the closer's record).
-- Piece 5, the stops, both layers and both kinds: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46, its test of the gate's question red). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding. Left: test.
+- Piece 5, the stops, both layers and both kinds: DONE hosted (written 09:28; compiled 09:45; its tests green at 12:30, one of them mended). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding.
 - Piece 6, the file: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringRecordFile.swift`, `MeasuringHeader.swift`.
 - Piece 7, what each change costs: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines.
 - Piece 8, from session B1a's closing notes: DONE hosted (written 09:28; compiled 09:45; its tests and its rigs ran and passed 11:46 to 11:49). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), and it STAYS on: its rig is harmless (the closer's record).
-- Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
-- The hosted tests: IN-PROGRESS (written 09:33; compiled 09:45; ran 11:46 to 11:51, one of 254 red): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: DONE, in "Session B1b, the closer's record".
+- Piece 9, the typed comparison in the app: MOVED out of this session (D-30, R-B7); nothing of it was written.
+- The hosted tests: DONE (written 09:33; compiled 09:45; ran 11:46 to 11:51, the one red of 254 mended and green at 12:30): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: DONE, in "Session B1b, the closer's record".
 
 **What was settled while writing** (read from the code; nothing had been compiled or run when it was written):
 
@@ -2430,19 +2430,20 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1b, the closer's record
 
-**NOT DONE YET: everything below that is not marked DONE.** The hosted turn has run (2026-12-25, 11:40 to 11:51); one test of the 254 is red.
+**NOT DONE YET: everything below that is not marked DONE.** Both hosted turns have run (2026-12-25, 11:40 to 11:51 and 12:24 to 12:30); the first turn's one red is mended and shown green in the second.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:42)
 
 - Reading: DONE, in the brief's order, with the diff `e8cf1554c..270ea17f1` whole and the code round each flagged line.
 - The build: DONE. The go-on for builds came at 09:41. Attempt 1 (09:42:58 to 09:43:11) stopped at one error, the second mend below; attempt 2 (09:43:20 to 09:45:19): "** TEST BUILD SUCCEEDED **". Built, nothing run.
-- The mends: two, both compile errors, neither in an editor file (the list below). More only if the turn shows a red.
+- The mends: DONE. Two compile errors, neither in an editor file (the list below), and the red's, in two test files.
 - The product, read from itself, and its three hashes: DONE (09:48), below.
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
 - The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
 - The two decisions: DONE (11:54, read from the rigs, below). The three marked-text overrides STAY; the hearing of the four attribute calls STAYS. No code goes.
-- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced: the test's own construction, no stop was fired. MENDED as ruled in D-34, R-B8 (11:58, built 12:08, not run; below).
-- The rebuild: DONE (12:08:14 to 12:08:31, "** TEST BUILD SUCCEEDED **"); the app's library kept its hash. The short turn: READY (12:09), waiting for the claim's line.
+- The reds: DONE. One, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced to the test's own construction, mended as ruled (D-34, R-B8), green at 12:30.
+- The rebuild: DONE (12:08:14 to 12:08:31, "** TEST BUILD SUCCEEDED **"); the app's library kept its hash.
+- The short turn: DONE (12:24:55 to 12:30:41): "Test run with 23 tests in 4 suites passed after 5.217 seconds."
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
 **The mends** (one line each: the file, the error, what was changed)
@@ -2623,6 +2624,17 @@ The count of tests does not change: 23 in 4 suites.
 
 *What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; 0 executed after one fresh boot (with its five minutes) and one retry; any system prompt or crash window, which nobody answers. A red is read, not repeated. *What it leaves:* the device shut down, the app with the new test bundle over the last, the library and both rig files untouched; one log and one result bundle in `b1b-turn-2`.
 
+#### The short turn, results (2026-12-25, 12:24:55 to 12:30:41; written 2026-12-25 12:31)
+
+On `b-phone-measure` alone, by its id, booted with no window. Step 0: the three hashes equalled the second table. The settle ran 12:25:05 to 12:30:05; the load read 3.20 before the run. One run, 12:30:11 to 12:30:33: **"Test run with 23 tests in 4 suites passed after 5.217 seconds."** By its result bundle: 23 executed, 23 passed, 0 failed, 0 skipped. No halt, nothing repeated. **At the end the device reads `(Shutdown)`, 0 booted (12:30:41).**
+
+- "Test theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach() passed after 0.058 seconds."
+- "Test theSecondLayerPassesAStopInsideTheGatesQuestion() passed after 0.051 seconds." (the first turn's red)
+
+So the second layer is SHOWN at both places where a stop's road was found: with it off, the stop goes past to the test's own handler and the build counts nothing; with it on, the build counts it and the test's handler never hears of it.
+
+*Crash reports:* none of this app's and no host died. Two came from iOS's own `AppIntentsLiveEntityService` (12:30:24 and 12:30:34), as in the turns before. The screen was not looked at.
+
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 
 Verified by the orchestrator, from git, the built product and the simulator's list: the tip level with origin and the tree clean; since the first builder's tip the only code changes are the closer's two mends, in four files under `Measuring/` and two test files, and no editor file, nothing under `App/Variorum/Shared/` or `Sources/`; the D-3 check names no protected path; the second build's log ends "** TEST BUILD SUCCEEDED **"; the product's own `Info.plist` reads `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1); its three hashes, computed again, are the closer's table's; `b-phone-measure` is shut down and nothing of this effort runs. Read by the orchestrator: the closer's record, the turn's script and its helper file as it stands on disk.
@@ -2640,7 +2652,7 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 - **R-B8 — the mend, in the tests alone, with a control, so that the test is known to tell the layer's presence from its absence.** The gate's test keeps its model. Both second-layer tests bind, inside their detached task, a handler of the test's own that only counts, and make their act twice: with the second layer off, the stop must reach the test's handler and the build's count must stand still; with it on, the build's count rises by one and the test's stands still. In the "on" leg the present expectations hold as they are, with the model's own recovery count and the heal behind the stop. The control stands in for a build with the layer taken out: such a build would end the test host at the stop and could put the system's crash window on the shared screen (D-24). No line of the build's code changes, so the app's library keeps its hash; if it does not, nothing runs before the orchestrator is told.
 - **Not shown, and said so in the closing report:** a stop inside the two selection callbacks or the storage's first report. No fire site was found on those roads (session B1a's listing); they are bound the same way, and that is read from the code.
 - **Kept for a later session, not changed now:** one sentence in the record's header saying that its lines are read by their times, since a line is placed when its call ends and stamped when it began; and two findings for whoever reads a sitting's record: marked text can end with none of the three calls made (written as UNKNOWN), and a key typed over marked text can read as "not asked for" where the question named the caret and the replacement took the marked word.
-- **The mend as made, read by the orchestrator line by line (11:59, at `b89792107`; not built yet):** two test files and no line of the build's code. One helper runs an act on the main thread from a detached task under a counting handler of the test's own, with the second layer off or on; both second-layer tests make their act twice through it, each leg on a fresh note. Off: the test's handler counts one and the build's counts stand still. On: the build's desync count and its total rise by one and the test's handler hears nothing. In both legs the model's own recovery count is one and the heal ran; the gate's answer is false. The innermost binding of the seam wins, so no stop in these tests meets the seam's default. The gate's heal is told by the model's second full render, since its page never moves: read from the code by the closer, shown by nothing yet.
+- #### The mend as made, and the short turn (R-B8; written 2026-12-25 11:58, built 12:08, run 12:30), read by the orchestrator line by line (11:59, at `b89792107`; not built yet):** two test files and no line of the build's code. One helper runs an act on the main thread from a detached task under a counting handler of the test's own, with the second layer off or on; both second-layer tests make their act twice through it, each leg on a fresh note. Off: the test's handler counts one and the build's counts stand still. On: the build's desync count and its total rise by one and the test's handler hears nothing. In both legs the model's own recovery count is one and the heal ran; the gate's answer is false. The innermost binding of the seam wins, so no stop in these tests meets the seam's default. The gate's heal is told by the model's second full render, since its page never moves: read from the code by the closer, shown by nothing yet.
 - **The re-run:** one incremental rebuild and one short hosted turn of the four small suites, asked afresh of the stage coordinator. The other four runs are not repeated: their sources and the app's library are unchanged, which the library's hash shows.
 
 ### D-33 — the sessions after B1b, cut again; the hosted turn placed (the orchestrator, 2026-12-25 09:52)
