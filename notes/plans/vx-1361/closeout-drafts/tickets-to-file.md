@@ -1,0 +1,74 @@
+# DRAFT — the tickets this run owes
+
+**DRAFT, written before the run's walks; a walk's finding may change it.** Nothing here is filed: the orchestrator files. A title is public copy the moment it is filed. Each body is the one line under its title.
+
+**How the evidence label was chosen.** *Confirmed* where one function in the code shows the whole fault and it was read again for this draft. *Suspected* where the fault was traced by reading but the screen, the pointer or the system has a part in it and nobody has seen it; the walk row that looks is named, and a sighting turns the label to Confirmed.
+
+**Where they go.** The board snapshot of `b0ee6b1ca` was searched for homes. Two umbrellas fit some of them: VX-1212 (editor and take-panel residuals) and VX-1216 (the test harness). None fits the rest, so they want one new residual umbrella for this run, "Umbrella: VX-1361 residuals — what the drags and doors run found and left", which would also hold VX-1434 and whichever of VX-1354, VX-1404 and VX-1408 she does not add. The three under VX-1216 open only by her rule for harness work (a gate red or blocked because of the harness, or a measured bottleneck), so each is filed as Backlog with that reason.
+
+---
+
+## To file (eleven)
+
+**1. Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays on the page**
+A grip is taken down while it is in hand when its block scrolls off the page (seams hidden), or when the page redraws with fewer blocks (seams shown); the release is never heard, the block does not move and the bar stays up — `notes/plans/vx-1361/ladder-round-1.md` finding 11, `notes/plans/vx-1361/batch-4-grips.md` FOR THE ORCHESTRATOR 3.
+Bug · Suspected (walk row W13 looks) · Editor · **Medium** (scrolling by hand is the only way to carry a block past the fold) · seat VX-1212. Beside the editor seam. One ticket for both cases.
+
+**2. Esc does not cancel the drag of a block's grip in Write, or of a card on the Canvas**
+Both are mouse tracking and not system drags, so Esc goes to whatever holds the keyboard and the release still lands; the way out today is to bring the thing home — `notes/plans/vx-1361/batch-4-grips.md` FOR THE ORCHESTRATOR 2.
+Improvement · Suspected (walk rows W6 and N8 look) · Editor · **Low** · seat VX-1212. New behaviour, beside the editor seam in Write. The Canvas half is Debug-only and could go to VX-38 instead.
+
+**3. Lenses and Compare: a sealed note's grip lights a landing line where the drop is refused**
+`reorderDropLights` never asks whether the note is sealed, on either board; Write asks since VX-1391, with one question — `notes/plans/vx-1361/batch-4-grips.md` FOR THE ORCHESTRATOR 1.
+Bug · Suspected · Takes & Lenses · **Low** · the new umbrella. Cheapest beside VX-1354, which opens the same two grips.
+
+**4. Snippets: the entry box empties before the snippet is made, so a refusal loses what was typed**
+`BlocksAreaView.submit` clears the field and then asks the store; the quick-entry box was cured of the same fault — `notes/plans/vx-1361/batch-5-words.md`, FOR THE ORCHESTRATOR 2.
+Bug · Confirmed (by reading) · Library & sidebar · **Medium** (it loses her words) · the new umbrella.
+
+**5. Exporting a note or a book from its row says nothing, whether it worked or failed**
+The Library row's Markdown and PDF exports and the Bookcase's book export never read the exporter's outcome, so a file that could not be written fails in silence — `notes/plans/vx-1361/batch-5-words.md`, FOR THE ORCHESTRATOR 3.
+Bug · Confirmed (by reading) · Import & export · **Medium** · the new umbrella. The words it should say are VX-1434's neighbours.
+
+**6. A Snippets group opened in the editor offers note-only acts it refuses: Save a Version, Versions, Seal, the word target**
+The note menu hides its other note-only rows on a group and not these; pressing one is answered with a raw refusal — `notes/plans/vx-1361/batch-5-words.md`, FOR THE ORCHESTRATOR 1.
+Bug · Confirmed (by reading) · Editor · **Low** · the new umbrella. Hiding a door changes what is offered; the refusal's words alone are VX-1434's.
+
+**7. The Bookcase: a shelf cannot be dragged to the end of the strip**
+A drop always lands before a name and nothing stands after the last one; Move to End is the road today — `notes/plans/vx-1361/batch-3-bookcase-snippets-drops.md` FOR THE ORCHESTRATOR 3.
+Improvement · Confirmed · Books · **Low** · the new umbrella. The same missing end target as VX-1404, on another surface.
+
+**8. The tag sheets: after a refused change the box still shows the old state**
+Each sheet reads its tags when it opens and again only after a change that lands, so a tag changed elsewhere meanwhile is refused and its box goes on showing what is no longer true — `notes/plans/vx-1361/batch-5-words.md`, FOR THE ORCHESTRATOR 4.
+Bug · Confirmed (by reading, for the block's sheet; the note's sheet by batch 5's trace) · Library & sidebar · **Low** · the new umbrella. *Named in batch 5's record and missing from the plan's own list of owed tickets.*
+
+**9. The test runner's checker reads a test's argument as a skipped test**
+`Tools/assert-tests-ran` counted one skip in a leg with none, because a parameterized case's printed argument begins with the word "skipped"; the result bundle said 0 — `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 5 — THE WINDOW, FIRST HALF", the reading note on F1.
+Bug · Confirmed · Tests & tooling · **Low** · seat VX-1216. It never turned a verdict; it makes a gate line need an explanation.
+
+**10. The operations layer should take its random source when its session is made, as it takes the clock and the ids**
+`FractionalIndex.between` reads the source from its caller's context, so a landing that SwiftUI runs later mints with no test source and an issue is raised outside every test; the pins cannot land a moving shelf through its own drop — O-1361-5 in `notes/plans/fixes/vx-1361-drags-and-doors.md`; `notes/plans/vx-1361/batch-3-bookcase-snippets-drops.md` FOR THE ORCHESTRATOR 10.
+Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. A core line (`Sources/VariorumCore/Operations/`), no behaviour change.
+
+**11. Comments that are no longer true: a SwiftUI drop can be driven in a hosted test, and a parked capture may now hold only tokens**
+Nine files say a `dropDestination` "cannot be driven by a synthetic drag" in the test host, which `SwiftUIDropDrive` does (a drag still cannot be STARTED there); and `AppSession`'s `park(…)` gives a reason, in its comment and its assertion, that the quick note's own test no longer supplies — `notes/plans/vx-1361/ladder-round-2.md` FOR THE ORCHESTRATOR 1; `notes/plans/vx-1361/batch-5-words.md`, FROM THE SECOND SESSION 6.
+Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. The nine: `BookPanelView`, `BookLanes`, `ReorderLineList`, `LaneDropLineTests`, `BookDropFaceTests`, `LaneReorderTests`, `ListLaneRowDropTests`, `EmptyLaneDropTests`, `ChapterDropLineTests`; `LaneDropTrace` and `BookStructureTests` lean on the same sentence and want reading with them. The `AppSession` line is in `Shared/`, so its change brings the phone's suites into a gate.
+
+## Not new tickets: a line on one that exists
+
+| What the run found | The ticket | What to add |
+|---|---|---|
+| A gathering that hides owned notes answers a drop untruly ("Already showing …", "… the gathering shows it now"), and an owned note that lacks its tag still lights the row and is tagged | **VX-388** (Backlog; the same fault, already filed) | This run's half: the row is dark now where the rule is already met. The untrue words are left, and whether such a drop should tag, refuse or say so is hers — `notes/plans/vx-1361/ladder-round-1.md`, FOR THE ORCHESTRATOR 2. **The plan's list owes this as a new ticket; the board already has it** |
+| The Bookcase's outline lights for a picture it can only refuse, now over rows and headers too | **VX-118** | The publishing run took it into its drops batch (that run's `notes/plans/vx-24/with-the-drags-run.md`, on its own branch). Said on the ticket, it survives if that batch is cut |
+| The Book Panel says the three chapter refusals raw; `ChipRefusals.message`'s comment says "never a raw dump" of a table that ends in one | **VX-1434** | Both are its lines; the sweep pin counts them |
+| A press on a resting window's mode row may answer "The open note changed — that request no longer applies." | **VX-1339** and **VX-1401** | Read in the code, never seen (`notes/plans/vx-1361/batch-6-other-window.md`, FOR THE ORCHESTRATOR 4). Batch 6 also offers a truer title for VX-1339: "A window that is not in front shows Takes in its mode row, and its note reads Untitled for a moment when it comes back" |
+| "No driven drag reaches a sidebar drop" is too wide | **VX-375** | Imports dropped on the column have landed on two walks; what no driven drag has reached is a ROW's drop there |
+| If SwiftUI ever cancels a Canvas drag without its end, the card stays displaced, and its light and chip with it | **VX-38** | A known limit, not seen; no road to it found by reading (`notes/plans/vx-1361/batch-4-grips.md`, FOR THE ORCHESTRATOR 7) |
+
+Done already, so nothing to do: the stepped-back "my order" row's false line, on VX-15; the grips' three roads, on VX-1354.
+
+## Read, and not proposed
+
+- **The snippets' own drag type is not declared in the app's plist** (batch 1, item 3). It works because its one reader is the editor's own pasteboard road. No fault met; a SwiftUI target that wanted it would have to declare it.
+- **The pointer's "+" where a drop does nothing** (P-1361-B3-8, P-1361-B2-2). It is a question VX-1232 already left with her, and stands in this run's bundle.
+- **An app-wide pass over raw errors** is VX-1434, filed.
