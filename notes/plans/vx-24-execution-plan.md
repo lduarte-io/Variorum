@@ -1371,6 +1371,18 @@ So 59 of the 104 differ: of the 79 to refuse 53 open; of the 25 to open one is r
 6. *The three places:* yes to each. The order that gives them: the file's text (S-4, JSON, S-1, S-5, S-7), then the number, then the kind, then S-2, S-3 and S-6. A later number's file is not judged by a published file's rules.
 7. *A whole number too long to hold* (`99999999999999999999`, refused today as `notJSON`): `malformed(at: "variorum")`.
 
+**The architect's rulings at the stop (2026-12-25, 01:10).** Part 1's table and proposals are above; each proposal is ruled as follows, and part 2 is built to these.
+
+1. *A Variorum file in another encoding: as proposed.* Where the bytes are not UTF-8, they are read once more as UTF-32 or UTF-16 (by their mark, or by their zero bytes), else a byte to a character. If that text is JSON with a top-level `variorum`, or opens `{"` and is cut short, the file is refused as not UTF-8; anything else stays `notJSON`, so the text format's door is untouched.
+2. *U+0000 in a callout's frame: as proposed, in this run's own files only.* The export read and both imports drop U+0000 from a frame's kind, colour and emoji, as the store's rule does for every text (`StoredText.stripped`), so no file Variorum writes holds one. The gap in `updateBlockPresentation` is not this run's: it is written under "found on the way" as a ticket to file, and no existing file of another surface is edited for it.
+3. *S-6 and a working copy: today's answer stays.* It opens, and the import drops the character.
+4. *Depth.* The Mac refuses a file nested past 512 levels, the file's own object counted, as its decoder does today; the scan holds the same bound, so the answer never depends on which check meets the file first. This is NOT an agreed rule: the reader's page opens such a file. `s4-opens-600-deep.json` is the one row the folder test names as answered differently, by this ruling, and a shared line (both refuse past 512) is proposed to the reader's side in `from-the-reader.md`.
+5. *S-5 and S-6 reach every string of a file,* keys and values, in fields neither side knows too, as the reader's side built them. A trailing comma is refused.
+6. *The three places where rules meet: yes to each.* The order is the proposal's: the file's text (S-4, JSON, S-1, S-5), then the number (S-7), then the kind, then a published file's own lines (S-2, S-3, S-6). So a working copy with a doubled key gets the text's refusal and not its own kind's; a title of only U+0000 is refused; `variorum: 1.5` is a damaged number and not a newer one.
+7. *A number too long for an integer* is `malformed(at: "variorum")`.
+
+PROVISIONAL with their alternatives, to be listed in the record's table: ruling 2 (the alternative: refuse to publish a passage whose frame holds U+0000, naming it) and ruling 4 (the alternative: a decoder of the Mac's own with no bound, so that the Mac opens what the page opens).
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
