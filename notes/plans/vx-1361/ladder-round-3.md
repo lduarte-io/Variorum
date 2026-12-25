@@ -294,6 +294,8 @@ The "no group" sentence needs a library with no snippets group, so the dev store
 
 ## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S FIXES (read from the diffs by the orchestrator, 2026-12-25 01:32; the hosted readings are added when the window has run)
 
+**The hosted readings (added 2026-12-25 01:50):** on the build of `a6f9a5166`, four legs, all green, 2026-12-25 01:42:10–01:48:53: `SnippetsDropTests` alone "✔ Test run with 11 tests in 1 suite passed after 17.787 seconds."; the pins "✔ Test run with 225 tests in 35 suites passed after 144.699 seconds."; the regression list "✔ Test run with 702 tests in 115 suites passed after 208.844 seconds." (700 executed); the Snippets page's own suites "✔ Test run with 36 tests in 9 suites passed after 0.902 seconds.". The old-code leg is owed and recorded in the run's plan when it has run.
+
 No later round reads these fixes, so each is read here against the finding it answers. Read: `git diff 01b5c8ebc HEAD` for `Features/Pool/SnippetsSurface.swift`, `Features/Pool/BlocksAreaView.swift` and `Features/Library/OpenListDrag.swift`, and the test-only commit `a6f9a5166`.
 
 **Finding 1 (a card's older words come back after a drop) — the fix `74ff1f07a`, with `cedae9d65` before the pins.**
