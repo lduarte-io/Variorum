@@ -1869,7 +1869,7 @@ No file under `Sources/` and no existing test changed.
 
 **Not done, first:** the breaks are half run (10:00 to 10:03, then a hold). Nothing hosted has run.
 
-**No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
+**REVERTS STARTING (10:14), one at a time, each a line out of a tracked file, on the committed tree:** `RootView.swift`, then `Workspace/NoteWindowView.swift`, each without its `.publishing(…)` line; restored with `git restore`. The rehearsal folder is in the tree while they run. Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
 
 **The build** (`build-for-testing`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, under the place of 09:41)
 
