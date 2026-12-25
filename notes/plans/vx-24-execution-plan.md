@@ -1790,10 +1790,10 @@ It says which bytes the preview is given. It does not say what a web view draws 
 |---|---|
 | 5. the capability, declared once, and its doors | NOT-STARTED. Design: `.publish`, `.exportWorkingCopy`'s shape, right after it in the five lists |
 | 6. the request and the presenter | NOT-STARTED. Design: `ShellRouter.publishRequest`; `PublishPresenter` in a new file; it refuses in words where the palette or another sheet stands over the take panel |
-| 7. the act and its seam | NOT-STARTED. Design: `Core/Views/PublishAct.swift`, `offer` and `publish`; panels, the one alert and the write behind one value a test hands in |
-| 9. the model and the memory's store | NOT-STARTED. Design: `PublishModel` (`@Observable`), `PublishMemoryStore` (JSON in a `UserDefaults` handed to it; the app hands in `NoteMemoryDefaults.store`) |
-| 8. the preview (its navigation decision pure) and the sheet | NOT-STARTED |
-| 10. every word in `PublishCopy` | NOT-STARTED |
+| 7. the act and its seam | WRITTEN, not compiled (PENDING): `Core/Views/PublishAct.swift`, `offer` and `publish`; panels, the one alert and the write behind one value a test hands in (`PublishAct.Desk`) |
+| 9. the model and the memory's store | WRITTEN, not compiled (PENDING): `PublishModel.swift` (`@Observable`), `PublishMemoryStore.swift` (JSON in a `UserDefaults` handed to it; the app hands in `NoteMemoryDefaults.store`) |
+| 8. the preview (its navigation decision pure) and the sheet | the preview WRITTEN, not compiled (PENDING): `PublishPreview.swift`. The sheet NOT-STARTED |
+| 10. every word in `PublishCopy` | WRITTEN, not compiled (PENDING) |
 | the carried page reaches the app (the reserved fork) | PENDING, the first thing at the first build |
 | the app targets compiled; the headless rehearsal | PENDING, no place before about 09:35 |
 | the hosted list | OWED to the orchestrator |
