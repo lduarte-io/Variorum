@@ -309,12 +309,12 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Its \(confirm.snippets == 1 ? "1 snippet goes" : "\(confirm.snippets) snippets go") to the Trash with it — \(TrashWindow.days) days to put it back."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:174` (templated)
 - `"This group in the full editor — type, split, fan takes"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:254` (tooltip)
 - `"Groups are free-standing — no book or note owns one. A snippet lives in exactly one group; tags are labels it can wear many of."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:266` (tooltip)
-- `"No tags yet — create one in Settings"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:456`
-- `"in \(PoolNaming.title(home))"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:551` (templated)
-- `"Drag into an open editor — a copy with lineage; ⌥ carries the whole fan"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:562` (tooltip)
-- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:705`
-- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:718`
-- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:726` (templated)
+- `"No tags yet — create one in Settings"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:462`
+- `"in \(PoolNaming.title(home))"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:557` (templated)
+- `"Drag into an open editor — a copy with lineage; ⌥ carries the whole fan"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:568` (tooltip)
+- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:725`
+- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:738`
+- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:746` (templated)
 - `"Pool"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:308`, `App/Variorum/Variorum/Features/Pool/PoolSection.swift:105`
 - `"Add to Book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:417`
 - `"add to book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:534`
@@ -1977,7 +1977,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Heading 1"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:78`
 - `"Heading 2"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:79`
 - `"Heading 3"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:80`
-- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:118`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
+- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:124`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
 - `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:775`
 - `"Move Blocks"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:440`
 - `"Split at Newlines"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:608`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:290`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:581`, `Sources/VariorumCore/Operations/Operations+Structural.swift:839`
@@ -3801,17 +3801,17 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"\(base.isEmpty ? "Block" : base).md"` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:113` (templated)
 - `"Exported \(what) to \(url.lastPathComponent)."` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:134` (templated)
 - `"Variorum"` — `App/Variorum/Variorum/Features/Export/PDFExporter.swift:94`
-- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:228` (templated)
-- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:309`
-- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:312`
-- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:320`: words dropped on a Snippets group that has gone
-- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:331`: a file's reason, inside "Skipped: a.md (…)."
-- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:333`: the same, for a failure with no sentence of its own
-- `"dropped text"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:311`: what a piece of dropped text is called among the skipped, where a file has its name, as in "Skipped: dropped text (nothing to import)."
-- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:292` (templated)
+- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:235` (templated)
+- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:316`
+- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:319`
+- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:327`: words dropped on a Snippets group that has gone
+- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:338`: a file's reason, inside "Skipped: a.md (…)."
+- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:340`: the same, for a failure with no sentence of its own
+- `"dropped text"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:318`: what a piece of dropped text is called among the skipped, where a file has its name, as in "Skipped: dropped text (nothing to import)."
+- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:299` (templated)
 - `"Added to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:117` (templated): a drop that landed in a Snippets group
 - `"There is no group to add it to yet \u{2014} make one first."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:119`: a drop on Snippets while it has no group
-- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:298` (templated)
+- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:305` (templated)
 - `"Import"` — `App/Variorum/Variorum/Features/Import/DocumentImporter.swift:258`: the open panel's button
 - `"--- Alternates for this block ---"` — `Sources/VariorumCore/Queries/Export.swift:22`
 - `"take: \"\(label)\""` — `Sources/VariorumCore/Queries/Export.swift:25` (templated)
