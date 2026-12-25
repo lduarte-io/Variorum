@@ -255,7 +255,7 @@ struct SidebarView: View {
     /// Phase 11b (B2): the drop-in import model, created on first drop.
     @State private var importer: ImportModel?
     /// A drag that would import something is held over the column's own drop
-    /// target: the outline stands exactly then (VX-1337).
+    /// target: the outline stands exactly then.
     @State private var importLit = false
     /// The column's height, as laid out — the fit test's input
     /// (`SidebarLayout`). Zero on the first pass, which never compresses.
@@ -495,16 +495,13 @@ struct SidebarView: View {
         .task(id: workspace.titleSubjectsKey) {
             await workspace.observeTitles(session: session)
         }
-        // The library import door: a `.md`/plain-text file, or
-        // words from another app, dropped on the column → new post(s). The
-        // column is lit while its own target holds a drag that would import,
-        // and only then (`PlainImportDrop`): a row dragged in the app carries
-        // its own declared type, which this target refuses. AppKit asks this
-        // target only where no other drop target stands in front of it, so the
-        // Open list's own drops stand only while a row of the list is in
-        // flight (`OpenListDropInFlight`). What landed, or why nothing did, is
-        // said once on the status seam — a receipt or a refusal, with the
-        // seam's lifetime (P-1361-B2-1).
+        // The library import door: a `.md`/plain-text file, or words from
+        // another app, dropped on the column → new post(s), and lit only while
+        // it would import (`PlainImportDrop`). AppKit asks this target only
+        // where no other drop target stands in front of it, so the reorder
+        // drops of the Open list and of the AI section stand only while a row
+        // of their own is in flight. What landed, or why nothing did, is said
+        // once on the status seam (P-1361-B2-1).
         .onDrop(of: PlainImportDrop.types, delegate: PlainImportDrop(lit: $importLit) { providers in
             let model = importer ?? ImportModel(session: session)
             importer = model

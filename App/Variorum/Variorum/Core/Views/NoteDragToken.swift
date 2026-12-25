@@ -9,7 +9,7 @@
 //  the id would be typed into a note's words, or minted as a note or a snippet
 //  by the sidebar's import and the Snippets area. The type is declared in
 //  `VariorumInfo.plist` (`DragTypeDeclarationTests`); `DragPayloadTests` holds
-//  every drag in the app to the same rule.
+//  the app's drags to the same rule and names the ones that still break it.
 //
 
 import Foundation

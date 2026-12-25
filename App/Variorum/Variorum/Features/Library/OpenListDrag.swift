@@ -25,9 +25,9 @@
 //    TARGETED row names the slot BEFORE it: the line at its top, the landing
 //    there (main's landing). An END ZONE under the rows names the last slot
 //    (`OpenListEndZoneDrop`, the same kind of drop; PROVISIONAL P-U2d-2: it
-//    takes the column's bottom padding too, so it is never absent). None of
-//    them stands at rest (`OpenListDropInFlight`): behind the list is the
-//    column's import, which AppKit asks only where nothing stands in front.
+//    takes the column's bottom padding too, so it is never absent). The drops
+//    stand only while a row of the list is in flight (`OpenListDropInFlight`):
+//    behind the list is the column's import.
 //  · THE OPERATION is main's: the drop accepts by type and the system's copy
 //    applies (the source's default) — no move configuration. The dragged row's
 //    own place (its own row, and the row right after it) draws no line, and a

@@ -5,7 +5,7 @@
 //  Phase 11b, Step B2 — the drop-in import faces (the KnownIssues row):
 //  `.md`/plain text dropped on the library mints a new post; dropped on the
 //  pool it lands as scraps in that pool. Everything flows through the
-//  import OPERATIONS (one transaction per gesture, `bulkSegments` inside —
+//  import OPERATIONS (one undo entry per gesture, `bulkSegments` inside —
 //  the same pipeline as paste, so the spacing ruling rides). The dropped
 //  file is a ONE-WAY SOURCE: this model only ever READS the URL — never
 //  writes, never links, never re-opens it (in-place file editing is the
