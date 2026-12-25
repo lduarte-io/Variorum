@@ -116,7 +116,8 @@ struct PublishingExample {
         PlatformPoem.deletedComment, PlatformPoem.deletedBlock, PlatformPoem.deletedLens,
     ]
 
-    func file() throws -> VariorumFile.Published { try Publishing.publish(note, choices).file }
+    func publication() throws -> Publishing.Publication { try Publishing.publish(note, choices) }
+    func file() throws -> VariorumFile.Published { try publication().file }
     func data() throws -> Data { try VariorumFile.data(for: try file()) }
 }
 

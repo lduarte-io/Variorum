@@ -408,7 +408,9 @@ struct PublishingTests {
         try withLibrary(seed: 114) { ops, db, _ in
             let example = try PublishingExample(number, ops, db)
             let page = try ReaderPage(try example.data())
-            let list = try #require(Publishing.inventory(of: try VariorumFile.published(from: try example.data()), from: example.note))
+            let origin = try example.publication().origin
+            let list = try #require(Publishing.inventory(
+                of: try VariorumFile.published(from: try example.data()), origin: origin, from: example.note))
             #expect(list.title == page.title)
             #expect(list.readings == page.readings.map(\.name))
             #expect(list.passages.map(\.passage) == page.passages.map(\.id))
@@ -419,9 +421,9 @@ struct PublishingTests {
                 #expect(entry.takesIn.map { words[$0] } == passage.takes.map(\.text))
                 let frame = entry.callout.map { ["kind": $0.kind, "color": $0.color, "emoji": $0.emoji].compactMapValues(\.self) }
                 #expect(frame == passage.callout)
-                #expect(entry.takesIn.allSatisfy(example.choices.takes.contains))
-                #expect(entry.takesOut.allSatisfy { !example.choices.takes.contains($0) })
-                #expect(Set(entry.takesIn + entry.takesOut) == Set(block.takes.filter { !$0.archived }.map(\.id)))
+                let live = block.takes.filter { !$0.archived }.map(\.id)
+                #expect(entry.takesIn == live.filter(example.choices.takes.contains))
+                #expect(entry.takesOut == live.filter { !example.choices.takes.contains($0) })
             }
         }
     }
@@ -430,7 +432,8 @@ struct PublishingTests {
         try withLibrary(seed: 118) { ops, db, _ in
             let example = try PublishingExample(1, ops, db)
             let data = try example.data(), file = try VariorumFile.published(from: data)
-            let list = try #require(Publishing.inventory(of: file, from: example.note))
+            let origin = try example.publication().origin
+            let list = try #require(Publishing.inventory(of: file, origin: origin, from: example.note))
             #expect(list.passages.map(\.callout) == [nil, BlockPresentation(kind: "callout", color: "blue", emoji: "💡"), nil])
             // The same frame as in the bytes, by a decoder that is not the file's.
             let page = try ReaderPage(data)
@@ -442,13 +445,15 @@ struct PublishingTests {
             other.passages[1].callout = BlockPresentation(kind: "aside", color: nil, emoji: "🌙")
             other.passages[2].callout = BlockPresentation(kind: "callout", color: "sand", emoji: nil)
             let decoded = try VariorumFile.published(from: try VariorumFile.data(for: other))
-            let again = try #require(Publishing.inventory(of: decoded, from: example.note))
+            let again = try #require(Publishing.inventory(of: decoded, origin: origin, from: example.note))
             #expect(again.passages.map(\.callout) == other.passages.map(\.callout))
         }
         try withLibrary(seed: 119) { ops, db, _ in
             // A piece with no callout anywhere.
             let example = try PublishingExample(4, ops, db)
-            let list = try #require(Publishing.inventory(of: try VariorumFile.published(from: try example.data()), from: example.note))
+            let list = try #require(Publishing.inventory(
+                of: try VariorumFile.published(from: try example.data()), origin: try example.publication().origin,
+                from: example.note))
             #expect(list.passages.count == 3 && list.passages.allSatisfy { $0.callout == nil })
         }
     }
@@ -456,7 +461,9 @@ struct PublishingTests {
     @Test func whatIsLeftOutIsCounted() throws {
         try withLibrary(seed: 115) { ops, db, _ in
             let example = try PublishingExample(1, ops, db)
-            let list = try #require(Publishing.inventory(of: try example.file(), from: example.note))
+            let publication = try example.publication()
+            let list = try #require(Publishing.inventory(
+                of: publication.file, origin: publication.origin, from: example.note))
             #expect(list.leftOut == .init(
                 takes: 2, blankTakes: 1, readings: 1, comments: 2, commits: 3, archivedTakes: 1, archivedBlocks: 0,
                 leftBehindBlocks: 0, versions: 0, tags: 4, blockNames: 3, takeLabels: 3, references: 0,
@@ -466,7 +473,8 @@ struct PublishingTests {
             // The poem with its whole history behind it.
             let note = try db.wholeCopy(try WorkedPoem(ops).post)
             let publication = try Publishing.publish(note, Publishing.defaults(for: note))
-            let left = try #require(Publishing.inventory(of: publication.file, from: note)).leftOut
+            let left = try #require(Publishing.inventory(
+                of: publication.file, origin: publication.origin, from: note)).leftOut
             #expect(left.archivedBlocks == 3 && left.leftBehindBlocks == 5 && left.versions == 2)
             #expect(left.takes == 0 && left.readings == 0 && left.references == 2)
             let data = try VariorumFile.data(for: publication.file)
@@ -478,19 +486,89 @@ struct PublishingTests {
         }
     }
 
-    @Test func aListIsMadeOnlyOfTheNoteThePieceCameFrom() throws {
-        let note = note([["One.", "Two."], ["Three."]])
-        let file = try Publishing.publish(note, Publishing.defaults(for: note)).file
-        #expect(Publishing.inventory(of: file, from: note) != nil)
-        var edited = note
-        edited.blocks[0].takes[1].text = "Two, later."
-        #expect(Publishing.inventory(of: file, from: edited) == nil)
-        edited = note
-        edited.blocks.removeLast()
-        #expect(Publishing.inventory(of: file, from: edited) == nil)
-        edited = note
-        edited.blocks.append(File.Block(id: "b9", chosenTake: "t9", defaultTake: "t9", takes: [.init(id: "t9", text: "Four.")]))
-        #expect(Publishing.inventory(of: file, from: edited) == nil)
+    @Test func ofTwoTakesWithTheSameWordsTheTickedOneIsNamed() throws {
+        let note = note([["Hold the door.", "Hold the door."], ["Let it close.", "Let it close.", "", "Let it close."]])
+        for (ticked, first, second): (Set<String>, [[String]], [[String]]) in [
+            (["b0t1", "b1t1"], [["b0t1"], ["b0t0"]], [["b1t1"], ["b1t0", "b1t2", "b1t3"]]),
+            (["b0t0", "b1t0", "b1t3"], [["b0t0"], ["b0t1"]], [["b1t0", "b1t3"], ["b1t1", "b1t2"]]),
+        ] {
+            var choices = Publishing.defaults(for: note)
+            choices.takes = ticked
+            let publication = try Publishing.publish(note, choices)
+            let data = try VariorumFile.data(for: publication.file)
+            let list = try #require(Publishing.inventory(
+                of: try VariorumFile.published(from: data), origin: publication.origin, from: note))
+            #expect(list.passages.map { [$0.takesIn, $0.takesOut] } == [first, second], "ticked: \(ticked.sorted())")
+            #expect(list.leftOut.takes == 5 - ticked.count && list.leftOut.blankTakes == 1)
+            // Which is which is said beside the file and never in it.
+            let bytes = String(decoding: data, as: UTF8.self)
+            #expect(!bytes.contains("b0") && !bytes.contains("b1"))
+        }
+    }
+
+    @Test func theOriginSaysWhatEachPartOfTheFileIs() throws {
+        // Two Lenses of one name, one of them unticked, and a wordless block.
+        let note = note(
+            [["", ""], ["One.", "Two.", "Three."], ["Four."]], lenses: [("Night", [1: 1]), ("Off", [:]), ("Night", [1: 2])])
+        var choices = Publishing.defaults(for: note)
+        choices.takes.remove("b1t0")
+        choices.readings.remove(.lens("l1"))
+        let publication = try Publishing.publish(note, choices)
+        #expect(publication.origin == .init(
+            passages: [.init(block: "b1", takes: ["b1t1", "b1t2"]), .init(block: "b2", takes: ["b2t0"])],
+            readings: [.note, .lens("l0"), .lens("l2")]))
+        #expect(publication.file.readings.map(\.name) == ["Original", "Night", "Night"])
+    }
+
+    @Test func aListIsMadeOnlyWhereTheFileTheOriginAndTheNoteAgree() throws {
+        let note = note([["One.", "Two."], ["", ""], ["Three.", "Four."]], lenses: [("Night", [0: 1]), ("Off", [2: 1])])
+        var choices = Publishing.defaults(for: note)
+        choices.takes.remove("b2t1")
+        choices.readings.remove(.lens("l1"))
+        let publication = try Publishing.publish(note, choices)
+        let (file, origin) = (publication.file, publication.origin)
+        #expect(Publishing.inventory(of: file, origin: origin, from: note) != nil)
+
+        // Another note, or this one edited since.
+        for (says, edit): (String, (inout File.Note) -> Void) in [
+            ("a published take's words", { $0.blocks[0].takes[1].text = "Two, later." }),
+            ("a published take archived", { $0.blocks[0].takes[1].archived = true }),
+            ("a published take gone", { $0.blocks[0].takes.removeLast() }),
+            ("the takes in another order", { $0.blocks[0].takes.swapAt(0, 1) }),
+            ("a published block gone", { $0.blocks.removeLast() }),
+            ("the blocks in another order", { $0.blocks.swapAt(0, 2) }),
+            ("a new block with words", {
+                $0.blocks.append(File.Block(id: "b9", chosenTake: "t9", defaultTake: "t9", takes: [.init(id: "t9", text: "Five.")]))
+            }),
+            ("words in the block that had none", { $0.blocks[1].takes[1].text = "Six." }),
+            ("a published Lens gone", { $0.lenses.removeFirst() }),
+        ] {
+            var edited = note
+            edit(&edited)
+            #expect(Publishing.inventory(of: file, origin: origin, from: edited) == nil, "\(says)")
+        }
+
+        // Another file.
+        for (says, edit): (String, (inout File.Published) -> Void) in [
+            ("a take's words", { $0.passages[0].takes[1].text = "Two " }),
+            ("the words of the take left out", { $0.passages[1].takes[0].text = "Four." }),
+            ("a take more", { $0.passages[1].takes.append(.init(id: "p2b", text: "Four.")) }),
+            ("a take fewer", { $0.passages[0].takes.removeLast() }),
+            ("a passage more", { $0.passages.append(.init(id: "p3", takes: [.init(id: "p3a", text: "")])) }),
+            ("a passage fewer", { $0.passages.removeLast() }),
+            ("a reading more", { $0.readings.append(.init(id: "r3", name: "Off", picks: ["p1": "p1a"])) }),
+            ("a reading fewer", { $0.readings.removeLast() }),
+        ] {
+            var other = file
+            edit(&other)
+            #expect(Publishing.inventory(of: other, origin: origin, from: note) == nil, "\(says)")
+        }
+
+        // The origin of other ticks on the same note.
+        choices.takes = ["b0t0", "b0t1", "b2t1"]
+        let other = try Publishing.publish(note, choices)
+        #expect(Publishing.inventory(of: file, origin: other.origin, from: note) == nil)
+        #expect(Publishing.inventory(of: other.file, origin: other.origin, from: note) != nil)
     }
 
     // MARK: - No row

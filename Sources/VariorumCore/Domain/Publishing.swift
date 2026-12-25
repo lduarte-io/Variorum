@@ -9,9 +9,9 @@ import Foundation
 ///
 /// The road a sheet takes: `defaults(for:)` when it opens, `publish(_:_:)` on
 /// every change (its notices are what to say before anything is saved),
-/// `VariorumFile.data(for:)` for the bytes, and `inventory(of:from:)` over the
-/// piece decoded from those bytes for the list of what is in the file and what
-/// is left out.
+/// `VariorumFile.data(for:)` for the bytes, and `inventory(of:origin:from:)`
+/// over the piece decoded from those bytes for the list of what is in the file
+/// and what is left out.
 ///
 /// The ids that value gives are what the choices name, and they are numbered at
 /// each read. So choices belong to the one value they were made on: a note read
@@ -61,7 +61,7 @@ public enum Publishing {
     /// not offered.
     public static func defaults(for note: VariorumFile.Note) -> Choices {
         Choices(
-            readings: Set([.note] + note.lenses.map { Source.lens($0.id) }),
+            readings: Set(offeredReadings(of: note)),
             takes: Set(note.blocks.flatMap(offered).filter(hasWords).map(\.id)))
     }
 
@@ -71,6 +71,24 @@ public enum Publishing {
         public let file: VariorumFile.Published
         /// In note order, then reading by reading.
         public let notices: [Notice]
+        public let origin: Origin
+    }
+
+    /// What of the note each part of a published piece is, in the file's order
+    /// and by the note's ids. The ticks decide it and nothing in the file says
+    /// it, so it is handed on beside the file and never written into one.
+    public struct Origin: Equatable, Sendable {
+        public struct Passage: Equatable, Sendable {
+            public let block: String
+            /// One for each take of the passage, in its order.
+            public let takes: [String]
+        }
+
+        /// One for each passage.
+        public let passages: [Passage]
+        /// One for each reading. Two readings may go out under one name; these
+        /// tell them apart.
+        public let readings: [Source]
     }
 
     /// Something the published piece does that the ticks alone do not say. None
@@ -151,7 +169,7 @@ public enum Publishing {
 
         // Ids are counted over what is published, so nothing in the numbering
         // says that something was left out.
-        let sources = ([.note] + note.lenses.map { Source.lens($0.id) }).filter(choices.readings.contains)
+        let sources = offeredReadings(of: note).filter(choices.readings.contains)
         let noteReadingName = StoredText.stripped(choices.noteReadingName)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         var read: [(source: Source, takes: [String])] = []
@@ -192,7 +210,10 @@ public enum Publishing {
                         })
                 },
                 readings: readings),
-            notices: notices)
+            notices: notices,
+            origin: Origin(
+                passages: passages.map { Origin.Passage(block: $0.block.id, takes: $0.takes.map(\.id)) },
+                readings: sources))
     }
 
     /// A block that goes out, with its ticked takes in fan order.
@@ -217,6 +238,11 @@ public enum Publishing {
         if choices.readings.contains(.note), StoredText.isBlank(choices.noteReadingName) {
             throw .noteReadingWithoutName
         }
+    }
+
+    /// The readings a note offers: its own, then its Lenses in order.
+    private static func offeredReadings(of note: VariorumFile.Note) -> [Source] {
+        [.note] + note.lenses.map { .lens($0.id) }
     }
 
     /// The takes a block offers a reader: the live ones, in fan order.
@@ -294,48 +320,56 @@ extension Publishing {
     }
 
     /// The list, made from the piece as it stands in the file (decode the bytes
-    /// first) and the working copy it came from. The two are matched by order
-    /// and words, for the file holds none of the working copy's ids. Of two
-    /// takes of a block with the same words, one of them published, the earlier
-    /// is the one named as in the file.
+    /// first), the origin the publishing act handed on, and the note that was
+    /// published.
     ///
-    /// Nil when the piece was not made from this note, as after an edit.
+    /// The origin alone says which take of the note a published one is. No take
+    /// is looked for by its words: of two that read the same, the one that was
+    /// ticked is the one named. The file is then held against the note by it,
+    /// so whatever is listed as in the file was found there, word for word.
+    ///
+    /// Nil where the three do not agree: the file has other passages, takes or
+    /// readings than the origin says, or a take with other words; or the note
+    /// is not the one published, having words where the origin names nothing,
+    /// or not having what it names. The origin's ids are the note's at one read,
+    /// as the choices' are, so the note has to be the value `publish` was given:
+    /// one read again can agree by chance.
     public static func inventory(
-        of file: VariorumFile.Published, from note: VariorumFile.Note
+        of file: VariorumFile.Published, origin: Origin, from note: VariorumFile.Note
     ) -> Inventory? {
+        guard file.passages.count == origin.passages.count, file.readings.count == origin.readings.count,
+              origin.readings == offeredReadings(of: note).filter(origin.readings.contains)
+        else { return nil }
         var passages: [Inventory.Passage] = []
         var blankBlocks: [String] = []
-        var takes = 0, blankTakes = 0
-        var rest = file.passages[...]
+        var left: [VariorumFile.Take] = []
+        var rest = Array(zip(file.passages, origin.passages))[...]
         for block in note.blocks {
             let live = offered(block)
-            guard live.contains(where: hasWords) else {
+            guard let (passage, source) = rest.first, source.block == block.id else {
+                if live.contains(where: hasWords) { return nil }
                 blankBlocks.append(block.id)
                 continue
             }
-            guard let passage = rest.popFirst() else { return nil }
-            var unmatched = passage.takes[...]
-            var takesIn: [String] = [], takesOut: [String] = []
-            for take in live {
-                if let next = unmatched.first, next.text.utf8.elementsEqual(take.text.utf8) {
-                    unmatched.removeFirst()
-                    takesIn.append(take.id)
-                } else {
-                    takesOut.append(take.id)
-                    if hasWords(take) { takes += 1 } else { blankTakes += 1 }
-                }
-            }
-            guard unmatched.isEmpty else { return nil }
+            rest.removeFirst()
+            let named = Set(source.takes)
+            let takesIn = live.filter { named.contains($0.id) }, takesOut = live.filter { !named.contains($0.id) }
+            guard takesIn.map(\.id) == source.takes, passage.takes.count == takesIn.count,
+                  zip(passage.takes, takesIn).allSatisfy({ $0.text.utf8.elementsEqual($1.text.utf8) })
+            else { return nil }
+            left += takesOut
             passages.append(Inventory.Passage(
-                passage: passage.id, block: block.id, callout: passage.callout, takesIn: takesIn, takesOut: takesOut))
+                passage: passage.id, block: block.id, callout: passage.callout, takesIn: takesIn.map(\.id),
+                takesOut: takesOut.map(\.id)))
         }
-        guard rest.isEmpty, file.readings.count <= note.lenses.count + 1 else { return nil }
+        guard rest.isEmpty else { return nil }
 
         let everyTake = note.blocks.flatMap(\.takes)
         return Inventory(
             title: file.title, passages: passages, readings: file.readings.map(\.name), blankBlocks: blankBlocks,
             leftOut: LeftOut(
-                takes: takes, blankTakes: blankTakes, readings: note.lenses.count + 1 - file.readings.count,
+                takes: left.count(where: hasWords), blankTakes: left.count { !hasWords($0) },
+                readings: note.lenses.count + 1 - file.readings.count,
                 comments: note.blocks.reduce(0) { $0 + $1.comments.count },
                 commits: everyTake.reduce(0) { $0 + $1.commits.count },
                 archivedTakes: everyTake.count(where: \.archived),

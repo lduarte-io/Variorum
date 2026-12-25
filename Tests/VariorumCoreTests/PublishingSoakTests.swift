@@ -109,11 +109,15 @@ struct PublishingSoakTests {
                 }
             }
 
-            let list = try #require(Publishing.inventory(of: file, from: note), "seed \(seed): the list")
+            let list = try #require(Publishing.inventory(
+                of: try File.published(from: data), origin: publication.origin, from: note), "seed \(seed): the list")
             let texts = Dictionary(uniqueKeysWithValues: note.blocks.flatMap(\.takes).map { ($0.id, $0.text) })
             #expect(list.passages.map { $0.takesIn.map { texts[$0] } } == file.passages.map { $0.takes.map(\.text) }, "seed \(seed)")
             #expect(list.passages.map(\.callout) == file.passages.map(\.callout), "seed \(seed): the frames")
             let live = note.blocks.filter { !list.blankBlocks.contains($0.id) }.flatMap(\.takes).filter { !$0.archived }
+            // By id, so a copy of a take's words is never named in its place.
+            #expect(Set(list.passages.flatMap(\.takesIn)) == Set(live.map(\.id)).intersection(choices.takes), "seed \(seed): in")
+            #expect(Set(list.passages.flatMap(\.takesOut)) == Set(live.map(\.id)).subtracting(choices.takes), "seed \(seed): out")
             #expect(
                 list.leftOut.takes + list.leftOut.blankTakes == live.count { !choices.takes.contains($0.id) }, "seed \(seed): left out")
             #expect(list.leftOut.readings == note.lenses.count + 1 - choices.readings.count, "seed \(seed): readings left out")

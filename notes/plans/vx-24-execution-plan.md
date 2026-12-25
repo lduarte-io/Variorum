@@ -1152,7 +1152,7 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The format fixes' record
 
-**PIECES 1 AND 2 DONE, PIECE 3 AT ITS FORK (2026-12-24, 23:58).** Not done: piece 3, whose proposal is below and of which nothing is built. Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below).
+**PIECES 1 AND 2 DONE, PIECE 3 BEING BUILT AS RULED (2026-12-25, 00:05).** Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below).
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -1160,10 +1160,12 @@ The first is new. The second to the sixth are the import's and export's existing
 |---|---|
 | 1. an archived take never reaches Publish (finding 1) | DONE (`2e6e8f8a5`, its tests' last edit in the commit after): `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`; `PublishingReadTests.swift` (new) and one test in `PublishingTests.swift`; red twice, then green, below |
 | 2. the list names each callout frame that goes out (finding 8) | DONE (`870f84019`, its tests' last edit in the commit after): `Inventory.Passage.callout`; the ticks files' line and the check's in `Support/PublishingTicks.swift`; one new test and four wider ones; red, then green, below |
-| 3. the list never infers a take from its words (finding 11) | NOT STARTED: the proposal is below and waits for the ruling |
+| 3. the list never infers a take from its words (finding 11) | WRITTEN as ruled, not compiled: `Publication.origin`, `inventory(of:origin:from:)`, three tests and the soak held by ids. PENDING: the red runs, then the green |
+| the two cases of `theCheckFindsWhatDoesNotHold` not shown red | PENDING: with F, below |
+| the memo's three sentences | NOT STARTED |
 | the whole core package · the MCP target | OWED, below |
 
-**No revert is in flight.**
+**Two reverts are in flight, F and G:** `Sources/VariorumCore/Domain/Publishing.swift` (F: the list matches takes by their words, as before) and `Tests/VariorumCoreTests/Support/PublishingTicks.swift` (G: the check does not compare the frame). Restore both with `git restore --staged --worktree`. Then H, in `Publishing.swift` alone: the list without the conditions that make it nil.
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
