@@ -175,8 +175,9 @@ struct PublishDoorTests {
 
         let edition = try Publishing.edition(of: PublishValue.poem, Publishing.defaults(for: PublishValue.poem))
         #expect(Copy.inTheFile(edition.inventory) == "The title \u{00B7} 3 passages \u{00B7} 6 takes \u{00B7} 2 readings")
-        #expect(Copy.leftOut(edition.inventory.leftOut) == "1 blank take \u{00B7} the book and every other note",
-                "a count of nothing is left off")
+        #expect(Copy.leftOut(edition.inventory.leftOut)
+            == "1 blank take \u{00B7} 3 block names \u{00B7} the book and every other note",
+            "a count of nothing is left off")
     }
 
     /// Everything a note can hold that stays behind, by its number; and each

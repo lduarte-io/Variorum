@@ -172,7 +172,8 @@ private struct PublishReadings: View {
     }
 
     private func row(_ reading: Publishing.Source, place: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let offersRename = reading == .note && !renaming
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
             PublishTick(
                 isOn: model.isTicked(reading), held: model.opens(reading) ? Copy.openingHeld : nil,
                 name: shownName(reading, place: place), set: { model.set(reading, ticked: $0) })
@@ -185,11 +186,11 @@ private struct PublishReadings: View {
                     .lineLimit(1)
                     .layoutPriority(1)
             }
-            Text("\u{00B7} \(reading == .note ? Copy.noteReading : Copy.lensReading)")
+            Text("\u{00B7} \(reading == .note ? Copy.noteReading : Copy.lensReading)\(offersRename ? " \u{00B7}" : "")")
                 .font(tokens.small)
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
-            if reading == .note, !renaming {
+            if offersRename {
                 Button(tokens.chromeLabel(Copy.rename)) {
                     nameBefore = model.name(of: .note)
                     renaming = true
@@ -273,7 +274,8 @@ private struct PublishPassageView: View {
             ForEach(passage.takes, id: \.id) { take in
                 PublishTakeCard(model: model, passage: passage, take: take, tokens: tokens)
             }
-            ForEach(model.face?.notices[passage.id] ?? [], id: \.self) { notice in
+            // By place: two Lenses of one name can be said the same thing.
+            ForEach(Array((model.face?.notices[passage.id] ?? []).enumerated()), id: \.offset) { _, notice in
                 PublishNotice(tokens: tokens, words: notice)
             }
         }
