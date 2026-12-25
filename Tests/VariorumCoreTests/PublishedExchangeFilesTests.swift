@@ -115,6 +115,8 @@ struct PublishedExchangeFilesTests {
                 ({ $0.passages[0].takes[0].text += " " }, "take 1, ticked, “A moth rests on the timetable.”"),
                 ({ $0.passages[0].takes.swapAt(0, 1) }, "take 1, ticked, “A moth rests on the timetable.”"),
                 ({ $0.passages[1].callout = nil }, "passage 2's callout"),
+                ({ $0.passages[1].callout?.color = "sand" }, "passage 2's callout"),
+                ({ $0.passages[0].callout = BlockPresentation() }, "passage 1 has no callout"),
                 ({ $0.readings[1].picks["p1"] = "p1a" }, "the reading “Night”, ticked"),
                 ({ $0.opening = "r2" }, "the file opens on “Morning”"),
                 ({ $0.readings[1].name = "Old" }, "the reading “Old”, unticked"),

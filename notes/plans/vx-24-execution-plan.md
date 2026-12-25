@@ -1152,18 +1152,18 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The format fixes' record
 
-**OPEN (2026-12-24).** Not done, and not this builder's to run: the whole core package and the MCP target (both OWED, commands below). Piece 3 waits for the ruling on its fork. Every claim below is PENDING until its row says otherwise.
+**PIECES 1 AND 2 DONE, PIECE 3 AT ITS FORK (2026-12-24, 23:58).** Not done: piece 3, whose proposal is below and of which nothing is built. Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below).
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
 | 1. an archived take never reaches Publish (finding 1) | DONE (`2e6e8f8a5`, its tests' last edit in the commit after): `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`; `PublishingReadTests.swift` (new) and one test in `PublishingTests.swift`; red twice, then green, below |
-| 2. the list names each callout frame that goes out (finding 8) | WRITTEN, not compiled: `Inventory.Passage.callout`; the ticks files' line and the check's; one new test and three wider ones. PENDING: the red run, then the green |
-| 3. the list never infers a take from its words (finding 11) | NOT STARTED: its proposal is written here, then the turn ends for the ruling |
+| 2. the list names each callout frame that goes out (finding 8) | DONE (`870f84019`, its tests' last edit in the commit after): `Inventory.Passage.callout`; the ticks files' line and the check's in `Support/PublishingTicks.swift`; one new test and four wider ones; red, then green, below |
+| 3. the list never infers a take from its words (finding 11) | NOT STARTED: the proposal is below and waits for the ruling |
 | the whole core package · the MCP target | OWED, below |
 
-**Two reverts are in flight, D and E:** `Sources/VariorumCore/Domain/Publishing.swift` (D: the list carries no frame) and `Tests/VariorumCoreTests/Support/PublishingTicks.swift` (E: the ticks files name none). Restore both with `git restore --staged --worktree`.
+**No revert is in flight.**
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
@@ -1178,20 +1178,81 @@ The first is new. The second to the sixth are the import's and export's existing
 | 23:51 | A: the publishing read hands back the promoted copy | "✘ Test run with 32 tests in 2 suites failed after 1.444 seconds with 12 issues." | `anArchivedTakeIsNeverOfferedWhereTheNoteStillShowsIt` (the archived take is offered, ticked and sent: the bytes hold its words), `whereTheTakeItShowsIsBlankTheBlockIsNoPassage`, `aNoteWithSuchABlockCannotBeWrittenAsAWorkingCopy`, `noTakeAnywhereInTheNoteIsMadeLive` |
 | 23:51 | B: no refusal in `publish`; C: the publishing read without its comments (two files, one build) | "✘ Test run with 32 tests in 2 suites failed after 1.404 seconds with 9 issues." | B: `anArchivedTakeIsNeverOfferedWhereTheNoteStillShowsIt` (a passage left out and published without it), `blocksWhoseEveryTakeIsArchivedAreNamedBeforeATickIsAskedFor`, `noTakeAnywhereInTheNoteIsMadeLive`. C: `aNoteWithNoSuchBlockIsReadAsItsWorkingCopyIs`, `whatIsLeftOutIsCounted` |
 | 23:52 | piece 1 as committed; the eleven suites of the working copy and the published file | "✔ Test run with 141 tests in 11 suites passed after 26.063 seconds." | none; one skipped, the test of the reader's folder, which runs only when it is given one |
+| 23:54 | D: the list carries no frame (`Publishing.swift`); E: the ticks and the check as they were before this unit (`Support/PublishingTicks.swift`) | "✘ Test run with 72 tests in 6 suites failed after 2.118 seconds with 116 issues." | D: `theListNamesEachCalloutFrameThatGoesOut`, `theListAgreesWithTheBytesItemByItem`, the soak (105 of the 116). E: `eachExampleIsWrittenWithItsTicksItsCheckAndItsHash` |
+| 23:57 | the exchange files written to a scratch folder and compared with the ones exchanged | "✔ Test run with 4 tests in 1 suite passed after 0.766 seconds." | none. All eight `.json` files are the same bytes as in `vx-24-examples/`, which was not written to |
+| 23:58 | pieces 1 and 2 as committed; the eleven suites | "✔ Test run with 142 tests in 11 suites passed after 28.094 seconds." | none; the same one skipped |
 
-`aTakeBroughtBackIsOfferedAgain` passes with A in place too: it shows the way out of the refusal and is no pin of the fault.
+`aTakeBroughtBackIsOfferedAgain` passes with A in place too: it shows the way out of the refusal and is no pin of the fault. Two cases were added to `theCheckFindsWhatDoesNotHold` after the red run and were not shown red: a frame of another colour, and a frame on a passage that has none, each caught by the check.
 
 **OWED, the orchestrator's to run in a place of their own**
 
 - the whole core package: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`, whose second half is the MCP target; alone, that target is `nice -n 10 swift test -j 4 --filter VariorumMCPTests`.
-- No compile of the app targets is owed for piece 1: no file under `App/` calls `Publishing`, `Queries.workingCopy` or `Queries.noteForPublishing` (searched).
+- No compile of the app targets is owed for pieces 1 and 2: no file under `App/` calls `Publishing` or `Queries.noteForPublishing`, and the one call of `Queries.workingCopy` there (`VariorumFileImportTests.swift`) keeps its signature (searched, not compiled).
 
 **PROVISIONAL calls** (each with its alternative)
 
 | Id | Built | The alternative |
 |---|---|---|
 | P-24-F-1 | Publish stops on a passage whose every take is archived and which the note still shows, naming it (§6, the fourth call) | Publish without the passage, with a notice for it in the list of what is left out |
-| P-24-F-2 | Only a block with NO live take stops the act. One that has a live take and shows an archived one all the same is as before: published from its live takes, with the notice that the note's own reading reads another take there; or, where every live take is blank, no passage and the notice `blankBlock`. Sync puts such a block's default right when it lands, so no library should keep the state | Stop on every block that shows an archived take with words: one condition less in `publish`, and a name for the refusal that fits both |
+| P-24-F-2 | Only a block with NO live take stops the act, as this section's brief has it. One that has a live take and shows an archived one all the same is as before: published from its live takes, with the notice that the note's own reading reads another take there; or, where every live take is blank, no passage and the notice `blankBlock`. Sync puts such a block's default right when it lands, so no library should keep the state | Stop on every block that shows an archived take with words: one condition less in `publish`, and a name for the refusal that fits both |
+
+**What was found on the way**
+
+- *A block with no live take is rarer than this section, and the call as it was told to her (§6), say.* Both have it that two devices which each archive another take leave the block so for a while. As `Sync/Repairs.swift` reads, the repair runs in the same transaction that lands the second device's rows (`runPostApplyRepairs`), so a library is never seen between the two. The acts that archive or delete a take refuse a block's last live one (I10), and the schema allows the state. The fault and its cure stand: the export code has always had an answer for the state, and that answer sent archived words. But she would meet the stop only in a library that came by the state some other way. The new test's comment says it as the code has it.
+- *The memo is behind the code by two lines* (its wording is not this unit's): §6's refused choices do not name `everyTakeArchived`, and what the list says does not name the callout frame.
+- *The exchange folder's ticks and check files are one line behind.* Written again, three of the examples and the edited one gain "passage 2's callout: kind “callout”, colour “blue”, emoji “💡”" among what is in the file, and the check says the same words. No `.json` and no hash changes.
+
+**What the publish sheet's batch needs to know, changed by pieces 1 and 2** (over batch 3's list, §6f; piece 3 adds to it)
+
+1. *The read is `Queries.noteForPublishing(_:postID:)`* and never `Queries.workingCopy`. Keep the value the sheet opened on.
+2. *One refusal more:* `everyTakeArchived(blocks:)`, in note order. It is thrown from the moment the sheet opens, with nothing the author did wrong, and no tick answers it. The sentence is the sheet's: it names the passage by its words (`shownTake`), and says to bring a take back.
+3. *The list names each callout frame:* `Inventory.Passage.callout`, as the file holds it. The colour is a token's name.
+
+**Piece 3: the proposal, for the ruling** (nothing of it is built)
+
+*The fault, traced in the source.* `inventory(of:from:)` walks a block's live takes in fan order and gives each published take to the first one whose words are equal. Of two takes that both read "Hold the door.", the second alone ticked, the first is named as in the file and the second as left out. The bytes are right; the list is not.
+
+*What the publishing act hands on: a field of `Publication`.* `publish` already knows it while it builds the file, and hands it on beside the file and the notices:
+
+```swift
+public struct Publication {
+    public let file: VariorumFile.Published
+    public let notices: [Notice]
+    /// What of the note each part of `file` is, by the note's ids, in the file's order.
+    public let origin: Origin
+}
+public struct Origin: Equatable, Sendable {
+    public struct Passage: Equatable, Sendable {
+        public let block: String
+        public let takes: [String]    // one for each take of the published passage, in its order
+    }
+    public let passages: [Passage]
+    public let readings: [Source]     // one for each published reading, in its order
+}
+```
+
+*`inventory`'s new signature:*
+
+```swift
+public static func inventory(
+    of file: VariorumFile.Published, origin: Origin, from note: VariorumFile.Note
+) -> Inventory?
+```
+
+`file` stays the piece decoded from the bytes. The list is made from `origin` and held against the file and the note. It is nil unless all of these hold: the file has as many passages as `origin`, and each as many takes; each origin block is the note's, in note order, and each origin take is a live take of it, in fan order; each published take's bytes are its source take's; every block of the note that is not in `origin` has no live take with words; the file has as many readings as `origin`, each a Lens of the note or the note itself. Nothing is chosen by words anywhere.
+
+*Why it takes `origin` and not the whole `Publication`:* with the publication in hand the function could read `publication.file` where it has to read the decoded bytes, and the list would then vouch for a value nobody opened.
+
+*Why the readings are in it* (one line more than the brief asks): two readings may go out under one name, and the sheet's mark "no reading picks it" (finding 12) is worked out reading by reading. With `readings` the sheet knows which reading each one is without going by name. It can be left out; the count check then stays as it is today.
+
+*What moves:* no call of `publish` (its answer gains a field, and nothing else builds a `Publication`). Eleven calls of `inventory`, all in tests: ten in `PublishingTests.swift`, one in `PublishingSoakTests.swift`; `PublishingExample` gains `publication()` beside `file()`. None in the app.
+
+*What it cannot tell:* a note read again whose takes have moved by one, where two takes of a block have the same words. The ids then name the neighbour. It is the rule the choices already have (they belong to the one value they were made on), and the doc comment would say it of `origin` too.
+
+*The other shapes, and why not:*
+
+- *A value of its own,* `publish` answering a pair: 44 calls of `publish` in the tests move, for the same knowledge.
+- *The list as a method of the publication, which keeps the note inside it* (`publication.inventory(of: decoded)`): the case above could not arise, since no other note could be handed in. But the value named for what goes out would then hold every comment, commit and archived take, and it is the value the sheet passes around.
 
 ## 7. Ledger
 

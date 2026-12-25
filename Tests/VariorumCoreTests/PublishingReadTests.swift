@@ -16,11 +16,12 @@ struct PublishingReadTests {
     /// A note of three blocks whose middle one has two takes, both archived;
     /// `shown` is the one the note goes on showing.
     ///
-    /// The statuses are written to the rows because no operation makes this
-    /// state: each refuses to archive a block's last live take (I10). A library
-    /// can hold it all the same. Two devices each archive another take of the
-    /// block, and until sync's repair brings one back (SyncSpec §7) none is live
-    /// and the slot shows the block's default.
+    /// The statuses are written to the rows because no act of the app leaves
+    /// them so. Every operation refuses to archive a block's last live take
+    /// (I10), and where two devices each archive another one, sync's repair
+    /// brings a take back in the transaction that lands them (SyncSpec §7). The
+    /// schema allows the state, though, and every read has an answer for it: the
+    /// slot shows the block's default. Publishing has to have one too.
     private func post(showing shown: String, _ ops: Operations, _ db: AppDatabase) throws -> String {
         let post = try ops.createPost(title: "Kettle").id
         try ops.newBlock(in: post, text: "The kettle is on.")
