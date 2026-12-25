@@ -19,6 +19,11 @@ in the gate line, the ready line and her handoff; no line calls a red run green.
 stage holder read it so too. Main's products were built for it in the main checkout and their folder is removed.
 No code line changed: the tested code is `f7224be80`, and the phone's Release compile stands.
 
+*What the gate line must say of the speed leg, in one line:* the iOS 27.0 run is red and is called red; main's own
+products at `909921d0f` are red there by the same test with the same reads; the leg is green on the planned iOS
+26.2 device; the ticket is VM-299; and reading the planned gate as standing beside that red is a call made for
+her while she was away, hers to reverse. *Her questions page was read by nobody in the twelfth lead's seat.*
+
 *What is left, in order* (the stage holder's list of 09:44; no stage and no build is needed for any of it, and
 nothing outside `notes/` may change from here):
 1. **The tickets** (the working file below, its table): VM-299 is filed and is named in the gate line; the rest
