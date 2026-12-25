@@ -196,3 +196,29 @@ The app is the one in `vx1361-b3`, or a copy of it. Two windows as in walk 2: th
 | # | Drag | What each outcome means |
 |---|---|---|
 | R1 | One Open row dragged out over the note's text or the margin and let go; then the SAME row, after a hover off the list and back, dragged down one place and dropped | The line stands and the row moves: that list is not touched by this. **No line and no move: a regression of this run** (round 1, finding 1), to fix before the merge. A line and no move, or a move and no line: say which |
+
+## UNIT 2 — the run's own work that leaned on a payload being made at every drag — **NOT COMPILED, NOT RUN**
+
+### LIVE STATUS
+
+**Not done (said first):** nothing of this unit has been compiled, run or read off screen, and nothing of it is in `App/` yet: the hosted legs of tonight's fix read the app's sources from this worktree while they run, so its code waits for the orchestrator's word as text and patches.
+
+| Piece | State |
+|---|---|
+| The trace, three surfaces | DONE, by reading |
+| The seam, the pins, the fix | planned below as text; into `App/` at the orchestrator's word, in that order, a commit each |
+| Compile, the pins off screen before and after, the build | wait for the orchestrator's word |
+
+**Test files this unit touches, named first:** `OpenListDragTests.swift` · `SidebarImportDropTests.swift` (one call's spelling) · `MCPTrailTests.swift` · `BookcaseDragFaceTests.swift` · `DragPayloadTests.swift`.
+
+### THE TRACE
+
+| Surface | Where the record is set and cleared | What stands on it | A repeated drag here | On main (`6ad788f43`) |
+|---|---|---|---|---|
+| **(a) the Open list** | set by `began` in the payload's closure (`SidebarView.openRow`), nowhere else; cleared by the session's end and by a drop | the halves, the row's own drop and the end zone (`OpenListDropInFlight`), the halves' hits, the line | **no target of the list's stands: no line, and the drop does not land.** The column's import behind them takes no such token | the targets always stood, and a drop acts on its token: it landed, with no line |
+| **(b) the AI section's rows** | set by `began` in `beginDrag()`, the payload; cleared the same two ways | both halves (`if drag.inFlight(in:)`), the line | **the same: no line, no landing** | the halves always stood: it landed, with no line |
+| **(c) the Bookcase's books and shelves** | set by `ShelfViewModel.beginDrag` in the payload, and by every other window's announcement; never cleared, only replaced | the lights of the shelves' names, "starred", the panel's rows and the section headers; not the drops, which act on their token | the same thing again is right. A, then B, then A again is judged as B | the same rule on the same record, so A, B, A in one window was wrong there too |
+
+**(a) and (b): agreed.** Both are regressions of this run, by `3ab99fd65` and `3614d5e5a`: the targets were made to stand only on a record that a repeated drag does not set. `OpenListDropDoor.perform`'s own doc says a drop never depends on the drag having been seen to begin; since those two commits it did.
+
+**(c): agreed in part.** Within one window it is as old as the rule. **What this run added is the case across two windows:** a board now hears what another window drags (batch 3), so A here, B in the other window, A here again is judged as B, where on main this window's record would still have said A. What would be seen, with A on Work and B on Ideas: over Ideas' name, dark where the drop files A there; over Work's name, **lit where the drop does nothing**; the headers the same; "starred" by B's star; and after a book, a shelf dragged again would be judged as that book, so an outline where its line belongs. What a drop does is right in every case.
