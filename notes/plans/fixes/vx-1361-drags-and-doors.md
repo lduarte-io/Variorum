@@ -202,6 +202,8 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 ## LIVE STATUS (the orchestrator flips rows; an implementer flips its own batch record's lines in its own commits)
 
+**A REVERT IS IN FLIGHT (named 2026-12-25 04:18:36, before it is made; O-1361-6's road).** For the one old-code leg of round 3's fixes, walk 2's fix and unit 2: TWELVE product files under `App/Variorum/Variorum/` are put back, UNCOMMITTED, to their old commits — `Features/Pool/SnippetsSurface.swift` and `BlocksAreaView.swift` to `bdebca902`; `Core/Views/NoteDragToken.swift`, `Features/Library/LibraryCatalogView.swift`, `Features/Pool/PoolPostsView.swift`, `Features/Shelf/NoteRowDrop.swift`, `ShelfView.swift` and `ShelfViewModel.swift` to `f73b5e6ef`; `Features/Library/OpenListDrag.swift`, `SidebarView.swift`, `Features/MCP/MCPTrailSection.swift` and `Features/Shelf/BookcaseStrip.swift` to `1350081cc` — and that state is built into `DerivedData/vx1361-b3`. **If this note stands and no orchestrator is at work: `git -C ~/dev/variorum-vx-1361 restore --worktree App/Variorum/Variorum`, check `git status` is clean, and build the tree back into the same folder before anything is run from it.** The walks do not use that folder (their app is the copy `vx1361-u2-walk-app`, build 17576). This note is removed when the tree is restored and the build is back.
+
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`577748a99`), VX-1361 In Progress, announced to the stage holder, this plan | DONE 2026-12-23 |
