@@ -10,16 +10,16 @@
 //  is pinned as arithmetic: the MOUNT RULE, the divider's clamping, the
 //  same-note rule, close-split, and the per-pane history the keys act on.
 //
-//  **The gate's two conditions live here** (the architect's ruling on the
-//  batch-4 proposal, (c) — the flight latch stays model-local only if both
-//  are PINNED, not assumed):
+//  **The gate's two conditions live here** — what two panes rest on, PINNED
+//  and not assumed:
 //
-//  1. `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` — the
-//     UNREPRESENTABILITY itself, asserted where it bites: with two panes on
-//     screen the app-scoped singletons that assume one detail still see
-//     exactly one. Loosen the mount rule and this goes red.
-//  2. `aDetailUnmountingUnderAFocusMigrationStillLandsItsText` — the
-//     pre-existing unmount path that the split gives a NEW trigger.
+//  1. `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` — the pane
+//     beside the active one keeps its own surface, so two details stand on
+//     screen, and the app-scoped singletons that assume one still see exactly
+//     one: the active pane's. (One structural act at a time leans on neither
+//     condition. It is the NOTE's own latch: `Surface/StructuralFlight.swift`.)
+//  2. `aDetailUnmountingUnderAFocusMigrationStillLandsItsText` — a detail that
+//     does go away lands the text it holds.
 //
 //  What is deliberately NOT claimed: how the divider FEELS to drag, how the
 //  split LOOKS, and whether a click lands where a hand expects — those are
@@ -404,16 +404,17 @@ struct PaneSplitDoorTests {
         #expect(router.workspace.panes.count == 1)
     }
 
-    /// **THE GATE'S CONDITION (c)(1) — the unrepresentability where it
-    /// BITES.** The flight latch may stay model-local only because two
-    /// door-bearing surfaces cannot co-mount. That claim is about the
-    /// running app, not about a pure function, so it is asserted against
-    /// the three app-scoped singletons that assume ONE detail: the routed
-    /// command handler stack (LIFO — two handlers means every ⌘S and every
-    /// structural act reaches the wrong surface), and the single detail
-    /// registration behind ⌘1–⌘6 and the sidebar rail.
+    /// **THE GATE'S CONDITION (c)(1) — one pane's surface answers for the
+    /// app.** The pane beside the active one keeps its own surface, so two
+    /// details are mounted at once, and what the app has ONE of belongs to the
+    /// active pane's alone. That claim is about the running app, not about a
+    /// pure function, so it is asserted against the app-scoped singletons that
+    /// assume one detail: the routed command handler stack (LIFO — two
+    /// handlers means a ⌘S or a structural act can reach the wrong surface),
+    /// and the single detail registration behind ⌘1–⌘7 and the sidebar rail.
     ///
-    /// Loosen `PaneMount.kind` and this goes red.
+    /// A surface that claims either by being mounted, and not by its pane's
+    /// verdict (`PaneMount.kind`), makes this red.
     @Test func aSplitWindowMountsExactlyOneDetailAndOneCommandHandler() async throws {
         let db = try AppDatabase.inMemory()
         try await withDependencies {

@@ -45,8 +45,9 @@ struct PaneVerdictTests {
         #expect(!PaneMount.Kind.readCheap.isLive && !PaneMount.Kind.readCheap.mountsSurface)
     }
 
-    /// The input is the workspace's own: one window's choice is no other's, and
-    /// the app ships it off.
+    /// The input is the workspace's own: one window's choice is no other's. A
+    /// workspace nobody asked keeps no waiting surface; the app asks for every
+    /// window (`ShellRouter.workspace`).
     @MainActor @Test func whetherPanesWaitIsEachWorkspacesOwn() {
         let one = WorkspaceModel(), other = WorkspaceModel()
         for workspace in [one, other] {
