@@ -3,6 +3,54 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14).**
 
+**READY FOR A TENTH LEAD AT THE SEAM "THE SHORT TURN READ AND RECORDED", drafted 2026-12-25 at 04:22 with its open
+slots marked PENDING. This block is the newest word in this file; the blocks below it stand but for what it
+replaces. The ninth lead stays in the seat until the tenth has taken over. A slot still marked PENDING at a
+takeover means the seam is not reached: do not take over, tell the wave's coordinator.**
+
+*What happened since 04:14.*
+- The ninth lead took over (the record's §9, its row; the block below this one).
+- **The comparison with Contacts is ruled on** (§10.21's closing rulings, 14 to 19; `81b3da2b3`): to the keyboard
+  standing it stands; to its start it has no outcome and is told as not read by this method, every reading the
+  logs allow under one picture. It is on her page in plain words and the wave's coordinator has its two sentences.
+  **One call in it is hers, or the coordinator's, to reverse** (ruling 18): no further timed window on the
+  simulator is asked for. Until piece C's commit the control's code is on the branch for such a window.
+- **An account switch at about 04:20 held every new agent, build and turn** until the coordinator's line that it is
+  done; the short turn's time is the stage holder's to move.
+- **The short turn** (§10.22, "The stage turn, in order"; its runner briefed in §10.23): PENDING (when it ran; the
+  run's own result line; each test; the mend's line; what it closes by §10.21's ruling 1; ledger row 21; the row
+  in §10.10's table of inputs; her page).
+
+*What is left, in order.* Items 2 to 7 of "What is left" in the block "READY FOR A NINTH LEAD", with these notes:
+1. **The sanity pass and the lead's own line-by-line check** cover every commit after `b47e36a98` that no round
+   read. Under `App/` and in the reader those are two: `fab6166f1` (the third test of the rise class) and
+   `edea82d47` (the reader's checks). The rest are records: the control's readings and their rulings, §14.3's
+   dispositions, §10.21 with its closing rulings, §10.22, §10.23, and the short turn's readings.
+2. **The final comment pass,** and with its implementer, in a commit of its own that names `e781300f1`, **piece C**
+   (ledger row 24; §10.21's ruling 19). Its commits get the same pass and check. For the tenth lead to weigh, not
+   to copy: the comment pass and piece C first, then ONE fresh implementer's sanity pass over everything unread,
+   those commits among it, serves both rules with one agent fewer.
+3. Main merged in, the gate, the Release compile, the close and the ready line, as the blocks below have them.
+   After piece C the app's code library and the UI test bundle are new: every product is built again before the
+   gate.
+
+*What a tenth lead reads.* This block and the two below it by what they name; §10.21's closing rulings (1, and 8
+to 19); §10.22 with the short turn's readings; ledger rows 20 to 24; §7's bullets from the eighth lead's takeover
+on. By piece, each at its moment: before the comment pass, findings 7 and 8 in §14.3 and item 4 of the block
+"READY FOR A SIXTH LEAD"; before the gate, `notes/KnownFlakes.md` and item 5 of the block "READY FOR A FOURTH
+LEAD"; before the close, item 7 there and "At close".
+
+*Machinery lessons from this seat.*
+- **Never print the diff of a file that has been moved:** `git diff A B -- old-path` gives the whole file as
+  deleted. It cost this seat about 25,000 tokens. Read a page's newest entries with `grep -n` on their dates.
+- **The count comes from the session's log every time it is said:** a guess here was 27,000 under.
+- **Several sections in one record commit, for little room:** one throwaway script that asserts each anchor is
+  found once and takes its time from `date`.
+
+*The ninth lead's context, by its own log:* about 299,000 after the read-in (03:50); about 335,000 at the takeover
+(04:14); about 393,000 when the ruling, her page and the messages were in (04:21). At the runner's close: PENDING.
+At the hand-over: PENDING.
+
 **A NINTH LEAD HOLDS THE SEAT since 2026-12-25 04:14** (the block "READY FOR A NINTH LEAD" below it stands but
 for what this block replaces). It checked the state for itself (the record's §9, its last row), and the eighth
 lead's seat was closed at 04:14.
