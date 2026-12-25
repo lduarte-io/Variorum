@@ -3041,14 +3041,12 @@ run. SUSPECTED means reading cannot settle it.
 | Piece | State |
 |---|---|
 | N1 · Both pieces, proposed | DONE (`cd70ece13`), and ruled: §10.12, nine rulings (`60f39c470`) |
-| N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | WRITTEN (`5eff48290`), not yet compiled. The reading is `VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` |
-| N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | WRITTEN (`5eff48290`), not yet compiled |
-| N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | IN PROGRESS. The old `Products-reverted` is removed first: no log or record reads from it. The last turn's logs name its path as the command they ran, and the red runs' evidence folders stay (`f-old-hosted`, `f-old-rise`). **From here that name holds a different product** |
+| N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | BUILT (`5eff48290`; compiled in N4), not run. The reading is `VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` |
+| N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | BUILT (`5eff48290`; compiled in N4), not run |
+| N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | BUILT 2026-12-24 on `5eff48290`'s test code, one at a time, one other build on the machine at each start, 48 GB free. *Today's tree* (the revert named in this table and pushed first, `c91ad12e9`): `TK2SpikeUITests` 21:58:15 to 21:58:33, `VariorumMobile` 21:58:33 to 21:58:47. *The fix, restored from its commit:* `TK2SpikeUITests` 21:58:52 to 21:59:06, `VariorumMobile` 21:59:06 to 21:59:13. Each `** TEST BUILD SUCCEEDED **`, exit 0, no warning in the three test files. The quiet run file was made again after each UI build. **`Products-reverted` now holds a different product under the old name:** the old one was removed first; the last turn's logs name its path as the command they ran, nothing reads from it, and the red runs' evidence folders stay (`f-old-hosted`, `f-old-rise`). The hashes, the run files' paths and the tests by count are under "The build" |
 | N5 · The stage turn | NOT STARTED. Its size and what is expected of each test are below |
 
-**A revert is in flight:** two lines of `App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift`, by
-`notes/plans/fixes/vm-296-unit-f-revert.patch`, for the first two builds (today's tree). The fix is committed, so
-`git checkout -- <that file>` restores it.
+No revert is in flight. (One was, 21:58:15 to 21:58:52 on 2026-12-24, for the first two builds.)
 
 #### Piece 1, the words test: the app or the test's tap
 
