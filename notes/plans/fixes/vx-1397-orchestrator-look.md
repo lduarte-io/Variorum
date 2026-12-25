@@ -261,3 +261,33 @@ Seen and not this batch's: in both panes the pages' surface is drawn a little wi
 **Not walked, for want of time:** the contents column folded away and brought back over the pages; the column dragged by its line in a note; a note's side panel; the columns sliding in and out. The first is held by a pin (red on today's code; its green on the fix is leg 2b's); the drags and the slide are held by no pin and are owed a look before the batch closes.
 
 **Left as found:** the two notes deleted through the app; the one width key the walk set (`bookNavigatorWidth`) removed again; the app quit on Home's Bookcase. Twice the pointer's left button read as held after an act (one drag along the navigator's line, one click on a sidebar row) and was released at the same point, as the stage holder's rule for it says; a note for whoever owns the walk kit's clicks.
+
+## 16. Batch V1435 — legs 2b and 3 on the fix (2026-12-24, 21:40 to 22:09, the claim `vx-1397`, the test app in front; `new-2`, the app's code `a2b27c898da4a92c`, the tests `70a1a2412b7b5f1b`, both checked against the record before the turn; run by the second orchestrator with the batch's own runner and watcher, typed from the runner's head)
+
+Both legs ran in one claim, renewed once (22:02:57) at the stage holder's word because leg 2b left under ten minutes. Both closed "0 resign(s), 0 other app(s) took the front … verdict: held the front". No restart, no crash report by time, no Problem Reporter, no host left, no crash window. The watcher never acted. Evidence: `notes/plans/vx-1397-screens/runs/v1435/new-2-rest` and `…/new-2-overdraw` (local).
+
+**Leg 2b, the 160 types that judge no time (21:40:45 to 22:02:48, load 1.84 → 3.12). As predicted (section 12): ALL GREEN, and nothing skipped for VX-1435.**
+
+`━ Test run with 978 tests in 162 suites passed after 1304.755 seconds with 4 known issues.` From the bundle: 968 executed, 968 passed, 0 failed, 10 skipped.
+
+- *Against the list's 974 tests:* the list's 974 and the road's four (its hold and its close, two tests each) are the 978. Of the 974, 964 executed and 10 were skipped by marks those tests already carry: two of a capture harness (`BlockHistoryCommitsCaptureTests`), seven of the suite that runs only when asked for and alone (`DebugOracleSingletonWindowTests`), one of the menu-gate test that has never executed (`NoteExportMenuGateTests`).
+- *Types named against types run:* all 160 named types are in the result bundle, and the road's two beside them. The runner's own line says "named 160 · … suite starts 156": it counts start lines, and the three types above are skipped whole and print none.
+- *The four known issues* are `IndexTierMetricsTests`' four named cases (a trailing run of blank lines laid out short, `notes/TEXTKIT2_NOTES.md` §3), marks inside an existing test. This run added no mark.
+- *The batch's own pins, each by its own line:* `✔ Test theThreePressesLeaveTheAppAnswering(_:) with 18 test cases passed after 114.905 seconds.` · `✔ Test theColumnBroughtBackOverThePagesRests(_:) with 2 test cases passed after 14.769 seconds.` · `✔ Test aBooksPagesLeaveTheAppAnswering(_:_:) with 8 test cases passed after 118.557 seconds.` · `✔ Test atEveryWidthAPaneCanHave(_:) with 2 test cases passed after 39.554 seconds.` · `✔ Test aWaitingPanesPagesListenToNoArrow(_:) with 2 test cases passed after 20.866 seconds.` (U1a's case in a split, enabled again, the flag off and on). "NEVER RESTS" is in the log 0 times. **So the pins that were red by name on today's column (section 14) are green on the fix: red on the old code, green on the new, as the guard asks.**
+
+**Leg 3, the two overflow suites (22:03:02 to 22:09:29, load 3.16 → 2.11). As predicted: RED by name, as on today's code.**
+
+`✘ Test run with 7 tests in 4 suites failed after 376.644 seconds with 6 issues.` 2 types named, 4 suites executed (the road's two); 7 executed, 5 passed, 2 failed, none skipped. `nothingAPaneHoldsDrawsOutsideItsPane` failed in the same four cases as in batch 0's first window; `aBooksModesStayInsideTheirPane` in both voices, as in its second window; `aBooksLiveNoteAcrossASwitch` passed, as it did there.
+
+Against batch 0's numbers, fault by fault:
+
+| What | Today's code (batch 0) | The fix |
+|---|---|---|
+| Faults per case (right pane laptop Terminal · the same in Study · left pane laptop Terminal · right pane large Terminal) | 30 · 30 · 15 · 12 | 30 · 30 · 15 · 12 |
+| Every width ("284.0 pt of surface in a 155.7-pt pane", "565.0 pt …" with the side panel open, and the rest) and every reach past an edge or from the divider | | the same, to the tenth of a point |
+| A book's modes, both voices | | the fault lists are the same, character for character |
+| **Nine counts of "pixels of the other pane drawn over"** (Takes, Write, Write with its side panel and a snippet group at the narrowest pane, in both voices of the right pane of a laptop window; Write with its side panel in the large window) | for instance 58810, 28726, 174102, 27430 | **87 to 191 pixels MORE** (58944, 28860, 174212, 27586): under 1.4 % of each count |
+
+**What went the other way, named as section 12 asked.** The nine pixel counts. Every number that says how far a surface overflows is unchanged, so no overflow these pins hold moved. What the counts would mean is NOT settled by this run: batch 0's figures come from a tree before batch U1a, so the difference is across U1a's code and the fix together, and the count also depends on what the other pane is showing when it is taken. **The control that settles it is asked for:** the same two suites from `old-2`, which is this same tree with today's column. Equal counts there and here would say the fix moved nothing; they are recorded here when that turn has run. Until then this is an open reading, not a pass.
+
+**Read in leg 2b's log, and not this batch's.** SwiftUI's line "Geometry action is cycling between duplicate values" is in it 102 times, 90 of them in the paged-Read suite: exactly five in each of eighteen cases, and none in the two cases whose other pane keeps its surface. On today's column (section 14's run) the cases whose column came to rest logged the same five, and the cases that never rested seven. So five is what a case logs with today's read view standing in the other pane (each group follows "<OnScrollGeometryChange Modifier> tried to update multiple times per frame"), the loop added two, and the fix took the two away. This is read from the two logs side by side and traced to no line. Owner: batch U1b, whose flip takes the read view out of a split's other pane and whose measurement of what a waiting pane does at a change of pane says whether the five go with it.
