@@ -2435,8 +2435,8 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:42)
 
 - Reading: DONE, in the brief's order, with the diff `e8cf1554c..270ea17f1` whole and the code round each flagged line.
-- The build: NOT-STARTED. The go-on for builds came at 09:41.
-- The mends: IN-PROGRESS. One so far, made by reading before the first compile (the list below).
+- The build: DONE. The go-on for builds came at 09:41. Attempt 1 (09:42:58 to 09:43:11) stopped at one error, the second mend below; attempt 2 (09:43:20 to 09:45:19): "** TEST BUILD SUCCEEDED **". Built, nothing run.
+- The mends: IN-PROGRESS (the list below).
 - The product, read from itself, and its three hashes: NOT-STARTED.
 - The turn's script and its halt list: NOT-STARTED.
 - The hosted turn: NOT-STARTED.
@@ -2447,6 +2447,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 **The mends** (one line each: the file, the error, what was changed)
 
 1. `Measuring/MeasuringRecord.swift` and `MeasuringListeningTests.swift`: one regular expression each ends in a space, which Swift's plain `/…/` form refuses; both are written `#/…/#`, the same expression.
+2. `Measuring/MeasuringEvents.swift` and its four users: "invalid redeclaration of 'MeasuringEntry'", the name the build's own `main` already had. The record's entry is now `MeasuringRecordEntry`; the `main` keeps its name.
 
 ## 5. Ledger
 

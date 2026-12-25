@@ -23,7 +23,7 @@ nonisolated final class MeasuringRecordFile: Sendable {
     private let pending = Mutex(Pending())
 
     private struct Pending {
-        var entries: [MeasuringEntry] = []
+        var entries: [MeasuringRecordEntry] = []
         var writeIsDue = false
     }
 
@@ -32,7 +32,7 @@ nonisolated final class MeasuringRecordFile: Sendable {
         self.batch = batch
     }
 
-    func append(_ entry: MeasuringEntry) {
+    func append(_ entry: MeasuringRecordEntry) {
         let isFirst = pending.withLock { held in
             held.entries.append(entry)
             defer { held.writeIsDue = true }

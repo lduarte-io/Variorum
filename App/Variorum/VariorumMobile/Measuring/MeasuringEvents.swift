@@ -17,7 +17,7 @@
 import Foundation
 
 /// One thing that happened, and when: nanoseconds from its visit's opening, or nil for the lines round the visits.
-nonisolated struct MeasuringEntry: Sendable {
+nonisolated struct MeasuringRecordEntry: Sendable {
     let at: UInt64?
     let event: MeasuringEvent
 }
@@ -192,7 +192,7 @@ nonisolated struct MeasuringSpread: Sendable {
 // MARK: - The lines
 
 nonisolated enum MeasuringWords {
-    static func lines(for entry: MeasuringEntry) -> [String] {
+    static func lines(for entry: MeasuringRecordEntry) -> [String] {
         switch entry.event {
         case .lines(let lines): return lines
         case .visitOpened(let one): return opened(one)
@@ -215,7 +215,7 @@ nonisolated enum MeasuringWords {
         }
     }
 
-    private static func timed(_ entry: MeasuringEntry, _ what: String, _ rest: String) -> String {
+    private static func timed(_ entry: MeasuringRecordEntry, _ what: String, _ rest: String) -> String {
         let name = what.padding(toLength: max(12, what.count + 1), withPad: " ", startingAt: 0)
         return String(format: "%9.1f ", Double(entry.at ?? 0) / 1_000_000) + name + rest
     }
@@ -364,7 +364,7 @@ nonisolated enum MeasuringWords {
             "typing traits \(one.traitsSet.isEmpty ? "all iOS's own" : one.traitsSet.joined(separator: ", "))",
             "page \(one.page.quoted)",
         ]
-        let first = MeasuringEntry(at: 0, event: .lines([]))
+        let first = MeasuringRecordEntry(at: 0, event: .lines([]))
         return [title, timed(first, "open", cells.joined(separator: " · "))]
     }
 

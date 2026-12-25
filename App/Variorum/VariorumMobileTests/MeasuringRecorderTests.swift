@@ -230,9 +230,9 @@ struct MeasuringRecorderTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("measuring-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = MeasuringRecordFile(url: folder.appendingPathComponent("record.txt"), batch: .milliseconds(5))
-        var entries: [MeasuringEntry] = []
+        var entries: [MeasuringRecordEntry] = []
         for n in 0..<300 {
-            let entry = MeasuringEntry(
+            let entry = MeasuringRecordEntry(
                 at: UInt64(n) * 1_000_000, event: .selection(NSRange(location: n, length: 0), by: "entry \(n)"))
             entries.append(entry)
             file.append(entry)

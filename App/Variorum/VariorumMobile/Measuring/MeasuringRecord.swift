@@ -114,7 +114,7 @@ final class MeasuringRecord {
             guard newValue else { return }
             for one in unrecorded where one.model?.textView?.window != nil {
                 writeHeader()
-                file.append(MeasuringEntry(at: nil, event: .lines(
+                file.append(MeasuringRecordEntry(at: nil, event: .lines(
                     ["== row \(one.note.row) · marker \(one.note.marker) · opened before Record was on: nothing of it is here =="])))
             }
             unrecorded = []
@@ -136,7 +136,7 @@ final class MeasuringRecord {
     func writeHeader() {
         guard !headerIsWritten else { return }
         headerIsWritten = true
-        file.append(MeasuringEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
+        file.append(MeasuringRecordEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
     }
 
     // MARK: A visit

@@ -70,7 +70,7 @@ final class MeasuringRecorder {
     isolated deinit { end(why: "the page went without a leaving") }
 
     private func append(_ event: MeasuringEvent, at time: UInt64? = nil) {
-        record.file.append(MeasuringEntry(at: (time ?? clock()) - opened, event: event))
+        record.file.append(MeasuringRecordEntry(at: (time ?? clock()) - opened, event: event))
     }
 
     // MARK: What the record costs
