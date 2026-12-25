@@ -1,7 +1,113 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41).**
+20:09, the fifth from 21:41, the sixth from 23:32).**
+
+**READY FOR A SEVENTH LEAD AT THE SEAM "THE SECOND PASS'S TURN RUN AND READ", written 2026-12-24 at 23:46,
+before that turn. This block is the newest word in this file. The sixth lead stays in the seat until the seventh
+has taken over.**
+
+*What happened since 23:32.*
+- **She answered the two questions that held a ready line** (the record's §12, R-296-3 and R-296-4): nothing is
+  built for a hardware keyboard now, so the fix stays as built; the earlier commits stay and history is not
+  rewritten. Q-8 (the band) and Q-6 (Open as a proposal) are unanswered and hold nothing.
+- **Her report of about 23:36 is a finding against this run's own sentence** (§12; ledger row 20): other apps
+  raise the keyboard at once, and this one has a distinct lag before it rises. The run never read a field outside
+  the app's shell, on any device; its only control is the Library's search inside the app. She was answered in
+  plain chat and on her questions page with what was measured and what was not, and the sitting's request gained a
+  field in another app, on video.
+- **The second small pass in test code:** briefed (§10.15), proposed (§10.16, `92b99c0ec`), ruled (§10.15's
+  closing block, `340a1cf61`), written and built on both trees (`8338601eb`; the sixth lead checked the tip, the
+  clean tree, the test change against the rulings, and the hashes: the app's code library `9501451cef914b9c` on the
+  fix and `6325aeb37d7a81d0` on today's tree, the UI test bundle `ef1194e503c61aaa` in both). No test has run.
+  **The second pass's turn: PENDING**, placed by the stage holder at about 0:55 on 2026-12-25, READY by 0:45; the
+  runner's brief is §10.17. The seventh lead reads §10.16's last section to see whether it ran and what it read.
+- **Three notes from the builder at "built".** (1) One pushed commit, `8ad5fc1c4`, carries the wrong message: it
+  says it names the revert and holds the deleted reading's file and some status rows; history is not rewritten,
+  and §10.16's LIVE STATUS says what it holds. (2) The two hosted test bundles' hashes stand in the other folder
+  than §10.13's table had them, the same two hashes; why is not known, and this turn does not run them. The gate
+  builds its own. (3) The second pass changed the shared case's tap, so the Open and the launch suites built on it
+  have not run since; ledger row 19 now names them for the gate's turn beside the whole tap suite.
+
+*What is left, in order.*
+1. **If the second pass's turn has not run or is not read:** READY as §7's newest bullet lists it; on the GO the
+   orchestrator takes the claim itself and resumes or starts the runner of §10.17; each run's own line to the
+   stage holder; the readings ruled under them in §10.16.
+2. **The control her report asks for (ledger row 20), before the ladder closes.** Measuring code only, a FRESH
+   implementer, its proposal first, its brief written into the record as §10.18 before it starts. The sixth
+   lead's thinking, which is not a ruling: a plain field outside the app's shell on the same simulator, read from
+   the touch to the keyboard announced and to the keyboard up, beside the box, on today's tree and on the fix,
+   turn about, later taps and a launch's first. Two ways for the builder to weigh: (a) a bare field in a bare
+   window inside this app's process, Debug only, beside the probe in `Features/Perf/`, read by the same probe, so
+   the numbers are like for like; it parts the shell from the rest of the app but not this app from another;
+   (b) a field in a system app, driven from the UI test and read from the simulator's own recording picture by
+   picture, with the box and the Library's search read the same way in the same recording; it is the comparison
+   her words make, but the finger is not in the picture. Nothing under `Features/Write/`, `Shared/EditorBrain/`
+   or the shell's files; the Release product free of it. **The stage holder's word of 23:44:** the timed turn can
+   stand directly before or after the quiet stretch planned for about 3:30 on 2026-12-25, if the REQUEST is with
+   it by about 2:45 and READY by 3:15; the REQUEST names the minutes without the boot, the repeats on each tree
+   and their order (alternating the trees), the load above which the run does not start, the number that would
+   count as a difference, written down before the run, and what would show that the control field is a fair
+   comparison. If it cannot be ready by then it gets a quiet window of its own later: say so and do not hurry it.
+   **The reading goes to her in plain words whichever way it falls:** if the app is slower than a field outside
+   it, by how much, where the time is and what it would take (that is the shell's, outside her answer: asked, not
+   built); if it is not, the numbers, and that her phone's video still decides.
+3. **The ladder for stage 2,** as the block below has it (its item 3). Before ruling on its first round: the
+   record's §10.5 and the rulings block that closes §10.8. `notes/REVIEW_PROMPT.md` verbatim; findings in §14.3.
+4. **The final comment pass; main merged in while no builder is live; the phone's gate with the whole tap suite
+   (ledger row 19); the phone's Release compile, asked first; the close** (the blocks below, items 4 to 7).
+   Nothing of hers holds a ready line now. Row 20's reading is told to her before the ready line.
+
+*What a seventh lead reads.* The list in the block below, and beside it: §3.11 to §3.13 (her report disputes
+their reading, so they are no longer optional), §10.15 to §10.17, the last three entries of §12, ledger rows 19
+and 20, and the first entry under "For you to see" on her questions page. **By her ruling of 2026-12-24** ("the
+successor can read teh master plan and the baord in part"): of the master plan, the table of running efforts and
+the latest closeout; of the board, this run's rows and a search of the areas it touches. The sixth lead read the
+master plan whole before that ruling arrived: about 40,000 tokens, of which this run used the table and nothing
+else. The two contract sections ("The app", "The Bookcase and books") were read in full again and nothing in them
+was used: the second pass is test code.
+
+*What may be said of the tap, and no more.* A simulator of her phone's model, a Debug build of today's code,
+never her phone. On a later tap about a tenth of a second from the finger's lift to the keyboard announced, then
+about four tenths until it is up; as a launch's first, a quarter to four tenths of a second before the
+announcement. The box is no slower than another field of this app (565 against 561 ms; 820 against 801). It was
+never compared with a field outside the app. **Never say the wait is the system's or the keyboard's own.**
+
+*The run's stopping point for this wave, as the wave's coordinator set it on 2026-12-24:* the tap fix merged, which
+means the small pass in test code, the control with a field outside the app's shell on a simulator, the review
+rounds, the phone's gate, the closeout and the ready line. Open stays a trace. Her phone's sitting, for the real
+numbers, waits for her. If that point cannot be reached, the run stops at the nearest clean seam before it and
+says so.
+
+*By piece: what the seventh reads, and what it can leave.*
+- **For the control:** §3.12 and §3.13 whole (the split of a later tap, the table of a launch's first keyboard,
+  the fall across a quiet stretch, and the two sentences that no field outside the shell was read); §10.8's brief
+  for part four, for the form of a control read turn about over fresh launches; §5's Unit M, the M3 lines; §7's
+  newest bullet; ledger row 20. Its builder reads the probe and the tap suites itself. §3.11 can be left: §3.12
+  restates its tap numbers from the touch.
+- **For the ladder:** §14 for its form; §10.5 and the rulings block that closes §10.8 before ruling on the first
+  round; the two review files only where a finding repeats an earlier one; `notes/REVIEW_PROMPT.md` and
+  `notes/KnownFlakes.md`; `notes/MobileSoul.md`'s principle sections before a ladder fix is briefed.
+- **It can leave:** §3.1 to §3.11, §4, §6, §10.1 to §10.4, §10.6, §10.7, §10.9's brief above its rulings, §10.10's
+  "The design, proposed", §10.11 but the four passages §10.17 names, §10.12 to §10.14 but the rulings under "The
+  mend's readings", §13, and the trace file until the close.
+- **The two contract sections are owed again in full by the rules as they stand:** her rulings shorten the run's
+  own record, the questions ledger, the master plan and the board, and not `notes/SurfaceContracts.md`. They are
+  really needed once, at the close, to choose the home of the line on how the box opens; a seat that does not
+  reach the close gets nothing from them. Whether they may wait for the close is not this seat's to decide.
+
+*Where the sixth lead's tokens went after the takeover, about 130,000:* the two contract sections in full, about
+30,000, nothing used; §3.11 to §3.13, about 12,000, needed for her report; her words of the evening read from
+their source, her page, the review prompt, the flakes list and §10.11, about 20,000; the writing (her answers and
+her report in the record, her page's correction, the sitting's added request, the brief, the rulings, the runner's
+brief, the memory note, this block), about 40,000, one script of it sent twice after a failed match; messages in
+and out and the builder's reports, about 15,000; the rest in checks of the tree, the stage and the clock.
+
+*The sixth lead's context, by its own log:* about 304,000 after the kickoff, the permission, this file's blocks,
+the record's sections and the master plan whole; 332,000 at the takeover (23:31); about 462,000 at 23:42, after
+the two contract sections, §3.11 to §3.13, her page, the answer to her report, the brief, the rulings and the
+memory note. It asked for a successor then and carries only the second pass's turn. The second pass's builder
+stood at about 192,000 at its proposal and about 244,000 at "built"; it is not to be resumed.
 
 **READY FOR A SIXTH LEAD AT THE SEAM "THE MEND'S TURN RUN AND READ", written 2026-12-24 22:08, before that turn.
 This block is the newest word in this file. The fifth lead stays in the seat until the sixth has taken over.**
