@@ -42,8 +42,8 @@ nonisolated enum WorkingCopyExportCopy {
     }
 
     static let choiceHeader = "Your choice"
-    static let comments = "Comments"
-    static let history = "History"
+    static let commentsTick = "Comments"
+    static let historyTick = "History"
     static let nothingToAdd = "nothing to add"
 
     /// What the Comments tick adds, the History tick standing as given.

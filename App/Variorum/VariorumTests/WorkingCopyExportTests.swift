@@ -183,6 +183,47 @@ struct WorkingCopyExportTests {
         }
     }
 
+    // MARK: - The sheet and its window
+
+    /// Both ticks on at every open; Export… hands on what is ticked, and a
+    /// sheet closed any other way hands on nothing.
+    @Test func theSheetOpensWithBothTicksOnAndHandsOnWhatIsTicked() {
+        let offer = WorkingCopyExport.Offer(
+            postID: "p", title: "Platform", counts: Counts(hasCommentsInHistory: true, commits: 1, earlierBlocks: 1))
+        let model = WorkingCopyExportModel(offer)
+        #expect(model.contents == .everything && model.chosen == nil)
+        #expect(model.commentsAdd && model.historyAdds)
+        // The only comment is on an earlier block, which goes with history.
+        model.contents.history = false
+        #expect(!model.commentsAdd && model.historyAdds)
+        model.choose()
+        #expect(model.chosen == .init(comments: true, history: false))
+        #expect(WorkingCopyExportModel(offer).contents == .everything, "nothing is remembered")
+    }
+
+    /// A door asks its own window's router, and every press is a new request.
+    @Test func aDoorAsksItsOwnWindow() throws {
+        let one = ShellRouter(), other = ShellRouter()
+        WorkingCopyDoor(router: one).open("p")
+        let first = try #require(one.workingCopyRequest)
+        #expect(first.postID == "p" && other.workingCopyRequest == nil)
+        WorkingCopyDoor(router: one).open("p")
+        #expect(one.workingCopyRequest != first)
+        #expect(WorkingCopyDoor(router: one) == WorkingCopyDoor(router: one))
+        #expect(WorkingCopyDoor(router: one) != WorkingCopyDoor(router: other))
+    }
+
+    /// Every window that shows a note can show the sheet, through the one
+    /// modifier.
+    @Test func bothKindsOfWindowPresentTheSheet() throws {
+        let app = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Variorum")
+        for window in ["RootView.swift", "Workspace/NoteWindowView.swift"] {
+            let source = try String(contentsOf: app.appendingPathComponent(window), encoding: .utf8)
+            #expect(source.components(separatedBy: ".workingCopyExport(").count == 2, "\(window) presents it once")
+        }
+    }
+
     // MARK: - The words
 
     @Test func theDrawnLinesAreWhatTheSheetSays() {

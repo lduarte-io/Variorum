@@ -133,6 +133,14 @@ final class ShellRouter {
         let token: UUID
     }
     var wingDestinationRequest: WingDestinationRequest?
+    /// Export Working Copy…: the note this window shows the sheet for. A REQUEST
+    /// the window adopts (`workingCopyExport`), `wingDestinationRequest`'s shape:
+    /// a fresh token per press, so a second press on one note is a second request.
+    struct WorkingCopyRequest: Equatable, Sendable {
+        let postID: String
+        let token: UUID
+    }
+    var workingCopyRequest: WorkingCopyRequest?
 
     // MARK: - The shell's CONFIRM (13u4 UNIT S3 — KnownIssues row 67)
 
