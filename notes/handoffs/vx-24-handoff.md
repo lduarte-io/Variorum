@@ -36,7 +36,7 @@ They are on your questions page with the other choice beside each: unticks are r
 ## Not done
 
 - No cold review and no merge. The review rounds run over the whole diff when the effort is taken up again.
-- The right-click doors and dropping a Variorum file on the sidebar or Snippets: after the drags run merges.
+- The right-click doors and dropping a Variorum file on the sidebar or Snippets. They waited for the drags run, which merged on December 25; they are built when the effort is taken up again.
 - The Mac and the browser reader proven together on the Mac's own files.
 - The format's independent re-read. The Mac's fixes are in; the re-read has not been done, and no finding of that read is closed.
 - Two tests of the Publish… door have run and passed, and have never been shown to fail on a deliberate break. That is owed with the review rounds.
