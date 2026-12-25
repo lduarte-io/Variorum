@@ -1434,7 +1434,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 6 RECORD
 
-**OPEN (2026-12-24, from 17:47), started from `6d74c0a3e`. Every line below that is not DONE is not yet true.** No revert and no throwaway line is applied.
+**BATCH 6 IS CLOSED (2026-12-24, 17:47 to 18:00). Not done by it, and owed: every hosted suite and the real round (below). Held by it, by design, 24 known issues: 20 for VX-1440 with P-1334-4 (M1), 4 for VX-1440 (m1). Every pin and every arm of the control came out as written before its run. One fact for P-1334-4 came up while writing M1's pin, by reading only: with `tag` alone off the list, that act still ends in half by one row ("Found outside", first line).** Started from `6d74c0a3e`. No production rule changed: every changed line under `Sources` is a doc comment, in one file. No revert is applied, no throwaway line is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -1444,8 +1444,9 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | DONE: with the reply lost RED on both roads and both devices, (a) and (b), as expected; held, 20 known issues naming VX-1440 and P-1334-4. With the reply heard GREEN, plain. `LostReplyStructuralActTests/aTagsDeleteUndoneAfterItsUploadWentUnheard` |
 | 2 | m1's pin: the provisional fold pointer after a stall | DONE: RED on both roads and both devices, as expected; held, 4 known issues naming VX-1440. Where her tag and the wearing end is below, plain and green. `LostReplyStandingRuleTests/aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` |
 | 3 | The three comments | DONE, comments only: two in `Sync/Merge.swift` (`isOwnDeleteMeetingAPutBack`'s doc), one the header of `LostReplyStructuralActTests` |
-| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | IN PROGRESS: announced below |
-| 5 | The runs | NOT STARTED |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | DONE: run and restored (17:53), the tree clean, a run on a rebuilt binary after it. M1's (a) red there too and (b) met; m1's ask met; both as the brief expects |
+| 5 | The runs | DONE on the committed sources, all before the quiet window: the whole core 4880 tests with 123 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the engine and fold suites; the randomized test's default seeds; a last filtered run without `--skip-build` |
+| 6 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The pins, written before any run (what each asks, and what the code says it will show)
 
@@ -1484,3 +1485,64 @@ The 116 are batch 5's 92, by test and to the count, and 24 new. No value differs
 **ANNOUNCED (17:53), from the committed state `613cefe98`.** One throwaway build, never committed: in `Sources/VariorumCore/Sync/Merge.swift`, `isOwnUpload` answers no when `VX1334_REVERT=own` is in the environment (today's road on `main`) and is the committed code when it is unset. No test file changes: the failures print their values. Restored with `git restore --staged --worktree Sources/VariorumCore/Sync/Merge.swift`, then `git diff` empty, then a run WITHOUT `--skip-build`. (If a later session finds that file changed and uncommitted, this is what it is.)
 
 Due under `own`, by reading: M1's ask (a) red there too (12, held as here); ask (b) met ("Known issue was not recorded", 8), since the server's rows win whole and the delete stands whole; its proof of road red (2). m1's ask met (4 "not recorded"): her own delete lands over the retirement. Red beside it: its proof of road (2) and the three readings of the accepted corner (her tag's stamp, the wearing, what the note wears, 4 each), since on that road the wearing she put back is deleted again with her tag.
+
+**Run and restored (17:53).** `git diff` and `git status --short` empty, no trace of the switch under `Sources`, `Tests` or `App`, nor in the rebuilt test binaries. The lost-reply filter, 55 tests in 7 suites:
+
+| Run | Result line | Red |
+|---|---|---|
+| the throwaway build, nothing picked | "passed after 2.628 seconds with 116 known issues." | nothing |
+| `own` | "failed after 2.507 seconds with 559 issues (including 86 known issues)." | the lost-reply pins, as due; this batch's two read below |
+| **after the restore, rebuilt, no `--skip-build`** (17:53) | "Test run with 55 tests in 7 suites passed after 2.548 seconds with 116 known issues." | nothing; the same 116 by test. This is the committed code's line |
+
+**What `main`'s road does with this batch's pins (`own`), every count as due:**
+
+- **M1, the reply lost: (a) RED there too** (12, held as here): the tag and both wearings are dead at rest on both devices. **(b) MET** ("Known issue was not recorded", 8): the lane and the entry are gone with the tag, so the delete stands whole. Its only other red, 2, is its proof of road (nothing is known for an own upload). The reply heard: green, as here. So the lost tag is not this fix's; the half act is.
+- **m1: its ask is MET** ("Known issue was not recorded", 4): her own delete lands over the retirement and the pointer goes. Red beside it, 14: its proof of road (2), and the three plain readings of the accepted corner (12), since there her tag ends on her delete's own stamp and **the wearing she put back is deleted again, so the note wears nothing**. Here it wears A's tag.
+
+##### The runs
+
+All on the committed sources and tests (`17f697a3e`; only this record since), on a binary rebuilt after the control's restore, `nice -n 10`, the machine's count of builds under 3 before each (it read 0 or 1), none after 17:58.
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`, 17:53, no `--skip-build`, the first run after the restore): "Test run with 55 tests in 7 suites passed after 2.548 seconds with 116 known issues."
+- **The suites that drive the engine, the tag fold's among them** (17:53 to 17:54; every type named `…Tests` in the 75 test files that name `SyncClient`, `FakeSyncServer` or make an engine, a scheduler or a janitor, 109 types matched whole, `PurgeSweepTeardownTests` apart): "Test run with 636 tests in 109 suites passed after 20.400 seconds with 118 known issues." The 116 and VX-1187's 2. Batch 5's list held one suite more; the whole run below holds every one. The count includes gated suites that were skipped: the cost and apply-profile measurements and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (in the same run, and again in the whole one), every invariant green: `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`. Batch 5's to the count.
+- **The whole core run** (17:54 to 17:57; `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=8`, `--skip PurgeSweepTeardownTests`, no `--skip-build`): "Test run with 4880 tests in 683 suites passed after 147.782 seconds with 123 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 27.494 seconds." 2 tests more than batch 5's, this batch's two pins. The count includes gated suites that were skipped, the real-server one among them. The 123, by ticket and by test:
+
+| Ticket | Test | Issues |
+|---|---|---|
+| VX-1440, P-1334-4 | `aTagsDeleteUndoneAfterItsUploadWentUnheard` (this batch's) | 20 |
+| VX-1440 | `aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` (this batch's) | 4 |
+| VX-1440, P-1334-1 | `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` | 48 |
+| VX-1440, P-1334-1 | `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` | 4 |
+| VX-1440 | `wordsUploadedElsewhereFromANoteDeletedAndPutBack` | 4 |
+| VX-1436 | `wordsTypedElsewhereInAParagraphDeletedAndPutBack` | 8 |
+| VX-1436 | `aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` | 4 |
+| VX-1436 | `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` | 2 |
+| VX-1437 | `aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` | 4 |
+| VX-1437 | `aParagraphPutBackWhileItsNoteWasDeletedElsewhere` | 4 |
+| VX-1407 | `aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` | 8 |
+| VX-1407 | `aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` | 4 |
+| VX-1407 | `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` | 2 |
+| VX-1187 | `twoDevicesPrinceSeedsMeetingAtSignIn` | 2 |
+| none named (the Castle pair, as in every batch) | `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` | 4 |
+| none named (the Castle pair) | `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` | 1 |
+
+  No other issue, no differing echo and no stray entry on any device of any suite.
+- **`PurgeSweepTeardownTests` alone** (17:57, no `--skip-build`): "Test run with 4 tests in 1 suite passed after 4.137 seconds."
+- **The last run of the batch, filtered, no `--skip-build`** (17:57, the lost-reply suites): "Test run with 55 tests in 7 suites passed after 6.060 seconds with 116 known issues."
+
+##### Tests outside this batch's own that had to change
+
+None: no assertion, no helper and no string of any earlier pin. The header of `LostReplyStructuralActTests` is deliverable 3's.
+
+##### OWED to the orchestrator
+
+1. **Neither app test build is owed by this batch:** no non-comment line under `Sources` changed (counted over the diff against `6d74c0a3e`: 0) and nothing under `App`.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. The first section's table can name the two pins now (its row for a note, a book or a tag put back). Not touched here: this batch appends only.
+
+##### Found outside the batch (nothing done)
+
+- **A fact for P-1334-4's choice (a), by reading, run by nobody: releasing `tag` alone does not make M1's act whole.** A gathering whose own rule named the tag is sent to the Trash by the same delete, and its row is a `reading`, which stays on the list. So with `tag` released the tag, its wearings, the lane and the entry stand, and that gathering goes back to the Trash, where one Put back returns it. It loses nothing for good, but she would press undo and get everything except that list. A gathering holds no memberships, so its own delete takes no family; whether it can be released with the tag is the question that belongs beside (a). M1's pin would show it at once: its plain line "the gathering goes the tag's way" turns red under a release of `tag` alone.
+- **m1's ask does not survive (a) either, by reading:** in its script A's tag is the earlier-made, so with the put-back standing the ordinary fold retires her tag into A's and the pointer is then the right end, with a stall or without one. Whoever builds (a) re-reads that pin, and the standing one beside it, before taking a red there for a fault.
+- **Three more places say the provisional pointer is always overwritten,** true but for this corner, and none was in this batch's three comments: the comment at B1 in `Sync/Repairs.swift` (`repairTagPathCollision`: "in this transaction or after a stall"); a second sentence in SyncSpec §7, the B1 bullet under `tag.path` ("a provisional state its own arriving row overwrites"), beside the one §3.5 already lists; and `notes/plans/vx-1186/design.md`'s B1 paragraph.
