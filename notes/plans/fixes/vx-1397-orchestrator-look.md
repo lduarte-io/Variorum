@@ -385,3 +385,48 @@ Every part closed "0 resign(s), 0 other app(s) took the front … verdict: held 
 | 6 (02:09:09 to 02:15:36, load 2.49 → 2.06) | `✘ Test run with 7 tests in 4 suites failed after 377.799 seconds with 6 issues.` | executed 7, passed 5, failed 2 | The same two tests and six issues as predicted; `aBooksLiveNoteAcrossASwitch` passed. **One thing went the other way, inside those issues** (below) |
 
 **What went the other way in part 6.** Faults per case read 30 · 30 · 16 · 12 where batch V1435's control read 30 · 30 · 15 · 12. Compared fault by fault with that control's log (87 fault lines against 88, pixel counts left out): every surface's width and every reach past an edge is the same; the only lines that differ are **Compare at the narrowest pane**, whose "the other pane drawn over" now reaches 200.0 pt from the divider in three cases (36.0 and 32.5 before in the right pane's two laptop cases, and newly present in the left pane's laptop case). Compare's own width and reach did not change, so what differs is what stands in the OTHER pane's strip while this pane is in Compare. It is not traced: it may be the other pane drawing differently (its ink, a caret) or which pane is the active one in that case. Owner: batch U1b's third implementer turn, as a question to trace before anything is built; and the acceptance walk reads one picture of Compare in a narrow pane beside a note. The predicted change in the pixel counts (the other pane now draws a whole surface) is not judged here: U3 owns these pins.
+
+## 23. Batch U1b — the quiet stretch: the measurement, its control, parts 1 and 3 (2026-12-25, 02:25 to 02:56, the claim `vx-1397`, the test app in front; run by the third orchestrator, four runs back to back)
+
+Every run closed "0 resign(s), 0 other app(s) took the front … verdict: held the front"; no restart; the watcher never acted. Released 02:56:58. Evidence: `notes/plans/vx-1397-screens/runs/u1b/part-2`, `part-2-today`, `part-1`, `part-3` (local). The stage holder's own record of the stretch shows one foreign load, the system's indexing service: one core for about 90 seconds every five minutes (02:25:23, 02:30:25, 02:35:27, 02:40:29, 02:45:30, 02:50:30), three cores for about 15 seconds at each end; it fell into the measurement and its control alike.
+
+| Run | Products | The run's own line | From the bundle | Against section 21 |
+|---|---|---|---|---|
+| Part 2 on the flip (02:25:20 to 02:31:41, load 2.16 → 2.92) | `clean-2` | `✔ Test run with 9 tests in 4 suites passed after 370.656 seconds.` | 9 executed, 9 passed | as predicted: it prints |
+| The control (02:31:41 to 02:37:47, load 2.92 → 3.40) | `flip-off-2` | `✔ Test run with 7 tests in 3 suites passed after 352.486 seconds.` | 7 executed, 7 passed | as predicted |
+| Part 1 (02:37:47 to 02:54:00, load 3.40 → 3.05) | `clean-2` | `✘ Test run with 74 tests in 17 suites failed after 959.466 seconds with 6 issues.` | 74 executed, 69 passed, **5 failed** | **NOT as predicted** (green was predicted) |
+| Part 3 (02:54:00 to 02:56:58, load 3.04 → 4.59) | `clean-2` | `━ Test run with 138 tests in 19 suites passed after 169.182 seconds with 1 known issue.` | 136 executed, 135 passed, 0 failed, 1 expected failure, 2 skipped | as predicted; the known issue is `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, a mark inside that existing test |
+
+**Part 1's five reds, by name; none is traced.**
+
+| Test | Where it failed |
+|---|---|
+| `PanePressTests.aClickOnAWordPutsTheCaretOnItAndMovesNoPage`, both sizes | `PanePressTests.swift:58`: after one typed "q" the text is not the text with "q" at the clicked offset. (The measuring suite's press on a popover DID land the caret at the clicked offset with the keyboard that pane's: "caret in B {556, 0}, clicked 556 · the keyboard is B's: true".) |
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage`, 1 case of 24: laptop, Compare | `SplitFocusStabilityTests.swift:288`: the page does not stand where it was left |
+| `SplitWaitingPlaceTests.aBoardSheScrolledWhileItWaitedOpensThere`, 1 case of 5: Compare | `SplitWaitingPlaceTests.swift:37`: active, it does not stand where she scrolled it while it waited |
+| `WaitingGuardTests.aSurfaceBornWaitingStandsWhereSheWasInItsNote`, 1 case of 5: Lenses | `WaitingGuardTests.swift:108`: the ring is not on one of her places |
+| `PaneHeaderSignTests.aStepOfTheTourLightsTheActivePanesControlAlone` | `PaneHeaderSignTests.swift:151`: the active pane's control reported no frame to the spotlight |
+
+Green in part 1, each by the run's own lines: batch 0's `SplitFocusStabilityTests` (all seven, both sizes) and `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` (twelve cases); 23 of the 24 cases of `aPaneComesBackInItsModeOnItsPage`; U1a's six suites and V1435's two; the replacement pin `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` (condition (i) of the ruling's item 1 is met). Two Compare cases here and part 6's Compare reading (section 22) may be one cause. Whether any of the five met the indexing service's peaks is not known: the log carries no times; the bundle does.
+
+**The typing cost, by the rule written before the run** (the middle of each row; rounds 1 · 2 · 3; milliseconds).
+
+| | No split | Beside 120 blocks | Beside 1,200 blocks | 1,200 against 120 |
+|---|---|---|---|---|
+| The flip, the key itself | 7.13 · 7.39 · 7.25 | 7.05 · 7.30 · 7.28 | 7.24 · 7.29 · 7.00 | the same |
+| The flip, its display | 4.56 · 4.58 · 4.76 | 5.29 · 5.10 · 4.88 | 5.03 · 4.90 · 4.85 | the same |
+| The flip, main thread "whole" | 51.76 · 60.72 · 58.79 | 55.81 · 59.48 · 60.58 | 60.35 · 64.03 · 62.90 | +8.1 % · +7.6 % · +3.8 %: under the line |
+| The flip, every thread, whole less rest | 74.96 · 70.70 · 68.08 | 78.85 · 75.35 · 81.78 | 91.70 · 97.97 · 101.03 | **+16.3 % · +30.0 % · +23.5 %: over the line in every round** |
+| Today's code, main thread "whole" | 58.85 · 53.59 · 57.51 | 54.03 · 55.13 · 57.18 | 55.28 · 55.65 · 51.83 | +2.3 % · +0.9 % · −9.4 % |
+| Today's code, every thread, whole less rest | 72.66 · 70.54 · 75.03 | 73.22 · 64.98 · 73.11 | 93.72 · 84.13 · 87.72 | **+28.0 % · +29.5 % · +20.0 %: over the same line** |
+
+- **By the rule, the batch stops** on the process's time net of rest, and **the control puts the cost on today's code**: today's code is over the same line in every round, and the flip beside 1,200 blocks against today's beside 1,200 reads −2.2 % · +16.5 % · +15.2 %, which is not above the margin in every round. The growth with the note beside is the same on both: +12.9 · +22.6 · +19.3 ms on the flip, +20.5 · +19.2 · +14.6 ms on today's code (each save has the other pane's whole note read again: VX-618's class).
+- **Said beside the rule, because the numbers show it:** in rounds 2 and 3 the flip costs about 10 ms more process time per key-and-save than today's read tier, and about the same more beside 120 blocks (+10.4, +8.7) as beside 1,200 (+13.8, +13.3): an added cost that does not grow with the note. On the main thread the flip's "whole" beside 1,200 blocks is 9 %, 15 % and 21 % above today's, and its stretch at rest is higher beside a note (33 to 40 ms against today's 28 to 34). Round 1's baseline was still rising (the process's rest read 38, 49, 62 ms across its three arrangements), so it is the weakest round. This is at the rule's edge, and it is recorded as that, not as no difference.
+- **What she would feel is unchanged:** the key and its display take the same time in every arrangement on both apps.
+- **The instrument's limit** (the ruling's amendment): an in-memory, unencrypted library; a floor.
+
+**What a change of pane costs and lays out.** On the flip, 23 of 24 changes laid out no paragraph again, gave no text pane a pass at a new width and published no height (the first, Takes starting to wait just after the page was scrolled, counted seven text panes fewer afterwards; not judged). The main thread's time for a change of pane, with 0.8 s of rest in it: the flip 139 to 179 ms in every mode; today's code 168 to 338 ms, and 648 and 659 ms for Blocks coming live. As the build ruling argued: a waiting surface costs less at a change of pane than the read tier.
+
+**Row 10, a find bar in each pane (not predicted).** A searched "harbor" (2 of 30). B's bar, shown next, opened with "harbor" in its field. B searched "light" (2 of 96): A's field then said "light", while A's selection and its count still stood on "harbor" (2 of 30); ⌘G in A then stepped through "light" (8 of 96). So the two bars share the system's one set of search words, as Find does between any two windows on the Mac, and A's count is stale beside its own field until its next step. **One press on a popover: as predicted.** It closed the popover, woke the pane, put the caret where it fell (556) with the keyboard that pane's; the commit's name filed its commit (0 → 1), the note's books filed none.
+
+**SwiftUI's "cycling" lines: not reproduced by the instrument.** Its four arrangements (the other pane keeping its surface or drawing the read tier; the sidebar shown or hidden) logged none: its acts open, switch and scroll notes in Write and never enter Read's pages. The guess that they are the sidebar lists' own is not supported. Read beside it: part 1's log, whose shell keeps waiting surfaces, holds 20 such lines where the freeze batch's run of the same suites on the read tier held 102. Nothing is built for them.
