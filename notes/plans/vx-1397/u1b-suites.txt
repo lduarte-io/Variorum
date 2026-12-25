@@ -170,7 +170,7 @@ WorkspaceCloseActTests
 WorkspaceModelTests
 WriteTakesPanelRoutedCommandTests
 
-# Part 5. The rest, second half: 129 types, 881 @Test
+# Part 5. The rest, second half: 129 types, 880 @Test
 AllWingsLibraryTests
 AscentDoorTests
 AutosaveRegistryLifecycleTests

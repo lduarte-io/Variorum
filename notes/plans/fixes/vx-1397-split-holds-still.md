@@ -1411,7 +1411,7 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
 
 **Red 3, `aSurfaceBornWaitingStandsWhereSheWasInItsNote`, Lenses: the pin's fault** (read in the code; no probe). The pin asks for a live pane on her place, and a Lenses board takes no ring when it arrives, waiting or live, in one pane or two: `TakesChoreographer.consumeLandings` stops at `guard landingEnabled`, and the app sets that in two places, both in `TakesBoardView` (its `init` and its `onAppear`). So the guard this pin is about ("read this run's place, not the active note's") is behind a door Lenses never opens. The pin's last line, that the app still says her block is the current one, passed for Lenses in both runs. *The mend:* the Lenses case goes, and `place-takes` is expected to turn the takes case red alone. Whether Lenses SHOULD arrive with a ring is a product question; nothing is built for it.
 
-**Red 2, Compare's two reds: the app's fault, older than the flip.** A rig of the board's own nesting (`probes/u1b-compare-column-probe.swift.txt`: the shell, the detail, the board, its lazy column, its cells, panes that start 24 pt high and grow at their first width) prints the app's own readings to the tenth of a point:
+**Red 2, Compare's two reds: the app's fault, older than the flip.** *(WRONG, and withdrawn: the page never moved, the pins read hidden panes. "Fourth turn", item 0.)* A rig of the board's own nesting (`probes/u1b-compare-column-probe.swift.txt`: the shell, the detail, the board, its lazy column, its cells, panes that start 24 pt high and grow at their first width) prints the app's own readings to the tenth of a point:
 
 | | The app, both runs | The rig |
 |---|---|---|
@@ -1531,7 +1531,7 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 
 **LIVE STATUS**
 
-*Nothing of this turn has run: no test, no app. What is said of a run is a prediction. No revert is in the tree.*
+**READY-4 (2026-12-25).** *Everything here is BUILT and nothing of it has RUN: no test, no app, no walk. What is said of a run is a prediction. No revert is in the tree; `DerivedData/vx1397` holds the committed tree's build. The rulings of the look file's section 30 are built whole.*
 
 | Piece | State |
 |---|---|
@@ -1539,7 +1539,9 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 | 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | TRACED: **the PIN's**, below; RULED (the look file, section 30). The mend is BUILT, `cbf885689`: the reader takes the topmost pane nothing hides; the two jump tests are plain pins; each prints one line |
 | 1. The old pin's deletion (its condition is met: the look file, section 29) | BUILT, `51c7544c6`: the test and nothing else, 111 lines of `ShellLandingTests.swift`. Its helpers (`settle`, `views`) serve the tests that stay, and no comment in the code points at it |
 | 2. `clean-4` | BUILT and set aside, 07:54 |
-| 3. The reverts: `flip-off-4`, then `find-gate`, `place-write`, `place-takes`, `place-read`, `place-blocks`, `rules-1`, `rules-2` | STARTING. One edit at a time, in this order; the products table says which exist |
+| 3. The reverts: `flip-off-4`, `find-gate`, `place-write`, `place-takes`, `place-read`, `place-blocks`, `rules-1`, `rules-2` | BUILT and set aside, 07:56 to 08:03, each undone. None has run |
+
+**Next:** the runs at the head of `u1b-run.zsh.txt`, a then b.
 
 **The reverts, named before any of them starts.** Each is the edit `u1b-reverts.py.txt` makes under its name (`flip-off-4` is the edit `flip-off`), on the committed tree, built, set aside by a clone of `Build/Products` alone, and undone with `git checkout -- App/Variorum/Variorum` before the next. A fresh session that finds such an edit in `git diff` undoes it.
 
@@ -1550,6 +1552,10 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 | `find-gate` | the same with the `find-gate` edit, 07:58:24, undone | `cf47e1e9bdd54250` · `630adb00737ae911` |
 | `place-write` | the same with the `place-write` edit, 07:58:59, undone | `0d65cbf755288bba` · `1dc17e4d938b7a8d` |
 | `place-takes` | the same with the `place-takes` edit, 07:59:32, undone | `26a76fd73058740c` · `6a944599d2ec3bb6` |
+| `place-read` | the same with the `place-read` edit, 08:00:25, undone | `8cccbdfe1d32683a` · `b7837e66b6ef398b` |
+| `place-blocks` | the same with the `place-blocks` edit, 08:01:02, undone | `c56f435e9ecd85e2` · `129474c9e938fa38` |
+| `rules-1` | the same with the `rules-1` edit, 08:01:38, undone | `f84af591a53f42eb` · `3753d39494eba0c6` |
+| `rules-2` | the same with the `rules-2` edit, 08:03:06, undone | `83e974b806703bb6` · `2076adaae728fe72` |
 
 *What separates `clean-4` from `clean-3`'s tree*, `git diff --stat 34b51f47e..HEAD -- App Sources` at `cbf885689`:
 
@@ -1559,6 +1565,32 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
     3 files changed, 33 insertions(+), 144 deletions(-)
 
 That is the old test's deletion; the reader's one line (and the sentence of its doc that says why); the two pins and their matcher; the line each jump pin prints and its helper. No line of the app, `Shared/` or `Sources/`. *The app's hash is not `clean-3`'s all the same:* it is another link of the same sources. Its 215,682 function names are `clean-3`'s, each with the same size, and none is in one of them alone.
+
+*What separates each revert from `clean-4`, read from the two binaries:* the functions the edit is in, and no other. `flip-off-4`: one instruction, in the closure that makes `ShellRouter.workspace`. `find-gate`: `gateFindReplace`. `place-write`: `EditorViewModel.applyProjection`. `place-takes`: `TakesChoreographer.consumeLandings`. `place-read` and `place-blocks`: one closure of each view's body. `rules-1`: `takesDrop` and the press handler. `rules-2`: the receipt line's body, the tour anchor's `stands`, `presses`, and the three inks. (By the functions' sizes; the flag's by its bytes.)
+
+**The runs, and what each must say** (written before any of them; the exact lines are the runner's head, each checked by a script against the products and the declared types, none started).
+
+| Run | Minutes | Must be RED | Must be GREEN |
+|---|---|---|---|
+| `part-1-final`, `clean-4` | 17 | nothing | all: **76 tests in 17 suites, with NO known issue** (the deleted pin was part 5's, so the count is the last run's). The two jump pins are new questions to the app; every other case of the two mode pins and of `SplitWaitingPlaceTests` in Takes, Lenses and Compare is now read off what is drawn |
+| `small-1`, `small-2`, `clean-4` | 5 each | nothing | all: 12 tests in 5 suites |
+| `part-4-final`, `clean-4` | 10 | nothing | 780 tests in 129 suites |
+| `part-5-final`, `clean-4` | 9 | nothing: the one red of the earlier runs was the deleted pin | 884 tests in 131 suites, with the 4 known issues that are marks inside existing tests |
+| `part-6-final`, `clean-4` | 6.5 | the same two tests and six issues as before, Compare's strip included (U3's) | the rest of its 7 tests |
+| `red-flip-4`, `flip-off-4` | 8.5 | 19 of 28: all seven focus pins (the column at the large size only); `aPaneComesBackInItsModeOnItsPage` for Read, Lenses, Compare and Blocks at both sizes; `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` in all twelve; `aBoardSheScrolledWhileItWaitedOpensThere` in all five; `aPageThatIsNoNotesStandsStillToo`; both jump pins, as plain failures; `theInkFollowsTheActivePaneAndNothingElseMoves`; `aLitDoorOfTheBarIsLitOnlyInTheActivePane`; the four of `PanePressTests` that need a waiting editor or board | `aPaneComesBackInItsModeOnItsPage` for Write and Takes; the replacement pin; `theSignIsTheVoicesOwnRoles`, the receipt's and the ring's; `aRightPressLeavesAWindowThatIsNotTheKeyOneAlone` |
+| `red-find-gate` | 1 | `replaceAllInEveryTakeReachesNoTakeOfANoteThatWaits`, alone | the four cases of the other test |
+| `red-place-write` · `-takes` · `-read` · `-blocks` | 1 each | `aSurfaceBornWaitingStandsWhereSheWasInItsNote`: the Write · Takes · Read · Blocks case, each alone | the other three cases; the find pin |
+| `red-rules-1` | 1 | `aGripDroppedOnAWaitingCompareBoardMovesNothing`; `aRightPressOpensTheMenuOfALivePage` (on the menu's acts); `aRightPressOnABoardMakesItsNoteTheActiveOneFirst` | the other two of `WaitingBoardDropTests`, the other three of `PanePressTests` |
+| `red-rules-2` | 1.5 | `aRightPressOpensTheMenuOfALivePage`, on its first line (the mask) alone; all five of `PaneHeaderSignTests` (three inks, the receipt, the ring) | the other four of `PanePressTests`, `aRightPressOnABoard…` among them: it hands the press over itself and never asks the mask |
+
+*What makes the jump pins hold steadily now:* the reading no longer depends on which hidden panes the column still keeps. Which ones they are is a matter of moments, and it was the whole of the unsteadiness: in the rig the pane that is drawn was the same at every one of the four changes, in every run. *What would still move it:* in 4 rig runs of 42, each the first one of its program, the jump itself landed on other rows (B24, not B27). The page stood there too, and the pin does not ask which rows a jump lands on.
+
+*The printed line.* `[VX-1397] laptop, Compare, jumped while it waited · topmost pane, the hidden ones counted: "B31 …" at 283.5, hidden · the pin reads: offset 1811.0 of 8935.0, top pane "B27 …" at 294.0` is what the rig says the app's log will hold (B7 at 167.0 may stand for B31); and for the other pin B39 at 269.5, hidden, beside B36 at 312.0. "not hidden" there, or the same pane on both sides, is not a failure by itself: it is the rig not answering for the app, and it is read before the trace is called shown.
+
+**Found and left alone.**
+
+- *A measurement counts hidden panes too:* `SplitWaitingMeasurements`' readings of a change of pane go through `SplitShell.inPane`, which leaves nothing hidden out. The "seven text panes fewer afterwards" of the first sample (the look file, section 23, not judged there) has the shape of the column letting its hidden panes go. A guess, not traced; the typing cost does not pass through it. So does `theWaitingPanesFace`'s "text panes" count, which only prints.
+- *Texts that still hold the withdrawn reading* and are not this turn's: FOR A LATER READER, the ledger's row 4b and the filed tickets' list, where they name VX-1469.
 
 **Item 0, the trace: the PIN's fault, and the page she sees never moved.** `Page.top` takes the topmost `PaneTextView` whose frame lies on the page. It asks whether the pane is in a window and not whether anything hides it. A lazy column leaves the panes of rows it has taken off the page in the view tree, HIDDEN, where they last stood; so the pin named a pane that is not drawn. (`SplitShell.mainPage(in:)`, a few lines away, does leave out what is hidden.)
 
@@ -1590,7 +1622,7 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 2. *Its open question is answered:* `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` stayed green because both its readings name the same hidden pane; the column lets them go at a later change.
 3. **The same reader serves batch 0's mode pins and `SplitWaitingPlaceTests`,** in every mode that draws its words in panes (Takes, Lenses, Compare). A green there after a jump may compare one hidden pane with itself. Mended, each compares what is drawn. That they stay green is a PREDICTION, made for Compare from the rig: scrolled in steps, the pin's rule and what is drawn name the same pane (B7 at 167.0, B9 at 127.0, eight runs each), so the stepped pins already read the page. Takes and Lenses have no rig. Under `flip-off` they are still red: the page is back at offset 0.
 
-*The mend proposed (not built).* (a) `SplitFocusStabilityTests.swift`, `SplitModeStabilityTests.Page.init`: the topmost pane is chosen among those nothing hides, `!view.isHiddenOrHasHiddenAncestor` in its guard. It waits for nothing. This is batch 0's file, so it needs the word. (b) The two marks then come off, because the page stands and a mark that records nothing fails: the two jump tests stay as plain pins of the same act under names that say what they now ask, and `firstBlock` and `stands(aFewRowsBefore:)`, which only the marks used, go. The stepped scroll may stay as it is.
+*The mend, as proposed here; ruled in the look file's section 30 and built as ruled in `cbf885689`.* (a) `SplitFocusStabilityTests.swift`, `SplitModeStabilityTests.Page.init`: the topmost pane is chosen among those nothing hides, `!view.isHiddenOrHasHiddenAncestor` in its guard. It waits for nothing. This is batch 0's file, so it needs the word. (b) The two marks then come off, because the page stands and a mark that records nothing fails: the two jump tests stay as plain pins of the same act under names that say what they now ask, and `firstBlock` and `stands(aFewRowsBefore:)`, which only the marks used, go. The stepped scroll may stay as it is.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
