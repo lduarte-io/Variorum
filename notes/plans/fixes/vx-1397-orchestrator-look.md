@@ -243,3 +243,21 @@ Also predicted: no host crash and no restart; no core spinning longer than about
 | `SplitPaneLivenessTests` | `aWaitingPanesPagesListenToNoArrow` RED both ways; the other eleven green (the table said ten) |
 
 **What it settles.** The mechanism is the app's, in both voices and in every form the paper named; the fault's range is a band of pane widths, not narrowness; a second surface (a book's pages beside a note, its navigator dragged wider) has it; and the pins are red on the old code without hanging a host. **Still owed:** the same suites green on the fix (leg 2b, with the other existing types), leg 3, and the orchestrator's walk.
+
+## 15. Batch V1435 — the orchestrator's walk of the fix (2026-12-24, 19:06 to 19:13, the claim `vx-1397`; the fix's Debug app `new-2`, app hash `a2b27c898da4a92c`, on the dev store; a window of 1270 × 840)
+
+Every act through the walk kit's guard; captures kept outside the repo. Read by the process's CPU and by asking the window for its size after each press.
+
+| # | What was done | What the app did |
+|---|---|---|
+| 1 | Two sixty-paragraph notes of the walk's own, side by side. In the RIGHT pane: Read, "read", "pages" (19:07:41) | **No freeze.** CPU 0 in three readings, the window answers; the still shows two leaves and the pages' bar in the pane. Today's code froze here 4 times of 4 |
+| 2 | The LEFT pane made active: Read, "read", "pages" (19:08:20) | **No freeze.** The same |
+| 3 | A book ("Elsewhere", read only) opened in the left pane beside the note: Read, then Pages, its navigator at its first width (19:09:16) | No freeze |
+| 4 | The navigator dragged wider by its line | Its remembered width went to 221.5 and no further: on the fix a pane of 519 gives the navigator no more room than that. No freeze |
+| 5 | The remembered width itself set to 360 (the key a drag writes — as if she had widened the navigator in a full window before splitting); Scroll, then Pages again (19:11:59) | **No freeze.** CPU 0 in three readings, the window answers. Today's code never rests there (section 14) |
+
+Seen and not this batch's: in both panes the pages' surface is drawn a little wider than its pane (over the sidebar's edge on the left, cut at the right). That is the overflow U3 fixes.
+
+**Not walked, for want of time:** the contents column folded away and brought back over the pages; the column dragged by its line in a note; a note's side panel; the columns sliding in and out. The first is held by a pin (red on today's code; its green on the fix is leg 2b's); the drags and the slide are held by no pin and are owed a look before the batch closes.
+
+**Left as found:** the two notes deleted through the app; the one width key the walk set (`bookNavigatorWidth`) removed again; the app quit on Home's Bookcase. Twice the pointer's left button read as held after an act (one drag along the navigator's line, one click on a sidebar row) and was released at the same point, as the stage holder's rule for it says; a note for whoever owns the walk kit's clicks.
