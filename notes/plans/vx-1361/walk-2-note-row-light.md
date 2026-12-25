@@ -329,7 +329,7 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 
 ### LIVE STATUS
 
-**Not done (said first):** no hosted leg has run on this unit, the old state is not built, and nothing of it has been on a screen. NOT YET READ (the machine is quiet again from 03:54): the suites' bodies on the BUILT library, the mounted ones among them (`OpenListDragMountTests`, `SidebarImportDropTests`); the four core suites; the pins' commit with D2's added words (3 issues each still, by reading).
+**Not done (said first):** no hosted leg has run on this unit, the old state is not built, and nothing of it has been on a screen. Two bodies of `OpenListDragMountTests` post clicks and three of `DragPayloadTests` need an editor or a store: they were not read off screen, and P0 runs them.
 
 | # | Piece | State |
 |---|---|---|
@@ -337,8 +337,9 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 | U1 | What the eye found (below) | DONE: no line the compiler should refuse; one fault in the fix by reading (D1), one gap in a pin (D2), one comment (D4), one suite for the lists (D6) |
 | U2 | The pins off screen on the pins' commit | DONE 03:28: RED exactly as predicted, 23 issues; the other 81 bodies green (THE READINGS) |
 | U3 | The mends, then the pins and the suites' other bodies | DONE: `3c319da88` (D2's words, red on `6b2ed4195`), `0f37bf18e` (D1), `f59e7d79b` (D4, a comment). On the mended code 87 of 87 bodies green, 1,933 questions, 03:29 |
-| U4 | The left-windows scan, the source pins | DONE 03:30: 925 files, 346 make a window, 0 uncovered, nothing unparsed; twenty source pins, 556 questions, 0 issues. **The four core suites: NOT YET RUN** |
+| U4 | The left-windows scan, the source pins | DONE 03:30: 925 files, 346 make a window, 0 uncovered, nothing unparsed; twenty source pins, 556 questions, 0 issues. The four core suites, by filter, ended 03:40:01: "✔ Test run with 6 tests in 2 suites passed after 14.930 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.630 seconds." (log `core-u2-pins.log`) |
 | U5 | The one build into `App/Variorum/DerivedData/vx1361-b3` | **"** TEST BUILD SUCCEEDED **", exit 0, ended 2026-12-25 03:37:12**, from `f59e7d79b`; ONE start (`bft-u2-fixed-1`, 03:31:16, one other build running); the app's signature verifies |
+| U5b | The suites' bodies on the BUILT library | DONE 03:39: 104 tests of twelve suites, 114 readings with their cases, 2,315 questions, **0 issues**, no window on screen; six of `OpenListDragMountTests`' eight and all eleven of `SidebarImportDropTests` among them |
 | U6 | The window plan and the old state | CONFIRMED, one suite added to F1 (THE WINDOW PLAN AS IT STANDS) |
 
 ### WHAT THE EYE FOUND
@@ -383,9 +384,11 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 | `BookcaseDragFaceTests.whatIsDraggedAgainIsWhatIsJudged` | RED, 7 | green | green |
 | `DragPayloadTests.whatIsInFlightIsSaidByTheDragsSession` | RED, 2 | green | green |
 
-Each red is on the line the record predicted, for its reason. The first column was read with the pins as they stood at that commit, before D2's words.
+Each red is on the line the record predicted, for its reason. The first column was read with the pins as they stood at that commit, and again at 03:39 with D2's words in them: the same 23 issues, each of the two pins at 3. The programs: `probes/unit-2-offscreen.txt`.
 
 **The mends.** (1) `3c319da88`, test only: in both pins a drop lands, another row's drag begins, and the first row's session says `active` and then its end; the one question that stood there stands after them. (2) `0f37bf18e`: `.active` names the row in flight only when none is named. It changes what the fix does, at the orchestrator's call; the trace is D1. What it rests on: a drag that begins while another row still stands as the one in flight is heard by its `initial`. (3) `f59e7d79b`: the door's comment. Nothing failed to compile, and D7 did not come up.
+
+**Machinery.** One build of the app, seven small compiles of print-only programs (six programs and the scan) and one core run, all at `nice -n 10`; nothing compiled or run after 03:40:01. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
 
 **The MCP file since `6b2ed4195`:** one line, `:344`, `dragging != id` now `dragging == nil`.
 
@@ -400,4 +403,4 @@ Each red is on the line the record predicted, for its reason. The first column w
 | **F2** | `reg` · 702 | "✔ Test run with 704 tests in 115 suites passed", two skipped by their own knob |
 | **O1**, the twelve files back, at the orchestrator's word | P0's seven, `BookcaseDropLightTests`, `SnippetsDropTests` · 93 | 93 tests in 9 suites; exactly 13 fail, by 38 issues |
 
-**The mends move none of O1.** The four files of this unit still go back to `1350081cc`, which has neither the mend nor the comment; the state there hears only an end, so D2's added words change nothing before the one question, and each of the two pins stays at 3 issues.
+**The mends move none of O1.** The four files of this unit still go back to `1350081cc`, which has neither the mend nor the comment; the state there hears only an end, so D2's added words change nothing before the one question, and each of the two pins stays at 3 issues: read off screen.
