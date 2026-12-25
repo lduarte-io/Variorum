@@ -1,12 +1,23 @@
-# VX-1334 — the orchestrator's handoff to a second lead (L-sync-b)
+# VX-1334 — the handoff to a second lead
 
-Written 2026-12-24 at 23:45 by the first lead (L-sync), at the word of the coordinator of the window's efforts, because the first lead's context is long. The effort is OPEN. Its code is final and its review ladder is closed; what is left is evidence, the closeout and the merge request. This file is the seat's handoff; the record is `notes/plans/fixes/vx-1334-lost-reply-change.md`.
+Written 2026-12-24 at 23:38 by the first lead, at the word of the coordinator of the window's efforts, because the first lead's context is long. The effort is OPEN. Its code is final and its review ladder is closed; what is left is evidence, the closeout and the merge request. This file is the seat's handoff; the record is `notes/plans/fixes/vx-1334-lost-reply-change.md`.
 
 ## The seam
 
 **TURN 3, THE REAL ROUND ON THE REAL SERVER: PENDING.** The first lead runs it (it needs instruments built this evening) and replaces this line with the result before the second lead takes over. Until this line is flipped, the seat is the first lead's.
 
 Everything below the seam is the second lead's. Verify, do not trust: `git -C ~/dev/variorum-vx-1334 status` (clean), `git log --oneline -8`, the branch pushed, no revert in flight (`grep -rlE 'VX1334_REVERT|THROWAWAY REVERT' Sources Tests App` finds nothing), nothing of this effort building or running.
+
+## This effort's stopping point in this wave
+
+Set by the coordinator of the window's efforts at her word of 2026-12-24 (about 23:39), with a stopping point for every effort of the wave: **merged as built** — the real sync round, the Mac and phone suites, the closeout, the ready line, the coordinator's product read, the stage coordinator's go. **The merge waits, as accepted, until the Compare study is finished or has a library of its own** (the merge upgrades the shared test library through `v1_41`, and older builds then refuse it; the stage coordinator also settles the other studies that walk the 1.7 build there). **If that is not so when everything else is done, the effort stops at the ready line, unmerged, and says so.** What waits on her at that point: the two provisional answers on her questions page that she may overrule (a note she put back; a paragraph she put back).
+
+What a stopping point means, binding on the seat:
+
+- It is where this effort's work in this wave ends. It changes nothing she accepted and adds nothing; where it says "merged", every rule for a merge stands (the review rounds, the gate, the ready line, the product read, the stage coordinator's go). It is never a reason to hurry a review, skip a walk or call something done that is only built.
+- Reaching it, the lead does four things and tells the coordinator in one line: (1) the record's FOR A LATER READER brought level in under a page (what is done by its own evidence, what is left in order, what waits on her); (2) a short handoff FOR HER, plain words, at most a page: what she can now see or try and where, what she is asked, and nothing she must read first; (3) her questions page true; (4) the memory note and its index line saying where to resume. Then nothing more is started, and the line says that no claim, builder, build or app of this effort is alive.
+- If the effort cannot reach its point (a gate stays red, a finding reopens the design, a lead's context ends with no clean seam), it stops at the nearest clean seam BEFORE it and says so in the same four things.
+- Nothing new is opened from the effort: a fault outside its own work becomes a ticket; a fault in its own work, or a review finding, is handled under the usual rules before the point counts as reached; a wish becomes a line in the handoff.
 
 ## What the fix is, in four lines
 
