@@ -194,24 +194,43 @@ final class ShelfViewModel {
 
     // MARK: A note's row held over the board
 
-    /// The note a row's drag is carrying, in any window, as it stood when the
-    /// drag began (`NoteDragToken.began`); nil until the read answers, and
-    /// where the id names no live note. Observed: the row under the pointer
-    /// lights when it arrives. The next note's drag replaces it.
+    /// The note the row being dragged carries, in whichever window, as its drag
+    /// last said (`View.saysNoteInFlight`). A drag that is over leaves it
+    /// standing: only the next note's drag, which replaces it, could read it.
+    @ObservationIgnored private var noteSaid: String?
+    /// What that note is, read as the hold reached the row under the pointer,
+    /// and nil until the read answers: it can have joined a book or left one
+    /// since its last drag. Observed: the row lights when the answer arrives.
     private(set) var noteInFlight: NoteStanding?
-    @ObservationIgnored private var noteFlight = 0
+    @ObservationIgnored private var noteReads = 0
 
-    /// A drag of a note's row began: one read of what the note already is.
-    func noteDragBegan(_ noteID: String) async {
-        noteFlight += 1
-        let flight = noteFlight
+    /// A note's row is being dragged, said again and again while it is. Only a
+    /// note not heard yet is read here, for a hold that reached a row first.
+    func noteDragSaid(_ noteID: String) {
+        guard noteID != noteSaid else { return }
+        noteSaid = noteID
+        readNoteInFlight()
+    }
+
+    /// The hold reached a book's row.
+    func noteReachedARow() {
+        readNoteInFlight()
+    }
+
+    /// One read of what the note is now; the last one asked for is kept.
+    private func readNoteInFlight() {
+        noteReads += 1
+        let asked = noteReads
         if noteInFlight != nil { noteInFlight = nil }
+        guard let noteID = noteSaid else { return }
         let wing = wingID
-        let standing = try? await session.database.read { db in
-            try NoteStanding.read(db, noteID: noteID, boardWing: wing)
+        Task {
+            let standing = try? await session.database.read { db in
+                try NoteStanding.read(db, noteID: noteID, boardWing: wing)
+            }
+            guard asked == noteReads else { return }
+            noteInFlight = standing
         }
-        guard flight == noteFlight else { return }
-        noteInFlight = standing
     }
 
     /// Whether the note in flight would act on this book's row.

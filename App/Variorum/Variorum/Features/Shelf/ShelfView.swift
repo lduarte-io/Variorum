@@ -312,7 +312,7 @@ struct ShelfView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .variorumNoteInFlight)) { note in
             guard let noteID = note.userInfo?["noteID"] as? String else { return }
-            Task { await model.noteDragBegan(noteID) }
+            model.noteDragSaid(noteID)
         }
         // 13n-c U3 (VX-271): the shared icons' held half.
         .task { await model.watchSharing() }
@@ -775,6 +775,7 @@ struct ShelfView: View {
     private func rowTakes(_ readingID: String, placing: Bool) -> [OnBoardDrop.Take] {
         let note = OnBoardDrop.Take.token(NoteDragToken.self, hover: { hovering in
             noteDropTarget = hovering ? readingID : (noteDropTarget == readingID ? nil : noteDropTarget)
+            if hovering { model.noteReachedARow() }
         }) { tokens in
             _ = model.acceptNotes(tokens, onto: readingID)
         }

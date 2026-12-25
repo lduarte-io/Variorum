@@ -18,7 +18,7 @@ import Foundation
 import GRDB
 import VariorumCore
 
-/// What a note in flight already is, read once as its drag begins.
+/// What a note in flight already is, read as the hold reaches a book's row.
 nonisolated struct NoteStanding: Equatable, Sendable {
     let noteID: String
     /// The wing the note reads as (`Queries.effectiveWing`).

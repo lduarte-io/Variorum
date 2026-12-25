@@ -27,24 +27,35 @@ nonisolated struct NoteDragToken: Codable, Transferable, Sendable, Equatable {
 }
 
 extension NoteDragToken {
-    /// **The token of a drag that begins now.** `draggable` makes its payload
-    /// when the drag BEGINS, never while a row draws, so this is the one moment
-    /// anyone can learn which note is in flight: a target cannot read a payload
-    /// while it is held. Every window hears it, since the row and the book it
-    /// is dropped on stand in two of them.
-    @MainActor static func began(_ noteID: String) -> NoteDragToken {
-        announce(noteID)
-        return NoteDragToken(noteID: noteID)
-    }
-
-    /// Tells every window's Bookcase that this note's row is being dragged.
+    /// Tells every window's Bookcase that this note's row is being dragged: the
+    /// row and the book it is dropped on can stand in two of them, and a drop
+    /// target may read what it is handed only as it is dropped, never while it
+    /// is held.
     @MainActor static func announce(_ noteID: String) {
         NotificationCenter.default.post(
             name: .variorumNoteInFlight, object: nil, userInfo: ["noteID": noteID])
     }
 }
 
+extension View {
+    /// **A dragged note's row says which note it carries, while it is dragged.**
+    /// By the drag's SESSION, never by the closure that makes `draggable`'s
+    /// payload: SwiftUI keeps a row's payload for its next drag and does not run
+    /// that closure again, while a session speaks at every drag, as it begins
+    /// and all through the hold (`notes/plans/vx-1361/walk-2-note-row-light.md`).
+    /// Its end says nothing: it can come after another row's drag has begun.
+    func saysNoteInFlight(_ noteID: String) -> some View {
+        onDragSessionUpdated { session in
+            switch session.phase {
+            case .initial, .active: NoteDragToken.announce(noteID)
+            default: break
+            }
+        }
+    }
+}
+
 extension Notification.Name {
-    /// A note's row is being dragged (`userInfo["noteID"]`).
+    /// A note's row is being dragged (`userInfo["noteID"]`), said again and
+    /// again while it is.
     static let variorumNoteInFlight = Notification.Name("variorumNoteInFlight")
 }
