@@ -2792,7 +2792,7 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 
 #### Session B1c, the builder's record
 
-**Not done, first:** nothing of this session is compiled and nothing has run. It is in its writing turn (D-33).
+**Not done, first:** nothing of this session has run. It is written and BUILT; no simulator was booted, and nothing was installed, launched or tested. The turn and everything after it are the closer's (R-B12).
 
 **The pieces** (the brief's numbers)
 
@@ -2834,7 +2834,7 @@ After each run the log is read again: every launch since then must have opened t
 - *When a test fails:* the same, and the bundle keeps the recording of the screen from the test's start, and may keep a picture and the screen's tree at the failure; the driver adds one picture, `stopped.png`, only if the app had said "ready". The verbose diagnostics (a system report of the simulator) are turned off by a flag.
 - *How this is known:* "screen recording" and "delete on success" are read from the run file that the hosted scheme's build made (`PreferredScreenCaptureFormat`, `SystemAttachmentLifetime`); this scheme's own is read before READY. The recording is why the last row of the table above exists.
 
-**The turn's script** (25 minutes asked, about 15 expected; NO run of it is timed: the event lines hold no time, and the driver waits two seconds a key). On `b-phone-measure` by its id, with no window. Every step is one command, `zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1c.zsh`.
+**The turn's script** (30 minutes asked, about 15 expected without step 6; NO run of it is timed: the event lines hold no time, and the driver waits two seconds a key). On `b-phone-measure` by its id, with no window. Every step is one command, `zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1c.zsh`.
 
 0. `hashes`, held against the table that READY gives.
 1. `up 300`
@@ -2842,7 +2842,7 @@ After each run the log is read again: every launch since then must have opened t
 3. With Record on: `typed on testTypedWithRecordOn || exit 1`
 4. With Record off: `typed off testTypedWithRecordOff || exit 1`
 5. The verdict: `compared on true off false`
-6. **Only if step 5 says DIFFERENT, and only if the orchestrator rules it before the turn** (the question below): `typed off-again testTypedWithRecordOff && typed on-again testTypedWithRecordOn && compared off false off-again false; compared on true on-again true; compared on-again true off false`
+6. At once, if and only if step 5's status is 1 (R-B11): `{ typed off-again testTypedWithRecordOff && typed on-again testTypedWithRecordOn } || exit 1; compared off false off-again false; compared on true on-again true; compared on-again true off false`
 7. `down`, a command of its own.
 
 *What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; the first launch reaches any root but the shell, or none within a minute, or does not say "fence: up", or says of no library that it was opened; a "STOP: " of the build's own that is not a passed editor stop, in any launch; the library's files not in their place, or a launch that made a library or opened another; a run with 0 executed after one fresh boot (with its five minutes) and one retry; a red run, which is read and not repeated; any system prompt or crash window, which nobody answers. A halt at the first launch ends the app by its identifier, captures and erases nothing, and leaves the device up for the orchestrator's word. The load is read before each run; in double figures the run waits up to three minutes and then goes on, since nothing is timed.
@@ -2851,7 +2851,7 @@ After each run the log is read again: every launch since then must have opened t
 
 *No scan of the log for words is in it,* since no launch can make a library; `scan` is D-19's, there if the stage coordinator asks for one.
 
-**ASKED OF THE ORCHESTRATOR — whether step 6 stands.** If the two runs differ, two runs alone cannot say whether the listener did it or the keyboard: iOS learns from what is typed and reads its words from the disk at the first use, and the first run here is the first typing this device has had. Two more runs in the other order would say whether each setting agrees with itself. (a) They are made in the same turn, only on a difference, and the difference is still written down whole and the session stops there, choosing nothing. (b) The two runs of the brief alone; a difference waits for another turn. This session proposes (a); as written, step 6 is not run without that word.
+**Asked of the orchestrator, and ruled (a), R-B11: whether step 6 stands.** If the two runs differ, two runs alone cannot say whether the listener did it or the keyboard: iOS learns from what is typed and reads its words from the disk at the first use, and the first run here is the first typing this device has had. Two more runs in the other order would say whether each setting agrees with itself. (a) They are made in the same turn, only on a difference, and the difference is still written down whole and the session stops there, choosing nothing. (b) The two runs of the brief alone; a difference waits for another turn. This session proposed (a).
 
 `b1c.zsh`, over the first turn's `names.zsh` (it removes no file of a run; a name is used once):
 
@@ -3014,6 +3014,53 @@ def main():
 sys.exit(main())
 ```
 
+**THE BUILD** (2026-12-25, 13:12:24 to 13:12:42; written 2026-12-25 13:14). One attempt, "** TEST BUILD SUCCEEDED **", exit 0. No mend was needed, and there is no warning in either file of this session. 0 builds ran on the machine at its start, 51 GB were free before and after. It took 18 seconds because only the two changed targets were compiled; that the product holds this session's code was checked in the product itself (the new argument, the note's words and the notification's name stand in the app's library, the argument in the test bundle). The hosted test bundle is gone from the app, as the brief says it would be. The line, from `App/Variorum/`:
+`nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme TK2SpikeUITests -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
+
+**The product, read from itself** (rule 13; installed nowhere; read 13:13, the build of `8976b033c`). The app: `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1); in the program's own entitlements section, both architectures the same, the application identifier `384925MZJ6.io.lduarte.VariorumMeasuring` and ONE keychain group, the same; the shared one is absent. The test runner's app: `io.lduarte.VariorumMobileUITests.xctrunner`; it launches the app by the app's own identifier.
+
+| File | SHA-256 |
+|---|---|
+| the launcher, `VariorumMobile` | `ba7af792251449522c98e5ca4852ececb0c79b0a64e3f2985ccadf67b7f0b99a` |
+| the app's code, `VariorumMobile.debug.dylib` | `f6171ad5f7db6b6ae5dee9b156b6e80a15911642f3fd0aeecca5b88369673d28` |
+| the typing driver's binary, `VariorumMobileUITests` | `66f9cdd570dea3f070cf85876d52ba1e009d8cd3d40ae2628f037e3049209113` |
+
+**This scheme's own run file, as read** (`TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-x86_64.xctestrun`): `PreferredScreenCaptureFormat` is `screenRecording`; `SystemAttachmentLifetime`, the runner's own attachments, is `deleteOnSuccess`. So the second answer to R-B9 above holds for this scheme as it stands. (`UserAttachmentLifetime` is `deleteOnSuccess` too; the driver's one text says of itself that it is kept.)
+
+*Two things the run file says beside that.* What it hands the app holds none of the names by which the app takes itself for a test runner's host (read from the code), so the app opens its library as in any launch. And it has the runner start the app with the system's own performance checker on (`UITargetAppPerformanceAntipatternCheckerEnabled`): both runs have it, and the first launch, by itself, does not.
+
+**The hosted scheme, built again after the turn,** from `App/Variorum/` (session B1a's and B1b's line, read again in the last build's log):
+`nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
+The app's library must then still read `f6171ad5…`: the app's code is the same in both schemes. The launcher's hash moves by its signature alone, and the third hash is the hosted tests' binary.
+
+**FOR THE CLOSER: what each step's good output looks like** (none of it has been seen yet; read from the script and the code)
+
+| Step | Good output |
+|---|---|
+| 0, `hashes` | the three lines of the table above |
+| 1, `up 300` | `"com.apple.intelligencetasksd" => disabled`, two times five minutes apart, the load, `(Booted)` |
+| 2, `one` | "one: io.lduarte.VariorumMeasuring, process …"; the app's lines in this order: "library: one stands here", "root: opening", "root: shell", with "fence: up; it refused the launch's own check" and "start: the database and the owner identity are installed" among them; "road: opened — library …"; the library's two files with their dates of 2026-12-24; then the record's size and its header, which says "Record on" and "this launch's own check of the fence passed" |
+| 3, `typed on …` | "exit 0"; "Executed 1 test, with 0 failures"; the driver's lines, from "the app is ready" by ten or eleven "key …" lines to "done"; one line "road: opened — library …" with step 2's id; the app's own lines, among them "typed: the note is made and in the table; the edit trace is armed true; Record is on true" and "typed: written, … events and 3 blocks"; the two files again; the sizes of `driver.txt`, three pictures, `record.txt`, `typed.txt` |
+| 4, `typed off …` | the same with "Record is on false". `record.txt` must be the size it was after step 3: with Record off nothing is written |
+| 5, `compared …` | three lines "THE SAME", the counters side by side, "VERDICT: IDENTICAL"; then "the driver read the same after every key" |
+| 7, `down` | `(Shutdown)`, no device listed as booted |
+
+*Two things of the script.* A name is used once: a retry after 0 executed needs a name of its own (`on-2`), and `compared` is then given that name; a fresh boot is `down`, then `up 300`. If the driver could not write to the run's folder, `cat` says so, and its lines stand in the run's log behind the word TYPED and in the result bundle.
+
+**Where to look first if a step of the driver cannot be made** (the driver writes "STOPPED:" with the step; `stopped.png` is the screen then)
+
+| It says | Look first at |
+|---|---|
+| "the app never said that its shell is up and the note is made" | the app's own lines, which the run prints after it. With "typed: the note is made…" there, the app spoke and the word did not cross between the two processes: in the test file, a wait of a fixed length may stand for the first word. The second word, "write", has no such way round: without it the app writes nothing, and that is the app's code, so report. With "root: …" at anything but the shell, or a "STOP: ", it is a halt |
+| "the bar's Library cannot be pressed" | the bar's doors are buttons named by `MobileTabBar.word` ("Library") whatever their drawn casing; `onscreen` takes the first that a finger can reach. A card over the bar would show in the picture |
+| "the note's row in the Library cannot be pressed" | a row's name is made by SwiftUI from its title (`MobileLibraryView.noteRow`), so it begins with the note's title; the listing is by last edit, so the newest stands first; a filter left on in the Library would hide it |
+| "the page opened does not read as the note was made" | the page is the last text view on the screen that is not named "Quick note"; the words are typed twice, in the driver's `paragraphs` and in `MeasuringRehearsal.typedParagraphs` |
+| "the caret was not at the first paragraph's end" | the driver's line "the page is at …; its first line is drawn at …". The text begins 8 points under the page's top and 20 from its left, so the first line's middle is near 21 points down; `firstLine` finds it from a picture of a corner 120 by 90 points |
+| "no software keyboard rose", or "the … key is not on the keyboard" | keys are found by their spoken names in small letters ("space", "t"); the simulated hardware keyboard is put away by the runner before the launch and by the app at the shell; iOS's own first-use card over the keyboard is passed by its Continue |
+| "the note's Back cannot be pressed" | the first button of the page's navigation bar |
+| "the app never said that it wrote the run down" | the app's lines: "typed: written…" there, and the word back did not cross |
+| no grey completion ("a grey completion stands after the keys: NO") | no fault: the comparison stands on the correction alone and says so |
+
 ### D-37 — session B1c's writing turn read; its one question ruled; the turn goes to a closer (the orchestrator, 2026-12-25 13:11, at `82372ca12`)
 
 Verified by the orchestrator, from git and the files, with nothing compiled or run by anyone: the tip level with origin and the tree clean; since `17c8f426b` the session changed `Measuring/MeasuringRehearsal.swift` (simulator builds only), added `VariorumMobileUITests/MeasuringTypedUITests.swift` and wrote its record; the D-3 check names no protected path, nothing under `App/Variorum/Shared/`, `Sources/` or `Server/`, and not `MobileEditTrace.swift`. Read by the orchestrator, whole: the rehearsal file's changes, the driver, the turn's script and the comparison's.
@@ -3138,3 +3185,4 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - 2026-12-25 13:06 — session B1c: piece 3, the typing driver, written; the turn's script and the comparison written and tried on made-up files with the simulator command stubbed out. Nothing compiled.
 - 2026-12-25 13:07 — session B1c's writing turn ends: the pieces, the launch arguments, R-B9's two answers, the turn's script and its halt list are in its record; one question asked of the orchestrator (step 6). Nothing compiled, nothing run.
 - 2026-12-25 13:11 — session B1c's writing turn ended at `82372ca12`, nothing compiled; its launch arguments, its driver and its turn's script read by the orchestrator, and its question ruled (D-37: `-MeasuringLibraryStands` stands, R-B10; the two further runs on a difference, R-B11; a writer and a closer, cut after the first green build, R-B12). The builder builds next, on the stage coordinator's go-on; its READY is its closing report, and a fresh closer takes the turn.
+- 2026-12-25 13:14 — session B1c BUILT on the first attempt (13:12:24 to 13:12:42, "** TEST BUILD SUCCEEDED **", no mend); the product and its three hashes read, this scheme's own run file read, the notes for the closer written. READY for its one turn, 30 minutes, nothing timed. Nothing has run. The first builder's session ends here (R-B12).
