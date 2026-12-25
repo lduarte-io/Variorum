@@ -679,7 +679,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | The gate, turn 1 (the whole phone target) | RUN 2026-12-25, the claim from 07:30:51, released 07:56:16, by a fresh runner (§10.28): one run on this run's own iOS 26.2 device (`b1938e74f`, "Turn 1's readings"). TESTED: passed by the run's own line, "Test run with 1359 tests in 245 suites passed after 958.197 seconds with 6 known issues."; 1346 passed, none failed, 13 skipped, by the log's lines. **The tool's verdict as run was "ZERO EXECUTED (2)" at 1344, a count of names after a hang lost the result bundle, and is not called green** (§10.28, "The architect's reading of turn 1"). NOT RUN: the speed leg, which rides turn 2. Owed, in order: turn 2 (§10.29), placed at about 9:10; the Release compile; the close |
 | The gate, turn 2 (the UI classes, the speed leg), and the Release compile | RUN 2026-12-25, the claim from 08:31:14, released by 09:03:41, by a fresh runner (§10.29; `0b1d96096`, "Turn 2's readings"): five runs on this run's iOS 27.0 device, nothing building beside them. TESTED: the seven UI tests green, each run "VERDICT: GREEN (0)". **THE SPEED LEG IS RED:** "Test run with 13 tests in 1 suite failed after 135.534 seconds with 1 issue.", one test, a Library row's open reading the 100k note twice in four of five opens (§10.29, "The architect's reading of turn 2"; ledger row 27). **The gate is not green and no ready line is sent.** BUILT: the phone's Release compile, "** BUILD SUCCEEDED **" on `9af7a9692` (the same reading, item 8). **The eleventh lead hands over at this seam,** "the gate's lines recorded" (it stood at its context's line); the handoff's first block is the twelfth lead's. Owed, in order: the speed leg's red traced (two short runs, put to the stage holder); then the close; the ready line |
 | The orchestrator's seat, the twelfth lead | TOOK OVER 2026-12-25 09:10, at the seam "the gate's lines recorded", having checked for itself: the worktree clean and level with origin at `7f8bbcfbb`; no open slot in the handoff's first block; the gate's three legs recorded, each with its run's own line; the phone's Release compile done; no build, test or simulator of this run alive and no stage claim of this run open. **The gate is not green** (the speed leg, §10.29). Read in by the sections the handoff names, the two contract sections in full (about 372 thousand tokens by its own log at the takeover) |
-| The settling turn (the speed leg's red) | BRIEFED 2026-12-25 (§10.30), its expectations and what each outcome means written before any run. BUILT for it: main's own hosted phone products, from main at `909921d0f`, 09:11:02 to 09:12:45, `** TEST BUILD SUCCEEDED **`, the main checkout clean before and after. NOT RUN: the three runs, which wait for the stage holder's GO |
+| The settling turn (the speed leg's red) | RUN 2026-12-25, the claim from 09:22:48, released 09:40:53, by a fresh runner (§10.30; `6ba91b4a9`), three runs, each once. TESTED: the speed leg green on iOS 26.2 on this run's products, "Test run with 13 tests in 1 suite passed after 129.305 seconds."; red on iOS 27.0 on this run's products and on main's own at `909921d0f` alike, by the same one test with the same reads. Read as outcome (a) of the ruling written before the runs (§10.30, "The architect's reading of the settling turn"): the gate as planned stands by its own lines, and the iOS 27.0 double read is main's own, ticketed as VM-299 and named wherever the gate is. Owed, in order: the close (its records drafted with slots in `notes/plans/fixes/vm-296-closeout-drafts.md`), the pull request, the ready line, the product read, the merge on the stage holder's GO |
 
 ## 10. Briefs
 
@@ -7096,6 +7096,33 @@ app of this run's products and not in the app of main's own, so runs 1 and 2 wer
 
 **The folders:** `settle-27-ours`, `settle-27-main` and `settle-26-ours`, untracked, under `App/Variorum/DerivedData/vm-296-s-evidence/`, each copied whole into the main checkout's ignored `App/Variorum/DerivedData/vm-296-evidence/` beside `gate-speed` (each compared with its copy: the same).
 
+#### The architect's reading of the settling turn (2026-12-25, 09:44)
+
+Checked first against the files: each run's `result.txt` and its console output were read by the orchestrator
+itself and agree with the runner's lines; the stage was released at 09:40:53 with no device booted.
+
+1. **TESTED, once each: the speed leg is green on iOS 26.2, the device the gate planned it for,** on this run's
+   products: "Test run with 13 tests in 1 suite passed after 129.305 seconds.", "VERDICT: GREEN (0) - 13 test(s)
+   executed over 1 run(s)".
+2. **On iOS 27.0 it is red, and stays red in every line that names it:** on this run's products "Test run with 13
+   tests in 1 suite failed after 133.677 seconds with 1 issue.", and on main's own products at `909921d0f`, on the
+   same device and boot, "Test run with 13 tests in 1 suite failed after 133.282 seconds with 1 issue."; each
+   "VERDICT: RED (1)", each by the one test `aLibraryRowOpensItsNoteThroughTheShellsPush()` with the same reads,
+   "[1.0, 2.0, 2.0, 2.0, 2.0]". Turn 2's red (§10.29) is the same sighting a third time.
+3. **So the double read is main's own on iOS 27.0 and not this run's:** it shows in a build without one line of
+   this run's diff. "Main's own" is true of run 2 as built (main at `909921d0f`, the checkout clean before and
+   after, no file outside `notes/` differing from `03f9c121b`); no further run on main is owed.
+4. **This is outcome (a) of the ruling written before the runs** (§10.30's brief; the wave's coordinator and the
+   stage holder read it so too): the gate as planned is green by its own lines; the iOS 27.0 sighting is ticketed
+   and named in the gate line, the ready line and her handoff. Nothing here calls the iOS 27.0 runs green.
+5. **The ticket, filed the same hour: VM-299** (Bug, Confirmed, Performance, High; not traced). Its logs are kept
+   in the main checkout's ignored `App/Variorum/DerivedData/vm-296-evidence/` (`gate-speed`, `settle-27-ours`,
+   `settle-27-main`, `settle-26-ours`) until it closes.
+6. **New crash reports in the turn: two, both the simulator's own `AppIntentsLiveEntityService`** (09:28:26 and
+   09:28:35, on the iOS 27.0 device), none the app's or the test host's. No restart.
+7. **`vm-296-main-check` is removed** (09:42). Both of this run's simulators stay, shut down, until the cleanup.
+8. **No code line changed for any of this,** so the Release compile and every earlier leg stand.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
@@ -7134,7 +7161,7 @@ app of this run's products and not in the app of main's own, so runs 1 and 2 wer
 | 24 | The control's one-question code (§14.3, stage 2, finding 10): `MobileOtherAppKeyboardUITests`, the bare field in the probe and what only they use, written in `e781300f1` | **DONE 2026-12-25 (`9560634e4`; §10.25): the class, the bare field and its launch value are off, and the probe and the tap suite are byte for byte what they were before `e781300f1`.** As the row stood: NOT DONE; RULED 2026-12-25 (§10.21, ruling 19): off the branch after the short turn and never before it, in a commit of its own that names `e781300f1`, by the comment pass's implementer, unless a timed window has been asked for by then. As it stood: it waits for the ruling on the comparison (§10.21, rulings 10 and 12). As first ruled: comes off the branch once row 23's run has left the comparison done; the reader, its readings and its lines files stay beside this record | implementer |
 | 25 | Two comments in the phone editor's files still say that the software keyboard never presents under `xcodebuild test` (`MobileKeyboardBarGeometryTests.swift`, its header; `Features/Write/MobileKeyboardBar.swift`); this run's UI tests raise one. With it: `MobileShelfLayoutTests.swift` names 430 × 932 as a phone it may not be (§14.4) | LEFT (§10.24's ruling 6): the editor's files are behind this run's edge. A ticket at the close | orchestrator |
 | 26 | The tool's count of a whole run from the console log takes two tests of one name in two suites for one, so the gate's turn 1 read ZERO EXECUTED at 1344 where 1346 passed (§10.28) | FILED 2026-12-25 as VX-1473 (Bug, Confirmed, Tests & tooling, Medium), at the stage holder's word; a sighting line is on VX-1313. Its project or state is triaged at the close. The run's folder is kept in the main checkout's ignored `App/Variorum/DerivedData/vm-296-evidence/` until it closes | orchestrator |
-| 27 | The gate's speed leg is red on iOS 27.0: `aLibraryRowOpensItsNoteThroughTheShellsPush()` read the 100k note twice in four of five opens, where VM-69's count is one (§10.29, "The architect's reading of turn 2") | **OPEN. The gate is not green.** Not known whether it is main's own or this run's. Two runs settle it: the suite alone on this run's iOS 26.2 device, and the suite on main's code on the iOS 27.0 device. A ticket when it is known whose it is | orchestrator, then implementer |
+| 27 | The gate's speed leg is red on iOS 27.0: `aLibraryRowOpensItsNoteThroughTheShellsPush()` read the 100k note twice in four of five opens, where VM-69's count is one (§10.29, "The architect's reading of turn 2") | **SETTLED 2026-12-25 (§10.30, the architect's reading): green on iOS 26.2 as planned; on iOS 27.0 red on main's own products too, so main's own and not this run's; VM-299.** As the row stood: **OPEN. The gate is not green.** Not known whether it is main's own or this run's. Two runs settle it: the suite alone on this run's iOS 26.2 device, and the suite on main's code on the iOS 27.0 device. A ticket when it is known whose it is | orchestrator, then implementer |
 
 ## 12. Her answers and sittings (her words, as she said them)
 

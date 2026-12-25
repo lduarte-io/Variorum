@@ -1,7 +1,60 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36, the eleventh from 06:53, the twelfth from 09:10).**
+
+**READY FOR A THIRTEENTH LEAD AT THE SEAM "THE SETTLING TURN READ AND RULED; THE CLOSE'S RECORDS DRAFTED WITH
+SLOTS", written 2026-12-25 at 09:45, every slot filled: THE SEAM IS REACHED. This block is the newest word in this
+file; the block under it stands but for what this one replaces (its item 0 is done; its leg 3 is settled). The
+twelfth lead stays in the seat until the thirteenth has taken over, and starts nothing of the close.**
+
+*What happened since 09:10.* The twelfth lead took over (the record's §9, its row). **The speed leg's red is
+settled** (§10.30: the brief with its expectations and what each outcome means, written before any run; the
+runner's readings, `6ba91b4a9`; "The architect's reading of the settling turn"). One turn, the claim 09:22:48 to
+09:40:53, three runs, each once: on iOS 27.0 this run's products RED and main's own products at `909921d0f` RED,
+by the same one test with the same reads; on iOS 26.2, the device the gate planned the leg for, this run's
+products GREEN, "Test run with 13 tests in 1 suite passed after 129.305 seconds.". **Read as outcome (a):** the
+gate as planned stands by its own lines; the iOS 27.0 double read is main's own, ticketed as **VM-299** and named
+in the gate line, the ready line and her handoff; no line calls a red run green. The wave's coordinator and the
+stage holder read it so too. Main's products were built for it in the main checkout and their folder is removed.
+No code line changed: the tested code is `f7224be80`, and the phone's Release compile stands.
+
+*What is left, in order* (the stage holder's list of 09:44; no stage and no build is needed for any of it, and
+nothing outside `notes/` may change from here):
+1. **The tickets** (the working file below, its table): VM-299 is filed and is named in the gate line; the rest
+   are filed at the close, each triaged, with a project or a Parked state and its reason on every one.
+2. **The close's records.** They are DRAFTED, whole, with slots, in ONE working file on this branch:
+   **`notes/plans/fixes/vm-296-closeout-drafts.md`**: her handoff, the record's FOR A LATER READER, the entry for
+   `notes/QUESTIONS.md`, the contract line and its home, the living record's entry, the master plan's closeout
+   paragraph and the finals line; the gate's line is written out there once, from each run's own line; so are the
+   tickets owed and everything else the close still asks. Fill the slots, place each draft, delete the working
+   file in the closeout's commit. The shared ledgers are written last, on latest main.
+3. **Main into the branch once** (`909921d0f` when this was written: `notes/TICKETS.md` alone since `03f9c121b`;
+   check `git diff --stat 03f9c121b..origin/main -- . ':!notes'` is empty first, and ask the stage holder if it
+   is not), pushed; **the pull request opened** before the closeout's last notes commit, so its number is in the
+   records.
+4. **The ready line** to the wave's coordinator and the stage holder, with the whole commit id; then the product
+   read, at most one notes-only commit of corrections, the stage holder's checks and GO, the merge, the cleanup
+   (turn 1's `gate-phone` is already in the main checkout's kept folder, with `gate-speed` and the three
+   `settle-*` folders; both simulators are deleted then), `Tools/vx sync` on main, "nothing further owed".
+
+*What a thirteenth lead reads, and what it leaves.* This block; the working file whole (about 10,000 tokens: it
+stands in for the close's reading list); the record's FOR A LATER READER, §9's last three rows, §12, and in §10.30
+"The architect's reading of the settling turn"; the skill's "Closeout". **The two contract sections were read in
+full by the twelfth lead and the contract line is drafted from them:** they are read again only by a lead who
+changes that line. Her questions page was read by nobody in this seat and is read at the close. *Leaves:* every
+brief; the gate's logs; the blocks under this one but where the working file names a passage.
+
+*Machinery lessons from this seat.*
+- **Draft the close during a wait, outside the repo, and land it as one working file:** the drafts cost this seat
+  about 12,000 tokens of writing and the successor nothing but slots.
+- **Every incoming message and every script costs room:** this seat went from 372,000 at the takeover to 425,000
+  by the end of one 35-minute turn. Read the count from the log before each piece, not after.
+- **A time in a message comes from `date`:** this seat wrote 09:14 for a build its own log starts at 09:11.
+
+*The twelfth lead's context, by its own log:* about 297,000 after the read-in (08:24); about 372,000 at the
+takeover (09:10); about 425,000 when the settling turn was read (09:42); the runner closed at about 164,000 and is
+not to be resumed.
 
 **READY FOR A TWELFTH LEAD AT THE SEAM "THE GATE'S LINES RECORDED", written 2026-12-25 at 09:06, every slot filled: THE
 SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it replaces.
