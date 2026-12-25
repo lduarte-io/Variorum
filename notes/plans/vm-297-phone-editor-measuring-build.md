@@ -3097,7 +3097,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1c, the closer's record
 
-**Not done, first:** nothing has run. No simulator was booted, and nothing was built, installed, launched or tested. The one turn waits for its go.
+**Not done, first:** the brief's two runs DIFFER, and this session stops at the difference: it chooses no listener and changes nothing in it. The cause is not shown, and no run with Record off was made in the state of the device's first typing. The hosted scheme's rebuild is PENDING.
 
 **Before the turn** (read 2026-12-25 13:19; the product read from itself, the scripts and the code read, nothing run)
 
@@ -3120,6 +3120,238 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - **R-B13 — step 6 as three commands:** `typed off-again`, then `typed on-again` only if the first is good, then the three comparisons. The acts, their order and the script's functions are unchanged; a foreground command of a builder's ends at ten minutes.
 - **R-B14 — one mend inside the claim, on the stage coordinator's conditions.** If the driver stops at a step it cannot make, the closer may mend the test file alone, make one incremental `build-for-testing` (the count and the disk read first) and run once more, provided the app's code keeps `f6171ad5…`. First it tells the orchestrator the step that stopped it and the minutes it needs; the orchestrator tells the stage coordinator in one line and renews the claim (up to 12 more minutes are approved). A second stop of the driver, or a stop in the app's own code, ends the turn and waits for another.
 - **The closer's three things beside the script stand:** where a run's test runner dies before the driver's last act, the app is ended by its identifier and the device stays up; on a difference the comparison's own output is written down whole, and a reading with the event numbers taken off goes beside it, marked as no verdict; and "a grey completion stands" is held against the picture and the record's marked-text lines before it is repeated.
+
+#### The typed turn, results (2026-12-25, 13:51:20 to 14:01:43; written 2026-12-25 14:04)
+
+*Ran on a simulator:* the iOS 27.0 device `b-phone-measure` alone, with no window, by the script's steps 0 to 7. No halt, no retry, no mend. The hashes at step 0 were the READY's; `intelligencetasksd` was disabled and five minutes passed before the first launch. The device was shut down at 14:01:43, before anything below was read.
+
+**The first launch, with no test runner** (13:56:37): "library: one stands here", "root: opening", "fence: up; it refused the launch's own check", "root: shell"; "road: opened — library 1414c697". Its header went into the record, 931 bytes, and says "Record on" and "this launch's own check of the fence passed". This is the first time the app itself has run with session B1b's code. Every later launch opened the same library, and none said STOP.
+
+**The four runs, in the order made.** Each also said "** TEST EXECUTE SUCCEEDED **", and the driver stopped at no step.
+
+| Run | Record | From, to | Load at its start | Its own result line | Events | What `measuring-record.txt` held after it |
+|---|---|---|---|---|---|---|
+| `on` | on | 13:56:52, 13:58:00 | 7.11 | "Executed 1 test, with 0 failures (0 unexpected) in 56.222 (56.228) seconds" | 27 | 12,202 bytes |
+| `off` | off | 13:58:06, 13:59:09 | 7.43 | "Executed 1 test, with 0 failures (0 unexpected) in 54.546 (54.548) seconds" | 31 | the same bytes |
+| `off-again` | off | 13:59:18, 14:00:22 | 4.42 | "Executed 1 test, with 0 failures (0 unexpected) in 54.862 (54.864) seconds" | 31 | the same bytes |
+| `on-again` | on | 14:00:27, 14:01:30 | 4.58 | "Executed 1 test, with 0 failures (0 unexpected) in 54.892 (54.894) seconds" | 31 | 26,022 bytes |
+
+**The four comparisons**
+
+| Pair | Counters | Event lines, in their order | Stored text | Verdict |
+|---|---|---|---|---|
+| step 5, the brief's: `on` and `off` | differ | differ, 27 and 31 | the same | **DIFFERENT**, status 1 |
+| step 6: `off` and `off-again` | the same | the same, 31 | the same | IDENTICAL, status 0 |
+| step 6: `on` and `on-again` | differ | differ, 27 and 31 | the same | DIFFERENT, status 1 |
+| step 6: `on-again` and `off` | the same | the same, 31 | the same | IDENTICAL, status 0 |
+
+**What was counted, and nothing more**
+
+- The first run, `on`, is the first typing by the software keyboard in the app on this device since its erase of 2026-12-24.
+- With Record on, that first run disagrees with the later run with Record on.
+- The later run with Record on agrees line for line with both runs with Record off.
+- No run with Record off exists in the state of the first typing.
+- The cause of the difference is not shown.
+
+**What the driver read after each key,** the first paragraph alone (the other two never changed); `off` stands for the three later runs, whose readings were one and the same:
+
+| | Key | `on`, the first run | `off` |
+|---|---|---|---|
+| 1 | space | "The boat leaves " | "The boat leaves " |
+| 2 | t | "The boat leaves t" | "The boat leaves t" |
+| 3 | o | "The boat leaves to" | "The boat leaves tomorrow" |
+| 4 | m | "The boat leaves tom" | "The boat leaves tomorrow" |
+| 5 | o | "The boat leaves tomorrow" | "The boat leaves tomorrow" |
+| 6 | space | "The boat leaves tomorrow " | "The boat leaves tomorrow " |
+| 7 | t | "The boat leaves tomorrow t" | "The boat leaves tomorrow t" |
+| 8 | e | "The boat leaves tomorrow te" | "The boat leaves tomorrow te" |
+| 9 | h | "The boat leaves tomorrow teh" | "The boat leaves tomorrow teh" |
+| 10 | space | "The boat leaves tomorrow the " | "The boat leaves tomorrow the " |
+
+**A grey completion showed in all four runs,** held against three things: the driver's reading; the pictures before Space, where "rrow" stands in grey behind the caret in each; and, in the two runs with Record on, the record's own lines about marked text. Space took it each time, and `teh` became `the` each time. *One thing the first run's picture holds and the three others do not:* a small card of iOS's own over the page, "Inline Predictions — Press space to input predictive text." The pictures are taken after the fourth letter only, so whether such a card stood earlier in the later runs is not known. The driver did not see it and pressed nothing of it.
+
+**The stored text is the same in all four:** block 1 "The boat leaves tomorrow the ", block 2 "A blue door stands open", block 3 "Rain fell on the roof", one take each.
+
+**The difference between `on` and `off`, whole, as the comparison printed it** (`-` is `on`, `+` is `off`; only the paths of the two files are shortened):
+
+```text
+the edit trace's counters: THEY DIFFER, 12 lines and 12
+  --- on/typed.txt
+  +++ off/typed.txt
+  @@ -1,12 +1,12 @@
+   gate calls          12
+  -storage edits       14
+  -  gate-less         2   (autocorrect/dictation — expected)
+  -  arming rejected   0
+  +storage edits       18
+  +  gate-less         6   (autocorrect/dictation — expected)
+  +  arming rejected   2
+     widened           0   (past the change)
+     rescued           0   (snap-backs avoided)
+     no capture        0   (expected 0)
+     most gate calls before one edit: 1
+  -SUSPECT SIGNATURE   0
+  -  of which overrun  0 of 0 testable
+  +SUSPECT SIGNATURE   2
+  +  of which overrun  2 of 2 testable
+   desync recoveries   0
+   programmatic edits  1
+the edit trace's events, oldest first: THEY DIFFER, 27 lines and 31
+  --- on/typed.txt
+  +++ off/typed.txt
+  @@ -1,27 +1,31 @@
+   #1 prog  at 0 len 61  Δ+61 | suppressedReport 0 61 61 0 0 -1 -1
+   #2 GATE  at 15 len 0  repl 1 → armed | consult 15 0 1 0 1 -1 -1
+   #3 EDIT  at 15 len 1  Δ+1  after 1 gate | report 15 1 1 1 64 15 1
+   #4 GATE  at 16 len 0  repl 1 → armed | consult 16 0 1 0 1 -1 -1
+   #5 EDIT  at 16 len 1  Δ+1  after 1 gate | report 16 1 1 1 64 16 1
+   #6 GATE  at 17 len 0  repl 1 → armed | consult 17 0 1 0 1 -1 -1
+   #7 EDIT  at 17 len 1  Δ+1  after 1 gate | report 17 1 1 1 64 17 1
+  -#8 GATE  at 18 len 0  repl 1 → armed | consult 18 0 1 0 1 -1 -1
+  -#9 EDIT  at 18 len 1  Δ+1  after 1 gate | report 18 1 1 1 64 18 1
+  -#10 GATE  at 19 len 0  repl 1 → armed | consult 19 0 1 0 1 -1 -1
+  -#11 EDIT  at 19 len 1  Δ+1  after 1 gate | report 19 1 1 1 64 19 1
+  -#12 EDIT  at 20 len 4  Δ+4  after 0 gates  ⚠ gate-less | report 20 4 4 0 2 20 4
+  -#13 EDIT  at 20 len 0  Δ-4  after 0 gates  ⚠ gate-less | report 20 0 -4 0 2 20 0
+  -#14 GATE  at 16 len 4  repl 8 → armed | consult 16 4 8 0 1 -1 -1
+  -#15 EDIT  at 16 len 8  Δ+4  after 1 gate | report 16 8 4 1 64 16 8
+  -#16 GATE  at 24 len 0  repl 1 → armed | consult 24 0 1 0 1 -1 -1
+  -#17 EDIT  at 24 len 1  Δ+1  after 1 gate | report 24 1 1 1 64 24 1
+  -#18 GATE  at 25 len 0  repl 1 → armed | consult 25 0 1 0 1 -1 -1
+  -#19 EDIT  at 25 len 1  Δ+1  after 1 gate | report 25 1 1 1 64 25 1
+  -#20 GATE  at 26 len 0  repl 1 → armed | consult 26 0 1 0 1 -1 -1
+  -#21 EDIT  at 26 len 1  Δ+1  after 1 gate | report 26 1 1 1 64 26 1
+  -#22 GATE  at 27 len 0  repl 1 → armed | consult 27 0 1 0 1 -1 -1
+  -#23 EDIT  at 27 len 1  Δ+1  after 1 gate | report 27 1 1 1 64 27 1
+  -#24 GATE  at 25 len 3  repl 3 → armed | consult 25 3 3 0 1 -1 -1
+  -#25 EDIT  at 25 len 3  Δ+0  after 1 gate | report 25 3 0 1 64 25 3
+  -#26 GATE  at 28 len 0  repl 1 → armed | consult 28 0 1 0 1 -1 -1
+  -#27 EDIT  at 28 len 1  Δ+1  after 1 gate | report 28 1 1 1 64 28 1
+  +#8 EDIT  at 18 len 6  Δ+6  after 0 gates  ⚠ gate-less | report 18 6 6 0 2 18 6
+  +#9 GATE  at 18 len 0  repl 1 → armed | consult 18 0 1 0 1 -1 -1
+  +#10 EDIT  at 18 len 0  Δ-6  after 1 gate  ⚠ OVERRUN · net≠ · arming rejected | report 18 0 -6 1 44 18 0
+  +#11 EDIT  at 18 len 1  Δ+1  after 0 gates  ⚠ gate-less | report 18 1 1 0 2 18 1
+  +#12 EDIT  at 19 len 5  Δ+5  after 0 gates  ⚠ gate-less | report 19 5 5 0 2 19 5
+  +#13 GATE  at 19 len 0  repl 1 → armed | consult 19 0 1 0 1 -1 -1
+  +#14 EDIT  at 19 len 0  Δ-5  after 1 gate  ⚠ OVERRUN · net≠ · arming rejected | report 19 0 -5 1 44 19 0
+  +#15 EDIT  at 19 len 1  Δ+1  after 0 gates  ⚠ gate-less | report 19 1 1 0 2 19 1
+  +#16 EDIT  at 20 len 4  Δ+4  after 0 gates  ⚠ gate-less | report 20 4 4 0 2 20 4
+  +#17 EDIT  at 20 len 0  Δ-4  after 0 gates  ⚠ gate-less | report 20 0 -4 0 2 20 0
+  +#18 GATE  at 16 len 4  repl 8 → armed | consult 16 4 8 0 1 -1 -1
+  +#19 EDIT  at 16 len 8  Δ+4  after 1 gate | report 16 8 4 1 64 16 8
+  +#20 GATE  at 24 len 0  repl 1 → armed | consult 24 0 1 0 1 -1 -1
+  +#21 EDIT  at 24 len 1  Δ+1  after 1 gate | report 24 1 1 1 64 24 1
+  +#22 GATE  at 25 len 0  repl 1 → armed | consult 25 0 1 0 1 -1 -1
+  +#23 EDIT  at 25 len 1  Δ+1  after 1 gate | report 25 1 1 1 64 25 1
+  +#24 GATE  at 26 len 0  repl 1 → armed | consult 26 0 1 0 1 -1 -1
+  +#25 EDIT  at 26 len 1  Δ+1  after 1 gate | report 26 1 1 1 64 26 1
+  +#26 GATE  at 27 len 0  repl 1 → armed | consult 27 0 1 0 1 -1 -1
+  +#27 EDIT  at 27 len 1  Δ+1  after 1 gate | report 27 1 1 1 64 27 1
+  +#28 GATE  at 25 len 3  repl 3 → armed | consult 25 3 3 0 1 -1 -1
+  +#29 EDIT  at 25 len 3  Δ+0  after 1 gate | report 25 3 0 1 64 25 3
+  +#30 GATE  at 28 len 0  repl 1 → armed | consult 28 0 1 0 1 -1 -1
+  +#31 EDIT  at 28 len 1  Δ+1  after 1 gate | report 28 1 1 1 64 28 1
+the note as it is stored: THE SAME, 3 lines
+the counters, side by side:
+  gate calls          12                                        | gate calls          12
+  storage edits       14                                        | storage edits       18
+    gate-less         2   (autocorrect/dictation — expected)    |   gate-less         6   (autocorrect/dictation — expected)
+    arming rejected   0                                         |   arming rejected   2
+    widened           0   (past the change)                     |   widened           0   (past the change)
+    rescued           0   (snap-backs avoided)                  |   rescued           0   (snap-backs avoided)
+    no capture        0   (expected 0)                          |   no capture        0   (expected 0)
+    most gate calls before one edit: 1                          |   most gate calls before one edit: 1
+  SUSPECT SIGNATURE   0                                         | SUSPECT SIGNATURE   2
+    of which overrun  0 of 0 testable                           |   of which overrun  2 of 2 testable
+  desync recoveries   0                                         | desync recoveries   0
+  programmatic edits  1                                         | programmatic edits  1
+VERDICT: DIFFERENT
+```
+
+*A reading of it with the events' numbers taken off, which is no verdict:* 25 of the 27 lines of `on` stand in `off` too, in the same order. The others stand where `m` and the second `o` were typed: two lines of `on` against six of `off` (the bare numbers behind each line's bar are left out here).
+
+```text
+the third letter's completion, before `m`
+  off:  EDIT  at 18 len 6  Δ+6  after 0 gates  ⚠ gate-less
+`m`, after its question at 18, which both have
+  on:   EDIT  at 18 len 1  Δ+1  after 1 gate
+  off:  EDIT  at 18 len 0  Δ-6  after 1 gate  ⚠ OVERRUN · net≠ · arming rejected
+        EDIT  at 18 len 1  Δ+1  after 0 gates  ⚠ gate-less
+        EDIT  at 19 len 5  Δ+5  after 0 gates  ⚠ gate-less
+the second `o`, after its question at 19, which both have
+  on:   EDIT  at 19 len 1  Δ+1  after 1 gate
+  off:  EDIT  at 19 len 0  Δ-5  after 1 gate  ⚠ OVERRUN · net≠ · arming rejected
+        EDIT  at 19 len 1  Δ+1  after 0 gates  ⚠ gate-less
+```
+
+#### Piece 6: what the record itself says of a typed key (read 2026-12-25 14:04, from the files of the two runs with Record on)
+
+**The first run's visit is 10,340 bytes,** in 70 lines: 14 changes, 12 questions. The launch's header before it is 931 bytes, so the launch wrote 11,271. The later run's visit is 12,889 bytes in 90 lines, with 18 changes and 12 questions.
+
+**The grey completion, first run** (the lines of the selection left out; a line stands where its call ended and carries the time it began):
+
+```text
+  22786.4 change 6    1 part: (20,0) "" -> "rrow" [replace, an attributed string] · first (20,4) +4 · final (20,4) +4 · NOT ASKED FOR · inside one block · routed: block 1 7AC107, by the first report · page matches · marked (20,4) · editor's attribute writes 1 over (20,4) · storage still ours · first binding here · took 0.43 from the first call, of it audit 0.01, record 0.09
+  22786.3 marked      "rrow" selected (0,0) [setAttributedMarkedText] · none -> (20,4)
+  25520.4 change 7    1 part: (20,4) "rrow" -> "" [replace, an attributed string] · first (20,0) -4 · final (20,0) -4 · NOT ASKED FOR · inside one block · routed: block 1 7AC107, by the first report · page matches · marked none · editor's attribute writes 0 · storage still ours · first binding here · took 0.27 from the first call, of it audit 0.01, record 0.06
+  25520.3 marked      "" selected (0,0) [setAttributedMarkedText] · (20,4) -> none
+  25522.1 asked 6     (16,4) "tomorrow" by the keyboard · selection (20,0) · marked none · yes · first binding here · took 0.06
+  25522.1 change 8    1 part: (16,4) "tomo" -> "tomorrow" [replace, an attributed string] · first (16,8) +4 · final (16,8) +4 · asked by question 6 · inside one block · routed: block 1 7AC107, by the question's own answer · page matches · marked none · editor's attribute writes 1 over (16,8) · storage still ours · first binding here · took 0.61 from the question, of it audit 0.01, record 0.03
+  25528.8 asked 7     (24,0) " " by the keyboard · selection (24,0) · marked none · yes · first binding here · took 0.06
+  25528.8 change 9    1 part: (24,0) "" -> " " [replace, an attributed string] · first (24,1) +1 · final (24,1) +1 · asked by question 7 · inside one block · routed: block 1 7AC107, by the question's own answer · page matches · marked none · editor's attribute writes 1 over (24,1) · storage still ours · first binding here · took 3.43 from the question, of it audit 0.01, record 0.05
+```
+
+One call about marked text was seen, `setAttributedMarkedText`, twice: once with "rrow", once with nothing. Each pass held one replacement ("1 part").
+
+**The correction, first run:**
+
+```text
+  36230.6 asked 11    (25,3) "the" by the keyboard · selection (28,0) · marked none · yes · first binding here · took 0.10
+  36230.6 change 13   1 part: (25,3) "teh" -> "the" [replace, an attributed string] · first (25,3) +0 · final (25,3) +0 · asked by question 11 · inside one block · routed: block 1 7AC107, by the question's own answer · page matches · marked none · editor's attribute writes 1 over (25,3) · storage still ours · first binding here · took 0.89 from the question, of it audit 0.01, record 0.07
+  36234.1 asked 12    (28,0) " " by the keyboard · selection (28,0) · marked none · yes · first binding here · took 0.06
+  36234.1 change 14   1 part: (28,0) "" -> " " [replace, an attributed string] · first (28,1) +1 · final (28,1) +1 · asked by question 12 · inside one block · routed: block 1 7AC107, by the question's own answer · page matches · marked none · editor's attribute writes 1 over (28,1) · storage still ours · first binding here · took 8.46 from the question, of it audit 0.01, record 0.06
+```
+
+No call about marked text was seen there. Each pass held one replacement. A third call about marked text, `unmarkText`, was seen once, as the note was left, with nothing marked before or after it.
+
+**The visit's closing lines, first run:**
+
+```text
+== end of visit 1 · row typed · left · 2026-12-25 13:57:55.453 ==
+  changes 14 · crossed a block without asking 0 (like hers 0, not like hers 0, cannot tell 0; of more than one part 0) · crossed after asking 0 · off the block map 0 · the app's own writes 1
+  still ours 15 of 15 · missed 0 of 15 · attribute-only passes 0 · attribute calls outside the reports 0 · marked text moved by an unknown call 0
+  questions 12, of them by the app itself 0 · the first binding did not reach 0 of 42 questions and reports
+  stops passed: desync recovery 0, identity audit 0, other 0 · left TextKit 2: no
+  milliseconds, median and largest: whole 3.66 and 8.46 · identity audit 0.01 and 0.01 · record 0.08 and 0.37; the record in all 1.71
+  requests refused 0 · this launch's own check of the fence passed
+```
+
+So: still ours 15 of 15, missed 0 of 15, the first binding did not reach 0 of 42.
+
+**The later run with Record on, where the completion already stood after "to" and two keys were typed over it** (the lines of the selection left out):
+
+```text
+  17891.3 change 4    1 part: (18,0) "" -> "morrow" [replace, an attributed string] · first (18,6) +6 · final (18,6) +6 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked (18,6) · editor's attribute writes 1 over (18,6) · storage still ours · first binding here · took 0.56 from the first call, of it audit 0.01, record 0.12
+  17891.1 marked      "morrow" selected (0,0) [setAttributedMarkedText] · none -> (18,6)
+  20340.1 asked 4     (18,0) "m" by the keyboard · selection (18,0) · marked (18,6) · yes · first binding here · took 0.10
+  20344.2 change 5    1 part: (18,6) "morrow" -> "" [replace, an attributed string] · first (18,0) -6 · final (18,0) -6 · NOT ASKED FOR: question 4 was about another change · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked none · editor's attribute writes 0 · storage still ours · first binding here · took 0.26 from the first call, of it audit 0.01, record 0.06
+  20344.1 marked      "" selected (0,0) [setAttributedMarkedText] · (18,6) -> none
+  20345.8 change 6    1 part: (18,0) "" -> "m" [replace, an attributed string] · first (18,1) +1 · final (18,1) +1 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked none · editor's attribute writes 1 over (18,1) · storage still ours · first binding here · took 0.20 from the first call, of it audit 0.01, record 0.02
+  20347.4 change 7    1 part: (19,0) "" -> "orrow" [replace, an attributed string] · first (19,5) +5 · final (19,5) +5 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked (19,5) · editor's attribute writes 1 over (19,5) · storage still ours · first binding here · took 0.18 from the first call, of it audit 0.01, record 0.04
+  20347.4 marked      "orrow" selected (0,0) [setAttributedMarkedText] · none -> (19,5)
+  22940.1 asked 5     (19,0) "o" by the keyboard · selection (19,0) · marked (19,5) · yes · first binding here · took 0.11
+  22944.0 change 8    1 part: (19,5) "orrow" -> "" [replace, an attributed string] · first (19,0) -5 · final (19,0) -5 · NOT ASKED FOR: question 5 was about another change · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked none · editor's attribute writes 0 · storage still ours · first binding here · took 0.28 from the first call, of it audit 0.01, record 0.05
+  22944.0 marked      "" selected (0,0) [setAttributedMarkedText] · (19,5) -> none
+  22945.8 change 9    1 part: (19,0) "" -> "o" [replace, an attributed string] · first (19,1) +1 · final (19,1) +1 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked none · editor's attribute writes 1 over (19,1) · storage still ours · first binding here · took 0.21 from the first call, of it audit 0.01, record 0.03
+  22947.4 change 10   1 part: (20,0) "" -> "rrow" [replace, an attributed string] · first (20,4) +4 · final (20,4) +4 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked (20,4) · editor's attribute writes 1 over (20,4) · storage still ours · first binding here · took 0.19 from the first call, of it audit 0.01, record 0.03
+  22947.3 marked      "rrow" selected (0,0) [setAttributedMarkedText] · none -> (20,4)
+  25658.2 change 11   1 part: (20,4) "rrow" -> "" [replace, an attributed string] · first (20,0) -4 · final (20,0) -4 · NOT ASKED FOR · inside one block · routed: block 1 FE64E9, by the first report · page matches · marked none · editor's attribute writes 0 · storage still ours · first binding here · took 0.29 from the first call, of it audit 0.01, record 0.06
+  25658.2 marked      "" selected (0,0) [setAttributedMarkedText] · (20,4) -> none
+  25660.3 asked 6     (16,4) "tomorrow" by the keyboard · selection (20,0) · marked none · yes · first binding here · took 0.07
+  25660.3 change 12   1 part: (16,4) "tomo" -> "tomorrow" [replace, an attributed string] · first (16,8) +4 · final (16,8) +4 · asked by question 6 · inside one block · routed: block 1 FE64E9, by the question's own answer · page matches · marked none · editor's attribute writes 1 over (16,8) · storage still ours · first binding here · took 0.67 from the question, of it audit 0.01, record 0.04
+```
+
+In the record's own words, 8 of its 18 changes are "NOT ASKED FOR" (2 of 14 in the first run). Two of the eight say which question came before them: "question 4 was about another change", "question 5 was about another change". No line says UNKNOWN in either run, and both closings say "marked text moved by an unknown call 0". Its closing counts: still ours 19 of 19, missed 0 of 19, the first binding did not reach 0 of 50, stops 0.
 
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
@@ -3222,3 +3454,4 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - 2026-12-25 13:15 — session B1c is BUILT: "** TEST BUILD SUCCEEDED **" at the first attempt, no mend; the product, its hashes and the turn's script verified by the orchestrator (D-38). Its first builder is closed at READY (R-B12). READY sent to the stage coordinator for one turn of 30 minutes; the closer is started next and reads in while the turn is waited for. Nothing has been booted, installed or launched.
 - 2026-12-25 13:19 — session B1c's closer has read in: the product, its hashes, its identity and entitlements, the turn's script and the comparison's hold against the READY and the record; the library stands on the shut-down device. Nothing has run. It stands ready for the one turn.
 - 2026-12-25 13:19 — the turn is placed at about 14:45 by the stage coordinator; the closer stands ready, its first turn ended with nothing run; two words given with it (D-39: step 6 as three commands, R-B13; one mend inside the claim on the stage coordinator's conditions, R-B14). The turn waits for the stage coordinator's go.
+- 2026-12-25 14:04 — session B1c's one turn ran (13:51:20 to 14:01:43, no halt): four runs, each "Executed 1 test, with 0 failures". The brief's two runs DIFFER in counters and event lines, the stored text the same; the later run with Record on is identical to both runs with Record off. The difference is written down whole, and piece 6 is read. The hosted scheme's rebuild is PENDING, behind another run on the machine.
