@@ -201,6 +201,12 @@ private struct TourAnchorModifier: ViewModifier {
     /// restarted tour is a new spotlight; the old one is gone with its
     /// window's engine).
     @State private var registered: Registration?
+    /// Where this door's ring last stood. The spotlight drops a frame with the
+    /// last door that departs, and a ring taken up again while it is still
+    /// fading out stands where it stood and reports nothing: a change of pane
+    /// and straight back would leave the lit door with no frame, and the card
+    /// in its corner. So a door that registers says it again.
+    @State private var ringFrame: CGRect?
 
     private struct Registration: Equatable {
         let spotlight: ObjectIdentifier
@@ -220,7 +226,9 @@ private struct TourAnchorModifier: ViewModifier {
                     if lit, let spotlight, let stands {
                         TourRing(tokens: tokens, cornerRadius: cornerRadius, outset: outset)
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                frame in spotlight.report(frame, for: stands)
+                                frame in
+                                ringFrame = frame
+                                spotlight.report(frame, for: stands)
                             }
                             .transition(.opacity)
                     }
@@ -250,6 +258,7 @@ private struct TourAnchorModifier: ViewModifier {
     private func register() {
         guard let spotlight, let stands, registered == nil else { return }
         spotlight.arrive(stands)
+        if let ringFrame { spotlight.report(ringFrame, for: stands) }
         registered = Registration(spotlight: ObjectIdentifier(spotlight), anchor: stands)
     }
 

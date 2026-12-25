@@ -1351,10 +1351,10 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 |---|---|
 | Required reading | DONE (04:12) |
 | 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend decided, NOT WRITTEN |
-| 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend tried in the probe only, NOT WRITTEN in the app |
+| 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend: its Lenses case goes. NOT WRITTEN |
 | 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is NOT DECIDED: the two roads are below |
-| 2. Compare, the other pane's strip at the narrowest width (part 6) | NOT TRACED. Next: the strip lines of part 6 against batch V1435's control (`runs/v1435/old-2-overdraw`), and which surface each run took for the other pane's own strip |
+| 2. Compare, the other pane's strip at the narrowest width (part 6) | HALF TRACED (below, PENDING a layout probe, which waits with the builds): beside a narrow Compare the waiting pane's bottom bar seems to leave the window's foot |
 | 6. The small comments, and the replacement pin's failing message | NOT STARTED |
 | 7. The products | NOT STARTED. **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
 
@@ -1395,6 +1395,10 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
 - **So she can meet it** by dragging the scroller, or pressing in its track, far into a long note in a narrow Compare; not by the wheel, as far as the rig shows.
 
 *The two roads, neither taken:* (a) the app: a pane is as tall as its text the first time it is placed. That is `PaneSurface`, which every board shares and whose first height has its own pins and rulings (VX-788): a unit of its own. (b) the pins: scroll as she scrolls, in steps shorter than a page, with (a) as a ticket. `SplitModeStabilityTests` is batch 0's, so its edit needs the orchestrator's word.
+
+**Part 6, Compare at the narrowest pane: read from the log and one kept picture; the mechanism is PENDING.** The strip is 200 pt wide, so "reaching 200 pt" says only that its far end changed too. Compare in the LEFT pane says how much: 24,383 pixels, where today's code had none, and every other surface leaves the strip as it is. The waiting pane now ends in Write's bottom bar, black on the page's dark green and about 30 pt high; 200 pt of a band 30.5 pt high is 24,400 pixels. So what changed looks like that one band: the bar is gone from the window's foot and the page stands there. The read tier has no bar, so on today's code the same thing would show nothing.
+
+*What would do it (PENDING, to be probed):* at 155.7 pt Compare's chips and cards wrap to one word a line and may stand taller than the window; the row of panes takes its tallest pane's height, and the waiting pane is stretched with it, its foot below the window. If so the cause is Compare's floor, which is U3's by the ruling ("what a surface does below its floor"), the fault is on today's code too, and the flip only makes it visible.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
