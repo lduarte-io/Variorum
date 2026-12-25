@@ -5445,6 +5445,46 @@ its timeline line for "after-note", which has every pass with its time.
 **Found outside this round's pieces**
 - *Green with "came out N short, and was left so"* would mean the bar stands under the keyboard's glass, the shell's old fault back again (§10.21, ruling 1).
 
+#### The short turn's readings (2026-12-25)
+
+*(The runner's, §10.23: run and recorded. Nothing here says what the outcome means.)*
+
+| What | When, or what it said |
+|---|---|
+| The claim `vm-296-capture`, taken by the orchestrator | 05:22:31, to end 05:37:31 |
+| The device booted, `intelligencetasksd` disabled (it was not running), accessibility armed | 05:22:46 to 05:23:03 |
+| The settle, five minutes | To 05:28:05. The load was then 12.27, so the start waited |
+| The load read right before step 2 | 05:28:55: **9.97**, 19.78, 13.80 (one, five and fifteen minutes) |
+| The run, on the tree at `d676b37ce`, clean, the fix only | 05:28:55 to 05:32:22; the load at its end 9.39, 14.92, 12.99 |
+| The device shut down, the claim released | 05:32:23, 5 minutes 8 seconds before the claim's end |
+
+- **The run's own result line:** `Executed 3 tests, with 0 failures (0 unexpected) in 195.261 (195.285) seconds`
+- **`hosted-run`'s verdict line:** `VERDICT: GREEN (0) - 3 test(s) executed over 1 run(s)`
+
+| Test | Outcome | Seconds |
+|---|---|---|
+| `testHerWordsAndTheCaretStandThroughARise` | passed | 58.473 |
+| `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | passed | 78.471 |
+| `testTheBoxOpensOnceAfterANotesKeyboard` | passed | 58.317 |
+
+No failure, no PREMISE and no INCONCLUSIVE in the log, and no restart of the app. One run; no second.
+
+**The mend's line, whole.** The pages' own list in it has one height under 778, 484, given three times:
+
+```
+VM296-TAP|ui|after-note|the shell's mend|NOT SEEN: the system gave the page the keyboard's whole room|the pages were given 484, 484, 484; on the ordinary rise 484, 484, 484|the keyboard's top 546; 546|the box settles at 248; 248
+```
+
+**The heights the shelf gave the box,** in order, in the one launch:
+
+| Rise | Heights | Settles at |
+|---|---|---|
+| "ordinary", before any note's keyboard | 84, 84, 248, 248, 248 | 248 |
+| "after-note", the first keyboard after a note's | 84, 84, 84, 84, 248 | 248 |
+
+- *Beside the run:* another run's core tests (`swift-test`) were still on the machine at the start. Two crash reports of the system's own `AppIntentsLiveEntityService` were written during it (05:29:03 and 05:29:13); the same service is in the end notes of earlier turns' runs. None of the app's.
+- Every line the three tests printed is in `notes/plans/fixes/vm-296-after-a-note-readings.txt`. The log and the result bundle are local, in the evidence folder's `r-new-rise/`.
+
 ### 10.23 Stage 2's fix round — the short turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
 **You are the runner of the short stage turn of the run VM-296.** One session. Work only in
