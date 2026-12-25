@@ -1797,8 +1797,8 @@ It says which bytes the preview is given. It does not say what a web view draws 
 | 9. the model and the memory's store | WRITTEN (`8b5d2f0ad`), PENDING: `PublishModel.swift` (with `PublishPassage` and `PublishFace`, what a card and a passage say, read off one edition) and `PublishMemoryStore.swift` (JSON under `publishing.‹note›` in the defaults handed in; the app hands in `NoteMemoryDefaults.store`) |
 | 10. every word in `PublishCopy` | WRITTEN (`8b5d2f0ad`), PENDING |
 | the tests | WRITTEN, PENDING: four hosted suites, 38 tests, and `PublishTestSupport.swift`. None has run; no pin has been shown red |
-| the carried page reaches the app (the reserved fork) | NOT SHOWN. The first thing at the first build |
-| the app targets compiled; the headless rehearsal | NOT STARTED |
+| the carried page reaches the app (the reserved fork) | IN THE BUILT APP (the closer's record, below): the core package's bundle holds it, by its hash. That a running app reads it is hosted, PENDING |
+| the app targets compiled; the headless rehearsal | COMPILED (`9d9ccd8b6`: "** TEST BUILD SUCCEEDED **"). The rehearsal: NOT STARTED |
 
 **What the closer does, in order** (under the place of `vx-24.batch4b-place` and §6b's count, before every run)
 
@@ -1867,9 +1867,23 @@ No file under `Sources/` and no existing test changed.
 
 #### Session 4b's closer
 
-**Not done, first:** nothing has been compiled or run yet. The place stood open for the rehearsal from 09:11 to 09:22 on 2026-12-25 and no run started in it: the disk had 39.6 GB free, under the 40 it asked for until 09:21, and the hold came at 09:22. The rehearsal's folder was generated once, every one of its scripted edits finding its place in the sources, and taken out at the flag.
+**Not done, first:** the rehearsal has not run and no pin has been seen red. The app targets are compiled and the carried page is in the built app (below). An earlier place, 09:11 to 09:22 on 2026-12-25, ended before a run could start: the disk had 39.6 GB free, under the 40 it asked for.
 
 **No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
+
+**The build** (`build-for-testing`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, under the place of 09:41)
+
+- The first, at `f11280be9`, 09:42 to 09:46: "** TEST BUILD FAILED **". The app compiled; one test file did not (the first mend).
+- The second, at `9d9ccd8b6`, 09:46 to 09:50: "** TEST BUILD SUCCEEDED **", with no warning in any file of this half.
+- **The carried page is in the built app,** beside the word list: `App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app/Contents/Resources/VariorumCore_VariorumCore.bundle/Contents/Resources/variorum-reader.html`, 34,290 bytes, SHA-256 `03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24`, the hash of ruling 9. The reserved fork does not arise. That a running app reads it from there is the hosted test `thePageReachesTheApp`.
+- The app of that build, never launched: `CFBundleVersion` 17668, CDHash `a857f5cc459cf06cbe1a735d36d0f26b35cbda67`.
+
+**The mends**
+
+| Commit | What | What named it |
+|---|---|---|
+| `402702439` | the act's test keeps its stand-in for the panels on the main actor | `PublishActTests.swift:35`: "error: sending 'self' risks causing data races" |
+| `9d9ccd8b6` | a tick's press is typed as the main actor's | `PublishSheet.swift:509`: "warning: converting non-Sendable function value to '@isolated(any) @Sendable (Bool) -> Void' may introduce data races" |
 
 **The reading-only look (step 3), done before the first build.** What each line says is by its code; no line of it was run.
 
