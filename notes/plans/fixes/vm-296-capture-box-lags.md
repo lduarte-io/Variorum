@@ -3040,13 +3040,15 @@ run. SUSPECTED means reading cannot settle it.
 
 | Piece | State |
 |---|---|
-| N1 · Both pieces, proposed | DONE with this commit, below. Waits for the architect's word |
-| N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | NOT STARTED. The design is below |
-| N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | NOT STARTED. The design is below |
-| N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | NOT STARTED. `vm-296-unit-f-revert.patch` still applies to today's tip (`git apply --check`) |
+| N1 · Both pieces, proposed | DONE (`cd70ece13`), and ruled: §10.12, nine rulings (`60f39c470`) |
+| N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | WRITTEN (`5eff48290`), not yet compiled. The reading is `VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` |
+| N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | WRITTEN (`5eff48290`), not yet compiled |
+| N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | IN PROGRESS. The old `Products-reverted` is removed first: no log or record reads from it. The last turn's logs name its path as the command they ran, and the red runs' evidence folders stay (`f-old-hosted`, `f-old-rise`). **From here that name holds a different product** |
 | N5 · The stage turn | NOT STARTED. Its size and what is expected of each test are below |
 
-No revert is in flight.
+**A revert is in flight:** two lines of `App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift`, by
+`notes/plans/fixes/vm-296-unit-f-revert.patch`, for the first two builds (today's tree). The fix is committed, so
+`git checkout -- <that file>` restores it.
 
 #### Piece 1, the words test: the app or the test's tap
 
