@@ -147,6 +147,24 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 |---|---|
 | After the read-in, 21:10 | 270,000 |
 
+## The third orchestrator's read-in (taken over on 2026-12-24 at 23:58)
+
+*Written by the third orchestrator. A later successor reads this section with the top one; where the two differ on what is open, this one and the record's LIVE STATUS are newer.*
+
+- **Read, as the top section's list has it:** the record's FOR A LATER READER; this file whole; the record by the sections named, with the LIVE STATUS entries that amend the unit table, name the three walk clicks and say this run writes the split's missing contract; batch 0's measured table and the look file's sections 3, 4, 7, 11 and 16 to 20; `### Batch U1b` whole. Beyond the list, because the first ruling turned on them: the batch's product diff (22 files, about 250 changed lines), the pin that cannot stay with its replacement, and the typing test of the measuring suite.
+- **Read whole:** CLAUDE.md and its loaded canon; the master plan with the in-flight table; the board snapshot (regenerated on main at this bout's start, `963a36853`); `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md`; `notes/SurfaceContracts.md`'s sections "The app", "The Library", "The Bookcase and books" and "The note"; `notes/plans/workflow-transition-2026-10-06.md`; `notes/OperationContracts.md`; `notes/KnownFlakes.md`; the help of `Tools/hosted-run` and `Tools/active-host`. *Her ruling of 2026-12-24 for a later successor in a running effort: the master plan may be read as its table of running efforts and its latest closeout, and the board as the rows of its own run plus a search of the areas it touches.*
+- **`notes/QUESTIONS.md`: by search.** For the run's ticket and ruling ids (VX-1397, VX-582, VX-328, VX-1435, VX-1401 to VX-1403, R-1397, P-1397): no entry yet. For its surfaces (split, pane, side by side, Open Beside, window, focus, masthead, read tier, find bar, side panel, side column, paged Read): read #117 whole and the leaving rule (a) in #88's bundle (moving focus between two panes is not leaving a note).
+- **Verified at the take-over:** the tree clean and equal to origin at `f29dfe0fd`, no revert in it; no line of the seam pending; no build, runner, test host or Debug app of this run alive; no agent of this run; the stage not held by `vx-1397`. The clean product's hashes read again (`66b199346bffdf1c` · `123b9e34c2ede153`).
+- **Done since** (the record's LIVE STATUS and the ruling "on batch U1b's first report" have the detail): the ruling on U1b's first report, before any run; a second implementer turn started at 00:03 on 2026-12-25 (tests and comments only); the three old set-aside folders deleted at the stage holder's word (42 GB free before, 46 after); the READY for parts 4, 5 and 6 given (placed at about 2:40, perhaps sooner from about 1:35); the quiet stretch granted at 39 minutes for about 3:15, its READY owed by about 2:30.
+- **Owed by name before this run's merge, on the build that holds both this run and the drags run** (this branch after its trial merge with main), as the objection on that run's record has it: "one drag repeated beside the divider after switching the active pane; then a cancelled drag followed by typing; then Find and undo." Confirmed to the coordinating session on 2026-12-25. If the run stops unmerged at the seam after U1b, it stays owed before any later merge.
+- **Counts** (the third orchestrator's context, in tokens; it has no meter, so each is an estimate):
+
+| When | About |
+|---|---|
+| After the read-in, 2026-12-24 23:31 | 280,000 |
+| At the take-over, 23:58 | 315,000 |
+| The ruling written, the second turn started, 2026-12-25 00:05 | 345,000 |
+
 ## Where things are
 
 - The record: `notes/plans/fixes/vx-1397-split-holds-still.md`. The look file: `notes/plans/fixes/vx-1397-orchestrator-look.md`. Evidence (local, ignored): `notes/plans/vx-1397-screens/`. Suite lists, run scripts and probes: `notes/plans/vx-1397/`.
