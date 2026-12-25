@@ -342,7 +342,7 @@ struct BookcaseDropLightTests {
         var note: Container!
         /// Another note, in "e full" alone.
         var other: Container!
-        var garden: Tag!
+        var garden: VariorumCore.Tag!
         var lit: [Reading] = []
         var dark: [Reading] = []
     }
