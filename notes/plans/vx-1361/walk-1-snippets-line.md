@@ -9,8 +9,8 @@
 | # | Piece | State |
 |---|---|---|
 | W0 | The reading; the trace; the options | DONE, **by reading** (this commit) |
-| W1 | The seam a pin needs on the old code: the page's line can be read as drawn (`BlocksAreaView.messageLine`, no longer private) | NOT STARTED |
-| W2 | The pins, before the fix (`SnippetsDropTests`) | NOT STARTED |
+| W1 | The seam a pin needs on the old code: the page's line can be read as drawn (`BlocksAreaView.messageLine`, no longer private) | DONE (`f1ee66d8a`), not compiled yet |
+| W2 | The pins, before the fix (`SnippetsDropTests`: two pins, one guard) | WRITTEN (this commit), not compiled yet. Their questions read OFF SCREEN with no window (THE PINS), 23:52, on the built library of `4eb75e436` (the old code of this finding): **the two RED, 1 issue each, three times of three; the guard green** |
 | W3 | The fix (`SnippetsSurface.swift` · `BlocksAreaView.swift` · `ImportModel.swift`) | NOT STARTED |
 | W4 | Canon: one sentence of SurfaceContracts, in place | NOT STARTED |
 | W5 | The checks: the left-windows scan, the standing source pins | NOT STARTED |
@@ -47,6 +47,26 @@
 **What the line says at the undo: nothing.** "Undid: Import" is said once, by the undo's own door, on the seam. No new sentence is made, and none is said twice.
 
 **Where it stops.** Only a DROP's words. The page's other acts' words ("Snippet moved to …", a delete's, an archive's, "Group … created.") and a card's keep the life they had before this run, through their own undo too: older, and one of them lives in a file this fix may not edit. FOR THE ORCHESTRATOR, below.
+
+## THE PINS (`App/Variorum/VariorumTests/SnippetsDropTests.swift`)
+
+| Test | On the code before the fix | On the fixed code |
+|---|---|---|
+| `undoingTheDropTakesItsWordsOffTheLine`: words dropped on the zone, a snippet typed after them, ⌥⌘Z twice through the app's own door | RED, 1 issue, its last question: "with the snippet gone the line says: Added to scraps." The rest holds: the first ⌥⌘Z takes the typed snippet and the line rightly stays | GREEN |
+| `whatLandedPassesAsAReceiptDoes`: a card's words on the line, then a drop's, then the seam's clock | RED, 1 issue: "past the clock the line says: Added to scraps." | GREEN: the line is empty, the card's older words do not come back up |
+| `whatDidNotLandStands`: words dropped, a picture dropped, a receipt of the seam's come and gone, ⌥⌘Z of the words | GREEN (a guard) | GREEN: "Skipped: Photo.png (not plain text)." throughout |
+
+**What they read.** The line as the page draws it (`BlocksAreaView.messageLine`), not the model's property. Two of the three drive the real drop on the mounted page and undo it through `ShellActions.structuralUndo`; the clock's pin tells the page through `SnippetsAreaModel.say`, the entry the drop's own answer goes through, so that the words are read in the same turn they are said and no clock can beat the look.
+
+**How they wait.**
+- *The seam's clock is held* (600 s) in the suite's rig, so no pin that looks for words races the 6 s they now have; the two that are about the clock set it short themselves, after the words before them are read.
+- *The end of an undo* is the undo door's own latch going down, not a time. What the stack tells its listeners is sent to the main actor before the door closes, so the line has gone by the first look; the bounded wait after it (4 s) is for a turn of the run loop, not for the undo.
+- *A bounded wait's weakness, said:* its bound is wall-clock, so on a Mac so loaded that one main-actor turn takes the whole bound it could end before the thing it waits for. Each one looks once more after its bound, and every one that finds words requires them by name, so such a red would say "the drop is said" or "the undo is over", never the line's stale words, but for the last look of the first two pins. On the code before the fix those two spend their 4 s each.
+- *That a refusal stands* is not asked by waiting a while: a receipt said on the seam after it, on the same clock, has to have gone first.
+
+**O-1361-5.** The drop is a `DropDelegate`'s, so it keeps the test's scope; the snippet typed after it is minted from the test's own turn; an undo mints nothing.
+
+**The off-screen reading** (a print-only program of this session, no window and no event; the page's model started as the page starts it, the drop handed to the import as the page hands it; everything else is the pins' own questions).
 
 ## FOR THE ORCHESTRATOR
 

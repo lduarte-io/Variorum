@@ -10,11 +10,18 @@
 //  did not, with nothing lit and nothing said. With no group at all the drop
 //  answered no and said nothing either.
 //
+//  And the words, once said, had no end of their own: nothing but the page's
+//  next act cleared its line, so ⌥⌘Z took the snippet back and left "Added to
+//  scraps." standing.
+//
 //  THE ORACLES. The real page, its two targets driven through AppKit's steps
 //  (`SwiftUIDropDrive`) and read as drawn (`DropPicture`); the words are the
-//  page's own model's, which its one message line draws.
+//  page's own model's, which its one message line draws (`SnippetsPage.line`).
+//  The clock a receipt passes on is held, so that no pin races it; a pin about
+//  the clock sets its own.
 //
-//  RED ON OLD: every test here but `aSnippetsOwnDragLightsNothing`, the guard.
+//  RED ON OLD: every test here but the two guards,
+//  `aSnippetsOwnDragLightsNothing` and `whatDidNotLandStands`.
 //
 
 import AppKit
@@ -30,8 +37,14 @@ import VariorumCore
 private struct SnippetsPage {
     let session: AppSession
     let area: SnippetsAreaModel
+    /// The cards' own acts, which speak on the same line.
+    let cards: PoolViewModel
+    let view: BlocksAreaView
     let window: NSWindow
     let hosting: NSView
+
+    /// What the page draws on its message line.
+    var line: (words: String, refusing: Bool)? { view.messageLine(area) }
 
     func frame(_ target: NSView) -> CGRect { hosting.convert(target.bounds, from: target) }
 
@@ -47,8 +60,30 @@ private struct SnippetsPage {
         return DrivenDraggingInfo(board, in: window, at: hosting.convert(CGPoint(x: box.midX, y: box.midY), to: nil))
     }
 
+    /// Held over `target`, and released there.
+    func drop(_ board: NSPasteboard, on target: NSView) async -> Bool {
+        let info = self.info(board, over: target)
+        _ = await SwiftUIDropDrive.hold(info, over: target)
+        return await SwiftUIDropDrive.drop(info, on: target)
+    }
+
+    /// ⌥⌘Z through its own door, to the door's end. Whoever hears the undo on
+    /// the main actor was sent there before the door closed.
+    func undo() async throws {
+        ShellActions(session: session, shell: ShellRouter()).structuralUndo { _ in true }
+        try #require(
+            await SwiftUIDropDrive.wait(upTo: 20) { !session.structuralUndoDoorInFlight }, "the undo is over")
+    }
+
     func texts() async throws -> [String] {
         try await session.database.read { try String.fetchAll($0, sql: "SELECT working_text FROM variant") }
+    }
+
+    /// The texts that are not in the Trash.
+    func standing() async throws -> [String] {
+        try await session.database.read {
+            try String.fetchAll($0, sql: "SELECT working_text FROM variant WHERE deleted_at IS NULL")
+        }
     }
 }
 
@@ -66,6 +101,7 @@ struct SnippetsDropTests {
             $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1358))
         } operation: { @MainActor in
             let session = AppSession(database: db)
+            session.status.dismissAfter = .seconds(600)
             for group in groups { _ = try session.operations.createPool(title: group) }
             let area = SnippetsAreaModel(session: session)
             let window = NSWindow(
@@ -76,14 +112,15 @@ struct SnippetsDropTests {
                 window.orderOut(nil)
                 window.close()
             }
-            let hosting = NSHostingView(rootView:
-                BlocksAreaView(session: session, model: PoolViewModel(session: session), area: area) { _ in }
-                    .environment(ThemeStore(session: session)))
+            let cards = PoolViewModel(session: session)
+            let view = BlocksAreaView(session: session, model: cards, area: area) { _ in }
+            let hosting = NSHostingView(rootView: view.environment(ThemeStore(session: session)))
             window.contentView = hosting
             window.orderFront(nil)
             _ = await SwiftUIDropDrive.wait(upTo: 4) { area.pools.count == groups.count }
             await SwiftUIDropDrive.turn(0.6)
-            try await body(SnippetsPage(session: session, area: area, window: window, hosting: hosting))
+            try await body(SnippetsPage(
+                session: session, area: area, cards: cards, view: view, window: window, hosting: hosting))
         }
     }
 
@@ -173,6 +210,83 @@ struct SnippetsDropTests {
             _ = await SwiftUIDropDrive.wait(upTo: 3) { page.area.lastError != nil }
             #expect(page.area.lastError == "Skipped: Photo.png (not plain text)." && page.area.receipt == nil)
             #expect(try await page.texts().isEmpty)
+        }
+    }
+
+    /// **RED ON OLD**, by its last question (the words stood on with the snippet
+    /// gone). "Added to ‹group›." is said of a drop that stands: ⌥⌘Z of a later
+    /// act leaves it there, ⌥⌘Z of the drop takes it away.
+    @Test func undoingTheDropTakesItsWordsOffTheLine() async throws {
+        try await withPage { page in
+            let board = Self.words("A loose line.")
+            defer { board.releaseGlobally() }
+            let zone = try page.targets().zone
+            #expect(await page.drop(board, on: zone))
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.line != nil }, "the drop is said")
+            #expect(page.line?.words == "Added to scraps." && page.line?.refusing == false)
+            let group = try #require(page.area.pools.first?.id)
+            _ = try page.session.operations.newBlock(in: group, text: "Typed after it.")
+
+            try await page.undo()
+            #expect(try await page.standing() == ["A loose line."], "the later act is undone")
+            #expect(page.line?.words == "Added to scraps.", "and the drop, which stands, is still said")
+
+            try await page.undo()
+            #expect(try await page.standing().isEmpty, "the drop is undone")
+            #expect(page.session.status.spoken?.text == "Undid: Import", "and the undo's own door says so")
+            _ = await SwiftUIDropDrive.wait(upTo: 4) { page.line == nil }
+            #expect(page.line == nil, "with the snippet gone the line says: \(page.line?.words ?? "")")
+        }
+    }
+
+    /// **RED ON OLD** (the words stood until the page's next act). What landed
+    /// passes as a receipt does on the status seam, on the seam's clock, and a
+    /// card's older words do not come up in its place. Told through the entry
+    /// the drop's own answer goes through, so that the words are read before
+    /// any clock can run.
+    @Test func whatLandedPassesAsAReceiptDoes() async throws {
+        try await withPage { page in
+            let group = try #require(page.area.pools.first?.id)
+            let block = try page.session.operations.newBlock(in: group, text: "An older one.")
+            await page.cards.deleteScrap(block.block.id)
+            #expect(page.line != nil, "the card's own act is said")
+
+            page.session.status.dismissAfter = .milliseconds(40)
+            page.area.say(ImportModel.Outcome(words: "Added to scraps.", refusing: false))
+            #expect(page.line?.words == "Added to scraps.")
+            _ = await SwiftUIDropDrive.wait(upTo: 4) { page.line == nil }
+            #expect(page.line == nil, "past the clock the line says: \(page.line?.words ?? "")")
+        }
+    }
+
+    /// The guard: a refusal is not lost. It outlasts the clock a receipt passes
+    /// on, and an undo of what landed before it.
+    @Test func whatDidNotLandStands() async throws {
+        try await withPage { page in
+            let words = Self.words("A loose line.")
+            let picture = SwiftUIDropDrive.board("snippets-picture") {
+                $0.writeObjects([URL(fileURLWithPath: "/tmp/Photo.png") as NSURL])
+            }
+            defer {
+                words.releaseGlobally()
+                picture.releaseGlobally()
+            }
+            let targets = try page.targets()
+            #expect(await page.drop(words, on: targets.zone))
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.line != nil }, "the first drop is said")
+
+            page.session.status.dismissAfter = .milliseconds(40)
+            #expect(await page.drop(picture, on: targets.listing))
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.line?.refusing == true }, "the refusal is said")
+            // A receipt said after it on the same clock has come and gone.
+            page.session.status.receipt("Later.")
+            #expect(page.session.status.spoken?.text == "Later.")
+            try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.session.status.spoken == nil }, "the clock has run")
+            #expect(page.line?.words == "Skipped: Photo.png (not plain text)." && page.line?.refusing == true)
+
+            try await page.undo()
+            #expect(try await page.standing().isEmpty, "what landed is undone")
+            #expect(page.line?.words == "Skipped: Photo.png (not plain text)." && page.line?.refusing == true)
         }
     }
 
