@@ -1867,7 +1867,7 @@ No file under `Sources/` and no existing test changed.
 
 #### Session 4b's closer
 
-**Not done, first:** nothing has been compiled or run yet (2026-12-25, 08:51). The place file says reading only.
+**Not done, first:** nothing has been compiled or run yet. The place opened at 09:11 on 2026-12-25 for the rehearsal, until 09:32; **no run has started in it: the disk has 39.6 GB free (09:12 to 09:18), below the 40 a run needs.** The rehearsal's folder is generated and waits, every one of its scripted edits having found its place in the sources; it comes out if the quiet flag appears.
 
 **No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
 
