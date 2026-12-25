@@ -4218,7 +4218,7 @@ closes, and with them the only way to check a tap.
 | K1 · The control, proposed (items 1 to 9, and what needs a ruling) | DONE (`d13939cd5`), and ruled: §10.18's closing block, eleven rulings (`e5a6470dc`). Items 4, 5 and 7 below are as ruled |
 | K2 · The measuring code: the UI test class, the bare field, the reader | BUILT on both trees (`e781300f1`), not tested. The reader is TRIED on what is on file. Under "The build" |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | BUILT 2026-12-25, 00:45:58 to 00:46:46: twice `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees; the UI test bundle is the same in both |
-| K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** Under "The untimed turn's readings". Its one open point, the log and the glass, is ruled (§10.18, 14) and in the reader |
+| K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** *(Corrected 2026-12-25, §10.21, ruling 8: each tap has them, but "asks" and "starts" come twice on every tap of Contacts.)* Under "The untimed turn's readings". Its one open point, the log and the glass, is ruled (§10.18, 14) and in the reader |
 | K5 · The timed turn | RUN 2026-12-25, the claim from 02:57:46 and released at 03:26:46: the fix, today's tree, today's tree, the fix, each "Executed 1 test, with 0 failures" and GREEN; Contacts, three rounds; none repeated. The search index is on record in the last run alone, the fix's: under "The control's readings" |
 | K6 · The readings | DONE 2026-12-25, under "The control's readings": 112 taps, none spoiled, the method holds against the probe; the reader's outcome is "NO DIFFERENCE THIS TURN CAN SEE: within one picture" on both trees, at both moments. Not ruled on yet. OPEN for the architect: the fix's outcome with the search index's stretches left out is "NOT SETTLED" for want of taps, its gap unchanged in kind |
 
@@ -4549,7 +4549,7 @@ grep -n 'VM296-KEY|fix-0|[a-z]*|elements' $E/k-untimed/console.log        # each
 
 #### The untimed turn's readings (2026-12-25)
 
-**Contacts writes the five lines, each once a tap, four taps of four. So does Settings. The timed turn can run by the log, with Contacts.** *(Corrected 2026-12-25, §14.3, stage 2, finding 5: the reader counted the announcement's and the standing's lines. That the asking and the start of the move come once a tap was not checked; it is read when the reader is mended and run again on the kept log.)* Nothing in this turn was timed: the simulator was being recorded, it had just booted, and there are one or two taps a field. **Every
+**Contacts writes the five lines, each once a tap, four taps of four. So does Settings. The timed turn can run by the log, with Contacts.** *(Corrected 2026-12-25, §14.3, stage 2, finding 5: the reader counted the announcement's and the standing's lines. That the asking and the start of the move come once a tap was not checked; it is read when the reader is mended and run again on the kept log.)* *(Read 2026-12-25, §10.21, ruling 8: "each once a tap" is FALSE for two of the five. "Starts" comes twice on every tap, in Contacts, in Settings and in our three fields alike; "asks" comes twice on every tap of Contacts and once elsewhere. The touch, the announcement and the standing come once. The numbers: §10.22.)* Nothing in this turn was timed: the simulator was being recorded, it had just booted, and there are one or two taps a field. **Every
 time below is UNTIMED and is no reading of anything.**
 
 **One thing is not as the proposal said, and is ruled on** (below, "The log and the glass"): beside another app's, our keyboard moves on the glass about 11 ms later than the log says.
@@ -4569,7 +4569,7 @@ time below is UNTIMED and is no reading of anything.**
 | a | Each app opens with no sheet and no alert | YES, both: 0 alerts, 0 sheets, none of the system's |
 | b | Its search field and close button are found | YES. Both are search fields at rest (not buttons), at the foot of the page: Contacts' at (28, 808), 286 wide. The button that closes the search is called **"close"**, at (351, 493), and was found by itself: no switch is needed |
 | c | The keyboard is the box's | YES in place and height: top 546, 328 tall, on all sixteen taps, with the same three suggestions above it. Its return key is a greyed Search |
-| d | **The app writes the five lines, each once a tap** | **YES: Contacts 4 of 4, Settings 4 of 4** |
+| d | **The app writes the five lines, each once a tap** | **YES: Contacts 4 of 4, Settings 4 of 4** *(corrected 2026-12-25, §10.21, ruling 8: that all five are there, yes; once a tap, no: "starts" twice in both, "asks" twice in Contacts)* |
 | e | The probe and the log agree on our own taps | YES, eight of eight: the probe later by 0.30 ms (0.26 to 0.87) at the announcement and 0.82 (0.37 to 1.11) at the keyboard up |
 | f | The glass moves with the log's line | WITHIN ONE PICTURE, WITH A LEAN between the apps: below |
 | g | The switches arrived | YES: `fix-0`, one round, both apps |
@@ -5109,17 +5109,16 @@ three fields alike, and Contacts' "asks" comes twice on its four taps. Each tap'
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done:** nothing of this round has been built, tested or walked. The test of piece A has only been read by the compiler's parser, so whether it
-compiles is PENDING. The reader has not been run again on the kept logs, and the control's code is still on the branch.
+**Not done:** nothing of this round has been tested or walked. The control's code is still on the branch (§10.21, ruling 10). The mended reader's print on the timed log is an unsettled one, and what stands in its place is not ruled here (ruling 9).
 
 #### LIVE STATUS (the fix round, implementer; opened 2026-12-25)
 
 | Piece | State |
 |---|---|
 | A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | WRITTEN (`fab6166f1`). Not compiled. **Its expected outcome is NOT KNOWN** |
-| B · The log reader's checks and its new line (findings 2, 3 and 5) | WRITTEN and tried on made-up lines (this commit) |
-| B · The reader run again on both kept logs, and its `clip` on both trees' clips | PENDING its place |
-| C · The control's code off the branch (finding 10) | PENDING B's second run: only if its four outcome lines are word for word those on file, no tap spoiled |
+| B · The log reader's checks and its new line (findings 2, 3 and 5) | WRITTEN and tried on made-up lines (`edea82d47`). Not changed since |
+| B · The reader run again on both kept logs, and its `clip` on both trees' clips | RUN 2026-12-25, 04:05 to 04:08: it spoils every tap of both turns, 16 of 16 and 112 of 112. Both lines of every tap read and recorded; nothing ruled. `clip` read all four recordings (this commit) |
+| C · The control's code off the branch (finding 10) | NOT DONE in this session (§10.21, ruling 10): it waits for the ruling on the doubled lines |
 | The one build, the run file's `grep`, the hashes | PENDING its place |
 | The stage turn's commands | PENDING the build |
 
@@ -5191,6 +5190,79 @@ What changed in `notes/plans/fixes/vm-296-keyboard-log.py`, by the brief's five 
 
 **And once on the turn's own committed lines** (`vm-296-control-lines.txt` and the tap lines of `vm-296-control-readings.txt`, 120 KB; no log copy was opened): all sixteen outcome lines come out word for word as on file. That shows that the change moves no outcome. It shows nothing of doubled lines, since that file holds only the first of each; the kept log does.
 The new line reads **-1.7 ms and -0.2 ms** there. §14.3 (finding 2) says 1.8 and 0.3: those are the rounded medians taken from each other, and these the medians themselves.
+
+#### Piece B, the kept logs read again (2026-12-25)
+
+*(Read and recorded; nothing is ruled here, by §10.21's ruling 9. Every line is in `notes/plans/fixes/vm-296-control-second-lines.txt`; the scripts that read them are local, in the evidence folder's `reader-again/`.)*
+
+**The mended reader spoils every tap of both turns,** each for one reason or for two: "started to move 2 times" on all of them, and "asked for 2 times" on Contacts' as well. No start came before its announcement.
+
+| | The untimed turn | The timed turn |
+|---|---|---|
+| Taps spoiled | 16 of 16 | 112 of 112 |
+| Each tap's times beside those on file | The same | The same |
+| The file of the log's lines it used, beside the committed one | The same to the byte | The same to the byte (896 lines) |
+| Checks 1, 7 and 8 | As on file | As on file ("0 beyond 2 and 3 ms", "0 not laid", "it holds") |
+| Check 9, the tables, the outcome | No tap left for them | No tap left. The four outcome lines: "NOT SETTLED: 0 and 0 taps left, of at least 9" |
+| The new line | Not printed in an untimed turn | "not told: no counted tap of it on one of them" |
+
+So the committed readings files are **not** replaced (§10.21, ruling 4): more than the new lines differs.
+
+**For each of the five lines, whether it came once a tap** (`check 5`, both turns together):
+
+| Line | Contacts, 44 taps | Settings, 4 | Our three fields, 80 |
+|---|---|---|---|
+| The touch | once | once | once |
+| Asks | **twice, all 44** | once | once |
+| Announced | once | once | once |
+| Starts | **twice, all 44** | **twice, all 4** | **twice, all 80** |
+| Stands | once | once | once |
+
+No tap has three of any.
+
+**How far apart the two lie,** ms, median and range, every tap:
+
+| | The box | The bare field | The search | Contacts | Settings |
+|---|---|---|---|---|---|
+| The two starts, the timed turn | 0.00 (0.00 to 0.03) | 0.01 (0.00 to 0.03) | 0.00 (0.00 to 0.03) | 0.00 (0.00 to 0.01) | |
+| The two starts, the untimed turn | 0.00 (0.00 to 0.00) | 0.01 (0.00 to 0.03) | 0.01 (0.00 to 0.02) | 0.00 (0.00 to 0.00) | 0.00 (0.00 to 0.01) |
+| The two asks, the timed turn | one line | one line | one line | 3.72 (3.12 to 38.08) | |
+| The two asks, the untimed turn | one line | one line | one line | 4.07 (3.71 to 37.18) | one line |
+
+- *Contacts' two asks on later taps alone:* 3.73 (3.32 to 4.22) in the timed turn, 3.71 and 3.81 in the untimed one. The long ones are its launches: 38.08, 18.50, 16.00 and 18.23; 37.18.
+- *The two trees* do not differ in either: the starts within 0.03 on both, Contacts' asks on later taps 3.74 on the fix and 3.73 on today's.
+- *In the log itself* (128 taps; two of them printed whole in the file): the two starts carry two different ids, and each id has an "animating" line of its own before it. Contacts' two asks carry one id; in the tap printed, the first ends 1.0 ms after it begins and the second runs on past the announcement.
+
+**One table asked for by the architect, numbers only.** It was asked for at 04:08, after the distances above had been read by me and before these had been worked out.
+
+(A) The timed log's later taps: from the line to the keyboard standing, median, ms (12 taps a cell)
+
+| Line | Tree | The box | Contacts | The box less Contacts |
+|---|---|---|---|---|
+| First "starts" | The fix | 393.18 | 381.47 | +11.71 |
+| First "starts" | Today's | 390.90 | 382.97 | +7.93 |
+| Second "starts" | The fix | 393.18 | 381.47 | +11.71 |
+| Second "starts" | Today's | 390.89 | 382.96 | +7.93 |
+
+(B) The untimed turn's clip, its later taps and returns: from the line to the keyboard having half its way behind it, median, ms
+
+| Line | Our fields (5) | Contacts (3) | Ours less Contacts |
+|---|---|---|---|
+| First "starts" | 65.58 | 55.09 | +10.49 |
+| Second "starts" | 65.58 | 55.08 | +10.49 |
+
+**`clip` on both trees** (finding 3's second half). It reads all four recordings as they are, each tied on by every start in it. Half its way after the log's (first) start, ms:
+
+| Recording | Tree | The launch's first rise | Its later rises |
+|---|---|---|---|
+| `tap.mp4` | today's | 53 | 61 |
+| `caret-old.mp4` | today's | 52 | 64, 61, 61, 62 |
+| `rise-after.mp4` | the fix | 55 | 65 |
+| `caret-new.mp4` | the fix | 50 | 56, 56, 56, 57 |
+
+- *Today's tree:* 61, the median of its five later rises (61 to 64). *The fix:* 56, of its five (56 to 65); 66 on file from the untimed turn's clip.
+- The two recordings of the fix stand 9 ms from each other, and today's tree lies between them. A tie that is off moves every rise of a recording alike (the reader's header), so these do not tell the trees apart.
+- None of the four has Contacts in it, so none gives today's tree a lean *beside another app*. That stays read on the fix alone. The reader's comment beside `LEAN` is left as it is, since the reader is not touched in this session.
 
 ## 11. Ledger
 
