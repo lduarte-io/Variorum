@@ -33,13 +33,18 @@ extension NoteDragToken {
     /// while it is held. Every window hears it, since the row and the book it
     /// is dropped on stand in two of them.
     @MainActor static func began(_ noteID: String) -> NoteDragToken {
-        NotificationCenter.default.post(
-            name: .variorumNoteDragBegan, object: nil, userInfo: ["noteID": noteID])
+        announce(noteID)
         return NoteDragToken(noteID: noteID)
+    }
+
+    /// Tells every window's Bookcase that this note's row is being dragged.
+    @MainActor static func announce(_ noteID: String) {
+        NotificationCenter.default.post(
+            name: .variorumNoteInFlight, object: nil, userInfo: ["noteID": noteID])
     }
 }
 
 extension Notification.Name {
-    /// A drag of a note's row began (`userInfo["noteID"]`).
-    static let variorumNoteDragBegan = Notification.Name("variorumNoteDragBegan")
+    /// A note's row is being dragged (`userInfo["noteID"]`).
+    static let variorumNoteInFlight = Notification.Name("variorumNoteInFlight")
 }

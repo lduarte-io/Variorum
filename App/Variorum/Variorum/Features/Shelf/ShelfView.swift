@@ -310,7 +310,7 @@ struct ShelfView: View {
         .onReceive(NotificationCenter.default.publisher(for: .variorumBookcaseDragBegan)) { note in
             if let token = note.userInfo?["drag"] as? BookcaseDragToken { model.dragBegan(token) }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .variorumNoteDragBegan)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: .variorumNoteInFlight)) { note in
             guard let noteID = note.userInfo?["noteID"] as? String else { return }
             Task { await model.noteDragBegan(noteID) }
         }
