@@ -170,7 +170,7 @@ struct PublishModelTests {
 
     // MARK: - What it publishes
 
-    @Test func aChangeIsShownOnceItHasSettled() async {
+    @Test func aChangeIsShownOnceItHasSettled() async throws {
         let model = PublishModel(PublishValue.offer(PublishValue.poem), pause: .zero)
         #expect(!model.canPublish, "nothing is shown yet")
         model.publish()
@@ -188,7 +188,8 @@ struct PublishModelTests {
         #expect(model.face?.edition.piece.passages.map(\.takes.count) == [1, 1, 2])
         model.withPage = true
         model.publish()
-        #expect(model.order == PublishAct.Order(edition: model.face!.edition, choices: model.choices, withPage: true))
+        let shown = try #require(model.face?.edition)
+        #expect(model.order == PublishAct.Order(edition: shown, choices: model.choices, withPage: true))
     }
 
     /// One call for everything shown: a compiled app has the reader's page, and
