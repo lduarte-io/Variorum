@@ -380,6 +380,9 @@ final class MobileEditorViewModel {
     /// unobservable from outside — a pin that holds the surface across the
     /// await cannot see a wrong ordering at all.
     func teardown(afterDisarm: () -> Void = {}) async {
+        #if MEASURING_BUILD
+        measuring?.leaving()
+        #endif
         // The TK2 canary's 30-second repeating main-run-loop `Timer` is
         // armed at `attach`; this is its production disarm, the arm's mirror
         // (the surface is going away — the representable's view goes with
@@ -395,9 +398,6 @@ final class MobileEditorViewModel {
         // lost that race. Nothing in `finish()` touches the canary, so first
         // is free. (`MobileFallbackCanary.deinit` closes the same class from
         // the other end, for every path that never reaches a teardown.)
-        #if MEASURING_BUILD
-        measuring?.leaving()
-        #endif
         textView?.disarmCanary()
         afterDisarm()
         // A gesture the gate refused so a compound could reproduce it

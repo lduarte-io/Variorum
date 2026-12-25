@@ -1142,7 +1142,7 @@ final class MobileEditorTextView: UITextView {
     // MARK: Marked text, written down (VM-297)
 
     // The three calls the input system makes about marked text, each noted and then made as it was asked. That their
-    // being overridden changes nothing UIKit does is what `MeasuringRecorderTests` holds.
+    // being overridden changes nothing UIKit does is what `MeasuringListeningTests` compares.
 
     override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
         let measuring = editorModel?.measuring
