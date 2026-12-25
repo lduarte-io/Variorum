@@ -1220,4 +1220,4 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 
 **The orchestrator's own red check of the book pin, run and restored (17:00).** In `Sources/VariorumCore/Sync/Merge.swift` the list `["container", "reading", "tag"]` was made to read `["container", "tag"]`, uncommitted; nothing else changed. `--filter "aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash"`: "Test run with 1 test in 1 suite failed after 0.259 seconds with 16 issues." (the builder's count; on both roads the book is not in the Trash, so its Put back refuses with `readingNotDeleted`). Restored with `git restore --staged --worktree`; `git diff -- Sources Tests App` empty; the committed code's run is the one above.
 
-**Still owed by the orchestrator before round 4 closes (PENDING):** both app test builds on the final sources.
+**Both app test builds on the final sources (`0f1f6730f`; only notes since), by the orchestrator at `nice -n 10`, one after the other:** `Variorum` "** TEST BUILD SUCCEEDED **" (17:01:17 to 17:01:59) and `VariorumMobile` "** TEST BUILD SUCCEEDED **" (17:01:59 to 17:02:40).
