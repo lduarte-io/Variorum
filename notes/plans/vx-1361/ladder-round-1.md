@@ -140,17 +140,17 @@ Paths below are under `App/Variorum/` unless they start with `notes/` or `Source
 | # | Piece | State |
 |---|---|---|
 | R0 | The reading; the trace of each finding, with two print-only programs over the tree's own app library (built from `c73df1045`) | DONE 2026-12-24 (this commit) |
-| R1 | Finding 1: the pins, then the fix | NOT STARTED. The AI section's half is STOPPED: its line is under `Features/MCP/` |
-| R2 | Finding 5: the pins, then the fix | NOT STARTED |
-| R3 | Finding 3: the pins, then the fix, the sweep's entry with it | NOT STARTED |
-| R4 | Finding 6: the pin, then the fix | NOT STARTED |
-| R5 | Finding 9 (a test); findings 4, 10 and 11 (comments) | NOT STARTED |
-| R6 | The left-windows scan and the standing source pins against the diff | NOT STARTED |
-| R7 | The build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
-| R8 | THE WINDOW PLAN, exact | NOT STARTED |
-| R9 | The window, red on old in place, the way back | PENDING the orchestrator |
+| R1 | Finding 1: the pins (`52ad1725b`), the fix (`3ab99fd65`) | DONE for the Open list. The AI section's half is STOPPED: its line is under `Features/MCP/` |
+| R2 | Finding 5: the pins (`d68fbc288`), the fix (`f770f32d7`) | DONE |
+| R3 | Finding 3: the pins (`ccfc992e3`), the fix (`48ab0b428`), the sweep's entry off with the pins | DONE |
+| R4 | Finding 6: the pin (`e12c0f2f0`), the fix (`bb5668208`) | DONE |
+| R5 | Finding 9 (`63cbd2ff4`); the comments of 4 (`1a06e6dad`), 10 (in `3ab99fd65`) and 11 (`31a6861aa`) | DONE |
+| R6 | The left-windows scan and the standing source pins against the diff | DONE, headless (THE CHECKS, below) |
+| R7 | The build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-24 18:44:20** (begun 18:40:31), from `31a6861aa`, no error line; log `bft-r1-fixed-1.log` |
+| R8 | THE WINDOW PLAN, exact | DONE (this commit) |
+| R9 | The window, red on old in place, the way back; the walk | PENDING the orchestrator. **No hosted leg has run on any of this** |
 
-**What a fresh session does next:** the first row above that is not DONE.
+**What a fresh session does next:** nothing under `App/` before the orchestrator's word; then R9.
 
 ### THE TRACES
 
@@ -196,4 +196,131 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 
 ## THE FIXES AS APPLIED
 
-(Per finding: the pin, its red on the old code, the fix, the commits.)
+**Not done (said first).** No hosted test has run and nothing was on screen: every red and green below was read OFF SCREEN, by print-only programs that run the pins' own bodies against the app library of a built tree (before the fixes, the library of `c73df1045`; after them, the build of `31a6861aa`). They are readings, not the gate. **The AI section's rows still swallow a file or words** (finding 1's other half; its file is closed to this round). Nothing here is walked, and her hand check of the Open list's reorder now matters more: the fix changes WHEN those drops stand, and no driven drag has ever reached those rows.
+
+| # | The pin | On the code before the fix | The fix |
+|---|---|---|---|
+| **1** | `SidebarImportDropTests.aDropOverTheOpenListIsTheColumnsImport`: a row's upper half, its lower half, the margin beside it, the room under the rows; a real `.md`, then words, on the target AppKit asks there. The premise holds each place to the list: with a row in flight the front target there is the list's own | RED, 16 issues (4 a place): the held drag is refused and nothing lights. A drag refused while held is never dropped, so the pin stops there, as a real one does | `OpenListDrag.swift`: each of the list's three kinds of drop stands inside `OpenListDropInFlight`, which draws it only while the list's own drag is in flight. The road (`dropDestination` per target), the halves, the line, the door and the landing are as they were |
+| **1**, the fix's own risk | `OpenListDragMountTests.aDropWhoseDragEndsBeforeItsActionStillLands` (a half, the end zone) | GREEN, a guard on both sides: on the fixed code the target has left the window before the drop's action runs, and the row lands | |
+| **3** | `RefusalFaceWordsTests.aBookcaseActTheStoreCannotDoSaysThePlainSentence`, five cases more (a new shelf, a deleted one, a book put on a shelf, a starred book, one placed by hand); `RawErrorSweepTests.everyRawErrorSiteIsNamed` without the helper's entry; the guard `aRefusalThatHadWordsKeepsThem` with three of those doors' worded refusals | RED, 5 cases, each SQLite's own words in the toast; RED, 1 issue (`ShelfViewModel.swift:805`); the guard GREEN | `ShelfViewModel.refuse(_ error:)` ends in `ReadingsViewModel.plainWords` |
+| **5** | `ImportFacesTests.aDropOfSeveralPiecesOfTextIsOneImport`; `…whatADropRefusesIsSaidBesideWhatItLands` (a picture beside words; blank words first; blank words last; two blanks, a guard) | RED, 2 issues ("Imported 1 note." for two, one undo leaves a note); RED in three cases, 1 issue each (the refusal lost, or "nothing to import" over a note that landed) | `ImportModel`: files and pieces of text go in as one batch (`importGesture`); `importFiles` and `importText` are that road with one kind each |
+| **6** | `BookcaseDropLightTests.aGatheringLightsOnlyWhereTheDropWouldWrite`: seven gatherings, the light against what the drop's own operation then writes, one row read as drawn | RED, 5 issues: four hiding gatherings light for a drop that writes nothing, one of them as drawn | `NoteRowDrop.swift`: a hiding gathering whose rule the note meets joins `alreadyIn`. The rule is unchanged |
+| **9** | `DragPayloadTests.aBooksRowTakesANotesTokenThroughItsOneHandler` over every file, a take told by its `hover:` | Green on this tree, as it was. Its bite, read over a copy of the sources with a second target in another file taking a `String`: the old filter passes, this one names the file | Test only |
+| **4, 10, 11** | none (comments) | | `ShelfView.swift`, `SidebarView.swift`, `BlockDecor.swift`: no code line of the three changed in this round |
+
+**Finding 3, which faces move (O-1361-8 widened by one helper).** Five toasts of the Bookcase, and only where the store itself fails: New Shelf, Delete Shelf, a book put on a shelf (a drop on a name or a header, Move to Shelf ▸), a book starred by a drop on "starred", a book placed by hand (stepped back today). Not moved: every refusal those operations raise (the shared table words all five, and the guard reads three of them at these doors); `message(for:)`, so every other face and the wire's hook (`theSharedRoadsAnswerAsTheyDid` answers as before). The sweep's list loses one entry: 256 sites in 112 pairs, 218 of them VX-1434's.
+
+**An older pin mended on the way** (`d68fbc288`): `aMultiProviderDropRegistersOneCompoundAndOneReport` read the report as soon as the notes stood in the store, before the door had given it; off screen it failed six times in seven, on the old code. It waits for the door's own word now and asks what it asked.
+
+### PROVISIONALS OF THIS ROUND (each hers; the orchestrator carries them to `notes/QUESTIONS.md`)
+
+- **P-1361-L1-1 — what a piece of dropped text is called when it could not land beside something that did.** Built: "Imported 1 note. Skipped: dropped text (nothing to import)." Alternatives: its own first words, in quotes; or its refusal's sentence after the count. A drop of nothing but text that all fails the same way says that sentence alone, as before.
+- **P-1361-L1-2 — one ⌥⌘Z takes back every piece of a drop.** Built, for text as it already was for files (the door's written rule: one gesture, one undo entry). Before, each piece of text was an entry of its own. Alternative: keep an entry a piece.
+
+### FOR THE ORCHESTRATOR (none built)
+
+1. **The AI section's rows** (finding 1's other half): in `Features/MCP/MCPTrailSection.swift`, `MCPTrailRow.half(_:)`, the `dropDestination` should stand only `if drag.inFlight(in: trail)`, as `OpenListDropInFlight` does; `.allowsHitTesting` stays, for the clicks. A pin like finding 1's, over a mounted section (the rig is in `probes/open-list-at-rest.txt`). No other branch on origin changes that file (checked 18:49).
+2. **A gathering that hides owned notes answers a drop untruly:** "Already showing — it matches this gathering's rule." and "… the gathering shows it now." for a note it hides (`BookcaseCopy.collectReceipt`, half of it in `App/Variorum/Shared/`). And an owned note whose tag it lacks still lights and is tagged, though the gathering will not show it: refuse, tag and say so, or as it is. Hers; a ticket.
+3. **The walk.** Row S7 (a file on an Open row, and in the room under the list): the whole column is outlined, one note, one receipt. Beside it a file on an AI section row: nothing lights and nothing lands, until item 1. And her hand check of the reorder (down one, up one, into the room under the last row), before anything else of finding 1 is called done.
+4. **The copy list** gains "dropped text" (`Features/Import/ImportModel.swift`), and its lines for that file's other words have moved.
+5. **The two other `.allowsHitTesting` halves with a drop** (`Features/Settings/WingsPane.swift`) have no import behind them; nothing is swallowed there.
+
+### THE CHECKS
+
+- **The left-windows scan**, its own code in a print-only program over this tree: 925 files, 346 make a window, 0 tests uncovered, nothing unparsed. The two suites that gained tests without the trait (`ImportFacesTests`, `RefusalFaceWordsTests`) make no window.
+- **The standing source pins, run headless over this tree, all as they ask:** `DeadVocabularyTests` (4), `NoLiteralColourTests` (2), `ChromeLineLimitTests` (1), `AlertCancelSweepTests` (2), `OpenListDragFaceTests`' three that read the sources, `DragPayloadTests`' three walks, `RawErrorSweepTests` (2). The other suites that read a changed file by name read `SidebarView.swift` or `ShelfView.swift`, where this round changed comments only; they are in F2 all the same.
+- **The four core-package suites that read the app's sources**, by filter, 18:46: "✔ Test run with 6 tests in 2 suites passed after 14.815 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.516 seconds." (log `core-r1-pins.log`).
+- **Every pin above, and its neighbours, off screen over the fixed build** (18:45): 28, 5 and 17 readings, all as they ask; no window on screen.
+- **No DEBUG name was added or used** in the product diff. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
+- **Machinery.** One build of the app (no other running at its start), small compiles of print-only programs at `nice -n 10`, one core run. No debugger, sampler or tracer; no stage claim; no app started. The programs left fifteen empty preference files, removed by name.
+
+## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
+
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `31a6861aa`; every commit after it is `notes/` only (`git diff --stat 31a6861aa HEAD -- App Sources Package.swift` prints nothing). The app's and the test bundle's signatures verify. It holds batches 1 to 5 and this round.
+
+**2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1361-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+own=(
+  SidebarImportDropTests OpenListDragMountTests OpenListDragFaceTests ImportFacesTests RefusalFaceWordsTests
+  RawErrorSweepTests BookcaseDropLightTests DragPayloadTests
+)
+pins=($own
+  OpenListDropRuleTests OpenListDropDoorTests OpenListStarredFilterTests LeftWindowsCoverageTests
+  NoLiteralColourTests ChromeLineLimitTests AlertCancelSweepTests DeadVocabularyTests VocabularySweepTests
+  CommitVocabularyTests StatusSeamVocabularyTests SnippetsVocabularyTests CopyRegisterPinTests
+  Phase13pCopySweepTests VM61MacStatusSeamPinTests VM62MacRefusalWordsPinTests MCPWireRefusalSweepTests
+  RefusalTableConvergenceTests OpsRefusalTableIntegrityTests RawErrorWordsTests SnippetsDropTests
+  CRLFImportDoorTests ConfirmationsSettingTests DragTypeDeclarationTests BookcaseDragFaceTests
+  BlockGripDropLineTests ReorderDropRuleTests
+)
+reg=(
+  BindDoorTests BookAscentDeclarationTests BookCarryLiveBlockTests BookDoorsEverywhereTests
+  BookIndexCarryAnchorTests BookIndexCarryBlockTests BookIndexTakesTests BookIndexToOutlineBlockLandingTests
+  BookIndexToOutlineCarryTests BookNamePerWingDoorTests BookNoteBoxOpenDoorTests BookNoteTitleMenuTests
+  BookOrderConversionTests BookRowMenuTests BookcaseBoardBrainTests BookcaseCensusMenuTests
+  BookcaseCensusOverlayTests BookcaseGatheringCountTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests
+  BookcaseOutsideWriteTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests BookcaseStarredShelfBrainTests
+  BookcaseStarredShelfDropTests BookcaseViewModelTests CalloutEmojiPickerTests CalloutSwatchTests
+  CapabilityRegistryTests CreationTargetTests DebugOracleOwnershipTests DebugOracleScopingTests
+  DebugOracleTwoWindowTests DocumentImportDoorTests DuplicateBookNameDoorTests DuplicateDoorsTests
+  GatheringKindWordTests IAAndTrashShapeTests IconTooltipTests IndependentWorkspaceTests MCPGatheringIconTests
+  MCPTrailDoorTests MCPTrailFoldTests MCPTrailHandDoorTests MCPTrailHandModelTests MCPTrailModelTests
+  MembershipChoiceTests MoveToShelfGateTests NewBookSheetTests NoteBoxCompositionTests NoteBoxGeometryTests
+  NoteBoxSlotTests NoteDeleteConfirmEdgeTests NoteDeletionActTests NoteDeletionDeclarationTests
+  NoteDeletionNavigateAwayTests NoteExportTests NoteOnlyWindowTests OneTimeCodeAutoFillTests OpenListCloseDoorTests
+  OpenListCloseShellTests OpenListHeightTests OpenListLandingTests OpenListLayoutMountTests
+  OpenListRowCloseDoorTests OpenListWingRenameTests PaneMountWindowTests PostDetailModeMemoryTests
+  PostDetailRoutingTests PrivateMarkFaceTests PromoteAndPaletteTests QuickEntryWingLabelTests SharedMarkDoorTests
+  ShelfModelTests ShellChromeTests SidebarLayoutTests SidebarNoteBoxDoorFacesTests SidebarNoteBoxTakesCellClickTests
+  SidebarNoteRowMenuTests SidebarRowLeadsTests SidebarSearchFieldPlaceTests SidebarSearchFieldRuleTests
+  SidebarSearchFieldShellTests SidebarSectionFollowTests SidebarSectionWindowMountTests
+  SidebarSectionWindowRuleTests SidebarSmokeTests SidebarTransitionBeatTests SpawnAndBindLimbTests StarActingTests
+  StarDeclarationTests StarTargetingTests StarredScrollLayoutTests StarredScrollMountTests StatusToastCardsBandTests
+  StatusToastEmptyBandRuleTests TourOfferCardTests TutorialBooksLessonTests TutorialBooksRitualTests
+  TutorialCurrencyTests TwoWindowMountTests WindowRegistryTests WindowUnmountTests WingActAcrossWindowsTests
+  WingChordsAndLabelDoorTests WingDeliberateLandingTests WingPaletteDoorsTests WingSwitcherChordTests
+  WingSwitcherTests WordsBandSurfaceTests WorkspaceCloseActTests WriteTakesPanelTests
+)
+own=(${own/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/}); reg=(${reg/#/-only-testing:VariorumTests/})
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-r1-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+`reg` is every suite of every test file that names a changed type (the Open list's drag types, `ImportModel`, `PlainImportCopy`, `NoteStanding`, `ShelfViewModel`), or the sidebar or its oracle, or reads a changed file by name; minus `pins`. Left out: `LibraryListFaceRigTests`, `MCPAsksWaitCaptureTests`, `MCPShareFacesCaptureTests`, `NoteExportMenuGateTests`, which skip whole. The counts are from the declarations with comments and strings taken out, a parameterized test counted once; the same count gives batch 5's two regression lists exactly (one more in the first, this round's own). Every name is a declared type, none is named twice, none is an XCTest class.
+
+**3. The legs, in this order. P0 first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0**, the changed suites alone | `own` · 59 | "✔ Test run with 59 tests in 8 suites passed", no issue, no restart, no warning of a missing random source (every new drop lands through a delegate, and the Open list's landing mints nothing) | ≈ 3 |
+| **F1**, the pins | `pins` · 216 | "✔ Test run with 216 tests in 35 suites passed" | ≈ 5 |
+| **F2**, the regression list | `reg` · 673 | "✔ Test run with 675 tests in 112 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 673 execute | ≈ 6 |
+
+**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after P0, F1 and F2.** With everything committed, and named in the plan first. Four product files go back to `d0116a962`, uncommitted, and no test file:
+
+```zsh
+cd ~/dev/variorum-vx-1361; P=App/Variorum/Variorum
+for f in Features/Library/OpenListDrag.swift Features/Import/ImportModel.swift \
+  Features/Shelf/ShelfViewModel.swift Features/Shelf/NoteRowDrop.swift; do
+  git show d0116a962:$P/$f > $P/$f
+done
+```
+
+`SidebarView.swift`, `ShelfView.swift` and `BlockDecor.swift` changed by comments alone and stay. No test names a symbol the fixes added; the pins compiled and ran against the old library already. The way back: `git restore --worktree` of the four, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** | `own` · 59 | 59 tests in 8 suites. **Exactly these 6 fail, by 32 issues** | ≈ 3 |
+
+| The red | Issues | What they print |
+|---|---|---|
+| `SidebarImportDropTests.aDropOverTheOpenListIsTheColumnsImport` (4 cases) | 16 | "a text file over a row's upper half: a drop there would act", "… so the column is lit"; the same for words, and at the other three places |
+| `ImportFacesTests.aDropOfSeveralPiecesOfTextIsOneImport` | 2 | the outcome "Imported 1 note."; "one undo takes back the drop" |
+| `ImportFacesTests.whatADropRefusesIsSaidBesideWhatItLands` (3 of its 4 cases) | 3 | "Imported 1 note." twice, "nothing to import" once |
+| `RefusalFaceWordsTests.aBookcaseActTheStoreCannotDoSaysThePlainSentence` (the 5 new cases of 9) | 5 | "SQLite error 1: no such table: shelf …" or "… reading …" |
+| `RawErrorSweepTests.everyRawErrorSiteIsNamed` | 1 | "ShelfViewModel.swift:805 can show an error's own text" |
+| `BookcaseDropLightTests.aGatheringLightsOnlyWhereTheDropWouldWrite` | 5 | "its tag, hidden: the row stays dark"; "…: lights true, the drop writes false" for four gatherings |
+
+Green on both sides, by design: `aDropWhoseDragEndsBeforeItsActionStillLands`, `aRefusalThatHadWordsKeepsThem`, the two blanks' case, `aBooksRowTakesANotesTokenThroughItsOneHandler`. A red that says "is the list's" is the premise and not red on old. Every number here was read off screen on the old library; a pin green in the leg is hollow: recorded, never "fixed".

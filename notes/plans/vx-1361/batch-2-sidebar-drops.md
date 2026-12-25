@@ -74,6 +74,8 @@ Edited, nothing loosened: `DragPayloadTests`' entry for the sidebar names `Plain
 
 ## FOR THE ORCHESTRATOR
 
+**Corrected by the ladder, round 1** (`ladder-round-1.md`, finding 1): item 3 is answered for the Open list. Its drops (trace 4 names them "at rest and in flight") stand only while a row of the list is in flight, so a file or words over the list are the column's import; the AI section's rows still swallow them.
+
 1. **Two rows for batch 1's walk, on its own build (which has no fix), to see trace 3 in the app.** Make a file `b2-import.md` holding one line.
    - *Sidebar:* the file from Finder held over the sidebar's empty area, dropped; then the Library's top rows and the sidebar's foot. Predicted: a "+", nothing lit, NO new note, NO line in the foot.
    - *Snippets:* the same file on the dashed zone. Predicted: no snippet and no line, as VX-1232's I3 saw.

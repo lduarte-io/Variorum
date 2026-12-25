@@ -341,6 +341,8 @@ Lines to correct to the landed words, by today's numbers: 317 · 426 · 1906 · 
 
 ## (e) THE SWEEP'S LIST: 257 sites, in 113 pairs of file and spelling
 
+**Corrected by the ladder, round 1** (`ladder-round-1.md`, finding 3): 256 sites in 112 pairs, 218 of them VX-1434's. `ShelfViewModel`'s one call of the table, behind five of the Bookcase's toasts, is closed.
+
 **What it looks for,** in every Swift file of `App/Variorum/Variorum`, comment lines blanked: `String(describing:`, `String(reflecting:`, `.localizedDescription`, an interpolated `error` or `failure`; and a call of a home whose last resort is the error's own text: `OpsRefusalCopy.message`, `DeletionRefusal.words` and `.fallback`, `VersionActs.words`, `ReadingsViewModel.message`, `TagsViewModel.message`.
 
 **How a closed line is told from a listed one:** a closed line no longer has any of those spellings, so it is not found. A listed one is found, and one entry must allow it: the file, the spelling, a phrase of the line where one file holds two kinds, HOW MANY, what it is, and `VX-1434` where that ticket will close it. A site no entry allows fails. A count that is off fails either way, so a new line beside a listed one fails, and so does an entry whose line has been closed.

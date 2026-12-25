@@ -162,6 +162,8 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 
 ## FOR THE ORCHESTRATOR
 
+**Corrected by the ladder, round 1** (`ladder-round-1.md`, findings 1 and 6): item 2 is mended for the Open list and stands for the AI section; item 5 is mended where the gathering's rule already matches the note.
+
 1. **P-1361-B1-1 changes with this batch:** a file on a book's row now becomes a note in the Pool (a folder a book on the shelf shown), as beside the rows: HER QUESTIONS 3's default (a), as built. Words from another app on a row are still taken by nothing.
 2. **The same swallow stands in the sidebar, unfixed:** an Open list row and an AI section row are targets in front of the column's import, so a file dropped on one is, by the same reading, swallowed in silence. That is batch 2's surface; walk row S7 reads it. The mend would be this batch's shape (the row hands the file to the column's door), a small one.
 3. **A shelf cannot be dragged to the strip's end:** a drop lands BEFORE a name, and nothing stands after the last one. The road is Move to End. A missing target, not a false light; an order rule, so not built.
