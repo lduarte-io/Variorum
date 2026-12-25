@@ -13,10 +13,9 @@ import Foundation
 /// for is noted and left to its own check (`publishedFault`): one passage picked
 /// twice (S-2) and the null character (S-6).
 ///
-/// Bytes that are no Variorum file are answered as they always were, `notJSON`
-/// or `notAVariorumFile`, and they are the text format's to read. A Variorum
-/// file in another encoding has a refusal of its own (S-4): to the text format
-/// it would be text.
+/// Bytes that are no Variorum file are `notJSON` or `notAVariorumFile`, and the
+/// Import door has the text format read them. A Variorum file in another
+/// encoding has a refusal of its own (S-4), for to the text format it is text.
 ///
 /// Its cost is the file's size, and for bytes that are no JSON, where the JSON
 /// ends: the Import door hands over any file at all.

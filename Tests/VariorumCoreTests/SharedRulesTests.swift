@@ -501,7 +501,7 @@ struct SharedRulesTests {
     }
 
     @Test func halfACharacter() throws {
-        for half in [#"\ud800"#, #"\udc00"#, #"\udc00\ud800"#, #"\ud800\ud800"#, #"\ud800\u0041"#, #"\ud800\n"#, #"\ud800\ud83d\ude00"#] {
+        for half in [#"\ud800"#, #"\udc00"#, #"\udc00\ud800"#, #"\ud800\ud800"#, #"\ud800\u0041"#, #"\ud800\n"#, #"\ud800\""#, #"\ud800\ud83d\ude00"#] {
             for (what, at, data) in everywhere(half) { expect(.refused(.halfACharacter(at: at)), data, "\(half) in \(what)") }
             for (what, data) in inAnUnknownField(half) {
                 guard case .refused(.halfACharacter) = published(data) else {
@@ -606,9 +606,13 @@ struct SharedRulesTests {
             #expect(Self.working().contains(target), "the case changes nothing: \(target)")
             return Data(Self.working().replacingOccurrences(of: target, with: replacement).utf8)
         }
-        expectWorking(.refused(.keyTwice(at: "blocks[0].takes[0].text")), changed(#""text": "One.""#, #""text": "One.", "text": "Two.""#), "a take with two texts")
+        expectWorking(
+            .refused(.keyTwice(at: "blocks[0].takes[0].text")), changed(#""text": "One.""#, #""text": "One.", "text": "Two.""#),
+            "a take with two texts")
         expectWorking(.refused(.halfACharacter(at: "blocks[0].takes[0].text")), changed("One.", #"One\ud800"#), "half a character in a take's text")
-        expectWorking(.refused(.halfACharacter(at: "unheardOf")), changed(#""title": "Small""#, #""title": "Small", "unheardOf": "\ud800""#), "half of one in an unknown field")
+        expectWorking(
+            .refused(.halfACharacter(at: "unheardOf")), changed(#""title": "Small""#, #""title": "Small", "unheardOf": "\ud800""#),
+            "half of one in an unknown field")
         expectWorking(.refused(.notJSON), changed(#""text": "One." }"#, #""text": "One.", }"#), "a comma after the last field")
     }
 

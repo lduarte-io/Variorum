@@ -1383,15 +1383,69 @@ So 59 of the 104 differ: of the 79 to refuse 53 open; of the 25 to open one is r
 
 PROVISIONAL with their alternatives, to be listed in the record's table: ruling 2 (the alternative: refuse to publish a passage whose frame holds U+0000, naming it) and ruling 4 (the alternative: a decoder of the Mac's own with no bound, so that the Mac opens what the page opens).
 
-**Part 2, BUILD: LIVE STATUS (begun 2026-12-25 at 01:12).** REVERTS IN FLIGHT from 01:26, in the working tree only, over the commit this line came in with: parts of `VariorumFileScan.swift`, `PublishedFile.swift`, `Publishing.swift`, `WorkingCopyExport.swift` and `Operations+WorkingCopyImport.swift` are taken out to see each check go red. `git restore` of those five files puts them back.
+**Part 2, BUILD: LIVE STATUS (2026-12-25, 01:12 to 01:32): DONE in core, by filtered runs.** No revert is in flight; the tree is as committed. **Not done:** the whole core package and the MCP target (owed, below); no hosted suite was run; not cold-reviewed; the Import door was not used by hand.
 
 | Piece | State |
 |---|---|
-| 1. The refusals: four `Failure` cases and their phrases | DONE (the commit that opens this table) |
-| 2. U+0000 dropped from a callout's frame, on the way out and on the way in | DONE (this row's commit) |
-| 3. S-3 and S-6 in the published file's own check; `Publishing` refuses a reading with no name to see and writes no such frame | DONE (this row's commit) |
-| 4. The scan (`Domain/VariorumFileScan.swift`): S-1, S-2, S-4, S-5, S-6, S-7, the bound of 512; the folder test fails on a row answered differently | DONE (this row's commit); each part of it taken out and shown red: PENDING |
-| 5. The record closed: the runs, the PROVISIONAL table, what is owed | NOT STARTED |
+| 1. The refusals: four `Failure` cases and their phrases | DONE (`f80507c0a`) |
+| 2. U+0000 dropped from a callout's frame, on the way out and on the way in | DONE (`25e6fcee3`) |
+| 3. S-3 and S-6 in the published file's own check; `Publishing` refuses a reading with no name to see and writes no such frame | DONE (`029789be4`) |
+| 4. The scan (`Domain/VariorumFileScan.swift`): S-1, S-2, S-4, S-5, S-6, S-7, the bound of 512; the folder test fails on a row answered otherwise | DONE (`3fcafc0ea`, two more checks in `cd3a3cafb`) |
+| 5. The record closed | DONE (this line's commit) |
+
+**The new refusals and what Import says** (`VariorumFileRefusal.swift`; each stands in "“x” is damaged: …. Nothing was imported.")
+
+| `VariorumFile.Failure` | The phrase |
+|---|---|
+| `notUTF8` | it was saved in another text encoding |
+| `keyTwice(at:)`, for a key and for a passage picked twice | it says one thing twice |
+| `halfACharacter(at:)` | half of a character in it is missing |
+| `nullCharacter(at:)`, a published file's alone | a character in it does not belong in text |
+
+**The runs** (each filtered, as the place asks; from 01:20 on with `VX24_READER_FIXTURES` naming the reader's folder)
+
+| Rule | Red, before it went in | Green after |
+|---|---|---|
+| The frame (ruling 2) | "Test run with 16 tests in 1 suite failed after 0.254 seconds with 6 issues." | "Test run with 66 tests in 4 suites passed after 5.409 seconds." |
+| S-3, and S-6 in the check and the writer | "Test run with 18 tests in 1 suite failed after 0.402 seconds with 73 issues.", all six of the new tests | "Test run with 90 tests in 6 suites passed after 2.179 seconds." |
+| S-1, S-2, S-4, S-5, S-6, S-7 in the scan | "Test run with 38 tests in 2 suites failed after 0.907 seconds with 417 issues."; the shared cases alone, by then 37 rows from the table: "Test run with 1 test in 1 suite failed after 0.039 seconds with 1 issue." | "Test run with 81 tests in 4 suites passed after 0.707 seconds." |
+
+*Then each part taken out by itself* (01:25 to 01:28, five runs over `cd3a3cafb`, the sources restored after each): 109, 152, 141, 76 and 17 issues, and every part turned its own check red: the frame's strip on each way, Publish's refusal and the frame it leaves out, the own reading's name, S-2, the number's spelling, the bound, UTF-32's mark, a file cut inside a letter, half a character, the null character, someone else's JSON, keys compared as they are written, the order of the rules, a file cut short in another encoding, the check's own sweep for U+0000.
+
+**The unit's last run** (01:29, the eleven suites and `SharedRulesTests`, the reader's folder named): "Test run with 169 tests in 12 suites passed after 26.349 seconds." None skipped. The shared cases: "104 | answered as the table does but for 1: s4-opens-600-deep.json", the row ruling 4 names. The reader's eighteen other files are answered as before.
+
+**The scan against another parser** (a throwaway test, not kept): 200,000 small made-up JSON texts broken at random, 101,885 of them JSON by Node's `JSON.parse`. The scan called JSON the same ones: "differs on 0".
+
+**Not shown red:** the phrases; `aReadingsNameWithSpacesAroundItFromFileToNoteAndBack`, which states what is so today; and the cases that hold a rule back (what only looks like a key twice, but for the two compositions; JSON's own spellings; text in any encoding). A working copy's null character was dropped before this unit from all but the frame.
+
+**Pins that changed their answer:** `aPassagePickedTwiceInTwoCompositionsOfItsId` moved from the codec suite to `SharedRulesTests` and is refused now, the doubled key with it (S-1, S-2). `whatTheCheckAnswersForEverySharedCase` is `theCheckAnswersEverySharedCaseAsTheTableDoes`, and fails.
+
+**PROVISIONAL calls** (each with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-S-1 | A frame whose kind has nothing in it to see is left out of a published file, unsaid. The app itself makes only the kind "callout" and draws no other | A notice that the frame was left out |
+| P-24-S-2 | U+0000 is dropped from a frame as it comes in and as it goes out (ruling 2) | Refuse to publish a passage whose frame holds one, naming it |
+| P-24-S-3 | A file more than 512 levels deep is refused, its own object counted (ruling 4). The reader's page opens it | A decoder of the Mac's own with no bound |
+| P-24-S-4 | The four phrases above | Other words; none is hers yet |
+| P-24-S-5 | Someone else's JSON in another encoding is `notAVariorumFile`, so that it stays the text format's, as ruling 1 has it for the reason it gives; and a UTF-8 file cut inside a letter is `notJSON`, cut short, not "another encoding" (`itIsRefusedWhereverTheCutFalls` in the app's suite holds that sentence) | `notJSON` for the first and `notUTF8` for the second, by ruling 1's letter |
+
+**Does any call the app target makes change?** No (searched, not compiled). The app calls `VariorumFile.open` in one place and `importRefusal` in one; both keep their signatures, and the one `switch` over `Failure` there has a `default`. Nothing under `App/` calls `Publishing`. So no compile of the app targets is owed.
+
+**OWED, the orchestrator's to run in a place of their own**
+- The whole core package, whose second half is the MCP target: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`. The MCP target alone: `nice -n 10 swift test -j 4 --filter VariorumMCPTests`.
+- With the next hosted window: `VariorumFileImportTests`. No answer it asks for changed as I read it, and the door it uses has a new check under it.
+
+**Found on the way**
+- *A ticket to file:* `Operations.updateBlockPresentation` stores a callout's frame with U+0000 in it, the one text door VX-357's rule does not cover; it also takes a kind of U+0000 alone. The app's doors could bring one only in a typed or pasted emoji (read, not tried). Nothing of it leaves in a file now.
+- *A text file that opens `{"` and is almost JSON* (a comma after the last field, say) was handed to the text format while the decoder took it for JSON. The scan calls it `notJSON`, and the door calls that a damaged file, as it does any other broken JSON that opens so.
+- *A fraction in a working copy's whole-number field* (`"wordTarget": 1.5`) is answered `notJSON` by the decoder's own error, which names no place, so Import says "cut short, or part of it cannot be read". Older than this unit, from the reading of part 1's `1.5`; not touched.
+
+**What the publish sheet's batch needs to know, changed by this unit**
+1. *One refusal more,* eight in all: `Publishing.Refusal.readingWithoutName(readings:)`, the ticked Lenses with no name a reader would see, by their `Source`, in note order. Renaming the Lens or unticking it answers it. It comes after `noteReadingWithoutName`, which now goes by the same rule (`VariorumFile.Published.isBlank`), and before anything about the takes. A Lens so named shows an empty name in the sheet, so its sentence has to point at it by its place.
+2. *`Publication.file.title` is nil* for a title with nothing to see in it, and the frame of P-24-S-1 is not in the file nor in the list.
+3. *`VariorumFile.data(for:)` can refuse with `nullCharacter(at:)`,* which nothing read from the store brings about.
+4. *A page the sheet makes from the bytes* is still decoded with `VariorumFile.published(from:)`, whose scan runs once at each call.
 
 ## 7. Ledger
 
