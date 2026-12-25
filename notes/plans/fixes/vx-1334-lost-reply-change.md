@@ -1276,7 +1276,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | DONE: RED for the block and the take, as expected; held, 4 known issues naming VX-1437; the Put back GREEN, plain: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere` |
 | 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | DONE: the counts are 48 and 4 |
 | 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | DONE, comments only, both in `Sync/Merge.swift` |
-| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | ANNOUNCED (17:22), in flight: `Sync/Merge.swift` and `LostReplyParagraphTests.swift` may stand changed and uncommitted |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | DONE: run and restored (17:22), the tree clean, a run on a rebuilt binary after it. M1's pin red there too and m1's ask met, as the brief expects; **m2's pin is NOT green there** (below) |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
 
@@ -1320,3 +1320,28 @@ No value differs from what was written before the run.
 **ANNOUNCED (17:22), from the committed state `e7ef095d5`.** One throwaway build, never committed: in `Sources/VariorumCore/Sync/Merge.swift`, `isOwnUpload` answers no when `VX1334_REVERT=own` is in the environment (today's road on `main`) and is the committed code when it is unset; in `Tests/VariorumCoreTests/LostReplyParagraphTests.swift`, printed readings and nothing else (where A's words are after m1; the stamps, the surfaces and the Put back of m2). Restored with `git restore --staged --worktree` on the two files, then `git diff` empty, then a run WITHOUT `--skip-build`. (If a later session finds either file changed and uncommitted, this is what it is.)
 
 Due under `own`: M1's asks red there too; m1's ask met ("Known issue was not recorded"); m2's asks, green by the brief, red by this batch's reading (above). Every lost-reply pin's proof of road ("B knew its own upload") red, as in batches 3 and 4.
+
+**Run and restored (17:22).** `git diff` and `git status --short` empty, no trace of the switch under `Sources`, `Tests` or `App`. The lost-reply filter, 53 tests in 7 suites:
+
+| Run | Result line | Red |
+|---|---|---|
+| the throwaway build, nothing picked | "passed after 2.743 seconds with 92 known issues." | nothing |
+| `own` | "failed after 3.200 seconds with 519 issues (including 74 known issues)." | the lost-reply pins, as due; this batch's three read below |
+| **after the restore, rebuilt, no `--skip-build`** (17:22) | "Test run with 53 tests in 7 suites passed after 2.538 seconds with 92 known issues." | nothing; the same 92 by test. This is the committed code's line |
+
+**What `main`'s road does with this batch's pins (`own`):**
+
+- **M1, the reply lost: RED there too,** its 4 asks held as on this branch: after one Put back the note reads "One." and A's words are nowhere. Its only other red, 2, is its proof of road (nothing is known for an own upload). The reply heard: green, as here. So the loss is not this fix's.
+- **m1: its ask is MET** ("Known issue was not recorded", 2): her first delete wins on every row, so all of the paragraph lies on one stamp and ⌥⌘Z brings the take back at once. Its other red, 2, is its proof of road.
+- **m2: RED there, in other places, as this batch's reading said and the brief did not expect.** The paragraph is dead on both devices, as the review says, but on its OWN delete's stamp (00:16:43, the note's is 00:00:00), so the block's and the take's asks stay red (4, held) and the placement's with them (2). It lies in the Trash and in the note's tray as a deleted block of its own, and **one Put back of the note reads "Two." alone** (2). (The other 4 are its proofs of road: not known, not gone up live.)
+
+So for m2's shape the two roads compare like this, both measured:
+
+| | At rest, the note in the Trash | After one Put back of the note |
+|---|---|---|
+| This branch | The block and the take alive, the placement on the note's stamp. The Trash does not list the paragraph (the one list that finds it is the note's own preserved originals, and the note is in the Trash) | "One.", "Two." |
+| `main`'s road | All three dead on the paragraph's own stamp; the paragraph is a row of its own in the Trash | "Two."; the paragraph needs a Put back of its own |
+
+The pin asks what the brief asks and is not bent to be green on `main`: the note's stamp is where a cure should put those rows. What the reading changes is only the sentence beside it: `main` does not end where the pin asks.
+
+**m1's other half, read in the same build, on this branch and on `main`'s road alike:** "One. A's." is on no surface and in no savepoint of either device; the take reads "One." everywhere. It is M1's ride once more, on a paragraph deleted twice, as the review says by reading. No pin holds it: m1's asks for the take alone.
