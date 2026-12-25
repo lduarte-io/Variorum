@@ -228,8 +228,8 @@ struct LaneReorderTests {
 
     /// **The drop writes the whole set once, in its new order** — monday into
     /// the end zone stands last — and a drop on the dragged lane's own gap
-    /// writes nothing and says no (the image slides back). RED ON OLD at the
-    /// first claim: no gap target stands.
+    /// writes nothing and answers false. RED ON OLD at the first claim: no gap
+    /// target stands.
     @Test func aDropWritesTheWholeSetInItsNewOrder() async throws {
         try await withMountedLanes { _, db, readingID, lanes, scope in
             let name = BookSettingsSheet.lanesProbe

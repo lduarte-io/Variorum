@@ -130,7 +130,7 @@ struct OpenListDropRuleTests {
     /// **VX-424 — DOWN BY ONE — RED ON OLD (R-H).** Her "nothing reorders":
     /// row a released on the LOWER half of the row right below it (b) lands
     /// just below b — the one move the old rule could never make (b named a's
-    /// own lower gap, so the chip slid back) — for every row of every list.
+    /// own lower gap, so nothing moved) — for every row of every list.
     @Test func aDownByOneDropLands() {
         #expect(dropping("a", onto: .after(1), in: rows) == ["b", "a", "c", "d"], "a below b")
         #expect(dropping("c", onto: .after(3), in: rows) == ["a", "b", "d", "c"], "c below d — the last slot")
@@ -509,8 +509,7 @@ struct OpenListDropDoorTests {
 
     /// §12's false-offer rule at the door: on the dragged row's own place —
     /// its own row, and the row right after it — no line is drawn and the
-    /// release moves nothing (the image slides back). RED ON OLD (R-X), the
-    /// row-after half.
+    /// release moves nothing. RED ON OLD (R-X), the row-after half.
     ///
     /// **U2d (P-U2d-1) — edited in place:** the own place is two targets now.
     /// **VX-424 — edited in place:** …and four halves: b's own two, c's upper,
@@ -621,8 +620,8 @@ struct OpenListDropDoorTests {
         #expect(workspace.openNotes.ids == ["b", "c", "d", "a"])
     }
 
-    /// A release with no payload, or on the dragged row's own place, refuses
-    /// (the image slides back) — and either way the drag is over.
+    /// A release with no payload, or on the dragged row's own place, refuses —
+    /// and either way the drag is over.
     ///
     /// **U2d (P-U2d-1) — edited in place:** the releases name their rows.
     @Test func aReleaseThatOffersNothingRefuses() {

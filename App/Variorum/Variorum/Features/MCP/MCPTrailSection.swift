@@ -366,7 +366,7 @@ enum MCPTrailDropDoor {
 
     /// The release on `slot`: acts only on THIS section's drag (its list id)
     /// and only where the drop would act; the drag ends either way. Returns
-    /// whether anything moved (false: the image slides back).
+    /// whether anything moved; how the dragged image leaves is AppKit's.
     @discardableResult
     static func perform(
         _ tokens: [MCPTrailDragToken], onto slot: MCPTrail.Slot, drag: MCPTrailDragState, door: MCPDoor,

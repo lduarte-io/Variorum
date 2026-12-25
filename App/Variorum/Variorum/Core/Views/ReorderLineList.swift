@@ -13,7 +13,7 @@
 //    ring ink stands in that gap — centred between the two rows, or under the
 //    last row for the end — and only where the drop would change the order
 //    (the false-offer rule: the dragged row's own two gaps light nothing, and
-//    a drop there moves nothing, so the image slides back);
+//    a drop there moves nothing; how the image leaves is AppKit's);
 //  · the drag's image is a compact chip of the row's name at the grab point
 //    (`ChipDragSource`), never the row;
 //  · the drop hands `move(from, before:)` to the host, which writes it.

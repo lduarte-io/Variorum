@@ -31,7 +31,8 @@
 //  · THE OPERATION is main's: the drop accepts by type and the system's copy
 //    applies (the source's default) — no move configuration. The dragged row's
 //    own place (its own row, and the row right after it) draws no line, and a
-//    release there moves nothing, so the image slides back.
+//    release there moves nothing. How the image leaves is AppKit's: it has its
+//    answer before the drop's action runs.
 //  · THE LINE — 2 pt in the ring token, the book navigator's precedent — drawn
 //    as an OVERLAY over the list (above the edge fade, taking no hits), placed
 //    from the targeted row, the list's scroll window, the rows and the pitch,
@@ -180,8 +181,8 @@ enum OpenListDropDoor {
     /// on the payload's word (a drop never depends on the drag having been seen
     /// to begin, nor on the order of the source session's end against the
     /// drop). The drop ends the drag either way. Returns whether anything moved
-    /// — false (the image slides back) for no payload, a row no longer listed,
-    /// another list's drag, or the dragged row's own place.
+    /// — false for no payload, a row no longer listed, another list's drag, or
+    /// the dragged row's own place.
     ///
     /// **VX-589:** `displayed` — the rows the list DRAWS (the strip less its
     /// starred notes while "Hide starred notes from Open" is on; nil = the
