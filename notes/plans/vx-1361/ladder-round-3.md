@@ -112,7 +112,50 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/` or `App
 
 ## THE IMPLEMENTER'S TRACE AND ITS AGREE OR DISPUTE
 
-(Written by the round's implementer, per finding, before any fix.)
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| T | The trace, per finding | DONE, **by reading** (this commit) |
+| P | The seam a pin needs, then the pins, before the fixes | NOT STARTED |
+| F | The fixes (findings 1 and 2), the two comments (3, 5) | NOT STARTED |
+| C | Canon: one sentence of `notes/SurfaceContracts.md`; the walk-1 record's sentence | NOT STARTED |
+| R | Every other reader; the off-screen readings before and after | NOT STARTED |
+| B | The checks and the one build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
+| W | THE WINDOW PLAN | NOT STARTED |
+| D | The four closeout drafts; the copy list's line numbers | NOT STARTED |
+
+### FINDING 1 — AGREE
+
+**The mechanism, as the reviewer has it.** The line draws the page's words, then a card's (`BlocksAreaView.messageLine`). A card's words live in the window's one `PoolViewModel` (`RootView`), and only another card act clears them there. `dropSpokeLast` holds them down after a drop, and `clear()` lets it go; every act of the page begins with `clear()`, and two of them say nothing when they succeed: `renameGroup` and the bulk `applyTag`. So: a card's delete, a drop, the clock, a rename, and "Block deleted — ⌥⌘Z puts it back, then in the Trash." is on the line again, with no clock. It is untrue there: ⌥⌘Z takes back the drop, since neither a rename nor a tag registers an undo entry (`renameContainer`, `applyTag(_:toBlock:)`).
+
+**Two more roads to the same words, not in the finding.** (a) Without a drop: a card's delete, then an act of the page's that speaks ("Snippet moved to ‹group›."), then a rename. The page's words go and the card's come back. Older than the run. (b) A drop refused, then a rename: the same.
+
+**Leaving the page and returning.** `RootView` draws the page inside a `switch` over the pane's selection, so leaving takes the page and its `@State` model away and returning makes a new one; the cards' model is `RootView`'s own and stays. The new model has no words and `dropSpokeLast` is false, so the line shows the card's old words. **It does so with or without a drop**, and did before this run.
+
+**The fix's shape: the reviewer's, the flag turned round** (`cardSpokeLast`, false in a new model, true only from a card's own door until the page's next act). The other shape weighed: `dropSpokeLast` kept, and let go by the cards' two doors only. It is as small and mends the finding's three steps, but it leaves (a) and the return, because what it names is a drop and what the line needs to know is whose act was last.
+
+**What the turned flag changes beside the finding, said plainly:**
+- A card's words now go at the page's next act even when that act is silent and no drop came between, and when she leaves the page. The page's own words ("Snippet moved to …", the bulk delete's) have always gone so. `clear()`'s own doc already says it ("The last act's words go: another act begins, here or on a card").
+- `PoolViewModel` has two more ways to hold an error, neither a card's act: its own observation failing, and `createPool` failing under the entry bar. The line drew their raw text (`String(describing:)`); it no longer does. The entry bar says "No snippets group could be created." in its own place, as it did, and a store the page cannot read is said by the page's own observation, first on the line.
+
+### FINDING 2 — AGREE, and the page's own list of groups is not enough to mend it
+
+**The mechanism, as the reviewer has it.** With no group, `importDrop`'s door says "There is no group to add it to yet — make one first." through `area.say`; it stands in `lastError` until `clear()`. `submit` (the entry bar) makes a group and a snippet and never calls it, and neither does any road by which the page hears of a group.
+
+**What the trace adds.** The page's list of groups (`SnippetsAreaModel.pools`) is read again only when its listing changes: `start()` observes every group's snippets, and the store's observations deliver only a value that differs from the last (`AppDatabase.observe`, `removeDuplicates`). A group made EMPTY elsewhere (another window's "new group", a sync, an AI client) leaves that listing as it was, so the page's own list never hears of it. The window's other model does: `PoolViewModel.observePools`, which `RootView` runs for the window's whole life and which the drop's own door already asks (`area.activePool ?? model.activePool`). So the reviewer's pin as worded (`createPool()`, then wait for `area.pools.count == 1`) would wait for ever, on a fixed page too, and a fix in `refreshRail` alone would leave the refusal standing over a group that the next drop would use. (That the rail does not show such a group until something else changes is older than the run and not touched here: FOR THE ORCHESTRATOR, below.)
+
+**The fix's shape:** the line's own rule. That there is no group is drawn only while there is none, by the same question the drop's door asks. One place, all three roads (a typed snippet, another window, sync), and nothing else on the line changes: no other refusal is asked anything, and `submit` stays as it is (P-1361-B3-4). **Its one edge, said:** should that new group be deleted again from another window before she does anything on the page, the sentence is on the line once more, and it is true then. Deleting it on the page is an act of the page's and clears the line.
+
+### FINDING 3 (its one line for this session) — AGREE
+
+`OpenListDrag.swift`'s head says "No synthetic road reaches a drop in the sidebar, on main either". Walk 1's row S9 drove an Open row down one and up one, with the slower drag form, and it landed both ways. Comment only.
+
+### FINDING 4 — the drafts and the copy list are PART B, below; the plan file is the orchestrator's.
+
+### FINDING 5 — AGREE
+
+`say`'s doc carries a status word and a `notes/` path beside the id. The id stays alone.
 
 ## THE FIXES AS APPLIED
 
