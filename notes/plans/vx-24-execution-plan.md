@@ -1679,7 +1679,18 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 
 ### Batch 4 record
 
-*(the builders' LIVE STATUS and records go here)*
+**Not done, first:** the app's half (4b, items 5 to 10) is not started. Everything below is core.
+
+**LIVE STATUS, session 4a (core)** (started 2026-12-25 07:48 at `f47de0167`; flipped in the same commit as each piece; unverified claims are marked PENDING; no revert is in flight)
+
+| Piece | Status |
+|---|---|
+| 1. the key: one read, the value and which library take and Lens each file id is | IN PROGRESS. `Publishing.Key` (file id to library id, takes and Lenses) and `Queries.noteAndKeyForPublishing` in `Queries/WorkingCopyExport.swift`; the reader notes each library id as it hands out the file id |
+| 2. the memory's rule | IN PROGRESS. `Domain/PublishingMemory.swift`: `Publishing.Memory` (library ids and one name), `Publishing.start(for:_:remembering:)` |
+| 3. the page | NOT STARTED. `Domain/PublishedPage.swift`; `Resources/variorum-reader.html` carried by the core package's bundle; its sentence in `Domain/VariorumFileRefusal.swift` |
+| 4. one call for the sheet | NOT STARTED. `Domain/PublishedEdition.swift`: `Publishing.edition(of:_:)`, its three kinds of failure |
+| the tests, each new pin shown red by a deliberate break | NOT STARTED |
+| the whole core package and the MCP target | OWED to the orchestrator: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
 
 ## 7. Ledger
 
