@@ -335,7 +335,7 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 |---|---|---|
 | U0 | The reading: the record, the three commits line by line, every file they touch, the SDK's own declaration of a drag session's words | DONE, 02:26 to 02:32 |
 | U1 | What the eye found (below) | DONE: no line the compiler should refuse; one fault in the fix by reading (D1), one gap in a pin (D2), one comment (D4), one suite for the lists (D6) |
-| U2 | The pins off screen on the pins' commit | NOT BEGUN: waits for the word |
+| U2 | The pins off screen on the pins' commit | The programs are WRITTEN AS TEXT, not compiled: 87 tests of ten suites with the changed product pieces in the program, 106 of twelve on the built library (two that post clicks are left out). Waits for the word |
 | U3 | The mends, each its own commit, then the pins and the suites' other bodies on the fix | NOT BEGUN |
 | U4 | The left-windows scan, the source pins, the four core suites | NOT BEGUN |
 | U5 | The one build into `App/Variorum/DerivedData/vx1361-b3` | NOT BEGUN |
