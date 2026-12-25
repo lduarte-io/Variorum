@@ -1537,7 +1537,7 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 |---|---|
 | Required reading | DONE (07:50) |
 | 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | TRACED: **the PIN's**, below. It reads panes the app has taken off the page. Nothing is mended before the look file's section 30 |
-| 1. The old pin's deletion (its condition is met: the look file, section 29) | NOT STARTED |
+| 1. The old pin's deletion (its condition is met: the look file, section 29) | DONE, not compiled yet: the test and nothing else, 111 lines of `ShellLandingTests.swift`. Its helpers (`settle`, `views`) serve the tests that stay, and no comment in the code points at it |
 | 2. `clean-4` | NOT STARTED: built once, on the tree that holds both the deletion and the ruled mend |
 | 3. The seven reverts of the second half | NOT STARTED |
 
