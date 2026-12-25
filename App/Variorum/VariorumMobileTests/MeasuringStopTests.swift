@@ -1,0 +1,76 @@
+//
+//  MeasuringStopTests.swift
+//  VariorumMobileTests
+//
+//  VM-297 — the measuring build's handler for the editor's Debug stop
+//  (`MeasuringStop`), against the REAL places that fire it: a change that crosses
+//  a block separator without asking runs the model's own desync recovery, and a
+//  page whose identity disagrees with its index runs the shared audit. Whether the
+//  binding made at the app's start reaches such a place is not shown here: that is
+//  the simulator's check in the app itself
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1a).
+//
+
+import Foundation
+import Testing
+import UIKit
+import VariorumCore
+@testable import VariorumMobile
+
+@MainActor
+@Suite("VM-297 — the editor's Debug stop, written down and passed", .serialized)
+struct MeasuringStopTests {
+    private func passing<T>(_ body: () async throws -> T) async rethrows -> T {
+        try await EditorAssertionSeam.$handler.withValue({ message, file, line in
+            MeasuringStop.note(message, file: file, line: line)
+        }) {
+            try await body()
+        }
+    }
+
+    /// The desync recovery is told by its sentence, which has no name of its own in the model: this pin holds the two
+    /// together. And the editor goes on behind it, as an optimized build does: the page is healed from the library.
+    @Test func aRealDesyncIsCountedAsOneAndTheEditorGoesOn() async throws {
+        try await passing { try await withEditorWorld { session, _ in
+            let postID = try await makePost(session, blocks: ["Alpha beta.", "Gamma delta."])
+            let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+            let storage = surface.textView.textStorage
+            let page = storage.string
+            let before = MeasuringStop.counts
+
+            // From inside the first block, over the separator, into the second.
+            systemPathEdit(storage, range: NSRange(location: 9, length: 5), replacement: "Z")
+
+            #expect(model.desyncRecoveryCount == 1, "the model's own recovery ran")
+            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1)
+            #expect(MeasuringStop.counts.all == before.all + 1, "and it was counted as nothing else")
+            await settleEditor(until: { storage.string == page })
+            #expect(storage.string == page, "the page was healed from the library")
+        } }
+    }
+
+    @Test func aRealAuditFailureIsCountedAsOne() async throws {
+        await passing {
+            let before = MeasuringStop.counts
+            var failures = 0
+            // An index of three characters over a page of four.
+            IdentityProjectionAudit.audit(
+                index: BlockRangeIndex(entries: [], tailLength: 3),
+                storage: NSTextStorage(string: "four"),
+                countingFailure: { failures += 1 })
+            #expect(failures == 1, "the shared audit said no")
+            #expect(MeasuringStop.counts.identityAudits == before.identityAudits + 1)
+            #expect(MeasuringStop.counts.all == before.all + 1, "and it was counted as nothing else")
+        }
+    }
+
+    /// Read where the app's binding would be read: on the main thread, with no task running.
+    @Test func inATestRunnersHostNothingIsBound() async {
+        let reaches = await withCheckedContinuation { answer in
+            DispatchQueue.main.async {
+                answer.resume(returning: MainActor.assumeIsolated { MeasuringStop.reachesHere })
+            }
+        }
+        #expect(!reaches, "the hosted suites keep the seam's own default")
+    }
+}

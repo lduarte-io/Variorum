@@ -17,7 +17,9 @@
 //    `-MeasuringSheet` presents a plain sheet over the page with a text box that
 //    takes the keyboard. Each then says how the mark stands beside them. The
 //    sheet is this file's and not one of the app's; both are presented in the
-//    app's own window, which is what the mark is above.
+//    app's own window, which is what the mark is above;
+//  · `-MeasuringStop <where>` fires the editor's Debug stop once from the place
+//    named (`StopPlace`) and says, two seconds later, whether the app still runs.
 //
 //  All of it waits for the shell, which a library that has just been made never
 //  reaches by itself.
@@ -37,6 +39,7 @@ enum MeasuringRehearsal {
     nonisolated private static let noteArgument = "-MeasuringNote"
     nonisolated private static let keyboardArgument = "-MeasuringKeyboard"
     nonisolated private static let sheetArgument = "-MeasuringSheet"
+    nonisolated private static let stopArgument = "-MeasuringStop"
 
     private static var reachedTheShell = false
 
@@ -76,6 +79,108 @@ enum MeasuringRehearsal {
             await pose(onASheet: false)
         } else if arguments.contains(sheetArgument) {
             await pose(onASheet: true)
+        }
+        if let asked = arguments.firstIndex(of: stopArgument) {
+            let name = arguments.dropFirst(asked + 1).first ?? ""
+            if let place = StopPlace(rawValue: name) {
+                fireTheStop(from: place, in: session)
+            } else {
+                MeasuringLog.say("stop check: no place is called '\(name)'")
+            }
+        }
+    }
+
+    // MARK: The editor's Debug stop, fired once from one place
+
+    /// The kinds of place code can stand in on the main thread, as far as a task-local can tell them apart.
+    private enum StopPlace: String {
+        /// A callback of the run loop, with no task running: a timer, a touch, a storage's report of a typed key.
+        case timer
+        /// A task made on the main actor from such a callback.
+        case task
+        /// A detached task that hops to the main actor.
+        case detached
+        /// A main-actor task made on another thread.
+        case offMain
+        /// SwiftUI's own `.task`: where a note's screen arrives.
+        case screen
+        /// The delivery of a database observation that a write set off, in a task group inside SwiftUI's `.task`: the
+        /// shape of the editor's live updates.
+        case delivery
+    }
+
+    /// Every place but the two of SwiftUI's is reached from a timer, so that this function's own task is not the one that
+    /// is asked. The line that says the app still runs is a timer's too.
+    private static func fireTheStop(from place: StopPlace, in session: AppSession) {
+        MeasuringLog.say("stop check, \(place.rawValue): asked for")
+        soon {
+            switch place {
+            case .timer: fire(from: place)
+            case .task: Task { fire(from: place) }
+            case .detached: Task.detached { await MainActor.run { fire(from: place) } }
+            case .offMain: DispatchQueue.global().async { Task { @MainActor in fire(from: place) } }
+            case .screen: show { fire(from: place) }
+            case .delivery:
+                show {
+                    await withTaskGroup(of: Void.self) { group in
+                        group.addTask { await fireAtADelivery(in: session) }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func fire(from place: StopPlace) {
+        let before = MeasuringStop.counts.all
+        let inATask = withUnsafeCurrentTask { $0 != nil }
+        MeasuringLog.say(
+            "stop check, \(place.rawValue): firing; main thread \(Thread.isMainThread), a task is running \(inATask), the "
+                + "handler bound at the start reaches here \(MeasuringStop.reachesHere)")
+        soon(2) {
+            MeasuringLog.say(
+                "stop check, \(place.rawValue): the app is still running; stops counted "
+                    + "\(MeasuringStop.counts.all - before)")
+        }
+        EditorAssertionSeam.fire("the stop's own check, from \(place.rawValue)")
+    }
+
+    private static func soon(_ seconds: TimeInterval = 0.5, _ act: @escaping @MainActor () -> Void) {
+        _ = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+            // A timer made on the main thread fires on it.
+            MainActor.assumeIsolated { act() }
+        }
+    }
+
+    /// Runs `act` in the `.task` of a small view put into the app's own window.
+    private static func show(_ act: @escaping @MainActor () async -> Void) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let root = scenes.compactMap(\.keyWindow).first?.rootViewController else {
+            MeasuringLog.say("stop check: the app's window was not found")
+            return
+        }
+        let page = UIHostingController(rootView: ProgressView().task { await act() })
+        page.view.frame = CGRect(x: 0, y: 0, width: 40, height: 40)
+        root.addChild(page)
+        root.view.addSubview(page.view)
+        page.didMove(toParent: root)
+    }
+
+    /// Watches the library the way an open note does and fires at the first value a write brings.
+    private static func fireAtADelivery(in session: AppSession) async {
+        var updates = session.database.observe { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM container") ?? 0
+        }.makeAsyncIterator()
+        do {
+            _ = try await updates.next(isolation: #isolation)
+            Task {
+                _ = try? await session.runner.run { _ in
+                    try Operations(undoStack: nil).createPost(title: "Measuring delivery", profile: .generic)
+                }
+            }
+            _ = try await updates.next(isolation: #isolation)
+            fire(from: .delivery)
+        } catch {
+            MeasuringLog.say("stop check, delivery: the library could not be watched")
         }
     }
 

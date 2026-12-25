@@ -23,7 +23,9 @@
 import SwiftUI
 import VariorumCore
 
+#if !MEASURING_BUILD  // VM-297: the measuring build has an entry of its own (`MeasuringEntry`), which runs this app.
 @main
+#endif
 struct VariorumMobileApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var bootstrap: AppBootstrap
