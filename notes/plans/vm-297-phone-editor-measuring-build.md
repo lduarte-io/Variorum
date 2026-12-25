@@ -3551,8 +3551,8 @@ Given by the sitting's owner in the minutes before this entry (this line first s
 - Piece 2, the index, the slots and Takes' answer: written. `Measuring/MeasuringMap.swift` (new) and the recorder.
 - Piece 3, the first correct frame: written. `Measuring/MeasuringFrame.swift` (new) and the recorder.
 - Piece 4, the header's sentence and the input language: written; `format` and `instrument` are 2.
-- Piece 5, the hosted tests: next.
-- Piece 6, one visit's file: next, with piece 5.
+- Piece 5, the hosted tests: written (2026-12-25 15:00). `VariorumMobileTests/MeasuringEditorActsTests.swift` (new), 8 tests in two suites; one line of `MeasuringRecorderTests.swift` follows the header's numbers.
+- Piece 6, one visit's file: written, as the third hosted test of that file, which keeps a copy of the recorder's own file in its host's Documents folder. The reading of it is PENDING on the turn.
 
 Pieces 1 to 4 are one commit and not four: they meet in the recorder's one file, and a part of them alone would not have compiled.
 
@@ -3619,3 +3619,4 @@ Pieces 1 to 4 are one commit and not four: they meet in the recorder's one file,
 - 2026-12-25 14:15 — two things from the sitting's owner recorded for the sessions to come (D-41): the marked range and the marked-text calls stay in every row that types; iOS's "Inline Predictions" card, and a warm-up note ahead of the first row's note for session B2 to weigh.
 - 2026-12-25 14:41 — a fifth orchestrator holds the seat since 14:34, the state verified and its reading recorded (D-42). What was session B1d is cut in two (R-B15): B1d the editor's side, its brief final; B1e the library's side, a draft. The stage coordinator has the seat and the two shared editor files' names; its terms as restated are recorded. Session B1d's builder is started next and writes first; nothing builds before its writing report is read.
 - 2026-12-25 14:55 — session B1d's builder at work: its reading done; pieces 1 to 4 written (the editor's own acts, the block index with the slots and Takes' answer, the first correct frame, the header and the input language). Nothing compiled.
+- 2026-12-25 15:00 — session B1d: pieces 5 and 6 written (the hosted tests over one script, the pure tables, the visit with its reopening). Nothing compiled. Next: the writing report.

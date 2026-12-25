@@ -538,7 +538,7 @@ final class MeasuringRecorder {
             // A nil sentence takes an earlier one back; only a removal's Undo is shown without words.
             guard !words.isEmpty || kind == .removal else { return }
             let isShown = standing?.text == words
-            if isShown, let standing { spoken = (standing.id, words, clock()) }
+            if isShown, let standing { spoken = (id: standing.id, words: words, at: clock()) }
             append(.act(.said(MeasuringSaid(kind: kind, text: MeasuringText(words), isShown: isShown))))
         }
     }
