@@ -3556,6 +3556,76 @@ Given by the sitting's owner in the minutes before this entry (this line first s
 
 Pieces 1 to 4 are one commit and not four: they meet in the recorder's one file, and a part of them alone would not have compiled.
 
+#### Session B1d, the WRITING REPORT (written 2026-12-25 15:01)
+
+**Written, not compiled. Nothing of this session has been built, run or launched.** Checked by reading and by git alone: the fence, and that the three hooked files are the base's byte for byte once the flag's lines are taken out (a script compared them with `6408d89d6`). There is no new `#else` arm. The session also read session B1c's closing report, which its reading list did not name; nothing here rests on it.
+
+**The six pieces**
+
+1. *The editor's own acts* (`MeasuringActs.swift`, seven hooks in the shared file, the rest in the model). How the words of 6.2's item 6 map onto lines:
+
+| The word | Its lines |
+|---|---|
+| the idle mint | `idle` (the clock is set · THE CLOCK FIRED, with the marked range · put back, and why), `making` (sent: how many paragraphs, which kind, the first three texts), `made` (the blocks, by id) |
+| a structural act | `route` (the question's number and the road), `flight` (begins · lands, and whether the page holds the library's version), `projection` (which of the seven answers) |
+| a repair | `STOP` with "the desync recovery" (session B1b's line, not written twice), then `projection` "drawn whole, because the editor asked for that" |
+| a suppressed change | `app write n` (session B1b's) |
+| the sentence shown | `said`, with its class |
+
+2. *The index, the slots, Takes* (`MeasuringMap.swift`, lines `map` and `takes`). One hook in the takes door of the model and one in `open(blockID:)`; an ask that goes through both is one line. An opened sheet's cards are given by id.
+3. *The first correct frame* (`MeasuringFrame.swift`, line `frame`).
+4. *D-35's two items.* The header's sentence, beside a second one with the tick's limit; `input language` on the opening line; `format` 2, `instrument` 2.
+5. *The hosted tests* (`MeasuringEditorActsTests.swift`): three hosted, five of the pure rules (one a table of nine rows, one of ten). The window in which a made block has no slot CAN be staged: no live update of the library runs in the test, so the block stays out of the slots until the test asks for a reading. PENDING on the run.
+6. *One visit's file:* the third hosted test, a visit and its reopening. It copies the recorder's file into its host's Documents folder before it asks anything of it.
+
+**R-B16, the first question: the shared file.** All twenty-one added lines are seven times the same three, `#if MEASURING_BUILD`, one call, `#endif`. The calls, in the file's order:
+
+```
+MeasuringRecorder.of(host)?.idleClockSet(for: idleDebounce, tail: text)
+MeasuringRecorder.of(host)?.idleClockFired()
+MeasuringRecorder.of(host)?.idleMakingPutBack(.structuralFlight)
+MeasuringRecorder.of(host)?.idleMakingPutBack(.markedText)
+MeasuringRecorder.of(host)?.paragraphsSent(plan)
+MeasuringRecorder.of(host)?.paragraphsMade(minted)
+MeasuringRecorder.of(host)?.madeBlocksStandInTheIndex(outcome.applied.count)
+```
+
+They stand in `armIdleMint` (set; fired), `idleMintTail` (put back, twice), `crystallizeIfNeeded` (sent) and `finishMint` (at its top; after the blocks are in the index and stamped). `MeasuringRecorder.of(host)` is a function of the measuring code: it casts the host the crystallizer is already handed to the phone's editor and reads that editor's recorder. No stored property, no new requirement, no `#else` arm. Without a recorder a hook in this file costs that cast and one read of a nil; the arguments are not evaluated. The firing's hook stands after `guard let host`, one line below where the brief put it: with the editor gone there is nobody's record to write in.
+
+**The second: item 9 on a long note.** Up to 16 blocks the index is told whole, only when it differs from the last line written. Above that, a change tells the block it touched and one neighbour on each side, with the two counts and the tail; a run made at once tells its two ends; a projection taken in tells the counts, and only if one moved, and whether the blocks still waiting have their slot. So a change on a long note costs at most three entries read, three slots looked at by their place, and one line, whatever the note's length. **The recorder never keeps the index:** a second holder of its array would make the editor's next key copy every entry of the note. Two things of session B1b's do grow with the note at each change, the page's comparison and the crossing's walk; they are not touched, and session B1e measures them. A Takes ask adds one more scan of the slots, at a tap and not at a key.
+
+**The third: item 12.** For a change somebody asked about, the page is to be as long as the question makes it, with the question's text at the question's place; for one nobody asked about, as it was left. Held against the page at the tick are the length and that one stretch, so it costs what the change is long. The rest of the page was held against the heard replacements at the change's own report. A page that reads wrong is written NOT YET and waits for the next drawing. After a drawing (a compound, a repair, the first one) and after a made block nothing is compared, and the line says so. Changes that end before one tick share its line. **No display link without a recorder:** `MeasuringFrameTick` is made in one place, a private function of the recorder, and there is no recorder for a note outside the table; one test counts the links made.
+
+**The suites for the turn, and their expected lines**
+
+| Run | Expected | Covers of this session's files |
+|---|---|---|
+| ours: the four small suites, `MeasuringEditorRulesTests`, `MeasuringEditorActsTests` | "Test run with 31 tests in 6 suites passed" (23 and 8) | all of `Measuring/`, every hook |
+| `MeasuringListeningTests` | "Test run with 3 tests in 1 suite passed" | the recorder on and off, the model's hooks |
+| the eleven source scans | "Test run with 34 tests in 11 suites passed" | the three new files' strings |
+| the twenty-nine editor suites | "Test run with 189 tests in 29 suites passed" | `TailCrystallizer.swift`, the model |
+| `MobilePerfWalkTests`, TIMED | "Test run with 5 tests in 1 suite passed" | the hooks' cost with no recorder |
+| *proposed:* `MobileTakesBrowserTests`, `MobileTakesBrowserSurfaceTests` | "Test run with 30 tests in 2 suites passed" | `MobileTakesBrowser.swift`, which none of the others covers |
+
+The numbers of the older suites are the earlier turn's; this session's are counted in the source. The turn's script is `b1d.zsh` beside `b1b.zsh` in the ignored evidence folder, its syntax checked and nothing of it run.
+
+**For the orchestrator to rule**
+
+- (a) *An existing test's line was changed.* The brief says the header's two numbers go up and that no existing test is edited to pass; `theHeaderSaysWhatCanAndWhatCannotBeRead` pins them as "format 1 · instrument 1". That one literal now reads 2 and 2. Nothing else of it moved.
+- (b) *The input language may read "not told".* The opening line is made as the editor is attached, before the text view holds the keyboard, and what iOS answers then is not known here. If the turn shows "not told", a second reading at the visit's first selection line would mend it. Not built.
+- (c) *The two takes suites* above, 30 tests, asked for in the turn.
+
+**Not whole, known now**
+
+- *Item 6.* A clock that is cancelled has no line: the next "set", the tail's closing or the leaving says it. A making that fails shows as `making` with no `made`, and its sentence. When a fence that waited for its page drops has no line. Insert Below raises no fence and so no `flight` line.
+- *Item 9.* On a long note the slots are counted and looked at by place, not listed.
+- *Item 12.* The page's attributes are not compared, and the opened sheet's own frame is not looked for.
+- *The change's own "record" time* does not hold its `map` line or its display link: both come after the change is measured, and are in the visit's total.
+
+**The D-3 check** (`git diff --name-only 6408d89d6 HEAD`): under `App/Variorum/Shared/` exactly `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`; nothing under `Shared/Protection/`, `Sources/` or `Server/`; not `AppBootstrap.swift`, not `VariorumMobile.entitlements`, not `MobileEditTrace.swift`. No line of the shared file is changed or removed.
+
+**The tip:** the code is `fd8902a88`; this report is the commit after it. *This session's own estimate of its token count:* about 270,000.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -3620,3 +3690,4 @@ Pieces 1 to 4 are one commit and not four: they meet in the recorder's one file,
 - 2026-12-25 14:41 — a fifth orchestrator holds the seat since 14:34, the state verified and its reading recorded (D-42). What was session B1d is cut in two (R-B15): B1d the editor's side, its brief final; B1e the library's side, a draft. The stage coordinator has the seat and the two shared editor files' names; its terms as restated are recorded. Session B1d's builder is started next and writes first; nothing builds before its writing report is read.
 - 2026-12-25 14:55 — session B1d's builder at work: its reading done; pieces 1 to 4 written (the editor's own acts, the block index with the slots and Takes' answer, the first correct frame, the header and the input language). Nothing compiled.
 - 2026-12-25 15:00 — session B1d: pieces 5 and 6 written (the hosted tests over one script, the pure tables, the visit with its reopening). Nothing compiled. Next: the writing report.
+- 2026-12-25 15:01 — session B1d's writing turn ends: the six pieces written and pushed, the writing report in its record with R-B16's three answers and three things to rule. Nothing compiled, nothing run.
