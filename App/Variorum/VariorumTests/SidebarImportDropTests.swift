@@ -18,6 +18,11 @@
 //  read it as words, knew only data and strings, and dropped it in silence.
 //  The Snippets area's two drops share that read.
 //
+//  And the Open list stood in front of it. AppKit asks only the front drop
+//  target under the pointer; an open note's row wore drops of its own, for the
+//  list's reorder, which took no file and no words, so over the list and the
+//  room under it the column was never asked: nothing lit, landed or was said.
+//
 //  THE ORACLES. The real column is mounted and its own drop target driven
 //  through AppKit's destination steps (`SwiftUIDropDrive`, which says what
 //  that does not show). The light is the outline as drawn
@@ -28,7 +33,8 @@
 //  `whatLandedIsAReceiptOnTheSeamAndNothingStaysInTheFoot`,
 //  `whatDidNotLandIsARefusalOnTheSeam`, `theColumnReadsNoneOfTheImportsWords`,
 //  `aTextFileDroppedOnTheColumnBecomesANote`,
-//  `aTextFileDroppedInSnippetsBecomesASnippet`. The two that hold the column
+//  `aTextFileDroppedInSnippetsBecomesASnippet`,
+//  `aDropOverTheOpenListIsTheColumnsImport`. The two that hold the column
 //  dark (`noDragThatBeginsInTheAppLightsTheColumn`,
 //  `aFileTheDoorOnlySkipsLightsNothing`) are guards, green on both sides.
 //
@@ -72,9 +78,38 @@ private struct ImportColumn {
     let workspace: WorkspaceModel
     let window: NSWindow
     let hosting: NSView
+    /// The notes open in this column, in the list's order.
+    let open: [String]
+
+    private var key: String { SidebarGeometry.bodyKey(for: workspace) }
 
     /// The outline as drawn, or nil while the column is dark.
-    var outline: CGRect? { SidebarGeometry.importOutlines[SidebarGeometry.bodyKey(for: workspace)] }
+    var outline: CGRect? { SidebarGeometry.importOutlines[key] }
+
+    /// The Open list's own drag, as its rows begin one.
+    var listDrag: OpenListDragState? { SidebarGeometry.openListDrags[key] }
+
+    /// Where on the Open list a drag is held, in the window's space. The list
+    /// reports itself in SwiftUI's `.global`, which runs down from the WINDOW's
+    /// top, title bar included.
+    func point(over place: SidebarImportDropTests.OpenPlace) throws -> NSPoint {
+        let list = try #require(SidebarGeometry.sectionDraws[key]?[.open]?.scroll, "the Open list is drawn")
+        let half = try #require(SidebarGeometry.openListFirstRowHalves[key]?.upper.height, "its first row is laid out")
+        let zone = try #require(SidebarGeometry.openListEndZones[key], "the room under its rows is laid out")
+        let secondRow = list.minY + 2 * half
+        let point = switch place {
+        case .upperHalf: CGPoint(x: list.midX, y: secondRow + half / 2)
+        case .lowerHalf: CGPoint(x: list.midX, y: secondRow + 1.5 * half)
+        case .besideARow: CGPoint(x: list.minX + 4, y: secondRow + half / 2)
+        case .underTheRows: CGPoint(x: zone.midX, y: zone.midY)
+        }
+        return NSPoint(x: point.x, y: window.frame.height - point.y)
+    }
+
+    /// The target AppKit asks at `point`: the front one.
+    func front(at point: NSPoint) throws -> NSView {
+        try #require(SwiftUIDropDrive.targets(in: hosting, at: point).first, "a drop target stands at \(point)")
+    }
 
     /// The column's empty middle, under its areas (no note is open).
     var emptyPlace: NSPoint {
@@ -120,7 +155,9 @@ private struct ImportColumn {
        .serialized, .leftWindowsLetGo)
 struct SidebarImportDropTests {
 
-    private func withColumn(_ body: @MainActor (ImportColumn) async throws -> Void) async throws {
+    private func withColumn(
+        openNotes: Int = 0, _ body: @MainActor (ImportColumn) async throws -> Void
+    ) async throws {
         let db = try AppDatabase.inMemory()
         try await withDependencies {
             $0.database = db
@@ -132,6 +169,9 @@ struct SidebarImportDropTests {
             let session = AppSession(database: db)
             session.status.receiptStyle = .quiet
             let workspace = WorkspaceModel()
+            for index in 0..<openNotes {
+                workspace.visit(.post(try session.operations.createPost(title: "open \(index + 1)").id))
+            }
             workspace.select(.library)
             SidebarGeometry.forgetSections(for: workspace)
             defer { SidebarGeometry.forgetSections(for: workspace) }
@@ -149,7 +189,9 @@ struct SidebarImportDropTests {
             window.contentView = hosting
             window.orderFront(nil)
             await SwiftUIDropDrive.turn(0.6)
-            try await body(ImportColumn(session: session, workspace: workspace, window: window, hosting: hosting))
+            try await body(ImportColumn(
+                session: session, workspace: workspace, window: window, hosting: hosting,
+                open: workspace.openNotes.shown))
         }
     }
 
@@ -281,6 +323,65 @@ struct SidebarImportDropTests {
                 _ = await SwiftUIDropDrive.wait(upTo: 1) { column.session.status.spoken != nil }
                 #expect(column.session.status.quietLine?.text == "Imported 1 note.")
             }
+        }
+    }
+
+    /// A place on the Open list where one of the list's own drops takes a
+    /// reordered row.
+    enum OpenPlace: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case upperHalf = "a row's upper half"
+        case lowerHalf = "a row's lower half"
+        case besideARow = "the margin beside a row"
+        case underTheRows = "the room under the rows"
+        var testDescription: String { rawValue }
+    }
+
+    /// **RED ON OLD** (the row's half, and the end zone, stood in front and
+    /// refused both while they were held: no light, and no drop to land). Over an open note's row and
+    /// in the room under the list, a text file and words are the column's
+    /// import, held and dropped on the target AppKit asks there. The premise
+    /// holds each place to the list: with a row of its own in flight, the front
+    /// target there is one of the list's and takes the row.
+    @Test(arguments: OpenPlace.allCases)
+    func aDropOverTheOpenListIsTheColumnsImport(_ place: OpenPlace) async throws {
+        try await withColumn(openNotes: 3) { column in
+            try #require(column.open.count == 3, "three notes are open: \(column.open)")
+            let point = try column.point(over: place)
+            let drag = try #require(column.listDrag)
+            drag.began(column.open[0])
+            await SwiftUIDropDrive.turn(0.3)
+            let own = try column.front(at: point)
+            try #require(own.bounds.height < 60, "\(place.rawValue) is the list's: \(own.bounds.size)")
+            drag.ended()
+            await SwiftUIDropDrive.turn(0.3)
+
+            try await Self.withTextFile("harbour.md", "The lamp is lit.") { file in
+                let words = Foreign.words.board
+                defer { words.releaseGlobally() }
+                for (what, board) in [("a text file", file), ("words from another app", words)] {
+                    let before = try await column.notes()
+                    #expect(column.outline == nil, "at rest the column is dark")
+                    let target = try column.front(at: point)
+                    let info = DrivenDraggingInfo(board, in: column.window, at: point)
+                    let held = await SwiftUIDropDrive.hold(info, over: target)
+                    #expect(held == .copy, "\(what) over \(place.rawValue): a drop there would act")
+                    #expect(column.outline != nil, "\(what) over \(place.rawValue): so the column is lit")
+                    // A drag refused while it is held is never dropped.
+                    guard held != [] else {
+                        await SwiftUIDropDrive.leave(info, target)
+                        continue
+                    }
+                    #expect(await SwiftUIDropDrive.drop(info, on: target), "\(what) dropped on \(place.rawValue) is taken")
+                    #expect(column.outline == nil, "dropped: dark again")
+                    _ = await SwiftUIDropDrive.wait(upTo: 3) { ((try? await column.notes()) ?? 0) > before }
+                    #expect(try await column.notes() == before + 1, "\(what): one note")
+                    _ = await SwiftUIDropDrive.wait(upTo: 1) { column.session.status.spoken != nil }
+                    #expect(column.session.status.quietLine?.text == "Imported 1 note."
+                                && column.session.status.quietLine?.kind == .receipt,
+                            "\(what): and one receipt: \(String(describing: column.session.status.spoken))")
+                }
+            }
+            #expect(column.workspace.openNotes.shown == column.open, "the Open list is as it was")
         }
     }
 

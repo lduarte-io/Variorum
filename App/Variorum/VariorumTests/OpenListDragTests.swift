@@ -1346,6 +1346,45 @@ struct OpenListDragMountTests {
         }
     }
 
+    /// **A guard: the drop lands though the drag's end is told first.** The
+    /// list's drops stand only while its own drag is in flight, and SwiftUI runs
+    /// a drop's action after AppKit has its answer, so the source's end may
+    /// take the target down before the action runs. It runs all the same, on a
+    /// row's half and in the end zone.
+    @Test(arguments: ["a row's lower half", "the end zone"])
+    func aDropWhoseDragEndsBeforeItsActionStillLands(_ place: String) async throws {
+        try await withColumn(height: 900, openNotes: 4, startOn: nil) { column in
+            let drag = try #require(column.drag)
+            let list = try #require(column.list?.scroll)
+            let zone = try #require(column.endZone)
+            let onAHalf = place == "a row's lower half"
+            let token = SidebarView.OpenNoteDragToken(noteID: column.notes[0], listID: drag.listID)
+            let payload = try await token.exported(as: SidebarView.OpenNoteDragToken.contentType)
+            let board = SwiftUIDropDrive.board("open-row-end-first") {
+                $0.setData(payload, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier))
+            }
+            defer { board.releaseGlobally() }
+            let point = try #require(column.windowPoint(
+                onAHalf ? CGPoint(x: list.midX, y: list.minY + 2.75 * column.pitch)
+                    : CGPoint(x: zone.midX, y: zone.midY)))
+            drag.began(column.notes[0])
+            await column.settle()
+
+            let target = try #require(SwiftUIDropDrive.targets(in: column.hosting, at: point).first)
+            let info = DrivenDraggingInfo(board, in: column.window, at: point)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "\(place) takes the row")
+            try #require(target.prepareForDragOperation(info) && target.performDragOperation(info))
+            target.concludeDragOperation(info)
+            drag.dragSessionUpdated(.ended(.copy))
+            column.hosting.layoutSubtreeIfNeeded()
+            #expect(drag.dragging == nil, "the drag is over")
+
+            let wanted = (onAHalf ? [1, 2, 0, 3] : [1, 2, 3, 0]).map { column.notes[$0] }
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { column.workspace.openNotes.shown == wanted }
+            #expect(column.workspace.openNotes.shown == wanted, "the row landed from \(place)")
+        }
+    }
+
     /// **VX-424 — the row's two halves, as laid out — RED ON OLD (R-O).** The
     /// first Open row's upper half covers exactly its top half and its lower
     /// half its bottom half — meeting at the row's midline, with no gap — and
