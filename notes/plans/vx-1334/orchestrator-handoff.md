@@ -1,0 +1,56 @@
+# VX-1334 — the orchestrator's handoff to a second lead (L-sync-b)
+
+Written 2026-12-24 at 23:45 by the first lead (L-sync), at the word of the coordinator of the window's efforts, because the first lead's context is long. The effort is OPEN. Its code is final and its review ladder is closed; what is left is evidence, the closeout and the merge request. This file is the seat's handoff; the record is `notes/plans/fixes/vx-1334-lost-reply-change.md`.
+
+## The seam
+
+**TURN 3, THE REAL ROUND ON THE REAL SERVER: PENDING.** The first lead runs it (it needs instruments built this evening) and replaces this line with the result before the second lead takes over. Until this line is flipped, the seat is the first lead's.
+
+Everything below the seam is the second lead's. Verify, do not trust: `git -C ~/dev/variorum-vx-1334 status` (clean), `git log --oneline -8`, the branch pushed, no revert in flight (`grep -rlE 'VX1334_REVERT|THROWAWAY REVERT' Sources Tests App` finds nothing), nothing of this effort building or running.
+
+## What the fix is, in four lines
+
+A device's upload reaches the server and the reply is lost; she changes the row again; at the next sync her own earlier upload came back looking like newer truth and replaced the later change. Her ruling R-1334-1: before each upload the device notes a check value per row sent (a local-only table, `sync_sent`, migration `v1_41`); a returning row that is this device's own earlier sending never replaces a later change; anything else is handled as today. One exception is built in and PROVISIONAL: her own delete of a note, a book or a tag meeting her later put-back still wins, as today. No server change; nothing is deployed.
+
+## What is left, in order
+
+1. **Merge `origin/main` into the branch** (a merge commit, never a rebase). Main has moved with code (`6ad788f43`, VX-1169, six files under `Queries`; the stage coordinator's trial merge was clean). Not before turn 3.
+2. **The final comment pass, by ONE fresh `opus-implementer`** (never the orchestrator's hands in `Sync/`): the comment at B1 in `Sync/Repairs.swift`, which this effort falsified (a provisional retirement is not always overwritten: the record's ladder round 5, m1); `Persistence/StorePlaintextExport.swift`'s stale sentence (batch 4's "found outside"); the scheduler's `pushDeferredCount` doc if it still describes the old count (D-7); then every file the effort touched, per CLAUDE.md's comment rule. Comments only: `Tools/comment-only` must say so.
+3. **Rebuild both app test bundles on that tip,** from `App/Variorum/`, `nice -n 10`, `-jobs 4`, the count of builds under 3: `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx-1334`, and the same for `VariorumMobile` with `-destination 'generic/platform=iOS Simulator'` and `DerivedData/vx-1334-ios`. Then the lost-reply suites from a fresh build (`swift test --filter "LostReply|SentRowsTests|EchoCheckTests"`, no `--skip-build`): expect 55 tests, 116 known issues, each naming its ticket.
+4. **READY to the stage coordinator for turn 1** (the Mac suites: exactly 35 types, 214 tests; 50 minutes) **and turn 2** (the phone suites: 8 types, 27 tests; 30 minutes; a simulator of this effort's own). It places them after 4:00 or in the morning. The record's section 6a is the procedure; the instruments are named below. The shared dev library is NOT moved for either.
+5. **The gate's whole core run** at width 24, placed by the stage coordinator, beside no hosted turn. The last whole run (width 8, before main was merged in): "Test run with 4880 tests in 683 suites passed after 147.782 seconds with 123 known issues."
+6. **The closeout,** per CLAUDE.md's ritual and the `/architect-phase` skill: the record's first section made final (its first lines must say that another device's change in the gap still wins the row whole: VX-1279) and its STATUS banner; section 5's evidence lines; the filed tickets triaged (VX-1407, VX-1436, VX-1437, VX-1440); the mobile parity line; `Tools/canon-size`; the author handoff `notes/handoffs/vx-1334-handoff.md`, her checklist at its top; the shared ledgers (the master plan's row, `notes/AppSpecRecord.md`, `notes/QUESTIONS.md` for P-1334-1 to P-1334-3 and R-1334-3, the board) ONLY at the merge moment, on latest main. The contract lines are already in `notes/SyncSpec.md` and `notes/AppSpec.md` on the branch (the record's "CLOSEOUT, piece 1").
+7. **ONE ready-to-merge line** to the stage coordinator AND the coordinator of the window's efforts: the branch, one whole commit, the handoff's path, and the sentence "v1_41 is local-only; no server deploy rides on this merge". Then the coordinator's product read, the stage coordinator's GO (it waits until the Compare study no longer opens the shared library with older builds, because `v1_41` upgrades it), the one Release compile it places, the PR `VX-1334: …` as a merge commit, the worktree, branch and evidence removed, "nothing further owed" to the stage coordinator (which releases the Sync slot), and the filed tickets listed once more as the last chat message.
+
+## What to read, and what to leave
+
+The code is not under revision, so the record is read by section:
+
+- **Read, in this order:** FOR A LATER READER (the record's first section) · section 4 (her rulings) · section 5 and 5a (acceptance; the objections) · section 6 and 6a (the environment traps and the hosted turns: BINDING) · section 8 (LIVE STATUS) · section 3.6 (the build design, D-1 to D-10) · and from "LADDER ROUND 5, THE LAST" to the end of the file (the last round, batches 6 and 7, turn 3's procedure and result, the closeout's first piece, the coordinator's relays).
+- **May be left unread:** section 2's probe lines and sections 3.1 to 3.5 (the memo her ruling settled); section 7 (the constitution, which the skill carries); BATCH 0 to BATCH 5 with their records and verifications, and LADDER ROUNDS 1 to 4 with their dispositions. Open one of those only when a pin or a comment it names is in question. The five `ladder-r*-opus.md` files and `design-read-opus.md` are the reviewers' own and are not re-read.
+- **Still owed in full, by the rules:** `CLAUDE.md` and its loaded canon; `notes/SyncSpec.md` whole and `notes/sync-postmortem-fragments.md` (this effort touches `Sync/`); `notes/SessionResiliencyProtocol.md`. The master plan and the board in part, by her ruling of 2026-12-24 for a successor in a running effort.
+
+## Her rulings, and what is provisional
+
+- **R-1334-1** (2026-12-24): the rule, "Remember what was sent". **R-1334-2:** no riders. **R-1334-3** (2026-12-24, about 23:31): a tag's delete undone after a lost reply is NOT made to stand in this fix; it merges as built; no sixth review round. Her words are in the record's section 4.
+- **Provisional as built, each on her questions page, none holding the merge:** P-1334-1 (a note or a book she deleted and put back: the delete wins, as today), P-1334-2 (one paragraph she deleted and put back: the put-back stands), P-1334-3 (a note put back and deleted again: her second delete stands). They wait for a sync session of her own; the sync design review's outcome is on VX-1443, and nothing is built from it until she says.
+- **Also hers, 2026-12-24:** no new work starts in this wave. Nothing is built on this branch after the fix.
+- **Objections (section 5a):** O-1 closed by the fifth reviewer. O-2 open: how the real server writes back a number with a fraction is shown by no test; only Canvas positions carry one, and Canvas is a Debug-only mode.
+
+## The stage coordinator's terms, and the Sync slot
+
+This effort holds the window's ONE slot for `Sync/` and custody work; it passes with the seat and is released only by "nothing further owed" after the merge. The terms are the record's section 6, binding, with these from the last day: every build and test starts with `nice -n 10`, one at a time for this effort (builder and lead together), only when `pgrep -f 'usr/bin/(xcodebuild build|swift-build|swift-test)' | wc -l` reads under 3; a builder's own whole core run goes at width 8, and only the gate's run keeps 24; quiet stretches are announced and lifted in writing; after every restore of a throwaway change the next run goes WITHOUT `--skip-build`; every `xcodebuild test`, simulator boot or app launch needs the stage coordinator's GO and a held claim; the Mac app is never built in Release by this effort; nothing that raises a system prompt, and no debugger. The stage coordinator has been told the seat changes after turn 3.
+
+## Instruments (throwaway, never committed)
+
+Copies are in the worktree's gitignored `App/Variorum/DerivedData/vx-1334-evidence/instruments/`:
+
+- `turn1-mac.zsh`: step `run` is turn 1 (it names the 35 types and asserts at least 214 tests through `Tools/hosted-run --targeted`); steps `before`, `aside`, `after` are turn 3's handling of the shared dev library.
+- `turn2-phone.zsh`: steps `make`, `boot`, `run`, `down` (8 types, at least 27 tests).
+- `first-run-walk-vx1334.zsh` and `vis-foreign`: turn 3's copy of the first-run walk. Not needed after turn 3.
+
+Both test-run instruments carry the xctestrun paths of the bundles built on this branch; after the rebuild on the merged tip the paths are the same.
+
+## The first lead's own count
+
+It cannot be read from inside. The context was summarized once at about 17:45 on 2026-12-24 and has grown through a long evening since; the first lead treats it as well past half and hands over at this seam for that reason.
