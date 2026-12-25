@@ -6,7 +6,7 @@
 
 **A DRAFT, written 2026-12-25 02:27 while the run is still open; the marks ⟨…⟩ are filled at the closeout, and until then LIVE STATUS is the truth of the moment.**
 
-**What the run was.** VX-1361, ten members the drag sweep of VX-1232 wrote down. Its outcome, in her words for the wave: every drag shows where it will drop, and none pastes an internal id into her writing. **Nine members are fixed; VX-1339 is traced and handed over unfixed (VX-1401).** VX-1362 is closed at its named sites only (the remainder is VX-1434). The riders were not added, so one known id-paste remains: the reorder grips in Lenses and Compare (VX-1354).
+**What the run was.** VX-1361, ten members the drag sweep of VX-1232 wrote down. Its aim: every drag shows where it will drop (R-1233-18, never a bad drag), and no drag puts an internal id into her writing. **Nine members are fixed; VX-1339 is traced and handed over unfixed (VX-1401).** VX-1362 is closed at its named sites only (the remainder is VX-1434). The riders were not added, so one known id-paste remains: the reorder grips in Lenses and Compare (VX-1354).
 
 **The mechanisms as settled, one pointer each.**
 - **A row's drag carried plain text** (VX-1336), which every text receiver on the Mac takes, so an id could be typed into a note or minted as a note or a snippet. Every drag that begins in the app now hands a declared token of the app's own type (`NoteDragToken`; the plist's exported types; `DragPayloadTests` names every source and target). `notes/plans/vx-1361/batch-1-note-row-token.md`.
