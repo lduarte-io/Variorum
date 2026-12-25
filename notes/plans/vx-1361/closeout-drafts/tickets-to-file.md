@@ -2,15 +2,15 @@
 
 **FILED 2026-12-25 01:54: this draft was filed by the orchestrator, and the numbers are in the run's plan, `notes/plans/fixes/vx-1361-drags-and-doors.md`, TICKETS FILED BY THIS RUN** (items 1 to 13 and 15, 16 are VX-1453 to VX-1467 in the plan's table; item 14 became a line on VX-790 and item 17 a line on VX-1095, which the board already held; the new umbrella is VX-1452). What follows is the draft as it stood.
 
-**Added since the filing (2026-12-25 04:47; nothing below this block is changed):**
-- **VX-1468, filed 02:26, is not in the draft below** (Medium · Bug · Suspected · App shell · seat VX-1452): "A drag repeated after a cancelled one shows no landing line: the Wings pane, the reorder lists, the Book page, the Book Panel, and the grips in Lenses and Compare". It holds the six older surfaces of O-1361-15 (`notes/plans/vx-1361/walk-2-note-row-light.md`, THE OLDER SURFACES).
-- **Lines posted on tickets of this run, from the ladder's fourth round** (`notes/plans/vx-1361/ladder-round-4.md`): on VX-1468, finding 1 (a finished drag's late words on the Bookcase, and the shared rule by the drag session's id that settles it) and the first half of finding 5 (recording what is dragged split from making its token); on VX-1464, the second half of finding 5 (a typed case for the "no group" refusal in place of comparing its sentence).
+**Added since the filing (last made level 2026-12-25 10:11, after the last walk; nothing below this block is changed):**
+- **Filed since, and not in the draft below:** VX-1468 (02:26; Medium · Bug · Suspected · App shell · under VX-1452), "A drag repeated after a cancelled one shows no landing line: the Wings pane, the reorder lists, the Book page, the Book Panel, and the grips in Lenses and Compare" (O-1361-15). VX-1472 (07:19; Medium · Bug · Confirmed · Editor · under VX-1397), "Two notes side by side: after Find is closed with Esc, typing goes nowhere until you click in the note": seen on walk 3a and, on main's released code, on the control. VX-1475 (10:05; Low · Bug · Suspected · App shell · under VX-1452), three small things the last walks saw: a refusal line across a book page's side column, an old status sentence kept for VoiceOver, the quick note's File It not greyed.
+- **Evidence turned to Confirmed:** VX-1455 (item 3 below) by walk 3b's row L1, a sealed note's grip lighting a line in Lenses and in Compare; VX-1454 (item 2) by walk 3b's rows W6 and N8, Esc doing nothing in a grip's drag and in a card's. VX-1453 (item 1) stays Suspected: no walk row looked at a grip under a scrolling page.
+- **Lines posted on this run's own tickets:** on VX-1468, the ladder's fourth round, finding 1 and the first half of finding 5 (`notes/plans/vx-1361/ladder-round-4.md`), and walk 3b's rows P5 and P6: the grips of Lenses and Compare DID show their line at a repeated drag, so its prediction did not hold for those two, and its other four surfaces are unlooked at. On VX-1464, the second half of finding 5.
+- **Lines posted on tickets that exist, after the last walk:** on VX-38, the Canvas board standing 48 points lower after one drag; on VX-375, that driven drags do reach the sidebar's drops, and by which drag form; on VX-1339, the trace's finding and the truer title.
 
-**STILL OWED AT THE CLOSE,** in the words of the plan's TICKETS FILED section:
+**STILL OWED AT THE MERGE,** in the words of the plan's TICKETS FILED section:
 
-> a line on VX-375 with what the third walk shows of the Open list's reorder on the fixed app; a line on VX-1339 and VX-1401 (a press on a resting window's mode row, read in the code and never seen; the truer title batch 6 offers); the Evidence label of VX-1453 and VX-1454 turned to Confirmed if the third walk's rows see them; whatever the walks still find.
->
-> At the merge VX-1354, VX-1404 and VX-1408 move under it too (VX-1404 and VX-1408 sit under VX-1361 today, as riders that were not added). *("It" is the umbrella VX-1452.)*
+> VX-1354, VX-1404 and VX-1408 moved under VX-1452; the members' states; whatever the gate finds.
 
 **DRAFT, written before the run's last walks (walks 2 and 3); a walk's finding may change it.** Brought level on 2026-12-25 with the run after its third ladder round, whose fixes were built and not yet run in a window. Nothing here is filed: the orchestrator files. A title is public copy the moment it is filed. Each body is the one line under its title.
 
