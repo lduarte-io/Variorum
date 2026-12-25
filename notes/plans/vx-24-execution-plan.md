@@ -2080,14 +2080,14 @@ The three with no scripted break:
 
 ### The mend's record
 
-**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERT STARTING in `App/Variorum/Variorum/Core/Views/PublishSheet.swift` alone: C-1's mend taken out, the file as it stood at `51fc8ace9`.** It is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
+**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **no revert is in flight**; the rehearsal's folder is deleted)
 
 | Piece | Status |
 |---|---|
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
 | 1. A-1: the pins red, the mend, green, the revert verified | DONE headless: three pins, each red on its revert and green on the mend; hosted PENDING (OWED) |
-| 2. C-1: the pin red, the mend, green, the revert verified | IN-PROGRESS: pins red on the old code, the mend written, green, seven breaks red; the behavioural revert is next |
-| 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
+| 2. C-1: the pin red, the mend, green, the revert verified | DONE headless: both pins red on the revert and green on the mend; hosted PENDING (OWED) |
+| 3. `build-for-testing` on the final tree; the product's number and code hash | IN-PROGRESS: it starts on this commit |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
 
@@ -2146,7 +2146,7 @@ The mend needs `PublishSheet.swift` alone.
 
 *Built:* in `PublishSheet.swift` the two asks made in the update that brings the field up (the button's and `onAppear`'s) are gone, and the field asks once, a turn after it is up: `.task { await Task.yield(); namesHere = true }`. Nothing else of the sheet changed, `PublishPreview.swift` is untouched, and nothing is run in or put into the reader's page.
 
-*Why this form and no more.* Measured in the failing state (the accessibility tree built), pressed by accessibility and by the button's own action, with the preview and with nothing holding the keyboard before, with ticks changed in the same turn, with a piece of 80 passages, and with the later ask running before and after a layout: one ask after the yield landed every time (31 of 31), and the preview was never handed the keyboard on the way. Asking until the field holds it landed too, and handed the keyboard to the preview for a moment first; the usual `.task { … = true }` without the yield failed.
+*Why this form and no more.* Measured in the failing state (the accessibility tree built), pressed by accessibility and by the button's own action, with the preview and with nothing holding the keyboard before, with ticks changed in the same turn, with a piece of 80 passages, and with the later ask running before and after a layout: one later ask landed every time (27 of 27, 20 of them after the yield), and in the runs whose whole trace was read the preview was not handed the keyboard on the way. Asking until the field holds it landed too, and with nothing holding the keyboard before it handed it to the preview for a moment first; the usual `.task { … = true }` without the yield failed.
 
 *The pins:* the new suite `App/Variorum/VariorumTests/PublishRenameKeyboardTests.swift`, two tests: `theFieldHoldsTheKeyboardWhateverHeldItBefore` (the preview, and nothing: the field's own editor is the first responder, the preview was not handed the keyboard on the way, typed words are the name, ⎋ puts the old name back and never reaches the window) and `returnAndTheKeyboardGoingElsewhereKeepTheName` (neither button answers ⏎ or ⎋ while the field is up; ⏎ keeps the name; the keyboard going to the preview keeps it and stays there; nothing is published). They press by accessibility with the tree built, and put the app's accessibility state back.
 
@@ -2155,6 +2155,10 @@ The mend needs `PublishSheet.swift` alone.
 - Red first, on the code as it stood (14:42 to 14:43): "✘ Test run with 2 tests in 1 suite failed after 30.708 seconds with 10 issues."
 - On the mend (14:44): "✔ Test run with 2 tests in 1 suite passed after 0.912 seconds."
 - Named breaks, one process each, in the rehearsal's copy and never in the tree (14:45 to 14:47): `asks-at-once` (the yield taken out) fails with the same ten issues as the old code; `never-asks`, `return-does-nothing`, `escape-unanswered`, `escape-keeps`, `stays-up` and `buttons-keep-their-keys` each fail the assertion that names them.
+- The behavioural revert, `PublishSheet.swift` as it stood at `51fc8ace9`, on the committed pins (14:48 to 14:49): "✘ Test run with 2 tests in 1 suite failed after 30.373 seconds with 11 issues." (one more than the first red run: the assertion on the two buttons was added between them). Restored; `git diff` empty.
+- Green on the committed tree, every rehearsed suite of both sheets with the nine that read the app's sources (14:49 to 14:50): "✔ Test run with 175 tests in 26 suites passed after 15.716 seconds."
+
+*What the rehearsal does not show.* The assistive client is stood in for by the attribute such a client sets; no real one read the window. The window is never on the screen, so: no press by the mouse; no real sheet, so that ⎋ leaves it standing is read from the field having taken the key and none having reached the window; the web view was made the first responder, not pressed in. The app's session, routers and theme are stand-ins.
 
 ## 7. Ledger
 
