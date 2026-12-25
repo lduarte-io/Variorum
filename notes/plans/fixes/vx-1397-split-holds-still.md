@@ -898,7 +898,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Leg 1, today's code, the first form of the pins | RAN 17:57 to 17:59 and DID NOT END BY ITSELF: one case red by name, then the test host hung in the case's own clean-up. Traced and mended, below |
 | Leg 1 again, today's column, the mended pins | RAN 18:20 to 18:29 (by the orchestrator, from `old-2`) and ENDED BY ITSELF: `✘ Test run with 20 tests in 5 suites failed after 470.975 seconds with 27 issues.`, "verdict: held the front", no restart, no crash report. RED BY NAME case by case, as the table below said |
 | Leg 2a, the fix | GREEN (18:02 to 18:05, run by the orchestrator from `new`, a quiet Mac, the app in front): `✔ Test run with 95 tests in 14 suites passed after 147.712 seconds.` |
-| The pins | MENDED (`5b75c6157`) and RED on today's column without hanging the host: 26 loops entered in the shell, every one ended by the pin's own count at 400 places; the 20-second watch and the outside watcher never acted. Not yet green on the fix |
+| The pins | MENDED (`5b75c6157`) and RED on today's column without hanging the host: 25 cases entered the loop in the shell (12 + 2 + 9 + 2, counted in the log; the other two of the run's 27 issues are the column alone, whose page ends its own loop), every one ended by the pin's own count at 400 places; the 20-second watch and the outside watcher never acted. Not yet green on the fix |
 | The comments | DONE (`0a2b7889a`): `SideColumn.swift` and `SeamGrip.swift` say what is true now. No code moved: with comments left out, both files are the same text as in `new-2`'s tree, and the tree compiles |
 | Leg 2's list | `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
