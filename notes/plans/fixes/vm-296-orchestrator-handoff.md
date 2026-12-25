@@ -2,16 +2,26 @@
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08).**
 
-**THE SEAM FOR A FOURTH LEAD: "UNIT F BUILT" (drafted 2026-12-24 19:45 with its open slots marked PENDING; the
-third lead flips them when the builder reports, and this block is then the newest word in this file).**
+**READY FOR A FOURTH LEAD AT THE SEAM "UNIT F BUILT", 2026-12-24 20:01. This block is the newest word in this
+file.**
 
 *What happened since 15:08.* She answered the tap question on 2026-12-24 at about 19:14, an option she chose: fix
 it now, in the box and the shelf under it only (the record's §12, R-296-2). The shell's bar and band are not in
 it. The fix reaches her phone with the next phone build. The third lead read the contracts and the code for the
 fix itself, wrote the brief (§10.9), had one builder propose the design (§10.10, `be3f04fc7`), ruled on it (§10.9's
 "The architect's rulings on Unit F's proposal", `a9c949e9b`), and started a fresh builder for the build.
-**The build: PENDING** (its commits, the two `** TEST BUILD SUCCEEDED **` lines, and the simulator turn's commands
-in §10.10; nothing is tested or walked until the turn has run).
+**The build: DONE 2026-12-24 20:00, tip `8451651a9`, pushed, the tree clean.** The fix `bf9438f34`; the pin, the
+hosted shelf suite and ledger row 14 `03a737a2e`; the closeout `592c9b905`. Both phone test schemes
+`** TEST BUILD SUCCEEDED **` (the builder's lines; the orchestrator ran nothing). The third lead checked: the
+commits, that no file outside the edge and no existing pin changed, the fix's diff in the shelf and the box's face
+against the rulings, no build running and this run's device shut down. **Nothing is tested and nothing is walked.**
+The simulator turn's commands are §10.10's "The stage turn, in order": four short builds come before the claim (two
+a scheme, so both trees' products exist), the runner names the revert in LIVE STATUS before making it
+(`notes/plans/fixes/vm-296-unit-f-revert.patch`, two lines), and `notes/plans/fixes/vm-296-rise-frames.py` measures
+the box in the recorded tap. **READY has not been sent for the turn: the fourth lead sends it** once read in. The
+builder's four departures from the proposal are in §10.10 ("The build"); none crosses a ruling. Its two notes for
+the close: the phone's Release compile on file no longer stands (app code moved), and `notes/SurfaceContracts.md`
+has no line today on when the box opens.
 
 *What the fourth lead reads of the record,* FOR A LATER READER first: §1, §2, §8, §9, §11, §12, §14; §3.11 to
 §3.13; §5's Unit F, §6, §7's last two bullets; §10.9 whole with both of its closing blocks; §10.10 whole. It does
@@ -59,7 +69,7 @@ each start (two or fewer running), and one line to it at start and end; below 25
 turn takes no screen, so it can run while someone is at the machine.
 
 *The third lead's context, by its own log:* about 233,000 after reading in (15:08); about 398,000 after its own
-reading for the fix and the brief (19:21); **PENDING** when the builder closes and at the hand-over.
+reading for the fix and the brief (19:21); about 445,000 when the build's builder closed and at the hand-over (20:01), which is the line this seat stops at. The proposing builder ended near 462,000 and the building one near 498,000: neither is to be resumed; the turn's runner is a fresh one.
 
 **A THIRD LEAD HOLDS THE SEAT since 2026-12-24 15:08** (her word of 2026-12-24 allows a successor for a lead at its
 context limit). Before taking over it checked for itself: the worktree clean and level with origin at `24158aed3`;
