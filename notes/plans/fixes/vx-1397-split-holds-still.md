@@ -886,35 +886,53 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Not done so far: NOTHING HAS RUN IN THE APP. No pin has been seen red on today's code nor green on the fix, and no existing pin has been run on it: every "green" and "unedited" below is PENDING the stage turn. The fix is built on the architect's provisional ruling, which stands only if the running shell agrees with the mechanism.*
+*Not done so far: no pin has been seen green on the fix, and no existing pin has been run on it. `SideColumnRestsTests` has never run. The mended pins are written and NOT COMPILED (the Mac is held quiet since 18:03).*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24, 15:20) |
 | `main` merged into the branch | DONE, `83d3e03a9` (`main` at `e76b976bc`: notes only) |
-| The mechanism | READ, worked out on paper, and MEASURED OFF SCREEN (16:38 to 16:48). In the running shell: PENDING, leg 1 |
-| The gate | RULED early and provisionally (`cef507023`): fix 2 |
-| The pins | WRITTEN and compiled: `SideColumnRestsTests`, `PagedReadBesideANoteTests`; U1a's `aWaitingPanesPagesListenToNoArrow` is enabled again, with the workspace's flag on and off. NOT RUN |
-| The fix | COMMITTED, `3373ff7fe`, `917c524f8` and `402e4c272`, one file: `Core/Views/SideColumn.swift`. Laid out off screen, not yet in the app |
-| Leg 2's list | MADE and checked by a script: `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
+| The mechanism | **CONFIRMED IN THE RUNNING SHELL** (leg 1, 17:57): the column went round the very seven places the off-screen program had gone round (below) |
+| The gate | RULED (`cef507023`): fix 2. Its condition, that the shell agree, is met |
+| The fix | COMMITTED, `3373ff7fe`, `917c524f8` and `402e4c272`, one file: `Core/Views/SideColumn.swift`. Unchanged since |
+| Leg 1, today's code | RAN 17:57 to 17:59 and DID NOT END BY ITSELF: one case red by name, then the test host hung in the case's own clean-up. Traced and mended, below |
+| The pins | MENDED (`d79f95347` and after), NOT COMPILED: one shared helper, `VariorumTests/ColumnTurns.swift` |
+| Leg 2's list | `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
-**No build is running and none is needed before the turn.** Both products are set aside under `App/Variorum/DerivedData/vx1397-v1435-variants/` (local):
+**No build of this batch is running.** The products `old` and `new` under `App/Variorum/DerivedData/vx1397-v1435-variants/` are the orchestrator's to run from and are not touched; `new` holds the FIRST form of the pins.
 
 | Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
 |---|---|---|
-| `old`, today's code with the two suites | `d163f432f`, built 16:42 to 16:45 | `82d80a1146a4268d` · `3caf35ca30c32f61` |
-| `new`, the fix | `402e4c272`, built 17:07 | `e1376dbd16fae18e` · `1df47ce8c8fe1efd` |
+| `old`, today's code with the first form of the two suites | `d163f432f`, built 16:42 to 16:45 | `82d80a1146a4268d` · `3caf35ca30c32f61` |
+| `new`, the fix, the first form | `402e4c272`, built 17:07 | `e1376dbd16fae18e` · `1df47ce8c8fe1efd` |
+| `new-2`, the fix, the mended pins | PENDING | |
+| `old-2`, today's column, the mended pins | PENDING | |
 
-**The turn, one claim.** `notes/plans/vx-1397/v1435-run.zsh.txt` runs each leg and holds the exact commands in its head.
+**One revert, named before it starts (not started): R-old.** `old-2` is this branch's tree with `App/Variorum/Variorum/Core/Views/SideColumn.swift` put back to `3373ff7fe~1`, built once, its products set aside, and undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
 
-| Leg | Products | What | `@Test` | Minutes | Expected |
-|---|---|---|---|---|---|
-| 1 | `old` | the two suites | 4 | 6 | RED by name, all four; it enters the loop on purpose |
-| 2a, a quiet Mac | `new` | the 12 types that judge a time by the clock | 91 | 4 | green |
-| 2b | `new` | the other 160: the two suites, `SplitPaneLivenessTests`, every type that names the column, a view that mounts it or a file this batch changed, and `TutorialWalkTests.swift`'s eleven | 974 | 21 | green |
-| 3, if there is room | `new` | `SplitPaneOverdrawTests` and `SplitBookTests`, for the gate's item 6 | 3 | 8 | RED for U3 as today, to batch 0's numbers |
+**Next, on the orchestrator's word:** build the tree, set it aside as `new-2`; R-old, set aside as `old-2`, undone; then READY for a short run on `old-2`, the watcher at 30 seconds of a still log.
 
-Leg 2's minutes are 1,008 seconds of earlier runs' own times, plus the new suites and two launches. The twelve timed types: `BlocksWorkbenchFaceTests`, `BookMintArrivalTests`, `BookMintLandingTests`, `BookOutlineCostTests`, `BookOutlineLandingTests`, `BookViewTests`, `LanePlusFlashTests`, `MastheadLayoutTests`, `ModesSherlockMeasureTests`, `NoteIndexColumnScrollCostTests`, `PagedReadViewTests`, `ReadArrivalMeasureTests`. Batch 0's stability suites are left out: they are red until U1b.
+#### Leg 1 on today's code (17:57 to 17:59), and what hung
+
+*Evidence: `notes/plans/vx-1397-screens/runs/v1435/old` (local). Run by the orchestrator.*
+
+**The mechanism, in the app.** Study, pane B, sixty blocks, the laptop window, from the press on `pages`: the column at 251.0, 262.0, 268.0, 273.8, 269.2, 275.5, 271.0, 276.8, 272.2, 278.5, and then round: 269.25, 271.0, 272.25, 273.75, 275.5, 276.75, 278.5. The off-screen program's seven for the same pane were 269.5, 271.0, 272.5, 274.0, 275.5, 277.0, 278.5. *(Measured. The quarter points between them are the shell placing the line on a pixel.)*
+
+**The hang came after the red.** The case was stopped at its 400th place, read its leaves, and recorded its failure. Then the log went still.
+
+- *What looped:* the test's own clean-up. It closed the window, and then put the remembered column width back as it had found it. A closed window's views still answer to the settings they read, so the width that had let the row rest was gone and the row began again. **Measured off screen** (the probe, `after=restore`): the same order of acts gives no answer from the clean-up on. With the views taken out of the window first (`after=empty`) it answers.
+- *Why nobody stopped it:* by then the count had been let go, and so had the five-second watch. Both were ended by the test's first `defer`, a line before the window closed. **Read** in the first form's code; the log agrees: neither the count's second stop nor the watch's own line is in it.
+- So both sentences of this record that said neither suite freezes a host were wrong for the second. They were about the case and forgot what comes after it.
+
+**The mend** (`ColumnTurns.swift`, which all three suites now use):
+
+- One order for every end: the least width held, the views taken out of their windows, the settings put back, a few turns more, and only then the listener goes.
+- The listener stops a loop as often as it starts, and not once.
+- The watch on the main thread runs from the window's first turn to the very end. A timer on the main run loop answers for it, so no test has to remember to. Its limit is 20 seconds: over the longest honest pause of a loaded Mac, and under the 30 a run may be still.
+- `SplitPaneLivenessTests.aWaitingPanesPagesListenToNoArrow` presses `pages` too, and would have hung a gate the same way with the fault back. It is counted now.
+- `SideColumnRestsTests` never enters the app's own loop: its page gives up. **Measured off screen** on today's column: at 482, 519 and 545 it gives up at its 600th question and the row rests; a row that rests asks 14 times at the most. It has the watch as well.
+
+**What a fault in the pins could still do:** if a later change made a row that will not rest even at the column's least width, the count could not stop it, and the host would end itself after 20 seconds. A run then goes on in a new host, red by name. It cannot stand still.
 
 #### The fix as built
 
@@ -926,13 +944,7 @@ Leg 2's minutes are 1,008 seconds of earlier runs' own times, plus the new suite
 
 **Laid out off screen** (`notes/plans/vx-1397/probes/v1435-row-probe.swift.txt`: the app's own rule and row, cut out of the file, under the column's own modifiers): at 1100 the leading panel is 340 and the trailing one 420, each 500 when dragged there; closing and opening put every part back; beside a page of at least 284 (Write's) the trailing row is 565.0 wide in a pane of 519 and in one of 155, which are batch 0's measured numbers.
 
-**What was added to product code, DEBUG only and nil outside a pin:** `SeamGeometry.onLine` (`Core/Views/SeamGrip.swift`), called where the oracle already records a seam's line. A row that never rests keeps the main thread, so only a listener inside the loop can count its turns and end them.
-
-**How the two suites end a loop that would hang the host:**
-
-- `SideColumnRestsTests` puts the real side column beside a page of its own, which stops asking for more after 600 questions.
-- `PagedReadBesideANoteTests` presses for real. At the column's 400th place it writes the column's least width, from inside the loop, and the row rests. *Measured off screen: this ends it at the next turn. The same write from another thread does not* (24,517 turns later it was still going), so the first form of this suite was replaced.
-- If the main thread is silent for five seconds all the same, the host ends itself.
+**What was added to product code, DEBUG only and nil outside a pin:** `SeamGeometry.onLine` (`Core/Views/SeamGrip.swift`), called where the oracle already records a seam's line. A row that never rests keeps the main thread, so only a listener inside the loop can count its turns and end them (measured off screen: a write of the least width from inside the loop ends it at the next turn; the same write from another thread does not).
 
 #### The mechanism
 
@@ -1015,7 +1027,7 @@ Leg 2's minutes are 1,008 seconds of earlier runs' own times, plus the new suite
 | The Library's and a book List's info panel (`LibraryCatalogView.swift:338`, `BookListPanel.swift:112`) | the list has `minWidth: 0` and a clip | rests: the row never takes more than it is offered |
 | Write's and Takes' bottom bars, which choose a form from their measured width (`CommitBar.swift:590`, `TakesBottomBar.swift:300`) | nothing: a narrower bar chooses a shorter form, and a shorter form is never wider | rests |
 
-**5. The pin's shape.** Neither freezes a host (how: LIVE STATUS above).
+**5. The pin's shape.** Neither may leave a host hung (how: "Leg 1 on today's code", the mend).
 
 - `SideColumnRestsTests.atEveryWidthAPaneCanHave`: the real `SideColumn` at every seventh pane width from 300 to 1000, leading and trailing, beside a page as wide as its label lets it be. On paper today's column fails it for panes of 461 to 552 (leading) and 496 to 629 (trailing).
 - `PagedReadBesideANoteTests`: the three presses in the real shell in eighteen settings (both panes, both voices, 3 and 60 blocks, laptop and large, the divider at its floor and where a large window's pane is a laptop pane's width, the other pane waiting or not, the column at 240 and at 500); the column folded away before the press and brought back over the pages; a book's Read ▸ Pages with its navigator at its first width, 250, 300 and 360, in three panes.

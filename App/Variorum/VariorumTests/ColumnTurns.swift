@@ -53,9 +53,12 @@ final class ColumnTurns {
         _ key: String, least: Double, at width: Double? = nil, settings: [String: Bool] = [:],
         _ body: @MainActor (ColumnTurns) async throws -> Void
     ) async throws {
-        let defaults = UserDefaults.standard
+        // `.keptDefaults` puts settings back when the test is over, in no order
+        // with its windows; here the order is the point, so its two halves are
+        // called by hand.
+        let defaults = UserDefaults.standard, domain = KeptDefaults.name(nil)
         let names = [key] + settings.keys
-        let kept = names.map { defaults.object(forKey: $0) }
+        let found = KeptDefaults.persisted(domain, keys: names)
         defaults.removeObject(forKey: key)
         if let width { defaults.set(width, forKey: key) }
         for (name, value) in settings { defaults.set(value, forKey: name) }
@@ -66,9 +69,7 @@ final class ColumnTurns {
 
         for window in turns.windows { turns.takeDown(window) }
         await turns.pass(5)
-        for (name, value) in zip(names, kept) {
-            if let value { defaults.set(value, forKey: name) } else { defaults.removeObject(forKey: name) }
-        }
+        KeptDefaults.putBack(found, in: domain, ownDomain: true, keys: names)
         await turns.pass(5)
         SeamGeometry.onLine = nil
         turns.silence.stop()

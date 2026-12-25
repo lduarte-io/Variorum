@@ -10,10 +10,10 @@
 #
 # The turn, from the repo root (V=$PWD/App/Variorum/DerivedData/vx1397-v1435-variants; L=notes/plans/vx-1397/v1435-suites.txt;
 # timed and rest are L's two halves):
-#   leg 1   PRODUCTS=$V/old … old 4 "today's code" SideColumnRestsTests PagedReadBesideANoteTests
-#   leg 2a  PRODUCTS=$V/new QUIET=180 CEILING=1500 … new-quiet 85 "the fix, timed types" $timed
-#   leg 2b  PRODUCTS=$V/new QUIET=180 CEILING=2400 … new-rest 930 "the fix, the rest" $rest
-#   leg 3   PRODUCTS=$V/new QUIET=180 CEILING=900 … new-overdraw 3 "red for U3" SplitPaneOverdrawTests SplitBookTests
+#   leg 1   PRODUCTS=$V/old-2 QUIET=30 CEILING=900 … old-2 15 "today's column, the mended pins" SideColumnRestsTests PagedReadBesideANoteTests SplitPaneLivenessTests
+#   leg 2a  PRODUCTS=$V/new-2 QUIET=180 CEILING=1500 … new-quiet 85 "the fix, timed types" $timed
+#   leg 2b  PRODUCTS=$V/new-2 QUIET=180 CEILING=2400 … new-rest 930 "the fix, the rest" $rest
+#   leg 3   PRODUCTS=$V/new-2 QUIET=180 CEILING=900 … new-overdraw 3 "red for U3" SplitPaneOverdrawTests SplitBookTests
 ROOT=${0:A:h:h:h:h}
 label=$1 least=$2 note=$3; shift 3
 E=$ROOT/notes/plans/vx-1397-screens/runs/v1435/$label

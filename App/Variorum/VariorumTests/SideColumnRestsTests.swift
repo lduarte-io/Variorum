@@ -34,7 +34,9 @@ struct SideColumnRestsTests {
         silence.listen()
         defer { silence.stop() }
         var restless: [String] = []
-        for pane in stride(from: CGFloat(300), through: 1_000, by: 7) {
+        for (n, pane) in stride(from: CGFloat(300), through: 1_000, by: 7).enumerated() {
+            // A run whose log stands still is taken for one that hangs.
+            if n % 20 == 0 { print("[VX-1435] the column alone, \(edge) · from pane \(Int(pane)) · \(restless.count) restless so far") }
             let page = PageAsWideAsItsLabel()
             await mount(edge, in: pane, beside: page)
             if page.gaveUp {
