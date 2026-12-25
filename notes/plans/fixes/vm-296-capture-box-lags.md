@@ -4556,6 +4556,62 @@ nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnosti
 **What to write,** under "#### The control's readings" at the end of this section: the runs' own result lines and `hosted-run`'s verdicts; the later taps' table for both trees; the outcome lines as the reader prints them, for the start and for the standing; where a gap lies; the checks, each with what it said; every spoiled tap with its
 reason; the taps set apart, in a table of their own; the log copy's size and place. No time is ever written as her phone's, and no sentence calls the wait the system's or the keyboard's own.
 
+### 10.20 Row 20 — the timed turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
+
+**You are the runner of the control's timed turn in the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`. You write no app code and no test code and you
+build nothing: if a run seems to need a change, you stop and report.
+
+**What you are running.** One UI test class, `MobileOtherAppKeyboardUITests`, four times: the fix, today's tree,
+today's tree, the fix. It taps the quick note box, the Library's search, a bare field of our own and one system
+app's search field, turn about; the times are read afterwards from the simulator's own log by
+`notes/plans/fixes/vm-296-keyboard-log.py`. What counts as a difference and what spoils a tap, a run or the turn
+were written before any run (§10.19, items 5 and 6; §10.18's rulings). **The outcome is the reader's, by that
+rule; it is never your opinion, and no sentence of yours calls the wait the system's or the keyboard's own.**
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 (its bullet for
+the seventh lead's takeover and the stage holder's later word after it; its last bullet, the environment traps);
+§10.7 from "Under the claim" to the end of its rulings (the claim's end, the go files, the note file, the
+shell-call rule); in §10.11, "One rule for every command line", "The turn's terms", its halts and "The checkpoint
+rules, restated", which bind you as written; §10.18 whole with its thirteen rulings; §10.19 whole ("#### The timed
+turn, in order" is your commands); `notes/SessionResiliencyProtocol.md`; the reader's file, so that you can read
+what it prints; `Tools/hosted-run --help` and `Tools/assert-tests-ran --help`.
+
+**Three stops.**
+
+*Stop 1, "read in, ready":* reading only, and you write nothing. Report in a few lines: the tree clean and its
+tip; the products' hashes as §10.19 gives them; the device shut down; the timed turn's evidence folders not yet
+used; and anything in "The timed turn, in order" that you could not run as written, with what you would need.
+Boot nothing and run nothing. The untimed turn has not run when you read: it may change which system app is
+timed, its close button's name and the number of rounds, all of them switches at the run. When you are resumed
+you are told the commit to read again. The orchestrator commits to this file while you read; that is expected,
+and a tree that moves for that reason is no cause to stop.
+
+*Stop 2, the turn.* The stage holder places this turn behind another run's, inside a quiet part. You are resumed
+first with **the line to boot**: boot this run's device, quiet `intelligencetasksd`, arm accessibility and settle,
+as written. That line is no claim: nothing is run on it. The orchestrator takes the claim on the stage holder's
+GO and writes its end into `claim-end.txt` in the evidence folder; wait for that file in the foreground, and
+start the first run only when it holds an end that leaves the turn's minutes. You never claim. Then the four runs
+in order, each through `Tools/hosted-run` as written; before each, the load as §10.19 has it (none starts above
+6). When the last has ended: the device shut down, the claim released
+(`cd ~/dev/variorum && Tools/stage release --who vm-296-capture`), the time noted from `date`.
+
+*Stop 3, after the release (no stage needed).* The reader, niced. Then "#### The control's readings" at the end of
+§10.19: each run's evidence folder, its own result line and `hosted-run`'s verdict; the load before and after
+each run; the reader's checks, tables and outcome as it printed them, for each tree; every spoiled tap named; the
+method's check against the probe; where the lines the reader used are kept beside this record, and the log's
+copy in the evidence folder with its size. Flip §10.19's LIVE STATUS in the same commit, commit by path, push.
+Simulator times are never written as her phone's.
+
+**Halts.** A run that executes 0 tests: say so in the note file at once and start nothing further unless
+`claim-end.txt` moves to give the minutes for a fresh boot with its settle. The load above 6 at a run's start:
+wait up to three minutes, then report and start nothing. A sheet or an alert in the system app: as §10.19's check
+7. A prompt of any kind on the Mac's screen: nobody answers it; write it in the note file and stop. **An outcome
+other than an expected one is the result, never a reason for a second run.** Never past the claim's end: shut
+down at a whole step.
+
+**Report** what was measured by the run's own lines; nothing here is tested as a pass or walked.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
