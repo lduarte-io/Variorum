@@ -2,46 +2,25 @@
 //  MobileShelfLayout.swift
 //  VariorumMobile
 //
-//  Mobile Round 2, batch 5 — THE SHELF'S PROPORTIONS, as a pure brain
-//  (her R26/R27 ruling; the binding record is `mobile-round-2.md` §40/§41).
+//  THE SHELF'S PROPORTIONS, as a pure brain (R27; the binding record is
+//  `notes/plans/mobile-round-2.md` §41).
 //
-//  Her words, verbatim (R27): *"right now today's entry is under the +
-//  new book text - in its own separated little box. that's where I want
-//  the writing a note to go, so that there's a good amount of space. I
-//  would make sure that if you have more than ~8 books (which will take
-//  up a good amount of the top half of the screen) that you have to
-//  scroll through the books so that the main area still can be 'new note
-//  - just start typing' and there's enough room that you can type in that
-//  for about half the phone screen."*
+//  THE RULE: at rest the box is one line and the books have the rest. Open,
+//  the books region takes what its rows naturally need, capped by ~8 book
+//  rows AND by half the room, and the writing region takes everything else —
+//  with a floor under it, so the box never degenerates into a line. It rules
+//  PROPORTIONS, not a position: with what sits ABOVE the writing area
+//  bounded, the writing area is generous by construction at any shelf size.
 //
-//  **She is describing PROPORTIONS, not a position** — which is why this
-//  is a brain and not a modifier. The architect's earlier "pin the box to
-//  the bottom" reading was superseded by hers, and hers is better: bound
-//  what sits ABOVE the writing area and the writing area is generous by
-//  construction at any shelf size.
+//  ── THE KEYBOARD ───────────────────────────────────────────────────────
+//  The shelf never opts out of keyboard avoidance: its field DWELLS at the
+//  bottom of the layout, unlike Write's, whose own text view scrolls itself,
+//  so an opt-out would leave the box UNDER the keyboard. What this answers is
+//  **which region absorbs the shrink**: the books region is a share of
+//  whatever room exists, so a keyboard that halves the room halves the BOOKS
+//  and the writing area keeps its ruled share of what is left.
 //
-//  THE RULE, in one sentence: the books region takes what its rows
-//  naturally need, capped by ~8 book rows AND by half the room, and the
-//  writing region takes everything else — with a floor under it, so the
-//  box never degenerates into a line.
-//
-//  ── §53 ROW 6: WHY THE KEYBOARD OPT-OUT IS *NOT* THE FIX ───────────────
-//  The sweep recorded that `MobileShelfView` carries no
-//  `.ignoresSafeArea(.keyboard)`, unlike `MobileWriteView`, and predicted
-//  the ruled half-screen writing area would be "the first casualty" when
-//  the keyboard rises. The prediction is right; the proposed remedy would
-//  be wrong. **Opting the shelf out of keyboard avoidance would leave the
-//  box UNDER the keyboard** — the shelf's field DWELLS at the bottom of
-//  the layout, unlike Write's, whose own text view scrolls itself.
-//
-//  So avoidance stays ON (the box is never covered) and what needed
-//  designing is **which region absorbs the shrink**. This brain answers
-//  it: the books region is a share of whatever room exists, so a keyboard
-//  that halves the room halves the BOOKS and the writing area keeps its
-//  ruled share of what is left. Her own instinct, applied to a case her
-//  sentence did not have to name — *bound the books, not the box*.
-//
-//  ── WHAT IS MEASURED AND WHAT IS ESTIMATED (stated, not buried) ────────
+//  ── WHAT IS MEASURED AND WHAT IS ESTIMATED ─────────────────────────────
 //  `region` is REAL: it comes from a `GeometryReader` around exactly the
 //  books+writing area, so it already carries the keyboard's inset, the
 //  safe areas, the path line, the status rows and the tab bar.
@@ -62,36 +41,32 @@ nonisolated enum MobileShelfLayout {
 
     // MARK: - Her numbers
 
-    /// R27.2 — *"more than ~8 books … you have to scroll through the
-    /// books"*. The books region never renders taller than this many book
-    /// rows (plus its trailing door); past it the LIST scrolls inside
-    /// itself and the writing area does not move.
+    /// R27: the books region never renders taller than this many book rows
+    /// (plus its trailing door); past it the LIST scrolls inside itself and
+    /// the writing area does not move.
     static let visibleBookRowCap = 8
 
-    /// R27.3 — *"about half the phone screen"*. The books region may never
-    /// take more than this share of the room, so the writing area keeps
-    /// roughly the other half however many books exist.
+    /// R27: the books region may never take more than this share of the room,
+    /// so the writing area keeps roughly the other half however many books
+    /// exist.
     static let maximumBooksShare: CGFloat = 0.5
 
-    /// **HER GUARANTEE (2026-08-30, after reading batch 5's result):**
-    /// *"the shelf should be bounded so it always has a decent amount of
-    /// room to write."* This raises what was a defensive floor to a
-    /// promise, and it is expressed in LINES because that is what "room to
-    /// write" means — a pixel count would drift the moment the type or the
-    /// chrome changed.
+    /// **HER GUARANTEE** (QUESTIONS #191): the shelf always has room to
+    /// write. It is a promise, and it is expressed in LINES because that is
+    /// what room to write means — a pixel count would drift the moment the
+    /// type or the chrome changed.
     ///
     /// `theWritingFloorIsAGuaranteeInEveryShelfState` pins the PROMISE
-    /// (`writing >= min(region, minimumWritingHeight)`, for every shelf
-    /// state this app can render) rather than the arithmetic that
-    /// currently produces it — so a later layout change that violates it
-    /// fails loudly instead of eroding it quietly.
+    /// (`writing >= min(region, minimumWritingHeight)`, for every shelf state
+    /// this app can render) rather than the arithmetic that produces it — so
+    /// a layout change that violates it fails loudly instead of eroding it
+    /// quietly.
     static let guaranteedWritingLines = 6
 
-    /// The floor under the EXPANDED writing area, derived from her
-    /// guarantee. Below this the box stops being a place to write, so the
-    /// books region yields further instead — the small-phone,
-    /// large-Dynamic-Type and keyboard-up cases her sentence did not have
-    /// to name.
+    /// The floor under the EXPANDED writing area, derived from her guarantee.
+    /// Below this the box stops being a place to write, so the books region
+    /// yields further instead: on a small phone, at a large text size, with
+    /// the keyboard up.
     ///
     /// **In LINES of the box's own text, at its own size** (VM-48): the box
     /// types in the note body, which grows with Dynamic Type, so the shelf
@@ -108,9 +83,7 @@ nonisolated enum MobileShelfLayout {
 
     // MARK: - Row metrics (estimates — see the header)
 
-    // **VM-48 (W-024): these are re-derived from the phone layer's roles**
-    // rather than from the Mac's 11.5 pt caption, which the whole shelf
-    // used to be set in.
+    // These are the phone type layer's roles at the default text size (VM-48).
 
     /// One line of the quick-entry box at the default text size — the
     /// sizing sheet's 24 pt line for the box's note-body type ("Resting
@@ -138,13 +111,9 @@ nonisolated enum MobileShelfLayout {
     /// a three-line box is still a box.
     static let minimumWritingLines = 3
 
-    // MARK: - At rest, the box is ONE LINE (her 2026-08-30 ruling)
+    // MARK: - At rest, the box is ONE LINE
 
-    /// Her words: *"the box should be one line until you click into it."*
-    ///
-    /// **This CLOSED batch 5's own PROVISIONAL** about a near-empty shelf
-    /// showing a large empty rectangle — she ruled it in this direction,
-    /// so the shelf now has two resting shapes rather than one.
+    /// The box is one line until she clicks into it (QUESTIONS #191).
     ///
     /// The two states are a LAYOUT fact, not a decoration: at rest the
     /// books get everything above one collapsed line, and the ~8-row cap
@@ -183,16 +152,8 @@ nonisolated enum MobileShelfLayout {
     }
 
     /// The natural height of everything the books region wants to show.
-    /// `extraRows` counts the region's trailing doors (`+ new book`, and
-    /// the Today fallback row when it renders).
-    ///
-    /// **The starred rows left this region at batch 10** and the parameter
-    /// that reserved height for them went with them at the cold review's
-    /// NIT 1: its only caller had passed `0` since the starred page shipped,
-    /// and a live parameter whose every value is dead reads as a rule the
-    /// shelf does not have. Her writing-floor guarantee is unchanged — the
-    /// pin that spans it simply no longer spans a dimension the shelf cannot
-    /// enter.
+    /// `extraRows` counts the region's trailing doors (`+ new book`, and the
+    /// Today fallback row when it renders).
     static func naturalBooksHeight(bookRows: Int, extraRows: Int) -> CGFloat {
         var height = CGFloat(max(0, bookRows)) * bookRowHeight
         height += CGFloat(max(0, extraRows)) * bookRowHeight
@@ -215,9 +176,9 @@ nonisolated enum MobileShelfLayout {
     ) -> Split {
         guard region > 0 else { return Split(booksHeight: 0, writingHeight: 0) }
 
-        // AT REST (her one-line ruling): one line at the bottom, and the
-        // books take everything else. No cap here — capping the books
-        // against a collapsed box would only mint dead air above it.
+        // AT REST: one line at the bottom, and the books take everything
+        // else. No cap here — capping the books against a collapsed box would
+        // only mint dead air above it.
         if state == .collapsed {
             let box = min(region, collapsedWritingHeight(lineHeight: lineHeight))
             return Split(booksHeight: region - box, writingHeight: box)
@@ -276,7 +237,7 @@ nonisolated enum MobileShelfLayout {
     /// before the box opens in it. Read from a simulator's recorded rises: the
     /// keyboard takes its room in one pass and every pass after it finds the
     /// same height, so about two frames tell a room that stands from one that
-    /// is changed again at once. PROVISIONAL (P-296-F3).
+    /// is changed again at once (P-296-F3).
     static let openingBeat: Duration = .milliseconds(30)
 
     /// How long the box waits for a room that does not change: no software
@@ -284,7 +245,7 @@ nonisolated enum MobileShelfLayout {
     /// as it stands. Read from the same rises: the caret comes before the room
     /// is taken by about 55 ms on a later tap, and by 116 to 199 as a launch's
     /// or a boot's first. A keyboard that takes its room later than this meets a
-    /// box already open in the whole page. PROVISIONAL (P-296-F2, P-296-F3).
+    /// box already open in the whole page (P-296-F2, P-296-F3).
     static let openingBackstop: Duration = .milliseconds(500)
 
     /// Which of the two the box waits: the beat once the room differs from the
@@ -298,9 +259,8 @@ nonisolated enum MobileShelfLayout {
     /// inside itself — derived from the writing region so the box fills
     /// its ruled area on a big phone and cannot overflow it on a small one.
     ///
-    /// (R27's architect ruling: *"the box WRAPS AND GROWS into that area
-    /// rather than staying a single line. ⏎ is unchanged"* — so this is
-    /// about WRAPPING, never about holding several paragraphs.)
+    /// This is about WRAPPING, never about holding several paragraphs: ⏎
+    /// opens the note at any height (A5-1).
     static func writingLineCap(
         writingHeight: CGFloat, lineHeight: CGFloat = quickEntryLineHeight
     ) -> Int {
