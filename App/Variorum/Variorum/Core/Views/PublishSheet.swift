@@ -194,7 +194,6 @@ private struct PublishReadings: View {
                 Button(tokens.chromeLabel(Copy.rename)) {
                     nameBefore = model.name(of: .note)
                     renaming = true
-                    namesHere = true
                 }
                 .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
             }
@@ -219,7 +218,14 @@ private struct PublishReadings: View {
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(tokens.line, lineWidth: 1))
             .frame(maxWidth: 160)
             .focused($namesHere)
-            .onAppear { namesHere = true }
+            // A turn after the update that brings the field up. While an
+            // assistive client reads the window, SwiftUI answers an ask made in
+            // that update with the first view that takes the keyboard, which is
+            // the preview (`notes/plans/vx-24-execution-plan.md` §6m).
+            .task {
+                await Task.yield()
+                namesHere = true
+            }
             .onSubmit { renaming = false }
             .onExitCommand {
                 model.renameNoteReading(nameBefore)

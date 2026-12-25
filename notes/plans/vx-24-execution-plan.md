@@ -2080,18 +2080,18 @@ The three with no scripted break:
 
 ### The mend's record
 
-**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **no revert is in flight**)
+**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERT STARTING in `App/Variorum/Variorum/Core/Views/PublishSheet.swift` alone: C-1's mend taken out, the file as it stood at `51fc8ace9`.** It is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
 
 | Piece | Status |
 |---|---|
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
 | 1. A-1: the pins red, the mend, green, the revert verified | DONE headless: three pins, each red on its revert and green on the mend; hosted PENDING (OWED) |
-| 2. C-1: the pin red, the mend, green, the revert verified | IN-PROGRESS: the mend's form is being measured; nothing of it is in the tree |
+| 2. C-1: the pin red, the mend, green, the revert verified | IN-PROGRESS: pins red on the old code, the mend written, green, seven breaks red; the behavioural revert is next |
 | 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
 
-**Not done, first (kept current):** C-1 is not mended; the app targets are not compiled with A-1's mend.
+**Not done, first (kept current):** the app targets are not compiled with either mend; no pin has run in the app's own test host; "rename" by the mouse is not shown.
 
 #### Trace A-1 (read from the code, 2026-12-25)
 
@@ -2141,6 +2141,20 @@ The mend needs `PublishSheet.swift` alone.
 - Green on the committed tree, with Publish…'s door suite and the nine that read the app's sources (14:33 to 14:34): "✔ Test run with 42 tests in 11 suites passed after 15.311 seconds."
 
 *Not shown by the rehearsal:* the registry, the menus, the real session and the real windows (stand-ins), and whether the refusal can be read under the panel's dimming; the last is for the screen turn, as it was for Publish….
+
+#### C-1: the mend
+
+*Built:* in `PublishSheet.swift` the two asks made in the update that brings the field up (the button's and `onAppear`'s) are gone, and the field asks once, a turn after it is up: `.task { await Task.yield(); namesHere = true }`. Nothing else of the sheet changed, `PublishPreview.swift` is untouched, and nothing is run in or put into the reader's page.
+
+*Why this form and no more.* Measured in the failing state (the accessibility tree built), pressed by accessibility and by the button's own action, with the preview and with nothing holding the keyboard before, with ticks changed in the same turn, with a piece of 80 passages, and with the later ask running before and after a layout: one ask after the yield landed every time (31 of 31), and the preview was never handed the keyboard on the way. Asking until the field holds it landed too, and handed the keyboard to the preview for a moment first; the usual `.task { … = true }` without the yield failed.
+
+*The pins:* the new suite `App/Variorum/VariorumTests/PublishRenameKeyboardTests.swift`, two tests: `theFieldHoldsTheKeyboardWhateverHeldItBefore` (the preview, and nothing: the field's own editor is the first responder, the preview was not handed the keyboard on the way, typed words are the name, ⎋ puts the old name back and never reaches the window) and `returnAndTheKeyboardGoingElsewhereKeepTheName` (neither button answers ⏎ or ⎋ while the field is up; ⏎ keeps the name; the keyboard going to the preview keeps it and stays there; nothing is published). They press by accessibility with the tree built, and put the app's accessibility state back.
+
+*Runs* (`swift test -j 4 --filter PublishRenameKeyboardTests`, the rehearsal's copy):
+
+- Red first, on the code as it stood (14:42 to 14:43): "✘ Test run with 2 tests in 1 suite failed after 30.708 seconds with 10 issues."
+- On the mend (14:44): "✔ Test run with 2 tests in 1 suite passed after 0.912 seconds."
+- Named breaks, one process each, in the rehearsal's copy and never in the tree (14:45 to 14:47): `asks-at-once` (the yield taken out) fails with the same ten issues as the old code; `never-asks`, `return-does-nothing`, `escape-unanswered`, `escape-keeps`, `stays-up` and `buttons-keep-their-keys` each fail the assertion that names them.
 
 ## 7. Ledger
 
