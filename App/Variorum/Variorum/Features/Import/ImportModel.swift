@@ -100,11 +100,10 @@ final class ImportModel {
         let loaded = await Task.detached { Self.readFiles(urls) }.value
         let pieces = loaded.readable.map { Piece(file: $0.name, title: $0.title, text: $0.text) }
             + words.map { Piece(text: $0) }
+        // Two gestures can be in flight at once, so what this one comes to is
+        // its own until it is over.
         var skipped = loaded.skipped
-
-        // This gesture's own from here: a drop of files that are all skipped
-        // runs no operation, and must not answer with the last one's error.
-        lastError = nil
+        var refusal: String?
         var imported = 0
         if !pieces.isEmpty {
             let stack = session.undoStack
@@ -145,24 +144,24 @@ final class ImportModel {
                 // skipped.
                 let refusals = Set(outcome.refused.map(PlainImportCopy.refusal(for:)))
                 if imported == 0, skipped.isEmpty, refusals.count == 1 {
-                    lastError = refusals.first
+                    refusal = refusals.first
                 } else {
                     skipped.append(contentsOf: outcome.refused.map {
                         "\(PlainImportCopy.droppedText) (\(PlainImportCopy.skipped(by: $0)))"
                     })
                 }
             } catch {
-                lastError = OpsRefusalCopy.macPlainWords(for: error)
+                refusal = OpsRefusalCopy.macPlainWords(for: error)
             }
         }
-        report(imported: imported, skipped: skipped, into: destination)
-        return outcome
-    }
-
-    /// The gesture just run, as it stands: an error first, else its report.
-    private var outcome: Outcome? {
-        if let lastError { return Outcome(words: lastError, refusing: true) }
-        return lastReport.map { Outcome(words: $0, refusing: lastReportIsRefusal) }
+        let report = Self.report(imported: imported, skipped: skipped, into: destination)
+        // J29: nothing arrived, so nothing landed — whatever the skips say.
+        let nothingLanded = imported == 0
+        lastError = refusal
+        lastReport = report
+        lastReportIsRefusal = nothingLanded
+        if let refusal { return Outcome(words: refusal, refusing: true) }
+        return report.map { Outcome(words: $0, refusing: nothingLanded) }
     }
 
     /// The drop entry point: file URLs and plain text, the declared types.
@@ -284,7 +283,7 @@ final class ImportModel {
 
     // MARK: - Internals
 
-    private func report(imported: Int, skipped: [String], into destination: Destination) {
+    private static func report(imported: Int, skipped: [String], into destination: Destination) -> String? {
         var parts: [String] = []
         if imported > 0 {
             switch destination {
@@ -297,9 +296,7 @@ final class ImportModel {
         if !skipped.isEmpty {
             parts.append("Skipped: \(skipped.joined(separator: ", ")).")
         }
-        lastReport = parts.isEmpty ? nil : parts.joined(separator: " ")
-        // J29: nothing arrived, so nothing landed — whatever the skips say.
-        lastReportIsRefusal = imported == 0
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 }
 
