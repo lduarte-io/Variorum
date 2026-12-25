@@ -802,7 +802,7 @@ final class ShelfViewModel {
     }
 
     private func refuse(_ error: Error) {
-        refuse(OpsRefusalCopy.message(for: error))
+        refuse(ReadingsViewModel.plainWords(error))
     }
 
     /// **A refusal about ONE book on the board** (13i-d U6 — KnownIssues row
