@@ -34,8 +34,9 @@ seam is not reached: do not take over, tell the wave's coordinator.**
 1. **Finding 1's test read.** If its turn has not run at the takeover: take the GO, start a fresh runner from
    §10.22's "The stage turn, in order", and send each run's own line to the stage holder. **Red: stop.** Tell the
    wave's coordinator, and tell her in plain words what that one road shows; no line of the shelf's wait changes
-   without a ruling (§14.3, finding 1). Green with the shell's mend seen in the run: ledger row 21 closes and
-   §10.10's row says what holds it. Green with no mend seen: not known, a ticket at close.
+   without a ruling (§14.3, finding 1). Green: the test's line about the shell's mend decides what it closes, by the four
+   cases of §10.21's closing rulings, ruling 1 (seen; not seen because no second change arises on that road; came
+   out short and left so, which is the shell's fault and a stop; not told).
 2. **The sanity pass** by one fresh implementer over every commit after the round's base `b47e36a98` that no round
    read, and the lead's own line-by-line check (§14.3's condition 1); the record says which. The ladder is called
    closed only then, and only while row 23's run leaves the comparison done.
