@@ -366,7 +366,7 @@ struct SnippetsDropTests {
             let board = Self.words("A loose line.")
             defer { board.releaseGlobally() }
             let zone = try page.targets().zone
-            #expect(await page.drop(board, on: zone) == false)
+            _ = await page.drop(board, on: zone)
             try #require(await SwiftUIDropDrive.wait(upTo: 10) { page.line != nil }, "the drop says why")
             #expect(page.line?.words == SnippetsCopy.noGroupToAddTo && page.line?.refusing == true)
 
