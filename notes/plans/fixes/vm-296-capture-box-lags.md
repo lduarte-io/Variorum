@@ -2183,6 +2183,225 @@ The counts are a later tap's, the same in every launch. The box: shell body 2, p
 
 Every printed line is in `notes/plans/fixes/vm-296-third-readings.txt`.
 
+### 10.10 Unit F — the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done at this stop, by the brief:** nothing is built, run or launched, and no Swift file has changed. Every claim
+below about how the fix will look is PENDING until the stage turn.
+
+#### LIVE STATUS (Unit F, implementer; opened 2026-12-24)
+
+| Piece | State |
+|---|---|
+| F1 · The design, proposed (the fork reserved for the architect) | WRITTEN below, 2026-12-24, before anything is built. Waits on the architect's rulings |
+| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | NOT STARTED: the settled shape is "The design", below |
+| F3 · The pin, red on today's tree | NOT STARTED. The numbers that make it red are already on file (542 then 248, 586 then 292) |
+| F4 · Ledger row 14 (test code only) | NOT STARTED |
+| F5 · `build-for-testing`, the UI scheme and then the hosted one | NOT STARTED: waits on a build place |
+| F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | NOT STARTED: waits on a claim |
+
+No revert is in flight.
+
+#### The design, proposed
+
+**How this was traced.** By reading the code, the printed lines on file and the first turn's recorded tap
+(`tap-rise/`, the frames of §10.2's table), whose pixels were measured with a small script. Points below are the
+screen's, 402 × 874. "Frame n" is that clip's picture n. TRACED means the code's own numbers give what the pixels
+show. SUSPECTED means reading cannot settle it.
+
+**1. The mechanism of each visible fault**
+
+*The two changes behind all of it.* In the recorded tap the shelf's split gave the box 84 pt at rest, 586 when the
+caret came (110.5 ms after the touch, against the whole page), then 292 when the page shrank (160.9 ms). The first
+change is animated: `MobileShelfView.swift` 142, `.animation(.easeOut(duration: 0.18), value: quickNote.isFocused)`,
+whose value changes only with the caret. The second is not: the caret has not changed again. The main thread is held
+from 75 to 200 ms, so both land before the first animated frame is drawn.
+
+- **Why the dashed frame vanishes: TRACED.** An unanimated change that lands on a running animation moves the target
+  at once and leaves the rest of the first animation to run. The frame's height was on its way from 44 to 546, that is
+  502 pt, when its target became 252. So it is drawn at 252 less what is left of the 502, which is below zero until
+  half the motion is done, and a shape of negative height draws nothing. Its top is on the same 502 pt road (700 to
+  198), so its foot stands still at 450. With the code's own 0.18 s curve, one step a frame:
+
+  | Frame | Top, worked out | Top, measured | Height, worked out | Height, measured |
+  |---|---|---|---|---|
+  | 10, 12, 13 | 625, 556, 491 | none | −175, −106, −41 | **nothing drawn** |
+  | 14 | 431.3 | 431.5 | 18.5 | 18 |
+  | 15 | 376.5 | 376.7 | 73.3 | 72 |
+  | 16 | 327.2 | 327.3 | 122.6 | 122 |
+  | 17 to 20 | 284.0, 247.9, 220.1, 202.6 | 284.2, 248.0, 220.3, 202.8 | 165.8 to 247.2 | 165.5 to 247.0 |
+
+- **Why a flat frame appears and grows: TRACED,** the same sum: past the halfway point the height turns positive, and
+  the frame grows from nothing about a foot that is already in its final place. The split made against the whole page
+  (`MobileShelfView.swift` 110 to 119, the state read from `isFocused` alone) is what puts the 502 there; made against
+  the keyboard's room it would be 208.
+- **Why the hint and the caret drop out: TRACED. They are covered, not gone.** Their road is the same curve: the
+  caret's top is worked out at 635, 566, **501**, 442 and 387 for frames 10, 12, 13, 14 and 15, and measured at 635.3,
+  566.0, **none**, 442.0 and 386.7. In frame 13 that puts the caret at 501 to 523. An opaque strip of the bar's colour
+  stands at 490 to 546 from frame 3 on, drawn over the page. The only thing the shell draws over a page there is its
+  one bar (`MobileShellView.swift` 347 to 349), and the strip is as tall as the bar's cell (56, `MobileTabBar.swift`
+  60). So the strip is the bar's own ground (`MobileTabBar.swift` 133), standing in its last place while the bar's
+  words, chip and hairline are still on their way. That is worked out from what is drawn over what; the strip is not
+  seen by itself. So half of this fault is the shell's: the box's road through that place is the shelf's, the cover is
+  not.
+- **Why the bar runs over the hint: TRACED.** The bar moves with the keyboard from frame 4 on. The box's animation
+  shows its first step only in frame 10, and until then the hint stands at its old place while the bar's top goes from
+  784 to 698. The bar's words cross it with no ground of their own, which is why both can be read.
+- **SUSPECTED, and what would settle each.** *Whose hand moves the bar and the page's foot:* the white paper's lower
+  edge keeps to the bar's hairline in every frame though the shelf hands it its new height at once, so it looks as
+  though the keyboard's own pass lets the system animate the views it moves. OpenSwiftUI, an open re-implementation of
+  SwiftUI, has both behaviours leaned on here (the leftover animation, and a hosting view that lets the system's
+  animations through); it is not Apple's word. *Why the bar's ground does not ride with its words:* not found. The
+  next recorded tap settles the first for the box. The second is the shell's and is not needed here.
+
+**2. The design: the box opens once, in the room the keyboard has left it**
+
+*In one sentence:* the box stays one line on the page's foot until the room under it has stood still, then opens once,
+about a foot that does not move.
+
+- **What opens it, and when.** The shelf holds one new fact, the room the box is open in (`openIn`, a height; none at
+  rest). The caret alone no longer opens the box. The page's own size does: when it has changed since the caret came
+  and then stood still for a **beat of 30 ms**, the box opens in that size, over the same 0.18 s ease-out. The shelf
+  listens to no keyboard notice (P-4 is not touched), and no line of the shell's is needed.
+- **How that meets the keyboard's motion.** The place and the shape are parted. *The place* is the keyboard's: in the
+  pass that shrinks the page the box is still one line, so it moves as one rigid piece with the page's foot, which is
+  what the bar's words do in that pass and what they are seen to ride on. *The shape* is the shelf's: only the box's
+  top moves, by 208 pt here instead of 502. By the clip's own bar positions the box's foot then stays 40 pt above the
+  bar's hairline all the way, so the bar never crosses it. If the system does not carry the box in that pass
+  (SUSPECTED that it does), the box stands on the new foot at once and grows from there; the frame is still drawn in
+  every frame and never too tall.
+- **What the box is handed:** 84, 84, then its settled height, once. Books and writing add up to the region in every
+  pass.
+- **Settled, nothing changes.** Opened in the region as it is, the split is today's `.expanded` call with the same
+  arguments: the proportions, the six-line floor, the line cap and the field's height are the same numbers, at every
+  text size, the largest included. The line limit and the minimum height now change at the opening, not while the
+  field is taking the caret.
+- **No software keyboard.** The page never changes size, so after a **backstop of 500 ms** the box opens in the page
+  as it stands. On the simulator the caret comes before the room is taken by about 55 ms on a later tap, 116 to 140 as
+  a launch's first, and 199 as a boot's first.
+- **Reduce Motion.** The same rule with no animation: the box takes its settled shape in one step after the beat. Its
+  place still goes with the page's foot, as the bar and the page do; that is the system's keyboard moving, and the
+  shelf adds no travel of its own.
+- **The road back.** When the caret goes, by the model or by the system, the shape closes in the same pass, as today,
+  over the same 0.18 s about its standing foot; the page then grows and the one-line box goes down with it. On the
+  roads where the model lets go first (Open, Return, a page change) today's order is already this one (an Open's
+  record: 84 at 78.8 ms, the page back at 108.8). If the system ever gives the page back *before* the caret is
+  reported gone (not read yet), today's split would hand the box the whole page for a pass. The held room prevents it:
+  a box open in 380 pt keeps that height when the region grows, until the room has stood still again.
+- **Where it goes.** `MobileShelfLayout`: one more `split` that takes the room, over today's, and the pure rule for
+  how long to wait. `MobileShelfView`: two pieces of state, the split call, the animation's value, one `.onChange` and
+  one `.task(id:)`. `MobileQuickNoteBox`: one optional value, `isOpen`, left out by every other host, so its own
+  suite's box follows its caret as now. `MobileQuickNoteModel` is untouched, and so are `AppTiming.boxFocused` and the
+  probe's lines. The comments in these three files that say the caret opens the box are corrected in place.
+
+```swift
+// MobileShelfLayout — the pure half. `room` is the region the box was opened in; nil is at rest.
+static func split(region: CGFloat, bookRows: Int, extraRows: Int, openIn room: CGFloat?, lineHeight: CGFloat) -> Split {
+    guard let room else { return split(region: region, …, writing: .collapsed, …) }
+    let ruled = split(region: min(room, region), …, writing: .expanded, …)
+    return Split(booksHeight: region - ruled.writingHeight, writingHeight: ruled.writingHeight)
+}
+
+// MobileShelfView — inside the reader
+let openIn = quickNote.isFocused ? openedIn : nil
+…
+.animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: openIn)
+.onChange(of: quickNote.isFocused) { _, held in openedIn = nil; roomAtCaret = held ? region : nil }
+.task(id: Standing(held: quickNote.isFocused, region: region)) {
+    guard quickNote.isFocused, openedIn != region else { return }
+    try? await Task.sleep(for: MobileShelfLayout.wait(region: region, atCaret: roomAtCaret))   // the beat, or the backstop
+    if !Task.isCancelled { openedIn = region }
+}
+```
+
+**3. The alternatives weighed**
+
+- **Open in the pass that shrinks the page,** place and shape on one 0.18 s animation. Least code, and the frame would
+  never vanish. But the shelf's animation starts later than the bar's, so the bar would cross the box's foot for about
+  five frames, as it crosses the hint today; and under Reduce Motion the full-size box could be carried up through the
+  bar.
+- **Cut to the new foot, then grow** (the shelf goes on drawing the old room for one turn, then takes the new one in a
+  pass of its own). Nothing of the box would ever pass under the shell's strip. But a one-line box would change place
+  by 294 pt between two frames, which is not one motion, and it needs one more held fact. **This is the real rival:
+  ruling 1.**
+- **Open at the caret to a height that cannot be too tall** (the six-line floor, or the last keyboard's room
+  remembered). The box would answer sooner, but in two steps, or one way on the first tap and another on later ones.
+- **Take the height from the keyboard's notice.** Refused by P-4.
+- **Only animate the second change too.** Two animations on two clocks over 502 and 294 pt: the box would still be
+  sent the whole page's height first, which is the fault itself.
+- **No animation at all.** Honest and smallest. It loses the opening as a motion; it is kept as Reduce Motion's face.
+
+**4. The pin**
+
+- **The pin: the UI test's real keyboard, in a class of its own** (`MobileCaptureBoxRiseUITests`, on the shared case),
+  so the counting suite still judges no number. For each tap, from the probe's split series after the caret: *no
+  height is above the one it settles at, and no height is below the one before it.* **Red on today's tree by the lines
+  on file:** 542 then 248 and 586 then 292, in every tap on the box. Green on the fix: 84, 84, the settled height. It
+  is honest because the finger, the keyboard and the shell are all real, and the series is the height the shelf really
+  gave the box.
+- **Beside it, green on both trees:** with words in the box and the keyboard put away and called back, the words are
+  the same, and one typed letter lands at the end where the tap put the caret. This leg writes one short note into the
+  simulator's throwaway library.
+- **The way back, recorded and asserted on the fix:** no height above the settled one, none rising, 84 last. Whether
+  today's tree is red on it is not known, so it is not claimed as red-on-old.
+- **What the series cannot see** is the glass. The recorded tap covers that, measured the same way as the table above:
+  the frame drawn in every picture, its height never over 252, its foot against the bar's hairline.
+- **The hosted stand-in (ledger row 11): take the suite off the branch.** It fails itself because the field's caret
+  raises a real keyboard, and its counts have a better source. In its place, a small hosted suite over the shelf
+  alone, not gated: the model takes the caret, so no keyboard is asked for, and the window is made shorter and taller
+  by hand. It holds the same rule in ordinary runs, which never run the UI tests. It covers a tap with no keyboard at
+  all, the way back in both orders, and a caret set in the middle of a text left where it was. For that last one the
+  field itself must take the caret; the suites beside it do so in a window without a scene and see no keyboard, and
+  the new one listens for a keyboard and fails if one rises. The pure rule gets its own tests there. The three
+  existing suites are not touched.
+- **The revert:** the fix is committed first; then the hunk in `MobileShelfView.swift` alone is taken out (the split
+  reads `isFocused` again), named in LIVE STATUS before it starts, seen red, restored from the commit, seen green.
+
+**5. What of the mess is the shell's, and will still be on screen**
+
+- **The strip.** The bar's ground stands at 490 to 546 as soon as the page shrinks, about 0.4 s before the bar's words
+  reach it. The box rides up behind it. Worked out on the clip's own bar positions, at 60 pictures a second: the hint
+  is behind the strip for **one picture** in the empty library and **two** (partly) on a shelf of many books, and some
+  part of the box is behind it for about five. **So "the hint never drops out" cannot be promised whole from the shelf
+  if the box rides** (ruling 1).
+- **The bar's words, chip and hairline** rise with no ground of their own over the page's. With this design they no
+  longer cross the box.
+- **The page's foot** goes to its last place at once. All three pages are still built three times for a rise.
+
+**6. Risks, and what would make me stop**
+
+- **The system carries the box's parts differently** (the frame, the hint, the caret in the system's own text view).
+  They ride together in today's clip only under the shelf's animation. If the recorded tap shows them parting, I stop
+  and show it: the way out is ruling 1's other arm.
+- **A keyboard slower than the backstop.** If the room is taken more than 500 ms after the caret with the main thread
+  free, that one tap opens against the whole page first, as today. The slowest on file is 386 ms, to the announcement,
+  in a spoiled window; her phone's is not known.
+- **The first keyboard after a note's.** There the shell mends the page's foot a moment after the keyboard's pass
+  (`MobileKeyboardFloor`, 52 pt). The beat waits for the room to stand still, so the box should open once, a little
+  later. By reading only.
+- **The existing pins read by the clock.** They wait at least 0.8 s after the caret (40 turns of 20 ms); the box is
+  open by 0.68 s when no keyboard comes. They should pass unmodified. If one goes red I stop and say which, and I do
+  not touch it.
+- **One more run of the split and of the box's body a tap,** by reading. No store work, and no text layer is woken.
+- **I stop** if an existing pin has to move, if any line is needed in the shell's files, if the heights in the
+  recorded tap ever fall while rising, or if the settled numbers differ from today's by a point.
+
+Nothing here says the keyboard comes sooner. The box starts to open a beat after the room is taken instead of with the
+caret; the wait for the keyboard is the same.
+
+#### Where a ruling is wanted
+
+1. **Ride, or cut.** *Ride* (recommended): the box goes up on the bar and opens as it goes, one motion, and passes
+   behind the shell's strip for a few pictures; the strip is then shown to her as the shell's. *Cut:* the box never
+   meets the strip, and it changes place in one picture.
+2. **A hardware keyboard's half second.** With none on screen the box opens 0.5 s after the tap instead of at once.
+   *The backstop alone* (recommended: one rule, no listener). *Or* one keyboard notice as a signal ("announced, and
+   nothing was taken: open now"), which P-4 allows and which costs a listener.
+3. **The pin's home:** the UI class as the pin, the hosted tap suite off the branch, the small hosted shelf suite in
+   its place.
+4. **The two numbers,** 30 ms and 500 ms, PROVISIONAL. Neither is a product number she has ruled.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
