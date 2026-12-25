@@ -191,15 +191,22 @@ class CaptureBoxTapCase: XCTestCase {
     private(set) var tappedAt = Date.distantPast
 
     /// A tap with the app at rest before it and unwatched after it, then its
-    /// record.
-    func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
+    /// record. `finger` is a point in the field, from its top left corner, pressed in
+    /// place of the element's own tap, which leaves the caret before any words there.
+    func tapAndRead(
+        _ field: XCUIElement, at finger: CGVector? = nil, leg: String, number: Int
+    ) throws -> TapRecord {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the field is on the screen (\(leg), tap \(number))")
         XCTAssertEqual(app.keyboards.count, 0, "PREMISE: no keyboard is up before the tap (\(leg), tap \(number))")
         let before = try record()
         beforeTheTap = before
         pause(2)
         tappedAt = Date()
-        field.tap()
+        if let finger {
+            field.coordinate(withNormalizedOffset: .zero).withOffset(finger).tap()
+        } else {
+            field.tap()
+        }
         // No query in here: each one walks the app's whole tree on its main thread.
         pause(2.5)
         let tap = try record()

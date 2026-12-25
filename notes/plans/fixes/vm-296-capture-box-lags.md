@@ -3677,7 +3677,7 @@ launched. The proposal is by reading: the test code, the probe's, the mend's pri
 |---|---|
 | W1 · The pass, proposed | DONE (`92b99c0ec`), and ruled: §10.15's closing block, six rulings (`340a1cf61`), both of the proposal's questions accepted |
 | W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | WRITTEN, in the commit that flips this row; not compiled, not run (PENDING) |
-| W3 · `MobileCaptureBoxCaretUITests.swift` off the branch | DONE, in the same commit: one deleted file. Nothing but this record and the handoff names it, by a search of the test targets, the app, `Tools/` and the Xcode project |
+| W3 · `MobileCaptureBoxCaretUITests.swift` off the branch | DONE (`8ad5fc1c4`, whose message is wrong: it says it names the revert; it holds this deletion and these rows, and no revert was applied then): one deleted file. Nothing but this record and the handoff names it, by a search of the test targets, the app, `Tools/` and the Xcode project |
 | W4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | NOT STARTED: next, by §7's bullet for the sixth lead's takeover |
 | W5 · The turn's commands, "#### The stage turn, in order" | NOT STARTED |
 | W6 · The stage turn, by a fresh runner | NOT STARTED |

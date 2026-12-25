@@ -5,7 +5,7 @@
 //  **THE CAPTURE BOX OPENS IN ONE MOTION, WITH A REAL SOFTWARE KEYBOARD.** From its one
 //  line at rest to its settled place above the keyboard the box only ever grows toward
 //  the height it settles at, and with the keyboard put away it only ever shrinks back.
-//  Her words stand through it, and the caret is where today's box puts it.
+//  Her words stand through it, and the caret stays where the finger put it.
 //
 //  WHAT IS JUDGED: the heights the shelf gave the box, in the order it gave them, from
 //  the field's taking the caret to rest (`MobileTapProbe`'s `shelfSplit` runs). A box
@@ -22,7 +22,7 @@
 //  whose shared case it builds on. WHAT IT WRITES: one short note, into the simulator's
 //  throwaway library. The rule by itself, and the shelf's side of it without a keyboard,
 //  are `MobileShelfOpeningTests`' in the phone's unit target. The record:
-//  `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9 and §10.10.
+//  `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9, §10.10 and §10.16.
 //
 
 import XCTest
@@ -36,13 +36,16 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
     private static let anOpening: Double = 100
     /// Under this, two heights are one.
     private static let hair: Double = 0.5
-    /// "Kept." with a letter typed after a tap past its end in the folded box: the caret
-    /// stands BEFORE her words. This is where today's box leaves it, not where a writer
-    /// would want it, and it is held so that the opening is seen to change nothing of it.
-    /// **What it cannot see:** an opening that throws the caret to the start, since it
-    /// stands there already. `MobileShelfOpeningTests` holds that, with a caret set in the
-    /// middle of a text. The record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.13.
-    private static let aLetterTypedNext = "xKept."
+    /// Her words here, closed with a stop so the keyboard offers nothing to finish them with.
+    private static let herWords = "one two three."
+    /// A finger on "two", from the field's top left corner. It is as far from the word's
+    /// middle as from the middle of the space after it, about 8 pt, so a hair in the type
+    /// cannot change which edge of a word the caret takes.
+    private static let onTwo = CGVector(dx: 52, dy: 11)
+    /// The next letter, typed where that finger puts the caret. A caret thrown to the start
+    /// gives "xone two three."; one thrown to the end, or left where the typing ended,
+    /// gives "one two three.x".
+    private static let aLetterAtTheFinger = "one twox three."
 
     func testTheBoxOnlyGrowsTowardTheHeightItSettlesAt() throws {
         continueAfterFailure = false
@@ -76,24 +79,28 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
 
         _ = try tapAndRead(box, leg: "words", number: 1)
         passKeyboardCard()
-        // Short, so the box's middle, where the finger lands next, is past its end; closed
-        // with a stop, so the keyboard offers nothing to finish it with.
-        box.typeText("Kept.")
+        box.typeText(Self.herWords)
         // The note is made a second after the first letter, its words written half a second after the last.
         pause(2)
-        XCTAssertEqual(words(in: box), "Kept.", "PREMISE: the box holds what was typed")
+        XCTAssertEqual(words(in: box), Self.herWords, "PREMISE: the box holds what was typed")
 
-        _ = try putAwayAndRead(leg: "words-back", number: 1)
-        XCTAssertEqual(words(in: box), "Kept.", "the box folds with her words in it")
+        let back = try putAwayAndRead(leg: "words-back", number: 1)
+        let folded = try XCTUnwrap(heights(back, from: 0, "words-back", 1).last,
+                                   "INCONCLUSIVE: no height was read as the box folded")
+        XCTAssertEqual(words(in: box), Self.herWords, "the box folds with her words in it")
 
-        let again = try tapAndRead(box, leg: "words", number: 2)
+        let again = try tapAndRead(box, at: Self.onTwo, leg: "words", number: 2)
         report("words", 2, again)
-        _ = heights(again, from: again.moments["caret"] ?? 0, "words", 2)
-        XCTAssertEqual(words(in: box), "Kept.", "opening the box changes none of her words")
+        // The way up is the other test's to judge. Here the box has only to have opened:
+        // without an opening, a caret at the finger shows nothing.
+        let opened = try XCTUnwrap(heights(again, from: again.moments["caret"] ?? 0, "words", 2).last,
+                                   "INCONCLUSIVE: no height was read after the press")
+        XCTAssertGreaterThan(opened, folded + Self.anOpening, "PREMISE: the box opened after the press")
+        XCTAssertEqual(words(in: box), Self.herWords, "opening the box changes none of her words")
         box.typeText("x")
         pause(1)
-        XCTAssertEqual(words(in: box), Self.aLetterTypedNext,
-                       "the next letter lands where today's box leaves the caret after this tap")
+        XCTAssertEqual(words(in: box), Self.aLetterAtTheFinger,
+                       "the next letter lands at the finger, after the opening its press set off")
 
         // A page change files the note.
         goTab("Library")
