@@ -1924,17 +1924,17 @@ The road HOLDS if every context in which a real fire site can run goes on. If on
 
 #### Session B1a, the builder's record
 
-**Part 1 is a writing part and one build. Nothing of this session has run on a simulator.**
+**NOT DONE: turn 2, the three-way run (piece 1). It waits for its own go.** Part 1 was a writing part and one build; turn 1, the stop's check, is run and its results are at the end of this section.
 
 *Amended by the orchestrator, two turns (told to this session on 2026-12-24, noted here 2026-12-24 19:43):* the simulator work is two turns and not one, each with its own READY, its own claim and its own boot. Turn 1 is piece 2's check: 15 minutes, two minutes of settle after the boot because nothing in it is timed. Turn 2 is piece 1's hosted run: 25 minutes, with the five-minute settle. Each script ends with the device shut down by its id and has its own halt list.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-24 19:43)
 
 - Reading: DONE, in the brief's order.
-- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. PENDING: turn 1, below.
+- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. RAN ON A SIMULATOR (2026-12-24 20:03): the app goes on past the stop at each of the four places a real fire site was found to stand in, and ends at the two where none was ("Turn (c), results"). PENDING: that the handler tells the real sentences apart (`MeasuringStopTests`, turn 2).
 - Piece 1, the three-way run: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringListening.swift` and the hosted suite `VariorumMobileTests/MeasuringListeningTests.swift`. PENDING: turn 2, below.
 - The build and the product read: DONE, below.
-- The scripts of the two turns: WRITTEN below; the scan and the stop's step tried on made-up text and made-up launches; no simulator has met them.
+- The scripts of the two turns: WRITTEN below. Turn 1's has run as written. Turn 2's has met no simulator.
 
 **The build.** Two, both `** TEST BUILD SUCCEEDED **`, exit 0: 19:47:04 to 19:49:11 of the tree at `15e84d7e0`, and, after a change of a few lines, 19:50:47 to 19:51:23 of the tree at `bbe7ad293`, which is the product of both turns. No compile error in either and no warning in a file of this session's. One other build ran on the machine at each start. The line, from `App/Variorum/`:
 `nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
@@ -2134,7 +2134,7 @@ rigfile() {
 down() { xcrun simctl shutdown $U; xcrun simctl list devices booted; state; now }
 ```
 
-#### Turn 1 — the stop's check (15 minutes; commands only, not run)
+#### Turn 1 — the stop's check (15 minutes; RUN as written, "Turn (c), results")
 
 Every block is one command, `TURN=1 zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1a.zsh`. Two minutes of settle, because nothing is timed; they are also the scan's control.
 
@@ -2163,6 +2163,40 @@ The same start, with `TURN=2`.
 5. `down`, a command of its own.
 
 *What halts it:* `up`'s three; a zero-executed run after one fresh boot (with its five minutes) and one retry; any system prompt. A red is read, not retried. *What it leaves:* the app with its test bundle over the first turn's, the library untouched, the rig file in the app's Documents folder; two result bundles and two logs in the evidence folder.
+
+#### Turn (c), results: turn 1, the stop's check (2026-12-24, 19:58:30 to 20:02:56; written 2026-12-24 20:03)
+
+On `b-phone-measure` alone, by its id, booted with no window; no test framework, no picture, no press. The six steps ran as written, each its own command; no halt. The product is the one read above, built from `bbe7ad293`. **At the end the device reads `(Shutdown)`, 0 booted.** The load on the Mac was 173 at the end of the settle and 34 at the end of the turn: nothing in the turn was timed, and no launch came near its limit (each reached its root within two seconds).
+
+| Place | Verdict | The app's own words when it fired |
+|---|---|---|
+| `timer`, a callback on the main thread | **GOES ON,** the stop counted (20:01:58) | "a task is running false, the handler bound at the start reaches here true"; "the app is still running; stops counted 1" |
+| `task`, a task made from such a callback | **GOES ON,** counted (20:02:04) | "a task is running true, … reaches here true"; "still running; stops counted 1" |
+| `screen`, SwiftUI's own `.task` | **GOES ON,** counted (20:02:11) | the same |
+| `delivery`, a database observation's delivery in a task group inside `.task` | **GOES ON,** counted (20:02:17) | the same |
+| `detached`, a detached task that hops to the main actor | **THE APP ENDED AT THE STOP** (20:02:24) | "a task is running true, … reaches here **false**"; then "Fatal error: the stop's own check, from detached" |
+| `offMain`, a main-actor task made on another thread | **THE APP ENDED AT THE STOP** (20:02:29) | the same, "from offMain" |
+
+Each stop that was passed wrote its loud line, for instance "STOP: editor stop 1, passed: "the stop's own check, from timer", at VariorumMobile/MeasuringRehearsal.swift:145; so far: desync recovery 0, identity audit 0, other 1".
+
+**What it says of the road.** By the brief's rule (every place a real fire site can stand in goes on) it holds for every place found in the app's code: the listing above puts each real road in one of the first four, and none in the last two. What the two deaths show is the edge: code that stands in a task made off the main thread, or detached, does not have the handler, and says so itself before it fires. The one thing left open is what the code cannot answer, whether iOS ever changes the text from such a task of its own; no key was typed in this turn.
+
+*The first launch and the scans.* `one`: "root: words card" and "fence: up" within two seconds, ended with the card up (20:01:23 launched, gone by 20:01:26). Both scans, status 0:
+
+| Scan | Runs of TWELVE or more, whole turn (the stopping number) | Six or more: while a card was up | elsewhere in the turn | in the control | Longest run: turn, control | Entries read, unreadable |
+|---|---|---|---|---|---|---|
+| after the first launch, 20:01:47 | **0** | 17 | 4 | 174 | 6, 7 | 499,931, 0 |
+| over the whole turn, 20:02:50 | **0** | 17 | 29 | 180 | 6, 7 | 528,838, 0 |
+
+Twelve or more in the control: 0 both times. The control is the settle, 19:59:10 to the first launch, when no card was ever up. The two readings of that one stretch differ by six runs; why is not known. D-19's limits hold: a zero is "no sign", never "shown absent".
+
+*The fence.* Up, with the launch's own check refused, in each of the seven launches; requests of the app's refused: 0; no STOP but the four editor stops above. The six launches after the first went straight to the shell.
+
+*Crash reports on the Mac,* two, one for each place that ended the app, both written at 20:02:32: `VariorumMobile-2026-12-24-200232.ips` (`detached`, captured 20:02:24) and `VariorumMobile-2026-12-24-200232.000.ips` (`offMain`, captured 20:02:29). A third report came from this device and not from this app: iOS's own `SettingsSearchReindexService`, at 20:00:40, during the settle. Whether any window or dialog stood on the Mac's screen was not looked at by this session.
+
+*Said once, about the script:* its limit for a launch to reach its root is 60 rounds of half a second, about 30 seconds, where the brief says 60 seconds. It was never met.
+
+*What the device holds, shut down:* this app, one made-up library with one empty made-up note, its two keychain rows, its log.
 
 ## 5. Ledger
 
