@@ -5,7 +5,21 @@ Run ticket: VX-1397 · Members (its sub-issues): VX-582, VX-328, VX-1435 · Bran
 
 ## FOR A LATER READER
 
-*(Written at the closeout. Until then the run is open and a successor reads this file whole.)*
+*(Written 2026-12-24 at a handoff inside the still-open run, from the facts settled so far; the closeout rewrites it. Everything below this section is the run's working record.)*
+
+**What this run is.** Two notes side by side in one window jump when the active side changes (VX-582), and a surface wider than its pane draws outside it (VX-328, which turned out to be a class). A third member joined by her ruling: the released app freezes when a note beside a second note is put into Read ▸ read ▸ pages (VX-1435).
+
+**The mechanism of the jump, as settled (batch 0, measured).** Only the active pane of the key window mounted the real note view; every other pane was swapped for a read view under a thin name line (`RootView.paneDetail`, forking on `PaneMount.kind`). So a change of pane rebuilt both panes: the first line moved 47 pt (53 in Study), the page she left went to the top of its note, the selection, Find and text undo were lost, and Read, Lenses, Compare and Blocks came back at the top. With both panes kept mounted and nothing else changed, every one of those held.
+
+**What is ruled.** (1) *The build shape* ("THE ARCHITECT'S RULING on Batch 0's proposal"): each pane keeps its surface; what moves is which one is LIVE. `PaneMount.Kind` has `.waiting`; one verdict is delivered once per pane; registration, the keyboard, the global slots and the live ring follow the verdict, never mounting. P3 is read as kept on two pinned conditions: exactly one surface accepts edits, and a waiting pane's cost does not grow with its note (the typing-cost measurement is owed before U1b closes). Windows stay as they are in this run. (2) *What stands over a waiting page* (its own ruling section): what is part of the pane's layout stays; an act in progress ends as today; a right press wakes the pane. (3) *VX-1435's fix* ("THE ARCHITECT'S RULING at batch V1435's gate"): a side column's width is decided from the width its row is OFFERED.
+
+**Her rulings.** R-1397-1 (2026-12-24): VX-1435's fix is in this run and ships with 1.8. Open with her, each going ahead PROVISIONALLY on the orchestrator's recommendation: what a surface too wide for its pane does (cut at the pane's edge and say so); windows and the quick note (VX-1401: not in this run); a drag from one note into the note beside it (stays refused; a ticket is owed). Provisional calls to show her on the Debug app: P-1397-1 the active pane's sign (the waiting header in muted ink), P-1397-2 a click on a word in the waiting pane puts the caret there, P-1397-5 a right press wakes the pane.
+
+**What is built** (one pointer each). *U1a, the plumbing, nothing visible:* the structural latch per note (`Surface/StructuralFlight.swift`, on the note's `AutosaveCoordinator`); the verdict (`Workspace/WorkspaceNavigation.swift`, `Workspace/PaneLiveness.swift`); an editor's claims (`Features/Editor/EditorPaneClaims.swift`); the authority's hold (`Surface/PaneTextAuthority.swift`). The flag `WorkspaceModel.keepsWaitingSurfaces` is still false in the app. *V1435:* `Core/Views/SideColumn.swift`.
+
+**The evidence that matters** (the look file, `vx-1397-orchestrator-look.md`, by section): batch 0's measured table (the record, batch 0, part A); U1a — all 431 types of its list green in front, every behaviour pin red under a revert (section 11); V1435 — the loop measured in the shell and the pins red by name on today's code with the run ending by itself (section 14), the twelve timed types green on the fix (section 13), the orchestrator's walk with no freeze in either surface (section 15).
+
+**Open items.** U1b (the flip, every mode; its brief is final), then U2, U3, the review ladder over the whole diff, the closeout. Owned remainders: two guards of U1a with no pin of their own, and a block dropped on a waiting Compare board (both in U1b's brief); the closeout's list from V1435 (a SurfaceContracts line for the side column's width, three SwiftUI facts for TEXTKIT2_NOTES, a stale comment in `BookMastheadTitleLine.swift`); tickets filed by the run: VX-1401, VX-1402, VX-1403, VX-1435 (a member).
 
 ## Resume (for a fresh orchestrator session)
 
