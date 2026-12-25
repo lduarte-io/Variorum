@@ -754,7 +754,13 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - The product, read: DONE, in "S0" below. R-A6's agreed proof: DONE, there too.
 - So pieces 1 to 4 above are no longer uncompiled. What each still owes is what only a run can show: A1 to A6 and A8. A7 holds (the check below).
 - A limit given with this part and kept from here on: under a simulator device's data folder nothing is opened, queried or copied except on `b-phone-measure`, and there only a copy is opened. S1 and S2 are changed to it.
-- Next: the turn (S1, from Block 3), when it is given.
+
+**Part 3, the stand-in's build and two answers for the first turn** (last written 2026-12-24 17:00; one build place, used once: no boot, no install, no launch, no test)
+
+- THE STAND-IN IS BUILT. `** BUILD SUCCEEDED **`, exit 0, one build, started 16:49:17 and ended 16:55:38, of `a5b970bd1` in the second worktree, whose tracked files are unchanged after it (`git status --short` prints nothing). Its product is read in "S0b". It is the one Release build this session makes.
+- S1 answers the stage coordinator's two questions: "THE WORDS ARE IN NO LOG" and "A STOP IS SEEN WITHOUT A PICTURE". The helpers were tried with the simulator command stubbed out and on made-up words; no simulator has met them.
+- CHANGED in S1 and S2 by this part: a launch in which the words card can be up no longer mirrors the system's log into its file; nothing erases a device but the one erase R-A10 allows; every step goes on only through a gate; every launch names its app by identifier.
+- Next: the first turn, from S1's Block 3, when it is opened.
 
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
@@ -850,20 +856,104 @@ Here all of it is in `VariorumMobile.debug.dylib`, where a Debug build keeps its
 
 *R-A6's agreed proof, both halves.* The target's settings, read with `-showBuildSettings`: Debug has `SWIFT_ACTIVE_COMPILATION_CONDITIONS = MEASURING_BUILD DEBUG` and D-3's other four values; Release has no such setting at all, and `io.lduarte.VariorumMobile`, `Variorum`, `VariorumMobile.entitlements` and `AppIcon`, untouched. And of the one file: `xcrun swiftc -typecheck VariorumMobile/Measuring/MeasuringOnly.swift` fails, exit 1, with "error: This branch builds only the measuring app: use -configuration Debug"; with `-D MEASURING_BUILD` it passes, exit 0, in silence. No Release build was made.
 
+#### S0b — the stand-in's product, read (from the product itself, installed nowhere)
+
+The line, run once from `App/Variorum/` of the second worktree: `nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Release -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the second worktree>/App/Variorum/DerivedData/vm297-standin`. Its log, `standin-build.log`, is in that folder, and `** BUILD SUCCEEDED **` is on its line 3266.
+
+| What | As read |
+|---|---|
+| `CFBundleIdentifier` | `io.lduarte.VariorumMobile` |
+| Display name | `Variorum`; icon `AppIcon` |
+| Version and build | `1.0` and `1` |
+| Bundle name and program name | `VariorumMobile` and `VariorumMobile`: the same two as the measuring app's |
+| Keychain groups, in order | 1. `384925MZJ6.io.lduarte.VariorumMobile` 2. `384925MZJ6.io.lduarte.Variorum.shared` |
+| Application identifier | `384925MZJ6.io.lduarte.VariorumMobile` |
+| Architectures | `x86_64 arm64`, the same entitlement bytes in both |
+| Signature | ad hoc, no team, no identity |
+| Measuring code | none: no symbol of `MeasuringFence`, `MeasuringStart`, `MeasuringMark` or `MeasuringRehearsal`, no `measuring-self-check`; neither `-DDEBUG` nor `-DMEASURING_BUILD` anywhere in its log |
+
+Read the way S0 reads the measuring product (`plutil` on `Info.plist`; `lipo`, `segedit` and `plutil` for the entitlements embedded in the program), with S0's limit: a simulator product shows what the project gives the app, not what a signature carries. The two groups in that order are the ones read from the build that is on the author's phone (D-2, settled). The build folder is 2.1 GB; 54 GB were free on the disk after it (16:57).
+
 #### S1 — the script of the first simulator turn (A1 to A4, A6 to A8; commands only, none of it run)
 
 Blocks 1 and 2 are DONE (Part 2 and S0). Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
 
-**The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records.
+**The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records. The app is found by its identifier and by the process id its own launch printed, never by name (D-14).
+
+**THE WORDS ARE IN NO LOG** (for the READY)
+
+*What the code writes, read over the whole road from the making of the words to the card.* Nothing of this app writes a word of them, or the list, to any log. `SystemIDsLeaf.mintWords` makes them and logs nothing. `createLibrary` logs one line, "create library:", with eight characters of the key's fingerprint, and hands the words back in a value whose printed form is "words redacted". The open road logs "road: created", which is counts and eight-character names, and carries the words in `OnceShownWords`, whose printed form is "OnceShownWords(redacted)". If the creation fails it logs the error; the one error that names a word is about a word that is not on the list, which a minted word always is. `LibraryWordsCardModel` and the phone's card log nothing. `MeasuringLog` writes the root's name, "words card", and nothing of the card. No `print`, `NSLog`, `os_log` or signpost on that road carries them.
+
+*What the code cannot answer for* is the system's own frameworks, which draw the card. In the system's log the frameworks as a rule mask an app's own text as private; mirrored into a file by `OS_ACTIVITY_DT_MODE`, as an attached debugger does it, it may not be. So a launch in which the card can be up (`first`) does not mirror, and its file holds the build's own few lines only.
+
+*The one line, run right after the first launch is ended and before anything else is read, and again at the turn's end:*
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh; wordcount one 'root: words card'
+```
+
+It prints ONE NUMBER, expected 0. It reads the simulator's own log with the simulator's own tool, every process and every level kept, from memory through a pipe, and the launches' files; it writes nothing, and no word is printed, kept or named. It counts the places where six or more different words of the recovery list (`Sources/VariorumCore/Resources/bip39-english.txt`) stand one after another in what one process logged, whatever stands between them that is not a letter, across lines too. Six is one column of the card. Stretches that were already logged before the first launch are left out: no words existed then. It also asks that the log hold the launch's own "root: words card"; if it does not, it says the scan did not cover the launch, and that is not a zero.
+
+*It catches* the twelve, or a column of six, in one line, in a list, numbered, in capitals, one word to a line from one process, and in the launches' files. *It misses* five words or fewer; a word in the middle of a sentence, line by line; anything encoded or cut up; anything masked, which the log does not hold either; and lines the system did not keep. It says nothing of pictures: that is Block 4's look at `SplashBoard`. *Tried* on made-up words, never on a library's: the first six shapes print 1, ordinary lines, five words and words inside sentences print 0, a log without the launch is refused, and a planted run stops the script; and on this Mac's own log, twice, half a minute counted against the minute and a half before it, it printed 0. An ordinary simulator's log has not been through it: a false alarm is possible, and stops the script like a true one.
+
+*If the number is not 0:* the script stops there. Nothing is looked at to find out why, because looking would print it; what to do is the orchestrator's.
+
+**A STOP IS SEEN WITHOUT A PICTURE** (for the READY)
+
+Every launch goes through `gate`, which reads the build's own lines, once a second for 60 seconds, and goes on only when BOTH are there: "fence: up; it refused the launch's own check", and the root that launch is meant to reach ("words card" for the first, "shell" for the rest).
+
+| What happened | What shows it |
+|---|---|
+| The app ended by itself | its process id is gone, and the last "root:" line is not the one due |
+| It hangs on the opening frame | the process lives and the last line is still "root: opening" after 60 seconds; with no line at all, it never got to its own start |
+| It landed on a failure face | "root: open failed", "library missing", "lobby" or "interlude"; or "root: words card" in a launch that was due the shell |
+| The fence is not up | "STOP: fence: NOT UP", at once; or no "fence:" line by the time the root has come and the 60 seconds have run |
+
+*What the script does then:* it prints HALT, which launch and why, the lines it has, and the names of any new crash reports (a name says `VariorumMobile` for either app); it ends the measuring app by its identifier; and it goes no further. It takes no picture, opens nothing, and erases nothing. The device stays up as it is, and what comes next is the orchestrator's word. *Tried* with the simulator command stubbed out: the first launch as it should be passes, and seven others (ended, hung, silent, a failure face, the card where the shell was due, the fence down, the fence silent) each stop with their own sentence.
 
 **Block 0 — the names** (any time; it computes nothing)
 
 ```zsh
 cd ~/dev/variorum-vm-297/App/Variorum && mkdir -p DerivedData/vm-297-evidence/turn-1
+cat > DerivedData/vm-297-evidence/words.py <<'WORDS'
+# Prints ONE NUMBER: how many times a run of the recovery list's words was logged. It never prints, keeps or names a word.
+# words.py <the word list> <when the card could first be up> <a line the log must hold> [files...]   the log on stdin, as ndjson
+import json, re, sys
+RUN = 6                                                    # one column of the card
+known = set(open(sys.argv[1], encoding="utf-8").read().split())
+since, witness, files = sys.argv[2], sys.argv[3], sys.argv[4:]
+before, after, seen = {}, {}, False
+for line in sys.stdin:
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        continue
+    said, when = entry.get("eventMessage"), entry.get("timestamp", "")[:19]
+    if said is None:
+        continue
+    (after if when >= since else before).setdefault(entry.get("processID"), []).append(said)
+    seen = seen or (when >= since and witness in said)
+for name in files:
+    text = open(name, encoding="utf-8", errors="replace").read()
+    after[name] = [re.sub(r"(?m)^\d{4}-\d\d-\d\d \S+ \S+\[[^\]]*\] (?:\[[^\]]*\] )?", "", text)]
+def runs(said):                                            # each run of list words, as its stretches of RUN different ones
+    run = []
+    for word in re.findall(r"[a-z]+", "\n".join(said).lower()) + [""]:
+        if word in known:
+            run.append(word)
+            continue
+        stretches = {tuple(run[i:i + RUN]) for i in range(len(run) - RUN + 1) if len(set(run[i:i + RUN])) == RUN}
+        if stretches:
+            yield stretches
+        run = []
+innocent = {s for said in before.values() for run in runs(said) for s in run}      # logged before any card: not its words
+print(sum(not run <= innocent for said in after.values() for run in runs(said)))
+sys.exit(0 if seen else 3)                                 # 3: the log did not hold the launch, so the number says nothing
+WORDS
 cat > DerivedData/vm-297-evidence/names.zsh <<'NAMES'
 cd ~/dev/variorum-vm-297/App/Variorum
 DD=$PWD/DerivedData/vm297-measure
-E=$PWD/DerivedData/vm-297-evidence/turn-1; mkdir -p $E
+V=$PWD/DerivedData/vm-297-evidence; E=$V/turn-1; mkdir -p $E
 BUILT=$DD/Build/Products/Debug-iphonesimulator/VariorumMobile.app
 APP=io.lduarte.VariorumMeasuring
 U=$(xcrun simctl list devices | sed -n 's/.*b-phone-measure (\([0-9A-F-]*\)).*/\1/p')
@@ -871,19 +961,45 @@ U=$(xcrun simctl list devices | sed -n 's/.*b-phone-measure (\([0-9A-F-]*\)).*/\
 KC=~/Library/Developer/CoreSimulator/Devices/$U/data/Library/Keychains
 # take <path> <name>: a COPY, dates kept. Nothing opens a file in the device's own folder; what is read is read here.
 take() { mkdir -p $E/copies; rm -rf $E/copies/$2; cp -Rp $1 $E/copies/$2 }
-# begin <launch> [arguments]: launches the app; its lines go to <launch>.err, its process id to <launch>.pid
-begin() {
-  date; rm -f $E/$1.err $E/$1.out $E/$1.pid
-  SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES xcrun simctl launch --stdout=$E/$1.out --stderr=$E/$1.err $U $APP ${@:2} \
-    | tee $E/$1.launch
-  sed 's/.*: //' $E/$1.launch > $E/$1.pid
+# open-app <identifier> <mirror or nothing> <launch> [arguments]: launches THAT identifier; keeps when, and its process id
+open-app() {
+  local id=$1 name=$3; local -a mirror; [[ -n $2 ]] && mirror=($2); shift 3
+  rm -f $E/$name.err $E/$name.out $E/$name.pid; date '+%Y-%m-%d %H:%M:%S' | tee $E/$name.at
+  env $mirror xcrun simctl launch --stdout=$E/$name.out --stderr=$E/$name.err $U $id "$@" | sed 's/.*: //' > $E/$name.pid
+  print "$name: $id, process $(<$E/$name.pid)"
 }
-# seen <launch> <words> [seconds]: waits for a line, and says so when it does not come
+# first: a launch in which the words card can be up. The system's log is NOT mirrored into its file.
+first() { open-app $APP "" "$@" }
+# begin: every other launch. The system's log lines of the app go to its file too.
+begin() { open-app $APP SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES "$@" }
+finish() { xcrun simctl terminate $U $APP; date }
+lines() { grep -nE 'measuring: |\] road: |Fatal error' $E/$1.err | cut -c1-260 }
+# halt <launch> <why>: says why, ends the measuring app, and stops there. No capture, and nothing erased.
+halt() {
+  print "HALT in $1: $2"; date; lines $1
+  ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep '^VariorumMobile' | head -2
+  xcrun simctl terminate $U $APP 2>/dev/null; print "nothing captured, nothing erased; the device stays up as it is"
+}
+# gate <launch> <root> [seconds]: goes on only when the fence has passed its check AND the app's root is <root>
+gate() {
+  local i last pid=$(<$E/$1.pid)
+  for i in {1..${3:-60}}; do
+    last=$(grep -oE '^measuring: root: .*' $E/$1.err 2>/dev/null | tail -1); last=${last#measuring: root: }
+    if grep -qF 'measuring: STOP: ' $E/$1.err 2>/dev/null; then halt $1 "the build itself said STOP"; return 1; fi
+    if ! kill -0 $pid 2>/dev/null; then halt $1 "the app ended by itself; its last root was '${last:-none}'"; return 1; fi
+    if [[ $last == $2 ]]; then grep -qF 'measuring: fence: up' $E/$1.err && { date; return 0 }
+    elif [[ -n $last && $last != opening ]]; then halt $1 "the root is '$last' and not '$2'"; return 1; fi
+    sleep 1
+  done
+  if [[ $last == $2 ]]; then halt $1 "the fence never said it passed its check"
+  else halt $1 "still at '${last:-no line at all}' after ${3:-60} seconds"; fi
+  return 1
+}
+# seen <launch> <words> [seconds]: waits for one more line of a launch that has passed its gate
 seen() {
   local i; for i in {1..${3:-60}}; do grep -qF -- "$2" $E/$1.err 2>/dev/null && { date; return 0 }; sleep 1; done
-  print "NOT SEEN in $1: $2"; date; return 1
+  halt $1 "'$2' was not seen"; return 1
 }
-lines() { grep -nE 'measuring: |\] road: |STOP: ' $E/$1.err | cut -c1-260 }
 # picture <launch> <file>: refuses unless that launch reached the shell and never showed the words card
 picture() {
   if grep -qF 'measuring: root: shell' $E/$1.err && ! grep -qF 'words card' $E/$1.err; then
@@ -892,7 +1008,17 @@ picture() {
     print "NO PICTURE: $1 did not reach the shell, or the words card was up"; return 1
   fi
 }
-finish() { xcrun simctl terminate $U $APP; date }
+# wordcount <launch> <a line the log must hold>: ONE NUMBER, from that launch on; expected 0, and anything else is a failure
+wordcount() {
+  local n s
+  n=$(xcrun simctl spawn $U log show --last 60m --info --debug --style ndjson 2>/dev/null | python3 -I $V/words.py ~/dev/variorum-vm-297/Sources/VariorumCore/Resources/bip39-english.txt "$(<$E/$1.at)" "$2" $E/*.err(N) $E/*.out(N)); s=$?
+  print -r -- $n; (( s == 0 )) || { print "the scan did not cover the launch: that is NOT a zero"; return 3 }
+  [[ $n == 0 ]]
+}
+# road <launch>: that process's own "road:" line from the system's log, for a launch whose file does not mirror it
+road() {
+  xcrun simctl spawn $U log show --start "$(<$E/$1.at)" --style compact --predicate "processID == $(<$E/$1.pid) AND subsystem == \"io.lduarte.Variorum\"" 2>/dev/null | grep -oE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' | tee $E/$1.road
+}
 NAMES
 ```
 
@@ -913,28 +1039,31 @@ xcrun simctl spawn $U defaults write com.apple.keyboard.preferences DidShowConti
 date; sleep 300; uptime
 ```
 
-`simctl boot` opens no window; nothing here opens the app that draws them (Device Hub in this Xcode). If that app is already running it may draw this device by itself: stop, and say so to the orchestrator; it is not this session's to quit. `scutil --proxy` must show no `HTTPSEnable : 1` and no proxy script (T6). A load in double figures after the five minutes: wait, and read it again.
+`simctl boot` opens no window; nothing here opens the app that draws them (Device Hub in this Xcode). If that app is already running it may draw this device by itself: stop, and say so to the orchestrator; it is not this session's to quit. No test framework runs in this turn (R-A11). `scutil --proxy` must show no `HTTPSEnable : 1` and no proxy script (T6). A load in double figures after the five minutes: wait, and read it again.
 
 **Block 4 — the first launch, ended while the words card is up; the second, to the shell** (R-A5)
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 xcrun simctl install $U $BUILT && xcrun simctl listapps $U | grep -A12 $APP | grep -E 'CFBundle(DisplayName|Identifier)'
-begin one; seen one 'measuring: root: words card'; finish
-lines one
-DATA=$(xcrun simctl get_app_container $U $APP data)
-find $DATA/Library/SplashBoard -type f -exec stat -f '%Sm %z %N' {} + 2>/dev/null | sed "s|$DATA/||"
+first one; gate one 'words card' || exit 1
+finish; sleep 5; wordcount one 'root: words card' || exit 1
 ```
-
-Shows, in `one`: "root: opening"; "road: created …"; "root: words card"; never "start: …" and never "root: shell". The app is ended by its identifier on this device alone. Then:
-
-- *What ends the block.* If "words card" is not seen in 60 seconds, end the app, take no picture, read the lines, stop.
-- *What iOS may have kept.* iOS keeps a picture of an app it sends to the background, under `Library/SplashBoard/Snapshots`. Nothing here sends the app there, so only the folder named `{DEFAULT GROUP}` (launch screens) is expected. The command lists names, sizes and times; no file of it is ever opened. A folder named `sceneID:…` dated inside this launch would mean iOS had kept a picture of that screen: stop, erase this device (`xcrun simctl shutdown $U; xcrun simctl erase $U`), and report.
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-begin two -MeasuringNote; seen two 'measuring: root: shell' && seen two 'measuring: note: '; lines two
-sleep 5; picture two a1-shell; lsof -nP -a -p $(<$E/two.pid) -i; echo "sockets above, if any"
+lines one; road one; DATA=$(xcrun simctl get_app_container $U $APP data)
+find $DATA/Library/SplashBoard -type f -exec stat -f '%Sm %z %N' {} + 2>/dev/null | sed "s|$DATA/||"
+```
+
+The second of these is run only if the first printed a single 0. Shows, in `one`: "root: opening"; "fence: up"; "root: words card"; never "start: …" and never "root: shell"; and "road: created", from the system's log.
+
+*What iOS may have kept.* iOS keeps a picture of an app it sends to the background, under `Library/SplashBoard/Snapshots`. Nothing here sends the app there, so only the folder named `{DEFAULT GROUP}` (launch screens) is expected. The command lists names, sizes and times; no file of it is ever opened. A folder named `sceneID:…` dated inside this launch would mean iOS had kept a picture of that screen: stop and say so. Erasing the device is then the orchestrator's word, not the script's.
+
+```zsh
+source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
+begin two -MeasuringNote; gate two shell && seen two 'measuring: note: ' || exit 1
+lines two; sleep 5; picture two a1-shell; lsof -nP -a -p $(<$E/two.pid) -i; echo "sockets above, if any"
 ```
 
 "root: shell" is how the shell is known to be up without a picture: the line is written when the app's root leaves every earlier screen for it.
@@ -954,7 +1083,7 @@ sqlite3 $E/copies/store.sqlite 'select count(*) from sqlite_master'; rm -r $E/co
 
 | Line | Shown by |
 |---|---|
-| A1, it launches, makes a library and reaches the shell | "road: created" in `one`, "road: opened" and "root: shell" in `two`, and `a1-shell.png` |
+| A1, it launches, makes a library and reaches the shell | "road: created" for `one`, "road: opened" and "root: shell" in `two`, and `a1-shell.png` |
 | A1, D-4 (b) | in `two`, "start: the database and the owner identity are installed" stands above "root: shell"; no screen of the app's proper is made before "shell" |
 | A1, no dependency fault | the second `grep` prints nothing |
 | A1, no second store | `Application Support` holds `Variorum-dev` and `Timing` and NO `Variorum`; the only files named `variorum.sqlite` are in `Variorum-dev`. The system's own `Cache.db` may be there and is not a store |
@@ -965,8 +1094,8 @@ sqlite3 $E/copies/store.sqlite 'select count(*) from sqlite_master'; rm -r $E/co
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 kill -9 $(<$E/two.pid); sleep 2; kill -0 $(<$E/two.pid) 2>&1; date
-begin three -MeasuringNote; seen three 'measuring: root: shell' && seen three 'measuring: note: '; lines three
-grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/one.err $E/two.err $E/three.err | sort | uniq -c
+begin three -MeasuringNote; gate three shell && seen three 'measuring: note: ' || exit 1
+lines three; grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/one.road $E/two.err $E/three.err | sort | uniq -c
 ```
 
 Shows: "note: made" in `two`; in `three`, "root: shell" with no "words card" before it, and "note: here, word for word"; one library id and one key fingerprint, eight characters each, in all three launches. `-MeasuringNote` is the least way to have a note before the kill: it goes through the app's own operations, on the database the start installed, and the second time it reads the note back and compares it.
@@ -998,7 +1127,8 @@ The file is `keychain-2-debug.db` in the device's own data folder, read from a c
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh; finish
 pose() {  # pose <launch> <picture> <arguments>
-  begin $1 ${@:3}; seen $1 'measuring: pose: '; lines $1 | grep 'pose: '; picture $1 $2; finish
+  begin $1 "${@:3}"; gate $1 shell && seen $1 'measuring: pose: ' || exit 1
+  lines $1 | grep 'pose: '; picture $1 $2; finish
 }
 pose keyboard a6-keyboard-study-light -MeasuringKeyboard
 pose sheet a6-sheet-study-light -MeasuringSheet
@@ -1024,8 +1154,8 @@ What this does not show: the sheet is a plain one of the build's own and not one
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 git diff --name-only 6408d89d6 HEAD | grep -E '^(App/Variorum/Shared/Protection/|Sources/VariorumCore/(Protection|Sync)/|App/Variorum/Shared/AppBootstrap.swift|App/Variorum/VariorumMobile.entitlements)' || echo "no protected file"
 grep -c 'measuring: fence: up; it refused' $E/*.err
-grep -hE 'fence: a request was refused|STOP: ' $E/*.err; echo "refusals and stops above, if any"
-begin eight; seen eight 'measuring: root: shell'; for i in 1 2 3; do lsof -nP -a -p $(<$E/eight.pid) -i; sleep 10; done; echo "sockets above, if any"
+grep -hE 'fence: a request was refused|measuring: STOP: ' $E/*.err; echo "refusals and stops above, if any"
+begin eight; gate eight shell || exit 1; for i in 1 2 3; do lsof -nP -a -p $(<$E/eight.pid) -i; sleep 10; done; echo "sockets above, if any"
 ```
 
 A7: "no protected file", from the names of the whole diff (git's paths are the repository's, whatever folder it is run from). A8: every launch has its one "fence: up" line; no request was refused, so nothing asked; no launch holds a network socket; the sign-in door is never pressed; and that the protection core's vault is the unreachable one is read from the code (`MeasuringStart.bootstrap`).
@@ -1034,10 +1164,11 @@ A7: "no protected file", from the names of the whole diff (git's paths are the r
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-finish; xcrun simctl shutdown $U; xcrun simctl list devices booted; date; ls -la $E
+finish; sleep 5; wordcount one 'root: words card'
+xcrun simctl shutdown $U; xcrun simctl list devices booted; date; ls -la $E
 ```
 
-**What to ask for.** The turn's own waits add up to about fourteen minutes at most when nothing goes wrong: five to settle, a minute at most for each of nine launches. A launch that fails gets one fresh boot (with its five minutes) and one retry, then a report.
+**What to ask for.** The turn's own waits add up to about fourteen minutes at most when nothing goes wrong: five to settle, a minute at most for each of nine launches. A launch that is halted is reported before anything else is tried; one fresh boot (with its five minutes) and one retry are the most that may follow, at the orchestrator's word.
 
 #### S2 — the script of the stand-in turn (A5; commands only, none of it run)
 
@@ -1047,34 +1178,22 @@ The stand-in is the phone app built from 1.7's own source, in Release, for a sim
 
 *It asks nothing of a network, by reading.* Signed out, its services start reads the stored sign-in, finds none, and makes no sync chain (`AppServices.start`); the account reads run from sheets nobody opens. A fresh device's keychain holds no sign-in. Its Apple key goes to the simulator's own keychain as a synchronizable item, and a simulator signed in to no Apple account has nowhere to send one. Stand-in block 2 also lists its sockets.
 
-**Stand-in block 1 — the build** (its own place, after the measuring build's)
+**Two apps, one name.** Both programs are called `VariorumMobile`, both write to the system's log under the same subsystem, and a crash report's name says `VariorumMobile` for either. So no step finds an app by name. Every launch, end and removal names an identifier; every kill, socket reading and "road:" line goes by the process id that launch printed; containers are asked for by identifier; keychain rows are read by the exact names of the two groups. The one removal checks the identifier before it acts. Checked step by step: nothing left acts on "the app" without saying which.
 
-```zsh
-cd ~/dev/variorum-vm-297-standin/App/Variorum && mkdir -p DerivedData
-git rev-parse HEAD; git status --short; date
-nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Release \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath $PWD/DerivedData/vm-297-standin -jobs 4 ARCHS=arm64 \
-  > DerivedData/vm-297-standin.log 2>&1
-echo "exit $?"; grep -E 'error:|\*\* BUILD' DerivedData/vm-297-standin.log; date; git status --short
-P=$PWD/DerivedData/vm-297-standin/Build/Products/Release-iphonesimulator/VariorumMobile.app
-plutil -extract CFBundleIdentifier raw $P/Info.plist; plutil -extract CFBundleDisplayName raw $P/Info.plist
-segedit $P/VariorumMobile -extract __TEXT __entitlements DerivedData/vm-297-standin-entitlements.plist \
-  && plutil -p DerivedData/vm-297-standin-entitlements.plist
-```
-
-The build line is the one that begins `nice -n 10`. Shows: the head is `a5b970bd1`; `io.lduarte.VariorumMobile`, `Variorum`, and BOTH keychain groups, the shared one included; the tree is clean before and after (`DerivedData/` is ignored there too). If a build rewrote that worktree's package lockfile it would show in the second `git status`: it is reported and not mended by this session.
+**Stand-in block 1 — the build:** DONE, once (S0b). It is not made again.
 
 **Stand-in block 2 — a clean device, the stand-in, its library**
 
-The device is emptied first, at the orchestrator's word (it made the device): `xcrun simctl shutdown $U; xcrun simctl erase $U`, then Block 3 of S1 again, its five minutes included.
+The device is emptied first (R-A10: this one device, by its id, inside this turn): `source` the names, read that `$U` is one id and that `xcrun simctl list devices | grep $U` says `b-phone-measure`, then `xcrun simctl shutdown $U; xcrun simctl erase $U`, then Block 3 of S1 again, its five minutes included. No other device is named in this script.
 
 ```zsh
 cat > ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh <<'NAMES'
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-E=$PWD/DerivedData/vm-297-evidence/turn-2; mkdir -p $E
+E=$V/turn-2; mkdir -p $E
 SAPP=io.lduarte.VariorumMobile
-SBUILT=~/dev/variorum-vm-297-standin/App/Variorum/DerivedData/vm-297-standin/Build/Products/Release-iphonesimulator/VariorumMobile.app
-stand() { APP=$SAPP begin $1 }                       # launches the stand-in; its lines go to $E/<name>.err
+SBUILT=~/dev/variorum-vm-297-standin/App/Variorum/DerivedData/vm297-standin/Build/Products/Release-iphonesimulator/VariorumMobile.app
+stand-first() { open-app $SAPP "" $1 }               # the stand-in's launch with its words card: nothing mirrored
+stand() { open-app $SAPP SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES $1 }      # its other launches
 stop-stand() { xcrun simctl terminate $U $SAPP; date }
 # snap <label>: every file of the stand-in's container and program, and its keychain rows
 snap() {
@@ -1097,19 +1216,19 @@ NAMES
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
 xcrun simctl install $U $SBUILT
 L="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support/Variorum"
-stand s-one; for i in {1..60}; do [[ -e $L/variorum-library-lived-here ]] && break; sleep 1; done; ls $L
-sleep 5; stop-stand; grep -o 'road: created' $E/s-one.err
-find ${L%/Library/*}/Library/SplashBoard -type f -exec stat -f '%Sm %z %N' {} + | sed 's|.*/Library/|Library/|'
+stand-first s-one; for i in {1..60}; do [[ -e $L/variorum-library-lived-here ]] && break; sleep 1; done; ls $L
+sleep 5; stop-stand; sleep 5; wordcount s-one 'road: created' || exit 1
+road s-one; find ${L%/Library/*}/Library/SplashBoard -type f -exec stat -f '%Sm %z %N' {} + | sed 's|.*/Library/|Library/|'
 ```
 
-*How the library is made with no picture and no press.* The creation writes the store, the key file, the keychain items and last the file `variorum-library-lived-here`; the words card comes after it. The script waits for that file, gives the last keychain write five seconds, and ends the app. The same reading of `SplashBoard` as in S1's Block 4, with the same stop.
+*How the library is made with no picture and no press.* The creation writes the store, the key file, the keychain items and last the file `variorum-library-lived-here`; the words card comes after it. The script waits for that file, gives the last keychain write five seconds, and ends the app. The word count (S1) comes before anything else is read, asking the log for this launch's own "road: created"; if it prints anything but a single 0 the script stops there and erases nothing. If the marker file never came, the log holds no "road: created", and the same count refuses. The same reading of `SplashBoard` as in S1's Block 4, with the same stop.
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
 L="$(xcrun simctl get_app_container $U $SAPP data)/Library/Application Support/Variorum"
 stand s-two; for i in {1..60}; do [[ -e $L/variorum.sqlite-wal ]] && break; sleep 1; done; ls -la $L
 sleep 60; lsof -nP -a -p $(<$E/s-two.pid) -i; echo "sockets above, if any"
-stop-stand; grep -oE 'road: (created|opened) — library [0-9A-Fa-f]{8}' $E/s-one.err $E/s-two.err
+stop-stand; grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/s-one.road $E/s-two.err
 sleep 10; snap before-1; sleep 300; snap before-2; same before-1 before-2
 ```
 
@@ -1120,10 +1239,10 @@ The second launch goes past the card to its shell and builds the library's table
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
 xcrun simctl install $U $BUILT
-begin m-one; seen m-one 'measuring: root: words card'; finish
-begin m-two -MeasuringNote; seen m-two 'measuring: root: shell' && seen m-two 'measuring: note: '; kill -9 $(<$E/m-two.pid); sleep 2
-begin m-three -MeasuringNote -MeasuringKeyboard; seen m-three 'measuring: note: ' && seen m-three 'measuring: pose: '; finish
-begin m-four -MeasuringSheet; seen m-four 'measuring: pose: '; finish
+first m-one; gate m-one 'words card' || exit 1; finish; sleep 5; wordcount m-one 'root: words card' || exit 1
+begin m-two -MeasuringNote; gate m-two shell && seen m-two 'measuring: note: ' || exit 1; kill -9 $(<$E/m-two.pid); sleep 2
+begin m-three -MeasuringNote -MeasuringKeyboard; gate m-three shell && seen m-three 'measuring: pose: ' || exit 1; finish
+begin m-four -MeasuringSheet; gate m-four shell && seen m-four 'measuring: pose: ' || exit 1; finish
 for l in m-one m-two m-three m-four; do echo "== $l"; lines $l; done
 sleep 10; snap after-use; same before-2 after-use
 xcrun simctl io $U screenshot $E/a5-home-both-icons.png
@@ -1133,10 +1252,10 @@ xcrun simctl io $U screenshot $E/a5-home-both-icons.png
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh
-xcrun simctl uninstall $U $APP; sleep 5; snap after-removal; same before-2 after-removal
+[[ $APP == io.lduarte.VariorumMeasuring ]] || exit 1; xcrun simctl uninstall $U $APP; sleep 5; snap after-removal; same before-2 after-removal
 stand s-three; sleep 20; stop-stand
-grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/s-*.err | sort | uniq -c
-xcrun simctl shutdown $U; xcrun simctl list devices booted; date
+grep -ohE 'road: (created|opened) — library [0-9A-Fa-f]{8} key [0-9A-Fa-f]+' $E/s-one.road $E/s-*.err | sort | uniq -c
+wordcount s-one 'road: created'; xcrun simctl shutdown $U; xcrun simctl list devices booted; date
 ```
 
 **What "untouched" means here, byte for byte.** Between `before-2` and `after-use`, and again between `before-2` and `after-removal`:
@@ -1156,7 +1275,7 @@ xcrun simctl shutdown $U; xcrun simctl list devices booted; date
 
 Each block's `zsh` was checked to parse, and the small helpers (`begin`, `seen`, `lines`, `picture`, the hashing) were tried on made-up text with the simulator command stubbed out: `picture` refused a launch that never reached the shell, one that showed the words card, and one with no lines at all. Nothing of the scripts has met a simulator. What could go differently, in the order it would be met:
 
-1. *The app's lines on the run's side.* `--stderr` to a file is `simctl`'s own option, read from its help and not tried here with a file on the Mac's side. The build's own "measuring:" lines are written to that stream directly and need nothing else. The "road:" lines of today's app reach it only if `OS_ACTIVITY_DT_MODE` does on an iOS 27 simulator what the walk kit found it to do on a Mac; if they are absent, the same lines are asked of the device's log (`xcrun simctl spawn $U log show --last 10m --style compact --predicate 'subsystem == "io.lduarte.Variorum"'`). The stand-in has only "road:" lines, so its script leans on files instead.
+1. *The app's lines on the run's side.* `--stderr` to a file is `simctl`'s own option, read from its help and not tried here with a file on the Mac's side. The build's own "measuring:" lines are written to that stream directly and need nothing else. The "road:" lines of today's app reach it only if `OS_ACTIVITY_DT_MODE` does on an iOS 27 simulator what the walk kit found it to do on a Mac; if they are absent, the same lines are asked of the device's log (`xcrun simctl spawn $U log show --last 10m --style compact --predicate 'subsystem == "io.lduarte.Variorum"'`). The stand-in has only "road:" lines, so its script leans on files instead. In a first launch nothing is mirrored, and the "road:" line and the word count both read the device's log: if that log cannot be read the count says so and the script stops.
 2. *What iOS keeps when an app is ended in front.* That ending it leaves no picture behind is an expectation, not a reading. Block 4 looks, by name only, before going on.
 3. *The keyboard.* Whether a software keyboard rises on a device booted with no window, and whether iOS puts its first-use card over it, are not known. The build puts the simulated hardware keyboard away by the road this repository's UI tests use, and the "pose:" line gives the height: about 50 to 70 points is a bar with no keyboard, over 200 is a keyboard. If none rises, the sheet and the mark are still shown and A6's keyboard half is not.
 4. *The accounts' hashes in A4.* The file's form was read on another simulator, where the services matched their SHA-1; the accounts are expected to be kept the same way.
