@@ -1402,16 +1402,15 @@ struct SidebarView: View {
         .tourAnchor(.sidebarOpenRow(noteID), cornerRadius: 6, outset: 0)
         // VX-288: the system drag, its image the row's title as the compact
         // chip AT THE GRAB POINT (her VX-70 ruling — the Open list's rows
-        // only); the payload (made when the drag begins — U2b's trace) arms
-        // the list's drag and tells it which row it is.
+        // only).
         .modifier(ChipDragSource(payload: {
-            openListDrag.began(noteID)
-            return OpenNoteDragToken(noteID: noteID, listID: openListDrag.listID)
+            OpenNoteDragToken(noteID: noteID, listID: openListDrag.listID)
         }) {
             Self.openRowChip(noteRowLabel(noteID), tokens: tokens)
         })
-        // The source's session END clears the list's drag wherever the
-        // release fell (U2c, kept by P-U2d-1).
+        // The source's session tells the list which row is in flight, and its
+        // END clears it wherever the release fell. The payload tells it
+        // nothing: SwiftUI keeps it for the row's next drag.
         .onDragSessionUpdated { session in
             openListDrag.dragSessionUpdated(session.phase, of: noteID)
         }

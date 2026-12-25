@@ -83,20 +83,29 @@ nonisolated struct BookcaseDragToken: Codable, Transferable, Sendable {
 }
 
 extension Notification.Name {
-    /// A Bookcase drag began in some window (`userInfo["drag"]`, a
-    /// `BookcaseDragToken`): each window's board has its own model, and a drag
-    /// lifted from one may be dropped on another.
+    /// A book or a shelf's name is being dragged in some window
+    /// (`userInfo["drag"]`, a `BookcaseDragToken`), said again and again while
+    /// it is: each window's board has its own model, and a drag lifted from one
+    /// may be dropped on another.
     static let variorumBookcaseDragBegan = Notification.Name("variorumBookcaseDragBegan")
 }
 
 extension ShelfViewModel {
-    /// The drag session of a book's row or a shelf's name moved on.
-    func dragSessionUpdated(_ phase: DragSession.Phase, of drag: BookcaseDrag) {}
+    /// The drag session of a book's row or a shelf's name moved on: as it
+    /// begins, and all through the hold, it says what is in flight. Its end says
+    /// nothing: it can come after another drag has begun.
+    func dragSessionUpdated(_ phase: DragSession.Phase, of drag: BookcaseDrag) {
+        switch phase {
+        case .initial, .active: _ = beginDrag(drag)
+        default: break
+        }
+    }
 }
 
 extension View {
     /// A book's row and a shelf's name say through their drag's session what is
-    /// dragged.
+    /// dragged. The closure that makes the payload says it too, but SwiftUI
+    /// keeps a payload for the same thing's next drag and does not run it again.
     func saysBookcaseDrag(_ drag: BookcaseDrag, to model: ShelfViewModel) -> some View {
         onDragSessionUpdated { session in model.dragSessionUpdated(session.phase, of: drag) }
     }

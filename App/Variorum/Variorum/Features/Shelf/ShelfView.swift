@@ -1187,8 +1187,8 @@ struct BookDragChip: View {
     }
 }
 
-/// **The book row as a drag source** — the payload made (and recorded) when
-/// the drag begins; the preview is the chip AT THE GRAB POINT (the shared
+/// **The book row as a drag source** — its payload; its session says what is in
+/// flight (`View.saysBookcaseDrag`); the preview is the chip AT THE GRAB POINT (the shared
 /// `ChipDragSource` over `DragChipPlacement` / `DragChipCanvas`, whose notes
 /// carry the reasons — SwiftUI centres a preview over its source; round 1's
 /// MAJOR-1 grew the canvas by a chip on every side so a grab near the row's

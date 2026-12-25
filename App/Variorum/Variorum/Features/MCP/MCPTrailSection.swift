@@ -235,8 +235,8 @@ private struct MCPTrailRow: View {
         .overlay(alignment: .bottom) { slotLine(.bottom) }
         .overlay { if drag.inFlight(in: trail) { halves } }
         // The system drag with the row's own image (the Open list's title chip
-        // stays its own — SurfaceContracts; VX-70 is Parked); the payload, made
-        // when the drag begins, arms the section's drag.
+        // stays its own — SurfaceContracts; VX-70 is Parked); the drag's session
+        // says that this row is in flight.
         .draggable(beginDrag())
         .onDragSessionUpdated { session in drag.dragSessionUpdated(session.phase, of: entry.id) }
         .contextMenu {
@@ -245,10 +245,10 @@ private struct MCPTrailRow: View {
         }
     }
 
-    /// The payload — evaluated when the drag BEGINS (the Open list's trace).
+    /// The payload. It says nothing of what is in flight: SwiftUI keeps it for
+    /// the row's next drag (the Open list's trace).
     private func beginDrag() -> MCPTrailDragToken {
-        drag.began(entry.id)
-        return MCPTrailDragToken(entryID: entry.id.uuidString, listID: drag.listID)
+        MCPTrailDragToken(entryID: entry.id.uuidString, listID: drag.listID)
     }
 
     @ViewBuilder
@@ -312,6 +312,9 @@ final class MCPTrailDragState {
     private(set) var dragging: UUID?
     /// The half the drag targets now; nil while it is over none.
     private(set) var target: MCPTrail.Slot?
+    /// This section's own drop ended its drag, and the drag's session has not
+    /// told its end yet.
+    @ObservationIgnored private var landed = false
 
     func began(_ id: UUID) {
         dragging = id
@@ -328,14 +331,29 @@ final class MCPTrailDragState {
         }
     }
 
-    /// The drag SESSION's end, wherever the release fell, ends the drag.
+    /// The drag SESSION of row `id` moved on, heard as the Open list hears its
+    /// own (`OpenListDragState.dragSessionUpdated`, whose doc has the reasons):
+    /// its words say the row is in flight, its end, wherever the release fell,
+    /// ends that row's drag, and a word after the drop starts nothing.
     func dragSessionUpdated(_ phase: DragSession.Phase, of id: UUID) {
-        guard case .ended = phase else { return }
-        ended()
+        switch phase {
+        case .initial:
+            landed = false
+            if dragging != id { began(id) }
+        case .active:
+            if !landed, dragging != id { began(id) }
+        case .ended:
+            if dragging == id { ended() }
+            landed = false
+        default: break
+        }
     }
 
     func ended() {
-        if dragging != nil { dragging = nil }
+        if dragging != nil {
+            dragging = nil
+            landed = true
+        }
         if target != nil { target = nil }
     }
 

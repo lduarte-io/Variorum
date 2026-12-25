@@ -42,9 +42,11 @@
 //  · THE SETTLE — the move lands inside an animation on the column's one beat.
 //  · A drop acts only on the list its drag began in (the token carries the
 //    list's id — P-U2-3).
-//  · The source's half (U2b's trace proved it, U2c kept it): the payload is
-//    evaluated when the drag BEGINS, on the main thread, and arms the list's
-//    drag; the drag SESSION's end — wherever the release fell — clears it.
+//  · The source's half: the row's drag SESSION says that it is in flight, at
+//    every word, and its end — wherever the release fell — clears it. Never
+//    the closure that makes the payload: SwiftUI keeps a row's payload for its
+//    next drag and does not run that closure again
+//    (`notes/plans/vx-1361/walk-2-note-row-light.md`).
 //
 //  What a drop does to the scrolling section's FOLLOW state (U1d): nothing
 //  (P-U2-1). A drop is neither one of her acts (it changes no current row) nor
@@ -100,8 +102,11 @@ final class OpenListDragState {
     /// The list's window as last read, whatever is in flight.
     @ObservationIgnored private var latest = SidebarLayout.ScrollWindow.unmeasured
 
-    /// A drag began on `noteID`'s row (`draggable`'s payload runs then — U2b's
-    /// trace proved it: on the main thread, at the drag's start).
+    /// This list's own drop ended its drag, and the drag's session has not told
+    /// its end yet.
+    @ObservationIgnored private var landed = false
+
+    /// `noteID`'s row is dragged (`dragSessionUpdated` hears it).
     ///
     /// Cleared by the drag SESSION's end wherever the release fell
     /// (`dragSessionUpdated`), and by a drop on this list (`ended()`, in
@@ -131,17 +136,31 @@ final class OpenListDragState {
         }
     }
 
-    /// The row's drag SESSION moved on (the source's `onDragSessionUpdated`) —
-    /// its END, wherever the release fell, ends the drag; a session still in
-    /// flight changes nothing.
+    /// `noteID`'s drag SESSION moved on (the source's `onDragSessionUpdated`).
+    /// As it begins, and all through the hold, it says that the row is in
+    /// flight; its END, wherever the release fell, ends that row's drag and no
+    /// other's. A word that comes after this list's own drop starts nothing: it
+    /// would leave the list's drops standing over rows at rest.
     func dragSessionUpdated(_ phase: DragSession.Phase, of noteID: String) {
-        guard case .ended = phase else { return }
-        ended()
+        switch phase {
+        case .initial:
+            landed = false
+            if dragging != noteID { began(noteID) }
+        case .active:
+            if !landed, dragging != noteID { began(noteID) }
+        case .ended:
+            if dragging == noteID { ended() }
+            landed = false
+        default: break
+        }
     }
 
     /// The drag is over — dropped here, or its session ended.
     func ended() {
-        if dragging != nil { dragging = nil }
+        if dragging != nil {
+            dragging = nil
+            landed = true
+        }
         if target != nil { target = nil }
     }
 
@@ -305,8 +324,8 @@ struct OpenListRowDrop: ViewModifier {
 /// the row and reach the list's side margins (`reach`), which were dead room.
 ///
 /// **Live only while THIS list's own drag is in flight** —
-/// `state.dragInFlight(among:)`: a drag began here (`state.dragging`, set when
-/// the drag begins, cleared at its session's end or its drop) AND its row is
+/// `state.dragInFlight(among:)`: a drag began here (`state.dragging`, set by
+/// the drag's session, cleared at its end or its drop) AND its row is
 /// still drawn (the VX-439 ladder's m-7 — a row gone mid-drag stands the halves
 /// down even if its session's end never arrives): at rest the halves take no
 /// hits, so every door of the row — the click, the ✕, the right-click, the

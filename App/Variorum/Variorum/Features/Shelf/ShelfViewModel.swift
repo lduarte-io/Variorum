@@ -110,11 +110,13 @@ final class ShelfViewModel {
 
     // MARK: What is being dragged (librarywalkpolish VR-116, W-5)
 
-    /// The Bookcase drag in flight, recorded where its payload is made — the
-    /// payload is an `@autoclosure` SwiftUI evaluates when the drag BEGINS
-    /// (pinned: mounting a board evaluates none) — and heard by every other
-    /// window's board (`dragBegan`). A drop target's hover cannot read a
-    /// payload, so this is how a target knows whether its drop would act.
+    /// The Bookcase drag in flight, as its session says at every word
+    /// (`View.saysBookcaseDrag`), and heard by every other window's board
+    /// (`dragBegan`). A drop target's hover cannot read a payload, so this is
+    /// how a target knows whether its drop would act; it asks once, as the
+    /// hover begins, so a thing's first drag records it as its payload is made
+    /// too, before the session's first word (pinned: mounting a board makes
+    /// none).
     /// Never observed (nothing draws from it); a cancelled drag leaves a stale
     /// value that only the NEXT drag — which overwrites it — could read.
     @ObservationIgnored private(set) var dragInFlight: BookcaseDrag?
@@ -128,7 +130,7 @@ final class ShelfViewModel {
         return token
     }
 
-    /// A Bookcase drag began, here or in another window.
+    /// A Bookcase drag is in flight, here or in another window.
     func dragBegan(_ token: BookcaseDragToken) {
         dragInFlight = token.drag
     }
