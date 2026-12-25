@@ -115,8 +115,8 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 | L0 | The reading; the trace of findings 1, 3 and 4 | DONE, **by reading** (this commit) |
 | L1 | Finding 1: the pin (`ImportFacesTests.aDropThatLandsIsNotToldAnEarlierDropsRefusal`), before the fix | DONE (`3fbb5c4e9`). Compiled as written; its body read OFF SCREEN on the built app of `1e3f35094` (this finding's old code), 19:59: **RED ten times of ten, 2 issues each**, the machine's load over 300; every other body of the suite green |
 | L2 | Finding 1: the fix (`ImportModel.swift`) · finding 4 (its doc) | DONE (`a326fa1cb` · this commit). **Not compiled yet**: the round's one build comes after the comment pass |
-| L3 | Finding 3: the comments, in the five files the bounds name | NOT STARTED |
-| L4 | The copy list (finding 2's part) | NOT STARTED |
+| L3 | Finding 3: the comments, in the five files the bounds name | DONE (`e32b13ddc`), comments only |
+| L4 | The copy list (finding 2's part) | DONE (this commit): two sentences the list lacked, one that had moved, and every line number it quotes for the run's files. The numbers are taken again after the comment pass, which moves lines |
 | L5 | The final comment pass: the sidebar and import · the Bookcase and Snippets · Write and the Canvas · the words and capture doors · the tests | NOT STARTED |
 | L6 | The checks before the build; the build into `App/Variorum/DerivedData/vx1361-b3`; the four core suites | NOT STARTED |
 | L7 | THE WINDOW PLAN | NOT STARTED |
