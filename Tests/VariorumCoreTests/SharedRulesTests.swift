@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import VariorumCore
 
@@ -227,7 +228,7 @@ struct SharedRulesTests {
                     }
                 } else {
                     try ops.setBlockPresentation(block, BlockPresentation(kind: alone))
-                    #expect(try db.wholeCopy(post).blocks[0].callout?.kind == alone, "\(says)")
+                    #expect(try db.wholeCopy(post).blocks[0].callout?.kind == StoredText.stripped(alone), "\(says)")
                 }
                 #expect(try db.wholeCopy(post).title == (blank ? nil : alone), "\(says)")
             }
@@ -388,9 +389,7 @@ struct SharedRulesTests {
                 #expect(note.title == (what == "the title" ? "ab" : "Small"), "\(what)")
                 #expect(note.blocks[0].takes[0].text == (what == "a take's text" ? "ab" : "One."), "\(what)")
                 #expect(note.lenses.map(\.name) == ["Second"], "\(what)")
-                // The frame is stored as JSON, where the character is an escape:
-                // the one place an import keeps it.
-                #expect(note.blocks[1].callout?.kind == (what == "a callout's kind" ? "a\u{0}b" : "callout"), "\(what)")
+                #expect(note.blocks[1].callout?.kind == (what == "a callout's kind" ? "ab" : "callout"), "\(what)")
             }
             // A reading that does not open lands as a Lens, whose name loses it.
             let named = Piece().json.replacingOccurrences(of: "Second", with: #"Sec\u0000ond"#)
@@ -399,20 +398,30 @@ struct SharedRulesTests {
         }
     }
 
-    /// The one road by which this app writes a file that holds U+0000: a callout
-    /// frame that arrived with one, in a file of either kind.
-    @Test func aFramesNullCharacterGoesOutAgain() throws {
+    /// A frame is stored as JSON, where the character would live on as its
+    /// escape, so it is dropped as a frame comes in and again as one goes out:
+    /// a stored frame may have come by some other road.
+    @Test func aFramesNullCharacterIsDroppedOnTheWayInAndOnTheWayOut() throws {
         try withLibrary(seed: 142) { ops, db, _ in
             let frame = BlockPresentation(kind: "a\u{0}b", color: "blue\u{0}", emoji: "\u{0}")
-            let post = try ops.importWorkingCopy(VariorumFile.Note(blocks: [VariorumFile.Block(
-                id: "b1", callout: frame, chosenTake: "t1", defaultTake: "t1", takes: [.init(id: "t1", text: "One.")])])).post.id
-            let note = try db.wholeCopy(post)
-            #expect(note.blocks[0].callout == frame)
-            let edition = try VariorumFile.data(for: try Publishing.publish(note, Publishing.defaults(for: note)).file)
-            for data in [edition, try db.workingCopy(post)] {
-                #expect(String(decoding: data, as: UTF8.self).contains(#""blue\u0000""#))
+            let kept = BlockPresentation(kind: "ab", color: "blue", emoji: "")
+            func note(_ frame: BlockPresentation) -> VariorumFile.Note {
+                VariorumFile.Note(blocks: [VariorumFile.Block(
+                    id: "b1", callout: frame, chosenTake: "t1", defaultTake: "t1", takes: [.init(id: "t1", text: "One.")])])
             }
-            #expect(try VariorumFile.published(from: edition).passages[0].callout == frame)
+            let copy = try ops.importWorkingCopy(note(frame)), block = copy.blockIDs[0]
+            func stored() throws -> BlockPresentation? { try db.read { try Block.fetchOne($0, key: block) }?.blockPresentation }
+            #expect(try stored() == kept)
+
+            try db.write { try $0.execute(sql: "UPDATE block SET presentation = ? WHERE id = ?", arguments: [frame.encodedJSON(), block]) }
+            #expect(try stored() == frame)
+            let given = try db.wholeCopy(copy.post.id)
+            #expect(given.blocks[0].callout == kept)
+            let edition = try VariorumFile.data(for: try Publishing.publish(given, Publishing.defaults(for: given)).file)
+            for data in [edition, try db.workingCopy(copy.post.id)] {
+                #expect(!String(decoding: data, as: UTF8.self).contains(#"\u0000"#))
+            }
+            #expect(try VariorumFile.published(from: edition).passages[0].callout == kept)
         }
     }
 

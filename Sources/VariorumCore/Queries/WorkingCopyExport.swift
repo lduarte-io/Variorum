@@ -134,7 +134,7 @@ private struct WorkingCopyReader {
         func fileID(_ takeID: String?) -> String? { takeID.flatMap { takeIDs[$0] } }
         written[block.id] = (id, takeIDs)
         return VariorumFile.Block(
-            id: id, name: VariorumFile.name(block.name), callout: block.blockPresentation,
+            id: id, name: VariorumFile.name(block.name), callout: VariorumFile.frame(block.blockPresentation),
             tagPaths: distinctPaths(try Queries.blockTags(db, blockID: block.id)),
             chosenTake: fileID(chosen),
             defaultTake: fileID(block.defaultVariantId) ?? takeIDs[standIn.id]!,

@@ -441,6 +441,17 @@ public enum VariorumFile {
         return StoredText.stripped(raw)
     }
 
+    /// A callout frame as the file and the store both keep it: no U+0000 in any
+    /// of its strings. A frame is stored as JSON, where the character is spelled
+    /// as its escape, so a text column does not lose it as it does a text's.
+    static func frame(_ raw: BlockPresentation?) -> BlockPresentation? {
+        raw.map {
+            BlockPresentation(
+                kind: StoredText.stripped($0.kind), color: StoredText.stripped($0.color),
+                emoji: StoredText.stripped($0.emoji))
+        }
+    }
+
     /// An address the reference panel can load, by its own door's rule: a URL
     /// that names a host. Nil for anything else.
     static func address(_ raw: String?) -> String? {

@@ -184,7 +184,7 @@ extension Operations {
         let now = landing.now
         var row = Block(
             id: id, ownerId: currentOwnerID(), lastContainerId: leaving?.note, name: VariorumFile.name(block.name),
-            presentation: try block.callout?.encodedJSON(), createdAt: now, updatedAt: now,
+            presentation: try VariorumFile.frame(block.callout)?.encodedJSON(), createdAt: now, updatedAt: now,
             archivedAt: leaving?.archived)
         try row.insert(db)
 
