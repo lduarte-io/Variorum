@@ -2798,7 +2798,7 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 
 - 1, the note: WRITTEN (2026-12-25 13:01). `MeasuringRehearsal.swift`, a launch argument, `-MeasuringTyped <title>`: a note by that title of three short made-up paragraphs, made by the app's own operations and entered in the table of seeded notes before a test runner is told that it may open anything.
 - 2, the edit trace: WRITTEN in part. Switched on by the app's own stored answer handed over at the launch (`-VariorumMobileEditTraceArmed YES`), so it stands from the first key, needs no line of code and is not kept after the launch. What it held, and the stored note, are written to a file when the runner asks.
-- 3, the script: IN PROGRESS, the driver in `VariorumMobileUITests/`.
+- 3, the script: WRITTEN (2026-12-25 13:06). `MeasuringTypedUITests.swift`, new, in `VariorumMobileUITests/`: one key at a time where the keyboard draws it, two seconds after each, the page's text read after each.
 - 4, the two runs, and 5, the comparison: NOT STARTED (the turn's script).
 - 6, what the record says of a typed key: read after the turn.
 
@@ -2896,3 +2896,4 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 - 2026-12-25 12:35 — session B1b CLOSED: the short turn green ("Test run with 23 tests in 4 suites passed after 5.217 seconds."), its closing report read and accepted (D-35). The third orchestrator hands the seat over at this seam; session B1c, the typed comparison, is the next seat's to start.
 - 2026-12-25 12:54 — a fourth orchestrator holds the seat since 12:51, the state verified and its reading recorded (D-36). FOR A LATER READER corrected in two places (the text side of the record is built; the stop's second layer is shown for both of its cases). Session B1c's brief read against section 8 and the first-launch rule and corrected in three places; the stage coordinator's terms as restated recorded; the UI-test scheme checked. Session B1c's builder is started next and writes first; its build has the stage coordinator's go-on.
 - 2026-12-25 13:01 — session B1c's builder at work: its reading done, piece 1 and the writing-out of piece 2 written in the rehearsal file (simulator only). Nothing compiled.
+- 2026-12-25 13:06 — session B1c: piece 3, the typing driver, written; the turn's script and the comparison written and tried on made-up files with the simulator command stubbed out. Nothing compiled.

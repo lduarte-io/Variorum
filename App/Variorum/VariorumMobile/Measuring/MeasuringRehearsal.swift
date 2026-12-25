@@ -256,7 +256,7 @@ enum MeasuringRehearsal {
 
     /// The words the driver (`MeasuringTypedUITests`) holds the page against before it types.
     nonisolated private static let typedParagraphs = [
-        "The boat leaves for the island", "A blue door stands open", "Rain fell on the harbour",
+        "The boat leaves", "A blue door stands open", "Rain fell on the roof",
     ]
     /// The three words the app and the runner say to each other, as the system's own notifications between processes. The
     /// app does nothing for this comparison between the first and the second, so nothing of it runs while a key is typed.
