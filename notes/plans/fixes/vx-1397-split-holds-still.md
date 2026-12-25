@@ -1108,8 +1108,8 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 | Piece | State |
 |---|---|
-| Required reading | DONE (2026-12-24, 22:55) |
-| Item 6, row 30: a held board takes no drop | IN PROGRESS |
+| Required reading | DONE (2026-12-24, 22:22) |
+| Item 6, row 30: a held board takes no drop | BUILT (compiles, 22:31), its pins written: `WaitingBoardDropTests`. Not run. Red on the old code: PENDING |
 | Item 1: the flip | NOT STARTED. Settled: the window's router turns it on (`ShellRouter`), and `WorkspaceModel`'s own default stays off, so `PaneVerdictTests.whetherPanesWaitIsEachWorkspacesOwn` stands unedited |
 | Items 2 and 3: one header, the sign | NOT STARTED |
 | Item 4 and row 29: a press wakes the pane before it does anything | NOT STARTED |

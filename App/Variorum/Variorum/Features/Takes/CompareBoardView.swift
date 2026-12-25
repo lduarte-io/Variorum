@@ -969,6 +969,22 @@ final class CompareViewModel {
             drag.blockID, before: targetBlockID, in: face.slots.map(\.blockID))
     }
 
+    /// A grip's payload released on this board — the one answer of both its
+    /// targets (a cell, and a column's end zone). A board whose pane WAITS
+    /// refuses it: the drag began in the pane she is in, and two boards side by
+    /// side can each hold the same note as a column.
+    func takesDrop(_ items: [String], inPost postID: String, before targetBlockID: String?) -> Bool {
+        reorderDragEnded()
+        guard !authority.isHeld, let raw = items.first,
+              let payload = CompareBoardView.parseDragPayload(raw) else { return false }
+        guard payload.postID == postID else {
+            refuse("Order drags stay within one note here — each column reorders its own note.")
+            return false
+        }
+        Task { await moveBlock(payload.blockID, inPost: postID, before: targetBlockID) }
+        return true
+    }
+
     /// The drag-reorder's landing: ordinary `reorder` through ops (one op
     /// per drop; ⌥⌘Z undoes). Each column reorders ITS OWN post only —
     /// a cross-post drop refuses honestly (moving blocks between posts is
@@ -2003,18 +2019,7 @@ struct CompareBoardView: View {
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ in
-            model.reorderDragEnded()
-            guard let raw = items.first,
-                  let payload = Self.parseDragPayload(raw) else { return false }
-            guard payload.postID == zonePostID else {
-                model.refuse(
-                    "Order drags stay within one note here — each column reorders its own note.")
-                return false
-            }
-            Task {
-                await model.moveBlock(payload.blockID, inPost: zonePostID, before: nil)
-            }
-            return true
+            model.takesDrop(items, inPost: zonePostID, before: nil)
         } isTargeted: { targeted in
             if targeted {
                 dropAtEndPostID = zonePostID
@@ -2300,19 +2305,7 @@ private struct CompareCellView: View {
             }
             .contentShape(Rectangle())
             .dropDestination(for: String.self) { items, _ in
-                model.reorderDragEnded()
-                guard let raw = items.first,
-                      let payload = CompareBoardView.parseDragPayload(raw) else { return false }
-                guard payload.postID == postID else {
-                    model.refuse(
-                        "Order drags stay within one note here — each column reorders its own note.")
-                    return false
-                }
-                Task {
-                    await model.moveBlock(
-                        payload.blockID, inPost: postID, before: slot.blockID)
-                }
-                return true
+                model.takesDrop(items, inPost: postID, before: slot.blockID)
             } isTargeted: { targeted in
                 if targeted {
                     dropTargetBlockID = slot.blockID
