@@ -227,3 +227,19 @@ Also predicted: no host crash and no restart; no core spinning longer than about
 **Leg 2a, the fix's products (`new`, app hash `e1376dbd16fae18e`), 18:02:46 to 18:05:23, a quiet Mac (no build running, load 6.84 → 5.22):** `✔ Test run with 95 tests in 14 suites passed after 147.712 seconds.` 12 types named, 14 suites executed; 95 executed, 95 passed, none skipped; "0 resign(s), 0 other app(s) took the front … verdict: held the front"; no restart. **As predicted: the twelve existing types that judge a time are green on the fix**, the three known-flake suites among them.
 
 **Still owed by the batch:** legs 2b (the other 160 types on the fix) and 3 (the two overflow suites, expected red for U3); the short run on `old` with mended pins; the two new suites and U1a's re-enabled in-split case green on the fix; the orchestrator's walk on the branch's Debug build.
+
+## 14. Batch V1435 — the mended pins on today's column (2026-12-24, 18:20 to 18:29, the claim `vx-1397`, the test app in front; `old-2`, app hash `7e32ed6c3c19e713`; run by the orchestrator, the watcher at 45 seconds of a still log)
+
+**The run ended by itself:** `✘ Test run with 20 tests in 5 suites failed after 470.975 seconds with 27 issues.` 3 types named, 5 suites executed; 20 executed, 15 passed, 5 failed, none skipped. Close: "0 resign(s), 0 other app(s) took the front … verdict: held the front". No restart, no crash report, no crash window; load 5.88 → 5.30. **Every one of the 26 loops entered in the shell was ended by the pin's own count** ("NEVER RESTS (stopped at 400 places)"); the 20-second watch never acted and the outside watcher never fired. With the bug present the pins turn red by name and the host reaches its close line alone: they are fit for a gate.
+
+**Against the table written before the run** (the batch record, "What leg 1 should show, case by case") — nothing went the other way:
+
+| Test | Shown |
+|---|---|
+| `SideColumnRestsTests.atEveryWidthAPaneCanHave` | RED on both edges: 14 pane widths with the column leading (the table: about 14), 19 trailing (about 20) |
+| `PagedReadBesideANoteTests.theThreePressesLeaveTheAppAnswering` (18 cases) | NEVER RESTS at the laptop's even split in every form (both voices, either pane, 3 and 60 blocks, the other pane waiting or not), in the large window with its divider at 0.77 and 0.76, and with the column at 500. RESTS in the large window's even split, with the divider at its floor, and with the column at 240. As the table says |
+| `….theColumnBroughtBackOverThePagesRests` | NEVER RESTS brought back over the pages, both voices; rests folded away |
+| `….aBooksPagesLeaveTheAppAnswering` | **A book's Read ▸ Pages has the same fault on today's code.** It rests with the navigator at its first width in every pane; dragged wider it never rests — Study: at 250 in one pane of three, at 300 in two, at 360 in all three; Terminal: at 300 in one, at 360 in two. As the table says |
+| `SplitPaneLivenessTests` | `aWaitingPanesPagesListenToNoArrow` RED both ways; the other eleven green (the table said ten) |
+
+**What it settles.** The mechanism is the app's, in both voices and in every form the paper named; the fault's range is a band of pane widths, not narrowness; a second surface (a book's pages beside a note, its navigator dragged wider) has it; and the pins are red on the old code without hanging a host. **Still owed:** the same suites green on the fix (leg 2b, with the other existing types), leg 3, and the orchestrator's walk.
