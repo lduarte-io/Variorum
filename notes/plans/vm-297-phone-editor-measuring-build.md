@@ -2283,6 +2283,17 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
 - The hosted tests: IN-PROGRESS (written 09:33, not compiled): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: NOT-STARTED.
 
+**What was settled while writing** (read from the code; nothing here has been compiled or run):
+
+1. **Whose recorder.** `MeasuringRecord` holds the switch, the table and the file; `begin(for:in:)` is asked once in `attach(textView:)` and, for a page shown again after its leaving, once in `arrive(focus:)`. No entry or Record off: nil, and nothing is written. Record switched on over an open seeded note writes one line, "opened before Record was on". The record of the app itself has an empty table in a test runner's host.
+2. **A change** is one editing pass of the storage that changed characters. The editor's own writes (its edit processing off) are lines and a count of their own and are never judged as crossings.
+3. **Crossing** is the editor's own geometry, `BlockRangeIndex.verdict` over the joint range of the parts, asked before the editor is told of the change. A change of several parts is "cannot tell", with the shape it would have as one change beside it. The line break before an empty tail is no boundary between blocks and is not counted.
+4. **"Asked"** means the last question was allowed, named a stretch the change lies in, and named its net change. A question about another change is written as that.
+5. **The second layer** never rebinds the flag that says whether the first reached, so a question asked from a task made inside a callback still tells of the first. Bound: the gate's question, the two selection callbacks, the storage's two reports. Not bound, because no stop stands on them: the end of a scroll's animation and the edit menu's making (the file of the second is not this session's).
+6. **The header** is written once in a launch: when the fence's own check has answered, if Record is on, else before the first visit. Its code fingerprint is of the library the code is in: a Debug build's main executable is a small launcher, and `AppTiming.buildFingerprint` reads that one. An export's header adds up the whole file's closing lines, so a relaunch in the middle loses nothing.
+7. **Costs.** A change's whole time runs from the question about it, or from the first thing heard of it, to the end of the editor's answer; the record's own part of it includes the comparison of the whole page.
+8. **A fault of an earlier session's put right:** a rehearsal line put an error into a string, which the phone's own source rule forbids (`MobileNoRawErrorPinTests`); the words of the error are gone from it.
+
 ### D-28 — the card she follows, read once against this record (the orchestrator, 2026-12-25 07:43; for sessions B2 and B3 and for the one-page plan)
 
 The sitting's owner keeps a draft of the card she follows; every label of the build's stands in it as a placeholder until the build has one. Read once by the orchestrator and answered to its owner. It can be built as written but for these, each open until its owner or a session settles it:
