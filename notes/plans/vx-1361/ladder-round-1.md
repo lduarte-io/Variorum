@@ -140,7 +140,7 @@ Paths below are under `App/Variorum/` unless they start with `notes/` or `Source
 | # | Piece | State |
 |---|---|---|
 | R0 | The reading; the trace of each finding, with two print-only programs over the tree's own app library (built from `c73df1045`) | DONE 2026-12-24 (this commit) |
-| R1 | Finding 1: the pins (`52ad1725b`), the fix (`3ab99fd65`) | DONE for the Open list. The AI section's half is STOPPED: its line is under `Features/MCP/` |
+| R1 | Finding 1: the pins (`52ad1725b`), the fix (`3ab99fd65`) | DONE for the Open list. The AI section's half was STOPPED here (its line is under `Features/MCP/`) and is taken up in FINDING 1, THE AI SECTION'S HALF |
 | R2 | Finding 5: the pins (`d68fbc288`), the fix (`f770f32d7`) | DONE |
 | R3 | Finding 3: the pins (`ccfc992e3`), the fix (`48ab0b428`), the sweep's entry off with the pins | DONE |
 | R4 | Finding 6: the pin (`e12c0f2f0`), the fix (`bb5668208`) | DONE |
@@ -244,8 +244,8 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 |---|---|---|
 | A0 | The reading; the trace | DONE, **by reading** (this commit) |
 | A1 | The pin and the guard, before the fix (`SidebarImportDropTests`) | WRITTEN (`dc9d78367`), **NOT COMPILED and never run**: no compile is allowed before the merge |
-| A2 | The fix, in `MCPTrailSection.swift` alone | WRITTEN (this commit), **NOT COMPILED** |
-| A3 | The standing source pins read against the diff | NOT STARTED |
+| A2 | The fix, in `MCPTrailSection.swift` alone | WRITTEN (`3614d5e5a`), **NOT COMPILED** |
+| A3 | The standing source pins read against the diff | DONE, **by reading** (this commit; below) |
 | A4 | After the orchestrator's merge of main: the two pins off screen on the old and the fixed code, the left-windows scan, the four core suites, the build into `DerivedData/vx1361-b3`, THE WINDOW PLAN corrected | WAITS for BUILD NOW |
 
 ### THE TRACE
@@ -255,6 +255,49 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 - **What it answers.** A half takes only `io.lduarte.variorum.ai-trail-row`. A file and words are neither, so it answers no operation: nothing lights, a release there is never a drop, and `PlainImportDrop` is never asked. Nothing is said, because nothing ran.
 - **The state the fix needs is there.** `MCPTrailDragState` is the section's own, set when the row's payload is made (`beginDrag`) and cleared by the drag session's end or the drop, and `inFlight(in:)` already answers no for a row that has left the trail. The fix stays inside the row.
 - **What it does not touch.** The row order and what the section lists are the trail's (`MCPTrail.groups(showing:)`, `MCPTrail.reordered`), which no drop target decides; `notes/MCPSpec.md` rules both (asks float, one row per place, a row moves among its own kind), and nothing of the wire is in this file.
+
+### THE FIX AS WRITTEN, AND WHAT EACH PIN SHOULD READ (by reading; nothing here has been compiled or run)
+
+**The fix.** In `MCPTrailRow`, `.overlay { halves }` is now `.overlay { if drag.inFlight(in: trail) { halves } }`, and the halves' `.allowsHitTesting(drag.inFlight(in: trail))` is gone: the same condition, which decided whether the halves took hits, decides whether they stand, so a half that stands takes them. Those two lines and their comment are the whole product diff. The conditional is in an overlay behind which the row itself does not change, so the drag that began on the row is not cut when the halves come up (the Open list's drops were read to behave so).
+
+| Pin | On the code before the fix | On the fixed code |
+|---|---|---|
+| `aDropOverAnAISectionRowIsTheColumnsImport` (2 cases: 3 points above and 3 points below a row's middle) | RED, **8 issues**, 4 a case: "a text file over an AI section row, just above its middle: a drop there would act" and "… so the column is lit", the same for words. A drag refused while held is never dropped, so nothing after it is asked | `.copy`, the outline, one note, "Imported 1 note." as one receipt, for the file and for the words; the section's rows as they were |
+| `anAISectionRowLandsWhereItsLineShowed` (2 cases: the drag's end told after the drop, or before its action runs) | GREEN, a guard: the halves stand whatever is in flight | GREEN: the first row held over the last row's lower half, the line at that row's lower edge, the import dark, and the row lands last |
+
+- **How the test makes the rows stand.** A real `MCPDoor` attached to the test's session, its server off, is handed three write receipts through `landReceipt`, the road a client's landed write takes; each is a row. The column is given the section through the same `FooterSection` the root composes. The section itself asks nothing about an approved client: its rows come from the trail and the dial alone, and only an approved client has a tool to write with.
+- **Where a row stands** is read from the section's own layout (its frame and the row pitch the column hands it), and required before it is used: one header and three rows, all in view.
+- **How the guard says that a row is in flight.** The section keeps its drag in private state and has no DEBUG handle, unlike the Open list, and no drag can be started in a test. The guard therefore holds the real section as a property of a small test view, so that SwiftUI installs its state there, draws its body, and reads the drag that body reads. This is the one part of the pins that rests on reading alone, and the first thing to try off screen at BUILD NOW. The red pin does not use it: it mounts the section as the root does. *If it does not hold,* the guard needs a handle in `MCPTrailSection.swift` (one line under `#if DEBUG`, as `SidebarGeometry` has for the Open list), which is past O-1361-13 and is the orchestrator's to allow.
+- **O-1361-5.** The import's drop runs inside AppKit's call (a `DropDelegate`), so its note is made in the test's scope. The row's landing runs after it, outside the test's scope, and reads no dependency: `moveTrailEntry` reorders the trail in memory.
+- **The Open list's pin** now asks through the helper both pins share. What it asks is unchanged but for one thing: the status line is cleared before each drop, so the second drop's receipt is its own and not the first's, still standing.
+
+**What changes beside it:** an AI section row dragged from another window's sidebar was taken by a row at rest (a "+", then a refusal at the release); now nothing at rest takes it. Nothing landed before and nothing lands now. No words, no row order, nothing the section lists and nothing of the wire changes. No PROVISIONAL call.
+
+### THE STANDING SOURCE PINS, READ AGAINST THE DIFF
+
+The product diff adds no string, no colour, no alert, no `fixedSize`, no drag or drop spelling and no DEBUG name; it moves one condition.
+
+| Pin | What it reads | Against the diff |
+|---|---|---|
+| `MCPTrailHandModelTests.theFaceRendersItsDeclaredDoors` | the row's source: the ✕ before the symbol, `.draggable(beginDrag())`, `.dropDestination(for: MCPTrailDragToken.self)` | all still in the row |
+| `MCPTrailFoldTests.theHeaderIsTheFoldsPressAndTheSidebarKeepsAFoldedSection` | the header's source; `SidebarView.swift` | neither changed |
+| `DragPayloadTests`' three walks · `DragTypeDeclarationTests` | every drag source and drop target; the declared types | one `beginDrag()` and one target taking `MCPTrailDragToken`, as named |
+| `MCPIconTwinsTests` | which files draw the shared glyph, this file among them | the glyph's line is unchanged |
+| `OpenListDragFaceTests` | the Open list's own `.allowsHitTesting` line | that file did not change; no pin asks for the AI section's |
+| `RawErrorSweepTests` · `NoLiteralColourTests` · `ChromeLineLimitTests` · `AlertCancelSweepTests` · `DeadVocabularyTests` · the vocabulary sweeps | words, colours, alerts, error text; none by line number | nothing of theirs added |
+| `MCPAsksWaitTests` · `SettingsAccentInkTests` · `BadgeFamilySplitTests` | the ask's road, the pane's ink, the marks' switch | nothing of theirs in the diff |
+| Core: `MCPProviderNeutralityTests` · `UndoLabelVocabularyTests` · `OutflowRetirementTests` | string literals and names under the app's folders | none added; the pin's client name is in the tests' folder, which they do not read |
+| Core: `MCPWireNeutralityTests` · `MCPTagDeletionHersAloneTests` · `NoteMemorySeamSourcePinTests` | the wire's files; the acts that delete a tag; the note memory's store, the tests' folder too | none of them met |
+| `LeftWindowsCoverageTests` | every test that can make a window | the file's one suite carries the trait and both new tests are in it; the scan itself runs at BUILD NOW |
+
+### WHAT BUILD NOW OWES
+
+1. After the merge: that main did not change `MCPTrailSection.swift`, `SidebarView.swift` or `SidebarImportDropTests.swift` under the fix.
+2. The two pins' bodies off screen on the code before the fix (the library in `DerivedData/vx1361-b3` as it stands holds exactly that until the build), then on the fixed build. The guard's view is tried first.
+3. The left-windows scan, the four core suites, the one incremental build.
+4. THE WINDOW PLAN corrected. By this diff alone: P0 61, F1 218 (two tests more, no suite more); F2 gains `MCPIconTwinsTests` (it reads the changed file and is in no list; the five `MCPTrail…` suites are already there); the fifth product file is `Features/MCP/MCPTrailSection.swift`, which `d0116a962` holds exactly as it was before the fix; O1 then reads 7 of 61 failing by 40 issues. Main's own tests may move F1 and F2.
+
+**For the walk:** the row "a file on an AI section row: nothing lights" of FOR THE ORCHESTRATOR, item 3, turns round: the whole column is outlined, one note, one receipt. And her hand check of the Open list's reorder should take one AI section row down and up as well: no driven drag reaches either list.
 
 ## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
