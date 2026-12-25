@@ -2261,6 +2261,20 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 
 (Opened by the builder at its first commit.)
 
+### D-28 — the card she follows, read once against this record (the orchestrator, 2026-12-25 07:43; for sessions B2 and B3 and for the one-page plan)
+
+The sitting's owner keeps a draft of the card she follows; every label of the build's stands in it as a placeholder until the build has one. Read once by the orchestrator and answered to its owner. It can be built as written but for these, each open until its owner or a session settles it:
+
+1. **The icon** is as the card says (amber, a black M over a ruler; the file was looked at). What the install needs of her is still owed.
+2. **Ready may take a while** (the starter work, the notes, then the long note in about 30 turns): the Measuring screen says how far it is, and the wait's length on a simulator is reported by session B2.
+3. **The mark goes back** to "Recording" at her next key, at the takes button, or on leaving the note. A tap that only moves the caret does not reset it.
+4. **The spares are never used as the card stands:** nothing on screen tells her that a held pass was spoiled (a key landing after the hold was entered; in row 1h, the writer not held when the act needed it). Three ways, the sitting's owner to choose: the mark reads a word of its own then (this seat's lean; session B3 would build it); she always does the spares; the spares stay for after the sitting.
+5. **Row 1f's first note:** P3 and P5 show the same cue there as in row 1h; the list of readings and the card have none. Until its owner says otherwise, NO cue is armed in 1f · 1.
+6. **The held Backspace:** by the code each ask for one separator is refused (P3), so her hold may stop at the third paragraph's start and never pass a break. The card needs an end that does not depend on passing one. And the third paragraph should be long enough that her keyboard is deleting whole words when it reaches the break; a paragraph of two words reads the same single Backspace as row 1f's second note. Session B2 seeds whichever its owner chooses.
+7. **The long note's end:** flicking to the bottom of 100,000 words is dozens of flicks. How she reaches the end is reported by session B4 from a simulator.
+8. **If the app closes itself:** the notes and the switches stay; the note she was in is recorded up to about its last second (P8's batches); she lands on the Bookcase and opens the sitting's book again. The one-page plan says so.
+9. **The takes button's place and look** go into the one-page plan with the labels.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -2298,3 +2312,4 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - 2026-12-24 20:05 — session B1a's first part verified and its first simulator turn read (D-24): the Debug-only stop stands on the road that changes no shared file (R-B3); the claim released at 20:03:57 with the device shut down. Its second turn, the three-way run, waits for its go.
 - 2026-12-24 23:47 — where this stretch ends recorded (D-26); the handoff file rewritten for a third seat, its last lines PENDING. Session B1a's second turn still waits for its go (READY since 19:55).
 - 2026-12-25 04:19 — the seed's and the mark's assumptions recorded (D-27); D-25 and session B1b's brief landed as DRAFTS, the listener PENDING. Nothing of this effort has run since 20:03: session B1a's second turn still waits for its go, after another effort's merge gate. The seat's account is about to change; the handoff says where every session stands.
+- 2026-12-25 07:43 — the card she follows read once and answered (D-28). Session B1a's second turn is placed at about 8:45, alone; READY sent with the product's hashes.
