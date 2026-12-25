@@ -430,3 +430,21 @@ Green in part 1, each by the run's own lines: batch 0's `SplitFocusStabilityTest
 **Row 10, a find bar in each pane (not predicted).** A searched "harbor" (2 of 30). B's bar, shown next, opened with "harbor" in its field. B searched "light" (2 of 96): A's field then said "light", while A's selection and its count still stood on "harbor" (2 of 30); ⌘G in A then stepped through "light" (8 of 96). So the two bars share the system's one set of search words, as Find does between any two windows on the Mac, and A's count is stale beside its own field until its next step. **One press on a popover: as predicted.** It closed the popover, woke the pane, put the caret where it fell (556) with the keyboard that pane's; the commit's name filed its commit (0 → 1), the note's books filed none.
 
 **SwiftUI's "cycling" lines: not reproduced by the instrument.** Its four arrangements (the other pane keeping its surface or drawing the read tier; the sidebar shown or hidden) logged none: its acts open, switch and scroll notes in Write and never enter Read's pages. The guess that they are the sidebar lists' own is not supported. Read beside it: part 1's log, whose shell keeps waiting surfaces, holds 20 such lines where the freeze batch's run of the same suites on the read tier held 102. Nothing is built for them.
+
+## 24. Written before the small turn: part 1's five red suites alone (2026-12-25, 03:34; by the fourth orchestrator; nothing of it has run)
+
+**Why this turn.** Part 1 ran from 02:37:47 to 02:54:00 while the system's indexing service took a core for about 90 seconds every five minutes (section 23). The five suites that held a red run again alone, from the same products, before the third implementer turn traces anything: `PanePressTests`, `SplitModeStabilityTests`, `SplitWaitingPlaceTests`, `WaitingGuardTests`, `PaneHeaderSignTests`, from `clean-2` (the app's code `1cc0db02b25d28df`, the tests `78ef4d9845c21be0`, read again at 03:33), through the batch's runner with its watcher, the test app in front. 17 tests of the batch and the road's 4: the run's own line should count 21 tests in 7 suites. None of the five measures a time; each waits on ceilings, so a loaded Mac can turn a wait into a red, and a still machine is asked for.
+
+**How it is read, written first.** A red that repeats here is the app's or the pin's, and the third turn traces which. A red that does not repeat is NOT cleared by one green: it is recorded as "did not repeat alone", held against the indexing windows by its own start and end in part 1's bundle, and stays the third turn's to explain. No fix follows from this turn by itself.
+
+| Test | Predicted |
+|---|---|
+| `PanePressTests.aClickOnAWordPutsTheCaretOnItAndMovesNoPage`, laptop and large | RED again at both sizes, on `PanePressTests.swift:58`. It missed the same way at both sizes in one run, which reads as a fault and not as load |
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage`, laptop, Compare | RED again, that one case of 24 (`SplitFocusStabilityTests.swift:288`). Part 6, run half an hour earlier and read from pixels and not from a wait, also had Compare differ at the narrowest pane |
+| `SplitWaitingPlaceTests.aBoardSheScrolledWhileItWaitedOpensThere`, Compare | RED again, that one case of five (line 37), for the same reason |
+| `WaitingGuardTests.aSurfaceBornWaitingStandsWhereSheWasInItsNote`, Lenses | NOT PREDICTED on a reading: one case of five, on a place read after a wait. A lean only: red again |
+| `PaneHeaderSignTests.aStepOfTheTourLightsTheActivePanesControlAlone` | NOT PREDICTED on a reading: it failed on a report that never came (line 151), the shape a loaded Mac produces most easily. If one of the five does not repeat, this is the likeliest |
+| Every other test and case of the five suites | GREEN, as in part 1: the other four tests of `PanePressTests` and of `PaneHeaderSignTests`; 23 cases of `aPaneComesBackInItsModeOnItsPage` and the twelve of `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`; the other four boards and the other two tests of `SplitWaitingPlaceTests` (the replacement pin among them); the other cases of `WaitingGuardTests` |
+| The run's own line, if all five repeat | failed, 21 tests in 7 suites, 6 issues; the close "verdict: held the front" |
+
+Evidence: `notes/plans/vx-1397-screens/runs/u1b/reds-alone` (local).
