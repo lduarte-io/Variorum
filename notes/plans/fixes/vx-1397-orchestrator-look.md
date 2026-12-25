@@ -207,3 +207,11 @@ The batch has a cause for VX-1435's freeze that is read, worked out on paper and
 | The same suite's book cases (a book's Read ▸ Pages in a pane of the shell's shape) | GREEN with the navigator at its first width; RED at 250, 300 and 360 | the paper calculation only. **If these go red, a second surface has the fault and the author is told** |
 
 Also predicted: no host crash and no restart; no core spinning longer than about a second in a case (the inside stop), and never past five seconds (the host then ends itself and that one test is lost — which would show as a restart and be reported as one). A case that goes the other way is named in the result, and the gate is not brought on a mechanism the shell contradicts.
+
+**Added 17:10, still before any of it ran: the fix's legs.** The fix is built (`Core/Views/SideColumn.swift` alone: the row is a layout that asks the unchanged width rule with the width it is OFFERED), and both products are set aside: `old` (today's code) and `new` (the fix).
+
+| Leg | Predicted |
+|---|---|
+| 1, `old`: `SideColumnRestsTests`, `PagedReadBesideANoteTests` | as in the table above: RED by name |
+| 2, `new`: the same two suites, `SplitPaneLivenessTests` with its in-split pages case enabled (the flag off and on), and the rest of the 172 types of `notes/plans/vx-1397/v1435-suites.txt` (every type whose code names the side column, its hosts or a changed file; the tour's eleven) | ALL GREEN, and nothing skipped for VX-1435 any more. Twelve of the types judge a time and run on a quiet Mac; three of those are on `notes/KnownFlakes.md` (`BookViewTests`, `MastheadLayoutTests`, `BookMintLandingTests`), and a red in one of them is read by the gate rule, never called green |
+| 3, `new`: `SplitPaneOverdrawTests`, `SplitBookTests` (red today, for U3) | RED as today, to batch 0's numbers for every surface but the ones the fix narrows — none of which these two suites hold, by the batch's reading. A number that moves is named: it would mean the fix changed an overflow some pin does hold |
