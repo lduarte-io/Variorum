@@ -1,0 +1,125 @@
+# VX-1361 — the ladder, round 1
+
+**Reviewer:** a fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `VX-1361`, one environment line (the worktree, the branch, the record's path, the machine's rules), zero framing. Spawned 2026-12-24 18:07; findings received 18:14 (both from `date`). Tree reviewed: `50ce7cd62`, the code of `c73df1045`, against the merge-base `5485357b9`.
+
+**Said plainly about this round.** It began before batches 2 to 5 were walked. The reviewer ran nothing (no test, no build) and checked the hosted claims against the kept logs. It read `notes/TEXTKIT2_NOTES.md` as its outline and parts, not whole; the coordinator asked it to read the file in full and re-read `BlockDecor.swift`'s hunks against it before the round closes, and its answer is recorded at the end of this file. Its context was large by then, so round 2's fresh reviewer is the real second look at the one file beside the editor seam.
+
+**Flow (the standing cast: Opus reviews, Opus implements).** The findings go verbatim to a fresh implementer, which traces each and agrees or disputes; the orchestrator arbitrates against the spec and her rulings; the implementer applies the confirmed fixes, each bug-class fix with a pin that is red on the old code; round 2's fresh reviewer re-checks them.
+
+## THE FINDINGS, VERBATIM
+
+(The reviewer's text as received. One change: the absolute path of the worktree is written `~/dev/variorum-vx-1361`, since this file is public.)
+
+Tree: `~/dev/variorum-vx-1361` at `50ce7cd62` (code of `c73df1045`), against merge-base `5485357b9`. I read the whole product diff. Nothing in it is under `Sync/`, custody, a schema, protection or `Sources/`. One file is beside the editor seam, `Features/Editor/BlockDecor.swift`. I read `TEXTKIT2_NOTES.md` only as its outline, its drag-sequence lines and the start of §3, not §3–4 whole.
+
+I ran nothing: no test, no build. The hosted claims were checked against the kept `console.log` files.
+
+Paths below are under `App/Variorum/` unless they start with `notes/` or `Sources/`.
+
+### Findings
+
+**1. [MAJOR] · `Variorum/Features/Library/OpenListDrag.swift:261` and `:346`, with `Variorum/Features/Library/SidebarView.swift:498-507` · A file or words dropped on the sidebar's Open list is swallowed: nothing lights, lands or is said.**
+- **Mechanism:**
+  - Every Open row carries `OpenListRowDrop`, and the room under the rows carries `OpenListEndZoneDrop`. Each is a `dropDestination(for: OpenNoteDragToken.self)` that is live at rest.
+  - AppKit asks only the front target. Walk row C6b saw exactly this on the Bookcase, and O-1361-2 had it mended there with `OnBoardDrop`.
+  - So a `.md` held over an open note's row is refused, and the column's import is never asked.
+- **Not seen in the app for these rows.** It is walk row S7, and batch 3's record predicts it (FOR THE ORCHESTRATOR 2).
+- **Why it matters:** the closeout says of VX-1337 that the import "lights only for what it will take and says what it did". The new comment at `SidebarView.swift:503` ("is asked before it is") reads as if the column were asked next.
+- **Why no pin caught it:** `SidebarImportDropTests` mounts the column with no note open.
+- **Fix:** use the Bookcase's shape, where the row's floor and the end zone hand anything but their own token to the column's `PlainImportDrop`. Or make both live only while the list's own drag is in flight, as the halves already are. Correct the comment.
+- **Pin:** mount the column with three open notes, then hold and drop a real `.md` on the front target at a row's middle and in the end zone. Expect `.copy`, the outline, one note and one receipt. It should be red today.
+
+**2. [MINOR] · `Variorum/Features/Import/PlainImportDrop.swift:33`; `notes/plans/fixes/vx-1361-drags-and-doors.md`, CLOSEOUT "Two limits" · The remaining Lenses and Compare grip fault is wider than the closeout says, and the run now lights it.**
+- **Mechanism:** `LensesBoardView.swift:642` and `CompareBoardView.swift:2196` still drag a `String` (`lens-move:…`, `compare-move:…`). `PlainImportDrop` accepts plain text, so such a grip lights the sidebar or a Snippets target. The drop then mints a note or a snippet whose whole text is the token.
+- The mint is old. The light offering it is new. Batch 2's record says so (item 5), but the closeout says only "one known id-paste remains".
+- **Fix:** name all three roads in the closeout, the handoff and VX-1354: into a note's text, a note through the sidebar, a snippet through Snippets. This strengthens the rider's case; adding it is still the author's call.
+- **Pin:** none for the wording. With VX-1354 added, add both grips to `noDragThatBeginsInTheAppLightsTheColumn`; they are red today.
+
+**3. [MINOR] · `Variorum/Features/Shelf/ShelfViewModel.swift:804-806`, called at 577, 601, 628, 652, 675 · Five Bookcase toasts can still show the store's raw error, though the closeout says the Bookcase's toasts never do.**
+- **Mechanism:**
+  - `refuse(_ error: Error)` ends in `OpsRefusalCopy.message(for:)`, whose last resort is `String(describing:)`.
+  - Its callers are New Shelf, Delete Shelf, `reshelve`, `starBook` and `dropBook`. `reshelve` and `starBook` are the act behind the drops VX-1357 just lit.
+  - A store failure there toasts "SQLite error 1: …". By the unworded list in `RefusalFaceWordsTests`, only a store failure reaches it.
+- Batch 5's record discloses it (second FOR THE ORCHESTRATOR, item 2). The closeout row does not. The doc at `RefusalFaceWordsTests.swift:177` ("for each kind of act it speaks for") is also untrue.
+- **Fix:** end the helper in `ReadingsViewModel.plainWords(error)` and take its entry off the sweep list. If O-1361-8 bars that, narrow the closeout row and the test's doc.
+- **Pin:** add `reshelve`, `starBook` and `createShelf` cases to `aBookcaseActTheStoreCannotDoSaysThePlainSentence`.
+
+**4. [MINOR] · `Variorum/Features/Shelf/OnBoardDrop.swift:57` into `Variorum/Features/Import/DocumentImporter.swift:284` · A picture held over a book's row or a section header now lights the board, and the drop can only refuse it.**
+- **Mechanism:** `BookcaseImportDrop.dropEntered` sets `targeted` for any `.fileURL`. `DocumentImporter.readFile` then throws `notADocument`.
+- The board did this before the run. The rows and headers are new to it, and batch 2 made the sidebar dark for the same file. `ShelfView`'s comment "light only where a drop acts" is false for it. Recorded as batch 3's item 7, but not in the closeout's "Known and left".
+- **Fix:** one light rule for both imports. The delegate's file is fenced to VX-24, so otherwise ticket it by name.
+- **Pin:** the `aFileOverWhatStandsOnTheBoard…` drive with `Photo.png`, expecting darkness. Red today.
+
+**5. [MINOR] · `Variorum/Features/Import/ImportModel.swift:188-193` · A drop carrying several pieces of text reports only the last one.**
+- **Mechanism:** `for text in words { said = await importText(…) }` overwrites `said`, and also overwrites the file batch's outcome.
+  - Three text items mint three notes and say "Imported 1 note.", with three undo entries.
+  - A refused item followed by a good one loses its refusal.
+  - Files skipped beside words that land lose "Skipped: …".
+- The doc above promises the outcome of "everything it carried". The miscount is older than the run; the promise is new.
+- **Fix:** gather the words into the one batch, or merge the outcomes, with a refusal never lost.
+- **Pin:** `handleDrop` with two text providers, expecting "Imported 2 notes."; and with a skipped file plus words. Both red today.
+
+**6. [MINOR] · `Variorum/Features/Shelf/NoteRowDrop.swift:28, 49, 63` · A gathering that hides owned notes lights for an owned note it already matches, though the drop changes nothing.**
+- **Mechanism:** `alreadyIn` comes from `Queries.readingsContaining`, which applies the hide-owned exclusion (`ShelfQueries.swift:743`), so the gathering is missing from the set. The operation's `matchesRule` ignores the exclusion. The row lights, nothing is written, and the receipt says the gathering is already showing the note, which it is not.
+- The file's head says the row "stays dark where the drop would only refuse or change nothing". Batch 3 recorded this as its item 5 ("Rare; not mended"); the closeout omits it.
+- **Fix:** treat a hide-owned gathering as closed for a note owned elsewhere, or correct the head comment and ticket it.
+- **Pin:** one more book in `whatTheRuleReadsOfAHeldNote`, expected dark. Red today.
+
+**7. [MINOR] · `notes/plans/fixes/vx-1361-drags-and-doors.md`, "The run's sentence" and "Known and left" · The closeout claims more than the batch records support.**
+- "Every drag shows where it will drop" is not true of findings 1 and 6, a shelf dragged to the strip's end (batch 3 item 3), or a sealed note in Lenses and Compare.
+- "Known and left" omits findings 1, 3, 4 and 6 and the strip's missing end target. They sit only in the batch records, behind a general pointer.
+- **Fix:** list each by surface, as OB-6 asks. No pin applies.
+
+**8. [NIT] · `Variorum/Features/Shelf/ShelfView.swift:726-731, 790-796` · The dormant "my order" row keeps a false line.**
+- While placing by hand, the line lights for any Bookcase token: the book over itself, the row right after it, and a dragged shelf, which that drop ignores. It is 1 pt in the accent, while `BookcaseDropLight.swift:7` says book rows wear the 2-pt drop ink.
+- Unreachable today, since hand placing is stepped back (VX-15). Note it on that ticket.
+
+**9. [NIT] · `VariorumTests/DragPayloadTests.swift:288` · The check on what `OnBoardDrop` takes reads `ShelfView.swift` only.**
+- A later `.onBoardDrop` elsewhere taking `.token(String.self, …)` would pass the target walk. Drop the file filter.
+
+**10. [NIT] · `Variorum/Features/Library/SidebarView.swift:505-506` · One comment carries a ticket, a provisional id and a path.** CLAUDE.md allows one pointer.
+
+### Review foci
+
+1. **Raw ids:** the Library, Pool and book-row roads are closed. What remains is VX-1354's three roads (finding 2).
+2. **Red on old:** clean. The issue lines of batches 1 to 3, and those I read of the shared O1 leg, fail on the traced fact and not on a compile error or missing symbol.
+3. **Lights:** findings 1, 2, 4, 6 and 8.
+4. **What a drop does:** every change I found is recorded as ruled or PROVISIONAL.
+5. **Raw errors:** finding 3. The phone's road is untouched; `Shared/` has no diff.
+6. **Editor seam:** clean. `BlockDecor.swift` gains no TextKit 1 call, forced layout or storage write. The editor drop pin sends all four drag steps.
+7. **Types:** clean. `io.lduarte.variorum.note-item` matches in the token, the plist and `DragTypeDeclarationTests`.
+8. **Comments:** findings 1, 3, 4, 6, 8 and 10. No dates or batch narration in the added product comments.
+9. **DEBUG-only names:** clean by reading. The new oracle's one use in `SidebarView.swift` is inside `#if DEBUG`. No Release build proves it yet, as the record says.
+
+### Clean bill
+
+- **`ReorderDropRule`:** the move is behaviour-preserving, and its two spellings agree by reading and by an exhaustive pin.
+- **Write's grip:** the bar and the release ask one question. It matches the boundaries `EditorViewModel.moveBlock` already refuses, and a sealed note's refusal still speaks.
+- **The Bookcase's import outline:** each target puts out only its own light, and none is set from `dropUpdated`. The after-drop case is pinned.
+- **`NoteRowDropRule` for books:** it mirrors `addPostToReading`'s refusals (wing, finished, already in, cap), and the row's count uses the operation's own membership rule.
+- **A note's drag costs one off-main read per open Bookcase,** proportional to gatherings, never to the corpus.
+- **`message(for:)` and the wire's answers are unchanged,** held by `theSharedRoadsAnswerAsTheyDid`.
+- **Tokens-only capture:** both doors keep the text, name choice and picks. The pad uses the standing refusal and park road, and an empty box still clears.
+- **The Canvas:** the bank's light and the release share `dropTarget`, and a card already in the bank lights nothing.
+- **Run claims checked:** the result lines quoted for batches 1 to 5 match their logs where a `console.log` exists. Batch 4's P0 and P0b have none, so I could not check those two. The diff counts match (32 product files, 1,090 added and 366 removed; 22 test files, 3,508 added).
+- **Still open, as the closeout says:** batches 2 to 5 are not walked. S7 bears directly on finding 1.
+
+## A NOTE ON ONE CLEAN-BILL LINE
+
+"Batch 4's P0 and P0b have none": their untrimmed consoles were removed at 15:14 (3.6 GB each of printed pictures); each folder keeps `console.trimmed.log`, the whole console with each printed picture cut to its first 600 characters, with all twelve issues and the verdict line. The plan says so under "BATCH 4 — THE WINDOW, THIRD TRY".
+
+## THE IMPLEMENTER'S TRACE AND ITS AGREE OR DISPUTE
+
+(Written by the round's implementer, per finding, before any fix.)
+
+## THE ORCHESTRATOR'S ARBITRATION
+
+(Written after the implementer's trace, against the spec and her rulings.)
+
+## THE FIXES AS APPLIED
+
+(Per finding: the pin, its red on the old code, the fix, the commits.)
+
+## THE REVIEWER'S SECOND ANSWER (TEXTKIT2_NOTES read in full)
+
+(Recorded when it arrives.)

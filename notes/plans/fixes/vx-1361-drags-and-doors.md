@@ -251,6 +251,8 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 
 **Round 1 — spawned 2026-12-24 18:05.** A fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `VX-1361`, one environment line naming the worktree, the branch, the record's path and the machine's rules (no hosted test, nothing on screen, a headless core `swift test --filter` only when two or fewer builds run, no debugger, sampler or tracer), zero framing. Tree reviewed: the tip at the spawn, the code of `c73df1045`. The members were re-listed first (THE ROSTER). **Said plainly: the round begins before batches 2 to 5 are walked** (the walks wait on the stage this evening; CLOSEOUT — WHAT SHIPPED says so to the reviewer). A fault a walk finds afterwards is fixed with its pin and read by the next round, as any fix is.
 
+**Round 1 — findings received 2026-12-24 18:14: 1 MAJOR, 6 MINOR, 3 NIT, no BLOCKER.** Verbatim, with the trace, the arbitration and the fixes as they land, in `notes/plans/vx-1361/ladder-round-1.md`. The MAJOR: a file or words dropped on the sidebar's Open list is swallowed (the rows' own drop targets stand in front of the column's import). A MAJOR earns round 2.
+
 *(Findings and dispositions land here, repo-first, before any fix session sees them.)*
 
 ## BATCH BRIEFS AND RECORDS
