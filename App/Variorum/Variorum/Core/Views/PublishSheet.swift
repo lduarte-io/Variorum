@@ -503,7 +503,7 @@ private struct PublishTick: View {
     let isOn: Bool
     let held: String?
     let name: String
-    let set: (Bool) -> Void
+    let set: @MainActor (Bool) -> Void
 
     var body: some View {
         Toggle(isOn: Binding(get: { isOn }, set: set)) { Text(name).lineLimit(1) }
