@@ -254,7 +254,8 @@ nonisolated enum MobileShelfLayout {
     /// A region smaller than the room is split as it is, since the box never
     /// keeps height it has lost. In a larger one the box keeps the height it
     /// has and the books take the rest, until the shelf opens it in the new
-    /// room. So no pass hands the box a height above the one it settles at.
+    /// room. So no pass hands the box a height above the one it would settle at
+    /// in that pass's region.
     /// The record: `notes/plans/fixes/vm-296-capture-box-lags.md`.
     static func split(
         region: CGFloat, bookRows: Int, extraRows: Int, openIn room: CGFloat?,
