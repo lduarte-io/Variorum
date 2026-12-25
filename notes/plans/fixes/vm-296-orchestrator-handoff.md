@@ -1,10 +1,47 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09).**
+20:09, the fifth from 21:41).**
 
-**READY FOR A FIFTH LEAD AT THE SEAM "THE STAGE TURN RUN AND READ", 2026-12-24 21:33. This block is the newest word in
-this file; the fourth lead's block under it stands for the stage holder's terms and the reading list.**
+**A FIFTH LEAD HOLDS THE SEAT since 2026-12-24 21:41. This block is the newest word in this file; the block "READY
+FOR A FIFTH LEAD" under it stands for what is left and in which order.**
+
+*Checked before taking over:* the worktree clean and level with origin at `00cb76322`; no build or test of this run
+running, and none on the machine; this run's device shut down; no stage claim of this run open (the stage was held
+by another effort). The fourth lead's seat was closed at 21:41. Nothing changed in scope, cast or permission. Her
+four questions are unanswered.
+
+*The stage holder's terms at this takeover* are the record's §7, the bullet named for the fifth lead's takeover:
+they replace the build lines of §10.11 where they differ, and they say on which four conditions the second tree's
+products may be kept as a copy of `Build/Products`. No quiet stretch was on. The earliest gap for the mend's short
+turn was given as about 23:00.
+
+*What was written at this takeover.* The record's §7 (those terms), §9 (the Unit F row no longer says untested;
+this seat's row), §11 (rows 7 and 11), and three additions under §10.12's brief: the proposal also names the
+turn's minutes, its tests by count on each tree and what is expected of each; how the second tree's products are
+kept; no build before the architect's word.
+
+*The fifth lead's context, by its own log:* about 108,000 tokens when the seat opened; about 247,000 at the
+takeover, with this plan read by the sections named; about 316,000 after the app's own preflight (21:44). At
+450,000 it finishes the piece in hand to a clean seam and asks for a successor.
+
+*What the reading list let this seat leave out.* Of the record: §3.1 to §3.10 (§3.9 is read when her phone's
+readings arrive), §4, §10.1 to §10.8 but for the first readings' frame table of the recorded tap, §13, the two
+review files but for round 2's findings 5 and 6, the trace file, the box's and the shelf's code beyond the fix's own
+diff, and everything in this file under the line "Nothing below this line is an instruction to a successor". Of the
+app's rules: `notes/OperationContracts.md` (no operation is touched), the sync, MCP, protection and TextKit files,
+the other three sections of `notes/SurfaceContracts.md`, umbrella 5's plan, audit F and the three earlier phone
+records. Read: the record's FOR A LATER READER, §1, §2, §3.11 to §3.13, §5 to §9, §10.9 to §10.12, §11, §12 and
+§14; the fix's diff; the master plan's in-flight table and latest closeout; the board's head and this run's rows;
+the resiliency protocol, the sizing guidance and the workflow record, each whole; `notes/QUESTIONS.md` by search
+(#280 with its two addenda, #286's keyboard and capture-box calls, P-47-32, #222's head). **Still owed, by piece:**
+`notes/SurfaceContracts.md` "The app" and "The Bookcase and books" in full before the mend's proposal is ruled on;
+`notes/REVIEW_PROMPT.md` and `notes/KnownFlakes.md` before the ladder and the gate; `notes/MobileSoul.md`'s
+principle sections before a ladder fix is briefed; "The Library" and "The note" of `notes/SurfaceContracts.md` in
+full before she is asked anything more about the shell's part of the rise.
+
+**READY FOR A FIFTH LEAD AT THE SEAM "THE STAGE TURN RUN AND READ", 2026-12-24 21:33** (the fourth lead's block; the
+block above it is newer). **The fourth lead's block under it stands for the reading list.**
 
 *What happened since 20:09.* She was told the three PROVISIONAL calls and asked about the hardware keyboard (the
 record's §8, Q-7). A fresh runner (§10.11) made the four builds and ran the stage turn, 21:12:39 to 21:26:12. The
