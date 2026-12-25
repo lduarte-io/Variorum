@@ -616,8 +616,7 @@ struct BlocksAreaView: View {
 
     /// The page's import, one door on two targets: the listing and the dashed
     /// zone. Each lights itself, and what the drop came to is said on the
-    /// page's own message line, where its other acts say theirs (P-1361-B3-4,
-    /// `notes/plans/vx-1361/batch-3-bookcase-snippets-drops.md`).
+    /// page's own message line, where its other acts say theirs (P-1361-B3-4).
     private func importDrop(_ area: SnippetsAreaModel, lit: Binding<Bool>) -> PlainImportDrop {
         let group = area.activePool ?? model.activePool
         return PlainImportDrop(lit: lit, offers: group != nil) { providers in

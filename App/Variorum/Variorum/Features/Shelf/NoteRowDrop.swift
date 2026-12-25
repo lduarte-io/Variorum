@@ -4,10 +4,10 @@
 //
 //  **Whether a note's row held over a book's row would act there** — the light
 //  a Bookcase row draws under a note in flight. It lights where the drop puts
-//  the note into the book, or opens the choice an owned book asks for, and
-//  stays dark where the drop would only refuse or change nothing (AppSpec §12's
-//  false-offer rule). A dark row still takes the drop, so that the refusal is
-//  said.
+//  the note into the book, tags it for a gathering, or opens the choice an
+//  owned book asks for, and stays dark where the hold can tell that the drop
+//  would only refuse or change nothing (AppSpec §12's false-offer rule). A dark
+//  row still takes the drop, so that the refusal is said.
 //
 //  The drop itself is `ShelfViewModel.addPost`, and this decides nothing it
 //  does: it reads the same facts the operation refuses on (`addPostToReading`,

@@ -220,7 +220,7 @@ struct BookcaseStrip: View {
     }
 
     /// The room a chip's light takes above and below the line of names, beyond
-    /// the hair of air the line had.
+    /// the one point of air the line keeps for itself.
     private static let lightRoom = BookcaseDropLightMetrics.aboveChip - 1
 
     // MARK: The names (one line; scrolls; fades at the trailing edge)
@@ -260,7 +260,7 @@ struct BookcaseStrip: View {
             }
         }
         // The air beside the first and the last chip is the light's, not the
-        // strip's: every chip stands where it stood with a point of it.
+        // strip's: the chips stand as they would with one point of it.
         .padding(.horizontal, 1 - BookcaseDropLightMetrics.besideChip)
         .layoutPriority(-1)
     }
