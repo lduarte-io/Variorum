@@ -1867,3 +1867,16 @@ Nothing is thrown away: the wide pass stays in this branch's history (`5575e7b55
 
 **The record:** LIVE STATUS; the table; the tool's output; the run lines; the blocks restored whole because a split would not read; anything found outside. Your final message is a short summary pointing at the record, with the tip you pushed and the narrowed diff's line count. **The environment traps: this file's section 6, binding verbatim.**
 
+
+#### BATCH 9 RECORD
+
+**Started from `3d62a76a8337b5b47d2caa699114334a3e294fa7`, 2026-12-25 at 0:35.** Comments only, and no new wording: every comment is either the wide pass's text (`f6e3b6491`) or the text before it (`ec06570e2`). The table is append-only: a later line on a piece supersedes the earlier one.
+
+##### LIVE STATUS
+
+| When | Piece | State |
+|---|---|---|
+| 0:35 | The ruling, the brief, BATCH 8's brief and record, SyncSpec §3 to §7, the resiliency protocol, section 6 and the second lead's terms | read, whole |
+| 0:35 | 1. The 22 files brought to the narrowed state | NOT STARTED. Road: per hunk of `git diff -U0 ec06570e2 f6e3b6491`, each old line marked as this effort's own or older; then kept, split or restored |
+| 0:35 | 2. The proof: `Tools/comment-only`, the table of kept hunks, the totals | NOT STARTED |
+| 0:35 | 3. The build, the filtered run, the suites that read source text | NOT STARTED (nothing starts after 2:45) |
