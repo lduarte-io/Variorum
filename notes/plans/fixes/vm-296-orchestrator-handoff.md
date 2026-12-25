@@ -1,7 +1,30 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14, the tenth from 05:36).**
+
+**A TENTH LEAD HOLDS THE SEAT since 2026-12-25 05:36** (the block "READY FOR A TENTH LEAD" below it stands but
+for what this block replaces). It checked the state for itself (the record's §9, its row), and the ninth lead's
+seat was closed at 05:36:44.
+
+- **Main is merged in** (`9d17c8760`, main at `03f9c121b`; 05:40; no builder live; no conflict). Every product built
+  before it is stale; `Products-reverted` is not run from again.
+- **The order chosen** of "What is left": (1) the final comment pass with piece C, one fresh implementer, briefed in
+  the record's §10.24, its closeout §10.25; it builds both phone test schemes right after piece C's commit, and
+  those products are the gate's if the pass after it is comment-only by `Tools/comment-only`. (2) ONE fresh
+  implementer's sanity pass over every commit after `b47e36a98` that no round read (`fab6166f1`, `edea82d47`, piece
+  C's and the comment pass's), then the lead's own line-by-line check of the same commits; the ladder is called
+  closed only then. (3) The gate, the Release compile, the close, the ready line.
+- **The stage holder's terms** are the record's §7, the bullet for this takeover: no build is started after 6:25,
+  and no agent of this run works from 6:38 until its "quiet over" (about 7:30), reading included; the gate runs on
+  the final tree.
+- **Her word of about 05:30** is in the record's §12: every effort runs on to its stopping point; she is asked
+  nothing on 2026-12-25. Her page carries three open questions that hold nothing (the band, Open, VM-79 at the
+  merge).
+- **If this seat dies while an agent works:** `git log` in the worktree and the newest LIVE STATUS (§10.25) first;
+  resume the agent by message before starting a fresh one; a build still running at 6:38 is stopped.
+- **This seat's context, by its own log:** about 277,000 tokens after the read-in (05:21); about 292,000 at the
+  takeover (05:36); about 353,000 when main was in and the brief written (05:43).
 
 **READY FOR A TENTH LEAD AT THE SEAM "THE SHORT TURN READ AND RECORDED", drafted 2026-12-25 at 04:22, every slot
 filled at 05:35: THE SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it

@@ -579,6 +579,20 @@ or Unit M gives one; written onto VM-77, which stays open.
   6 known issues, 1333 executed and 13 skipped, plus this run's own by name. The gate is 35 minutes and goes in at
   the first gap between two walks after its READY. (4) The phone app's Release compile: one line to the stage
   holder before it starts.
+- **The stage holder's terms at the tenth lead's takeover (2026-12-25, 05:38 to 05:46).** The terms of 05:36 hold,
+  with these. (1) Main first: its line "main moved: `03f9c121b`" came at 05:39 (VX-1334: `Sync/`, `Persistence/`,
+  one file under `Shared/`, the local migration `v1_41`); it is merged in (`9d17c8760`) before any build, so one
+  compile serves the comment pass and the gate; a later board snapshot on main needs no second merge. (2) **The
+  quiet block runs from 6:41 to about 7:30: no build is started after 6:25, whatever of this run still runs at 6:38
+  is stopped by this run itself, and no subagent works on the machine during the block, reading included;** "quiet
+  over" comes from the stage holder. (3) Until 6:25 builds may start: only at two or fewer by the count command,
+  one of this run's at a time, Debug only, `nice -n 10`, `-jobs 4`, into `DerivedData/vm-296-s`; a walk holds the
+  screen from about 5:45, so nothing of this run opens a window. (4) 43 GB were free: no new build folder, and
+  everything of this run stops at 36. (5) The gate (35 minutes) runs on the final tree, after the sanity pass and
+  the comment pass, with no code after it, at this run's READY, in the first gap between two walks; a READY with
+  the tip final by 6:20 may go right behind the quiet block; if the comment pass is comment-only by
+  `Tools/comment-only`, the READY says so. (6) This branch is the next but one to merge, with the drags run,
+  whichever has its green gate first.
 - **This run's device is written `<simulator-udid>` in this record** (the public repo's placeholder vocabulary,
   `notes/plans/fixes/vx-988-oss-fix-pass.md`; §14.3, stage 2, finding 9). Its id is kept in the untracked file
   `App/Variorum/DerivedData/vm-296-s-evidence/simulator-udid.txt`, and a command reads it from there:
@@ -638,6 +652,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | The orchestrator's seat, the eighth lead | TOOK OVER 2026-12-25 03:34, at the seam "the control read, recorded and told to her; round 1's findings on file, not yet ruled on", having checked for itself: the worktree clean and level with origin at `a0de8857d`; no slot of the handoff's first block open; the control's readings and their rulings in §10.19, and told on her page in plain words; round 1's findings on file with the round's base written; no build, test, agent or simulator of this run alive and no stage claim of this run open; the seventh lead's seat was closed at 03:34. The run ticket's sub-issues, listed from the board itself the same minute: VM-77 and VM-79, both In Progress. It read in by the sections the handoff names, FOR A LATER READER first, with the two contract sections in full, the review prompt, the flakes list and the phone's principle sections (about 302 thousand tokens by its own log after the read-in, about 368 thousand at the takeover). The stage holder's terms as sent at this takeover are §7's bullet of that name. **Round 1's ten findings are ruled on (§14.3).** Next: one fix round, briefed in §10.21 |
 | The orchestrator's seat, the ninth lead | TOOK OVER 2026-12-25 04:14, at the seam "round 1 ruled on; the fix round built; its test's turn placed", having checked for itself: the worktree clean and level with origin at `3c09d266b`; no open slot in the handoff's first block; the fix round's three pieces each with its result there and in §10.22, its builder closed; no build, test, agent or simulator of this run alive, the device shut down, no stage claim of this run open; the eighth lead's seat was closed at 04:14. It read in by the sections the handoff names, FOR A LATER READER first, with the two contract sections in full and the app's own preflight, the master plan and the board in part (about 299 thousand tokens by its own log after the read-in, about 335 thousand at the takeover). The stage holder's word at this takeover is §7's bullet of that name. The fix round (§10.21, §10.22): the third test of the rise class WRITTEN and BUILT, not run; the log reader MENDED and RUN AGAIN on the kept logs; the control's code still on the branch. **The comparison with Contacts is ruled on (§10.21's closing rulings, 14 to 19).** Next: the short turn for that test, at about 5:25, its runner briefed in §10.23 |
 | The short turn (finding 1's test) | RUN 2026-12-25, the claim from 05:22:31, released 05:32:23, by a fresh runner (§10.23): one run on the fix, none repeated (§10.22, "The short turn's readings"; `e5dca04c5`). TESTED: the rise class's three tests green, "Executed 3 tests, with 0 failures (0 unexpected) in 195.261 (195.285) seconds". READ (§10.21's closing rulings, 20 to 23): on the first keyboard after a note's the system gave the page the keyboard's whole room at once, and the box opened once; ledger row 21 closed as read. Nothing walked. **The ninth lead hands over at this seam** (it stood near its context's line); the handoff's first block is the tenth lead's. Owed, in order: the final comment pass with the control's code off the branch (row 24); the sanity pass and the lead's own line-by-line check; main merged in; the phone's gate; the phone's Release compile; the close |
+| The orchestrator's seat, the tenth lead | TOOK OVER 2026-12-25 05:36, at the seam "the short turn read and recorded", having checked for itself: the worktree clean and level with origin at `a91ddfea0`; no open slot in the handoff's first block, the short turn's slots filled with the run's own line, each test and what it closes; no simulator booted and this run's device shut down; no process of this run alive; no stage claim of this run open (the stage was another run's); the ninth lead's seat was closed at 05:36:44. It read in by the sections the handoff names, FOR A LATER READER first, with the two contract sections in full and the master plan and the board in part (about 277 thousand tokens by its own log after the read-in, about 292 thousand at the takeover). **Main is merged in** (`9d17c8760`, main at `03f9c121b`, at 05:40, no builder live, no conflict; nothing under the phone's folders came with it, and one shared file, `Shared/SyncSession.swift`): every product built before it is stale and none of them runs on this run's device again. The order it chose: the final comment pass with the control's code off the branch first (§10.24), then ONE fresh implementer's sanity pass over every commit after `b47e36a98` that no round read, those commits among it, and its own line-by-line check; then the gate, the Release compile, the close. The stage holder's terms: §7's bullet for this takeover |
 
 ## 10. Briefs
 
@@ -5571,6 +5586,166 @@ run's own result line and `hosted-run`'s verdict, word for word; each test passe
 whole; the two series of heights; your commit. "Run" and "recorded" are the words for what you did: nothing here
 is built or walked by you, and "tested" is the orchestrator's word once it has read the lines.
 
+### 10.24 The final comment pass, with the control's code off the branch (a fresh session; one removal, then comments only; nothing here changes what the app does)
+
+**Who you are.** A fresh Opus implementer, one session, this unit only. You have none of the earlier sessions'
+context: this section and what it names are your whole brief. You design nothing and you fix nothing beyond what is
+written here. If a step would need more than this section grants, or anything in it is unclear, stop, record where
+you are, and return to the orchestrator with the question.
+
+**Read first, in this order, and no more of this record than this** (it is very long; do not read it whole, and do
+not read the orchestrator's handoff):
+1. `CLAUDE.md`, "Comments in code (VX-1141)" (it is loaded with you) and `notes/SessionResiliencyProtocol.md`, "For
+   implementer sessions" with the addenda's rules for implementers.
+2. In this record: FOR A LATER READER; §2; in §7 the bullet "No debugger…", the bullet for the fourth lead's
+   takeover (its last sentence: never the installed app's folder path spelled out in a command line), the bullet
+   for the fifth lead's takeover (a DerivedData folder is never cloned), the bullet for the tenth lead's takeover
+   (the terms you build under) and "Environment traps".
+3. In §10.9, "What must stay exactly as it is" and "The edge". In §14.3, rows 7, 8 and 10 of the dispositions'
+   table. In §10.21, "Piece C" and closing ruling 19.
+4. This section.
+
+**The tree.** `~/dev/variorum-vm-296`, branch `vm-296-capture-box-lags`, at the commit that lands this section or
+later. Main is merged in (`9d17c8760`, main at `03f9c121b`). Work only there. `git status` must be clean before you
+start: a dirty tree is not yours to discard; stop and report.
+
+**The clock binds you (the stage holder's terms, §7).** On 2026-12-25 a quiet block runs from 6:41 to about 7:30.
+**No build is started after 6:25. At 6:35 at the latest you stop wherever you are, at a committed and pushed state
+with LIVE STATUS true, and return to the orchestrator** saying what is done and what is left: no subagent may work
+on this machine during the quiet block, reading included. The orchestrator resumes you when the stage holder has
+lifted it. Read `date` before each piece and before each build.
+
+#### Piece 1 — the control's code off the branch (ledger row 24; §14.3, finding 10; §10.21, ruling 19)
+
+ONE commit of its own, whose message names `e781300f1` as the commit that wrote the code. `git show e781300f1 -- App`
+is the map of what was written; later commits have touched the same files, so remove what stands now, never a blind
+revert.
+
+- `App/Variorum/VariorumMobileUITests/MobileOtherAppKeyboardUITests.swift`: removed whole.
+- The bare field in `App/Variorum/VariorumMobile/Features/Perf/MobileTapProbe.swift`, and its launch key.
+- Whatever only those two used: the optional argument on `launchSettled` in `MobileCaptureBoxTapUITests.swift` if
+  nothing else passes it, and any helper, constant, mark or probe case that no other caller reads. Show by `grep`
+  that each thing you remove has no other reader and that each thing you keep has one; the greps go into your
+  closeout.
+- Kept, untouched: `notes/plans/fixes/vm-296-keyboard-log.py`, its readings and lines files, and every record. No
+  line under `notes/` changes in this piece but your own closeout.
+- A comment that the removal makes false, in a file you touch, is corrected in place. Then the grep `CLAUDE.md` asks
+  for when a mechanism is retired: the removed names (the class, the field's identifiers, the launch key) across
+  `App/`, `Sources/` and `Tools/`, with no match left in code or comment; the list goes into your closeout.
+
+Nothing else changes in this commit: no other test, no other line of the app, no project, scheme, target,
+configuration or entitlement.
+
+#### The builds, right after piece 1's commit
+
+They are the removal's compile check, and their products are the gate's, so they are made once, on the tree with
+main in it. Terms: §7's bullet for the tenth lead's takeover. From `App/Variorum/`, both phone test schemes, one
+after the other, the UI scheme first and the hosted scheme last:
+
+```sh
+P=DerivedData/vm-296-s/Build/Products
+bft() { date; ps -axo command | grep -cE '^/Applications/Xcode.*/usr/bin/(xcodebuild|swift-build|swift-test)'; df -g / | tail -1
+  nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
+  -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
+  > DerivedData/vm-296-s/bft-$1.log 2>&1; echo "exit $?"; grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$1.log
+  grep -q "TEST BUILD SUCCEEDED" DerivedData/vm-296-s/bft-$1.log; }
+```
+
+- Before each `bft`: the count it prints must be 2 or fewer, the free space 36 GB or more, and the time 6:25 or
+  earlier. Otherwise do not start it: record "written, build held" and go on with piece 2, or return if it is 6:35.
+- `bft TK2SpikeUITests`, then the UI scheme's quiet run file made again from the fresh one (the copy named
+  `…-quiet.xctestrun` with `SystemAttachmentLifetime` set to `keepNever`, and its `grep` for absolute paths, which
+  must find none), as §10.16's "The build" did it; check the run file's name with `ls $P/*.xctestrun` first. Then
+  `bft VariorumMobile`.
+- Expect two `** TEST BUILD SUCCEEDED **`. Then the hashes §10.16's "The build" takes (the app's code library, the
+  UI test bundle, the hosted test bundle), into your closeout with the commit they were built on.
+- A build is waited for in the foreground, polled (`grep -q` in a loop), never backgrounded and never
+  `tail -f | grep -m1`. If a build is still running at 6:38, stop it yourself and record that.
+- `DerivedData/vm-296-s/Products-reverted` is not built into, not copied again and not used.
+- **You run no test.** No `xcodebuild test`, no `test-without-building`, no simulator boot, no app launch, no
+  Release build, no debugger, nothing that opens a window or makes macOS ask for a password. Never the installed
+  app's folder path spelled out in a command line: bracket a letter of it.
+
+#### Piece 2 — the final comment pass (comments only)
+
+**The files** (all under `App/Variorum/`):
+
+- `VariorumMobile/Features/Perf/MobileTapProbe.swift`
+- `VariorumMobile/Features/Shell/MobileQuickNote.swift`, `MobileShelfLayout.swift`, `MobileShelfView.swift`
+- `VariorumMobileTests/MobileShelfOpeningTests.swift`
+- `VariorumMobileUITests/MobileCaptureBoxOpenUITests.swift`, `MobileCaptureBoxRiseUITests.swift`,
+  `MobileCaptureBoxTapUITests.swift`, `MobileLaunchFirstKeyboardUITests.swift`
+- `VariorumMobileTests/MobileQuickNoteTests.swift`: only the comments the fix made stale (§14.3, finding 7); this
+  run changed no line of it, and its calls stay.
+
+**Not in the pass (the architect's ruling, 2026-12-25):** `MobileShellView.swift`, `MobileLibraryView.swift`,
+`MobileStarredView.swift` and `MobileTiming.swift`. This run added only calls to the probe there, with no comment
+of its own, and they are other surfaces' files: her scope keeps this run out of the shell. If you find a comment in
+one of them that this run made false, do not edit it: list it in your closeout.
+
+**What the pass does, file by file, by `CLAUDE.md`'s comment rule:**
+
+1. Every claim this run falsified is corrected IN PLACE, never by an amendment under the old sentence.
+2. The comments are reduced to what is necessary: what is true now and why it must stay so, with at most one
+   pointer (a ruling id such as R-296-2 or P-296-F1, a QUESTIONS number, or a `notes/` path). Out: dates; her
+   verbatim words; ladder, round, stage, batch, finding and ledger-row ids and this record's section numbers;
+   tombstones for removed code; status words ("PROVISIONAL", "DRAFT", "for now", "not yet"); counts and caller
+   inventories no pin derives; line-number pointers; future tense about plans; a claim that the other platform
+   lacks something, without a named pin.
+3. **Never stripped:** a test's ORACLE explanation (why this assertion, why this number, what a red would mean) and
+   a measured UIKit or TextKit mechanism note (what the system was seen to do, and on what evidence). Their wording
+   is shortened only where it carries the things item 2 puts out.
+
+**Known for the pass, each checked against the code before it is changed:**
+
+- Finding 7: the comments the fix made stale: the three hosts with a writing height in `MobileQuickNoteTests`;
+  `isFocused`'s comment and the face's in `MobileQuickNote.swift`.
+- Finding 8: "PROVISIONAL" beside P-296-F2 and P-296-F3 in `MobileShelfLayout.swift`: the ids stay, the word goes.
+- A comment in `MobileQuickNote.swift` that a tap anywhere lands the caret: what was read (§10.13, "The mend's
+  readings") is that a finger's tap into a folded box that holds words puts the caret at the finger, on today's
+  tree and on the fix alike. The comment stands if it says no more than that.
+- **No comment may say that the tap's wait is the system's, iOS's or the keyboard's own.** What is shown, on a
+  simulator (§10.21, closing rulings 14 to 19; ledger row 20): from the touch to the keyboard standing, the box and
+  another app's search field are level within 3 ms, on today's tree and on the fix; for the moment the keyboard
+  starts to move there is no result. A comment that needs the fact says that and no more, or drops the claim.
+- The test for a tap made right after a note's keyboard (`testTheBoxOpensOnceAfterANotesKeyboard`) was read once,
+  on the fix: the system gave the page the keyboard's whole room at once (§10.21, closing rulings 20 and 21). It
+  is the class's rule read on that road; it is no pin of a fix, and no comment calls it red on the old tree.
+- After piece 1, no comment names the removed class, the bare field or its launch key.
+- Where you cannot tell whether a comment is an oracle or a mechanism note, or whether its claim is still true,
+  leave it as it is and list it ("left for the orchestrator": the file and the comment's first words). Never guess.
+  If a comment would be true only if code changed, that is a line for the closeout and not an edit.
+
+**The proof.** From the worktree's root, `Tools/comment-only --base <piece 1's commit> -- App/Variorum` must say
+that every file changed since that commit is comment-only (`Tools/comment-only --help` has its reading); quote its
+output. If it names a file, a code line moved: undo that change, run it again, and say so. Commit per group of
+files and push after each.
+
+#### What must stay exactly as it is
+
+§10.9's list, whole. No test's name, call, assertion, expectation or number changes, but for piece 1's removal. No
+line of any file this section does not name. Nothing under `Features/Write/`, `App/Variorum/Shared/`, `Sources/`
+or `Tools/`. No project, scheme, target, configuration or entitlement change.
+
+#### Records and checkpoints
+
+- Open your closeout as "### 10.25 The final comment pass and the control's code off — the implementer's
+  closeout", directly above "## 11. Ledger", with a LIVE STATUS table in your FIRST commit: piece 1; the builds;
+  the pass, one row per file; the proof. Every claim is PENDING until its own line is in. "No revert is in flight"
+  is said there, and none is made in this unit.
+- Commit per piece and push after each. The pre-push guard runs; a refusal is fixed in the commit, never bypassed.
+  Commit messages begin `Part of VM-79:` and say what the commit does; no trailer of any kind. Never
+  `git add -A`: add by path. Never `git checkout` over uncommitted work. No subagents.
+- The closeout carries, beside LIVE STATUS: what piece 1 removed, with the greps; the two builds' own lines, the
+  run file's `grep` and the hashes; for each file of the pass, what was corrected (the old claim in a few words,
+  and why it was false) and what was only reduced; the list left for the orchestrator; the proof's output; and,
+  for the gate, a table counted from the code as it stands after piece 1: the hosted tests this run adds (suite and
+  count) and each UI test class this run adds with its tests by name.
+- Say "written" and "built" as two different things. Nothing in this unit is "tested" or "walked", and nothing in
+  your closeout says so.
+
+**Return to the orchestrator** with the commits, the two build lines, the proof's line and the list left for it.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
@@ -5664,6 +5839,12 @@ keyboard is instantly up. on variorum, there's a distinct lag after pressing bef
 - **What it is:** her own hands against a sentence this run told her, that the tap's wait is the system raising its
   keyboard. It is a finding. What the readings show and do not show against it, and what is measured next, is
   ledger row 20.
+
+**2026-12-25, at about 05:30, her word on the wave this run belongs to:** "So plan to just continue through until
+the stopping point already decided for each one." For this run: it runs on to its stopping point for this wave, the
+tap fix merged, and no further; nothing new is opened; nothing is asked of her on 2026-12-25, and what is hers stays
+hers. Her open questions (the band, Open as a proposal, and whether VM-79 closes on what the fix does) hold nothing
+before the merge; unanswered at the close, VM-79 stays open with what was found.
 
 ## 13. Binding principles (the architect shape's constitution, carried verbatim)
 
