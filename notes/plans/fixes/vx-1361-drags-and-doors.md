@@ -260,6 +260,13 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 
 **Round 1 — findings received 2026-12-24 18:14: 1 MAJOR, 6 MINOR, 3 NIT, no BLOCKER.** Verbatim, with the trace, the arbitration and the fixes as they land, in `notes/plans/vx-1361/ladder-round-1.md`. The MAJOR: a file or words dropped on the sidebar's Open list is swallowed (the rows' own drop targets stand in front of the column's import). A MAJOR earns round 2.
 
+**Round 1 — the reviewer's second answer (18:16):** it read `notes/TEXTKIT2_NOTES.md` whole and re-read `BlockDecor.swift`'s hunks and the grip pins against it. Focus 6 stands; one more MINOR (finding 11, older than this run: with seams on a grip can lose its drag when the page redraws with fewer blocks). The round stands at 1 MAJOR, 7 MINOR, 3 NIT.
+
+**Round 1 — the orchestrator's own three dispositions (2026-12-24 18:18; the other eight are the implementer's, traced and fixed in the round file under the bounds written there before its trace):**
+- **Finding 2 (the grips' fault is wider than the closeout said): AGREED, corrected in place.** CLOSEOUT — WHAT SHIPPED now names the three roads and says this run's light offers two of them; the same is on VX-1354 (a comment) and on her questions page, where it strengthens the rider's case. Adding VX-1354 stays her call. No pin: wording.
+- **Finding 7 (the closeout claimed more than the batch records support): AGREED, corrected in place.** "The run's sentence" now says where it is not yet true, and "Known and left" lists every such place by surface, with the round's findings and the strip's missing end target among them.
+- **Finding 8 (the stepped-back "my order" row's false line): AGREED, no code.** It cannot be reached today; noted on VX-15 for when hand placing returns.
+
 *(Findings and dispositions land here, repo-first, before any fix session sees them.)*
 
 ## BATCH BRIEFS AND RECORDS
