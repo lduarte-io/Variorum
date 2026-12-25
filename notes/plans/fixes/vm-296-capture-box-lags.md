@@ -4941,6 +4941,121 @@ and stopped with five notes; each is answered here and binds the turn.
 At the resume the runner is given the commit to read again, the system app and its close button's name if one is
 needed, and the number of rounds.
 
+### 10.21 Stage 2's fix round — a tap after a note's keyboard read by a test, the log reader's checks, the control's code off (a fresh session)
+
+**You are the implementer of the fix round of stage 2 of the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`.
+
+**What this round is built on.** §14.3: the cold review's findings, kept whole in
+`notes/plans/fixes/vm-296-review-round-3.md`, and the table under "Dispositions (2026-12-25, …)". Yours are finding 1
+(a test, piece A), findings 2, 3 and 5 (the log reader, piece B) and finding 10 (the control's code off the branch,
+piece C). Findings 7 and 8 belong to the final comment pass and are not yours. Findings 4, 6 and 9 are done in the
+record. **Nothing in this round touches how the box answers a touch, how long it waits, or any line of the shelf, the
+box or the shell.** Where this record still calls the tap's wait the system's or the keyboard's own, ledger row 20
+and §10.19's "The control's readings" stand in its place: no line of yours repeats that sentence.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 whole (its last
+bullets are the stage holder's terms of 2026-12-25 03:37 and where the device's id is read from), §12, §14.3 and the
+findings file whole; in §10.9, "What must stay exactly as it is" and "The edge"; in §10.10, "The build" (its table of
+inputs: the row for the page's foot mended after a note's keyboard is the one piece A reads) and "The turn's
+readings"; in §10.16, "The build" and "The stage turn, in order" (the form a turn's commands and a READY take);
+§10.18's rulings; in §10.19, "The untimed turn's readings", "The timed turn, in order" (its step 4 is the reader's
+commands) and "The control's readings" with the rulings under them; `notes/SessionResiliencyProtocol.md`;
+`notes/SurfaceContracts.md`, "The app", the bullet "The phone's bottom bar"; `notes/MobileSoul.md` §1 to §5. Then the
+code under `App/Variorum/`: `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift` whole, the shared case it
+stands on, and the Open suite's way into a note; `VariorumMobileUITests/MobileOtherAppKeyboardUITests.swift`;
+`VariorumMobile/Features/Perf/MobileTapProbe.swift`; **read and never changed:**
+`VariorumMobile/Features/Shell/MobileShelfLayout.swift` (its part "Opening once, in the room that stands"),
+`MobileShelfView.swift`'s body, `MobileShellView.swift`'s band (the lift, and the probe's reading written inside an
+ease) and `MobileKeyboardFloor.swift`. Then `notes/plans/fixes/vm-296-keyboard-log.py` whole.
+
+**Piece A — finding 1's test (test code only).** One test added to `MobileCaptureBoxRiseUITests`. In one launch: an
+ordinary tap into the box and its way back, for comparison; then a note opened for writing through the app's own
+doors, so that the note's keyboard stands; Back; and a tap into the box, which is the first keyboard after a note's.
+It holds the heights the shelf gave the box on that last rise to the class's own rule, `faults(ofTheRise:)`,
+unchanged. Beside the judged rule it says, from what the probe already records, **whether the shell's mend happened
+on that rise** (the page's room changed again after the keyboard had taken it), and prints it in one line
+(`VM296-TAP|ui|after-note|…`), so that a green run in which no mend happened can be told from a green run in which
+one did. Its PREMISES, worded as PREMISE so that a failing one halts as one: the note's keyboard stood before Back;
+the box had the caret and a keyboard rose after the tap. It judges nothing else.
+- **What red means is not yours to decide.** Red is a result. You change no line of the app to make it green.
+- **No new probe site and no line under `VariorumMobile/` for this piece.** If what the probe records cannot show
+  whether the mend happened, stop and report before writing anything in the app.
+- **Its expected outcome is NOT KNOWN,** and your closeout says so. The class's two existing tests are expected
+  green on the fix, as they were three times.
+
+**Piece B — the log reader (findings 2, 3 and 5; no build, no stage).** In `notes/plans/fixes/vm-296-keyboard-log.py`:
+1. a tap whose "asks" or "starts" line comes more than once is spoiled, as the announcement's and the standing's
+   already are;
+2. in a timed turn, Contacts' taps after a sheet or an alert are spoiled, as item 6's check 7 was written before the
+   run;
+3. a `--load` name that matches no run stops the reader with a message;
+4. one more outcome line: the box on the fix less the box on today's tree, from the touch to the keyboard starting
+   to move and to its standing, with its number;
+5. the comment on `LEAN` says that the clip was the fix's alone and gives the counts as they are (five of ours,
+   three of Contacts').
+
+Try each change on made-up lines, as the reader was tried before, and say how in your closeout. Commit and push.
+Then, **only in a place the orchestrator passes you** (reading the kept log copies is heavy work on a machine where
+others are being timed): run the reader again, niced, on the untimed turn's kept log and on the timed turn's, with
+the commands of §10.19 as they stand. Lay what it prints beside the lines on file: for each of the five lines,
+whether Contacts wrote it once a tap; the number of taps spoiled; the outcome lines word for word; the new line.
+**If any outcome line differs in a word from the one on file, or any tap is spoiled, stop and report at once.** The
+outcome's record, ledger row 20 and her page are the orchestrator's to correct, never yours. For finding 3's second
+half, run the reader's `clip` once, as it stands, on the clips of both trees that are on disk under
+`notes/plans/vm-296-screens/` (`tap.mp4` and `caret-old.mp4` on today's tree; `rise-after.mp4` and `caret-new.mp4`
+on the fix), with the kept log copy. If it reads them, record the lean it gives for each tree. If it cannot read
+them as they are, record that in one line and write no code for it.
+
+**Piece C — the control's code off the branch (finding 10).** Yours without a further word **only if** piece B's
+second run printed the four outcome lines word for word as they are on file ("NO DIFFERENCE THIS TURN CAN SEE:
+within one picture", both trees, both moments) with no tap spoiled. Otherwise it is not done in this session. One
+commit of its own, naming `e781300f1` as the commit that wrote them: `MobileOtherAppKeyboardUITests.swift` removed;
+the bare field in `MobileTapProbe.swift` and its launch key removed; and whatever only they use (the optional
+argument on `launchSettled`, if nothing else passes it). The reader, its readings and its lines files stay beside
+this record. A comment that the removal makes false in a file you touch is corrected in place.
+
+**The one build, after pieces A and C (or after A alone, if C is not done).** `build-for-testing` of the phone's UI
+test scheme on the tree as it stands, which is the fix; then that scheme's quiet run file made again, with its
+`grep` for absolute paths, as §10.16's "The build" did it; then the hashes of the app's code library and of the UI
+test bundle. `Products-reverted` is not built into, not copied again and not used: this round's test runs on the
+fix only. Then write, under "#### The stage turn, in order" in your closeout, the commands of the turn for a runner
+who has read only this section, §7 and yours: the boot, `intelligencetasksd` off, accessibility armed, the
+five-minute settle, `MobileCaptureBoxRiseUITests` alone (the class, so its three tests), down, the release. The
+claim is 15 minutes with the boot and the settle. Give the run's minutes from the class's own times on file, say
+what each test is expected to do, and name the halts (0 tests executed: one fresh boot and one retry if the claim
+has the minutes, else stop; an outcome other than predicted is the result, never a second run).
+
+**Builds, tests and the screen. You start none on your own.** No `xcodebuild test`, no `test-without-building`, no
+simulator boot and no app launch at all in this session: the turn is a later runner's. The build's terms are §7's
+bullet for the eighth lead's takeover: Debug only, `nice -n 10 xcodebuild build-for-testing … -jobs 4`, from
+`App/Variorum/`, `-derivedDataPath DerivedData/vm-296-s` and no other folder, started only when the count command of
+that bullet shows 1 or 0, and never before the orchestrator has passed you the stage holder's line that builds may
+start again. No Release build. No debugger and nothing that makes macOS ask for a password. Never the installed
+app's folder path spelled out in a command line: bracket a letter of it.
+
+**The session's two stops.** (1) "Written": piece A's test and piece B's changes written, tried, committed and
+pushed; nothing built and nothing run on the kept logs. Report, in at most 25 lines: what the test reads the mend
+from; anything you would rather have ruled than choose; the turn's minutes as you reckon them. (2) When you are
+resumed with the two places (the reader's runs, the build): piece B's runs and their lines; piece C if its
+condition holds; the build, its result line quoted (`** TEST BUILD SUCCEEDED **`), the hashes and the `grep`; the
+turn's commands; your closeout. Stop at "built". Report in at most 25 lines; the detail belongs in the closeout.
+"Written", "built", "tested" and "walked" are four different words in your report, and nothing here is tested or
+walked by you.
+
+**The checkpoint rules, restated.** Open your closeout as "### 10.22 Stage 2's fix round — the implementer's
+closeout", directly above "## 11. Ledger", with a LIVE STATUS table at your first commit, flipped in the same commit
+as each piece; every unverified claim is marked PENDING. Commit per coherent piece and push after every commit (the
+pre-push guard runs and is never bypassed). Commit messages say `Part of VM-79`. No commit trailer. Wait in the
+foreground only: never end your turn waiting on a background build. Never `git add -A`; add by path. Never
+`git checkout` over uncommitted work. If a file changes under you that you did not change, write nothing, report and
+stop. At most one Sonnet subagent, read-only, for an external fact only; never for repo reading. The repo is public:
+nothing you commit names a session, the device is `<simulator-udid>` in everything committed (§7 says where its id
+is read from), and her words go in only as this file already quotes them.
+
+**Comments in code** follow CLAUDE.md's rule: what is true now and why, one pointer at most
+(`notes/plans/fixes/vm-296-capture-box-lags.md`); no dates, no quotes of her, no round or batch ids.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
