@@ -602,3 +602,35 @@ The three products' hashes were read with the claim and are section 27's. Every 
 
 **What accepts U1b's tests:** part 1 green with no known issue of this batch; both small runs green; parts 4 and 5 green; part 6 the same six issues; all eight reverts red as named, with the first half's two that stand as run (section 29); and a third sample that is not a stop its control does not clear. The walk comes after that, and U1b itself is accepted or refused after the walk.
 
+## 32. The typing measurement's third sample and its control (2026-12-25, 11:54 to 12:07, the claim `vx-1397`, a quiet Mac, the test app in front; `clean-3` and `flip-off-3`, their hashes read with the claim and equal to section 27's; run by the fifth orchestrator, two runs back to back; written 2026-12-25, 12:09, while part 1 of the final tree runs)
+
+Both runs closed "0 resign(s), 0 other app(s) took the front … verdict: held the front"; no restart; no new crash report; the watcher never acted; the stage holder's quiet order was out to every session; the load before the first run was 1.86. Evidence: `notes/plans/vx-1397-screens/runs/u1b/part-2-third`, `part-2-today-third` (local). The table is made by `notes/plans/vx-1397/u1b-typing.py.txt`, which gives sections 23's and 28's tables from their logs to the last digit.
+
+| Run | Products | The run's own line |
+|---|---|---|
+| `part-2-third` (11:54:49 to 12:01:07) | `clean-3` | `✔ Test run with 9 tests in 4 suites passed after 370.556 seconds.` (9 executed, 9 passed) |
+| `part-2-today-third` (12:01:07 to 12:07:07) | `flip-off-3` | `✔ Test run with 7 tests in 3 suites passed after 352.233 seconds.` (7 executed, 7 passed) |
+
+**The typing cost, the third sample** (the middle of each row; rounds 1 · 2 · 3; milliseconds).
+
+| | No split | Beside 120 blocks | Beside 1,200 blocks | 1,200 against 120 |
+|---|---|---|---|---|
+| The flip, the key itself | 6.31 · 6.85 · 6.83 | 6.51 · 6.62 · 6.49 | 6.93 · 6.68 · 6.80 | the same |
+| The flip, its display | 5.42 · 4.72 · 4.48 | 5.24 · 5.14 · 5.20 | 5.16 · 5.60 · 5.03 | the same |
+| The flip, main thread "whole" | 51.70 · 57.69 · 62.91 | 52.65 · 58.20 · 62.84 | 64.62 · 59.56 · 60.72 | +22.7 % · +2.3 % · −3.4 %: not over the line in every round |
+| The flip, every thread, whole less rest | 74.37 · 69.47 · 74.47 | 79.86 · 76.16 · 76.89 | 94.31 · 91.78 · 91.92 | **+18.1 % · +20.5 % · +19.5 %: over the line in every round** |
+| Today's code, the key itself | 6.47 · 6.56 · 6.84 | 6.74 · 6.85 · 6.88 | 6.70 · 7.01 · 6.80 | the same |
+| Today's code, main thread "whole" | 57.05 · 51.45 · 55.42 | 54.58 · 55.06 · 55.13 | 54.81 · 56.15 · 48.25 | +0.4 % · +2.0 % · −12.5 % |
+| Today's code, every thread, whole less rest | 70.24 · 71.10 · 68.67 | 76.26 · 75.08 · 74.33 | 88.84 · 91.45 · 93.17 | **+16.5 % · +21.8 % · +25.3 %: over the same line in every round** |
+
+- **By the rule (section 28, its last bullet but one; the ruling "on batch U1b's first report", item 11 and its amendment): the third sample is a stop that its control CLEARS.** On the process's time net of rest the flip is over the line in every round; today's code is over the same line in every round; and the flip beside 1,200 blocks against today's beside 1,200 reads +6.2 % · +0.4 % · −1.3 %, above the margin in no round. On the main thread's time the flip is not over the line in every round. **So the reading stands: the cost that grows with the note beside is today's (VX-618's class), and the batch goes on.** There is no fourth sample.
+- **The three samples, by the rule:** the first a stop cleared by its control; the second no stop; the third a stop cleared by its control.
+- **Said beside the rule, from all nine rounds, in numbers, because the invariant is the author's.**
+  - (i) *What she would feel is unchanged in all three samples:* a key takes 6.3 to 7.4 ms and its display 4.5 to 5.6 ms in every arrangement on both apps (one round of today's code in the second sample read 3.3 and 3.0 with no split, unexplained).
+  - (ii) *The process's time for one key and its save, net of rest, grows with the note beside on BOTH apps in every one of the nine rounds.* From 120 to 1,200 blocks beside: the flip +12.9 · +22.6 · +19.2, then +8.8 · +14.5 · +18.0, then +14.5 · +15.6 · +15.0 ms; today's code +20.5 · +19.1 · +14.6, then +9.0 · +3.6 · +10.9, then +12.6 · +16.4 · +18.8 ms. Over the 15 per cent line: the flip in 8 rounds of 9, today's code in 6 of 9.
+  - (iii) *Beside a note the flip read higher than today's in 16 of 18 comparisons of that same number,* by between −2.0 and +13.8 ms per key-and-save: beside 1,200 blocks −2.0 · +13.8 · +13.3, then +4.4 · +11.0 · +8.5, then +5.5 · +0.3 · −1.2; beside 120 blocks +5.6 · +10.4 · +8.7, then +4.6 · +0.1 · +1.4, then +3.6 · +1.1 · +2.6. *Whether that addition grows with the note is not settled by nine rounds:* it was larger beside the long note in 5 rounds and smaller in 4.
+  - (iv) *On the main thread,* one key and the second and a half after it took more time on the flip than on today's code beside 1,200 blocks in 9 rounds of 9 (+5.1 · +8.4 · +11.1, then +5.0 · +17.3 · +4.6, then +9.8 · +3.4 · +12.5 ms), and beside 120 blocks in 8 of 9 (−1.9 to +8.7 ms). Most of it is in the stretch at rest (third sample, beside 1,200: 34.1 · 34.8 · 36.2 ms on the flip against 25.9 · 27.6 · 21.9). With no split, where both apps run the same code, the same number differs from run to run by up to 10 ms either way, so each single difference is at the size of what one run against another cannot tell apart; that all nine point the same way is what is said here. The rule judges the main thread by its growth with the note, and by that it does not stop.
+- **The instrument's limit**, as before: an in-memory, unencrypted library; a floor.
+- **One press on a popover and a find bar in each pane** read as in section 23 (the two bars share the system's search words; A's count stands stale beside a field that says "light").
+- `clean-3` and `flip-off-3` have no further run owed: they go at the stage holder's word.
+
