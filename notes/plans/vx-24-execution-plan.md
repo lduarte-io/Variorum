@@ -1162,7 +1162,7 @@ The first is new. The second to the sixth are the import's and export's existing
 | 2. the list names each callout frame that goes out (finding 8) | NOT STARTED: the design is below |
 | 3. the list never infers a take from its words (finding 11) | NOT STARTED: its proposal is written here, then the turn ends for the ruling |
 
-**No revert is in flight.** The reverts to come, each on committed code, for piece 1: (A) `Queries.noteForPublishing` hands back the promoted copy, in `Queries/WorkingCopyExport.swift`; (B) `Publishing.publish` without the refusal, in `Domain/Publishing.swift`, in one build with (C) the publishing read without its comments, in `Queries/WorkingCopyExport.swift`.
+**A revert is in flight: `Sources/VariorumCore/Queries/WorkingCopyExport.swift`** (A, below; restore it with `git restore --staged --worktree`). The reverts to come, each on committed code, for piece 1: (A) `Queries.noteForPublishing` hands back the promoted copy, in `Queries/WorkingCopyExport.swift`; (B) `Publishing.publish` without the refusal, in `Domain/Publishing.swift`, in one build with (C) the publishing read without its comments, in `Queries/WorkingCopyExport.swift`.
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
