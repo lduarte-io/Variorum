@@ -3,6 +3,9 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18).**
 
+**THE SEAM IS REACHED (2026-12-25, 03:31): every slot below is filled, the tree is clean and pushed, no agent, build,
+test or simulator of this run is alive, and no stage claim of this run is open.**
+
 **READY FOR AN EIGHTH LEAD AT THE SEAM "THE CONTROL READ, RECORDED AND TOLD TO HER; ROUND 1'S FINDINGS ON FILE, NOT
 YET RULED ON", drafted 2026-12-25 at 00:50 with its open slots marked PENDING. This block is the newest word in
 this file. The seventh lead stays in the seat until the eighth has taken over. A slot still marked PENDING at a
@@ -27,10 +30,17 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
     before the timed turn (§10.18's rulings 14 and 15): a fourth outcome, "at the edge of one picture", where the
     log's gap and the same gap carried to the glass fall on different sides of 17 ms; and a thing seen in the clip
     and told to her as seen (the system's search fields lighten at the touch; ours show nothing until the caret).
-  - **The timed turn:** PENDING.
-  - **Its readings, and the architect's rulings under them:** PENDING (§10.19, "The control's readings").
-  - **Told to her** in plain words on her questions page, with which moments were read, that they are the
-    system's own and not what an eye sees, and that her phone's video decides: PENDING.
+  - **The timed turn:** RUN 2026-12-25 by a fresh runner (§10.20), the claim from 02:57:46, released 03:26:46: four
+    runs, none repeated, each "Executed 1 test, with 0 failures (0 unexpected)"; no prompt, sheet or alert.
+  - **Its readings, and the architect's rulings under them:** in §10.19, "The control's readings" (`0792b119a`) and
+    seven rulings under them (`d49f57b28`). Within one picture on both trees at both moments, by the system's own
+    moments; the fix's outcome told as printed with the search index's taps said beside it; ledger row 20 done on
+    the simulator.
+  - **Told to her** in plain words on her questions page the same hour, the thing seen in the untimed clip first,
+    then which moments were read, that they are the system's own and not what an eye sees, the numbers, what they
+    do not show, and that her phone's video decides. The sitting's request gained the first change on the glass
+    after her touch; her phone's own screen recording does not show her finger, so that moment needs a second
+    camera, which stays optional and hers.
 - **The ladder for stage 2, round 1.** The wave's coordinator allowed it to read in the gap between the control's
   two turns, on three conditions that stand (§14.3's head). Its base commit: `b47e36a98`. A fresh Opus reviewer,
   `notes/REVIEW_PROMPT.md` verbatim: STARTED 2026-12-25 at 01:20, to end before 2:45 (the stage holder's quiet part
@@ -127,8 +137,7 @@ only those.
 
 *The seventh lead's context, by its own log:* about 235,000 after the read-in and the takeover (00:18); about
 399,000 at 00:43, after the control's proposal and its rulings, the stage's and the coordinator's messages, three
-board tools' schemas and the ladder's owed reading. At the control's builder's close (01:20): about 466,000; the builder itself closed at about 559,000 and is not to be resumed; the timed turn's runner stands at about 203,000, read in, and IS resumed for the turn. At the reviewer's
-close: PENDING. At the hand-over: PENDING.
+board tools' schemas and the ladder's owed reading. At the control's builder's close (01:20): about 466,000; the builder itself closed at about 559,000 and is not to be resumed; the timed turn's runner stands at about 203,000, read in, and IS resumed for the turn. At the reviewer's close (01:30): about 470,000; the reviewer itself closed at about 476,000. At the hand-over (03:31): about 495,000, past this seat's line, the control having been the piece in hand. The timed turn's runner closed at about 273,000 and is not to be resumed.
 
 **A SEVENTH LEAD HOLDS THE SEAT since 2026-12-25 00:18** (the block "READY FOR A SEVENTH LEAD" below it stands
 but for what this block replaces). It checked the state for itself (the record's §9, its last row) and the sixth
