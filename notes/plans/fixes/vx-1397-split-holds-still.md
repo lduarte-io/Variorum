@@ -1152,7 +1152,7 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 **LIVE STATUS**
 
-**The second turn is at the end of this record** ("Second turn"): part 2 runs from its products, not from `clean`, and there is a ninth revert.
+**The second and third turns are at the end of this record** ("Second turn", "Third turn"): part 2 runs from its products, not from `clean`, and there is a ninth revert.
 
 *Built, tested, walked and verified are four different things here. Everything below is BUILT: it compiles (`** TEST BUILD SUCCEEDED **`). Nothing of it has run, nothing is walked, and row 10 is measured by nobody yet, so nothing is built for it.*
 
@@ -1340,6 +1340,22 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - More comments the flip made untrue. In `PaneSplitTests`, the doc of `aDetailUnmountingUnderAFocusMigrationStillLandsItsText` ("clicking the other pane makes this one read-cheap, which unmounts its detail": now only a window that stops being the key one does that). In the app, `ShellRouter`'s docs of `park` and `spendLanding` ("the shell re-mounts it whenever the pane stops being the live one — a split's other pane taking focus", "a split's focus round trip"): the split no longer does, and the second window still does.
 - The name `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` says "mounts"; what it asks, and what stays true, is one REGISTERED detail and one handler. A name is code, so it stands.
 - The last wait of `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` can only say "nil" when it fails (part 2 above). A red there names the claim and not the caret it found.
+
+#### Third turn (2026-12-25, opened 04:12; trace first, then mend; implementer: Opus)
+
+**LIVE STATUS**
+
+*Nothing of this turn has run: no test, no app. No revert is in the tree. No fix is written before its mechanism stands below.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (04:12) |
+| 1. A click on a word lands no caret (`PanePressTests.swift:58`) | NOT TRACED |
+| 2. Compare: the page on coming back (`SplitFocusStabilityTests.swift:288`), the page she scrolled while it waited (`SplitWaitingPlaceTests.swift:37`), the other pane's strip at the narrowest width (part 6) | NOT TRACED |
+| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | NOT TRACED |
+| 4. The tour's ring on the active pane's control (`PaneHeaderSignTests.swift:151`) | NOT TRACED |
+| 6. The small comments, and the replacement pin's failing message | NOT STARTED |
+| 7. The products | NOT STARTED |
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
