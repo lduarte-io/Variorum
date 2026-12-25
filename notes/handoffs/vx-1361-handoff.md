@@ -30,6 +30,14 @@
 - **Walks.** Walk 1 (the sidebar, files on the Bookcase, Snippets), walk 2 (the Bookcase's drags), walk 3a (the sidebar's repeated drag, Snippets' line, Write's grips, the Canvas, the quick entry, the divider row), a control of the divider row on the released code, walk 4 (the Bookcase's repeated drags), walk 3b (the rest of the grips, the Canvas and the quick entry). The last three ran on the final build, and every row of this run's work they drove was as built. Not walked: the AI section's two rows.
 - **Canon.** `notes/SurfaceContracts.md` changed in place; `notes/TEXTKIT2_NOTES.md` gained one entry (the system's drag behaviours this run leans on, each as far as it was measured; two are tagged macOS 27.0, where they were traced; the walks saw one of them hold on 27.0.1); `notes/AppSpec.md` did not change. `Tools/canon-size`: ⟨its line at the merge⟩. **Mobile parity:** nothing mobile-visible.
 
+## Said plainly: what went wrong on the way
+
+- A builder ran a debugger, which made macOS raise a password prompt on the Pro over another effort's walk (2026-12-24, 00:01). Nobody typed into it; it was cancelled; no session runs a debugger since.
+- A test leg of mine crashed the test host three times and left a crash dialog on the shared screen (2026-12-24, 06:32): two new tests read past the end of a list. Mended in the tests.
+- A stage claim of mine ran out under a running test leg (2026-12-24, 11:49). Since then my runners renew in time.
+- A walk driver ran the pointer tool's version flag outside a claim; it posts no event. And two walks' first and last stills caught Desktop icons and part of a terminal window; they were cropped or deleted unopened, were local only, and stills are now taken only of the app's own windows.
+- In one pushed commit I wrote a sentence from a planning file as your words. The next commit says it in the record's own words; the history is left as it is unless you ask for a rewrite.
+
 ## Tickets filed
 
 Tickets filed:
