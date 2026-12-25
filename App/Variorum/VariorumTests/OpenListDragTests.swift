@@ -14,10 +14,10 @@
 //  row at all.
 //
 //  **U2d — the orchestrator's P-U2d-1: F2, the book navigator's road on MAIN's
-//  own per-row API.** No synthetic road reaches a drop in the sidebar, on main
-//  too (the U2c main-build control), so the drop stays on the API her hands
-//  have used — each Open row a classic `dropDestination(for:action:isTargeted:)`
-//  — and gains what she asked for: the TARGETED row draws the 2-pt line at its
+//  own per-row API.** The drop stays on the API her hands have used (a slow
+//  driven drag lands there too) — each Open row a classic
+//  `dropDestination(for:action:isTargeted:)` —
+//  and gains what she asked for: the TARGETED row draws the 2-pt line at its
 //  top and the drop lands before it (main's own landing) with the settle; the
 //  end zone takes the last slot; the dragged row's own place (its own row and
 //  the row right after it) draws no line and moves nothing. The half-row
@@ -42,7 +42,7 @@
 //  clears the drag (R-Z), the action lands before the targeted row with the
 //  settle (R-X); and P-U2d-2's end zone, which takes the column's bottom padding
 //  so it is never absent — R-Q. Delivery itself — that AppKit offers a real drag
-//  to the rows — has no headless pin and no synthetic road: her hand proves it.
+//  to the rows — has no headless pin: a hand shows it, or a slow driven drag.
 //
 //  **VX-424 (the VX-439 run, A-439-15) — the HALF ROW, back on main's road.** Her
 //  report: the drag "lifts a card … and the drop does nothing", down AND up. The

@@ -552,9 +552,9 @@ nonisolated enum SidebarLayout {
     // MARK: - The Open list's drop (VX-288, VX-424)
     //
     // The drop rides the API her hands use — a classic per-target
-    // `dropDestination(…isTargeted:)` on each row (no synthetic road reaches
-    // a drop in the sidebar, and the macOS 26 session form that offers a
-    // location while hovering is never offered a real drag). Each row
+    // `dropDestination(…isTargeted:)` on each row (a slow driven drag lands
+    // there too; the macOS 26 session form that offers a location while
+    // hovering heard nothing of a driven drag). Each row
     // carries TWO targets: its upper half names the slot before it and its
     // lower half the slot after it (`OpenListRowHalves`) — no hover location
     // is needed, because the half IS the target. The two halves of one
