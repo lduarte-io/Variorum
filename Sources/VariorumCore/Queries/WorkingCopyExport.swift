@@ -21,8 +21,8 @@ extension Queries {
         return try reader.note(post)
     }
 
-    /// **A note as publishing is given it**: the one read the publish sheet
-    /// calls. Nil when `postID` names no live note.
+    /// **A note as publishing is given it.** Nil when `postID` names no live
+    /// note.
     ///
     /// Everything is in it, comments and history too, for the list of what is
     /// left out counts them. It is `workingCopy` with everything in it, save
@@ -39,9 +39,10 @@ extension Queries {
         try noteAndKeyForPublishing(db, postID: postID)?.note
     }
 
-    /// `noteForPublishing`'s note with its key: which library take and which
-    /// library Lens each of its ids is. One read makes both, so the key fits
-    /// this value and no other: the ids are numbered again at the next read.
+    /// The read the publish sheet calls: `noteForPublishing`'s note with its
+    /// key, which library take and which library Lens each of its ids is. One
+    /// read makes both, so the key fits this value and no other: the ids are
+    /// numbered again at the next read.
     public static func noteAndKeyForPublishing(
         _ db: Database, postID: String
     ) throws -> (note: VariorumFile.Note, key: Publishing.Key)? {

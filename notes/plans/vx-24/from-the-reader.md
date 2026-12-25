@@ -1,6 +1,6 @@
 # VX-24 — what the browser reader's lead has handed over
 
-Kept current. Each handover of the reader's page is listed with what was checked on receipt (`proof-with-the-reader.md` §3). The newest is the one this run pins. The page's bytes are not in this repo yet: the batch that builds the publish sheet carries the page that is current then.
+Kept current. Each handover of the reader's page is listed with what was checked on receipt (`proof-with-the-reader.md` §3). The newest is the one this run pins. The page's bytes are in this repo, unchanged: `Sources/VariorumCore/Resources/variorum-reader.html` (`Domain/PublishedPage.swift` names its version, its size and its hash).
 
 ## The page, fourth handover (2026-12-25, 00:25) — CURRENT; its side's cold review is done and the page stands
 

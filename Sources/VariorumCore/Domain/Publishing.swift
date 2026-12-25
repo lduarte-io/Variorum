@@ -7,11 +7,12 @@ import Foundation
 /// The note comes from that read and no other. A working copy's own read gives a
 /// block whose every take is archived a live one, and a live take is offered.
 ///
-/// The road a sheet takes: `defaults(for:)` when it opens, `publish(_:_:)` on
-/// every change (its notices are what to say before anything is saved),
-/// `VariorumFile.data(for:)` for the bytes, and `inventory(of:origin:from:)`
-/// over the piece decoded from those bytes for the list of what is in the file
-/// and what is left out.
+/// The road a sheet takes: `start(for:_:remembering:)` when it opens and
+/// `edition(of:_:)` on every change. That one call is `publish(_:_:)` (its
+/// notices are what to say before anything is saved), `VariorumFile.data(for:)`
+/// for the bytes, `inventory(of:origin:from:)` over the piece decoded from those
+/// bytes for the list of what is in the file and what is left out, and the page
+/// that carries them.
 ///
 /// The ids that value gives are what the choices name, and they are numbered at
 /// each read. So choices belong to the one value they were made on: a note read

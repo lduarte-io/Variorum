@@ -124,6 +124,26 @@ struct PublishedPageTests {
     }
 }
 
+extension PublishedPageTests {
+    /// No road hands the page a file from disk: the type is the module's own,
+    /// so nothing in the app can name it, and in the module one act does, with
+    /// the bytes it has just built.
+    @Test func onlyThePublishingActPutsAFileInThePage() throws {
+        let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "Sources")
+        let walker = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var callers: [String] = [], opened: [String] = []
+        for case let url as URL in walker where url.pathExtension == "swift" {
+            let code = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
+                .filter { !$0.drop(while: \.isWhitespace).hasPrefix("//") }
+            if code.contains(where: { $0.contains("PublishedPage.") }) { callers.append(url.lastPathComponent) }
+            if url.lastPathComponent == "PublishedPage.swift" { opened = code.filter { $0.contains("public ") }.map(String.init) }
+        }
+        #expect(callers == ["PublishedEdition.swift"])
+        #expect(opened.isEmpty, "the page is opened to the app: \(opened)")
+    }
+}
+
 /// A page with a file in it, taken apart by the lines agreed with the reader's
 /// side and by none of the code under test.
 struct FilledPage {
