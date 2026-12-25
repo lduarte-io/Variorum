@@ -431,6 +431,30 @@ struct SharedRulesTests {
         }
     }
 
+    // MARK: - A working copy
+
+    /// The rules about a file's text hold for this kind too, and its answers
+    /// are the same ones.
+    @Test func aWorkingCopyThatIsWrittenOddly() throws {
+        func changed(_ target: String, _ replacement: String) -> Data {
+            #expect(Self.working().contains(target), "the case changes nothing: \(target)")
+            return Data(Self.working().replacingOccurrences(of: target, with: replacement).utf8)
+        }
+        let twice = changed(#""text": "One.""#, #""text": "One.", "text": "Two.""#)
+        expectWorking(.opens, twice, "a take with two texts")
+        #expect(try VariorumFile.workingCopy(from: twice).blocks[0].takes[0].text == "One.")
+        expectWorking(.refused(.notJSON), changed("One.", #"One\ud800"#), "half a character in a take's text")
+        expectWorking(.opens, changed(#""title": "Small""#, #""title": "Small", "unheardOf": "\ud800""#), "half of one in an unknown field")
+        let null = changed("One.", #"One\u0000"#)
+        expectWorking(.opens, null, "the null character in a take's text")
+        #expect(try VariorumFile.workingCopy(from: null).blocks[0].takes[0].text == "One\0")
+        // Cut short in another encoding, its bytes do not open as an object's do
+        // in UTF-8, which is what the Import door asks of a file cut short.
+        let cut = utf16(String(Self.working().dropLast(3)), bigEnd: false, marked: true)
+        expectWorking(.refused(.notJSON), cut, "cut short, in UTF-16")
+        #expect(cut.first != UInt8(ascii: "{"))
+    }
+
     // MARK: - The number (S-7)
 
     @Test func theNumberAsItIsWritten() {
@@ -439,6 +463,8 @@ struct SharedRulesTests {
             ("1.5", .refused(.notJSON)), ("2", .refused(.unsupportedVersion(2))), ("2.0", .refused(.unsupportedVersion(2))),
             ("-1", .refused(.unsupportedVersion(-1))), ("\"1\"", .malformed("variorum")),
             ("0.99999999999999999", .opens), ("01", .refused(.notJSON)), ("null", .malformed("variorum")),
+            ("0", .refused(.unsupportedVersion(0))), ("-0", .refused(.unsupportedVersion(0))),
+            ("99999999999999999999", .refused(.notJSON)),
         ]
         for (number, expected) in cases {
             expect(expected, Piece.with { $0.number = number }.data, number)
