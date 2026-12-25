@@ -33,6 +33,8 @@ nonisolated enum MeasuringEvent: Sendable {
     /// A change of the page found when no report was being answered.
     case pageMoved(MeasuringPage.Difference, while: String)
     case selection(NSRange, by: String)
+    /// The text view first tells its input language, having told none as it was opened.
+    case inputLanguage(String)
     case markCall(MeasuringMarkCall)
     /// The marked range was found to be another than the last time it was read, and no call was seen to do it.
     case markMoved(from: NSRange?, to: NSRange?, callsAreListenedTo: Bool)
@@ -50,7 +52,7 @@ nonisolated struct MeasuringVisitOpened: Sendable {
     /// nil when the storage took the listener; else why the visit records the page's true difference alone.
     let notListening: String?
     let marksAreListenedTo: Bool
-    /// The text view's own, as it is opened; nil when it tells none.
+    /// The text view's own, as it is opened; nil when it tells none, and then a line of its own says when it first does.
     let inputLanguage: String?
     /// The typing traits the text view does not leave to iOS.
     let traitsSet: [String]
@@ -208,6 +210,8 @@ nonisolated enum MeasuringWords {
         case .pageMoved(let difference, let place):
             return [timed(entry, "page moved", "\(told(difference)) · found \(place), and no report told of it")]
         case .selection(let range, let by): return [timed(entry, "selection", "\(told(range)) · \(by)")]
+        case .inputLanguage(let language):
+            return [timed(entry, "language", "input language \(language) · the text view had told none until now")]
         case .markCall(let one): return [timed(entry, "marked", markCall(one))]
         case .markMoved(let from, let to, let listened):
             let who = listened

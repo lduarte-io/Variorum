@@ -60,11 +60,13 @@ final class MeasuringRecorder {
         summary.number = visit
         summary.row = note.row
         summary.listening = listens
+        let language = record.inputLanguage(textView)
+        languageIsOwed = language == nil
         append(.visitOpened(MeasuringVisitOpened(
             number: visit, note: note, opened: record.calendar(),
             notListening: listens ? nil : "the class of its storage took no listener",
             marksAreListenedTo: record.hearing.marks,
-            inputLanguage: textView.textInputMode?.primaryLanguage,
+            inputLanguage: language,
             traitsSet: MeasuringHeader.traitsSet(on: textView),
             page: MeasuringText(storage.mutableString))))
     }
@@ -421,7 +423,19 @@ final class MeasuringRecorder {
             known.selection = selection
             _ = readMark()
             append(.selection(selection, by: by))
+            tellTheLanguage()
         }
+    }
+
+    /// The text view told no input language as it was opened, and has told none since.
+    private var languageIsOwed = false
+
+    /// The opening is read before the text view holds the keyboard. Where it told no language then, it is asked again at
+    /// each selection until it first tells one, and after that never.
+    private func tellTheLanguage() {
+        guard languageIsOwed, let textView, let language = record.inputLanguage(textView) else { return }
+        languageIsOwed = false
+        append(.inputLanguage(language))
     }
 
     // MARK: 6 — the editor's own acts

@@ -74,6 +74,8 @@ final class MeasuringRecord {
     let hearing: Hearing
     let clock: () -> UInt64
     let calendar: () -> Date
+    /// What a text view tells of its input language: a value here, so that a test can say when it is told.
+    let inputLanguage: @MainActor (UITextView) -> String?
     private let defaults: UserDefaults
     private var visits = 0
     private var headerIsWritten = false
@@ -93,14 +95,19 @@ final class MeasuringRecord {
 
     init(
         defaults: UserDefaults, file: MeasuringRecordFile, hearing: Hearing = Hearing(),
-        clock: @escaping () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() }
+        clock: @escaping () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
+        inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:)
     ) {
         self.defaults = defaults
         self.file = file
         self.hearing = hearing
         self.clock = clock
         self.calendar = calendar
+        self.inputLanguage = inputLanguage
     }
+
+    /// The language of the input mode iOS gives the view; nil when it gives none.
+    static func inputLanguage(of view: UITextView) -> String? { view.textInputMode?.primaryLanguage }
 
     // MARK: Record
 

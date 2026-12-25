@@ -143,9 +143,10 @@ struct MeasuringRecorderTests {
     /// Opens a seeded note in the posture a phone types in, makes `edits`, leaves, and answers the visit's lines.
     private func visit(
         blocks: [String], hearing: MeasuringRecord.Hearing = .init(),
+        inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
         _ edits: @MainActor (MobileEditorTextView, MobileEditorViewModel, MeasuringTestRecord) async throws -> Void
     ) async throws -> [String] {
-        let own = try MeasuringTestRecord(hearing: hearing)
+        let own = try MeasuringTestRecord(hearing: hearing, inputLanguage: inputLanguage)
         defer { own.discard() }
         return try await MeasuringRecord.$inATest.withValue(own.record) {
             try await withEditorWorld { session, _ in
@@ -278,6 +279,44 @@ struct MeasuringRecorderTests {
                 #expect(written.contains { $0.contains("UNKNOWN by which call") })
                 #expect(written.contains { $0.contains(" wearing ") })
             }
+        }
+    }
+
+    @MainActor private final class LanguageAsked { var times = 0 }
+
+    /// A text view that tells its input language as it is opened is asked for it once. One that tells none then is asked
+    /// at each selection until it first tells one: that has one line, right after the selection's own, and it is not asked
+    /// again however many selections follow.
+    @Test func theInputLanguageIsReadUntilItIsFirstTold() async throws {
+        for tellsAt in [1, 3] {
+            let asked = LanguageAsked()
+            let written = try await visit(
+                blocks: ["Alpha beta."],
+                inputLanguage: { _ in
+                    asked.times += 1
+                    return asked.times < tellsAt ? nil : "en-US"
+                }
+            ) { textView, _, _ in
+                for place in 1...4 { textView.selectedRange = NSRange(location: place, length: 0) }
+                #expect(measuringKey(textView, "x"))
+            }
+            for line in written where line.contains("language") { print("language told at \(tellsAt): \(line)") }
+            #expect(asked.times == tellsAt, "it is not asked for once it is told")
+
+            let opening = try #require(written.first { $0.contains(" open ") })
+            #expect(opening.contains(" · input language \(tellsAt == 1 ? "en-US" : "not told") · "))
+            let told = written.indices.filter { written[$0].contains(" language    input language ") }
+            guard tellsAt > 1 else {
+                #expect(told.isEmpty, "the opening line has it")
+                continue
+            }
+            #expect(told.count == 1)
+            let place = try #require(told.first)
+            #expect(written[place].hasSuffix("input language en-US · the text view had told none until now"))
+            let selections = written.indices.filter { written[$0].contains(" selection   (") }
+            #expect(selections.filter { $0 < place }.count == tellsAt - 1, "asked at the opening, and at each selection")
+            #expect(selections.contains(place - 1), "after the selection's own line")
+            #expect(selections.contains { $0 > place }, "and selections followed it")
         }
     }
 
