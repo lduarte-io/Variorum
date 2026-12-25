@@ -108,18 +108,49 @@ Paths below are under `App/Variorum/` unless they start with `notes/` or `Source
 
 "Batch 4's P0 and P0b have none": their untrimmed consoles were removed at 15:14 (3.6 GB each of printed pictures); each folder keeps `console.trimmed.log`, the whole console with each printed picture cut to its first 600 characters, with all twelve issues and the verdict line. The plan says so under "BATCH 4 — THE WINDOW, THIRD TRY".
 
+## THE REVIEWER'S SECOND ANSWER (TEXTKIT2_NOTES read in full; received 2026-12-24 18:16; verbatim)
+
+(a) I have now read `notes/TEXTKIT2_NOTES.md` whole, lines 1 to 323. I then re-read every `BlockDecor.swift` hunk and `BlockGripDropLineTests.swift` against it. Nothing was changed or run.
+
+(b) One new finding. The code is older than this run, but it widens a fault the closeout already lists.
+
+**11. [MINOR] · `App/Variorum/Variorum/Features/Editor/BlockDecor.swift:1034-1048`, `:1182`, `:1387`; `notes/plans/vx-1361/batch-4-grips.md`, FOR THE ORCHESTRATOR item 3; the closeout's "Known and left" · With seams on, a grip can lose its drag while its block is still on the page. The record describes this only with seams off, for a block scrolled off the page.**
+- **Mechanism (traced by reading, not seen in the app):**
+  - With seams on, `renderHandles` draws one pooled grip per visible block, and `pool` shrinks by removing the last views. Only the seams-off arm keeps the dragged block's grip.
+  - Hold the lowest visible block's grip and scroll until one block fewer is visible, or let a block leave the note mid-drag. The grip in hand is then removed, whichever block it now stands beside.
+  - `mouseUp` returns at `guard let superview`, so `dragEnded` never runs. The drop is lost, the bar stays up, and `dragEntryIndex` stays set until another grip is dragged.
+- **Comment:** line 1034 ("A drag in flight keeps its handle alive regardless") is false with seams on.
+- **Fix:** widen the ticket to both cases. The cure is to keep the grip in hand out of the pool until its release. Correct the comment when that is done, or now.
+- **Pin:** in `GripWorld`, press the fourth grip, drag it to a lit boundary, render a state holding three frames, then release. Expect no bar left and the block moved. It should be red today, and red on the old code too, so VX-1391's change did not cause it.
+
+(c) **Focus 6 stands as written.** The landing reads the cached `state.frames`, so a mouse move forces no layout, and the bar is a plain subview. The grip pins also respect the note's nested-run-loop fact: they wait for the release's act with `await`, never by pumping the run loop.
+
+**The clean bill's "Write's grip" line needs a limit.** Corrected text:
+
+- **Write's grip:** while the grip in hand stays on the page, the bar and the release ask one question. It matches the boundaries `EditorViewModel.moveBlock` already refuses, and a sealed note's refusal still speaks. If the page redraws with fewer blocks mid-drag, the grip can be taken down and the release is never heard (finding 11, older than this run).
+
+**So the round stands at 1 MAJOR, 7 MINOR, 3 NIT.**
+
 ## THE IMPLEMENTER'S TRACE AND ITS AGREE OR DISPUTE
 
 (Written by the round's implementer, per finding, before any fix.)
 
+## THE ORCHESTRATOR'S BOUNDS, GIVEN BEFORE THE TRACE (2026-12-24 18:16; scope only, never whether a finding is true: that is the implementer's trace)
+
+- **1 (the Open list swallows a file or words):** in scope. It is the fault VX-1337 names on the surface this run opened, and the same shape O-1361-2 had mended on the Bookcase. If the trace agrees, fix it with its pin. No other open branch edits `OpenListDrag.swift` or `SidebarView.swift` (checked 18:14).
+- **2 and 7 (the closeout's words):** the orchestrator's own, in the plan file. Not the implementer's.
+- **3 (the Bookcase helper's raw last resort):** allowed as ONE widening of O-1361-8, if the trace shows it moves no other face and no wire answer: the helper `refuse(_:)` in `ShelfViewModel` ends in the second reader `plainWords`, its entry leaves the sweep pin's list, the pin gains the three cases. Two of its five callers are the acts behind drops this run lit. Recorded as O-1361-12 in the plan if applied.
+- **4 (a picture lights the Bookcase):** no product fix here. What the Bookcase's import takes is the document importer's knowledge, and that file is another run's (the fence). Correct the false comment in `ShelfView`; the orchestrator tickets it by name and tells that run's lead.
+- **5 (several pieces of text, one receipt):** in scope: this run made the receipt speak, so a wrong count is this run's word.
+- **6 (a hide-owned gathering lights for a note it will not show):** in scope if the mend is the rule's own (the row dark, as for a note already in), small and pinned; it follows her rule that a light shows only where the drop will act. If it needs more than the rule, correct the head comment and say so; the orchestrator tickets it.
+- **8:** no code. The orchestrator notes it on VX-15.
+- **9, 10:** in scope (a test's filter; a comment's pointers).
+- **11 (a grip can lose its drag with seams on):** no product change: it is older than this run, beside the editor seam, and its cure is new behaviour with its own ticket (the orchestrator widens the ticket already owed). The comment at `BlockDecor.swift` line 1034 is false today: correct it in place, comment only.
+
 ## THE ORCHESTRATOR'S ARBITRATION
 
-(Written after the implementer's trace, against the spec and her rulings.)
+(Written after the implementer's trace, for any finding it disputes.)
 
 ## THE FIXES AS APPLIED
 
 (Per finding: the pin, its red on the old code, the fix, the commits.)
-
-## THE REVIEWER'S SECOND ANSWER (TEXTKIT2_NOTES read in full)
-
-(Recorded when it arrives.)
