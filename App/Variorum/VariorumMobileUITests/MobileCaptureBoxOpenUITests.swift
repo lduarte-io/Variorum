@@ -146,7 +146,7 @@ extension CaptureBoxTapCase {
     fileprivate func anOpen(_ leg: String, _ number: Int, keyboardAway: Bool) throws -> OpenRead? {
         XCTAssertEqual(app.keyboards.count, 0,
                        "PREMISE: no keyboard is up before the box is tapped (\(leg), \(number))")
-        let box = captureBox()
+        let box = fieldOnThePage()
         XCTAssertTrue(box.waitForExistence(timeout: 5), "the capture box is on the screen (\(leg), \(number))")
         pause(2)
         box.tap()
@@ -184,6 +184,7 @@ extension CaptureBoxTapCase {
         }
         report(leg, number, record)
         XCTAssertEqual(record.tap, last + 1, "INCONCLUSIVE: the record is not this one press's (\(leg), \(number))")
+        theHoldsWereHeard(record, leg, number)
         let read = try XCTUnwrap(OpenRead(record), "INCONCLUSIVE: the app recorded no whole Open (\(leg), \(number))")
         if record.quietMS < 500 {
             let ago = Int(record.quietMS)
@@ -204,7 +205,7 @@ extension CaptureBoxTapCase {
     }
 
     private func look(at box: XCUIElement) throws -> BoxLook {
-        let box = box.exists ? box : captureBox()
+        let box = box.exists ? box : fieldOnThePage()
         let open = door("Open this note in the editor")
         return BoxLook(
             keyboardUp: app.keyboards.count > 0,
@@ -222,7 +223,7 @@ extension CaptureBoxTapCase {
             return false
         }
         let before = try look(at: box)
-        away.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        pressKeyboardAway()
         pause(1.5)
         let after = try look(at: box)
 

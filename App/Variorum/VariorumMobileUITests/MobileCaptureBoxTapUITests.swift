@@ -59,8 +59,8 @@ final class MobileCaptureBoxTapUITests: CaptureBoxTapCase {
             line("untouched-3s", site, [Double(ran)], "count", of: 1)
         }
 
-        try legs("first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
-        try legs("box", field: captureBox, taps: Self.taps, restingOn: "Bookcase", leavingTo: "Library")
+        try legs("first", field: fieldOnThePage, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        try legs("box", field: fieldOnThePage, taps: Self.taps, restingOn: "Bookcase", leavingTo: "Library")
         try searchLeg(taps: Self.taps)
         noSeriesRanShort()
     }
@@ -73,7 +73,7 @@ final class MobileLibrarySearchTapUITests: CaptureBoxTapCase {
     func testWhatATapOnTheSearchSetsOff() throws {
         continueAfterFailure = false
         try launchSettled()
-        try legs("search-first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        try legs("search-first", field: fieldOnThePage, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
         try searchLeg(taps: 7)
         noSeriesRanShort()
     }
@@ -88,9 +88,9 @@ final class MobileCaptureBoxTapClipUITests: CaptureBoxTapCase {
     func testOneTapForTheRecording() throws {
         continueAfterFailure = false
         try launchSettled()
-        try legs("clip-first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        try legs("clip-first", field: fieldOnThePage, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
         pause(3)
-        let box = captureBox()
+        let box = fieldOnThePage()
         print("VM296-TAP|ui|clip|the tap follows|\(Date().formatted(.iso8601))")
         let tap = try tapAndRead(box, leg: "clip", number: 1)
         report("clip", 1, tap)
@@ -111,7 +111,7 @@ class CaptureBoxTapCase: XCTestCase {
 
     fileprivate func searchLeg(taps: Int) throws {
         goTab("Library")
-        try legs("search", field: librarySearch, taps: taps, restingOn: "Library", leavingTo: "Bookcase",
+        try legs("search", field: fieldOnThePage, taps: taps, restingOn: "Library", leavingTo: "Bookcase",
                  returnKeyFirst: true)
         goTab("Bookcase")
     }
@@ -209,6 +209,7 @@ class CaptureBoxTapCase: XCTestCase {
         XCTAssertNotNil(tap.moments["keyboardDidShow"], """
             INCONCLUSIVE: no software keyboard rose (\(leg), tap \(number)) — this test needs one
             """)
+        theHoldsWereHeard(tap, leg, number)
         if tap.quietMS < 500 {
             print("VM296-TAP|ui|\(leg)|tap=\(number)|NOT AT REST: something ran \(Int(tap.quietMS)) ms before the reading")
         }
@@ -256,6 +257,19 @@ class CaptureBoxTapCase: XCTestCase {
         func held(from start: Double, to end: Double) -> [Double] {
             held.map { min($0.ms + $0.length, end) - max($0.ms, start) }.filter { $0 > 0 }
         }
+    }
+
+    /// Fails the reading whose record holds no hold at all. A tap always keeps the main
+    /// thread for longer than a frame, so an empty series is a watch that died, and every
+    /// time made from it would read 0.
+    func theHoldsWereHeard(_ record: TapRecord, _ leg: String, _ number: Int) {
+        XCTAssertFalse(record.held.isEmpty,
+                       "INCONCLUSIVE: the main thread's watch heard no hold (\(leg), \(number))")
+    }
+
+    /// Whether a keyboard rose in a record, which begins at a touch and ends at the next.
+    func aKeyboardRose(in record: TapRecord) -> Bool {
+        record.keyboard.contains { ["keyboardWillShow", "keyboardDidShow"].contains($0.name) }
     }
 
     func record() throws -> TapRecord {
@@ -335,18 +349,27 @@ class CaptureBoxTapCase: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app came up")
         passLobby()
         XCTAssertTrue(door("Bookcase").waitForExistence(timeout: 10), "the shell is up (its bar's Bookcase door)")
-        for name in doors { goTab(name) }
+        for name in doors {
+            goTab(name)
+            // Asked at each press: the next touch begins the record again.
+            XCTAssertFalse(aKeyboardRose(in: try record()),
+                           "INCONCLUSIVE: the bar's \(name) door raised a keyboard as the app settled")
+        }
         pause(10)
     }
 
-    func captureBox() -> XCUIElement {
-        let named = NSPredicate(format: "label ==[c] %@", "Quick note")
-        // A wrapping SwiftUI field reads as a text view; a text field is the other thing it could read as.
-        let asView = app.textViews.matching(named).firstMatch
-        return asView.waitForExistence(timeout: 3) ? asView : app.textFields.matching(named).firstMatch
-    }
+    /// The one text field a finger could reach: the box on the Bookcase, the search on
+    /// the Library. SwiftUI's wrapping field reads as a text field here, as the plain one
+    /// does, so one look-up finds either, and what the test asks of the app's main thread
+    /// before a tap is the same whichever field it taps.
+    func fieldOnThePage() -> XCUIElement { onScreen(app.textFields) }
 
-    fileprivate func librarySearch() -> XCUIElement { onScreen(app.textFields) }
+    /// The element that puts the keyboard away, pressed: the field gives up the caret, and
+    /// nothing is filed and no page changes (`TapKeyboardAway` in the app's probe).
+    func pressKeyboardAway() {
+        app.descendants(matching: .any).matching(identifier: "tap-probe-keyboard-away").firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
 
     func door(_ label: String) -> XCUIElement {
         onScreen(app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)))

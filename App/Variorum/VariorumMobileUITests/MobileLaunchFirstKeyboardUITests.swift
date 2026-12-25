@@ -124,7 +124,7 @@ final class MobileLaunchFirstKeyboardUITests: CaptureBoxTapCase {
                 INCONCLUSIVE: not a fresh process with its doors pressed and nothing else (\(leg.rawValue), \(number))
                 """)
         }
-        XCTAssertFalse(before.keyboard.contains { ["keyboardWillShow", "keyboardDidShow"].contains($0.name) },
+        XCTAssertFalse(aKeyboardRose(in: before),
                        "INCONCLUSIVE: a keyboard rose before the field was tapped (\(leg.rawValue), \(number))")
         return tap
     }
@@ -138,11 +138,6 @@ final class MobileLaunchFirstKeyboardUITests: CaptureBoxTapCase {
         report("launch-boot-then-search", number, tap)
         reportLaunch("launch-boot-then-search", number, tap)
     }
-
-    /// The one text field a finger could reach: the box on the Bookcase, the search on
-    /// the Library. One look-up for both, so what the test asks of the app's main
-    /// thread before a tap is the same whichever field it taps.
-    private func fieldOnThePage() -> XCUIElement { onScreen(app.textFields) }
 
     /// The launch in one line. How still it was is read two seconds before the tap.
     private func reportLaunch(_ leg: String, _ number: Int, _ tap: TapRecord) {
@@ -161,8 +156,7 @@ final class MobileLaunchFirstKeyboardUITests: CaptureBoxTapCase {
     /// no launch follows an app that ended with a keyboard up.
     private func putTheKeyboardDown() {
         passKeyboardCard()
-        app.descendants(matching: .any).matching(identifier: "tap-probe-keyboard-away").firstMatch
-            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        pressKeyboardAway()
         if !app.keyboards.firstMatch.waitForNonExistence(timeout: 4) {
             print("VM296-TAP|ui|launch|the keyboard stood after it was put away")
         }

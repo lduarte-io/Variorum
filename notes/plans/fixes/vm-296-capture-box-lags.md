@@ -2251,9 +2251,9 @@ second session took the unit over on 2026-12-24 at 19:39 for the build, and its 
 | Piece | State |
 |---|---|
 | F1 · The design, proposed (the fork reserved for the architect) | DONE (`be3f04fc7`), and ruled: §10.9, nine rulings (`a9c949e9b`) |
-| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | WRITTEN in this row's commit, as ruled; NOT YET COMPILED |
-| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | NOT STARTED: the settled shape is part 4 of the proposal with rulings 5 to 7. The numbers that make the pin red are on file (542 then 248, 586 then 292) |
-| F4 · Ledger row 14 (test code only) | NOT STARTED |
+| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | WRITTEN (`bf9438f34`), as ruled; NOT YET COMPILED |
+| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | WRITTEN in this row's commit; NOT YET COMPILED. The pin is `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`; the hosted suites are `MobileShelfOpeningRuleTests` and `MobileShelfOpeningTests` (`VariorumMobileTests/MobileShelfOpeningTests.swift`); the self-failing suite is off the branch. That the pin is red on today's tree is PENDING until the turn: the numbers that make it so are on file (542 then 248, 586 then 292) |
+| F4 · Ledger row 14 (test code only) | WRITTEN in this row's commit; NOT YET COMPILED. One look-up for both fields (`fieldOnThePage`, in the shared case, for all four UI suites); the holds' own check (`theHoldsWereHeard`) at every reading of them; the no-keyboard check asked at each door a launch presses, launch 7's Library press among them |
 | F5 · `build-for-testing`, the UI scheme and then the hosted one | NOT STARTED. No build place is needed (§10.9): two builds or fewer running before each start |
 | F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | NOT STARTED: waits on a claim. Its commands are F5's to write |
 
