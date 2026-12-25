@@ -19,7 +19,14 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
   - **Written and built:** `e781300f1` the code, `756bbb4a9` built on both trees (the UI test scheme only, so no
     hosted test may be run from those two folders). The app's code library `58764783b3277c27` on the fix and
     `f0469acfd85e4169` on today's tree; the UI test bundle `537d7fbe1e05c90b` in both. Checked by this seat.
-  - **The untimed turn** (to see the measuring code run at all; nothing in it is timed): PENDING.
+  - **The untimed turn** (to see the measuring code run at all; nothing in it is timed): RUN 2026-12-25, the claim
+    from 01:01:19, released 01:11:46 (`c5c9330fb`; §10.19, "The untimed turn's readings"). "Executed 1 test, with 0
+    failures (0 unexpected) in 278.727 (278.744) seconds"; `hosted-run` GREEN, 1 executed. Contacts and Settings
+    both write the five lines; Contacts' keyboard is the box's in place and height; the probe and the log agree on
+    8 of 8 of our own taps; no sheet, no alert, no prompt; no test code needed mending. Two rulings followed
+    before the timed turn (§10.18's rulings 14 and 15): a fourth outcome, "at the edge of one picture", where the
+    log's gap and the same gap carried to the glass fall on different sides of 17 ms; and a thing seen in the clip
+    and told to her as seen (the system's search fields lighten at the touch; ours show nothing until the caret).
   - **The timed turn:** PENDING.
   - **Its readings, and the architect's rulings under them:** PENDING (§10.19, "The control's readings").
   - **Told to her** in plain words on her questions page, with which moments were read, that they are the

@@ -4160,6 +4160,25 @@ proposal crosses none of this brief's limits, by its own account and by the file
     turn, in order", if one can be started while no other agent of this run is live and can read in before the
     stage holder's quiet part begins; if the clock does not allow that, the builder runs it, since the commands
     are written and the reader does the reckoning.
+14. **The log and the glass** (ruled 2026-12-25 after the untimed turn, before the timed one; §10.19, "The untimed
+    turn's readings"). The untimed clip shows that the log's "starts to move" does not stand at the same distance
+    from the glass in the two apps: our keyboard has half its way behind it 66 ms after that line (64 to 67, seven
+    rises) and Contacts' 55 ms after it (51 to 56, three rises). So on the glass ours moves about 11 ms later
+    beside Contacts' than the log says. That is read on few rises with the recorder on; that it holds without the
+    recorder is SUSPECTED. The timed turn is not recorded. Therefore:
+    - the outcome's first reading stays the log's, as ruled;
+    - the reader prints beside each gap the same gap carried to the glass by those 11 ms;
+    - **where the two fall on different sides of 17 ms, the outcome is a fourth one, "at the edge of one picture":**
+      neither "within one picture" nor "the box is slower". It is a clean reading, told with both numbers and with
+      where the 11 ms comes from. It is not "not settled": the turn was not spoiled, and another turn of the same
+      kind would not move it. What would is pictures, and those are her phone's video;
+    - "not settled" keeps its meaning from ruling 5.
+15. **Seen in the untimed clip, measured by nothing, and told to her as seen** (ruling 12 binds it). In Contacts and
+    in Settings the search field lightens within 15 to 33 ms of the touch. In our three fields nothing changes on
+    the glass until the caret shows, 110 to 128 ms after the touch; Contacts' own caret comes later than ours (171
+    to 193). It is one recorded run on a simulator and a few taps, and the two system fields are search fields of
+    one kind: a thing seen, to be looked for on her phone's video, not a finding and not a cause. No sentence says
+    it is what she feels.
 
 ### 10.19 Row 20 — the control: the implementer's closeout
 
