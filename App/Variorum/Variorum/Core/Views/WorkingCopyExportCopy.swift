@@ -19,6 +19,12 @@ nonisolated enum WorkingCopyExportCopy {
     static let verb = "Export Working Copy\u{2026}"
     static let unavailableNote =
         "Export Working Copy writes the note you have open to a file \u{2014} open one first."
+    /// Something already stands over Write's take panel, so the sheet has
+    /// nowhere to open.
+    static let somethingOverTheTakes =
+        "Export Working Copy opens over this block\u{2019}s takes, and something is open there already "
+        + "\u{2014} close that first."
+    static let alreadyOpen = "Export Working Copy is already open in this window."
     /// The note could not be made into a file: a fault, named without a word of
     /// the note.
     static let couldNotMake =

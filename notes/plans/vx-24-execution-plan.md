@@ -2080,18 +2080,18 @@ The three with no scripted break:
 
 ### The mend's record
 
-**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; no revert is in flight)
+**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERTS STARTING, one after the other, both in `App/Variorum/Variorum/Core/Views/WorkingCopyExportSheet.swift` alone: (1) `adopt` back to the silent guard after the read; (2) the line `guard !isOpening else { return }` taken out.** Each is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
 
 | Piece | Status |
 |---|---|
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
-| 1. A-1: the pins red, the mend, green, the revert verified | IN-PROGRESS: the answer moved out of the window's half with today's behaviour, the pins written; their red run is next |
+| 1. A-1: the pins red, the mend, green, the revert verified | IN-PROGRESS: pins red on the old behaviour, the mend written, green; the two behavioural reverts are next |
 | 2. C-1: the pin red, the mend, green, the revert verified | NOT-STARTED |
 | 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
 
-**Not done, first (kept current):** nothing is built or run yet; both mends are unwritten.
+**Not done, first (kept current):** C-1 is not mended; the app targets are not compiled with A-1's mend.
 
 #### Trace A-1 (read from the code, 2026-12-25)
 
@@ -2121,6 +2121,21 @@ The mend needs no file the brief does not name, no operation, and nothing of the
 **Tab on a fresh sheet (recorded, nothing built).** The page hands Tab back when it has nothing further to stop at (`WebViewImpl::takeFocus`), the window looks for the next view that takes the keyboard by Tab (`-[NSWindow selectKeyViewFollowingView:]`), and the only one is the preview itself: with macOS's own setting for moving the keyboard between controls off (`isFullKeyboardAccessEnabled` false on this Mac), SwiftUI's ticks and buttons are no stops. So Tab comes back to the preview each time.
 
 The mend needs `PublishSheet.swift` alone.
+
+#### A-1: the mend
+
+*Built* (P-24-M-1 as ruled): `WorkingCopyExportPresentation.adopt` answers one press apart from any window, as `PublishPresentation` does: asked before the read and again after it; over an occupied panel and with the sheet up it speaks the refusal; the two sentences are `WorkingCopyExportCopy.somethingOverTheTakes` and `.alreadyOpen`. The window's half drops a second press while the first is being answered.
+
+*The pins* (`WorkingCopyExportTests`, three tests added, 18 where there were 15; one `import SwiftUI`; no existing test changed):
+
+- `theWindowShowsItAndASecondOneIsRefusedInWords`: the sheet up at the press, and the sheet coming up while the note is being read;
+- `overTheTakePanelItIsHandedOnOrRefusedInWords`: handed on, then refused in words while something stands there, then handed on again; another window's panel changes nothing;
+- `aSecondPressWhileTheFirstIsAnsweredSaysNothing`: the ruling's third sentence, with the window's own half mounted. It is a guard, green on the old code too, which was silent everywhere; its red is the second revert.
+
+*Runs* (the headless rehearsal: `swift test -j 4 --filter WorkingCopyExportTests`; the copy leaves out the two tests that need the app):
+
+- Red first, on the answer moved out with the old behaviour unchanged (14:29 to 14:31): "✘ Test run with 16 tests in 1 suite failed after 3.015 seconds with 5 issues.", all five in the first two pins.
+- On the mend (14:31 to 14:32): "✔ Test run with 16 tests in 1 suite passed after 2.945 seconds."
 
 ## 7. Ledger
 

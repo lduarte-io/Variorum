@@ -12,6 +12,7 @@
 import Dependencies
 import Foundation
 import GRDB
+import SwiftUI
 import Testing
 import VariorumCore
 @testable import Variorum
@@ -235,6 +236,107 @@ struct WorkingCopyExportTests {
         for window in ["RootView.swift", "Workspace/NoteWindowView.swift"] {
             let source = try String(contentsOf: app.appendingPathComponent(window), encoding: .utf8)
             #expect(source.components(separatedBy: ".workingCopyExport(").count == 2, "\(window) presents it once")
+        }
+    }
+
+    // MARK: - Who shows the sheet
+
+    /// One press, answered: the model for the window's own sheet, or nil.
+    private func adopt(
+        _ post: String, _ session: AppSession, window: UUID, sheetIsUp: @MainActor () -> Bool = { false },
+        handed: @MainActor () -> Void = {}
+    ) async -> WorkingCopyExportModel? {
+        await WorkingCopyExportPresentation.adopt(
+            postID: post, session: session, window: window, sheetIsUp: sheetIsUp,
+            compose: { _ in
+                handed()
+                return PaletteOverPanel(view: AnyView(EmptyView()), afterDismiss: {})
+            })
+    }
+
+    /// A second sheet is refused in words, whether the first is up at the press
+    /// or comes up while the note is being read.
+    @Test func theWindowShowsItAndASecondOneIsRefusedInWords() async throws {
+        let alreadyOpen = "Export Working Copy is already open in this window."
+        try await withCopySession { session in
+            let post = try await workedNote(session).post, window = UUID()
+            let model = try #require(await adopt(post, session, window: window))
+            #expect(model.offer.postID == post && session.status.spoken == nil)
+            #expect(await adopt(post, session, window: window, sheetIsUp: { true }) == nil)
+            #expect(session.status.spoken?.text == alreadyOpen && session.status.spoken?.kind == .refusal)
+        }
+        try await withCopySession { session in
+            let post = try await workedNote(session).post
+            var asked = 0
+            #expect(await adopt(post, session, window: UUID(), sheetIsUp: {
+                asked += 1
+                return asked > 1
+            }) == nil)
+            #expect(session.status.spoken?.text == alreadyOpen && session.status.spoken?.kind == .refusal)
+        }
+    }
+
+    /// Write's take panel shows the sheet over itself. With the ⌘K palette, or
+    /// another sheet, already standing there the press is refused in words, and
+    /// another window's panel changes nothing.
+    @Test func overTheTakePanelItIsHandedOnOrRefusedInWords() async throws {
+        try await withCopySession { session in
+            let post = try await workedNote(session).post, window = UUID(), commands = session.commandRouter
+            commands.activeWindowID = { window }
+            var presented = 0, handed = 0
+            let panel = commands.attachWriteTakesPanel(presentPalette: { _ in presented += 1 })
+
+            #expect(await adopt(post, session, window: UUID()) != nil, "another window has no panel")
+            #expect(await adopt(post, session, window: window, handed: { handed += 1 }) == nil)
+            #expect(presented == 1 && handed == 1 && session.status.spoken == nil)
+            #expect(commands.paletteOverWriteTakesPanel(inWindow: window), "the premise: it stands there now")
+
+            #expect(await adopt(post, session, window: window, handed: { handed += 1 }) == nil)
+            #expect(presented == 1 && handed == 1)
+            #expect(session.status.spoken?.text == "Export Working Copy opens over this block\u{2019}s takes, "
+                + "and something is open there already \u{2014} close that first.")
+            #expect(session.status.spoken?.kind == .refusal)
+
+            commands.writeTakesPanelPaletteDismissed(panel)
+            #expect(await adopt(post, session, window: window) == nil)
+            #expect(presented == 2, "once that has gone the sheet comes")
+        }
+    }
+
+    /// A second press while the first is still being answered asks for the same
+    /// sheet: it is dropped, and nothing is said of a sheet that is on its way.
+    /// The window's own half is mounted here over a take panel, so no sheet
+    /// opens on a screen.
+    @Test func aSecondPressWhileTheFirstIsAnsweredSaysNothing() async throws {
+        try await withCopySession { session in
+            let post = try await workedNote(session).post, window = UUID(), router = ShellRouter()
+            session.commandRouter.activeWindowID = { window }
+            var presented = 0
+            _ = session.commandRouter.attachWriteTakesPanel(presentPalette: { _ in presented += 1 })
+            let mounted = NSHostingView(rootView: Color.clear.workingCopyExport(
+                session: session, router: router, windowID: window, theme: ThemeStore(session: session)))
+            @MainActor func comes(_ asked: @MainActor () -> Bool) async -> Bool {
+                for _ in 0..<400 where !asked() {
+                    mounted.layoutSubtreeIfNeeded()
+                    try? await Task.sleep(for: .milliseconds(5))
+                }
+                return asked()
+            }
+            mounted.layoutSubtreeIfNeeded()
+
+            // The library is kept busy, so the first press waits for its note.
+            let database = session.database, busy = DispatchSemaphore(value: 0)
+            let keeping = Task.detached { try await database.write { _ in busy.wait() } }
+            WorkingCopyDoor(router: router).open(post)
+            #expect(await comes { router.workingCopyRequest == nil }, "the window takes the first press")
+            WorkingCopyDoor(router: router).open(post)
+            #expect(await comes { router.workingCopyRequest == nil }, "and the second")
+            #expect(presented == 0, "the premise: the first is still being answered")
+            busy.signal()
+            try await keeping.value
+            #expect(await comes { presented == 1 })
+            _ = await comes { session.status.spoken != nil }
+            #expect(presented == 1 && session.status.spoken == nil, "\(session.status.spoken?.text ?? "")")
         }
     }
 

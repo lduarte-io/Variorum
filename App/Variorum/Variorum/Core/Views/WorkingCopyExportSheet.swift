@@ -177,6 +177,42 @@ extension View {
     }
 }
 
+/// Who shows the sheet for one press, decided apart from any window.
+@MainActor
+enum WorkingCopyExportPresentation {
+    /// The model for the window's own sheet. Nil when Write's take panel took
+    /// it, and nil once a refusal has been spoken.
+    ///
+    /// While the take panel is up in this window it is a sheet over the note,
+    /// and one of the window's own would wait unseen behind it. The panel then
+    /// shows this one over itself, by the road the ⌘K palette takes. Where that
+    /// road is taken already, by the palette or by another sheet handed over
+    /// the same way, the press is answered in words (P-2), as Publish…'s is.
+    static func adopt(
+        postID: String, session: AppSession, window: UUID,
+        sheetIsUp: @MainActor () -> Bool, compose: @MainActor (WorkingCopyExportModel) -> PaletteOverPanel
+    ) async -> WorkingCopyExportModel? {
+        // Asked before the read, and again after it: something can open meanwhile.
+        if let refusal = refusal(session, window, sheetIsUp()) {
+            session.status.refuse(refusal)
+            return nil
+        }
+        guard let offer = await WorkingCopyExport.offer(postID: postID, session: session) else { return nil }
+        if let refusal = refusal(session, window, sheetIsUp()) {
+            session.status.refuse(refusal)
+            return nil
+        }
+        let model = WorkingCopyExportModel(offer)
+        return session.commandRouter.presentPaletteOverWriteTakesPanel(compose(model), inWindow: window) ? nil : model
+    }
+
+    private static func refusal(_ session: AppSession, _ window: UUID, _ sheetIsUp: Bool) -> String? {
+        if sheetIsUp { return WorkingCopyExportCopy.alreadyOpen }
+        return session.commandRouter.paletteOverWriteTakesPanel(inWindow: window)
+            ? WorkingCopyExportCopy.somethingOverTheTakes : nil
+    }
+}
+
 private struct WorkingCopyExportPresenter: ViewModifier {
     let session: AppSession
     let router: ShellRouter
@@ -186,6 +222,8 @@ private struct WorkingCopyExportPresenter: ViewModifier {
     @State private var sheet: WorkingCopyExportModel?
     /// The one last shown: `sheet` is nil by the time the sheet has gone.
     @State private var shown: WorkingCopyExportModel?
+    /// A press is being answered. A second one meanwhile asks for the same.
+    @State private var isOpening = false
 
     func body(content: Content) -> some View {
         content
@@ -194,7 +232,12 @@ private struct WorkingCopyExportPresenter: ViewModifier {
             .onChange(of: router.workingCopyRequest) { _, request in
                 guard let request else { return }
                 router.workingCopyRequest = nil
-                Task { @MainActor in await open(request.postID) }
+                guard !isOpening else { return }
+                isOpening = true
+                Task { @MainActor in
+                    await open(request.postID)
+                    isOpening = false
+                }
             }
     }
 
@@ -202,17 +245,14 @@ private struct WorkingCopyExportPresenter: ViewModifier {
         WorkingCopyExportSheet(model: model).environment(theme)
     }
 
-    /// While Write's take panel is up in this window it is a sheet over the
-    /// note, and one of the window's own would wait unseen behind it. The panel
-    /// then shows this one over itself, by the road the ⌘K palette takes.
     private func open(_ postID: String) async {
-        guard let offer = await WorkingCopyExport.offer(postID: postID, session: session) else { return }
-        // Asked after the read: a second press while it ran shows one sheet.
-        let commands = session.commandRouter
-        guard sheet == nil, !commands.paletteOverWriteTakesPanel(inWindow: windowID) else { return }
-        let model = WorkingCopyExportModel(offer)
-        let overPanel = PaletteOverPanel(view: AnyView(face(model)), afterDismiss: { finish(model) })
-        if commands.presentPaletteOverWriteTakesPanel(overPanel, inWindow: windowID) { return }
+        let model = await WorkingCopyExportPresentation.adopt(
+            postID: postID, session: session, window: windowID,
+            sheetIsUp: { sheet != nil },
+            compose: { model in
+                PaletteOverPanel(view: AnyView(face(model)), afterDismiss: { finish(model) })
+            })
+        guard let model else { return }
         shown = model
         sheet = model
     }
