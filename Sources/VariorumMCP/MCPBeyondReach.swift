@@ -30,7 +30,12 @@ extension MCPWriteTools {
     /// reach is absent, never a per-edge stub); the wording QUESTIONS #266.
     static let beyondReachLineageWords = "Lineage beyond your reach, if any, is not listed."
 
-    /// `list_note_lineage`'s answer (P-U1-d): a peer note beyond reach is
-    /// simply absent; the sentence is P-809-1's family (QUESTIONS #266).
+    /// `list_note_lineage`'s and `list_arrivals`' answers: a peer note, or a
+    /// waiting one, beyond reach is simply absent; the sentence is P-809-1's
+    /// family (QUESTIONS #266).
     static let beyondReachNotesListedWords = "Notes beyond your reach, if any, are not listed."
+
+    /// `list_tags`' answer: a tag only a hidden note wears is absent, exactly as one
+    /// nothing wears; the sentence is P-809-1's family.
+    static let beyondReachTagsWords = "Tags worn only by notes beyond your reach, if any, are not listed."
 }

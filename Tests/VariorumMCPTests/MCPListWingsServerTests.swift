@@ -314,17 +314,22 @@ struct MCPListWingsServerTests {
 
     // MARK: - The AI's docs (R-VX348-5: the create_book / create_note docs point at it)
 
-    /// Every tool that takes a `wing_id` says where one comes from, in its
-    /// description or the input's own words.
+    /// Every tool that takes a `wing_id` says in its own description that `list_wings`
+    /// gives it, and `list_wings` names none of those tools or all of them: a list of
+    /// some goes stale with the next tool that takes one.
     @Test func everyToolThatTakesAWingIDSaysWhereItComesFrom() throws {
         var taking: [String] = []
         for declaration in MCPToolCatalog.all where declaration.name != "list_wings" {
             let properties = declaration.inputSchema.objectValue?["properties"]?.objectValue ?? [:]
-            guard let wing = properties["wing_id"] else { continue }
+            guard properties["wing_id"] != nil else { continue }
             taking.append(declaration.name)
-            let said = declaration.description + (wing.objectValue?["description"]?.stringValue ?? "")
-            #expect(said.contains("list_wings"), "\(declaration.name) takes a wing_id and must point at list_wings")
+            #expect(declaration.description.contains("list_wings"),
+                    "\(declaration.name) takes a wing_id and must point at list_wings")
         }
+        let words = Set(MCPToolCatalog.listWings.description.split { !($0.isLetter || $0 == "_") }.map(String.init))
+        let named = words.intersection(taking)
+        #expect(named.isEmpty || named == Set(taking), "list_wings names only some of them: \(named.sorted())")
+        #expect(words.isSuperset(of: ["wing_id", "Home", "first"]))
         // VX-765: copy_note_to_wing takes the wing its copy goes to.
         // VX-769: create_gathering takes the wing the gathering is made in.
         // VX-807: move_book_to_wing takes the wing the book goes to.
@@ -336,7 +341,9 @@ struct MCPListWingsServerTests {
                                 // VX-1168: rename_wing takes the wing it renames,
                                 // list_shelves the wing whose shelves it lists,
                                 // create_shelf the wing its shelf is made in.
-                                "rename_wing", "list_shelves", "create_shelf"],
+                                "rename_wing", "list_shelves", "create_shelf",
+                                // VX-1066: list_tags the wing whose tags it lists.
+                                "list_tags"],
                 "the tools that take a wing_id: \(taking)")
         #expect(MCPToolCatalog.listWings.rung == .read && MCPToolCatalog.listWings.scopes == [.wing])
         #expect(MCPToolCatalog.listWings.grantOnly && !MCPToolCatalog.listWings.listedWhenApproved)
