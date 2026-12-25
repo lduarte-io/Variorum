@@ -121,22 +121,37 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 
 ## THE DOCUMENTS SESSION'S RECORD
 
-(A fresh session's. Part 1, reading and planning, 2026-12-25 from 03:50; part 2, the writing, at the orchestrator's word, after its hosted legs. Every time below is read from `date`.)
+(A fresh session's. Part 1, reading and planning, 2026-12-25 03:50 to 03:58; part 2, the writing, from 04:12, at the orchestrator's word, after its hosted legs. Every time below is read from `date`.)
 
 ### LIVE STATUS
 
-**Not done (said first):** nothing outside this section is written. Nothing was compiled, run or put on screen.
+**Not done (said first):** the four closeout drafts were NOT brought level (item E): the orchestrator took it out of this session at 04:12, and a fresh session does it at the close, when the last walks and the gate have their lines. The drafts stand as they were after round 3. The app was not built, no hosted or core test was run, nothing was put on screen.
 
 | # | Piece | State |
 |---|---|---|
-| R | The reading: this file, the walk-2 record, the editor notes whole, round 3's Part B, the plan's named sections, the contract's bullet, every comment site, the probes, VX-283's and VX-1232's traces, the SDK's `DragSession`, the pins that read these files | DONE 03:57 |
-| A | Finding 4, comments: the fact's one home and its pointers | TEXT READY, below |
-| B | Finding 2, the editor notes' entry, its rows, the tags | TEXT READY, below |
-| C | Finding 1, two lines of the walk-2 record | TEXT READY, below |
-| D | Finding 3, one sentence of the contract | TEXT READY, below |
-| D2 | Finding 3, the copy list | COUNTED, below; written after A and B, whose lines move it once more |
-| E | The four closeout drafts | PLANNED, below |
-| F | `Tools/comment-only`, the source pins as a print-only program, `Tools/canon-size` | NOT STARTED: at the word |
+| A | Finding 4, comments: the fact's one home and its pointers; the fifth flat comment (A7) and the five test files' docs, at the orchestrator's yes | DONE `105f30c1b` |
+| B | Finding 2: the editor notes' entry, seven rows, eleven tags; the sixth fact, at the orchestrator's yes | DONE `7a8fa77b2` |
+| C | Finding 1, two lines of the walk-2 record | DONE `1541c9a61` |
+| D | Finding 3, one sentence of the contract, its own commit | DONE `4df818ae9` |
+| D2 | Finding 3, the copy list, written last: 61 places | DONE `df17fe75d` |
+| E | The four closeout drafts | NOT DONE, on purpose (above); the plan for them stands below |
+| F | The checks | DONE 04:17, below |
+
+### AS LANDED, WHERE IT DIFFERS FROM THE TEXT BELOW
+
+- **B has six bullets and seven rows, not five and six.** The sixth fact stands fourth: AppKit has its answer before SwiftUI runs a `dropDestination`'s action (`probes/drop-answers.swift.txt`; batch 3's record, WHAT THE PROBES ANSWERED, 2; O-1361-5 for the scope it runs outside). Its tag is on `ShelfViewModel.drop(_:onShelfName:)`, whose doc already stated it with the same pointer. It says what was read, AppKit's answer, and that the image itself was not looked at.
+- **The five test docs** (`DragPayloadTests` · `OpenListDragTests` · `MCPTrailTests` · `BookcaseDropLightTests` · `BookcaseDragFaceTests`): "does not run it again" and "keeps" are now "may not run it again" and "may keep", with `NoteDragToken` named; the lines were wrapped again, and no word of an oracle's explanation went. In `DragPayloadTests` one more claim was as flat and is true now: that "the session speaks at every drag was measured" says "a session speaks at a drag whose payload was kept".
+- **`MCPTrailSection.swift`:** A4's two lines and one tag line. Nothing else.
+- A, C and D otherwise landed as written.
+
+### THE CHECKS (F)
+
+- **`Tools/comment-only --base f59e7d79b App Sources Tests Package.swift`:** "comment-only: YES — 16 changed Swift file(s), each identical with comments stripped". Eleven are the app's, five are tests.
+- **The source pins, a print-only program over the working tree, 04:17** (`probes/round-4-source-pins.txt`; linked to the library of `f59e7d79b`; five small compiles at `nice -n 10`, four of them stopped by a missing helper; the count of other builds read 0 before four of the five and was not read before the third): **120 bodies of 33 suites, 1,365 questions, 0 not as asked, no window on screen.** Among them the walks over every source (`DeadVocabularyTests`, `StatusSeamVocabularyTests`, `RawErrorSweepTests`, `VocabularySweepTests`, `CopyRegisterPinTests`, `NoLiteralColourTests`, `ChromeLineLimitTests`, `AlertCancelSweepTests`, `DuplicateDoorsTests`), the left-windows scan's suite, `DragPayloadTests`' five walks, `OpenListDragFaceTests`' four, and the bodies that read the sidebar's, the AI section's and the Bookcase strip's files by name. **Not read:** `MCPIconTwinsTests` and `VX1134TagNameInkTests`, each of which needs another file's helper; the two strings the first looks for are on no added line. And nothing that makes a window or an editor.
+- **`Tools/canon-size`:** "132649  total (harness limit 150000, headroom 17351)": unmoved, since no loaded file changed.
+- **The copy list, by a program: only numbers differ in its 61 changed lines.** `ShelfViewModel.swift` 27 of 29 places · `BookcaseStrip.swift` 13 of 17 · `ShelfView.swift` 12 of 49 · `ImportModel.swift` 8 of 10 (a tag of B moved them) · `SidebarView.swift` 1 of 7 · none of `LibraryCatalogView.swift`'s 33 or `PoolPostsView.swift`'s 21; the other nine changed files have no place in it. 38 places whose words had left these files before this run keep their numbers, as the list's own note says.
+
+**When the walks' rows N5 and U1 have passed, only ONE of the two 27.0 facts moves to 27.0.1.** Those rows show that a session speaks at a repeated drag: the tag on `saysNoteInFlight` (N5) and the three on `dragSessionUpdated` (`OpenListDrag.swift` by U1; `MCPTrailSection.swift` by U5 if it can be walked, `BookcaseStrip.swift` by U6 to U8), the last row of §5 and the entry's last bullet. They do not show whether a payload was kept, since the payload no longer says anything on those rows: the tag on `NoteDragToken` itself, its row and its bullet stay at 27.0 until a trace counts payloads there.
 
 ### AGREE OR DISPUTE
 
@@ -344,7 +359,7 @@ Fifty-three to move today. A and B add and take lines in `ImportModel.swift` (10
 
 Her fifth answer stands as the plan quotes it; no other sentence of hers enters. Blanks ⟨…⟩: unit 2's three hosted lines, the old-code leg, the three walks owed, the gate, the Release step, the numbers of the merge.
 
-### READ, TEXT READY (03:57)
+### READ, TEXT READY, as part 1 ended; its five points are answered above (03:57)
 
 **The files part 2 touches.** Comments only: `Core/Views/NoteDragToken.swift` · `Core/Views/DragChipCanvas.swift` · `Core/Views/ReorderLineList.swift` · `Features/Library/OpenListDrag.swift` · `Features/MCP/MCPTrailSection.swift` · `Features/Shelf/BookcaseStrip.swift` · `Features/Shelf/OnBoardDrop.swift` · `Features/Import/PlainImportDrop.swift` · `Features/Import/ImportModel.swift` · and `Features/Library/SidebarView.swift` at a yes. Documents: `notes/TEXTKIT2_NOTES.md` · `notes/plans/vx-1361/walk-2-note-row-light.md` · `notes/SurfaceContracts.md` (its own commit) · `notes/copy-pass/all-user-facing-strings.md` · the four drafts · this section · the print-only program's text under `probes/`.
 
