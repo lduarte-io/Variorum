@@ -5089,6 +5089,22 @@ builder's report and its closeout's LIVE STATUS were read; the two commits are `
    the other and never both at once; no build of this run while the reader runs; then piece C if its condition
    holds; then the one build, started only when the count command shows 1 or 0.
 
+**Ruled at the second stop's halt (2026-12-25, 04:06).** The mended reader, run on the untimed turn's kept log, spoils
+16 taps of 16. The line read as "starts to move" comes twice on every rise, in Contacts, in Settings and in our
+three fields alike, and Contacts' "asks" comes twice on its four taps. Each tap's times are as on file.
+
+8. **§10.19's "each once a tap" is false for those two lines,** and the check written before the run cannot be
+   applied by its letter: by it no tap of either turn would count. **Ledger row 20 is not done as to the moment
+   "starting to move"** until the second lines are read and a rule is ruled. The moments that come once a tap, the
+   announcement and the standing, are untouched: by the standing the box is within 3 ms of Contacts on both trees.
+   Her page says so the same hour.
+9. **The builder reads and records, and rules nothing:** both "starts" and both "asks" of every tap, by field, on
+   both kept logs, with how far apart they lie in each field; and the mended reader's own print on the timed log,
+   as the reader stands. No rule of the reader changes in this session. Which start is the move, and whether a
+   doubled line that is every tap's shape spoils a tap, is ruled after those numbers are in this record, and is
+   said there as a rule made after the run.
+10. **The build goes ahead without piece C,** which waits for that ruling.
+
 ### 10.22 Stage 2's fix round — the implementer's closeout
 
 *(The implementer's: LIVE STATUS first.)*
