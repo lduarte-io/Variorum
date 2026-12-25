@@ -453,7 +453,7 @@ struct MeasuringRulesTests {
         // On both sides of the piece the comparison works through, and across it.
         let long = String(repeating: "abcdefgh", count: 2_600) as NSString
         for place in [0, 8_191, 8_192, 8_193, long.length - 1] {
-            let other = NSMutableString(string: long)
+            let other = NSMutableString(string: long as String)
             other.replaceCharacters(in: Self.at(place, 1), with: "ZZ")
             let found = try #require(MeasuringPage.difference(from: long, to: other))
             #expect(found.range == Self.at(place, 1))

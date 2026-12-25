@@ -84,8 +84,8 @@ struct MeasuringStopTests {
             let page = surface.textView.textStorage.string
             let before = MeasuringStop.counts
             let reached = await Task.detached {
-                await MeasuringStop.$standsInForTheApp.withValue(true) {
-                    await MainActor.run {
+                await MainActor.run {
+                    MeasuringStop.$standsInForTheApp.withValue(true) {
                         systemPathEdit(
                             surface.textView.textStorage, range: NSRange(location: 9, length: 5), replacement: "Z")
                         return MeasuringStop.reachesHere
@@ -107,8 +107,8 @@ struct MeasuringStopTests {
             let (_, surface) = await makeSurfaceEditor(session, postID: postID)
             let before = MeasuringStop.counts
             let answer = await Task.detached {
-                await MeasuringStop.$standsInForTheApp.withValue(true) {
-                    await MainActor.run {
+                await MainActor.run {
+                    MeasuringStop.$standsInForTheApp.withValue(true) {
                         surface.textView.delegate?.textView?(
                             surface.textView, shouldChangeTextIn: NSRange(location: 900, length: 1), replacementText: "")
                     }
