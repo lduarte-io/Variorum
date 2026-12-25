@@ -2255,8 +2255,9 @@ Every printed line is in `notes/plans/fixes/vm-296-third-readings.txt`.
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done, by the brief:** nothing has been run, launched, tested or walked. Every claim below about how the fix will look
-is PENDING until the stage turn. The proposal under this table is the proposing session's, accepted by §10.9's rulings; a
+**Not done:** no finger and no eye of hers has been on it, and the whole tap suite has not run on the fix. The stage turn has run
+("The turn's readings", at the end): the pin's rise test is red on today's tree and green on the fix, and two of this unit's new tests are
+red on both trees. What the proposal and the build say below was written before it. The proposal under this table is the proposing session's, accepted by §10.9's rulings; a
 second session took the unit over on 2026-12-24 at 19:39 for the build, and its part is under "The build", below.
 
 #### LIVE STATUS (Unit F, implementer; opened 2026-12-24)
@@ -2264,11 +2265,11 @@ second session took the unit over on 2026-12-24 at 19:39 for the build, and its 
 | Piece | State |
 |---|---|
 | F1 · The design, proposed (the fork reserved for the architect) | DONE (`be3f04fc7`), and ruled: §10.9, nine rulings (`a9c949e9b`) |
-| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | BUILT (`bf9438f34`; compiled in F5), as ruled. How it looks, and that the settled height is today's on a real rise, are PENDING until the turn |
-| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | BUILT (`03a737a2e`, `32a58d4e1` and this row's commit; compiled in F5), never run. The pin is `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`; the hosted suites are `MobileShelfOpeningRuleTests` and `MobileShelfOpeningTests` (`VariorumMobileTests/MobileShelfOpeningTests.swift`); the self-failing suite is off the branch. That the pin is red on today's tree is PENDING until the turn: the numbers that make it so are on file (542 then 248, 586 then 292) |
-| F4 · Ledger row 14 (test code only) | BUILT (`03a737a2e`; compiled in F5), never run. One look-up for both fields (`fieldOnThePage`, in the shared case, for all four UI suites); the holds' own check (`theHoldsWereHeard`) at every reading of them; the no-keyboard check asked at each door a launch presses, launch 7's Library press among them |
+| F2 · The fix, in the shelf's layout rule, the shelf and the box's face | BUILT (`bf9438f34`; compiled in F5), as ruled. READ in the turn: the settled height is today's (248 on both trees), and the recorded tap shows one motion, behind the shell's band for a moment |
+| F3 · The pin (`MobileCaptureBoxRiseUITests`), and the small hosted shelf suite in the place of `MobileCaptureBoxTapTests` | BUILT (`03a737a2e`, `32a58d4e1` and this row's commit; compiled in F5), RUN in the turn. The pin is `VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift`; the hosted suites are `MobileShelfOpeningRuleTests` and `MobileShelfOpeningTests` (`VariorumMobileTests/MobileShelfOpeningTests.swift`); the self-failing suite is off the branch. **The pin's rise test is RED on today's tree (542 then 248, four taps of four) and GREEN on the fix; the hosted rule the same (434 then 247).** Two tests are red on BOTH trees and hold nothing yet: `testHerWordsAndTheCaretStandThroughARise` and `theOpenBoxFollowsHerBooksAndHerTextSize`. Their mend is a ruling's |
+| F4 · Ledger row 14 (test code only) | BUILT (`03a737a2e`; compiled in F5). The look-up and the holds' check ran in the turn, in the pin and in the recorded tap; launch 7's check has not run. One look-up for both fields (`fieldOnThePage`, in the shared case, for all four UI suites); the holds' own check (`theHoldsWereHeard`) at every reading of them; the no-keyboard check asked at each door a launch presses, launch 7's Library press among them |
 | F5 · `build-for-testing`, the UI scheme and then the hosted one | BUILT 2026-12-24 on this row's commit, one at a time, no other build running on the machine at either start, 43 GB free. `TK2SpikeUITests`, 19:59:24 to 20:00:03: `** TEST BUILD SUCCEEDED **`, exit 0; the quiet run file made again from it. `VariorumMobile`, last, 20:00:03 to 20:00:23: `** TEST BUILD SUCCEEDED **`, exit 0, the hosted tests in the app. No warning in this unit's files. Earlier the same evening both had been green once, after one failure of the hosted scheme (exit 65, `MobileShelfOpeningTests.swift:40`, "cannot convert value of type 'Any' to expected argument type 'CGFloat'"), mended. The device is still shut down |
-| F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | PART A DONE 2026-12-24 (stop 1, a fresh runner); PARTS B AND C NOT STARTED: they wait on a claim of 25 minutes. Nothing booted, run or launched. The four builds, one at a time, no other build running on the machine at any start, 48 GB free. *The reverted tree* (named in this table and pushed first, `5a5d7e724`): `TK2SpikeUITests` 20:16:35 to 20:16:53, `VariorumMobile` 20:16:53 to 20:17:01, each `** TEST BUILD SUCCEEDED **`, exit 0; cloned to `Products-reverted`, the clone equal to its source by `diff -rq`. *The fix, restored from its commit:* `TK2SpikeUITests` 20:17:19 to 20:17:33, `VariorumMobile` 20:17:33 to 20:17:40, each `** TEST BUILD SUCCEEDED **`, exit 0. The quiet run file was made again after each UI build. The `cmp` line: "two different apps". Two binaries can differ for reasons other than the code, so which is which was read too: the shelf's file was compiled again each time, and the app in `Build/Products` calls the fix's `boxMotion` once where the clone's never does |
+| F6 · The stage turn (the pin on both trees, the tap suite, one recorded tap) | RUN AND RECORDED 2026-12-24 ("The turn's readings"): five runs, 21:18:13 to 21:26:03, the device shut down and the claim released at 21:26:12. The pin's rise test red on today's tree and green on the fix; the three existing suites green on it (66 of 66); one tap recorded and measured. **Step 5, the whole tap suite, NOT RUN:** the pin's class came back red on the fix by its words test, red on today's tree too, and halt 2 was kept. *Part A, before it:* the four builds, one at a time, no other build running on the machine at any start, 48 GB free. *The reverted tree* (named in this table and pushed first, `5a5d7e724`): `TK2SpikeUITests` 20:16:35 to 20:16:53, `VariorumMobile` 20:16:53 to 20:17:01, each `** TEST BUILD SUCCEEDED **`, exit 0; cloned to `Products-reverted`, the clone equal to its source by `diff -rq`. *The fix, restored from its commit:* `TK2SpikeUITests` 20:17:19 to 20:17:33, `VariorumMobile` 20:17:33 to 20:17:40, each `** TEST BUILD SUCCEEDED **`, exit 0. The quiet run file was made again after each UI build. The `cmp` line: "two different apps". Two binaries can differ for reasons other than the code, so which is which was read too: the shelf's file was compiled again each time, and the app in `Build/Products` calls the fix's `boxMotion` once where the clone's never does |
 | F7 · Every input enumerated, the shelf's clock, the three PROVISIONAL calls (rulings 5, 7, 9) | WRITTEN under "The build" |
 
 No revert is in flight.
@@ -2531,7 +2532,8 @@ dependency was added.
 - The keyboard comes no sooner. Nothing here was made to shorten the wait and nothing measured says it does.
 
 **Every input that can move the box** (ruling 7). "Hosted" is `MobileShelfOpeningTests`, "rule" `MobileShelfOpeningRuleTests`,
-"pin" `MobileCaptureBoxRiseUITests`. All of it is PENDING until they run; the rows marked "by reading" stay so after it.
+"pin" `MobileCaptureBoxRiseUITests`. They have run ("The turn's readings"): every row a test holds is held, but for "Her text size" and the caret's half of "Her words" on the real keyboard,
+which stay PENDING; the rows marked "by reading" stay so.
 
 | Input | What the box does | Held by, or why it is safe |
 |---|---|---|
@@ -2697,6 +2699,116 @@ python3 $FIX/vm-296-rise-frames.py $SCREENS/tap-rise    # today's, to lay beside
 7. **Stop and show, mending nothing,** if the frame, the hint and the caret part while they ride (ruling 2), if the heights fall while
    rising, or if the bar still crosses the box. What is left of the mess and is the shell's is shown in pictures and put to her with
    them: the strip standing early, the hint behind it, the bar's words rising without their ground.
+
+#### The turn's readings (2026-12-24)
+
+**Not done, first:** step 5, the whole tap suite, was not run. The run of the pin's class on the fix came back RED, so the brief's halt 2
+was kept as written, with sixteen minutes of the claim unused. The red is not the rise's test, which is green: it is the words test beside
+it, and that is red on today's tree too. No line of code was changed. Two of this unit's own new tests are red on **both** trees; what
+each was to hold is not shown by this turn.
+
+**The turn.** The claim from 21:12:39; the device booted by 21:13:08, `intelligencetasksd` off, accessibility armed, five minutes settled (load 12.6
+and falling); the runs from 21:18:13 to 21:26:03; the device shut down, then the claim released at 21:26:12. No run was repeated, none
+executed 0 tests, no prompt appeared. (`f-old-hosted`'s meta names one new crash report, a system service's stamped 06:15 this morning, not the app's.) Each run's folder is under `App/Variorum/DerivedData/vm-296-s-evidence/`.
+
+| Run | Tree | Executed of named | The run's own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|
+| `f-old-hosted` | today's | 13 of 13 | "✘ Test run with 13 tests in 2 suites failed after 16.805 seconds with 11 issues." | RED (1): 6 passed, 7 failed |
+| `f-old-rise` | today's | 2 of 2 | "Executed 2 tests, with 3 failures (0 unexpected) in 126.527 (126.535) seconds" | RED (1): 0 passed, 2 failed |
+| `f-new-hosted` | the fix | 79 of 79 | "✘ Test run with 79 tests in 5 suites failed after 55.891 seconds with 1 issue." | RED (1): 78 passed, 1 failed |
+| `f-new-rise` | the fix | 2 of 2 | "Executed 2 tests, with 1 failure (0 unexpected) in 125.958 (125.966) seconds" | RED (1): 1 passed, 1 failed |
+| `f-new-clip` | the fix | 1 of 1 | "Executed 1 test, with 0 failures (0 unexpected) in 61.970 (61.976) seconds" | GREEN (0) |
+
+**Test by test**
+
+| Test | Today's tree | The fix |
+|---|---|---|
+| **The pin,** `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | **RED:** "THE RISE", all four taps "handed 542, above the 248 it settles at", "it fell from 542 to 248 while it rose"; and "THE WAY BACK", all four "it grew from 248 to 542 while it folded" | **GREEN** |
+| `testHerWordsAndTheCaretStandThroughARise` | RED: "xKept." is not "Kept.x" | RED, the same words |
+| `aKeyboardsRiseGivesTheBoxItsSettledHeightOnce` | RED, first on "a height above the one it settles at (247.0): [434.0, 247.0]" | GREEN |
+| `withNoKeyboardTheBoxOpensInThePageAsItStands` · `aRoomStillChangingIsWaitedOut` · `withoutTheCaretTheBoxStaysOneLine` · `aKeyboardThatChangesUnderAnOpenBoxNeverOvershoots` | RED, each because the box opened at the caret, or followed the room at once | GREEN |
+| `theBoxOnlyFoldsAsTheKeyboardLeaves` | RED in one of its three ways, the room first: "[434.0, 84.0]" | GREEN, all three |
+| `theOpenBoxFollowsHerBooksAndHerTextSize` | RED: ends at 434, "settled 464.57" | RED, the same numbers |
+| `aCaretInTheMiddleOfHerWordsStaysWhereItWasPut`, and the five of `MobileShelfOpeningRuleTests` | GREEN | GREEN |
+| The three existing suites, unmodified (66 tests) | not run there | GREEN, all 66 |
+
+No "INCONCLUSIVE" and no "PREMISE" line in any run.
+
+**The two reds that are on both trees.** Neither is the fix's doing. Both were expected green on today's tree, so neither is yet a check the
+fix kept. By reading only; nothing was edited.
+1. **The words test.** With "Kept." in the folded box, the second tap (in the field's middle, past the end of the word) gave the caret, and the
+   letter typed next stood **before** the word. The words themselves were unchanged by the opening on both trees. So on this simulator a tap
+   into a box that has words in it leaves the caret at their start, before this fix and after it. SUSPECTED as the app's own
+   behaviour, not the test's: the box's face takes a tap on its whole area by setting the focus (`MobileQuickNoteBox.field`,
+   `.onTapGesture`), beside the field's own tap. What would settle it: the caret in a picture right after such a tap, or the same act by
+   a finger. If it is the app's, it is outside this unit and it is hers to hear about.
+2. **The text-size test.** The first half holds on both trees (the split follows her books: 698 down to 434). After the text size was
+   changed on the test's window the shelf did not split again at all: by count there is one height for each of the 13 books and none after. So
+   the new size never reached the shelf, and the test says nothing about the split at the largest size. SUSPECTED: the test's way of setting
+   it. `theWritingRoomHoldsAtTheLargestTextSize`, in an existing suite, sets it the same way and asks only for the default size's floor, so
+   it would stay green either way. The table's "Her text size" row stays PENDING.
+
+**The heights, both trees** (the shelf's own, in order, from the caret on a rise and from the press on the way back)
+
+| Leg | Today's tree | The fix |
+|---|---|---|
+| The launch's first tap | 542, 248, 248, 248 | 84, 84, 84, 248, 248 |
+| Taps 2, 3 and 4, each | 542, 248, 248, 248 | 84, 84, 84, 84, 248 |
+| The words test's second tap | 542, 248, 248, 248 | 84, 84, 84, 84, 248 |
+| The way back, four taps, each | 542, 84, 84, 84 | 248, 84, 84, 84, 84 |
+
+- **The settled height is the same number on both trees: 248,** in every tap.
+- **Read for the first time: the system gives the page back before the caret is reported gone,** by 16 to 20 ms in all ten put-aways. So today's
+  tree does hand the box the whole page for a pass on the way back, which the proposal had left as "not read yet", and the held room
+  prevents it. The keyboard was put away by the probe's own element; her roads out of the box were not run.
+
+**The glass, picture by picture** (`rise-after.mp4`, the rise from 54.53 s; times from the first picture that shows the caret, number 2; 43
+pictures changed in 502 ms). The library had two books here and none in §10.2's clip, so the box settles 208 tall and not 252.
+
+| Pictures | Time | The box | The books | The bar |
+|---|---|---|---|---|
+| 1 to 4 | to 45 ms | One line in its dashed frame, 42 tall; the caret comes in it | Two books and + New Book | At the screen's foot |
+| 5 | 113 ms | Unchanged, the frame drawn | A band of the bar's colour jumps in at 490 to 546, where the bar will end | Not yet moved |
+| 6 to 9 | 117 to 133 ms | **Rides up on the bar as one piece,** frame, hint and caret, still one line | Unchanged | Rising, 42 under the box's foot |
+| 10 to 13 | 147 to 165 ms | Opening: 82 tall, and still 82 for these four pictures while the whole of it goes up | Unchanged | Rising, 42 under it |
+| 14 | 178 ms | Its top is behind the band; a sliver of the hint and the caret shows under it | Unchanged | Rising |
+| 15 | 183 ms | **The hint and the caret are wholly behind the band;** the frame's sides and foot are drawn | Unchanged | Rising |
+| 16 | 195 ms | Out over the band, 104 tall; the hint and the caret cut by the band's upper edge | Unchanged | Rising |
+| 17 to 23 | 198 to 250 ms | The hint and the caret whole; the band lies across the box; from 18 on its foot is behind it | Unchanged | Reaches the band |
+| 24 to 30 | 262 to 313 ms | Whole again, 175 to 205 tall | Unchanged | Closing on its place |
+| 31 to 44 | 318 to 502 ms | Full size, 208; rides the last few points | Unchanged; the box stops under + New Book | Settles at 490 |
+
+After that only the caret blinks. The rise beside today's (§10.2): there the frame was gone in eleven pictures (3 to 13) and the bar ran over the
+hint; here the frame is drawn in all 52 and the bar never meets the box.
+
+**What the turn had to show, answered**
+
+1. **Today's tree red for the right reason: YES,** in the pin (542 above 248, four of four) and in the hosted suite (434 above 247).
+2. **Green on it where it should be: NOT WHOLLY.** The rule's five and the caret in the middle of her words are; the words test and the text-size
+   test are red there.
+3. **The fix green in both, and the three existing suites with it: the pin's rise test YES, the three existing suites YES, the two tests above
+   NO.**
+4. **The settled height the same on both trees: YES,** 248.
+5. **The rise's series on the fix: YES,** 84 until the box opens, then 248 and nothing else.
+6. **The glass: YES.** The frame is drawn in every picture, but for what the band hides (14 to 23). Its height is never over 208. Its foot is
+   40.0 to 42.5 points above the bar's line wherever both can be seen. The caret is 9.8 to 10.5 points under the frame's top in all 44
+   pictures that show both.
+7. **No stop on the glass.** The frame, the hint and the caret do not part while they ride; no height falls while rising; the bar does not cross
+   the box.
+
+**Still on screen, and the shell's** (shown, not mended; ruling 2):
+- **The band** in the bar's colour stands at 490 to 546 from picture 5 until the bar reaches it, about 0.27 s, empty, with the page's white
+  above and below it.
+- **The box passes behind it:** some part is hidden in ten pictures (14 to 23, about 0.08 s), the hint and the caret wholly in one (15) and
+  partly in two (14, 16). The proposal had worked out one picture, and about five for some part of the box: the hint's is as worked out,
+  the box's is twice that.
+- **The bar's words** rise over a ground of the bar's colour in these pictures; since nothing passes under them here, whether that ground is
+  their own cannot be told from this clip.
+- **Seen on the way:** in pictures 10 to 13 the box's height waits for 18 ms at 82 while it goes on rising. Whether that is felt is the eye's to
+  say, from the clip.
+
+Every line the instrument printed is in `notes/plans/fixes/vm-296-unit-f-readings.txt`. The clip, its 52 pictures and five contact sheets are
+local: `notes/plans/vm-296-screens/rise-after.mp4`, `rise-after/` and `rise-after-sheets/`.
 
 ### 10.11 Unit F — the stage turn's runner (a fresh session; it makes the two trees' products, runs and records; it changes no line of code)
 
