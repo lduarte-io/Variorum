@@ -4159,7 +4159,7 @@ on disk, and what this run's own simulator had already written down in its earli
 | K5 · The timed turn | NOT STARTED |
 | K6 · The readings | NOT STARTED |
 
-No revert is in flight.
+**A revert is in flight:** two lines of `MobileShelfView.swift`, by `notes/plans/fixes/vm-296-unit-f-revert.patch`, for today's tree's build. The fix is committed, so `git checkout -- App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift` brings it back.
 
 #### The control, proposed
 
