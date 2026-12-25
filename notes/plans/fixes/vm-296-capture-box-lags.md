@@ -5056,6 +5056,63 @@ is read from), and her words go in only as this file already quotes them.
 **Comments in code** follow CLAUDE.md's rule: what is true now and why, one pointer at most
 (`notes/plans/fixes/vm-296-capture-box-lags.md`); no dates, no quotes of her, no round or batch ids.
 
+### 10.22 Stage 2's fix round — the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done:** nothing of this round has been built, tested or walked. The test of piece A has only been read by the compiler's parser, so whether it
+compiles is PENDING. The reader has not been run again on the kept logs, and the control's code is still on the branch.
+
+#### LIVE STATUS (the fix round, implementer; opened 2026-12-25)
+
+| Piece | State |
+|---|---|
+| A · The third test, `testTheBoxOpensOnceAfterANotesKeyboard` (finding 1; test code only) | WRITTEN (this commit). Not compiled. **Its expected outcome is NOT KNOWN** |
+| B · The log reader's checks and its new line (findings 2, 3 and 5) | NOT STARTED |
+| B · The reader run again on both kept logs, and its `clip` on both trees' clips | PENDING its place |
+| C · The control's code off the branch (finding 10) | PENDING B's second run: only if its four outcome lines are word for word those on file, no tap spoiled |
+| The one build, the run file's `grep`, the hashes | PENDING its place |
+| The stage turn's commands | PENDING the build |
+
+No revert is in flight, and none is made in this round.
+
+#### Piece A, the test
+
+In one launch: an ordinary tap into the box and its way back; the Bookcase's own New Note door, the note's keyboard up with the editor's bar on it; Back,
+with that keyboard standing; a tap into the box. That last rise is held to the class's own rule, `faults(ofTheRise:)`, which has not changed by a letter. A red one begins
+"THE RISE AFTER A NOTE'S KEYBOARD". No other test, no line of the shared case and no line of the app is changed.
+
+**What it reads the shell's mend from.** The probe has no word for the mend, and needs none: it records two heights, one from before the mend and one from after it.
+
+- *Before it:* `shellPages`, the height the system gave the shell's pages once the keyboard had its room. The shell takes its lift out inside that closure (`MobileShellView`'s band), so the lift is not in the number. On file: 484 on every ordinary rise.
+- *After it:* `shelfSplit`, the height the shelf gave the box in the room it was left with. On file: 248 settled.
+- So pages given more than on the ordinary rise of the same launch, over a keyboard with the same top, came out short by the difference. If the box then settles at the ordinary height, the shell mended it: only a second change of
+  the room gives that. If it settles higher, nothing mended it. On this device the two are told apart whatever the number of books: a room 52 points longer settles the box 12 to 52 points higher (by the split's arithmetic; 300 for 248 with the two books on file).
+
+It prints one line, `VM296-TAP|ui|after-note|the shell's mend|…`, that begins with one of these, and then the heights it was read from, those of the ordinary rise beside them:
+
+| The line says | It means |
+|---|---|
+| SEEN: the page came out N short, and its room was changed again | The shell mended the foot on this rise |
+| NOT SEEN: the system gave the page the keyboard's whole room | There was nothing to mend |
+| NOT SEEN: the page came out N short, and was left so | A shortfall nobody mended: the bar stands under the keyboard's glass |
+| NOT TOLD: … | The two keyboards do not stand alike, or a height is missing |
+
+If the pages' own list has two heights under 778 (the page with no keyboard), the system itself changed the room twice. The line prints the list, and it is said first in the report.
+
+**Its premises.** "PREMISE: the note's keyboard stood before Back, the editor's bar on it" and "PREMISE: Back took the note's keyboard down" are the test's own. That the box took the caret and that a keyboard rose are the shared case's checks (`tapAndRead`); they stop the test
+there under their own word, INCONCLUSIVE, and I left that word alone, since every suite of this run stands on it. Either word is a halt and neither is a red of the rule.
+
+**Why New Note and not Open.** Both are the app's own doors. New Note is the shorter road, and it is the one on which the shortfall was reproduced (from the Library: `notes/plans/fixes/vm-260-phone-look.md`, "THE REPRODUCTION"). It leaves one empty note in the simulator's library.
+
+**What is on file about that shortfall, and it bears on what green will mean.** The page came out 52 short after a note's keyboard on iOS 26.2, and two things are recorded of it that §14.3's finding 1 does not have:
+- UIKit's own keyboard guide carried the same stale 52, so the shell saw no shortfall and **mended nothing**: the bar stood under the glass (the same section, and `notes/TEXTKIT2_NOTES.md`, the entry on an `inputAccessoryView`).
+- **It was cured where it begins, in the note's editor,** which lets go of its bar as it gives up the keyboard (VM-281, `MobileEditorTextView.resignFirstResponder`; red before and green after, by `MobileKeyboardRevealUITests` on the Library's search). The road on which the shell's mend has been seen to act is
+  another one: the Library's search taking its keyboard back while a pushed page pops.
+
+So by the record the likeliest line on this road is "NOT SEEN: the system gave the page the keyboard's whole room". That is reading, on an older system, and the outcome stays NOT KNOWN. **For a ruling before the turn:** §14.3 says that green with no mend seen leaves the
+finding not known. Whether green with *that* line closes it for the road the contract names (no second change came, so none could be met by an open box), or not, is the architect's.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |

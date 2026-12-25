@@ -18,11 +18,18 @@
 //    `VM296-TAP|ui|<leg>|heights|tap=<n>|<the heights>|settles at <height>`
 //  It judges no time: nothing here says how soon a keyboard comes.
 //
+//  THE FIRST KEYBOARD AFTER A NOTE'S is judged by the same rule, in a test of its own.
+//  Where the system takes less of the page than the keyboard covers, the shell mends the
+//  page's foot (`MobileKeyboardFloor`), and the room under the box changes twice on one
+//  rise. The test says whether that happened, since a green run without it leaves the
+//  mended rise unread:
+//    `VM296-TAP|ui|after-note|the shell's mend|<SEEN, NOT SEEN or NOT TOLD: why>|<the heights>`
+//
 //  HOW IT READS THE APP, and what it needs to run: as `MobileCaptureBoxTapUITests` does,
-//  whose shared case it builds on. WHAT IT WRITES: one short note, into the simulator's
-//  throwaway library. The rule by itself, and the shelf's side of it without a keyboard,
-//  are `MobileShelfOpeningTests`' in the phone's unit target. The record:
-//  `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9, §10.10 and §10.16.
+//  whose shared case it builds on. WHAT IT WRITES: one short note and one empty one, into
+//  the simulator's throwaway library. The rule by itself, and the shelf's side of it
+//  without a keyboard, are `MobileShelfOpeningTests`' in the phone's unit target. The
+//  record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.9, §10.10, §10.16 and §10.22.
 //
 
 import XCTest
@@ -36,6 +43,8 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
     private static let anOpening: Double = 100
     /// Under this, two heights are one.
     private static let hair: Double = 0.5
+    /// The shell mends no shortfall of this or less (`MobileKeyboardFloor.tolerance`).
+    private static let unmended: Double = 2
     /// Her words here, closed with a stop so the keyboard offers nothing to finish them with.
     private static let herWords = "one two three."
     /// A finger on "two", from the field's top left corner. It is as far from the word's
@@ -107,6 +116,28 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
         goTab("Bookcase")
     }
 
+    func testTheBoxOpensOnceAfterANotesKeyboard() throws {
+        continueAfterFailure = false
+        try launchSettled()
+
+        // An ordinary rise, with no note's keyboard before it: what the other is laid beside.
+        let ordinary = try tapAndRead(theBox(), leg: "ordinary", number: 1)
+        report("ordinary", 1, ordinary)
+        _ = heights(ordinary, from: ordinary.moments["caret"] ?? 0, "ordinary", 1)
+        passKeyboardCard()
+        _ = heights(try putAwayAndRead(leg: "ordinary-back", number: 1), from: 0, "ordinary-back", 1)
+
+        try raiseANotesKeyboardAndGoBack()
+
+        let rise = try tapAndRead(theBox(), leg: "after-note", number: 1)
+        report("after-note", 1, rise)
+        let up = heights(rise, from: rise.moments["caret"] ?? 0, "after-note", 1)
+        sayWhetherTheShellMended(rise, beside: ordinary)
+
+        let faults = faults(ofTheRise: up)
+        XCTAssertTrue(faults.isEmpty, "THE RISE AFTER A NOTE'S KEYBOARD: " + faults.joined(separator: " · "))
+    }
+
     // MARK: - The rule
 
     /// What is wrong with the heights of a rise; empty when nothing is.
@@ -154,6 +185,62 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
         let record = try record()
         report(leg, number, record)
         return record
+    }
+
+    /// A new note opened for writing by the Bookcase's own door, its keyboard up with the
+    /// editor's bar on it, and Back with that keyboard standing.
+    private func raiseANotesKeyboardAndGoBack() throws {
+        door("New Note").tap()
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 8)
+        passKeyboardCard()
+        pause(1.5)
+        report("note", 1, try record())
+        XCTAssertTrue(app.keyboards.count > 0 && app.buttons["kbar.block"].exists,
+                      "PREMISE: the note's keyboard stood before Back, the editor's bar on it")
+
+        onScreen(app.navigationBars.buttons).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4),
+                      "PREMISE: Back took the note's keyboard down")
+        pause(1.5)
+        report("note-back", 1, try record())
+    }
+
+    /// Prints whether the shell mended the page's foot on a rise. The probe hears no mend.
+    /// It has the height the system gave the shell's pages, which is the one before a mend,
+    /// and the height the shelf gave the box, which is the one after it. So pages given more
+    /// height than on an ordinary rise, over a keyboard with the same top, were left short of
+    /// that keyboard; and a box that settles at the ordinary height all the same did so in a
+    /// room that was changed again.
+    private func sayWhetherTheShellMended(_ rise: TapRecord, beside ordinary: TapRecord) {
+        func given(_ record: TapRecord, at site: String) -> [Double] {
+            record.runs.filter { $0.site == site && $0.ms >= (record.moments["caret"] ?? 0) }.compactMap(\.value)
+        }
+        func keyboardTop(_ record: TapRecord) -> Double? { record.keyboard.last { $0.name == "keyboardDidShow" }?.top }
+
+        let (pages, usualPages) = (given(rise, at: "shellPages"), given(ordinary, at: "shellPages"))
+        let (box, usualBox) = (given(rise, at: "shelfSplit").last, given(ordinary, at: "shelfSplit").last)
+        let said: String
+        if let room = pages.last, let usualRoom = usualPages.last, let box, let usualBox,
+           let top = keyboardTop(rise), let usualTop = keyboardTop(ordinary) {
+            let short = room - usualRoom
+            if abs(top - usualTop) > Self.hair {
+                said = "NOT TOLD: the two keyboards do not stand alike"
+            } else if short <= Self.unmended {
+                said = "NOT SEEN: the system gave the page the keyboard's whole room"
+            } else if abs(box - usualBox) <= Self.hair {
+                said = "SEEN: the page came out \(form(short)) short, and its room was changed again"
+            } else {
+                said = "NOT SEEN: the page came out \(form(short)) short, and was left so"
+            }
+        } else {
+            said = "NOT TOLD: the probe is missing a height"
+        }
+        func list(_ heights: [Double]) -> String { heights.map(form).joined(separator: ", ") }
+        func one(_ height: Double?) -> String { height.map(form) ?? "none" }
+        print("VM296-TAP|ui|after-note|the shell's mend|\(said)"
+            + "|the pages were given \(list(pages)); on the ordinary rise \(list(usualPages))"
+            + "|the keyboard's top \(one(keyboardTop(rise))); \(one(keyboardTop(ordinary)))"
+            + "|the box settles at \(one(box)); \(one(usualBox))")
     }
 
     private func theBox() -> XCUIElement {
