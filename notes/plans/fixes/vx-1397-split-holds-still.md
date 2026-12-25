@@ -1536,10 +1536,25 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 | Piece | State |
 |---|---|
 | Required reading | DONE (07:50) |
-| 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | TRACED: **the PIN's**, below. It reads panes the app has taken off the page. Nothing is mended before the look file's section 30 |
-| 1. The old pin's deletion (its condition is met: the look file, section 29) | DONE, not compiled yet: the test and nothing else, 111 lines of `ShellLandingTests.swift`. Its helpers (`settle`, `views`) serve the tests that stay, and no comment in the code points at it |
-| 2. `clean-4` | NOT STARTED: built once, on the tree that holds both the deletion and the ruled mend |
-| 3. The seven reverts of the second half | NOT STARTED |
+| 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | TRACED: **the PIN's**, below; RULED (the look file, section 30). The mend is BUILT, `cbf885689`: the reader takes the topmost pane nothing hides; the two jump tests are plain pins; each prints one line |
+| 1. The old pin's deletion (its condition is met: the look file, section 29) | BUILT, `51c7544c6`: the test and nothing else, 111 lines of `ShellLandingTests.swift`. Its helpers (`settle`, `views`) serve the tests that stay, and no comment in the code points at it |
+| 2. `clean-4` | BUILT and set aside, 07:54 |
+| 3. The reverts: `flip-off-4`, then `find-gate`, `place-write`, `place-takes`, `place-read`, `place-blocks`, `rules-1`, `rules-2` | STARTING. One edit at a time, in this order; the products table says which exist |
+
+**The reverts, named before any of them starts.** Each is the edit `u1b-reverts.py.txt` makes under its name (`flip-off-4` is the edit `flip-off`), on the committed tree, built, set aside by a clone of `Build/Products` alone, and undone with `git checkout -- App/Variorum/Variorum` before the next. A fresh session that finds such an edit in `git diff` undoes it.
+
+| Products | Tree | The app's code · the tests |
+|---|---|---|
+| `clean-4` | the final tree, `cbf885689`, 07:54:39 | `0b786ffc750ecdae` · `fa2ccfa6beb1335a` |
+
+*What separates `clean-4` from `clean-3`'s tree*, `git diff --stat 34b51f47e..HEAD -- App Sources` at `cbf885689`:
+
+    App/Variorum/VariorumTests/ShellLandingTests.swift | 111 ---------------------
+    .../VariorumTests/SplitFocusStabilityTests.swift   |  21 ++--
+    .../VariorumTests/SplitWaitingPlaceTests.swift     |  45 ++++-----
+    3 files changed, 33 insertions(+), 144 deletions(-)
+
+That is the old test's deletion; the reader's one line (and the sentence of its doc that says why); the two pins and their matcher; the line each jump pin prints and its helper. No line of the app, `Shared/` or `Sources/`. *The app's hash is not `clean-3`'s all the same:* it is another link of the same sources. Its 215,682 function names are `clean-3`'s, each with the same size, and none is in one of them alone.
 
 **Item 0, the trace: the PIN's fault, and the page she sees never moved.** `Page.top` takes the topmost `PaneTextView` whose frame lies on the page. It asks whether the pane is in a window and not whether anything hides it. A lazy column leaves the panes of rows it has taken off the page in the view tree, HIDDEN, where they last stood; so the pin named a pane that is not drawn. (`SplitShell.mainPage(in:)`, a few lines away, does leave out what is hidden.)
 
