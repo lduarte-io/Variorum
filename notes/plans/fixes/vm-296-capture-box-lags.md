@@ -4085,6 +4085,62 @@ what is true now and why, one pointer at most, no dates.
 **Report back** at each stop with the commit; at stop 1 with the proposal's items 1, 2, 5 and 7 in full and your
 own token count.
 
+**The architect's rulings on the control's proposal (2026-12-25, before its build).** The proposal is §10.19's "The
+control, proposed" (`d13939cd5`, with `d14c3e4e9` and `cc4c3ef12`). Each ruling binds the build and the turns. The
+proposal crosses none of this brief's limits, by its own account and by the files it names.
+
+1. **The simulator's own log in place of the recording: ACCEPTED, PROVISIONAL until the untimed turn shows the
+   system app writing the five lines.** One clock holds every moment, the touch is the real one in every app, and
+   the method is laid against the probe in the turn itself: more than two of our own taps off by over 2 ms
+   (announced) or 3 ms (up), and the turn says nothing of the system app. Reading the log is a text reader over the
+   device's own files (`/usr/bin/log show`); it is no debugger and it raised no prompt. If a prompt ever appears,
+   nobody answers it and the architect is told at once. The log's copy for each turn is kept in the evidence folder
+   (not in git) until the ticket closes, its size said; the lines the reader used go into a file beside this
+   record. The reader runs niced, after the release, and never inside another run's quiet stretch without the
+   architect's word.
+2. **If neither system app writes the lines:** stop after the untimed turn's reading and report. Whether the timed
+   turn then runs by the pictures (item 5's 34 ms) or waits for a window of its own is ruled then, not at the run.
+3. **Control B: ACCEPTED** as proposed: a plain field laid on the app's window from the probe's file, inside its
+   `#if DEBUG`, there only when the launch's environment asks for it by name, and nothing new in Release. It says
+   where a gap lies and never whether there is one. **One sentence of item 7 is corrected.** A bare field as quick
+   as the system app's does not put the time "in the box". The box and the Library's search read alike on file (564
+   against 560 ms), and the search is in this turn: if both are slower than the bare field, the time lies in what
+   those two share and the bare field lacks, a field hosted in the shell's pages (the caret's flip and what it sets
+   off), and it is said that way. Only a box slower than the search as well would be the box's own.
+4. **The optional argument on `launchSettled`: ACCEPTED.** No existing call changes, and no other line of the
+   shared case. The suites built on that case ride the gate (ledger row 19).
+5. **Item 5's numbers: ACCEPTED, with two changes.**
+   - *A gap under 17 ms either way is the second outcome whatever the ranges do,* and it is named for what it is,
+     "within one picture", with its number told. A small gap cleanly read is a reading and not an unsettled one.
+     "Not settled" is: a gap of 17 ms or more without the quarters apart, or without both runs of that tree
+     agreeing; fewer than 9 of 12 counted taps on either field (6 of 8 in the short form); the box's two runs on
+     one tree more than 17 ms apart; or a check of item 6 that spoils the turn.
+   - *The size is always told beside the whole:* the gap in milliseconds, and as a share of the box's own wait
+     from the touch to the keyboard starting to move. Seventeen milliseconds is what this turn can see and not
+     what a hand can feel, and no sentence to her says that the simulator shows the lag she feels because the
+     first outcome was met. Her first sentence is reworded so: "... so ours starts about D ms later, about X in a
+     hundred of that wait. That is the direction you described; whether it is the size you feel, your phone on
+     video decides. What I told you about iOS raising its keyboard stays taken back. ..." Her second says "to
+     within one sixtieth of a second (M and N ms)", and adds what item 1 names as not equal: Contacts' field opens
+     its search on the tap, which is work the box does not do and could hide a small extra of ours.
+   - With the pictures' road the 17 becomes 34 throughout.
+6. **Contacts, and Settings in its place whole if the untimed turn shows Contacts unfit by check 1 or 7:
+   ACCEPTED,** by the switch and with no further ruling. One system app is timed. If only one of the two writes
+   the five lines and is fit, that one is timed. It is told to her as it is: she said other apps, and this is one.
+7. **The series: ACCEPTED as written** (the fix, today's tree, today's tree, the fix; the first tap after an app
+   comes back to the front set apart in both apps alike; five seconds of rest for every field). Twenty minutes and
+   three rounds are asked of the stage holder; fifteen and two if it has no more; under fifteen, no turn. A
+   launch's first keyboard is not a series here, and what that loses is told to her.
+8. **The load: ACCEPTED.** No run starts above 6, and 8 or more spoils a run.
+9. **The untimed turn: ACCEPTED as item 8 has it,** its times printed as UNTIMED and never used; its clip stays in
+   the gitignored screens folder.
+10. **Who runs what.** The builder writes and builds (stop 2) and runs the untimed turn, since only it can mend
+    what that turn shows. Its token count at "built" decides whether it also runs the timed turn or a fresh runner
+    does from "#### The timed turn, in order", which is therefore written for a reader who has only this record.
+11. **The build's place and terms** are §7's bullet for the seventh lead's takeover: two `build-for-testing` runs of
+    the UI test scheme, one a tree, none from 2:55 until the quiet part is lifted. The builder starts when it is
+    resumed with this block's commit.
+
 ### 10.19 Row 20 — the control: the implementer's closeout
 
 *(The implementer's: LIVE STATUS first.)*
