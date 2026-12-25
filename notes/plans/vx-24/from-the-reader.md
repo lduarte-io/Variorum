@@ -2,6 +2,18 @@
 
 Kept current. Each handover of the reader's page is listed with what was checked on receipt (`proof-with-the-reader.md` §3). The newest is the one this run pins. The page's bytes are not in this repo yet: the batch that builds the publish sheet carries the page that is current then.
 
+## The seven shared rules, as the reader's side builds them (given by its lead on 2026-12-24 at 23:48)
+
+For the Mac's unit that builds S-1 to S-7 (the plan's §6i; she said on 2026-12-24 that the two leads may settle these cases, §6). Nothing here was checked against the reader's files by this run yet: the brief for the Mac's unit reads them first.
+
+- **Its written statement** is in the site repo's worktree, `~/dev/stargazing.tech/wt-vx-1394/notes/runs/vx-1394/format-read-dispositions.md` (read only; nothing is written in that checkout). Two tables give each rule with its cases; its LAST section, "Agreed between the two leads, 2026-12-24", says how each finally stands and wins where the two differ. Its builder's brief is "Unit 5 — brief" at the foot of `notes/runs/vx-1394-edition-reader.md` there.
+- **The two counters, as agreed.** S-1: keys are compared scalar by scalar after unescaping, with no normalization. S-2: NFC only inside `picks`; a passage picked twice is refused whatever the two picks are. S-6: U+0000 is refused in any string of a PUBLISHED file; a working copy is the Mac's alone to decide.
+- **S-3's blank rule, the exact set.** A string is blank when nothing is left after removing EVERY character, anywhere in it, that has the Unicode White_Space property, or is U+0000, or is one of U+200B, U+200C, U+200D, U+2060, U+FEFF. (White_Space: U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000.) It is not a trim of the ends: a letter between spaces is not blank and is shown as written. It applies to a reading's name and a callout's kind (blank: the file is refused) and to a title (blank: reads as no title).
+- **S-7.** The top-level `variorum` is written as a whole number, with no fraction and no exponent: `1` only today; `1.0`, `1e0` and `1.0000000000000001` are refused. It is checked on the raw text by the same scan as S-1.
+- **S-4.** UTF-8 only; a UTF-8 byte-order mark at the very start is accepted and is not part of the text. Its side's answers to the two probes (a trailing comma; an unknown value nested 600 deep) are measured by its builder.
+- **The one shared test file does not exist yet.** It is being built under `scripts/fixtures/edition/shared/` in that worktree: one small file per case, and a README table giving for each whether both sides open or refuse it, with its SHA-256. Some cases are not UTF-8 and some hold escapes that must stay escapes, so they are read by their bytes.
+- **Owed by the reader's side, when its builder has reported and its gate has passed:** the shared folder's path and hashes; its answers to the two probes; page 0.1.3 with its hash and size; and a plain yes or no on whether 0.1.3 differs anywhere from what the two leads agreed (its builder stops and says so rather than read a rule two ways).
+
 ## The page, third handover (2026-12-24, 17:14) — CURRENT
 
 | | |
