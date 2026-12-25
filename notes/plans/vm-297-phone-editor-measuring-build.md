@@ -2441,8 +2441,8 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
 - The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
 - The two decisions: DONE (11:54, read from the rigs, below). The three marked-text overrides STAY; the hearing of the four attribute calls STAYS. No code goes.
-- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced: the test's own construction, no stop was fired. MENDED as ruled in D-34, R-B8 (11:58, written, NOT BUILT, not run; below).
-- The rebuild: NOT-STARTED, waiting for the go-on. The short turn: its script and halt list are written (11:58), nothing of it run.
+- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; traced: the test's own construction, no stop was fired. MENDED as ruled in D-34, R-B8 (11:58, built 12:08, not run; below).
+- The rebuild: DONE (12:08:14 to 12:08:31, "** TEST BUILD SUCCEEDED **"); the app's library kept its hash. The short turn: READY (12:09), waiting for the claim's line.
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
 **The mends** (one line each: the file, the error, what was changed)
@@ -2586,16 +2586,40 @@ In `MeasuringStopTests.swift` alone, with the one `try` in `MeasuringRecorderTes
 
 The count of tests does not change: 23 in 4 suites.
 
-**The rebuild,** after the go-on: the same line and terms as the first, into the same folder. Then the three hashes. The launcher (`56b64ade…`) and the app's library (`bd6b0c09…`) must read as in the table above; the tests' binary is new and is written here. If the library's differs, nothing runs.
+**The rebuild,** after the go-on: the same line and terms as the first, into the same folder. Then the three hashes. The app's library must still read `bd6b0c09…`; if it does not, nothing runs.
+
+**The rebuild, and the product read again** (2026-12-25, 12:08; written 12:09). One attempt, 12:08:14 to 12:08:31, "** TEST BUILD SUCCEEDED **", no error, and no warning left in the measuring files. Only the two changed test files were compiled.
+
+| File | SHA-256 | Against the first turn's |
+|---|---|---|
+| the app's code, `VariorumMobile.debug.dylib` | `bd6b0c09a6e5531b239c6ae2ebf4b1b8de57c9b3579114d52daa342c8197fde7` | the same |
+| the launcher, `VariorumMobile` | `aad44c33be10016d22db7b714076b311b3b46bd86b54788576b089ad70875963` | DIFFERS, by its signature alone |
+| the hosted tests' binary, `VariorumMobileTests` | `e9ba8b46e1ee0ab4078bed4e83fe3cdba72d282fef509ca99bcc86f5edb3d564` | new, as it should be |
+
+*The launcher.* It was signed again and not built again. With the signature taken off a copy of each, the old one (from the app the first turn installed) and the new one are the same file, `a46a69a1…`. The app's signature lists the files beside it, and one entry of that list differs: `PlugIns/VariorumMobileTests.xctest/VariorumMobileTests`. So this file's hash moves with every change of a test, and step 0 below reads it against `aad44c33…`, not against the first table.
+
+*Do the source-scan suites read the two changed test files?* **No, none of the eleven walks `VariorumMobileTests/`,** so none joins the short turn. Read from their sources; the folders are under `App/Variorum/`:
+
+| Suite | What it walks |
+|---|---|
+| `MobileLookSourceTests` | `VariorumMobile/` |
+| `MobilePhoneTypeSourceTests` | `VariorumMobile/`, and `Shared/` |
+| `MobilePhoneControlsSourceTests` | `VariorumMobile/`, and one file, `Shared/Theme/SharedPageStyle.swift` |
+| `MobileGatheringWordTests` | `VariorumMobile/` and `Shared/` |
+| `MobileNoRedirectSweepTests` | `VariorumMobile/` and `Shared/` |
+| `MobileCopyRegisterSweepTests` | `VariorumMobile/Features/Protection/`, and three named files under `Shared/` |
+| `MobileNoRawErrorPinTests` | `VariorumMobile/` |
+| `MobileErrorLogPrivacyPinTests` | `Shared/` and `VariorumMobile/` |
+| `MobileFaintOnDoorsSourceTests` | `VariorumMobile/` and `Shared/` |
+| `MobileFaintCarriesNoWordsSourceTests` | the same two, through the suite above |
+| `MobileNoteEntryDateTests` | `VariorumMobile/` |
 
 **The short turn's script** (12 minutes, nothing timed; every block one command, `TURN=2 zsh -f`, that begins with `source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/b1b.zsh`, so the first turn's files stay as they are):
 
-0. The three hashes again.
+0. The three hashes again, against the second table.
 1. `up 300`
 2. `load; hosted ours 23 $OURS`: "Test run with 23 tests in 4 suites passed".
 3. `down`, a command of its own.
-
-If a source-scan suite is found to read the tests' folder, it joins step 2 as a run of its own (looked at when the quiet is over, before READY).
 
 *What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; 0 executed after one fresh boot (with its five minutes) and one retry; any system prompt or crash window, which nobody answers. A red is read, not repeated. *What it leaves:* the device shut down, the app with the new test bundle over the last, the library and both rig files untouched; one log and one result bundle in `b1b-turn-2`.
 
