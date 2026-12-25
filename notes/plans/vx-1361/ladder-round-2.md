@@ -108,6 +108,31 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/`.
 
 (Written by the round's implementer, per finding, before any fix.)
 
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| L0 | The reading; the trace of findings 1, 3 and 4 | DONE, **by reading** (this commit) |
+| L1 | Finding 1: the pin (`ImportFacesTests`), before the fix | NOT STARTED |
+| L2 | Finding 1: the fix (`ImportModel.swift`) · finding 4 (its doc) | NOT STARTED |
+| L3 | Finding 3: the comments, in the five files the bounds name | NOT STARTED |
+| L4 | The copy list (finding 2's part) | NOT STARTED |
+| L5 | The final comment pass: the sidebar and import · the Bookcase and Snippets · Write and the Canvas · the words and capture doors · the tests | NOT STARTED |
+| L6 | The checks before the build; the build into `App/Variorum/DerivedData/vx1361-b3`; the four core suites | NOT STARTED |
+| L7 | THE WINDOW PLAN | NOT STARTED |
+
+### THE TRACES
+
+**1. AGREE.** `importGesture` (`Features/Import/ImportModel.swift`) keeps the gesture's refusal in the model's own `lastError`: it clears it just before it asks the runner (`:107`), sets it after the runner answers and only when the gesture was refused (`:148`, `:155`), and `outcome` (`:163`) reads it back first. Between the clear and the read stands one suspension, `session.runner.run` (`:114`), and the runner takes its bodies one at a time in the order they came. Two drops in flight on one model therefore go: A clears and waits; B clears and waits behind A; A's body throws `emptyImport` inside the compound, A comes back, sets "nothing to import" and answers with it, rightly; B's body lands its note, B comes back with `imported == 1`, sets nothing, and `outcome` answers with A's words, refusing. The store holds B's note, and the seam says it was refused. The sidebar and the Snippets page each keep ONE model for the page's life (`importer`), so the two drops do share it.
+- **New against main**, as the finding says: there each of the two roads set `lastError = nil` after its own success, in the same turn as its report.
+- **The other two observable properties do not share the fault for the door's words:** `report` writes `lastReport` and `lastReportIsRefusal` for every gesture and the outcome is read in the same turn.
+- **The fix, as the finding names it.** The refusal and the report are locals; the outcome is built from them; the three observable properties are written together, once, after the runner has answered. Nothing better was found: running one drop at a time would hold a second drop's words back behind the first's, and a second clear after a success (main's shape) would still leave the outcome read from what two gestures share.
+- **Who reads `lastError`.** No product code: the sidebar and Snippets both take the outcome through `saying` (the page's own `SnippetsAreaModel.lastError` is another property, set from that outcome). Its readers are the pins, each after its gesture has ended, where it reads what it read. While a gesture runs it now keeps the gesture's before it, where it stood nil for that moment.
+
+**3. AGREE.** `drop-answers.swift.txt`, its second question, measured it: SwiftUI runs a `dropDestination`'s action after AppKit has had its answer, so the `false` the action returns reaches nobody. Seven comments say a drop that moves nothing makes the image slide back: `OpenListDrag.swift` (two), `MCPTrailSection.swift`, `ReorderLineList.swift`, `OpenListDragTests.swift` (two) and `LaneReorderTests.swift`. An eighth, `OpenListDragTests.swift:133`, tells it of the old rule ("so the chip slid back"). What is true and stays: nothing is written, and the act answers false.
+
+**4. AGREE.** `handleDrop` calls `importGesture` itself; `importFiles` and `importText` are called by four test files and no product one. **Their doc will say so, and the pins stay where they are:** those pins ask about what one gesture does with its files or its words (segmenting, the name for a title, the file left as it was, the undo entry, a refusal's words), awaited to its end, and driving each through `handleDrop` would put an item provider and a wait in front of every one of them without asking anything new; the door itself has its own pins (`aMultiProviderDropRegistersOneCompoundAndOneReport` and the ones after it, `SidebarImportDropTests`, `SnippetsDropTests`).
+
 ## THE FIXES AS APPLIED
 
 (Per finding: the pin, its red on the old code, the fix, the commits.)
