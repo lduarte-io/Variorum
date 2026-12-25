@@ -6973,6 +6973,129 @@ comes from `date`.
 each run the products, the device, its own result line, the tool's verdict and the one test's line with its reads;
 anything not run and why; the record's commit; your token count.
 
+#### The settling turn's readings (2026-12-25)
+
+**All three runs ran, each once: run 1 RED, run 2 RED, run 3 GREEN by the tool.** Lines only; what they mean is the orchestrator's.
+
+**The turn.** The claim `vm-296-capture` was given as held from 09:22:48 for 35 minutes, to end at 09:57:48. Both devices were down before the release (0 booted), and the claim was released at 09:40:53. The tip: `3b593f17e`, the tree clean in all
+three metas, with no other build and no Variorum instance at any run's start. At step 0 (09:23:02) both run files were there and no device was booted. Every time is from `date` or the run's meta.
+
+| Device | iOS | Boot began | Booted, the daemon's two commands done | The settle ended | Load at the settle's end (1, 5 and 15 minutes) | Shut down |
+|---|---|---|---|---|---|---|
+| A, `<simulator-udid>` | 27.0 | 09:23:05 | 09:23:11 | 09:28:15 | 4.07 7.84 6.70 | 09:33:13 |
+| B, `<simulator-udid>` | 26.2 | 09:33:13 | 09:33:23 | 09:38:27 | 2.49 6.79 7.04 | 09:40:53 |
+
+On both devices the daemon was not running when it was booted out ("Boot-out failed: 3: No such process"). In the middle of the settles the load read 9.96 10.98 7.43 (device A, 09:25:45) and 6.38 9.97 8.04 (device B, 09:35:57).
+
+| Run | The products | The device | Start | End | Load before it | Minutes left at the start | Its own result line | `hosted-run`'s verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1, `settle-27-ours` | this run's, built on `f7224be80` | A, iOS 27.0 | 09:28:17 | 09:30:45 | 4.87 7.95 6.74 | 29 | "Test run with 13 tests in 1 suite failed after 133.677 seconds with 1 issue." | "VERDICT: RED (1) - 13 test(s) executed over 1 run(s)" |
+| 2, `settle-27-main` | main's own products at `909921d0f` | A, iOS 27.0 | 09:30:50 | 09:33:10 | 2.39 5.72 6.02 | 26 | "Test run with 13 tests in 1 suite failed after 133.282 seconds with 1 issue." | "VERDICT: RED (1) - 13 test(s) executed over 1 run(s)" |
+| 3, `settle-26-ours` | this run's, built on `f7224be80` | B, iOS 26.2 | 09:38:27 | 09:40:47 | 2.49 6.79 7.04 | 19 | "Test run with 13 tests in 1 suite passed after 129.305 seconds." | "VERDICT: GREEN (0) - 13 test(s) executed over 1 run(s)" |
+
+**The one test, `aLibraryRowOpensItsNoteThroughTheShellsPush()`, as each log has it.** Runs 1 and 2: 12 passed, this one failed, 0 skipped, and no other failure in either. Run 3: 13 passed, 0 skipped.
+
+Run 1, this run's products, iOS 27.0:
+
+```
+VM64-PERF|shell-library-open-to-screen-short|n=5|median=51.79|min=48.55|max=59.41|ms
+VM64-PERF|shell-library-editor-builds-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-open-to-screen-100k|n=5|median=374.44|min=365.09|max=386.07|ms
+VM64-PERF|shell-library-editor-builds-per-open-100k|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-100k|n=5|median=2|min=1|max=2|count
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() recorded an issue at MobileHerPathsPerfTests.swift:732:17: Expectation failed: reads.allSatisfy { $0 == 1 }
+↳ VM-69 (100k): a Library row's open reads the note ONCE — read [1.0, 2.0, 2.0, 2.0, 2.0]
+↳ reads.allSatisfy { $0 == 1 } → <not evaluated>
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() failed after 21.453 seconds with 1 issue.
+```
+
+Run 2, main's own products at `909921d0f`, iOS 27.0:
+
+```
+VM64-PERF|shell-library-open-to-screen-short|n=5|median=52.84|min=46.98|max=59.33|ms
+VM64-PERF|shell-library-editor-builds-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-open-to-screen-100k|n=5|median=372.18|min=358.04|max=378.99|ms
+VM64-PERF|shell-library-editor-builds-per-open-100k|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-100k|n=5|median=2|min=1|max=2|count
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() recorded an issue at MobileHerPathsPerfTests.swift:732:17: Expectation failed: reads.allSatisfy { $0 == 1 }
+↳ VM-69 (100k): a Library row's open reads the note ONCE — read [1.0, 2.0, 2.0, 2.0, 2.0]
+↳ reads.allSatisfy { $0 == 1 } → <not evaluated>
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() failed after 21.400 seconds with 1 issue.
+```
+
+Run 3, this run's products, iOS 26.2 (the test prints its five reads one by one only when it fails; a pass has the count's line alone):
+
+```
+VM64-PERF|shell-library-open-to-screen-short|n=5|median=49.62|min=33.96|max=55.70|ms
+VM64-PERF|shell-library-editor-builds-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-open-to-screen-100k|n=5|median=310.46|min=301.54|max=311.39|ms
+VM64-PERF|shell-library-editor-builds-per-open-100k|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-100k|n=5|median=1|min=1|max=1|count
+✔ Test aLibraryRowOpensItsNoteThroughTheShellsPush() passed after 21.880 seconds.
+```
+
+**Each `result.txt`, word for word, the folder's path left out:**
+
+```
+hosted-run result — settle-27-ours
+mode: targeted
+the run's own line: ✘ Test run with 13 tests in 1 suite failed after 133.677 seconds with 1 issue.
+the command's exit: 65 (by itself)
+suites: named 1 · the log's Swift Testing suite starts 1 · its XCTest suite starts 0
+Tools/assert-tests-ran result.xcresult console.log --expect-at-least 13 — exit 1:
+  assert-tests-ran: result.xcresult
+  executed 13 (passed 12, failed 1, expected failures 0) - skipped 0 - from the result bundle
+  FAILURE - 1 test case(s) failed
+  FAILURE - 1 test(s) failed in the log
+  FAILURE - Swift Testing's run summary says failed
+  FAILURE - xcodebuild said TEST FAILED
+VERDICT: RED (1) - 13 test(s) executed over 1 run(s)
+the claim: no claim was given: the stage was not touched
+hosted-run exit: 1
+```
+
+```
+hosted-run result — settle-27-main
+mode: targeted
+the run's own line: ✘ Test run with 13 tests in 1 suite failed after 133.282 seconds with 1 issue.
+the command's exit: 65 (by itself)
+suites: named 1 · the log's Swift Testing suite starts 1 · its XCTest suite starts 0
+Tools/assert-tests-ran result.xcresult console.log --expect-at-least 13 — exit 1:
+  assert-tests-ran: result.xcresult
+  executed 13 (passed 12, failed 1, expected failures 0) - skipped 0 - from the result bundle
+  FAILURE - 1 test case(s) failed
+  FAILURE - 1 test(s) failed in the log
+  FAILURE - Swift Testing's run summary says failed
+  FAILURE - xcodebuild said TEST FAILED
+VERDICT: RED (1) - 13 test(s) executed over 1 run(s)
+the claim: no claim was given: the stage was not touched
+hosted-run exit: 1
+```
+
+```
+hosted-run result — settle-26-ours
+mode: targeted
+the run's own line: ✔ Test run with 13 tests in 1 suite passed after 129.305 seconds.
+the command's exit: 0 (by itself)
+suites: named 1 · the log's Swift Testing suite starts 1 · its XCTest suite starts 0
+Tools/assert-tests-ran result.xcresult console.log --expect-at-least 13 — exit 0:
+  assert-tests-ran: result.xcresult
+  executed 13 (passed 13, failed 0, expected failures 0) - skipped 0 - from the result bundle
+VERDICT: GREEN (0) - 13 test(s) executed over 1 run(s)
+the claim: no claim was given: the stage was not touched
+hosted-run exit: 0
+```
+
+**Restarts:** 0 in all three. **New crash reports** since each run's start: run 1, 2, the one its meta names being `AppIntentsLiveEntityService` (09:28:35); runs 2 and 3, 0. **Not run:** nothing; no run was made a second time.
+
+**Done otherwise than part B's text:** the waits were calls of under three minutes, not nine, as in turn 2; the block's lines were read into each step's shell from one scratch file. **Added, reading only, after the release:** the probe's name `VARIORUM_TAP_PROBE` is in the
+app of this run's products and not in the app of main's own, so runs 1 and 2 were of two different apps.
+
+**The folders:** `settle-27-ours`, `settle-27-main` and `settle-26-ours`, untracked, under `App/Variorum/DerivedData/vm-296-s-evidence/`, each copied whole into the main checkout's ignored `App/Variorum/DerivedData/vm-296-evidence/` beside `gate-speed` (each compared with its copy: the same).
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
