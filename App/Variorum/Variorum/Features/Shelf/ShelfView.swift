@@ -202,10 +202,10 @@ struct ShelfView: View {
             // becomes a book (its folders its chapters), a document a note in
             // the Pool; one ⌥⌘Z undoes it. It takes FILE drags only, so a book
             // row or a note dragged across the board never lights it, and the
-            // outline draws only while a file drag is over it — light only
-            // where a drop acts (§12's false-offer rule). What stands on the
-            // board — a row, a header — is asked before the board is, and hands
-            // it the file (`OnBoardDrop`). The board stays put:
+            // outline draws only while a file is over it — any file, one the
+            // import can only refuse by name (a picture) with the rest. What
+            // stands on the board — a row, a header — is asked before the board
+            // is, and hands it the file (`OnBoardDrop`). The board stays put:
             // the new book appears on it — the drop is a CONTEXT MINT (ladder
             // F2; §12), landing on the shelf the board is solo'd on, unshelved
             // from All — and the receipt names what landed.
