@@ -299,6 +299,8 @@ Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no re
 
 **Round 2 — spawned 2026-12-24 19:46.** A FRESH `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `VX-1361`, one environment line (the worktree, the branch, the record's and round 1's paths, CLAUDE.md's rule that the editor notes and the MCP spec are read in full before judging those files, the machine's rules), zero framing. Tree reviewed: the tip at the spawn, the code of `1e3f35094` (main at `6ad788f43` inside). Round 1 found a MAJOR, so this round is earned; it re-reviews the fixes and what they touched, and the whole diff cold. Still not walked: batches 2 to 5 and round 1's fixes.
 
+**Round 2 — findings received 2026-12-24 19:54: no BLOCKER, no MAJOR, 2 MINOR, 2 NIT.** Verbatim, with the bounds, the trace and the fixes as they land, in `notes/plans/vx-1361/ladder-round-2.md`. Round 1's fixes hold; one of them left a small regression against main (a landed drop can be reported with an earlier drop's refusal when two drops overlap), which is fixed in this round with its pin. **A round with no new BLOCKER or MAJOR earns no further round: round 2 is the ladder's FINAL round**, and its fixes get the orchestrator's line-by-line check against each finding. Finding 2 (the closeout's stale and missing lines) is the orchestrator's own and is corrected in place.
+
 ## BATCH BRIEFS AND RECORDS
 
 ### BATCH 1 BRIEF — a note row's drag carries a declared type (VX-1336)
