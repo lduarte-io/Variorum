@@ -180,8 +180,6 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 ## LIVE STATUS (the orchestrator flips rows; an implementer flips its own batch record's lines in its own commits)
 
-> **A REVERT IS IN FLIGHT IN THIS WORKTREE, begun 2026-12-25 00:42:20 (walk 1's fix, red on old in place; the orchestrator's hands).** Three product files under `App/Variorum/Variorum/Features/` are put back, UNCOMMITTED, to the pins' commit `2276b5d53`'s: `Pool/SnippetsSurface.swift` · `Pool/BlocksAreaView.swift` · `Import/ImportModel.swift`. No test file changes. **Nobody commits, stages or restores these files, and no session writes under `App/`, until this note is gone.** The way back: `git restore --worktree` of the three, an empty `git diff`, one incremental build back. The walks' apps are copies and are not touched (`DerivedData/vx1361-b5-walk-app` for walk 2; `DerivedData/vx1361-w1f-walk-app`, 1.7 (17519), copied 00:41:51 from the build the four green legs read, for walk 3).
-
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`577748a99`), VX-1361 In Progress, announced to the stage holder, this plan | DONE 2026-12-23 |
@@ -348,6 +346,8 @@ Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no re
 | **F3** — the Snippets page's own suites | 00:41:36–00:41:42 | "✔ Test run with 36 tests in 9 suites passed after 0.943 seconds." | **GREEN.** 9 named, 9 started; 36 executed, 36 passed |
 
 Each leg: VERDICT GREEN, no issue, no warning, no restart; no runner, instance, reporter window or crash report of the app after it. The fixed build's app was copied for walk 3 at 00:41:51 (`DerivedData/vx1361-w1f-walk-app`, 1.7 (17519); byte-checked, signature verified): walk 3 walks the code that merges. **Owed: red on old in place** (three files; O1, 17 tests with exactly 2 predicted red by 2 issues), then round 3.
+
+**Walk 1's fix — RED ON OLD, IN PLACE (2026-12-25 00:42–01:01; the orchestrator's hands).** At 00:42:20 the revert was named in LIVE STATUS and pushed; at 00:42:22 three product files were put back, uncommitted, to the pins' commit `2276b5d53`'s (`Features/Pool/SnippetsSurface.swift` · `Features/Pool/BlocksAreaView.swift` · `Features/Import/ImportModel.swift`); no test file changed. The old build, 00:42:22–00:44:02: "** TEST BUILD SUCCEEDED **", no error line. **O1** (01:00:20–01:00:53; claim `vx-1361` taken 01:00:11 on the stage holder's GO, released 01:00:53; evidence `App/Variorum/DerivedData/vx1361-w1-w/O1`), `SnippetsDropTests` and `ImportFacesTests`: "✘ Test run with 17 tests in 2 suites failed after 22.874 seconds with 2 issues." 2 named, 2 started; 17 executed, 15 passed, 2 failed; no restart, no warning. **The two are exactly the two predicted, one issue each:** `undoingTheDropTakesItsWordsOffTheLine` (`SnippetsDropTests.swift:238`, the line still stood) and `whatLandedPassesAsAReceiptDoes` (`:258`, the line still stood past the clock). The mended import pins pass on the old state too, as pins that ask the words and the flag should. The way back, 01:00:54: `git restore --worktree -- App/Variorum/Variorum`; nothing differed under `App/`, `Sources/` or `Tests/`; the code equalled `01b5c8ebc`'s; the build back ran 01:00:54–01:02:52: "** TEST BUILD SUCCEEDED **", exit 0, no error line.
 
 ## BATCH BRIEFS AND RECORDS
 
