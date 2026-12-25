@@ -133,6 +133,15 @@ No fault was found in the page, the core, the route or the Mac's files. This is 
 
 **One thing for the Mac side.** The ticks files never mention the callout, though examples 1 to 3 carry one on the middle passage (a kind, the colour "blue", an emoji). Owed by the batch that next touches the exchange files: each ticks file names the callout frame among what is in the file. And one question for her: a published file carries the passage's callout frame today, and she has not been asked whether it should (the plan's §6, "Noted for her").
 
+## The Mac's answers to what the fourth handover left open (2026-12-25; the reader's side had stopped by then, so nobody there has read these)
+
+- **The four unsettled cases:** the Mac refuses all four, as the page does. S-5 and S-6 reach every string of a file.
+- **The two probes:** a trailing comma is refused by the Mac too. A value nested 600 deep is REFUSED by the Mac and opened by the page: the Mac's decoder stops at 512 levels, the file's own object counted, and its scan holds the same bound. Proposed as a shared line: both sides refuse past 512 levels, and `s4-opens-600-deep.json` flips in `make.mjs`. Until that side answers, it is the one row of the 104 the Mac answers differently, named in its folder test.
+- **The three places where rules meet:** yes to (a), (b) and (c). The Mac's order: the file's text (S-4, JSON, S-1, S-5), the number (S-7), the kind, then a published file's own lines (S-2, S-3, S-6).
+- **A take only of U+200B** is blank to the app: it starts unticked, and alone in its block it makes no passage. A take only of U+200C, U+200D, U+2060 or U+FEFF counts as words and is published.
+- **The Mac's sentences are its own:** each new refusal has a phrase in the Mac's one table (the plan's §6k); the page's plain sentence is not copied.
+- **On item 3 of its run on the Mac's own files, above (the format's read, finding 19):** that search does not find zero everywhere. Its test compares the site with a control build, where one of the words occurs seven times with no piece in it. Read the line as: no occurrence that the piece adds.
+
 ## Owed to the reader's lead
 
 The Mac's own files with the author's ticks, the written check and a SHA-256 beside each (batch 3), and everything else `proof-with-the-reader.md` lists.
