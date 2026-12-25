@@ -647,3 +647,15 @@ The run's own line: `✔ Test run with 76 tests in 17 suites passed after 972.52
 
 By the old rule the topmost pane is a hidden one (B39, B31: the very readings the earlier runs printed), and it is not the pane that is drawn (B36, B27: the readings those runs printed after the change of pane). The page stood through the change in both pins. What is still owed before VX-1469 is corrected on the board: the two small runs (the same pins twice more) and the walk's comparison of the page's pixels across a far jump and a change of pane in the Debug app.
 
+## 34. The final tree — the rest of its runs, in pieces (2026-12-25, from 15:19, the claim `vx-1397` taken anew for each piece, the test app in front; `clean-4` `0b786ffc750ecdae` · `fa2ccfa6beb1335a` and the eight reverts, each product's hashes read with its claim; run by the fifth orchestrator; none of these runs is timed, and other sessions' low-priority builds may run beside them)
+
+Every run below closed "0 resign(s), 0 other app(s) took the front … verdict: held the front", with no restart and no new crash report, and the watcher never acted, unless its row says otherwise. Evidence: `notes/plans/vx-1397-screens/runs/u1b/<label>` (local). Each row is read against the record's "Fourth turn" table and section 31.
+
+| Run | Product | When, and the load before | The run's own line | Against the prediction |
+|---|---|---|---|---|
+| `small-1` | `clean-4` | 15:19:10 to 15:23:54 · 3.44 | `✔ Test run with 12 tests in 5 suites passed after 274.883 seconds.` | AS PREDICTED. Its jump pins printed "B39 … at 269.5, hidden" beside the drawn B36 at 312.0, and **"B7 … at 167.0, hidden"** beside the drawn B27 at 294.0: the very reading that turned the fixed tree's part 1 red (section 28) is a hidden pane, and the pin passes over it |
+| `small-2` | `clean-4` | 15:23:54 to 15:28:39 · 2.18 | `✔ Test run with 12 tests in 5 suites passed after 273.617 seconds.` | AS PREDICTED. It printed B39 hidden beside B36, and B31 hidden beside B27 |
+| `part-6-final` | `clean-4` | 15:28:39 to 15:35:06 · 2.14 | `✘ Test run with 7 tests in 4 suites failed after 376.559 seconds with 6 issues.` (7 executed, 5 passed, 2 failed) | AS PREDICTED, red by name: the same two tests and the same six cases as section 22 (`aBooksModesStayInsideTheirPane` in both voices; `nothingAPaneHoldsDrawsOutsideItsPane` in its same four settings), and the same faults in each case, Compare's strip among them. U3's |
+
+**The jump pins are steady:** green in three runs of three from `clean-4` (section 33 and the two above), while the hidden pane the old rule would have named changed between them (B31, B7, B31).
+
