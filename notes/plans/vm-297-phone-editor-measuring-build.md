@@ -3014,6 +3014,33 @@ def main():
 sys.exit(main())
 ```
 
+### D-37 — session B1c's writing turn read; its one question ruled; the turn goes to a closer (the orchestrator, 2026-12-25 13:11, at `82372ca12`)
+
+Verified by the orchestrator, from git and the files, with nothing compiled or run by anyone: the tip level with origin and the tree clean; since `17c8f426b` the session changed `Measuring/MeasuringRehearsal.swift` (simulator builds only), added `VariorumMobileUITests/MeasuringTypedUITests.swift` and wrote its record; the D-3 check names no protected path, nothing under `App/Variorum/Shared/`, `Sources/` or `Server/`, and not `MobileEditTrace.swift`. Read by the orchestrator, whole: the rehearsal file's changes, the driver, the turn's script and the comparison's.
+
+- **R-B10 — `-MeasuringLibraryStands` stands.** It was not in the brief; it is this session's answer to R-B9, and it is in a simulator build only. What it rests on is verified from `AppBootstrap.swift`, which this build does not change: the initializer's `beginOpening()` makes a main-actor task, and the open itself runs in a detached task inside that one, so nothing of the open can begin before the start that called the rehearsal file has returned. Where no store stands the process ends by its own exit, with a status and no fault. That is a check that can end the app (D-24), so the stage coordinator is told of it with READY: no crash report and no window are expected from an exit with a status, and that is read from the code, not shown.
+- **R-B11 — the question asked: (a).** If the comparison's status says DIFFERENT, step 6's two further runs are made at once in the same turn, in the other order, with its three further comparisons; never where a file is no run to compare. They decide nothing: the difference is still written down whole, the session stops there, and the choice of listener goes to the sitting's owner (D-25). The turn is asked at 30 minutes to hold them.
+- **What the test runner keeps: accepted as the builder's record has it,** on two conditions: this scheme's own run file is read before READY for its two settings (the screen's capture, and how long the runner's own attachments are kept), and nothing of a run's bundle, pictures or lines is committed.
+- **R-B12 — a writer and a closer, cut after the first green build** (D-31's shape; it amends D-33 for this session). The harness's figure for the builder stood at 405,266 tokens when its writing turn ended (13:08 on 2026-12-25; its own estimate was about 230,000). That is under the line at which a builder is closed before its compile, and the unbuilt code is its own, so IT builds. What is left after the build is the half where judgment counts: a driver that has never run, a turn, a comparison whose difference would reopen a choice, the first record a software keyboard has made; and session B1b's closer rose by about 127,000 between its READY and its closing report. So this builder's READY is its closing report, and ONE fresh builder, the closer, briefed below, takes the turn and everything after it.
+- **Not shown by anything yet:** that the driver finds the Library's row, the first line's place and each key; that the word between the app and the test runner arrives; that iOS offers a grey completion on this device.
+
+### Unit B, session B1c — the closer's brief
+
+**For the fresh builder that closes session B1c. This section, with the session's brief above it, section 8's rules and D-36's terms, is the whole brief.** The session's code is written and built by its first builder. You run its one simulator turn and close the session. You write no new piece.
+
+**Read first.** What the session's brief lists under "Read first", in its order; then "Session B1c, the builder's record" whole, D-37, and the two files the session wrote, whole: `App/Variorum/VariorumMobile/Measuring/MeasuringRehearsal.swift` and `App/Variorum/VariorumMobileUITests/MeasuringTypedUITests.swift`. The design work's typing driver, whose path the start message gives, is read only if this session's driver stops at a step and that one's way of making the step is needed.
+
+**What you do.**
+
+1. **Before the turn:** hold the product against the READY the first builder left (the tip, the three hashes, the identifier, the name, the entitlements), and read the turn's script and the comparison's in the evidence folder against their text in the record. Then tell the orchestrator that you are ready, and end your turn. No boot, install, launch or test before the orchestrator gives the claim's line.
+2. **The turn,** as the record has it, one command a step. R-B11: step 6 at once, if and only if step 5's status says DIFFERENT. Every halt in the record's list is a halt: where the app runs it is ended by its identifier, nothing is captured or erased, the device is left up, and the orchestrator is told. The device is shut down by a command of its own before you say the turn is over.
+3. **If the driver stops at a step that cannot be made** (a label, a key's name, the first line's place): read what it told, mend the test file alone, and say what was mended. A rebuild and one more run inside the same claim are made only if the orchestrator has said, with the claim's line, that the stage coordinator allows them; else they wait for another turn. A mend never touches the app's code: where one seems needed, stop and report.
+4. **Piece 6,** from the first run's record file.
+5. **After the turn:** the hosted scheme built again by the command the first builder's READY names, and its three hashes written down.
+6. **The closing report** the session's brief asks for, each of the six pieces by its number.
+
+**If the two runs differ,** you write the difference down whole, with step 6's three comparisons, and stop. You choose nothing, and you mend nothing in the listener.
+
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
 **A DRAFT until session B1b's closing report and session B1c's verdict have been read:** the slots marked [B1b] are filled from the first, and a difference found by the second reopens the listener before any of this is built.
@@ -3110,3 +3137,4 @@ sys.exit(main())
 - 2026-12-25 13:01 — session B1c's builder at work: its reading done, piece 1 and the writing-out of piece 2 written in the rehearsal file (simulator only). Nothing compiled.
 - 2026-12-25 13:06 — session B1c: piece 3, the typing driver, written; the turn's script and the comparison written and tried on made-up files with the simulator command stubbed out. Nothing compiled.
 - 2026-12-25 13:07 — session B1c's writing turn ends: the pieces, the launch arguments, R-B9's two answers, the turn's script and its halt list are in its record; one question asked of the orchestrator (step 6). Nothing compiled, nothing run.
+- 2026-12-25 13:11 — session B1c's writing turn ended at `82372ca12`, nothing compiled; its launch arguments, its driver and its turn's script read by the orchestrator, and its question ruled (D-37: `-MeasuringLibraryStands` stands, R-B10; the two further runs on a difference, R-B11; a writer and a closer, cut after the first green build, R-B12). The builder builds next, on the stage coordinator's go-on; its READY is its closing report, and a fresh closer takes the turn.
