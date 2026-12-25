@@ -4085,6 +4085,245 @@ what is true now and why, one pointer at most, no dates.
 **Report back** at each stop with the commit; at stop 1 with the proposal's items 1, 2, 5 and 7 in full and your
 own token count.
 
+### 10.19 Row 20 — the control: the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
+**Not done, by the brief:** no code is written, nothing was built, no simulator was booted and nothing was launched. The proposal is by reading: the
+code, the simulator's runtime on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
+
+#### LIVE STATUS (row 20's control, implementer; opened 2026-12-25)
+
+| Piece | State |
+|---|---|
+| K1 · The control, proposed (items 1 to 9, and what needs a ruling) | WRITTEN 2026-12-25, waiting for the architect's rulings |
+| K2 · The measuring code: the UI test class, the bare field, the reader | NOT STARTED: waits for K1's rulings |
+| K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | NOT STARTED |
+| K4 · The untimed turn | NOT STARTED |
+| K5 · The timed turn | NOT STARTED |
+| K6 · The readings | NOT STARTED |
+
+No revert is in flight.
+
+#### The control, proposed
+
+**In short.** The field is the search field of Apple's Contacts, on this run's simulator. Every field is read by one method: **the simulator's own log**, in
+place of the recording. The system writes there, for whichever app is in front, when a finger touches the glass, when the keyboard is announced, when it
+starts to move and when it stands. The method is already checked against the probe on the 24 taps of the second and third turns: it agrees to within 2 ms.
+The turn is four short runs, the fix, today's tree, today's tree, the fix, in about 20 minutes. Control B, a bare field, is recommended beside A.
+
+**1. The field in the system app, and why it is a fair one**
+
+**Contacts' search field** (`com.apple.MobileAddressBook`). **The runner-up is Settings' search field** (`com.apple.Preferences`).
+
+*How I know what this simulator carries.* The runtime is a folder on disk (iOS 27.0, 24A434); I read each app's `Info.plist` and searched its program for
+the names of Apple's welcome sheet. The device's own data is on disk too.
+
+| App | What the disk says | So |
+|---|---|---|
+| **Contacts** | A real app. No welcome sheet's name in it. This device's address book holds Apple's six sample people, so the page is a short, still list. Never opened here, by its empty folder | **Chosen** |
+| **Settings** | A real app. It links the welcome-sheet kit; whether its first page ever shows one is not known. Its first page is longer and may go on loading | Runner-up |
+| Messages | A real app, and its message field is the nearest in shape to the box. This device has no conversation in it, so there is no such field to tap | Out |
+| Calendar, Reminders, Shortcuts, Maps, Health, Fitness, News | Each carries the welcome sheet | Out |
+| Safari | Its address field brings another kind of keyboard | Out |
+| Notes, Mail, Journal, Freeform, Clock | Folders with translations in them and no app | Not there |
+
+*Why it is fair.* It is a field a person clicks to enter text, in an app Apple ships, reached from a page at rest with no keyboard up. Our Library's search is a
+search field too, so there is one of the same kind on our side, and that one brings the same keyboard as the box, to the point (top 546, 328 tall, by the log). Contacts' is expected to.
+
+*What is not equal, said now.* (a) A tap on it also opens the search: the page behind it changes. That is work the box does not do and it can only make
+Contacts slower, so it cannot be the reason for a slower box; it could hide one. (b) It is one line with a Search key; the box is several lines with a
+return key. The Library's search and the bare field are one line too, which bounds that.
+
+*Not known until it is seen,* and what the untimed turn is for: where the field stands, whether at rest it is a field or a button that opens into one, what
+its close button is called, that its keyboard is the box's in height and bar, and that no sheet comes (one name in the program is about sharing one's own
+name and photo; SUSPECTED to need an account, and this device has none).
+
+**2. How the finger's touch is placed**
+
+**By the simulator's own log, not in the recording.** While any app runs, the system writes lines with the machine's clock on them. Five are used, the same
+five for every field, and for a tap they must all come from one process, the app the finger was in:
+
+| Moment | The line | Who writes it |
+|---|---|---|
+| **The finger touches** | `[com.apple.BackBoard:TouchEvents] … presence: touching` | The simulator's touch service, before any app has the touch |
+| The field asks for its keyboard | `KeyboardSignposts`, `reload` | UIKit, in the app that was touched |
+| The keyboard is announced | `KeyboardSignposts`, `notificationWill.show` | the same |
+| **The keyboard starts to move** | `KeyboardSignposts`, `animationStarted` | the same |
+| **The keyboard stands** | `KeyboardSignposts`, `notificationDid.show` | the same |
+
+A sixth line (`TX signalKeyboardChanged`) names the app and gives the keyboard's place on the screen, tap by tap.
+
+*Why I believe it.* The device keeps this log on disk, and every turn of this run is still in it. I read it tonight and laid it beside what the probe had printed:
+
+- **24 taps** (the second turn's 15, the third turn's 9; the box and the search, later taps and first ones). The probe's time less the log's, for the announcement:
+  0.28 ms (0.20 to 1.01). For the keyboard up: 1.04 ms (0.67 to 1.88). The probe hears both a moment after they are written.
+- **193 rises after a touch** are in the log from all this run's turns. Not one lacks a line.
+- **Apple's own processes write these lines on this simulator:** Calendar, Spotlight and the home screen are in the log with the same category. None of them raised a
+  keyboard of its own there, so that Contacts writes all five is expected and not seen. The untimed turn shows it or not.
+- **"Starts to move" is what the glass shows.** The probe has no such moment, so I laid the log on two recorded clips. In eight moves the first picture in which the
+  foot of the screen changes keeps the same distance from the log's line to within 23 ms, about one picture and a half; the four ends keep it to within 15.
+
+*Against the brief's road* (the runner's clock, the gap to the touch, the recording's clock tied on): that needs three clocks laid on each other, and each picture is
+17 ms wide. Here one clock, the machine's, has every moment, and the touch is the real one in Contacts as in our app. It adds no line to the app and is not
+Instruments or a debugger: `/usr/bin/log show -D <the device's log folder>`, a text reader, which asked for no password tonight.
+
+*The check in the turn itself.* The probe is on, as in every turn. For each tap on the box and on the Library's search its two numbers, announced and up, are laid beside the
+log's. **If more than two of those taps differ by over 2 ms (announced) or 3 ms (up), the method has failed and the turn says nothing of Contacts.**
+
+*If Contacts does not write the lines* (seen in the untimed turn, so before anything is timed): the touch still comes from the log, and the start and the end of the
+rise from the recording, for every field alike, the clip's clock tied to the log by our own app's rises in the same clip. That is the road just checked on two clips, good to
+23 ms, and item 5's 17 ms becomes 34.
+
+**3. The method's error, and the smallest difference it can show**
+
+- *A tap's own error:* 2 ms at most, by the 24 taps. The announcement and the first movement are not one moment: on later taps the keyboard moves 7 ms after it is announced (median of 88; 6 to 48). No picture is involved, so no spacing and no dropped picture. A move seen on the glass comes up to about one picture later than
+  its line, for every field alike.
+- *The taps' own spread is larger, and it is what limits the turn.* The later taps on file, by this method (ms, median and range, seven each):
+
+| | The box | The Library's search |
+|---|---|---|
+| Touch to the field asking | 79.5 (73.1 to 86.3) | 79.6 (72.4 to 111.2) |
+| Touch to announced | 166.2 (159.3 to 174.5) | 164.9 (155.5 to 212.3) |
+| **Touch to the keyboard starting to move** | **173.5 (165.8 to 181.1)** | **171.2 (161.9 to 227.1)** |
+| Start to standing | 392.0 (390.1 to 392.5) | 387.6 (387.5 to 388.9) |
+| **Touch to standing** | **564.2 (557.8 to 571.4)** | **560.1 (549.4 to 615.1)** |
+
+- One tap strays by about 5 ms on the box and 10 on the search (its first tap left out, which was a field's first use). With twelve taps a side the gap between two medians is then uncertain by
+  about 4 ms, so about 8 is the smallest gap that could be told from chance. The rule of item 5 asks for twice that.
+
+**4. The series**
+
+*Four fields:* the box · the Library's search · the bare field (control B) · Contacts' search. The box and Contacts are the comparison and have the most taps.
+
+*A tap:* the finger; a second and a half untouched; the probe read (our app only; the others wait as long); the keyboard put away; **five seconds of rest,** the same for
+every field. The series on file rested ten seconds and more. Whether five is as good is not known: the few field taps on file after 3.4 seconds read about 13 ms later, but in a box that held words. It favours no field, and check 9 of
+item 6 shows it if it moves the box. Every field's place is found once, before the rounds, and the finger goes to that point, so nothing is looked up between a rest and its tap.
+
+*A run* (one tree, 4.6 minutes): our app launched, ten seconds, its first tap; Contacts launched, ten seconds, its first tap; then three rounds.
+
+| A round | Taps |
+|---|---|
+| Our app comes back to the front | One tap on the box, **set apart** |
+| Then | Box, bare, box, and one on the Library's search, in an order that changes each round |
+| Contacts comes back to the front | One tap, **set apart** |
+| Then | Two taps |
+
+Which app comes first changes with each round, and with each run.
+
+*The turn:* **the fix, today's tree, today's tree, the fix.** Later taps on each tree: **the box 12, Contacts 12, the bare field 6, the Library's search 6.** The taps set apart are printed beside them: the first after an
+app comes back (six a tree) and a launch's first keyboard (two a tree).
+
+*A launch's first keyboard is not carried as a series.* Two readings a tree show its size and settle nothing. What is lost: her "worse at first" is not laid against another app here. The third turn
+showed that a launch adds about 250 ms to the keyboard standing, on both our fields, so the question is worth its own turn of about eight launches a field, or her phone, where the first tap after a launch and after an unlock is already on the sitting's list.
+
+*The minutes, without the boot and its settle:* **20** (four runs of 4.6 and the gaps). With two rounds in place of three, by a switch at the run and no new build: **15**, with 8, 8, 4 and 4 taps a tree. Under 15 I would not run it.
+
+**5. What counts as a difference, written before the run**
+
+Read on later taps, for each tree by itself, **the box against Contacts**, twice: on *touch to the keyboard starting to move* (the headline: it is what she describes) and on *touch to standing*. "Gap" is the box's median less Contacts'.
+
+| Outcome | The gap | The ranges |
+|---|---|---|
+| **The box is slower** | 17 ms or more | The box's lower quarter lies above Contacts' upper quarter, and the box's median is above Contacts' in both runs of that tree |
+| **No difference this turn can see** | Under 17 ms either way | The two ranges overlap |
+| **Not settled** | Anything else | And always: fewer than 9 of the 12 taps left on either field (6 of 8 in the short form); the box's two runs on one tree more than 17 ms apart; or a check of item 6 that spoils the turn |
+
+- *Why 17.* It is one picture at sixty a second, so less than that cannot show on the glass at that rate, and it is four times the uncertainty of item 3.
+- *The box quicker by the first row turned about* is told as such, with the second outcome's sentence and its own numbers.
+- *Today's tree and the fix* are "the same" when their two gaps are within 17 ms of each other. If Contacts' own medians on the two trees are further apart than that, the stretch itself moved, and only the gaps are compared.
+- *The bare field and the Library's search* are laid beside the box and beside Contacts by the same rule, with six taps, and say where a gap lies, never whether there is one.
+- *These are numbers for what this turn can see.* They are not a claim about what a hand can feel.
+
+**6. What would show the control unfair, or the turn spoiled**
+
+Each is printed by the reader from the run's own output, whatever the outcome.
+
+| # | What | How it is seen | What follows |
+|---|---|---|---|
+| 1 | A keyboard of another kind or height | The keyboard's place in the log on every tap (the box's: top 546, 328 tall); its picture once a field, in the untimed turn | Contacts is unfit: Settings, or no turn |
+| 2 | A keyboard up, or on its way out | The last "gone" line less than 4 seconds before the touch, or any keyboard line between | That tap is spoiled |
+| 3 | A cold process inside a warm series | The process's number the same through the run, and at least two rises of its own before its first counted tap | That run's series is spoiled |
+| 4 | A field found after a miss, or the wrong field | All places found before the rounds; the app named in the log is the one tapped | That tap is spoiled |
+| 5 | A line missing, doubled or out of order; the finger down for other than 60 to 80 ms | All moments in order, from one process (on file 66 to 74 ms) | That tap is spoiled |
+| 6 | The load | **No run starts above 6.** At 8 or more at a run's end, or in the stage holder's record during it, that run is spoiled | Wait up to three minutes, then report and start nothing |
+| 7 | A sheet or an alert in Contacts | Counted at each launch, and a picture kept | In the untimed turn: Settings. In the timed one: Contacts' taps after it are spoiled |
+| 8 | The method | Item 2's check against the probe | The turn says nothing of Contacts |
+| 9 | The bare field moving the box | The box here on the fix against today's tree on file (173.5): more than 17 ms off is said beside every number | Said, not spoiled: the trees and the boot differ too |
+
+A spoiled tap is printed and named. It is never dropped in silence and never made again.
+
+**7. What each outcome may be said to show, and what it may not**
+
+*Always:* it is this simulator, on this Mac, never her phone. A field inside our own process (the search, the bare field) cannot speak of other apps; only Contacts can, and only for itself. The fix was not
+built to shorten the wait, so the two trees reading alike is what is expected.
+
+| The doubt | Ruled out or left open |
+|---|---|
+| **Our Debug build against a shipped app** | **LEFT OPEN.** Our own code is slower in Debug and Contacts is Apple's finished build. The bare field, which has almost none of our code before the keyboard is announced, shows how much there is to argue about. Her phone runs a Release build |
+| A cold process | Ruled out for later taps (item 6, 3). First taps are set apart |
+| The keyboard's kind | Its height and place ruled out tap by tap. The Search key, and correction being off in a search field, are left open; the Library's search has both |
+| Contacts opening its search on the tap | Left open. It can only make Contacts slower: it cannot explain a slower box, and it can hide a small one |
+| The finger | The same on every field: the test's, held down about 67 ms. A real finger is hers |
+| One app standing for "other apps" | Left open. She said other apps; this is one |
+
+*If the box is slower,* the turn may say by how much, on which tree, and in which stretch: before the field asks for its keyboard, from there to the announcement, from there to the move, or in the rise. With the bare field it may say
+more. A bare field as slow as the box puts the time in what the two share: the process, its Debug build, the probe, and the shell's listeners. A bare field as quick as Contacts puts it in the box: its own field, the box's and the shelf's
+rebuilding when the caret comes. It may not say what a cure would gain on her phone.
+
+*If there is no difference,* it may say that this simulator does not show the lag she feels. It may not say that the lag is not there, nor whose the wait is.
+
+*What would go to her,* the letters filled in from the run:
+
+- **The box is slower.** "On the simulator the quick note box is slower than another app. In Contacts the keyboard starts to come up N ms after the tap, and in the quick note box M ms after it, so ours is about D ms later, on today's app and on the fix
+  [alike / but not alike: …]. That agrees with what you told me, and what I had told you about iOS was wrong. The time goes [where]. This is a test build on a simulator, so your phone's number will be another one, and your phone on video decides. The fix I
+  built makes the rise one motion and was never meant to make it start sooner. Nothing more is built without your word."
+- **No difference this turn can see.** "On the simulator I can't reproduce the lag you feel: after a tap the keyboard starts to come up as soon in the quick note box as in Contacts' search field (M and N ms, closer than this test can tell apart). That does not mean you
+  are wrong. Your phone is not this Mac, holds your whole library and runs the released app, and none of that was tested. The video at your sitting, the same tap in another app beside it, is what will show it."
+- **Not settled.** "I made the same tap in the quick note box and in Contacts' search field on the simulator, and the readings don't settle it: [why, in one line]. So I still can't tell you whether the box is slower than other apps, and I take back
+  what I told you about iOS raising its keyboard. The video at your sitting is what will show it."
+
+**8. The untimed turn, about 10 of 12 minutes**
+
+Boot, `intelligencetasksd` off, accessibility armed, the five-minute settle (5.6); one run on the fix, one round, with Contacts and Settings both, recorded by the simulator itself (about 3.5); down and released (0.3). After the release the log is copied
+and read; that needs no stage.
+
+*It shows:* (a) each app opens, with no sheet and no alert; (b) its search field is found, and what it and its close button are called (the page's elements are printed once, with the keyboard down and up); (c) a picture of each keyboard; (d) **that Contacts writes the five lines**, each once a tap;
+(e) the probe and the log agreeing on our own taps; (f) in the clip, the keyboard's first moving picture beside the log's line, for Contacts as for the box; (g) that the reader prints its tables. Its times are printed as UNTIMED and are never used.
+
+*What can still be mended after it.* Without a build, by switches given at the run: which system app, its close button's name, the number of rounds. The reader is outside the build and can be mended at any time, after the timed turn too, since the raw log is kept. In the test's
+code: only until 2:55, and it takes both trees' builds again (13 to 18 seconds each on file).
+
+*What stops the timed turn:* neither app's field is fit by checks 1 and 7; or the probe and the log do not agree.
+
+**9. Every file, and what of it is in Release**
+
+| File | What | In Release |
+|---|---|---|
+| `App/Variorum/VariorumMobileUITests/MobileOtherAppKeyboardUITests.swift` (new) | One class on the shared case: the runs above, and one printed line a tap (its number, its field, its clock time, the probe's two numbers) | Nothing: test code |
+| `App/Variorum/VariorumMobileUITests/MobileCaptureBoxTapUITests.swift` | One optional argument on `launchSettled`, `probe: String = "1"`, so a launch can ask for the bare field. No existing call changes | Nothing: test code |
+| `App/Variorum/VariorumMobile/Features/Perf/MobileTapProbe.swift` | Control B: a plain `UITextField` laid on the app's window as the probe's two elements are, there only when the launch's environment asks for it by name. About fifteen lines inside the file's `#if DEBUG`, and its header's sentence | Nothing beyond what the probe has: the site names and one empty function |
+| `notes/plans/fixes/vm-296-keyboard-log.py` (new) | The reader: the log and the run's lines in, the tables, checks and outcome out. Written and tried on file before the turn, against the 24 taps | Not compiled |
+
+No limit of the brief is crossed: no line outside `Features/Perf/` and the UI test target; no target, scheme, configuration, identifier, entitlement or project change (the project lists neither folder's files); nothing installed on the simulator but our own products.
+
+**Control B: what it is, and what it still shares.** A bare field in our own window and outside the shell's views. It leaves out SwiftUI's text field, the box's focus, and the rebuilding of the box and the shelf when the caret comes. It still shares the process, its Debug build, the probe, the main
+thread, and every listener of the shell: the shell hears its keyboard as it hears the box's and builds its pages again. So a quick bare field clears the process, and a slow one does not say which of those is slow. It costs six taps a tree, a minute and a half of the twenty. A window of its
+own was weighed and left: a second window takes the key from the app's, and the box's next tap would pay for taking it back.
+
+**The time.** From the rulings, my share is the two test files, the reader, two builds and the commands, about half an hour. So the untimed turn's place at about 2:30 can be met if the rulings come by about 1:30, and the timed one at 3:15 if the untimed turn shows Contacts or Settings fit. The code is small and the
+reading is already tried. **What would make 3:15 wrong:** neither field fit, or a change to the test's code that is not built by 2:55. Then the timed turn waits for a quiet window of its own, and nothing is lost but the hour.
+
+**Where a ruling is wanted**
+
+1. **The log in place of the recording** (item 2). Recommended. The recording stays in the untimed turn, and as the road if Contacts does not write the lines.
+2. **Control B, built** (items 4 and 9). Recommended: if the box is slower, it is the difference between "slower" and "slower, and here". Without it nothing under `Features/Perf/` changes, the app's library stays the one on file, and the turn is about a minute and a half shorter.
+3. **The optional argument on the shared `launchSettled`** (item 9). Recommended over a second copy of the launch in the new class. It goes with 2.
+4. **The numbers of item 5:** 17 ms, the quarters, both runs, 9 of 12; and 34 ms if the pictures have to be read. Recommended as written.
+5. **Contacts, with Settings taking its place whole if the untimed turn shows Contacts unfit** by checks 1 or 7, by the switch and with no further ruling. Recommended. One system app is timed, not two: a second would cost about five minutes.
+6. **Twenty minutes and three rounds, or fifteen and two** if the stage holder has no more; under fifteen, no turn. Recommended.
+7. **The load:** no run starts above 6; 8 or more spoils a run. Recommended; it is stricter than the stage's own rule (single figures).
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
