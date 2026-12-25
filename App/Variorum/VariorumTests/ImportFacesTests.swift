@@ -7,6 +7,11 @@
 //  core-pinned in ImportOperationTests); the dropped file is a ONE-WAY
 //  source — bytes and mtime untouched, pinned here.
 //
+//  RED ON OLD, where each piece of dropped text was an import of its own and
+//  its answer overwrote the one before it: `aDropOfSeveralPiecesOfTextIsOneImport`
+//  ("Imported 1 note." for two, and an undo entry each) and
+//  `whatADropRefusesIsSaidBesideWhatItLands`.
+//
 
 import AppKit
 import Dependencies
@@ -163,33 +168,14 @@ struct ImportFacesTests {
             // One provider per file, carrying public.file-url exactly as a
             // Finder drag does (the same registration shape the pool's own
             // drag provider uses).
-            let providers = urls.map { url in
-                let provider = NSItemProvider()
-                provider.registerDataRepresentation(
-                    forTypeIdentifier: UTType.fileURL.identifier, visibility: .all
-                ) { completion in
-                    completion(url.dataRepresentation, nil)
-                    return nil
-                }
-                return provider
-            }
-            #expect(importer.handleDrop(providers, into: .library))
-
-            // Quiescence: all three posts landed (bounded wait — the
-            // provider loads complete async).
-            var live = 0
-            for _ in 0..<2000 {
-                live = try await session.database.read {
-                    try Int.fetchOne(
-                        $0,
-                        sql: "SELECT COUNT(*) FROM container WHERE kind = 'post' AND deleted_at IS NULL")
-                } ?? 0
-                if live == 3 { break }
-                try? await Task.sleep(for: .milliseconds(2))
-            }
-            #expect(live == 3)
+            let providers = urls.map { provider(of: $0) }
+            // The door has spoken, so the drop is over: a note stands in the
+            // store before the report that counts it does.
+            let heard = await said(of: providers, importer)
+            #expect(try await liveNotes(session) == 3)
 
             // ONE drop = ONE aggregated report and ONE undo entry.
+            #expect(heard.count == 1)
             #expect(importer.lastReport == "Imported 3 notes.")
             let stack = session.undoStack
             let label = try await session.runner.run { ops in
@@ -206,6 +192,94 @@ struct ImportFacesTests {
                 try stack.undo(with: ops)
             }
             #expect(second == nil)
+        }
+    }
+
+    private func provider(of words: String) -> NSItemProvider {
+        NSItemProvider(object: words as NSString)
+    }
+
+    private func provider(of url: URL) -> NSItemProvider {
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(
+            forTypeIdentifier: UTType.fileURL.identifier, visibility: .all
+        ) { completion in
+            completion(url.dataRepresentation, nil)
+            return nil
+        }
+        return provider
+    }
+
+    /// What the door says of one drop, and how often it says it.
+    private func said(
+        of providers: [NSItemProvider], _ importer: ImportModel
+    ) async -> [ImportModel.Outcome] {
+        var said: [ImportModel.Outcome] = []
+        #expect(importer.handleDrop(providers, into: .library) { said.append($0) }, "the door takes the drop")
+        for _ in 0..<2000 where said.isEmpty { try? await Task.sleep(for: .milliseconds(2)) }
+        try? await Task.sleep(for: .milliseconds(50))
+        return said
+    }
+
+    private func liveNotes(_ session: AppSession) async throws -> Int {
+        try await session.database.read {
+            try Int.fetchOne(
+                $0, sql: "SELECT COUNT(*) FROM container WHERE kind = 'post' AND deleted_at IS NULL") ?? -1
+        }
+    }
+
+    /// **RED ON OLD** ("Imported 1 note." for the two, and one press of undo
+    /// took back only the last). Several pieces of text in one drop are one
+    /// import, as several files are: one line that counts them, one undo entry.
+    @Test func aDropOfSeveralPiecesOfTextIsOneImport() async throws {
+        try await withImportSession { session, importer in
+            let heard = await said(of: [provider(of: "The lamp is lit."), provider(of: "The tide is out.")], importer)
+            #expect(heard == [.init(words: "Imported 2 notes.", refusing: false)], "\(heard)")
+            #expect(try await liveNotes(session) == 2, "a note from each")
+
+            let stack = session.undoStack
+            let label = try await session.runner.run { ops in try stack.undo(with: ops) }
+            #expect(label == "Import")
+            #expect(try await liveNotes(session) == 0, "one undo takes back the drop")
+        }
+    }
+
+    /// One drop that lands something and refuses something, or refuses twice.
+    enum Mixed: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case aPictureBesideWords = "a picture beside words"
+        case blankWordsFirst = "blank words, then words"
+        case blankWordsLast = "words, then blank words"
+        case nothingButBlanks = "two blank pieces"
+        var testDescription: String { rawValue }
+
+        /// What the door says, with the picture's own name in it.
+        func words(_ picture: String) -> String {
+            switch self {
+            case .aPictureBesideWords: "Imported 1 note. Skipped: \(picture) (not plain text)."
+            case .blankWordsFirst, .blankWordsLast: "Imported 1 note. Skipped: dropped text (nothing to import)."
+            case .nothingButBlanks: "nothing to import"
+            }
+        }
+    }
+
+    /// **RED ON OLD** but for the two blanks, a guard (the picture's name was
+    /// lost; the blank piece was lost, or took the line of the one that landed).
+    @Test(arguments: Mixed.allCases)
+    func whatADropRefusesIsSaidBesideWhatItLands(_ mixed: Mixed) async throws {
+        try await withImportSession { session, importer in
+            let picture = try tempFile("Photo.png", "not really text")
+            defer { try? FileManager.default.removeItem(at: picture) }
+            let (words, blank) = (provider(of: "The lamp is lit."), provider(of: " \n "))
+            let carried = switch mixed {
+            case .aPictureBesideWords: [provider(of: picture), words]
+            case .blankWordsFirst: [blank, words]
+            case .blankWordsLast: [words, blank]
+            case .nothingButBlanks: [blank, provider(of: "\n")]
+            }
+            let heard = await said(of: carried, importer)
+            let nothingLands = mixed == .nothingButBlanks
+            #expect(heard == [.init(words: mixed.words(picture.lastPathComponent), refusing: nothingLands)], "\(heard)")
+            #expect(try await liveNotes(session) == (nothingLands ? 0 : 1))
         }
     }
 
