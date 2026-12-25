@@ -21,11 +21,10 @@
 //  wrapper's own line is what the list names), and text made in the shared
 //  sources, which the phone reads too.
 //
-//  RED ON OLD: `everyRawErrorSiteIsNamed`, by twenty-six issues. Seventeen are
-//  the lines that wrote an error's text at the Bookcase's, the book page's, the
-//  membership chip's and the import's doors; eight are those doors' calls of
-//  `ReadingsViewModel.message`, whose last resort is raw; one is a call of the
-//  table in `ShelfViewModel` over its named count.
+//  RED ON OLD: `everyRawErrorSiteIsNamed`, by the lines that wrote an error's
+//  text at the Bookcase's, the book page's, the membership chip's and the
+//  import's doors; by those doors' calls of `ReadingsViewModel.message`, whose
+//  last resort is raw; and by the Bookcase's calls of the table.
 //
 
 import Foundation
@@ -153,7 +152,7 @@ struct RawErrorSweepTests {
             "MCPDoor": 1, "MembershipChip": 2, "MembershipChoice": 2, "NoteDuplicate": 1,
             "NoteExport": 1, "PaletteSettingsRow": 1, "PrivateMark": 1, "PrivateMarkView": 2,
             "QuickEntryBar": 1, "QuickNoteView": 1, "ReadingsViewModel": 1, "RuleEditor": 5,
-            "ShelfViewModel": 1, "ShellActions": 6, "StarsModel": 2, "TagsViewModel": 1,
+            "ShellActions": 6, "StarsModel": 2, "TagsViewModel": 1,
             "TakeClipboard": 1, "TakesViewModel": 1, "TrayPanel": 1, "WingsModel+Mac": 1,
         ]),
         worded(.table, [

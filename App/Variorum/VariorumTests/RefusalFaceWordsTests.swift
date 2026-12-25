@@ -170,11 +170,15 @@ struct RefusalFaceWordsTests {
     // MARK: - A store that cannot do what is asked
 
     enum BookcaseAct: String, CaseIterable, Sendable, CustomTestStringConvertible {
-        case bind, makeABook, dropANote, renameAShelf
+        case bind, makeABook, dropANote, renameAShelf, makeAShelf, deleteAShelf, reshelveABook, starABook,
+             placeABookByHand
         var testDescription: String { rawValue }
     }
 
-    /// **RED ON OLD.** The Bookcase's toast, for each kind of act it speaks for.
+    /// **RED ON OLD.** The Bookcase's toast, at each road its model says a
+    /// failure by: Bind, a new book, a dropped note, the one runner (the
+    /// shelf's name stands for the acts it carries), and the five acts that
+    /// share one helper.
     @Test(arguments: BookcaseAct.allCases)
     func aBookcaseActTheStoreCannotDoSaysThePlainSentence(_ act: BookcaseAct) async throws {
         try await withFaces { session, db in
@@ -182,8 +186,16 @@ struct RefusalFaceWordsTests {
             let gathering = try Self.gathering(ops)
             let book = try ops.createReading(name: "orbit", kind: .book)
             let note = try ops.createPost(title: "first light")
+            let other = try ops.createReading(name: "tides", kind: .book)
             let shelf = try ops.createShelf(name: "essays")
             let board = ShelfViewModel(session: session)
+            // A star and a place are asked of a book the board shows; its own
+            // read is over before the store fails.
+            let watching = Task { await board.start() }
+            for _ in 0..<500 where board.books.count < 3 { try? await Task.sleep(for: .milliseconds(4)) }
+            watching.cancel()
+            await watching.value
+            try #require(board.books.count == 3, "premise: the board shows the three books")
             try await takeAway(["reading", "shelf"], from: db)
 
             switch act {
@@ -191,6 +203,11 @@ struct RefusalFaceWordsTests {
             case .makeABook: _ = await board.spawnBook(from: gathering.id, named: "a book of it")
             case .dropANote: await board.addPost(note.id, to: book.id)
             case .renameAShelf: await board.renameShelf(shelf.id, to: "letters")
+            case .makeAShelf: _ = await board.createShelf(named: "letters")
+            case .deleteAShelf: await board.deleteShelf(shelf.id)
+            case .reshelveABook: await board.reshelve(book.id, to: shelf.id)
+            case .starABook: await board.starBook(book.id)
+            case .placeABookByHand: await board.dropBook(book.id, before: other.id)
             }
             // The toast is what she reads; the model's own line is drawn nowhere.
             let toast = try #require(session.status.current, "the Bookcase said nothing")
@@ -330,6 +347,15 @@ struct RefusalFaceWordsTests {
             let shelf = try ops.createShelf(name: "essays")
             await board.renameShelf(shelf.id, to: "   ")
             #expect(session.status.current?.text == "A shelf needs a name.")
+            session.status.refuse("")
+            _ = await board.createShelf(named: "   ")
+            #expect(session.status.current?.text == "A shelf needs a name.")
+            try ops.deleteShelf(shelf.id)
+            await board.deleteShelf(shelf.id)
+            #expect(session.status.current?.text == "That shelf isn't there any more \u{2014} nothing changed.")
+            await board.reshelve("no-such-book", to: nil)
+            #expect(session.status.current?.text
+                    == "That book can't be found \u{2014} it may have been deleted, or removed on another device.")
         }
     }
 
