@@ -238,6 +238,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | When | About |
 |---|---|
 | After the read-in, 2026-12-25 03:33 | 270,000 |
+| The small turn run and read, the third implementer turn started at 04:06 (written 04:06) | 305,000 |
 
 ## Where things are
 
