@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 16:48).** Unit A is BUILT for the simulator at `4aee1ee72` and has NOT been run: the first simulator turn is held (D-14, R-A11). The scripts of record for the two turns are section 9, S1 and S2. Unit B is PROPOSED, not built (D-10 to D-12). The profile check is done: nothing is registered with Apple. Held: what the build does at a Debug-only stop (D-10 B-2, D-11). Owed next: the stand-in's one Release simulator build, then the two simulator turns, then unit B.
+- **Where it stands (2026-12-24 17:02).** Both products are BUILT for the simulator and NEITHER has been run: the measuring build (D-14) and the stand-in for the released app (D-16). The first simulator turn is placed by the stage coordinator for about 18:50 on 2026-12-24, with READY owed by about 18:35; its script is section 9, S1, its conditions D-15. The stand-in turn (S2) follows. Unit B is PROPOSED, not built (D-10 to D-12). The profile check is done. Held: what the build does at a Debug-only stop (D-10 B-2, D-11).
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1335,6 +1335,25 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 - **R-A10 — the stand-in turn may erase `b-phone-measure` at its start,** that one device, by its id, inside the turn the stage coordinator opens. No other device is erased, booted or read.
 - **R-A11 — the first simulator turn uses no test framework.** Boot with no window; launch; end the app; launch again; nothing captured, pressed, printed or recorded until the build's own log line says the shell is up (R-A5). The turn is held until the open question about the words card is answered.
 
+### D-15 — four conditions on every first launch on a simulator, the measuring build's and the stand-in's alike (2026-12-24 16:50; the design work's own, taken as binding)
+
+The first simulator turn is not tied to the open question about the test framework: this road has no framework, presses nothing and captures nothing, and keeps the standing rule (the words card is never captured, printed or saved) by construction.
+
+1. **Nothing looks at the screen before the build's own line says the shell is up:** no screenshot, no screen recording, no `simctl io`, no accessibility or UI dump, no test runner attached, no Simulator window; and nothing a tool keeps by default at a launch or a kill. The record says what the launch command itself keeps, as checked.
+2. **The words never reach a command line, a file or a log of this effort.** A command line is visible to every session on the machine. The count-only scan searches for the card's fixed sentences and title, or for runs of words from the public recovery word list read from its file in the repository; it never takes the library's own words as an argument and never echoes a matching line. It prints a count and nothing else.
+3. **If the second launch does not open straight to the shell, the turn stops there.** The card is not pressed by any automation and not looked at; pressing it by a tool needs the open question answered first.
+4. **The simulator by its device id only,** never a command that reaches every simulator; on iOS 27 the background daemon is disabled inside the device before anything is read for timing.
+
+Added to the first turn's evidence, taken after the shell is up: what the app's name reads on the Home Screen, on the app switcher's card and in the Settings list, so that her steps promise no name she will not see.
+
+### D-16 — the stand-in is built, and the first turn's two answers (the orchestrator, 2026-12-24 17:02, at `8394a4c63`)
+
+- **The stand-in is built** (section 9, S0b): one Release build for the simulator from `a5b970bd1`, no tracked file changed in that worktree. Checked by the orchestrator from the product's own `Info.plist`: identifier `io.lduarte.VariorumMobile`, name `Variorum`, version 1.0 (1). By the builder's reading of the product: keychain groups, in order, the app's own and the shared one; an ad hoc signature with no team; no measuring code.
+- **The words stay out of every log (S1's count-only scan): accepted.** It reads the public recovery word list from its file in the repository, counts runs of six or more list words in the simulator's log and the launch files, and prints one number. It takes no word of the library as an argument and echoes no line (D-15, condition 2). It misses five words or fewer, a word inside a sentence, and anything encoded; anything but 0 stops the script. A launch during which the words card can be up no longer copies the system log into a file.
+- **A stop is seen without a capture (S1): accepted.** A launch goes on only when the build's own lines say the fence refused the launch's own check and name the root that is due ("words card" at the first launch, "shell" after). A gone process, "opening" or no line after 60 seconds, a failure face, or the fence not up halts the script: it ends the measuring app by its identifier, takes no picture, erases nothing, and leaves the device up for the orchestrator's word.
+- **R-A12 — reading the device's log in place is inside the limit.** The scan reads the log of `b-phone-measure` with the simulator's own log tool, by that device's id; nothing is copied to disk. The limit on simulator data folders (no file of any other device; this device's files only as a copy) stands for files.
+- **In the stand-in turn no step finds an app by name:** both products are named `VariorumMobile` and log under one subsystem, so log lines are picked by process id and every install, launch, end and uninstall goes by identifier.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -1343,7 +1362,7 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
 | 4 | The start (D-1, Road A) built and shown on a simulator | BUILT 2026-12-24 (D-14; section 9, S0), one build, no fix. NOT yet run: evidence lines A1 to A6 and A8 wait on the first simulator turn, which is held; A7 holds |
-| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | written, UNCOMPILED; the stand-in's worktree exists (`~/dev/variorum-vm-297-standin`, detached at `a5b970bd1`), its one Release simulator build granted by the stage coordinator, to run after the measuring build |
+| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | both products BUILT 2026-12-24 (D-14, D-16); NOT yet run: the stand-in turn (section 9, S2) follows the first simulator turn |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
 | 8 | Each row run once on a simulator, its record exported and read | not started |
@@ -1361,3 +1380,4 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 - 2026-12-24 16:07 — the stage coordinator read the B-2 line as inside the announced editor surface, on three conditions (D-10); still held for the two other answers.
 - 2026-12-24 16:24 — unit A's second writing part verified and ruled on (D-13); D-11, D-12 and the settled profile check recorded.
 - 2026-12-24 16:48 — the measuring build compiles (D-14); the build place released; the stand-in's build asked for; the first simulator turn still held.
+- 2026-12-24 17:02 — the stand-in is built (D-16); the four launch conditions recorded (D-15); the first simulator turn moved by the stage coordinator to about 18:50, READY by about 18:35.

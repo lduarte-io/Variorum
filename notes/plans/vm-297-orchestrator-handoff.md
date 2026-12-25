@@ -14,21 +14,24 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 
 ## State at the cutover, to verify and not to trust
 
-- Tip `6973f222c`, pushed; the tree clean; no builder, build, test or simulator of this effort running; no stage claim held.
-- Unit A is WRITTEN and UNCOMPILED: the identity and entitlements (D-3), the icon, the mark, the start (D-1, Road A), one changed line at the phone's app entry. Checked by the first orchestrator against git: no protected path touched; the project diff is exactly D-3's five settings.
-- Unit B is not started. Its shape for her sitting is D-7.
-- Granted by the stage coordinator, each still to be asked for by READY: a build place for the measuring build (Debug, simulator, the exact line in the record's LIVE STATUS neighbourhood: `nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm297-measure`); after it, the ONE Release simulator build of the stand-in from `~/dev/variorum-vm-297-standin` (detached at `a5b970bd1`, never signed with an identity, never archived, never leaving the simulator); a simulator device `b-phone-measure` (iOS 27.0, created after the quiet stretch, its id sent with the first READY); two turns (30 and 20 minutes).
+Rewritten 2026-12-24 17:02 at tip `8394a4c63` (pushed, the tree clean, no builder, build, test or simulator of this effort running, no stage claim held).
+
+- **Unit A is BUILT and NOT RUN.** The measuring build: `App/Variorum/DerivedData/vm297-measure/Build/Products/Debug-iphonesimulator/VariorumMobile.app` (identifier `io.lduarte.VariorumMeasuring`, name "Measuring"). The stand-in for the released app: `~/dev/variorum-vm-297-standin/App/Variorum/DerivedData/vm297-standin/Build/Products/Release-iphonesimulator/VariorumMobile.app` (identifier `io.lduarte.VariorumMobile`). Both products are named `VariorumMobile`: by identifier and process id only.
+- **The simulator device** `b-phone-measure` exists (iOS 27.0, iPhone 17 Pro), created by the first orchestrator, never booted. Find it by name with `xcrun simctl list devices`; its id is not written in the repo.
+- **The first simulator turn** is placed by the stage coordinator for about 18:50 on 2026-12-24 (30 minutes, claim `b-phone`), READY owed by about 18:35 with: the device's id, how the twelve words stay out of every log, and how a stop is seen without a capture (the record's D-16 has both answers; the script is section 9, S1; the conditions are D-15). It uses no test framework. The stand-in turn (20 minutes; S2) is asked for after it.
+- **Unit B is proposed, not built** (the record's section 9, "Unit B, the proposal"; rulings D-10; the sitting's shape and its owner's answers D-7, D-11, D-12).
+- **The profile check is done** (the record's "D-2, settled"): nothing is registered with Apple; no question is owed to her about her developer account.
+- **Unanswered at this cutover** by the session that coordinates the parallel efforts: whether a probe armed by the note AND its own switch meets "behind its own switch"; the scope of one flagged line in `App/Variorum/Shared/EditorBrain/EditorEditRouting.swift` if the road that changes no shared file fails (the stage coordinator has said yes on three conditions; the design work needs record-and-go-on); and a successor for this seat.
+- **Owed to the design work's owner of the sitting before her steps are written:** which footing the Debug stop is on; the Measuring screen's exact names; what the install needs of her bodily; what the app's name reads on the Home Screen, the app switcher and the Settings list.
 
 ## What is owed next, in order
 
-1. Unit A, turn 2, by a FRESH builder on a narrow brief (the record's sections 1, 4, 7, 8, 9 and the diff): build; the no-request fence (R-A2); evidence lines A1 to A8 on a simulator; the words card passed with no press (R-A5), never captured.
-2. The stand-in beside it (A5).
-3. Unit B (section 6 and D-7): the recording, the three probes, the one-tap seed, the Measuring screen; each row run once on a simulator and its record read against 6.2; the phone's hosted suites once, every red named.
-4. One review ladder over the whole diff, `notes/REVIEW_PROMPT.md` verbatim, zero framing.
-5. The profile check (D-2): is the wildcard profile's one device her phone. A device listing is a device act: take a turn for it.
-6. Only if no profile fits: the question to her about her developer account, in plain chat. Never `-allowProvisioningUpdates` before her yes.
-7. The signed device build (`-configuration Debug`, rule 13), installed nowhere; its identifier, name and entitlements read from the built product.
-8. The one word "prepared", with the record's path, to the design work's owner of the sitting.
+1. READY to the stage coordinator by its time; on its GO, the first simulator turn by the SAME builder that wrote S1 (resume it; it holds the scripts): evidence lines A1 to A4, A6 and A8, under D-15's four conditions. Read its evidence against section 7 before accepting it.
+2. The stand-in turn (A5; S2), which may erase `b-phone-measure` at its start (R-A10).
+3. Unit B by a FRESH builder: first the three-way run for the listening storage and the simulator check of the road that binds the stop's handler from the build's own entry; then the record, the probes, the one-tap seed and the Measuring screen (section 6 with D-7, D-10 to D-12); each row run once on a simulator with a driver, on a device whose library is already made.
+4. One review ladder over the whole diff, `notes/REVIEW_PROMPT.md` verbatim, zero framing; the reviewer reads `notes/TEXTKIT2_NOTES.md` and `notes/CastleRules.md` in full first.
+5. The signed device build (`-configuration Debug`, rule 13), installed nowhere: its identifier, name and entitlements read from the built product, the rehearsal file's symbols absent, the profile it picked named. A device listing is a device act: take a turn for it.
+6. The one word "prepared", with the record's path.
 
 ## Machinery lessons from the first seat
 
