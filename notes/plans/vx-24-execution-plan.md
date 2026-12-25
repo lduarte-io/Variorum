@@ -1152,23 +1152,46 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The format fixes' record
 
-**OPEN (2026-12-24, 23:50).** Not done, and not this builder's: the whole core package and the MCP target (both OWED, commands below); piece 3, which waits for the ruling on its fork. Every claim below is PENDING until its row says otherwise.
+**OPEN (2026-12-24).** Not done, and not this builder's to run: the whole core package and the MCP target (both OWED, commands below). Piece 3 waits for the ruling on its fork. Every claim below is PENDING until its row says otherwise.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
-| 1. an archived take never reaches Publish (finding 1) | WRITTEN, not compiled: `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`, the pins in `PublishingReadTests.swift` and one in `PublishingTests.swift`. Compiled. Red with A in place (23:51): "Test run with 32 tests in 2 suites failed after 1.444 seconds with 12 issues." PENDING: B and C, then the green |
+| 1. an archived take never reaches Publish (finding 1) | DONE (`2e6e8f8a5`, its tests' last edit in the commit after): `Queries.noteForPublishing`, `Publishing.Refusal.everyTakeArchived`; `PublishingReadTests.swift` (new) and one test in `PublishingTests.swift`; red twice, then green, below |
 | 2. the list names each callout frame that goes out (finding 8) | NOT STARTED: the design is below |
 | 3. the list never infers a take from its words (finding 11) | NOT STARTED: its proposal is written here, then the turn ends for the ruling |
+| the whole core package · the MCP target | OWED, below |
 
-**Two reverts are in flight, B and C: `Sources/VariorumCore/Domain/Publishing.swift` and `Sources/VariorumCore/Queries/WorkingCopyExport.swift`** (restore both with `git restore --staged --worktree`). A is done and restored. The reverts, each on committed code, for piece 1: (A) `Queries.noteForPublishing` hands back the promoted copy, in `Queries/WorkingCopyExport.swift`; (B) `Publishing.publish` without the refusal, in `Domain/Publishing.swift`, in one build with (C) the publishing read without its comments, in `Queries/WorkingCopyExport.swift`.
+**No revert is in flight.**
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
 - *Piece 1, the read.* `Queries.noteForPublishing(_:postID:)` in `Queries/WorkingCopyExport.swift`, over the same private reader as `workingCopy`, with everything in it and one difference: no take's status is changed. The difference sits in the one function that promotes (`travellingTakes`), so it holds for the note's blocks, the blocks that left it and a Version's blocks alike. The file's own road is not touched.
-- *Piece 1, the refusal.* `Publishing.Refusal.everyTakeArchived(blocks:)`: a block that has takes, none of them live, and whose shown take has words. It is thrown before `noTakeTicked` where both apply: no tick can answer it, and the take brought back means the note is read again and the choices are made again, so asking for ticks first would ask for them twice. For the same reason it is thrown before `nothingToPublish`, which would say the note has no words.
+- *Piece 1, the refusal.* `Publishing.Refusal.everyTakeArchived(blocks:)`: a block that has takes, none of them live, and whose shown take has words. **Where it and `noTakeTicked` both apply, `everyTakeArchived` is thrown:** no tick can answer it, and once a take is brought back the note is read again and its choices made again, so asking for the ticks first would ask for them twice. It is thrown before `nothingToPublish` too, which would say of a note that shows words that it has none. A tick on an archived take is refused before either (`notOffered`), as it was.
 - *Piece 2.* `Inventory.Passage` gains `callout`, taken from the decoded file's passage and never from the note's block. The ticks file gets one line for each frame under "In the file", and the check's finding says that same line.
+
+**The runs** (each `nice -n 10 swift test -j 4 --filter …` in this worktree; the logs are in `App/Variorum/DerivedData/vx-24-evidence/format-fixes/`, ignored by git)
+
+| When | What was in the tree | The run's own line | What failed |
+|---|---|---|---|
+| 23:51 | A: the publishing read hands back the promoted copy | "✘ Test run with 32 tests in 2 suites failed after 1.444 seconds with 12 issues." | `anArchivedTakeIsNeverOfferedWhereTheNoteStillShowsIt` (the archived take is offered, ticked and sent: the bytes hold its words), `whereTheTakeItShowsIsBlankTheBlockIsNoPassage`, `aNoteWithSuchABlockCannotBeWrittenAsAWorkingCopy`, `noTakeAnywhereInTheNoteIsMadeLive` |
+| 23:51 | B: no refusal in `publish`; C: the publishing read without its comments (two files, one build) | "✘ Test run with 32 tests in 2 suites failed after 1.404 seconds with 9 issues." | B: `anArchivedTakeIsNeverOfferedWhereTheNoteStillShowsIt` (a passage left out and published without it), `blocksWhoseEveryTakeIsArchivedAreNamedBeforeATickIsAskedFor`, `noTakeAnywhereInTheNoteIsMadeLive`. C: `aNoteWithNoSuchBlockIsReadAsItsWorkingCopyIs`, `whatIsLeftOutIsCounted` |
+| 23:52 | piece 1 as committed; the eleven suites of the working copy and the published file | "✔ Test run with 141 tests in 11 suites passed after 26.063 seconds." | none; one skipped, the test of the reader's folder, which runs only when it is given one |
+
+`aTakeBroughtBackIsOfferedAgain` passes with A in place too: it shows the way out of the refusal and is no pin of the fault.
+
+**OWED, the orchestrator's to run in a place of their own**
+
+- the whole core package: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`, whose second half is the MCP target; alone, that target is `nice -n 10 swift test -j 4 --filter VariorumMCPTests`.
+- No compile of the app targets is owed for piece 1: no file under `App/` calls `Publishing`, `Queries.workingCopy` or `Queries.noteForPublishing` (searched).
+
+**PROVISIONAL calls** (each with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-F-1 | Publish stops on a passage whose every take is archived and which the note still shows, naming it (§6, the fourth call) | Publish without the passage, with a notice for it in the list of what is left out |
+| P-24-F-2 | Only a block with NO live take stops the act. One that has a live take and shows an archived one all the same is as before: published from its live takes, with the notice that the note's own reading reads another take there; or, where every live take is blank, no passage and the notice `blankBlock`. Sync puts such a block's default right when it lands, so no library should keep the state | Stop on every block that shows an archived take with words: one condition less in `publish`, and a name for the refusal that fits both |
 
 ## 7. Ledger
 
