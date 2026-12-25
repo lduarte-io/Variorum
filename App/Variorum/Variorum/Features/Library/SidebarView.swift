@@ -495,15 +495,16 @@ struct SidebarView: View {
         .task(id: workspace.titleSubjectsKey) {
             await workspace.observeTitles(session: session)
         }
-        // The library import door (Phase 11b, B2): a `.md`/plain-text file, or
+        // The library import door: a `.md`/plain-text file, or
         // words from another app, dropped on the column → new post(s). The
         // column is lit while its own target holds a drag that would import,
         // and only then (`PlainImportDrop`): a row dragged in the app carries
-        // its own declared type, which this target refuses, and a target that
-        // stands over it (an Open row's) is asked before it is. What landed,
-        // or why nothing did, is said once on the status seam — a receipt or a
-        // refusal, with the seam's lifetime (VX-1338; P-1361-B2-1,
-        // `notes/plans/vx-1361/batch-2-sidebar-drops.md`).
+        // its own declared type, which this target refuses. AppKit asks this
+        // target only where no other drop target stands in front of it, so the
+        // Open list's own drops stand only while a row of the list is in
+        // flight (`OpenListDropInFlight`). What landed, or why nothing did, is
+        // said once on the status seam — a receipt or a refusal, with the
+        // seam's lifetime (P-1361-B2-1).
         .onDrop(of: PlainImportDrop.types, delegate: PlainImportDrop(lit: $importLit) { providers in
             let model = importer ?? ImportModel(session: session)
             importer = model

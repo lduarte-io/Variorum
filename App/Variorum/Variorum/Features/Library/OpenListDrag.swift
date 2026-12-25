@@ -25,7 +25,9 @@
 //    TARGETED row names the slot BEFORE it: the line at its top, the landing
 //    there (main's landing). An END ZONE under the rows names the last slot
 //    (`OpenListEndZoneDrop`, the same kind of drop; PROVISIONAL P-U2d-2: it
-//    takes the column's bottom padding too, so it is never absent).
+//    takes the column's bottom padding too, so it is never absent). None of
+//    them stands at rest (`OpenListDropInFlight`): behind the list is the
+//    column's import, which AppKit asks only where nothing stands in front.
 //  · THE OPERATION is main's: the drop accepts by type and the system's copy
 //    applies (the source's default) — no move configuration. The dragged row's
 //    own place (its own row, and the row right after it) draws no line, and a
@@ -149,7 +151,8 @@ final class OpenListDragState {
     /// delivered after its source row is removed mid-drag (closed in another
     /// window, a sync apply), `dragging` would stay latched — and the halves
     /// with it, eating every row's clicks (R-G's mechanism). A gone row
-    /// stands them down; the row's own drop under them still lands a drop.
+    /// stands them down, and with them every drop of the list's
+    /// (`OpenListDropInFlight`): there is no row left to land.
     func dragInFlight(among rows: [String]) -> Bool {
         dragging.map(rows.contains) ?? false
     }
@@ -238,6 +241,27 @@ enum OpenListDropDoor {
     #endif
 }
 
+/// **A drop of the list's stands only while the list's own drag is in flight**
+/// (`dragInFlight(among:)`) — a row's halves, the row's own drop under them, the
+/// end zone. AppKit asks only the front drop target under the pointer, and it
+/// asks one that takes no hits: a drop standing at rest refuses a file or words
+/// from another app, and the column's import behind it is never asked
+/// (`notes/plans/vx-1361/probes/open-list-at-rest.txt`).
+///
+/// A drop's action still runs when the drag's end is told first and has taken
+/// its target down.
+private struct OpenListDropInFlight<Drop: View>: View {
+    let state: OpenListDragState
+    /// The rows the list draws (nil = the strip).
+    let rows: [String]?
+    let workspace: WorkspaceModel
+    @ViewBuilder let drop: () -> Drop
+
+    var body: some View {
+        if state.dragInFlight(among: rows ?? workspace.openNotes.shown) { drop() }
+    }
+}
+
 /// **An Open row's own drop** (U2d, P-U2d-1) — main's per-row Transferable
 /// drop: `isTargeted` marks the row as the drag's target (the line at its top),
 /// and the action lands the decoded token in the slot before THIS row, through
@@ -247,7 +271,8 @@ enum OpenListDropDoor {
 /// this modifier, so nearer the pointer) take every drop of this list's own
 /// drag; this drop stays UNDER them as the row's floor — should a half ever not
 /// be offered the drag, the row still takes it exactly as it did before VX-424
-/// (the slot before it), never a dead row.
+/// (the slot before it), never a dead row. It stands BEHIND the row, so that
+/// its coming and going never re-makes the row the drag began on.
 struct OpenListRowDrop: ViewModifier {
     let state: OpenListDragState
     /// The row's note — its name as a target and at the landing.
@@ -257,12 +282,17 @@ struct OpenListRowDrop: ViewModifier {
     let workspace: WorkspaceModel
 
     func body(content: Content) -> some View {
-        content
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: .before(noteID), displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(.before(noteID), targeted)
+        content.background {
+            OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                        OpenListDropDoor.perform(tokens, onto: .before(noteID), displayed: rows, state: state, workspace: workspace)
+                    } isTargeted: { targeted in
+                        state.targeted(.before(noteID), targeted)
+                    }
             }
+        }
     }
 }
 
@@ -280,8 +310,9 @@ struct OpenListRowDrop: ViewModifier {
 /// still drawn (the VX-439 ladder's m-7 — a row gone mid-drag stands the halves
 /// down even if its session's end never arrives): at rest the halves take no
 /// hits, so every door of the row — the click, the ✕, the right-click, the
-/// title's hover scroll, the drag itself — is exactly as it was; and a drag
-/// that began elsewhere (another window's list, a file) never meets them.
+/// title's hover scroll, the drag itself — is exactly as it was; and their
+/// drops do not stand (`OpenListDropInFlight`), so a drag that began elsewhere
+/// (another window's list, a file) never meets them.
 struct OpenListRowHalves: View {
     let state: OpenListDragState
     let noteID: String
@@ -325,10 +356,16 @@ struct OpenListRowHalves: View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: target, displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(target, targeted)
+            .overlay {
+                OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                            OpenListDropDoor.perform(tokens, onto: target, displayed: rows, state: state, workspace: workspace)
+                        } isTargeted: { targeted in
+                            state.targeted(target, targeted)
+                        }
+                }
             }
     }
 }
@@ -342,12 +379,17 @@ struct OpenListEndZoneDrop: ViewModifier {
     let workspace: WorkspaceModel
 
     func body(content: Content) -> some View {
-        content
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: .end, displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(.end, targeted)
+        content.background {
+            OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                        OpenListDropDoor.perform(tokens, onto: .end, displayed: rows, state: state, workspace: workspace)
+                    } isTargeted: { targeted in
+                        state.targeted(.end, targeted)
+                    }
             }
+        }
     }
 }
 
