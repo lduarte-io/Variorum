@@ -886,17 +886,45 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Not done so far: nothing has run in the app itself. The mechanism is measured in a small program of its own that lays out the same nesting off screen, not yet in the running shell. No product behaviour is changed; one DEBUG-only line was added to an oracle.*
+*Not done so far: NOTHING HAS RUN IN THE APP. No pin has been seen red on today's code nor green on the fix, and no existing pin has been run on it: every "green" and "unedited" below is PENDING the stage turn. The fix is built on the architect's provisional ruling, which stands only if the running shell agrees with the mechanism.*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24, 15:20) |
 | `main` merged into the branch | DONE, `83d3e03a9` (`main` at `e76b976bc`: notes only) |
-| The mechanism | READ, worked out on paper, and MEASURED OFF SCREEN (16:38 to 16:48). In the running shell: PENDING, the stage turn below |
-| The instrument | COMPILED, 16:45, `** TEST BUILD SUCCEEDED **`: `SideColumnRestsTests` and `PagedReadBesideANoteTests`, NOT RUN |
-| The gate | DRAFTED below; it is brought after the stage turn |
+| The mechanism | READ, worked out on paper, and MEASURED OFF SCREEN (16:38 to 16:48). In the running shell: PENDING, leg 1 |
+| The gate | RULED early and provisionally (`cef507023`): fix 2 |
+| The pins | WRITTEN and compiled: `SideColumnRestsTests`, `PagedReadBesideANoteTests`; U1a's `aWaitingPanesPagesListenToNoArrow` is enabled again, with the workspace's flag on and off. NOT RUN |
+| The fix | COMMITTED, `3373ff7fe` and `917c524f8`, one file: `Core/Views/SideColumn.swift`. Laid out off screen, not yet in the app |
+| Leg 2's list | MADE and checked by a script: `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
-**No build is running and no more is needed before the turn.** The clean tree's products stand in `App/Variorum/DerivedData/vx1397`. The trace build the record had named (T-1) is NOT made and its patch is deleted: the pins now read every width themselves.
+**No build is running and none is needed before the turn.** Both products are set aside under `App/Variorum/DerivedData/vx1397-v1435-variants/` (local):
+
+| Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
+|---|---|---|
+| `old`, today's code with the two suites | `d163f432f`, built 16:42 to 16:45 | `82d80a1146a4268d` · `3caf35ca30c32f61` |
+| `new`, the fix | `fe6db87fb`, built 17:04 to 17:05 | `30511e31f89cac17` · `32e8e8bf6020582f` |
+
+**The turn, one claim.** `notes/plans/vx-1397/v1435-run.zsh.txt` runs each leg and holds the exact commands in its head.
+
+| Leg | Products | What | `@Test` | Minutes | Expected |
+|---|---|---|---|---|---|
+| 1 | `old` | the two suites | 4 | 6 | RED by name, all four; it enters the loop on purpose |
+| 2a, a quiet Mac | `new` | the 12 types that judge a time by the clock | 91 | 4 | green |
+| 2b | `new` | the other 160: the two suites, `SplitPaneLivenessTests`, every type that names the column, a view that mounts it or a file this batch changed, and `TutorialWalkTests.swift`'s eleven | 974 | 21 | green |
+| 3, if there is room | `new` | `SplitPaneOverdrawTests` and `SplitBookTests`, for the gate's item 6 | 3 | 8 | RED for U3 as today, to batch 0's numbers |
+
+Leg 2's minutes are 1,008 seconds of earlier runs' own times, plus the new suites and two launches. The twelve timed types: `BlocksWorkbenchFaceTests`, `BookMintArrivalTests`, `BookMintLandingTests`, `BookOutlineCostTests`, `BookOutlineLandingTests`, `BookViewTests`, `LanePlusFlashTests`, `MastheadLayoutTests`, `ModesSherlockMeasureTests`, `NoteIndexColumnScrollCostTests`, `PagedReadViewTests`, `ReadArrivalMeasureTests`. Batch 0's stability suites are left out: they are red until U1b.
+
+#### The fix as built
+
+- `SideColumnRow`, a `Layout` in `SideColumn.swift`, lays out the panel, its line and the host's content in one pass. It asks the untouched rule (`SideColumnLayout.width`) with the width the row is OFFERED, and gives the content the rest. The row is as wide as its parts, as before, so what does not fit still spills; that is U3's.
+- Nothing drawn reads a measured width any more. The width the row took is still measured, for the drag alone, and sits in a box whose writing redraws nothing.
+- Offered nothing at all, the row answers with the panel at its least; asked for its ideal, with the panel at the width it was asked for.
+- Everything else of the column is as it was: the grip and its place above both neighbours, the slide and fade, the remembered width, the two edges, the drag's arithmetic.
+- `SideColumn.swift`'s own comments about the measured width are corrected in place. One other file still names the old frame, in its account of how a fault came about (`BookMastheadTitleLine.swift:12`, "`SideColumn`'s fixed `.frame(width:)`"); it is left for the closeout's comment sweep, because touching it would add that file to this batch.
+
+**Laid out off screen** (`notes/plans/vx-1397/probes/v1435-row-probe.swift.txt`: the app's own rule and row, cut out of the file, under the column's own modifiers): at 1100 the leading panel is 340 and the trailing one 420, each 500 when dragged there; closing and opening put every part back; beside a page of at least 284 (Write's) the trailing row is 565.0 wide in a pane of 519 and in one of 155, which are batch 0's measured numbers.
 
 **What was added to product code, DEBUG only and nil outside a pin:** `SeamGeometry.onLine` (`Core/Views/SeamGrip.swift`), called where the oracle already records a seam's line. A row that never rests keeps the main thread, so only a listener inside the loop can count its turns and end them.
 
@@ -905,8 +933,6 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - `SideColumnRestsTests` puts the real side column beside a page of its own, which stops asking for more after 600 questions.
 - `PagedReadBesideANoteTests` presses for real. At the column's 400th place it writes the column's least width, from inside the loop, and the row rests. *Measured off screen: this ends it at the next turn. The same write from another thread does not* (24,517 turns later it was still going), so the first form of this suite was replaced.
 - If the main thread is silent for five seconds all the same, the host ends itself.
-
-**The stage turn asked for:** `notes/plans/vx-1397/v1435-run.zsh.txt` runs the two suites through `Tools/hosted-run` and watches the log. It sends TERM to the one process it started when the log has been still for 90 seconds, or after 12 minutes.
 
 #### The mechanism
 
@@ -962,7 +988,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The same, column dragged to 500 | to 745, 754 | to at least 740, 750 |
 | The column at its least width (240), pane 519 | rests | rests |
 
-#### THE GATE (a DRAFT: it is brought to the architect once the mechanism is measured in the app)
+#### THE GATE (as brought; ruled early and provisionally: "THE ARCHITECT'S RULING at batch V1435's gate")
 
 **1. Where the fix sits.** In the side column (`Core/Views/SideColumn.swift`), not in the masthead (it is only laid out again because the row above it changed), not in the pane row. **U3's change to the pane row does not fix this:** a clip and a leading edge change what is drawn, and the row is still offered 519 and still takes more. The two changes do not touch each other.
 
