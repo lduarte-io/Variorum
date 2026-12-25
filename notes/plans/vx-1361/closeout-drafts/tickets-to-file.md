@@ -1,14 +1,14 @@
 # DRAFT — the tickets this run owes
 
-**DRAFT, written before the run's walks; a walk's finding may change it.** Nothing here is filed: the orchestrator files. A title is public copy the moment it is filed. Each body is the one line under its title.
+**DRAFT, written before the run's last walks (walks 2 and 3); a walk's finding may change it.** Brought level on 2026-12-25 with the run after its third ladder round, whose fixes were built and not yet run in a window. Nothing here is filed: the orchestrator files. A title is public copy the moment it is filed. Each body is the one line under its title.
 
 **How the evidence label was chosen.** *Confirmed* where one function in the code shows the whole fault and it was read again for this draft. *Suspected* where the fault was traced by reading but the screen, the pointer or the system has a part in it and nobody has seen it; the walk row that looks is named, and a sighting turns the label to Confirmed.
 
-**Where they go.** The board snapshot of `b0ee6b1ca` was searched for homes. Two umbrellas fit some of them: VX-1212 (editor and take-panel residuals) and VX-1216 (the test harness). None fits the rest, so they want one new residual umbrella for this run, "Umbrella: VX-1361 residuals — what the drags and doors run found and left", which would also hold VX-1434 and whichever of VX-1354, VX-1404 and VX-1408 she does not add. The three under VX-1216 open only by her rule for harness work (a gate red or blocked because of the harness, or a measured bottleneck), so each is filed as Backlog with that reason.
+**Where they go.** The board snapshot of `b0ee6b1ca` was searched for homes. Two umbrellas fit some of them: VX-1212 (editor and take-panel residuals) and VX-1216 (the test harness). None fits the rest, so they want one new residual umbrella for this run, "Umbrella: VX-1361 residuals — what the drags and doors run found and left", which would also hold VX-1434 and, since the riders were not added, VX-1354, VX-1404 and VX-1408. The three under VX-1216 open only by her rule for harness work (a gate red or blocked because of the harness, or a measured bottleneck), so each is filed as Backlog with that reason.
 
 ---
 
-## To file (eleven)
+## To file (fifteen; 12 to 15 are walk 1's and the third round's)
 
 **1. Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays on the page**
 A grip is taken down while it is in hand when its block scrolls off the page (seams hidden), or when the page redraws with fewer blocks (seams shown); the release is never heard, the block does not move and the bar stays up — `notes/plans/vx-1361/ladder-round-1.md` finding 11, `notes/plans/vx-1361/batch-4-grips.md` FOR THE ORCHESTRATOR 3.
@@ -52,7 +52,23 @@ Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. A core line (`S
 
 **11. Comments that are no longer true: a SwiftUI drop can be driven in a hosted test, and a parked capture may now hold only tokens**
 Nine files say a `dropDestination` "cannot be driven by a synthetic drag" in the test host, which `SwiftUIDropDrive` does (a drag still cannot be STARTED there); and `AppSession`'s `park(…)` gives a reason, in its comment and its assertion, that the quick note's own test no longer supplies — `notes/plans/vx-1361/ladder-round-2.md` FOR THE ORCHESTRATOR 1; `notes/plans/vx-1361/batch-5-words.md`, FROM THE SECOND SESSION 6.
-Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. The nine: `BookPanelView`, `BookLanes`, `ReorderLineList`, `LaneDropLineTests`, `BookDropFaceTests`, `LaneReorderTests`, `ListLaneRowDropTests`, `EmptyLaneDropTests`, `ChapterDropLineTests`; `LaneDropTrace` and `BookStructureTests` lean on the same sentence and want reading with them. The `AppSession` line is in `Shared/`, so its change brings the phone's suites into a gate.
+Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. The nine: `BookPanelView`, `BookLanes`, `ReorderLineList`, `LaneDropLineTests`, `BookDropFaceTests`, `LaneReorderTests`, `ListLaneRowDropTests`, `EmptyLaneDropTests`, `ChapterDropLineTests`; `LaneDropTrace` and `BookStructureTests` lean on the same sentence and want reading with them. Two more say that no synthetic drag reaches a drop in the sidebar, which a walk disproved: `Core/Views/SidebarLayout.swift` (the Open list's drop) and `OpenListDragTests` (its head, twice). The `AppSession` line is in `Shared/`, so its change brings the phone's suites into a gate.
+
+**12. Snippets: after ⌥⌘Z the page still says a snippet was moved, deleted or archived**
+"Snippet moved to ‹group›." and the delete's and the archive's words stand through the undo that takes the act back, from the bulk bar and from a card's menu alike; a drop's words on the same line go with their undo since VX-1358 — `notes/plans/vx-1361/walk-1-snippets-line.md`, FOR THE ORCHESTRATOR 1.
+Bug · Confirmed (by reading) · Library & sidebar · **Low** · the new umbrella. Older than the run. The same two mechanisms would mend it: the clock is one line, and each act would hand over the undo entry it registered.
+
+**13. Snippets: a card's menu says "Delete Scrap" and "Archive Scrap" where the app says "snippet"**
+The two rows take their words from the capability registry, which still says "Scrap", while the page's own words for them, "Delete Snippet" and "Archive Snippet", are written (`SnippetsCopy`) and drawn nowhere — walk 1, row E8, `notes/plans/fixes/vx-1361-drags-and-doors.md`.
+Bug · Confirmed (seen on walk 1) · Wording · Library & sidebar · **Low** · the new umbrella. Older than the run. The Snippets panel beside a note draws the same two rows.
+
+**14. After a note is filed from the new-note box, the Edit menu offers to undo "Import"**
+The box files through the same operation a dropped file does (`Operations.importPost`), whose undo entry is named "Import" unless its caller gives another name, and the box gives none; two walk drivers read it in the menu — `notes/plans/fixes/vx-1361-drags-and-doors.md`, "What walk 1 found beside", 3.
+Bug · Confirmed (seen in the menu) · Wording · App shell · **Low** · the new umbrella. Older than the run. The operation already takes the name (`undoLabel:`), and the quick note gives it one, "Quick Note"; which word this box's should be is hers.
+
+**15. Snippets: an empty group made in another window does not show in the list of groups until something else changes**
+The page reads its groups again only when its snippets change, and an empty group changes none; a group's new name, given elsewhere, waits the same way — `notes/plans/vx-1361/ladder-round-3.md`, FOR THE ORCHESTRATOR 2.
+Bug · Confirmed (the group read off screen, the name by reading) · Library & sidebar · **Low** · the new umbrella. Older than the run. *Not on the plan's own list of owed tickets: the third round's fix session met it.*
 
 ## Not new tickets: a line on one that exists
 
@@ -62,7 +78,7 @@ Debt · Confirmed · Tests & tooling · **Low** · seat VX-1216. The nine: `Book
 | The Bookcase's outline lights for a picture it can only refuse, now over rows and headers too | **VX-118** | The publishing run took it into its drops batch (that run's `notes/plans/vx-24/with-the-drags-run.md`, on its own branch). Said on the ticket, it survives if that batch is cut |
 | The Book Panel says the three chapter refusals raw; `ChipRefusals.message`'s comment says "never a raw dump" of a table that ends in one | **VX-1434** | Both are its lines; the sweep pin counts them |
 | A press on a resting window's mode row may answer "The open note changed — that request no longer applies." | **VX-1339** and **VX-1401** | Read in the code, never seen (`notes/plans/vx-1361/batch-6-other-window.md`, FOR THE ORCHESTRATOR 4). Batch 6 also offers a truer title for VX-1339: "A window that is not in front shows Takes in its mode row, and its note reads Untitled for a moment when it comes back" |
-| "No driven drag reaches a sidebar drop" is too wide | **VX-375** | Imports dropped on the column have landed on two walks; what no driven drag has reached is a ROW's drop there |
+| "No driven drag reaches a sidebar drop" is no longer true | **VX-375** | Imports dropped on the column have landed on two walks, and on walk 1 (2026-12-24, 23:22) a driven drag reordered an Open row, down one and up one, with the slower drag form; the app was the one without round 1's fix ⟨the third walk repeats it on the fixed app: what it saw⟩. What the ticket still holds, if anything, is why the quick form of the drag misses |
 | If SwiftUI ever cancels a Canvas drag without its end, the card stays displaced, and its light and chip with it | **VX-38** | A known limit, not seen; no road to it found by reading (`notes/plans/vx-1361/batch-4-grips.md`, FOR THE ORCHESTRATOR 7) |
 
 Done already, so nothing to do: the stepped-back "my order" row's false line, on VX-15; the grips' three roads, on VX-1354.
