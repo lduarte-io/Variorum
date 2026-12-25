@@ -1261,3 +1261,21 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 **Not in this batch:** any rule change; `merge`'s body; the repairs; VX-1407, VX-1436, VX-1437, VX-1440, VX-1279.
 
 **The record:** LIVE STATUS first; each pin's line; the control; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 5 RECORD
+
+**BATCH 5 IS OPEN (2026-12-24).** Started from `ec183b74e`. No revert is applied, no throwaway file is in the tree and nothing is running. Every claim below that a run has not shown is marked PENDING.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | IN PROGRESS |
+| 1a | M1: words the other device typed in a paragraph both hold, uploaded before the put-back, the delete's reply lost (both roads); and the same with the reply heard | NOT STARTED. Expected: reply lost, RED, held under VX-1440; reply heard, green by the review's reading (PENDING) |
+| 1b | m1: one paragraph deleted, put back and deleted again, the other device having typed in it; then ⌥⌘Z | NOT STARTED. Expected RED, held under VX-1436 (PENDING) |
+| 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | NOT STARTED. Expected RED for the stamp, held under VX-1437; the Put back plain (PENDING) |
+| 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | NOT STARTED |
+| 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | NOT STARTED |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
+| 5 | The runs | NOT STARTED |
+| 6 | What is OWED to the orchestrator, listed | NOT STARTED |
