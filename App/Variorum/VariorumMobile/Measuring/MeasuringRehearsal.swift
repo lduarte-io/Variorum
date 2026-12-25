@@ -19,10 +19,18 @@
 //    sheet is this file's and not one of the app's; both are presented in the
 //    app's own window, which is what the mark is above;
 //  · `-MeasuringStop <where>` fires the editor's Debug stop once from the place
-//    named (`StopPlace`) and says, two seconds later, whether the app still runs.
+//    named (`StopPlace`) and says, two seconds later, whether the app still runs;
+//  · `-MeasuringTyped <title>` makes a note of three short paragraphs for a test
+//    runner to type into on the simulator's software keyboard, enters it in the
+//    table of seeded notes, and writes down at the end what the app's own edit
+//    trace held and what the library stored. Two such launches, one with Record on
+//    and one with it off, are the comparison of the editor with and without the
+//    listener;
+//  · `-MeasuringLibraryStands` says that a library stands already. Where none does,
+//    the app ends before it makes one.
 //
-//  All of it waits for the shell, which a library that has just been made never
-//  reaches by itself.
+//  All of it but the last waits for the shell, which a library that has just been
+//  made never reaches by itself.
 //
 
 #if MEASURING_BUILD && targetEnvironment(simulator)
@@ -33,6 +41,7 @@ import Observation
 import SwiftUI
 import UIKit
 import VariorumCore
+import notify
 
 @MainActor
 enum MeasuringRehearsal {
@@ -40,7 +49,10 @@ enum MeasuringRehearsal {
     nonisolated private static let keyboardArgument = "-MeasuringKeyboard"
     nonisolated private static let sheetArgument = "-MeasuringSheet"
     nonisolated private static let stopArgument = "-MeasuringStop"
+    nonisolated private static let typedArgument = "-MeasuringTyped"
+    nonisolated private static let standsArgument = "-MeasuringLibraryStands"
 
+    private static var isFollowing = false
     private static var reachedTheShell = false
 
     // MARK: What the root shows
@@ -48,6 +60,10 @@ enum MeasuringRehearsal {
     /// Says each root as it comes up, and starts what the launch asked for at the first shell. The change callback runs
     /// before the change lands, so the next reading hops onto the main actor and runs after it.
     static func follow(_ bootstrap: AppBootstrap) {
+        if !isFollowing {
+            isFollowing = true
+            endWhereNoLibraryStands()
+        }
         let root = withObservationTracking {
             name(of: bootstrap.state)
         } onChange: {
@@ -57,6 +73,21 @@ enum MeasuringRehearsal {
         guard case .ready(let session) = bootstrap.state, !reachedTheShell else { return }
         reachedTheShell = true
         Task { await rehearse(in: session) }
+    }
+
+    /// A test runner may be recording the screen from before the app is up, so a launch it makes may never make a library:
+    /// a new library's first root is its words card. With no store in its place, the process ends here with a status of
+    /// its own, which is no fault. It is early enough: the bootstrap opens the library from a main-actor task, and none
+    /// can run before the start that called this has returned.
+    private static func endWhereNoLibraryStands() {
+        guard ProcessInfo.processInfo.arguments.contains(standsArgument) else { return }
+        let store = try? AppDatabase.defaultStoreURL(variant: .dev)
+        if let store, FileManager.default.fileExists(atPath: store.path) {
+            MeasuringLog.say("library: one stands here")
+        } else {
+            MeasuringLog.shout("library: none stands here, and this launch may not make one")
+            _exit(EXIT_FAILURE)
+        }
     }
 
     private static func name(of state: AppBootstrap.State) -> String {
@@ -87,6 +118,9 @@ enum MeasuringRehearsal {
             } else {
                 MeasuringLog.say("stop check: no place is called '\(name)'")
             }
+        }
+        if let asked = arguments.firstIndex(of: typedArgument), let title = arguments.dropFirst(asked + 1).first {
+            await makeTheNoteToTypeInto(called: title, in: session)
         }
     }
 
@@ -215,6 +249,89 @@ enum MeasuringRehearsal {
             MeasuringLog.say("note: made")
         } catch {
             MeasuringLog.shout("note: could not be made or read")
+        }
+    }
+
+    // MARK: The note a test runner types into
+
+    /// The words the driver (`MeasuringTypedUITests`) holds the page against before it types.
+    nonisolated private static let typedParagraphs = [
+        "The boat leaves for the island", "A blue door stands open", "Rain fell on the harbour",
+    ]
+    /// The three words the app and the runner say to each other, as the system's own notifications between processes. The
+    /// app does nothing for this comparison between the first and the second, so nothing of it runs while a key is typed.
+    nonisolated private static let readyWord = "io.lduarte.VariorumMeasuring.typed.ready"
+    nonisolated private static let writeWord = "io.lduarte.VariorumMeasuring.typed.write"
+    nonisolated private static let writtenWord = "io.lduarte.VariorumMeasuring.typed.written"
+
+    private static var writeToken: Int32 = 0
+
+    private static var typedFile: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("measuring-typed.txt")
+    }
+
+    /// Every launch makes its own, so each run types into a note of the same words that nobody has typed into. The runner
+    /// opens no note before it hears "ready", so the table knows this one before a page of it can be attached.
+    private static func makeTheNoteToTypeInto(called title: String, in session: AppSession) async {
+        putTheHardwareKeyboardAway()
+        try? FileManager.default.removeItem(at: typedFile)
+        do {
+            let postID = try await session.runner.run { _ in
+                let quiet = Operations(undoStack: nil)
+                let note = try quiet.createPost(title: title, profile: .generic)
+                for paragraph in typedParagraphs { try quiet.newBlock(in: note.id, text: paragraph) }
+                return note.id
+            }
+            MeasuringRecord.shared.seeds.add(MeasuringSeededNote(row: "typed", marker: title), postID: postID)
+            let listening = notify_register_dispatch(writeWord, &writeToken, DispatchQueue.main) { _ in
+                MainActor.assumeIsolated {
+                    _ = Task { await writeDownWhatWasTyped(into: postID, called: title, in: session) }
+                }
+            }
+            guard listening == UInt32(NOTIFY_STATUS_OK) else {
+                MeasuringLog.shout("typed: the runner's word cannot be heard")
+                return
+            }
+            MeasuringLog.say(
+                "typed: the note is made and in the table; the edit trace is armed \(MobileEditTrace.isArmed); Record is on "
+                    + "\(MeasuringRecord.shared.isOn)")
+            notify_post(readyWord)
+        } catch {
+            MeasuringLog.shout("typed: the note could not be made")
+        }
+    }
+
+    /// After the note was left: the edit trace's own counters and event lines as its readout has them, each event's bare
+    /// numbers beside it (the readout leaves some out), and the note's blocks read fresh. Below the launch's own part no
+    /// line holds a time or an id, so two launches can be compared line for line.
+    private static func writeDownWhatWasTyped(into postID: String, called title: String, in session: AppSession) async {
+        var lines = [
+            "== the launch ==", "note \(title)", "Record on \(MeasuringRecord.shared.isOn)",
+            "edit trace armed \(MobileEditTrace.isArmed)", "== the edit trace's counters ==",
+        ]
+        lines += MobileEditTrace.headline().split(separator: "\n").map(String.init)
+        lines.append("== the edit trace's events, oldest first ==")
+        lines += MobileEditTrace.events.map { event in
+            let numbers = [
+                event.location, event.length, event.value, event.consultsBefore, Int(event.flags.rawValue),
+                event.changedLocation, event.changedLength,
+            ]
+            return "\(MobileEditTrace.line(for: event)) | \(event.kind) \(numbers.map(String.init).joined(separator: " "))"
+        }
+        lines.append("== the note as it is stored ==")
+        do {
+            let blocks = try await session.database.read { db in try Queries.renderPost(db, containerID: postID) }
+            lines += blocks.enumerated().map { n, block in
+                "block \(n + 1), takes \(block.liveVariantCount), \(((block.text ?? "") as NSString).length) long: "
+                    + (block.text ?? "").debugDescription
+            }
+            lines.append("== end ==")
+            try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: typedFile, options: .atomic)
+            MeasuringLog.say("typed: written, \(MobileEditTrace.events.count) events and \(blocks.count) blocks")
+            notify_post(writtenWord)
+        } catch {
+            MeasuringLog.shout("typed: what was typed could not be read or written")
         }
     }
 

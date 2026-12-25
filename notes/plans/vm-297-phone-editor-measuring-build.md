@@ -2792,7 +2792,15 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 
 #### Session B1c, the builder's record
 
-(Opened by the builder at its first commit.)
+**Not done, first:** nothing of this session is compiled and nothing has run. It is in its writing turn (D-33).
+
+**The pieces** (the brief's numbers)
+
+- 1, the note: WRITTEN (2026-12-25 13:01). `MeasuringRehearsal.swift`, a launch argument, `-MeasuringTyped <title>`: a note by that title of three short made-up paragraphs, made by the app's own operations and entered in the table of seeded notes before a test runner is told that it may open anything.
+- 2, the edit trace: WRITTEN in part. Switched on by the app's own stored answer handed over at the launch (`-VariorumMobileEditTraceArmed YES`), so it stands from the first key, needs no line of code and is not kept after the launch. What it held, and the stored note, are written to a file when the runner asks.
+- 3, the script: IN PROGRESS, the driver in `VariorumMobileUITests/`.
+- 4, the two runs, and 5, the comparison: NOT STARTED (the turn's script).
+- 6, what the record says of a typed key: read after the turn.
 
 ### Unit B, session B1d — the brief, a DRAFT: the editor's and the library's side of the record
 
@@ -2887,3 +2895,4 @@ The turn ran on `b-phone-measure` alone, 11:40:10 to 11:52:10 by the stage claim
 - 2026-12-25 11:59 — the mend is made in two test files, with its control, and read by the orchestrator (D-34); not built: the rebuild waits for the end of the stage coordinator's quiet stretch, then a short hosted turn of the four small suites.
 - 2026-12-25 12:35 — session B1b CLOSED: the short turn green ("Test run with 23 tests in 4 suites passed after 5.217 seconds."), its closing report read and accepted (D-35). The third orchestrator hands the seat over at this seam; session B1c, the typed comparison, is the next seat's to start.
 - 2026-12-25 12:54 — a fourth orchestrator holds the seat since 12:51, the state verified and its reading recorded (D-36). FOR A LATER READER corrected in two places (the text side of the record is built; the stop's second layer is shown for both of its cases). Session B1c's brief read against section 8 and the first-launch rule and corrected in three places; the stage coordinator's terms as restated recorded; the UI-test scheme checked. Session B1c's builder is started next and writes first; its build has the stage coordinator's go-on.
+- 2026-12-25 13:01 — session B1c's builder at work: its reading done, piece 1 and the writing-out of piece 2 written in the rehearsal file (simulator only). Nothing compiled.
