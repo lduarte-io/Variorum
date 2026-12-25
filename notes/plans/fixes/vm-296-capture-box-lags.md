@@ -1090,6 +1090,61 @@ change makes an existing comment in a touched file false, correct it in place.
 **Report back (stop 1) with:** the proposal's six parts in short, its commit, and every place where you would
 rather have a ruling than choose.
 
+**The architect's rulings on Unit F's proposal (2026-12-24, before its build).** The proposal is §10.10's "The
+design, proposed" (`be3f04fc7`), read whole against the shelf's rule, the box's face and the shell's band. Its
+trace is accepted as the mechanism: the caret's split against the whole page, animated, and the keyboard's split
+landing on it unanimated, which draws the frame at a height below zero for half the motion; the worked-out tops
+agree with the measured ones to a fifth of a point. Each ruling below binds the build.
+
+1. **The design: ACCEPTED.** The box stays one line until the room under it has changed and stood still, then opens
+   once in that room, about a foot that does not move; the shelf listens to no keyboard notice; no line of the
+   shell's; the model untouched; the settled numbers today's. It keeps her one-line-at-rest ruling and R27 as they
+   are, and it is the one design weighed that never hands the box a height it will not keep.
+2. **Ride, not cut: RULED, PROVISIONAL (P-296-F1).** Her answer's words are "one clean motion". The cut moves a
+   one-line box 294 pt between two pictures to dodge a strip that is the shell's, and the shell is outside her
+   answer. So the box rides. What is then still wrong on screen because of the shell (the strip standing early,
+   the hint behind it for a picture or two, the bar's words rising without their ground) is not mended and not
+   hidden: the recorded tap's frames show it, and it is put to her with them. **Stop and show** if the recorded tap
+   has the frame, the hint and the caret parting while they ride.
+3. **With no software keyboard: the backstop alone, PROVISIONAL (P-296-F2).** One rule and no listener. Its cost is
+   said plainly wherever the fix is described: with a hardware keyboard attached the box opens half a second after
+   the tap, where today it opens at once. The other arm, one keyboard notice as a signal, stays written down as the
+   alternative; it is hers to ask for.
+4. **The two numbers, 30 ms and 500 ms: PROVISIONAL (P-296-F3).** They live in `MobileShelfLayout` as named
+   constants with what each was read from (the caret comes before the room is taken by 55 ms on a later tap, 116 to
+   199 as a launch's or a boot's first), and the pure rule that picks between them is tested by itself. A tap whose
+   room is taken later than the backstop opens as today does: that fallback is said in the closeout, not hidden.
+5. **How the shelf takes its time.** The wait is a side effect on a clock, so it goes the way the box's own mint
+   clock already takes its time in `MobileQuickNoteModel` (an injected clock if that is its road, so the new
+   hosted suite does not sleep on the wall clock). Name the road you found in the closeout. No new dependency.
+6. **The pin's home: ACCEPTED as proposed.** `MobileCaptureBoxRiseUITests`, a class of its own on the real
+   keyboard, is the pin: after the caret no height above the one it settles at and none below the one before it;
+   red on today's tree by the lines on file. Beside it, on both trees, her words and the caret's place unchanged.
+   The self-failing hosted suite `MobileCaptureBoxTapTests` comes off the branch (ledger row 11), and a small hosted
+   suite over the shelf alone takes its place, not gated, holding the same rule in ordinary runs. **That hosted
+   suite is to be red on today's tree too** (the caret taken by the model, the window made shorter by hand: today's
+   split hands the whole page's height first), and its revert is run headless before the stage turn if a build
+   place allows, otherwise in the turn.
+7. **Every input that can move the box, enumerated** (the constitution's sweep rule, §13): a table in the closeout,
+   one row an input, saying what the box does and whether the hosted suite holds it or why it is safe: the caret
+   taken and dropped (by her, by the model, by a page change); the room shrinking and growing while the box is open
+   (a taller or shorter keyboard, the floor's mend after a note's keyboard); the text size changing; the number of
+   books changing; Reduce Motion on; a sheet over the shelf; the app leaving the foreground with the box open.
+8. **The existing pins by the clock.** They are not touched. If one goes red or passes only sometimes, stop and say
+   which; the margin under the backstop is the first suspect and the remedy is a ruling, not an edit.
+9. **For QUESTIONS at the merge:** P-296-F1 to F3 above, each with its other arm, in the record's own words.
+
+**The build is a fresh session.** The proposing session ended its turn near its context's limit, so stops 2 and 3
+are a fresh implementer's, briefed by this section, §10.10 and nothing else. It reads this brief's list first.
+**Builds:** the stage holder's word of 2026-12-24 evening: no place is needed for the two `build-for-testing`
+runs; count the builds running on the machine before each start (`pgrep -fl xcodebuild`) and start only when two
+or fewer are running, waiting in the foreground otherwise; Debug only, `nice -n 10`, `-jobs 4`, one at a time, into
+`DerivedData/vm-296-s`, no new folder; below 25 GB free nothing builds. The orchestrator tells the stage holder
+when the builds start and end. **The simulator turn** (stop 3) is 25 minutes under the claim `vm-296-capture`, this
+run's device by its id only; the recorded tap comes from the simulator's own recording, never from the Mac's
+screen; a run that shows 0 executed gets one fresh boot and one retry, then stops. Write the turn's commands for a
+runner who has read only this section and yours.
+
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
 - **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
