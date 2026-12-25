@@ -6704,6 +6704,94 @@ each run its own result line and `hosted-run`'s verdict, word for word; each tes
 line whole; any failure first; any run not run; your commit. "Run" and "recorded" are the words for what you did:
 "tested" is the orchestrator's word once it has read the lines.
 
+#### Turn 2's readings (2026-12-25)
+
+**The last run of the turn, the speed leg, is RED: one test of 13 failed.** It was the last run, so no run was left unstarted, and none was run a second time. The four UI runs before it are GREEN by the tool.
+
+**The turn.** The claim `vm-296-capture` was given as held from 08:31:14 for 40 minutes, to end at 09:11:14. The device: `<simulator-udid>`, iOS 27.0. The tip: `9af7a9692`, the tree clean in all five
+metas, with no other build and no Variorum instance at any run's start. The boot began at 08:31:29 and the settle ended at 08:36:38; the daemon was not running when it was booted out ("Boot-out failed: 3: No such process").
+The device was shut down and the claim released by 09:03:41.
+
+| Run | Start | End | Load before it (1, 5 and 15 minutes) | Minutes left at the start |
+|---|---|---|---|---|
+| `gate-ui-rise` | 08:36:41 | 08:40:03 | 3.26 11.40 11.07 | 34 |
+| `gate-ui-tap` | 08:40:10 | 08:48:55 | 2.25 7.24 9.40 | 31 |
+| `gate-ui-open` | 08:49:04 | 08:55:31 | 1.89 3.30 6.20 | 22 |
+| `gate-ui-launch` | 08:55:38 | 09:01:09 | 2.73 2.70 4.83 | 15 |
+| `gate-speed` | 09:01:14 | 09:03:34 | 2.84 2.41 3.97 | 10 |
+
+**Each run's own result line and `hosted-run`'s verdict:**
+
+| Run | Its own line | The verdict |
+|---|---|---|
+| `gate-ui-rise` | "Executed 3 tests, with 0 failures (0 unexpected) in 191.866 (191.881) seconds" | "VERDICT: GREEN (0) - 3 test(s) executed over 1 run(s)" |
+| `gate-ui-tap` | "Executed 2 tests, with 0 failures (0 unexpected) in 519.490 (519.500) seconds" | "VERDICT: GREEN (0) - 2 test(s) executed over 1 run(s)" |
+| `gate-ui-open` | "Executed 1 test, with 0 failures (0 unexpected) in 380.903 (380.911) seconds" | "VERDICT: GREEN (0) - 1 test(s) executed over 1 run(s)" |
+| `gate-ui-launch` | "Executed 1 test, with 0 failures (0 unexpected) in 323.644 (323.650) seconds" | "VERDICT: GREEN (0) - 1 test(s) executed over 1 run(s)" |
+| `gate-speed` | "Test run with 13 tests in 1 suite failed after 135.534 seconds with 1 issue." | "VERDICT: RED (1) - 13 test(s) executed over 1 run(s)" |
+
+Every command ended by itself: exit 0 for the four UI runs, 65 for the speed leg. No restart in any. New crash reports: 2 since the first run's start, the one its meta names being `AppIntentsLiveEntityService` (08:36:48); 0 in the other four.
+
+**The failure, whole** (`gate-speed`; the test's lines on the Library's row above it, then its own words):
+
+```
+VM64-PERF|shell-library-open-to-screen-short|n=5|median=48.25|min=31.73|max=59.87|ms
+VM64-PERF|shell-library-editor-builds-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-short|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-open-to-screen-100k|n=5|median=362.43|min=351.64|max=370.48|ms
+VM64-PERF|shell-library-editor-builds-per-open-100k|n=5|median=1|min=1|max=1|count
+VM64-PERF|shell-library-note-reads-per-open-100k|n=5|median=2|min=1|max=2|count
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() recorded an issue at MobileHerPathsPerfTests.swift:732:17: Expectation failed: reads.allSatisfy { $0 == 1 }
+↳ VM-69 (100k): a Library row's open reads the note ONCE — read [1.0, 2.0, 2.0, 2.0, 2.0]
+↳ reads.allSatisfy { $0 == 1 } → <not evaluated>
+✘ Test aLibraryRowOpensItsNoteThroughTheShellsPush() failed after 21.587 seconds with 1 issue.
+```
+
+**Test by test, the UI runs** (`VariorumMobileUITests`):
+
+| Class | Test | |
+|---|---|---|
+| `MobileCaptureBoxRiseUITests` | `testHerWordsAndTheCaretStandThroughARise` | passed (56.767 seconds) |
+| `MobileCaptureBoxRiseUITests` | `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | passed (78.087 seconds) |
+| `MobileCaptureBoxRiseUITests` | `testTheBoxOpensOnceAfterANotesKeyboard` | passed (57.012 seconds) |
+| `MobileCaptureBoxTapUITests` | `testWhatATapSetsOff` | passed (326.486 seconds) |
+| `MobileLibrarySearchTapUITests` | `testWhatATapOnTheSearchSetsOff` | passed (193.004 seconds) |
+| `MobileCaptureBoxOpenUITests` | `testWhatAnOpenSetsOff` | passed (380.903 seconds) |
+| `MobileLaunchFirstKeyboardUITests` | `testALaunchsFirstKeyboard` | passed (323.644 seconds) |
+
+No line of the four logs says THE RISE, THE WAY BACK, INCONCLUSIVE or PREMISE.
+
+**Test by test, the speed leg** (`MobileHerPathsPerfTests`): 12 passed, 1 failed, 0 skipped.
+
+| Test | |
+|---|---|
+| `aNoteOpensOnTheRealScreenWithItsLiveUpdatesStarted` | passed after 13.383 seconds |
+| `theCaptureBoxOpensItsNoteThroughTheShellsPush` | passed after 20.133 seconds |
+| `aLibraryRowOpensItsNoteThroughTheShellsPush` | **failed after 21.587 seconds with 1 issue** |
+| `typingInTheBoxWakesTheOffScreenLibrary` | passed after 18.772 seconds |
+| `typingInANoteOpenedFromTheLibraryLeavesTheLibraryAlone` | passed after 13.296 seconds |
+| `ownerAdoptionWithNothingToAdoptIsMeasuredAtFixtureScale` | passed after 0.175 seconds |
+| `leavingAnEditedNoteCountsItsSavepointAttempts` | passed after 4.490 seconds |
+| `backgroundingWithAnEditedNoteOpenCountsItsSavepointAttempts` | passed after 8.161 seconds |
+| `lockingWithAnEditedNoteOpenCountsItsSavepointAttempts` | passed after 2.911 seconds |
+| `leavingTheHundredKNoteHoldsTheRunnerOnlyForWhatItOwes` | passed after 10.805 seconds |
+| `theBoxsFirstSaveAfterLeavingTheHundredKNote` | passed after 5.795 seconds |
+| `theAutosaveRegistryAcrossOpensAndCloses` | passed after 0.772 seconds |
+| `oneTypingPauseInTheHundredKNoteIsMeasured` | passed after 15.243 seconds |
+
+**The mend's line, whole, and the heights printed beside it** (`gate-ui-rise`):
+
+```
+VM296-TAP|ui|after-note|the shell's mend|NOT SEEN: the system gave the page the keyboard's whole room|the pages were given 484, 484, 484; on the ordinary rise 484, 484, 484|the keyboard's top 546; 546|the box settles at 248; 248
+VM296-TAP|ui|ordinary|heights|tap=1|84, 84, 248, 248, 248|settles at 248
+VM296-TAP|ui|ordinary-back|heights|tap=1|248, 84, 84, 84, 84|settles at 84
+VM296-TAP|ui|after-note|heights|tap=1|84, 84, 84, 84, 248|settles at 248
+```
+
+**Done otherwise than part B's text:** the waits were calls of under three minutes, not nine, since the shell here moves a longer call to the background; the first run's wait was moved so, and its result was read from a new call. No run was touched by it.
+
+**The folders,** untracked, under `App/Variorum/DerivedData/vm-296-s-evidence/`: `gate-ui-rise`, `gate-ui-tap`, `gate-ui-open`, `gate-ui-launch`, `gate-speed`, each with its `console.log`, `meta.txt`, `result.xcresult` and `result.txt`.
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
