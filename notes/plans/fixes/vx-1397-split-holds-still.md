@@ -402,6 +402,24 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 
 **Your record:** under `### Batch U1b`, a heading "Third turn" with its own LIVE STATUS from your first commit: per red, the mechanism, app or pin, the fix and its pin, or what could not be settled. END YOUR TURN with `READY-3: …` (the products' hashes, the prediction for every part, the reverts' named reds), with `DIAGNOSTIC: …` (item 5), or with a STOP and its reason.
 
+## Batch U1b, fourth turn — the old pin's deletion and the second half of the reverts (a fresh `opus-implementer`; narrow; written 2026-12-25, 04:41, before the fixed tree's runs; it starts only on the orchestrator's message, which says what those runs showed)
+
+**You continue a batch three implementers built; none can be resumed.** No design latitude: the three pieces below and nothing else; whatever else you find, you report. You change no line of the app.
+
+**Read first:** CLAUDE.md and its loaded canon; `notes/SessionResiliencyProtocol.md`; in this file "Cast and reading", "Checkpoint rules", "Environment traps", "Batch U1b, third turn" with its added paragraph, `### Batch U1b` from "The reverts, named before any of them starts" to the end of "Third turn", and "THE ARCHITECT'S RULING on batch U1b's first report", item 1; in `notes/plans/fixes/vx-1397-orchestrator-look.md`, sections 26 and 27 and every later section (the fixed tree's runs). `notes/TEXTKIT2_NOTES.md` is not needed for this turn: it edits one test file and builds.
+
+**The work, in this order:**
+
+1. **The old pin goes, on one condition.** Only if the orchestrator's start message says that `red-park-unspent` showed the replacement `SplitWaitingPlaceTests.aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` RED (condition (ii) of the ruling's item 1): delete the test `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`, and what only it used. The suite's other tests are not touched; a comment that points at the deleted test is corrected in place. A commit of its own, whose message says why (its road is gone: a change of pane no longer unmounts a note's detail in the key window; its claim is held by the replacement, green on the fixed tree and red under `park-unspent`). If the start message does not say so, skip this piece and say that you did.
+2. **The final tree's clean product, `clean-4`:** built from the committed tree after piece 1 and set aside by a clone of `Build/Products` alone. Show by `git diff 34b51f47e..HEAD -- App Sources` that nothing but that test's deletion separates it from `clean-3`'s tree, and quote the answer in your record.
+3. **The second half of the reverts, on that tree:** `find-gate`, `place-write`, `place-takes`, `place-read`, `place-blocks`, `rules-1`, `rules-2` (`notes/plans/vx-1397/u1b-reverts.py.txt` makes each edit), each named in your record before it starts, built once, set aside under its name, and undone before the next. Before the first clone, delete `park-unspent-2`, `flip-off-3` and `ring-forgotten`, and ONLY if the start message says each has run and is read. `clean-2` and `clean-3` are deleted by nobody but the orchestrator. Read `df -g /` before EACH clone: under 35 GB free, make no folder, stop and say so. The run lines for `clean-4` (the same-tree clean run: `WaitingGuardTests`, `WaitingBoardDropTests`, `PanePressTests`, `PaneHeaderSignTests`, `ShellLandingMountTests`) and for the seven reverts go at the runner's head, with what each must turn red and what must stay green (the first turn's table; `place-takes` now turns the Takes case red ALONE, since the Lenses case is gone).
+
+**Builds:** Debug `build-for-testing` only, from `App/Variorum/`, into `App/Variorum/DerivedData/vx1397` and nowhere else, `nice -n 10 xcodebuild … -jobs 4`, one of yours at a time, under the terms in the orchestrator's start message (the count at which a build may start; none in the ten minutes before a quiet stretch or during one). No Release build, no clone of a whole DerivedData folder. Nothing is launched and no test runs in your turn: you hold no stage claim.
+
+**Fences and rules:** as the third turn's brief has them. Beside you the orchestrator commits only `vx-1397-orchestrator-look.md` and `vx-1397-orchestrator-handoff.md`, by path.
+
+**Your record:** under `### Batch U1b`, a heading "Fourth turn" with its own LIVE STATUS from your first commit. END YOUR TURN with `READY-4: …` (which pieces were done, the products' hashes, each run line with its named reds), or with a STOP and its reason.
+
 ## Sitting records
 
 *(Her rulings land here the turn she gives them, in her words.)*
