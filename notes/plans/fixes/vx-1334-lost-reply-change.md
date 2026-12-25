@@ -1836,3 +1836,34 @@ comment-only: YES — 22 changed Swift file(s), each identical with comments str
 - **`Sync/Repairs.swift` and `Sync/SyncScheduler.swift` keep ladder ids and dates in other comments** (13 lines and 4), and `SyncTransport.swift`, `TagFold.swift`, `ApplyProfile.swift` and `OwnerIdentity.swift` some phase or batch ids. Only one comment of each was in this batch.
 - **`MigrationTests/everySyncedTableCarriesSyncVersionDefaultZero`** checks four local-only tables by a hand list in code; the comment now sends the reader to `SyncSchemaTests`, which walks the whole set.
 - No comment was left because its truth could not be settled.
+
+#### BATCH 8 — the orchestrator's verification, and THE ARCHITECT'S RULING: the pass is narrowed (2026-12-25 00:34)
+
+**Verified, not trusted:** the tree clean and pushed at `f6e3b6491`; `Tools/comment-only --base ec06570e2 Sources App Tests`, run by the orchestrator: "comment-only: YES — 22 changed Swift file(s), each identical with comments stripped". The builder's filter run: "Test run with 55 tests in 7 suites passed after 2.652 seconds with 116 known issues."
+
+**Read line by line by the orchestrator, and found true:** the pass's changes in `Sync/Merge.swift`, `Sync/Repairs.swift` (B1), `Sync/SyncScheduler.swift`, `Sync/SyncTransport.swift`, `Sync/TagFold.swift`, `Sync/ApplyProfile.swift` and `Operations/OwnerIdentity.swift`, with the names they rely on checked in the code (`meetServerRow`, `textIsTheOnlyDivergence`, the per-transaction `provisionalTagIDs`). **NOT read by anyone but the builder:** `Sync/SyncEngine.swift`, `Sync/SyncSchema.swift`, `Sync/PurgeFamily.swift`, the four `Persistence` files (`Migrations.swift` alone 1,125 changed lines: every migration's comment rewritten), `App/Variorum/Shared/SyncSession.swift` and the seven test files.
+
+**The ruling.** The pass as built is 4,694 diff lines (1,124 in, 1,581 out). Most of it rewrites comments this effort neither wrote nor made untrue. The ladder is closed, so no review round reads a comment pass: its only check is one line-by-line read, and a read of that size cannot be done with care beside the gate and the closeout. A comment nobody has checked is worse than a comment known to be old, and a migration's comment is where a wrong sentence costs most. **So the pass is NARROWED to this effort's own duty, and BATCH 9 builds the narrowing:**
+
+- **(a) KEPT: a comment change on a line this effort itself added or changed** (the lines `git diff -U0 origin/main ec06570e2` shows as added). Its own comments leave clean by the comment rule.
+- **(b) KEPT: a correction of a sentence this effort made untrue,** wherever it stands: the three named in BATCH 8's brief (for `StorePlaintextExport.swift`, the named stale sentences of the type's doc only) and what deliverable 3's grep found (`SyncTransport.swift`, `TagFold.swift`, `ApplyProfile.swift`, `OwnerIdentity.swift`, `StoreRestoreDrillTests.swift`, and any other the BATCH 8 RECORD lists under that grep).
+- **RESTORED to `ec06570e2`'s text, byte for byte: every other comment the pass changed,** the rewrite of `merge`'s ride comment among them (read and found faithful, but older than this effort and not made untrue by it).
+
+Nothing is thrown away: the wide pass stays in this branch's history (`5575e7b55`..`712e4a52b`), and the wider sweep of these files' older comments becomes a ticket for the comment rule's own run, with a review of its own, minted at the closeout and named in the handoff. **This narrows the closeout's final comment pass as the phase skill words it** ("the touched files' comments are reduced to what is necessary"): it is said to the author as a decision made for her, in the handoff's checklist.
+
+### BATCH 9 — the comment pass narrowed (a fresh `opus-implementer`; comments only; read WHOLE by the orchestrator)
+
+**What it is.** Mechanical: bring the 22 files BATCH 8 changed to the state the ruling above describes. No new wording is written here, with one exception: where a kept change and a restored one meet inside one comment block and the block would not read as whole sentences, restore the WHOLE block to `ec06570e2` and list it in the record (do not write a third wording).
+
+**Required reading:** `CLAUDE.md` ("Comments in code (VX-1141)") · `notes/SessionResiliencyProtocol.md` · this file's section 6, "THE SECOND LEAD" (the terms for builds and tests), BATCH 8's brief, the BATCH 8 RECORD whole, and the ruling above · `Tools/comment-only --help`. `notes/SyncSpec.md` §3 to §7 for rule (b)'s judgement.
+
+**Deliverables, each its own commit, pushed; open `#### BATCH 9 RECORD` under this brief FIRST with a LIVE STATUS table (append only) and the commit you started from.**
+
+1. **Per file, the narrowed state.** For each of the 22 files of `git diff --name-only ec06570e2 f6e3b6491 -- Sources App Tests`: take the pass's hunks (`git diff -U0 ec06570e2 f6e3b6491 -- <file>`) and this effort's own lines (`git diff -U0 origin/main ec06570e2 -- <file>`, the added side, in `ec06570e2`'s numbering). Keep a hunk under (a) when every line it changes is one of the effort's own; keep it under (b) when it corrects a sentence this effort made untrue; split a hunk by line where it holds both kinds; restore everything else from `git show ec06570e2:<file>`. A file new with this effort is its own throughout.
+2. **The proof, twice:** `Tools/comment-only --base ec06570e2 Sources App Tests` says comments only for every changed file (paste it); and a table in the record, one row per kept hunk: file, the line range in `ec06570e2`, (a) or (b), and for (b) the sentence that was untrue in six words. Give the totals: hunks kept, hunks restored, the narrowed diff's line count (`git diff -U0 ec06570e2 HEAD -- Sources App Tests | wc -l`).
+3. **Runs,** under section 6 and "THE SECOND LEAD" (count the machine's builds before each start; before your FIRST build also check that the orchestrator's app rebuild is over: `ps -axo command | grep -c '[D]erivedData/vx-1334'` reads 0; nothing started after 2:45; stop by your own pid at the orchestrator's word): `nice -n 10 swift build --build-tests -j 4`; `nice -n 10 swift test -j 4 --filter "LostReply|SentRowsTests|EchoCheckTests"` without `--skip-build` (expected "55 tests in 7 suites", "116 known issues"); and the core suites that read source text, as BATCH 8 ran them. No `xcodebuild`.
+
+**Not in this batch:** any line of code; any new comment wording; anything under `notes/` but this batch's record; a history rewrite (the narrowing is new commits on top; never a reset, a revert of pushed commits by rewriting, or a force-push).
+
+**The record:** LIVE STATUS; the table; the tool's output; the run lines; the blocks restored whole because a split would not read; anything found outside. Your final message is a short summary pointing at the record, with the tip you pushed and the narrowed diff's line count. **The environment traps: this file's section 6, binding verbatim.**
+
