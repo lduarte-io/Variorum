@@ -6512,6 +6512,18 @@ the console log were read by the orchestrator itself, and its own count of the l
    `App/Variorum/DerivedData/vm-296-evidence/` at the close and stays until that ticket closes
    (`notes/KnownFlakes.md`, "Where a kept red log lives").
 
+**The stage holder's word on it (2026-12-25, recorded 07:59).** The turn stands and no second whole run is asked
+for. It read the console log itself: the run's own line; 1346 lines of single tests passed under 1344 distinct
+names, the two doubled ones as named above; no test and no suite failed; 13 skipped, all of the gated speed
+suite; no restart and no new crash report. **The gate line quotes both and hides neither:** the run's own line,
+then the tool's verdict as run, ZERO EXECUTED (2) at 1344 of 1346, with its reason (the hang after the verdict,
+the bundle never finished, two tests of one name counted as one) and the count from the log (1346 passed, 0
+failed, 13 skipped). The second reading at 1344 is an explanation and never the gate's verdict. A sighting line
+goes on VX-1313 the same day with the sample's path; the evidence folder is kept until that ticket closes; the
+ticket for the count is filed now and not at the close, so that another run's gate can cite it. For turn 2: 40
+minutes at about 9:10, the speed leg at its end on the same device, nothing building beside it; a red or a crash
+ends the turn, a hang after a green line of the run's own does not.
+
 ### 10.29 The merge gate, turn 2 — this run's UI classes, then the speed leg: the runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
 **You are the runner of the second turn of the merge gate of the run VM-296.** One session. Work only in
@@ -6631,16 +6643,21 @@ xcrun simctl shutdown "$UDID"
 resumes you. No run takes `--claim`: a stage act follows each, so the release is step 7's. A run is started only when the one before it has written its `result.txt`.
 
 **Halts.** An outcome is never a reason for a second run.
-- **A verdict other than GREEN never ends the turn** (turn 1's lesson): record it and go on to the next step whose
-  minutes are there.
-- **"ZERO EXECUTED (2)":** read that folder's `result.txt` first. If it quotes a result line of the run and the
-  count is only short of the one asked for, it is a matter of counting: go on. If no test started at all: one
-  fresh boot (shut down, step 1 again) and that one run once more, into the same folder's name with `-2` added,
-  only if the minutes left cover the settle and the run; otherwise go on. Once in the turn, not once a run.
+- **"RED (1)" or "HOST CRASH (3)" ends the turn** (the stage holder's word of 2026-12-25): record it, start no
+  further run, shut down, release, and report it first. A failure that says PREMISE or INCONCLUSIVE is still RED
+  by the tool and ends the turn the same way.
+- **A hang after a green line of the run's own does not end it** (turn 1's lesson). If a verdict is not GREEN,
+  read that folder's `result.txt` first: where it quotes the run's own result line and that line says the run
+  passed ("Executed N tests, with 0 failures", or for the speed leg "Test run with 13 tests in 1 suite passed"),
+  and the verdict is short only by the tool's own count, record it and go on to the next step.
+- **"ZERO EXECUTED (2)" with no test started at all:** one fresh boot (shut down, step 1 again) and that one run
+  once more, into the same folder's name with `-2` added, only if the minutes left cover the settle and the run;
+  otherwise go on. Once in the turn, not once a run.
 - **A step whose minutes are not there:** do not start it; try the next shorter one, then step 7, and name every
   run that did not run. It
   then needs a short place of its own, which the orchestrator asks for.
 - **"PREMISE" or "INCONCLUSIVE" in a failure:** that test gave no verdict. As read, word for word; not run again.
+  The turn ends with it, as the first bullet says.
 - **"THE RISE", "THE WAY BACK" or "THE RISE AFTER A NOTE'S KEYBOARD":** red by the rule. First in the report.
 - **Any refusal by `hosted-run` before a run starts (exit 70 to 73):** its words whole; correct nothing beyond a
   mistyped path; shut down, release, report.
