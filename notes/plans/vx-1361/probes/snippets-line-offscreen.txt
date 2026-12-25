@@ -1,0 +1,140 @@
+VX-1361, walk 1's finding on the Snippets line, a throwaway probe kept as text: the questions of SnippetsDropTests' three newest pins, read
+off screen, on the code before the fix and on the fixed build.
+
+It makes no window, posts no event and touches no pasteboard; its stores are in memory. It is not a test run and not the pins' own bodies:
+the page is not mounted. Its model is started as the page starts it (`area.start()`), and an item provider is handed to the import with the
+page's own arguments, where the pins drive the real targets. The undo is the app's own door (`ShellActions.structuralUndo`), and the line is
+the page's own rule (`BlocksAreaView.messageLine`); in the library of 4eb75e436 that rule is private, so the program for it holds a copy.
+build.sh is the one in bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b".
+
+What it answered (2026-12-24, macOS 27.0.1):
+- 23:52, the library built from 4eb75e436 (this finding's old code), three times over:
+    undoingTheDropTakesItsWordsOffTheLine RED, 1 issue: "with the snippet gone the line says: Added to scraps."
+    whatLandedPassesAsAReceiptDoes RED, 1 issue: "past the clock the line says: Added to scraps."
+    whatDidNotLandStands green
+- 23:57, the build from 0f2f86d24 (the fix in it), ten times over: all three green, 230 questions; in every one of the ten the line had
+  gone by the first look after the undo's door closed, so the bounded wait after it did nothing.
+- 23:59, the same build: SnippetsGroupDoorsTests' own four bodies (they make no window), all green: the receipts of the page's other acts
+  are as they were.
+"windows: 0" at the end of each. No preference file was left.
+
+=== Seed.swift
+import Foundation
+struct Seeded: RandomNumberGenerator { var s: UInt64 = 1358; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s } }
+
+=== Main.swift (the fixed build)
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import UniformTypeIdentifiers
+import VariorumCore
+@testable import Variorum
+
+// The three pins' questions with no window: the page's model started as the
+// page starts it, the drop handed to the import as the page hands it.
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+@MainActor func check(_ ok: Bool, _ what: @autoclosure () -> String) {
+    asked += 1
+    if !ok { bad += 1; print("   ISSUE \(what())") }
+}
+@MainActor func wait(_ seconds: Double, _ done: () -> Bool) async -> Bool {
+    let end = Date().addingTimeInterval(seconds)
+    while Date() < end { if done() { return true }; try? await Task.sleep(for: .milliseconds(5)) }
+    return done()
+}
+@MainActor struct Page {
+    let session: AppSession; let area: SnippetsAreaModel; let cards: PoolViewModel; let importer: ImportModel; let group: String
+    var line: (words: String, refusing: Bool)? { BlocksAreaView(session: session, model: cards, area: area) { _ in }.messageLine(area) }
+    func drop(_ item: NSItemProvider) {
+        _ = importer.handleDrop([item], into: .pool(group, named: "scraps"), saying: area.say)
+    }
+    func undo() async {
+        ShellActions(session: session, shell: ShellRouter()).structuralUndo { _ in true }
+        check(await wait(20) { !session.structuralUndoDoorInFlight }, "the undo is over")
+    }
+    func standing() async throws -> [String] {
+        try await session.database.read { try String.fetchAll($0, sql: "SELECT working_text FROM variant WHERE deleted_at IS NULL") }
+    }
+}
+@MainActor func withPage(_ name: String, _ body: @MainActor (Page) async throws -> Void) async throws {
+    let was = bad
+    let db = try AppDatabase.inMemory()
+    try await withDependencies {
+        $0.database = db
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(Seeded())
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        session.status.dismissAfter = .seconds(600)
+        let pool = try session.operations.createPool(title: "scraps")
+        let area = SnippetsAreaModel(session: session)
+        let started = Task { await area.start() }
+        defer { started.cancel() }
+        check(await wait(10) { area.pools.count == 1 }, "the page has its group")
+        try await body(Page(session: session, area: area, cards: PoolViewModel(session: session), importer: ImportModel(session: session), group: pool.id))
+    }
+    print("\(bad == was ? "ok " : "RED") \(name): \(bad - was) issues")
+}
+func words(_ s: String) -> NSItemProvider { NSItemProvider(object: s as NSString) }
+func picture() -> NSItemProvider { NSItemProvider(object: URL(fileURLWithPath: "/tmp/Photo.png") as NSURL) }
+
+@main struct P { @MainActor static func main() async throws {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    for _ in 0..<(Int(CommandLine.arguments.dropFirst().first ?? "1") ?? 1) {
+        try await withPage("undoingTheDropTakesItsWordsOffTheLine") { page in
+            page.drop(words("A loose line."))
+            check(await wait(10) { page.line != nil }, "the drop is said")
+            check(page.line?.words == "Added to scraps." && page.line?.refusing == false, "its words: \(String(describing: page.line))")
+            _ = try page.session.operations.newBlock(in: page.group, text: "Typed after it.")
+            await page.undo()
+            check(try await page.standing() == ["A loose line."], "the later act is undone")
+            check(page.line?.words == "Added to scraps.", "and the drop, which stands, is still said")
+            await page.undo()
+            check(try await page.standing().isEmpty, "the drop is undone")
+            check(page.session.status.spoken?.text == "Undid: Import", "the undo's door: \(page.session.status.spoken?.text ?? "nothing")")
+            let atOnce = page.line == nil
+            _ = await wait(4) { page.line == nil }
+            check(page.line == nil, "with the snippet gone the line says: \(page.line?.words ?? "")")
+            print("   (gone at the first look: \(atOnce))")
+        }
+        try await withPage("whatLandedPassesAsAReceiptDoes") { page in
+            let block = try page.session.operations.newBlock(in: page.group, text: "An older one.")
+            await page.cards.deleteScrap(block.block.id)
+            check(page.line != nil, "the card's own act is said")
+            page.session.status.dismissAfter = .milliseconds(40)
+            page.area.say(ImportModel.Outcome(words: "Added to scraps.", refusing: false))
+            check(page.line?.words == "Added to scraps.", "its words")
+            _ = await wait(4) { page.line == nil }
+            check(page.line == nil, "past the clock the line says: \(page.line?.words ?? "")")
+        }
+        try await withPage("whatDidNotLandStands") { page in
+            page.drop(words("A loose line."))
+            check(await wait(10) { page.line != nil }, "the first drop is said")
+            page.session.status.dismissAfter = .milliseconds(40)
+            page.drop(picture())
+            check(await wait(10) { page.line?.refusing == true }, "the refusal is said")
+            page.session.status.receipt("Later.")
+            check(page.session.status.spoken?.text == "Later.", "the later receipt")
+            check(await wait(10) { page.session.status.spoken == nil }, "the clock has run")
+            check(page.line?.words == "Skipped: Photo.png (not plain text)." && page.line?.refusing == true, "the refusal stands")
+            await page.undo()
+            check(try await page.standing().isEmpty, "what landed is undone")
+            check(page.line?.words == "Skipped: Photo.png (not plain text)." && page.line?.refusing == true, "and it stands: \(String(describing: page.line))")
+        }
+    }
+    print("== \(bad) issues, \(asked) asked; windows: \(NSApplication.shared.windows.count)")
+    exit(0)
+} }
+
+=== Main.swift for the old library: the line's rule, copied
+    var line: (words: String, refusing: Bool)? {
+        // The page's rule, copied: it is private in this library.
+        if let said = area.receipt { return (said, false) }
+        if let refused = area.lastError { return (refused, true) }
+        if let said = cards.receipt { return (said, false) }
+        return cards.lastError.map { ($0, true) }
+    }

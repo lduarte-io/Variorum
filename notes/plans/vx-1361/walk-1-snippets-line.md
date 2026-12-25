@@ -2,20 +2,20 @@
 
 *The fixer's record (one session, one small fix in the run's own work). The finding: `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCHES 2 AND 3 — WALK 1", rows E1, E6, E9 and "What walk 1 found beside", item 1. Part of VX-1358.*
 
-**Not done (said first):** no hosted test has run on any of this and nothing was on screen; nothing here is walked. Every red and green below is a prediction or an off-screen reading, and says which.
+**Not done (said first):** no hosted test has run on any of this and nothing was on screen; nothing here is walked. The fixed state is built, the old one is not. Every red and green below is a prediction or an off-screen reading, and says which.
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
-| W0 | The reading; the trace; the options | DONE, **by reading** (this commit) |
-| W1 | The seam a pin needs on the old code: the page's line can be read as drawn (`BlocksAreaView.messageLine`, no longer private) | DONE (`f1ee66d8a`), not compiled yet |
-| W2 | The pins, before the fix (`SnippetsDropTests`: two pins, one guard) | WRITTEN (`2276b5d53`), not compiled yet. Their questions read OFF SCREEN with no window (THE PINS), 23:52, on the built library of `4eb75e436` (the old code of this finding): **the two RED, 1 issue each, three times of three; the guard green** |
-| W3 | The fix (`SnippetsSurface.swift` · `BlocksAreaView.swift` · `ImportModel.swift`) | WRITTEN (this commit), not compiled yet |
-| W4 | Canon: one sentence of SurfaceContracts, in place | NOT STARTED |
-| W5 | The checks: the left-windows scan, the standing source pins | NOT STARTED |
-| W6 | The one build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
-| W7 | THE WINDOW PLAN | NOT STARTED |
+| W0 | The reading; the trace; the options | DONE, **by reading** (`2507bd1b4`) |
+| W1 | The seam a pin needs on the old code: the page's line can be read as drawn (`BlocksAreaView.messageLine`, no longer private) | DONE (`f1ee66d8a`) |
+| W2 | The pins, before the fix (`SnippetsDropTests`: two pins, one guard) | DONE (`2276b5d53`), compiled as written. Their questions read OFF SCREEN with no window (THE PINS), 23:52, on the built library of `4eb75e436` (the old code of this finding): **the two RED, 1 issue each, three times of three; the guard green**. On the fixed build, 23:57: **all three green, ten times of ten** |
+| W3 | The fix (`SnippetsSurface.swift` · `BlocksAreaView.swift` · `ImportModel.swift`) | DONE (`96a82fc31`), compiled as written |
+| W4 | Canon: one sentence of SurfaceContracts, in place | DONE (`0f2f86d24`) |
+| W5 | The checks: the left-windows scan, the standing source pins, the four core suites | DONE (THE CHECKS, below) |
+| W6 | The one build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-24 23:56:25** (begun 23:55:01), from `0f2f86d24`, no error line; log `bft-w1-fixed-1.log`. The app's and the test bundle's signatures verify |
+| W7 | THE WINDOW PLAN | DONE (this commit) |
 | W8 | The window; red on old in place; the way back; the walk of the rows E1, E6, E9 | PENDING the orchestrator |
 
 ## THE TRACE
@@ -66,7 +66,9 @@
 
 **O-1361-5.** The drop is a `DropDelegate`'s, so it keeps the test's scope; the snippet typed after it is minted from the test's own turn; an undo mints nothing.
 
-**The off-screen reading** (a print-only program of this session, no window and no event; the page's model started as the page starts it, the drop handed to the import as the page hands it; everything else is the pins' own questions).
+**The off-screen reading** (`probes/snippets-line-offscreen.txt`: a print-only program, no window and no event). It is not the pins' own bodies: the page is not mounted there. Its model is started as the page starts it and the drop is handed to the import as the page hands it; everything else is the pins' own questions. In all ten readings on the fixed build the line had gone by the first look after the undo's door closed. **What only the hosted leg shows:** that the mounted page's own `.task` is what listens, and that the real targets' drop goes the same way.
+
+**What guards the fix's own second step** (a card's older words staying down) is the last question of the clock's pin. On the code before the fix that question is red for the drop's own words, so the pin is red on old for the clock and not for this.
 
 ## THE FIX AS BUILT (three product files)
 
@@ -78,7 +80,80 @@
 
 **A receipt that names a skip beside what landed** ("Added to ‹group›. Skipped: a.png (not plain text).") passes whole, as the sidebar's does (P-1361-B2-3): it is one receipt. Alternative, not built: the Skipped half stands.
 
+## THE CHECKS
+
+- **The left-windows scan**, its own code in a print-only program over this tree, 23:54: 925 files, 346 make a window, **0 tests uncovered**, nothing unparsed. The three new tests are in the file's one suite, which carries the trait.
+- **The standing source pins, headless over this tree, all as they ask** (round 2's program, twenty pins, 557 questions): `DeadVocabularyTests` (4), `StatusSeamVocabularyTests` (2), `RawErrorSweepTests` (2), `CopyRegisterPinTests`' source walk, `NoLiteralColourTests` (2), `ChromeLineLimitTests` (1), `AlertCancelSweepTests` (2), `DragPayloadTests`' three walks, `OpenListDragFaceTests`' three that read the sources.
+- **The pins that ask one of the three product files for words by name** (`DragPayloadTests`, `VX1134TagNameInkTests`, `BlockTagSheetVoiceTests`): none of what they ask for is on a changed line. The product diff adds no string, no colour, no alert, no drag or drop spelling and no DEBUG name.
+- **The four core suites that read the app's sources**, by filter, ended 23:58: "✔ Test run with 6 tests in 2 suites passed after 15.369 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.610 seconds." (log `core-w1-pins.log`).
+- **`SnippetsGroupDoorsTests`' own four bodies**, which make no window, off screen on the fixed build: all green. The receipts of the page's other acts are as they were.
+- **Files:** three product files, one test file, one sentence of `notes/SurfaceContracts.md`, this record and its probe. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
+- **Machinery.** One build of the app, six small compiles of print-only programs at `nice -n 10` (one of them failed, for a missing helper), one core run, one at a time. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
+
+## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
+
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `0f2f86d24` (23:56:25); every commit after it is `notes/` only (`git diff --stat 0f2f86d24 HEAD -- App Sources Tests Package.swift` prints nothing).
+
+**2. The commands** are round 1's (`ladder-round-1.md`, THE WINDOW PLAN, the zsh lists as they stand: `X`, `pins`, `reg`), from `~/dev/variorum-vx-1361/App/Variorum`, with one list for P0 and one more offered:
+
+```zsh
+p0=(-only-testing:VariorumTests/SnippetsDropTests)
+snip=(
+  SnippetsGroupDoorsTests SnippetFilterTests SnippetOpenTargetTests SnippetTagDoorTests SnippetsLandingTests
+  BlockTagSheetVoiceTests VX1134TagNameInkTests PoolDragTests PoolSelectionTests
+)
+snip=(${snip/#/-only-testing:VariorumTests/})
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-w1-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+**How the counts moved from round 2's.** Counted from the declarations, a parameterized test once; the same count on round 2's tree (`4eb75e436`) gives its three totals exactly (9, 219, 702). One suite has moved since: `SnippetsDropTests`, 5 to 8, by the three tests of this fix. It is in `pins` and not in `reg`. So P0 is another suite than round 2's (`ImportFacesTests`, 9, whose code did not change) and executes 8; F1 goes from 219 to 222; F2 stays at 700 executed of 702. Every name is a declared type, none is an XCTest class, none is named twice, and no two of the lists share one.
+
+**`snip` is offered, not asked for:** neither list of round 1's holds the page model's own suites, since that round did not change `SnippetsSurface.swift`. These nine are the suites that call the page's model or its cards' model, or read `BlocksAreaView.swift` by name.
+
+**3. The legs, in this order. P0 first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0** | `p0` · 8 | "✔ Test run with 8 tests in 1 suite passed", no issue, no restart, no warning of a missing random source | under 1 |
+| **F1** | `pins` · 222 | "✔ Test run with 222 tests in 35 suites passed" | ≈ 5 |
+| **F2** | `reg` · 700 | "✔ Test run with 702 tests in 115 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 700 execute | ≈ 6 |
+| **F3**, offered | `snip` · 36 | "✔ Test run with 36 tests in 9 suites passed" | under 1 |
+
+**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after the green legs.** With everything committed, and named in the plan first. **Three** product files go back to the pins' own commit, uncommitted, and no test file:
+
+```zsh
+cd ~/dev/variorum-vx-1361; P=App/Variorum/Variorum/Features
+for f in Pool/SnippetsSurface.swift Pool/BlocksAreaView.swift Import/ImportModel.swift; do
+  git show 2276b5d53:$P/$f > $P/$f
+done
+```
+
+That content is round 2's built state of the three files (`4eb75e436`'s) but for the one word that lets a pin read the line, with its comment (`f1ee66d8a`): the fix goes, and nothing else, since the fix is one commit and no other has touched the three since. No test names a symbol the fix added. The way back: `git restore --worktree` of the three, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** | `p0` · 8 | 8 tests in 1 suite. **Exactly these 2 fail, by 2 issues**; 6 pass | under 1 |
+
+| The red | Issues | What it prints |
+|---|---|---|
+| `SnippetsDropTests.undoingTheDropTakesItsWordsOffTheLine` | 1, `:238` | "with the snippet gone the line says: Added to scraps." |
+| `SnippetsDropTests.whatLandedPassesAsAReceiptDoes` | 1, `:258` | "past the clock the line says: Added to scraps." |
+
+Green on both sides, by design: `whatDidNotLandStands`, this fix's guard, and the five tests of batch 3, whose fix is not put back. A red that says "the drop is said", "the undo is over", "the later act is undone" or "the drop is undone" is the rig's or the undo's and not red on old. Either of the two green in the leg is hollow: recorded, never "fixed".
+
+**5. For the walk** (Snippets with a group picked; the seam's clock is 6 s, so take the first still at once):
+
+| Row | What to do | What must be seen |
+|---|---|---|
+| E1, E2 again | a file dropped on the zone, words on the listing | "Added to ‹group›." on the page's line at once; gone by 8 s, and nothing older in its place |
+| E6, E9 again | a drop, then ⌥⌘Z within 5 s; once with a group picked, once with all snippets | the snippet and the words go together; the line is empty |
+| E3 again | a picture dropped | "Skipped: b2-photo.png (not plain text)." in the refusal's ink, still there at 15 s |
+| new | a card's snippet deleted (its words on the line), then a drop, then 8 s | the line is empty, not the delete's words |
+
 ## FOR THE ORCHESTRATOR
 
 1. **The page's other receipts stand through their own ⌥⌘Z, as they did before this run:** "Snippet moved to ‹group›." after the move is undone, "… ⌥⌘Z puts it back …" after it has. By reading. The same two mechanisms would mend them (the clock is one line; the token wants each act to hand over what it registered, and a move or a delete of several registers one entry a snippet); a card's own act lives in `PoolSection.swift`. A ticket, if she wants the line to behave alike for everything it says.
 2. **P-1361-B3-4's sentence is narrowed by this one:** "it stands until the next act that speaks there or until she leaves the page" now holds of a drop's refusal and no longer of its receipt. The questions bundle's item (g) carries the old sentence.
+3. **The copy list's line numbers moved again**, by this fix's lines, for sixteen entries: six of `BlocksAreaView.swift` (list lines 312 to 317, each 2 lines on) and ten of `ImportModel.swift` (list line 1980, 6 lines on; 3804 to 3811 and 3814, each 7 on). No words changed. Not edited: it was not on this session's list of files.
+4. **SurfaceContracts still gives the page's line as the place for a drop's words** (P-1361-B3-4, unchanged): under her quiet style the undo's own "Undid: Import" is drawn nowhere on this page, as before. What she sees at the undo is the snippet and the words going.
