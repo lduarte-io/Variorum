@@ -1,7 +1,23 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14).**
+
+**A NINTH LEAD HOLDS THE SEAT since 2026-12-25 04:14** (the block "READY FOR A NINTH LEAD" below it stands but
+for what this block replaces). It checked the state for itself (the record's §9, its last row), and the eighth
+lead's seat was closed at 04:14.
+
+- **Item 0 of "What is left" is DONE: the comparison with Contacts is ruled on** (§10.21's closing rulings, 14 to
+  19, at 04:20): to the keyboard standing it stands; to its start it has no outcome and is told as not read by this
+  method; no further simulator window is asked for; her phone's video decides. Her page has it in plain words.
+- **Piece C** comes off the branch after the short turn, never before it, with the comment pass's implementer
+  (ruling 19; ledger row 24).
+- **The short turn is at about 5:25, not 5:45** (§7, the stage holder's word at this takeover). Its runner is
+  briefed in §10.23 and stops at "read in, ready for the claim line"; on the GO the lead takes the claim itself
+  and resumes the runner with the claim's end time; if the runner dies in the turn, the lead shuts the device down
+  and releases.
+- **This seat's context, by its own log:** about 299,000 tokens after the read-in (03:50); about 335,000 at the
+  takeover (04:14).
 
 **READY FOR A NINTH LEAD AT THE SEAM "ROUND 1 RULED ON; THE FIX ROUND BUILT; ITS TEST'S TURN PLACED", drafted
 2026-12-25 at 03:44, every slot filled at 04:12: THE SEAM IS REACHED. This block is the newest word in this file. The block
@@ -68,7 +84,7 @@ ledger rows 21 to 24 and §7's two newest bullets.
 (03:34); about 438,000 when the rulings, the record's corrections and the brief were in (03:44). At the builder's
 close and at the hand-over (04:12): about 480,000, past this seat's line.
 
-**THE SEAM IS REACHED (2026-12-25, 03:31): every slot below is filled, the tree is clean and pushed, no agent, build,
+**THE EIGHTH LEAD'S SEAM WAS REACHED (2026-12-25, 03:31; this line heads the block below it and is not the ninth lead's): every slot below is filled, the tree is clean and pushed, no agent, build,
 test or simulator of this run is alive, and no stage claim of this run is open.**
 
 **READY FOR AN EIGHTH LEAD AT THE SEAM "THE CONTROL READ, RECORDED AND TOLD TO HER; ROUND 1'S FINDINGS ON FILE, NOT
