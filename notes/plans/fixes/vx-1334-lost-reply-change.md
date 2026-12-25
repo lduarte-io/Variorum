@@ -1754,3 +1754,4 @@ It runs ONCE, on the commit the ready line names. Another effort's run is likely
 | 0:12 | 5. The build and the filtered run | NOT STARTED (nothing starts after 2:45) |
 | 0:13 | 1. The three named comments | DONE (this commit): `Sync/Repairs.swift` at B1, `Persistence/StorePlaintextExport.swift`'s type doc, `Sync/SyncScheduler.swift`'s `pushDeferredCount` |
 | 0:20 | 2. The sweep: the ten production files but `Migrations.swift` | DONE (this commit): `SyncSession`, `LibraryClassifier`, `LocalMachineryRecreation`, `Merge`, `PurgeFamily`, `SyncEngine`, `SyncSchema`; read, nothing to change: `SyncSentSchema`, `EchoCheck`, `SentRows`, `SyncRowDigest` |
+| 0:23 | 2. The sweep: `Migrations.swift` | DONE (this commit) |
