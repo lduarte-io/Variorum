@@ -130,18 +130,6 @@ nonisolated struct MobileTapSnapshot: Codable, Sendable {
     var editorsBuilt: Int
     /// Every run since the probe started, whichever record it fell in.
     var totals: [String: Int]
-
-    /// The runs of `site` from the caret on: what taking the caret and the
-    /// keyboard's arrival set off.
-    func fromCaret(_ site: MobileTapSite) -> Int {
-        count(site, .caret) + count(site, .rise) + count(site, .settle)
-    }
-
-    func count(_ site: MobileTapSite, _ stage: Stage) -> Int {
-        counts[site.rawValue]?[stage.rawValue] ?? 0
-    }
-
-    func moment(_ moment: MobileTapProbe.Moment) -> Double? { moments[moment.rawValue] }
 }
 
 extension MobileTapProbe {
