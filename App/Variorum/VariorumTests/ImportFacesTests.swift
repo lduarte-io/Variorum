@@ -283,6 +283,49 @@ struct ImportFacesTests {
         }
     }
 
+    /// **RED ON OLD** (the second drop was told "nothing to import", refusing,
+    /// over the note it had just made: the first one's words stood where both
+    /// gestures looked). Two drops can be in flight on one door, the second
+    /// waiting for the store behind the first; each is told what IT came to.
+    ///
+    /// The store's one runner is held by a turn of its own, so both drops come
+    /// to it and wait, in the order they were made. Nothing outside the runner
+    /// says who waits there, so after each drop another one goes the same way on
+    /// a door beside this one, over a runner of its own, and is heard to its
+    /// end: begun later and with further to go, it says that the drop before it
+    /// is waiting. Should it ever say so too soon, this is green on the old code
+    /// and never red on the new.
+    @Test func aDropThatLandsIsNotToldAnEarlierDropsRefusal() async throws {
+        try await withImportSession { session, importer in
+            let beside = ImportModel(session: AppSession(database: session.database))
+            let (turn, held) = (DispatchSemaphore(value: 0), LockIsolated(false))
+            let holder = Task {
+                try await session.runner.run { _ in
+                    held.setValue(true)
+                    _ = turn.wait(timeout: .now() + 30)
+                }
+            }
+            defer { turn.signal() }
+            for _ in 0..<2000 where !held.value { try? await Task.sleep(for: .milliseconds(2)) }
+            try #require(held.value, "premise: the store's runner is held")
+
+            var (first, second): ([ImportModel.Outcome], [ImportModel.Outcome]) = ([], [])
+            #expect(importer.handleDrop([provider(of: " \n ")], into: .library) { first.append($0) })
+            _ = await said(of: [provider(of: " ")], beside)
+            #expect(importer.handleDrop([provider(of: "The lamp is lit.")], into: .library) { second.append($0) })
+            _ = await said(of: [provider(of: " ")], beside)
+            try #require(first.isEmpty && second.isEmpty, "premise: neither drop is over while the runner is held")
+
+            turn.signal()
+            try await holder.value
+            for _ in 0..<2000 where second.isEmpty { try? await Task.sleep(for: .milliseconds(2)) }
+            #expect(first == [.init(words: "nothing to import", refusing: true)], "\(first)")
+            #expect(second == [.init(words: "Imported 1 note.", refusing: false)], "the second drop's own words: \(second)")
+            #expect(importer.lastError == nil, "and nothing of the first stands on the model")
+            #expect(try await liveNotes(session) == 1, "the second drop's note")
+        }
+    }
+
     @Test func anEmptyDropReportsInsteadOfMinting() async throws {
         try await withImportSession { session, importer in
             let blank = try tempFile("Blank.md", " \n \n")
