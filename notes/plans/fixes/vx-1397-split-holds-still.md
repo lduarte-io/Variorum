@@ -1412,7 +1412,61 @@ So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing
 | Compare's header at 519.0 pt | 872 | 841 to 872 |
 | Compare's header at 155.7 pt | about 1,480: the cards wrap to a word a line | about 1,450: below the window |
 
-The header's 1,480 is the rebuilt one's, not measured in the app; the rule needs only that it is past 872. The stretch is the same with no bar in the other pane, so it is on today's code too, where the read tier has nothing at its foot to lose: the flip only makes it visible. **What she would see:** the divider dragged until Compare is at its narrowest, the note beside it loses its bottom bar, and the last lines of its page with it. The cause is Compare's floor, U3's by the build ruling; nothing is built for it here.
+The header's 1,480 is the rebuilt one's, not measured in the app; the rule needs only that it is past 872. (Its width is a check on it: 231.0 where the app's log has 229.0.) The stretch is the same with no bar in the other pane, so it is on today's code too, where the read tier has nothing at its foot to lose: the flip only makes it visible. **What she would see:** the divider dragged until Compare is at its narrowest, the note beside it loses its bottom bar, and the last lines of its page with it. The cause is Compare's floor, U3's by the build ruling; nothing is built for it here.
+
+The probe's printed lines, run again from the committed file at 04:29:26 (one build running on the Mac); the run before the cut printed the same:
+
+    a pane whose own content needs 784 pt, window 872, the other pane without a bottom bar
+       left: y 0.0 to 872.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 872.0, width 882.3
+       right: y 0.0 to 872.0, width 882.3
+    a pane whose own content needs 784 pt, window 872, the other pane with a bottom bar
+       bar: y 841.0 to 872.0, width 882.3
+       left: y 0.0 to 872.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 841.0, width 882.3
+       right: y 0.0 to 872.0, width 882.3
+    a pane whose own content needs 1084 pt, window 872, the other pane without a bottom bar
+       left: y 0.0 to 1084.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 1084.0, width 882.3
+       right: y 0.0 to 1084.0, width 882.3
+    a pane whose own content needs 1084 pt, window 872, the other pane with a bottom bar
+       bar: y 1053.0 to 1084.0, width 882.3
+       left: y 0.0 to 1084.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 1053.0, width 882.3
+       right: y 0.0 to 1084.0, width 882.3
+    a pane whose own content needs 1284 pt, window 872, the other pane without a bottom bar
+       left: y 0.0 to 1284.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 1284.0, width 882.3
+       right: y 0.0 to 1284.0, width 882.3
+    a pane whose own content needs 1284 pt, window 872, the other pane with a bottom bar
+       bar: y 1253.0 to 1284.0, width 882.3
+       left: y 0.0 to 1284.0, width 155.7
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 1253.0, width 882.3
+       right: y 0.0 to 1284.0, width 882.3
+    Compare's header at 155.7
+       bar: y 1452.0 to 1483.0, width 882.3
+       cards: y 221.0 to 1483.0, width 231.0
+       chips: y 184.0 to 221.0, width 156.0
+       left: y 0.0 to 1483.0, width 231.0
+       masthead: y 23.0 to 93.0, width 882.3
+       page: y 94.0 to 1452.0, width 882.3
+       right: y 0.0 to 1483.0, width 882.3
+       rows: y 1483.0 to 1483.0, width 155.7
+    Compare's header at 519.0
+       bar: y 841.0 to 872.0, width 519.0
+       cards: y 249.0 to 401.0, width 519.0
+       chips: y 184.0 to 249.0, width 519.0
+       left: y 0.0 to 872.0, width 519.0
+       masthead: y 23.0 to 93.0, width 519.0
+       page: y 94.0 to 841.0, width 519.0
+       right: y 0.0 to 872.0, width 519.0
+       rows: y 401.0 to 872.0, width 519.0
 
 **The small pieces.** `ShellRouter`'s docs of `park` and `spendLanding`, and the doc of `aDetailUnmountingUnderAFocusMigrationStillLandsItsText`, in a commit of their own (`36fa07f87`); `Tools/comment-only --base 36fa07f87~1 --tip 36fa07f87` over the two files:
 
