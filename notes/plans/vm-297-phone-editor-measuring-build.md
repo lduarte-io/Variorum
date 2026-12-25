@@ -1824,7 +1824,19 @@ Run with the device shut down, the system's own log tool reading the device's lo
   - All six lie outside the short stretches the two per-card scans covered; those scans could not have seen them. That is a limit of the scan, not a second finding.
 - **The control:** this device's own log from 18:48:00 to 18:54:17, when no card was ever up and neither app had run, holds 239 runs of six or more list words. Ordinary system lines give such runs by themselves. Over the turn itself, nothing left out: 50.
 - **Verdict: all explained.** Every hit has a named process at a second when no words card was up in either app. And none can be a library's words for a second reason: the words exist only while the first launch's card is up, and nothing stores them (CastleRules rule 2).
-- **What this changes in the scan.** A bare count of such runs says little. What means something is the count inside the seconds a card is up, which was 0 for both cards. From now on a first launch's scan reports that number for the card's own window, and the whole-turn count is reported beside the control and stops nothing by itself. A run inside a card's window still stops everything.
+- **All 50 runs of the turn, by process** (a second step, run by the orchestrator at 19:16:34 with the device shut down; numbers only). Columns: (a) in a card's seconds; (b) from the card's end to that launch's end (no seconds in it here); (c) elsewhere.
+
+| Process | six or more: a | b | c | twelve or more: a | b | c |
+|---|---|---|---|---|---|---|
+| the stand-in | 0 | 0 | 0 | 0 | 0 | 0 |
+| the measuring build | 0 | 0 | 1 | 0 | 0 | 0 |
+| `runningboardd` | 8 | 0 | 36 | 0 | 0 | 0 |
+| `BackgroundShortcutRunner` | 0 | 0 | 5 | 0 | 0 | 0 |
+| total | 8 | 0 | 42 | 0 | 0 | 0 |
+
+  The longest run in the control is 8 list words, in the turn 7; runs of twelve or more: 0 in the control, 0 in the turn. **The stand-in, which is the released app's own code, wrote no such run into the system log.**
+- **A correction, kept visible:** this note first said the count inside the seconds a card was up "was 0 for both cards". That 0 was the per-card scan's, which counts new runs against earlier ones. With nothing left out there are 8 runs of six or more inside those seconds, all written by `runningboardd`, the system's own process keeper, which writes the same kind of run 36 more times elsewhere in the turn; none is twelve long.
+- **What this changes in the scan.** A bare count of runs of six says little: ordinary system lines make hundreds. **The stopping number from now on is a run of TWELVE or more different list words in a row, numerals and punctuation allowed between them, anywhere in the whole turn,** reported beside the same count over a control stretch and the longest run seen in each; a non-zero there stops everything and nobody looks. The six-or-more counts, inside a card's window and over the turn, are reported beside their controls and stop nothing by themselves. One limit to state each time: a library whose twelve words repeat a word (about 3 in 100) would show as a run shorter than twelve.
 - **The erase:** asked of the stage coordinator as a turn of its own, for this one device by its id. Nothing of the six places left the device: no line, no word, no copy of the log.
 
 ## 5. Ledger
@@ -1857,3 +1869,4 @@ Run with the device shut down, the system's own log tool reading the device's lo
 - 2026-12-24 18:41 — the first simulator turn done and read (D-17); the stage claim released at 18:40:44 with the device shut down.
 - 2026-12-24 19:06 — the stand-in turn done (A5 shown) and HALTED at its last word scan (D-18); the stage claim released at 19:05:42 with the device shut down and not erased.
 - 2026-12-24 19:13 — the count behind the halt read with the device shut down: all explained (D-19).
+- 2026-12-24 19:17 — all 50 runs split by process (D-19): the stand-in wrote none; no run of twelve or more anywhere; the first statement about the cards' seconds corrected in place. The erase waits for the stage coordinator's line.
