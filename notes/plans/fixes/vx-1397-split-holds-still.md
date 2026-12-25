@@ -895,7 +895,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The mechanism | READ, worked out on paper, and MEASURED OFF SCREEN (16:38 to 16:48). In the running shell: PENDING, leg 1 |
 | The gate | RULED early and provisionally (`cef507023`): fix 2 |
 | The pins | WRITTEN and compiled: `SideColumnRestsTests`, `PagedReadBesideANoteTests`; U1a's `aWaitingPanesPagesListenToNoArrow` is enabled again, with the workspace's flag on and off. NOT RUN |
-| The fix | COMMITTED, `3373ff7fe` and `917c524f8`, one file: `Core/Views/SideColumn.swift`. Laid out off screen, not yet in the app |
+| The fix | COMMITTED, `3373ff7fe`, `917c524f8` and `402e4c272`, one file: `Core/Views/SideColumn.swift`. Laid out off screen, not yet in the app |
 | Leg 2's list | MADE and checked by a script: `notes/plans/vx-1397/v1435-suites.txt`, 172 types, 1065 `@Test` |
 
 **No build is running and none is needed before the turn.** Both products are set aside under `App/Variorum/DerivedData/vx1397-v1435-variants/` (local):
@@ -903,7 +903,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
 |---|---|---|
 | `old`, today's code with the two suites | `d163f432f`, built 16:42 to 16:45 | `82d80a1146a4268d` · `3caf35ca30c32f61` |
-| `new`, the fix | `fe6db87fb`, built 17:04 to 17:05 | `30511e31f89cac17` · `32e8e8bf6020582f` |
+| `new`, the fix | `402e4c272`, built 17:07 | `e1376dbd16fae18e` · `1df47ce8c8fe1efd` |
 
 **The turn, one claim.** `notes/plans/vx-1397/v1435-run.zsh.txt` runs each leg and holds the exact commands in its head.
 
