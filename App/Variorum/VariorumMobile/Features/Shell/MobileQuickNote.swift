@@ -1033,9 +1033,9 @@ final class MobileQuickNoteModel {
 /// and outside its scroller — it never scrolls away. **No autofocus**:
 /// raising a keyboard on every phone launch is hostile. `writingHeight` is
 /// the region the shelf's own layout brain ruled for it; the field grows into
-/// that room and then scrolls inside itself. ⏎ opens the note at any height,
-/// so the box holds ONE wrapped paragraph: this is about WRAPPING, never
-/// about holding several paragraphs.
+/// that room and then scrolls inside itself. The room is for WRAPPING: ⏎
+/// opens the note at any height, so no newline is typed here, and a pasted
+/// capture keeps the newlines it carries (`isTypedReturn`).
 ///
 /// **TWO SHAPES:** one line until she clicks into it. At rest it is a single
 /// line anchored at the shelf's bottom, and the books have the room; with the

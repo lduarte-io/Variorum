@@ -19,10 +19,11 @@
 //  It judges no time: nothing here says how soon a keyboard comes.
 //
 //  THE FIRST KEYBOARD AFTER A NOTE'S is judged by the same rule, in a test of its own.
-//  Where the system takes less of the page than the keyboard covers, the shell mends the
-//  page's foot (`MobileKeyboardFloor`), and the room under the box changes twice on one
-//  rise. The test says whether that happened, since a green run without it leaves the
-//  mended rise unread:
+//  The system may take less of the page than such a keyboard covers. Where the keyboard
+//  guide the shell reads shows the shortfall, the shell mends the page's foot
+//  (`MobileKeyboardFloor`), and the room under the box changes twice on one rise; where
+//  that guide is short by as much, it mends nothing. The test says whether a mend was
+//  seen, since a green run without one leaves the mended rise unread:
 //    `VM296-TAP|ui|after-note|the shell's mend|<SEEN, NOT SEEN or NOT TOLD: why>|<the heights>`
 //
 //  HOW IT READS THE APP, and what it needs to run: as `MobileCaptureBoxTapUITests` does,
@@ -210,7 +211,10 @@ final class MobileCaptureBoxRiseUITests: CaptureBoxTapCase {
     /// and the height the shelf gave the box, which is the one after it. So pages given more
     /// height than on an ordinary rise, over a keyboard with the same top, were left short of
     /// that keyboard; and a box that settles at the ordinary height all the same did so in a
-    /// room that was changed again.
+    /// room that was changed again, but only where the room decides the box's height. Where
+    /// the six-line floor decides it (`MobileShelfLayout.split`) the box settles alike in two
+    /// rooms, and the line cannot tell a mend from a page left short: a SEEN is read with the
+    /// heights printed beside it.
     private func sayWhetherTheShellMended(_ rise: TapRecord, beside ordinary: TapRecord) {
         func given(_ record: TapRecord, at site: String) -> [Double] {
             record.runs.filter { $0.site == site && $0.ms >= (record.moments["caret"] ?? 0) }.compactMap(\.value)

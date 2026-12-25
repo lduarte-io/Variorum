@@ -2,10 +2,10 @@
 //  MobileShelfView.swift
 //  VariorumMobile
 //
-//  THE SHELF, the phone's home: the voiced top line (the wing's name and the
-//  Settings gear, the roots' one `MobileRootTopLine`), the book rows with
-//  LK5's faces (note count + tags lead; ✓ finished a STATE on the name), the
-//  quick-note box, and the tab bar's place below.
+//  THE SHELF, the phone's home: the voiced top line (the wing's name, the New
+//  Note glyph and the Settings gear, on the roots' one `MobileRootTopLine`),
+//  the book rows with LK5's faces (note count + tags lead; ✓ finished a STATE
+//  on the name), the quick-note box, and the tab bar's place below.
 //
 //  THE LAYOUT (the binding record is `notes/plans/mobile-round-2.md` §40/§41):
 //
@@ -53,8 +53,8 @@ struct MobileShelfView<TabBar: View>: View {
     /// and draws the one bar over it, outside the band; a harness hands nothing).
     @ViewBuilder let tabBar: () -> TabBar
     let onOpenBook: (String) -> Void
-    /// Open a note straight into typing — the Today button's landing AND the
-    /// New Note door's (P33).
+    /// Open a note straight into typing — the Today button's landing, the New
+    /// Note door's (P33) and the quick-note box's own Open.
     let onOpenForWriting: (String) -> Void
     /// **VM-259 — the books' scroll, read for the top line** (the slim line's
     /// hairline): a harness may hand its own to read the slim/full fact — a TEST
@@ -162,7 +162,8 @@ struct MobileShelfView<TabBar: View>: View {
         .task { await model.refreshTags() }
         // The delete confirm. `$model.deleteBookPresented` is a real
         // `@Bindable` projection over the observable model — never a computed
-        // `Binding(get:set:)` — AND the book rides into the action closure
+        // `Binding(get:set:)`, whose getter SwiftUI does not observe, so the
+        // dialog never presents — AND the book rides into the action closure
         // through `presenting:`: read back after SwiftUI's dismissal it is
         // already `nil`, and the book would never be deleted (the rule is at
         // `MobileShelfViewModel.deleteBookPresented`). The message names the
@@ -205,8 +206,8 @@ struct MobileShelfView<TabBar: View>: View {
     }
 
     /// The badge hangs off the daily journal's row, so the door needs a home
-    /// when that row does not exist — an account with no Journal, or one she
-    /// deleted (R26).
+    /// when that row is not on this shelf (R26): there is no Journal, or she
+    /// deleted it, or it is archived, or it lives in another wing.
     private var showsTodayFallbackRow: Bool {
         !model.orderedBooks.contains { $0.reading.id == model.dailyBookID }
     }

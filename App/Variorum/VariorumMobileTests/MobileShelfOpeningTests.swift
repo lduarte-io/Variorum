@@ -167,8 +167,10 @@ struct MobileShelfOpeningTests {
     }
 
     /// **A room changed again before it has stood still is waited out:** the box opens once,
-    /// in the last of them. (Where the system takes less of the page than a keyboard covers,
-    /// the shell mends the page's foot a moment later: `MobileKeyboardFloor`.)
+    /// in the last of them. (The shell can change it so: where the keyboard guide it reads
+    /// shows that the system took less of the page than the keyboard covers, it mends the
+    /// page's foot a moment later; where that guide is short by as much, it mends nothing:
+    /// `MobileKeyboardFloor`.)
     @Test func aRoomStillChangingIsWaitedOut() async throws {
         try await withShelf { shelf in
             shelf.listen()
