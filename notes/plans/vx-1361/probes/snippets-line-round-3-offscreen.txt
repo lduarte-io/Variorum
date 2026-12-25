@@ -1,0 +1,196 @@
+VX-1361, the ladder's round 3, a throwaway probe kept as text: SnippetsDropTests' own bodies, read off screen on the code before the
+round's fixes and on the fixed build, and what the page and the window each hear of a group made elsewhere.
+
+It makes no window, posts no event and starts no drag; its stores are in memory and its pasteboards private. It is not a test run. The
+pins' text is taken from the test file with every expectation turned into a printed line; the page is not mounted: its model is started
+as the page starts it, and a drop is handed to the page's door as the door is written (it is private), so what only the hosted leg shows
+is that the real targets and the mounted page's own task do the same. Two of the suite's eleven are not read here, because they read
+pictures of the mounted page: theTargetUnderTheDragLights and aSnippetsOwnDragLightsNothing; and one question of a third, that the zone
+stays dark with no group. build.sh is the one in bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b".
+
+  python3 gendrop.py old|new    then    build.sh drop    then    probe-drop <times>        build.sh heard    then    probe-heard
+
+What it answered (2026-12-25, macOS 27.0.1):
+- 01:16, the library built from 01b5c8ebc (the code before the fixes; the seam's one function handed to it as text), three times over:
+    aCardsOlderWordsStayDown RED, 1 issue: "after it the line says: Block deleted - (undo) puts it back, then in the Trash."
+    comingBackToThePageSaysNothing RED, 1 issue: "back on the page the line says: " and the same sentence
+    thatThereIsNoGroupIsSaidOnlyWhileThereIsNone RED in both cases, 1 issue each: "with a group there the line says: There is no
+      group to add it to yet - make one first."
+    the six others green; 177 asked, 12 issues, all of them those four, three times each.
+- 01:24, the build from a6f9a5166 (both fixes), ten times over: every body green, 570 asked, 0 issues.
+- probe-heard, the fixed build: a group made empty elsewhere is heard by the window's list and not by the page's own; the line, which said
+  there is no group, says nothing; that group deleted elsewhere again, it says so once more; a snippet typed, the page's own list hears it
+  and the line says nothing.
+"windows 0" at the end of each. No preference file was left.
+
+=== gendrop.py
+# gendrop.py old|new : SnippetsDropTests' own bodies, with no window: the page's model started as the page
+# starts it, the drop handed to the import as the page's door hands it.
+import re,sys
+which=sys.argv[1]
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/l3/drop/'
+s=open(T+'SnippetsDropTests.swift').read()
+def cut(s,a,b):
+    i=s.index(a); j=s.index(b,i); return s[:i]+s[j:]
+page=s[s.index('@MainActor\nprivate struct SnippetsPage'):s.index('@MainActor\n@Suite')]
+page=cut(page,'    let window: NSWindow\n','    /// What the page draws')
+page=cut(page,'    func frame(','    /// ⌥⌘Z through')
+page=page.replace('    let view: BlocksAreaView\n','''    let view: BlocksAreaView
+    let importer: ImportModel
+    func targets() throws -> (listing: Target, zone: Target) { (.listing, .zone) }
+    func info(_ board: NSPasteboard, over target: Target) -> Held { Held(board: board, page: self) }
+    func drop(_ board: NSPasteboard, on target: Target) async -> Bool { SwiftUIDropDrive.perform(Held(board: board, page: self)) }
+''').replace('private struct','struct')
+suite=s[s.index('struct SnippetsDropTests {'):]
+i=suite.index('    private func withPage('); j=suite.index('    private static func words(')
+suite=suite[:i]+'''    private func withPage(
+        groups: [String] = ["scraps"], _ body: @MainActor (SnippetsPage) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1358))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            session.status.dismissAfter = .seconds(600)
+            for group in groups { _ = try session.operations.createPool(title: group) }
+            let area = SnippetsAreaModel(session: session)
+            let started = Task { await area.start() }
+            defer { started.cancel() }
+            let cards = PoolViewModel(session: session)
+            let view = BlocksAreaView(session: session, model: cards, area: area) { _ in }
+            _ = await SwiftUIDropDrive.wait(upTo: 4) { area.pools.count == groups.count }
+            await SwiftUIDropDrive.turn(0.3)
+            try await body(SnippetsPage(
+                session: session, area: area, cards: cards, view: view, importer: ImportModel(session: session)))
+        }
+    }
+
+'''+suite[j:]
+# the two that read pictures of the mounted page are not asked here
+suite=cut(suite,'    /// **RED ON OLD** (neither target heard the hover).','    /// **RED ON OLD** (the page said nothing). Words dropped')
+a='''            #expect(try DropPicture(page.hosting)
+                .changes(since: before, in: page.frame(zone), contrast: 1.01).isEmpty, "a drop there adds nothing")
+'''
+assert suite.count(a)==1; suite=suite.replace(a,'')
+a='            let before = try DropPicture(page.hosting)\n'
+assert suite.count(a)==1; suite=suite.replace(a,'')
+calls=[]
+for m in re.finditer(r'^    @Test(?:\(arguments: (\[.*\])\))?\s*func (\w+)\((?:_ \w+: \w+)?\)',suite,re.M):
+    if m.group(1): calls.append(f'        for a in {m.group(1)} {{ await run("{m.group(2)}(\\(a))") {{ try await SnippetsDropTests().{m.group(2)}(a) }} }}\n')
+    else: calls.append(f'        await run("{m.group(2)}") {{ try await SnippetsDropTests().{m.group(2)}() }}\n')
+def plain(s):
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M).replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(')
+    assert not re.search(r'#expect|#require|@Test|@Suite|NSWindow|NSHosting|DropPicture|orderFront',s)
+    return s
+drive=open(T+'SwiftUIDropDrive.swift').read()
+kept=drive[drive.index('    /// Lets the run loop'):drive.index('/// What a dragging destination')]
+seed=open(T+'EditorTestSupport.swift').read(); a=seed.index('struct SeededGenerator')
+head='import AppKit\nimport Dependencies\nimport Foundation\nimport GRDB\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'
+seam='''extension BlocksAreaView {
+    // The seam's own text (cedae9d65): this library was built before it.
+    @discardableResult
+    func cardActs(_ area: SnippetsAreaModel, _ act: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        area.clear()
+        return Task { await act() }
+    }
+}
+''' if which=='old' else ''
+open(D+'Rig.swift','w').write(head+'''enum Target { case listing, zone }
+@MainActor struct Held { let board: NSPasteboard; let page: SnippetsPage }
+@MainActor enum SwiftUIDropDrive {
+    static func hold(_ info: Held, over target: Target) async -> NSDragOperation { .copy }
+    static func drop(_ info: Held, on target: Target) async -> Bool { perform(info) }
+    /// The page's own door (`BlocksAreaView.importDrop`), by hand: it is private.
+    static func perform(_ info: Held) -> Bool {
+        let page = info.page
+        guard let group = page.area.activePool ?? page.cards.activePool else {
+            page.area.say(ImportModel.Outcome(words: SnippetsCopy.noGroupToAddTo, refusing: true))
+            return false
+        }
+        let urls = info.board.readObjects(forClasses: [NSURL.self]) as? [NSURL] ?? []
+        let items = urls.isEmpty
+            ? [NSItemProvider(object: (info.board.string(forType: .string) ?? "") as NSString)] : urls.map { NSItemProvider(object: $0) }
+        return page.importer.handleDrop(items, into: .pool(group.id, named: PoolNaming.title(group)), saying: page.area.say)
+    }
+'''+kept+plain(page)+seam+seed[a:seed.index('\n}\n',a)+3])
+open(D+'Pins.swift','w').write(head+'@MainActor\n'+plain(suite))
+open(D+'Common.swift','w').write('''import AppKit
+import Foundation
+struct Missing: Error { let what: String }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+nonisolated(unsafe) var reds: [String: Int] = [:]
+func note(_ s: String, line: Int = #line) { bad += 1; print("   ISSUE " + s.prefix(260)) }
+func check(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) { asked += 1; if !ok { note(s(), line: line) } }
+func need(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) throws { asked += 1; if !ok { throw Missing(what: s()) } }
+func need<T>(_ value: T?, _ s: @autoclosure () -> String = "", line: Int = #line) throws -> T { asked += 1; guard let value else { throw Missing(what: s()) }; return value }
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    let (was, had) = (bad, asked)
+    do { try await body() } catch { note("stopped: \\(String(describing: error).prefix(300))") }
+    if bad != was { reds[name, default: 0] += 1 }
+    print((bad == was ? "ok   " : "RED  ") + name + " (\\(bad - was) issues, \\(asked - had) asked)")
+}
+''')
+open(D+'Main.swift','w').write('''import AppKit
+@testable import Variorum
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let times = Int(CommandLine.arguments.dropFirst().first ?? "1") ?? 1
+    for _ in 0..<times {
+'''+''.join(calls)+'''    }
+    print("== \\(bad) issues, \\(asked) asked, windows \\(NSApplication.shared.windows.count); red runs: \\(reds.sorted { $0.key < $1.key }.map { "\\($0.key) \\($0.value) of \\(times)" })")
+    exit(0)
+} }
+''')
+print(len(calls),'bodies')
+
+=== heard/Main.swift
+import AppKit
+import Dependencies
+import Foundation
+import VariorumCore
+@testable import Variorum
+struct Seeded: RandomNumberGenerator { var s: UInt64 = 1361; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s } }
+@MainActor func wait(_ seconds: Double, _ done: () -> Bool) async -> Bool {
+    let end = Date().addingTimeInterval(seconds)
+    while Date() < end { if done() { return true }; try? await Task.sleep(for: .milliseconds(5)) }
+    return done()
+}
+// Both lists of groups observed as the window and the page observe them; a group made empty elsewhere.
+@main struct P { @MainActor static func main() async throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let db = try AppDatabase.inMemory()
+    try await withDependencies {
+        $0.database = db; $0.uuid = UUIDGenerator { UUID() }
+        $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(Seeded())
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let (area, cards) = (SnippetsAreaModel(session: session), PoolViewModel(session: session))
+        let view = BlocksAreaView(session: session, model: cards, area: area) { _ in }
+        let page = Task { await area.start() }, window = Task { await cards.start() }
+        _ = await wait(1) { false }
+        area.say(ImportModel.Outcome(words: SnippetsCopy.noGroupToAddTo, refusing: true))
+        print("no group: the line says \(view.messageLine(area)?.words ?? "nothing")")
+        let group = try session.operations.createPool(title: "elsewhere").id
+        let heard = await wait(5) { cards.activePool != nil }
+        _ = await wait(2) { false }
+        print("an empty group made elsewhere: the window's list hears it \(heard), the page's own list \(area.activePool != nil); the line says \(view.messageLine(area)?.words ?? "nothing")")
+        try session.operations.deleteContainer(group)
+        _ = await wait(5) { cards.activePool == nil }
+        print("that group deleted elsewhere: the line says \(view.messageLine(area)?.words ?? "nothing")")
+        let kept = try session.operations.createPool(title: "scraps").id
+        _ = try session.operations.newBlock(in: kept, text: "Typed.")
+        _ = await wait(5) { area.activePool != nil }
+        print("a snippet typed: the page's own list hears it \(area.activePool != nil); the line says \(view.messageLine(area)?.words ?? "nothing")")
+        page.cancel(); window.cancel()
+    }
+    print("windows \(NSApplication.shared.windows.count)")
+    exit(0)
+} }

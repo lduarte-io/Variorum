@@ -114,16 +114,19 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/` or `App
 
 ### LIVE STATUS
 
+**Not done (said first):** no hosted test has run on this build and nothing of the round is walked; every red and green below is an OFF-SCREEN reading and says so. The old state is not built. Three places outside this round's files still say, or show, what a finding named (FOR THE ORCHESTRATOR, 1 to 3).
+
 | # | Piece | State |
 |---|---|---|
-| T | The trace, per finding | DONE, **by reading** (this commit) |
-| P | The seam a pin needs, then the pins, before the fixes | NOT STARTED |
-| F | The fixes (findings 1 and 2), the two comments (3, 5) | NOT STARTED |
-| C | Canon: one sentence of `notes/SurfaceContracts.md`; the walk-1 record's sentence | NOT STARTED |
-| R | Every other reader; the off-screen readings before and after | NOT STARTED |
-| B | The checks and the one build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
-| W | THE WINDOW PLAN | NOT STARTED |
-| D | The four closeout drafts; the copy list's line numbers | NOT STARTED |
+| T | The trace, per finding | DONE, **by reading** (`f7bd1ce31`); finding 2's own addition read off screen since |
+| P | The seam a pin needs (`cardActs`), then the pins, before the fixes | DONE (`cedae9d65`, `bdebca902`; one assertion taken out `a6f9a5166`) |
+| F | The fixes (findings 1 and 2), the two comments (3, 5) | DONE (`74ff1f07a`, `1db4bad4a`; `17b7efb80`) |
+| C | Canon: one sentence of `notes/SurfaceContracts.md`; the walk-1 record's sentence | DONE (`326403dd1`, `0d84201b1`) |
+| R | Every other reader; the off-screen readings before and after | DONE (below) |
+| B | The checks and the build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-25 01:24:38** (begun 01:23:44), from `a6f9a5166`, exit 0, no error line; log `bft-l3-fixed-2.log`. One earlier build of the same product code: 01:19:43 to 01:21:03, from `0d84201b1`, the same line. Both signatures verify |
+| W | THE WINDOW PLAN | DONE (below) |
+| D | The four closeout drafts; the copy list's line numbers | see the last commits of this round; the row is flipped with them |
+| X | The window, red on old in place, the way back; the walk | PENDING the orchestrator |
 
 ### FINDING 1 — AGREE
 
@@ -159,7 +162,128 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/` or `App
 
 ## THE FIXES AS APPLIED
 
-(Per finding: the pin, its red on the old code, the fix, the commits.)
+| # | The pin (`SnippetsDropTests`, 8 tests to 11) | On the code before the fix, off screen | The fix |
+|---|---|---|---|
+| **1** | `aCardsOlderWordsStayDown`: a card's delete is said; a drop speaks and passes on the clock; a group is renamed; the line must be empty; then another card's delete is said again | RED, 1 issue, `:286`: "after it the line says: Block deleted — ⌥⌘Z puts it back, then in the Trash." | `74ff1f07a`: `SnippetsAreaModel.cardSpokeLast` in the place of `dropSpokeLast`; `clear(onCard:)`; a card's words are drawn only while it is true |
+| **1**, returning | `comingBackToThePageSaysNothing`: the line as a new page model draws it over the window's own cards | RED, 1 issue, `:304`: "back on the page the line says: Block deleted — …" | the same change; nothing more was needed |
+| **2** | `thatThereIsNoGroupIsSaidOnlyWhileThereIsNone`, two cases: a typed snippet; an empty group made elsewhere. After each, another refusal is said, a snippet typed, and that refusal must stand | RED in both, 1 issue each, `:380`: "with a group there the line says: There is no group to add it to yet — make one first." | `1db4bad4a`: `BlocksAreaView.messageLine` draws that one refusal only while `groupToAddTo` answers none; the drop's own door asks the same function |
+| **3**, one line | none (a comment) | | `17b7efb80`: `OpenListDrag.swift`'s head: "The drop stays on the API her hands have used (a slow driven drag lands there too)". The walk that showed it was on the app without round 1's fix; if the third walk's row says otherwise, this line is wrong again |
+| **5** | none (a comment) | | `17b7efb80`: the id alone |
+
+**How the pins act on a card.** A card's menu cannot be opened in a test, so its two rows now go through one function (`BlocksAreaView.cardActs`, `cedae9d65`, before the pins): it clears the page's words and runs the card's own act, as the two rows did, word for word. `whatLandedPassesAsAReceiptDoes` deletes its card through it too, where it called the cards' model directly: with the flag turned round, only the menu's door makes a card's words the line's.
+
+**What does not change:** what any act does; every word; the clock and the undo of walk 1's fix; what lights; the sidebar's import; `submit`. No string, colour, alert, drag or drop spelling or DEBUG name is added.
+
+### PROVISIONAL, hers to overrule (the orchestrator carries it to `notes/QUESTIONS.md`)
+
+**P-1361-L3-1 — how long a card's own words stand on the Snippets page's line** ("Block deleted — ⌥⌘Z puts it back, then in the Trash.", the archive's words, a card's refusal). It is wider than the finding, and comes with the turned flag:
+- **(a) BUILT:** until the page's next act, one that says nothing included (a group renamed, a tag applied in bulk), or until she leaves the page. It is the life the page's own words have had all along.
+- **(b)** a drop alone takes them down, for as long as no card acts again: the finding's three steps are mended, and the words still come back over "Snippet moved to …" once that passes to a silent act, and on returning to the page.
+- **(c)** as before the run: until the next card act, whatever is said over them between.
+One true sentence is lost by (a): after a card's delete and then a rename, ⌥⌘Z would still put the snippet back, and the line no longer says so. The bulk bar's delete has always lost it so.
+
+## EVERY OTHER READER (the app, the phone, the whole test target, the core tests; read by type, by function, by file name and by every string a source pin asks for)
+
+| What changed | Who reads it | Verdict |
+|---|---|---|
+| `dropSpokeLast` (gone), `cardSpokeLast` (new) | `messageLine` alone | the fix |
+| `clear()` | the page's seven acts and `say`, none passing an argument; `cardActs`, the only one that does | right |
+| `messageLine` | the page's own body; `SnippetsDropTests` | right |
+| `SnippetsAreaModel`'s `receipt` and `lastError` | `SnippetsGroupDoorsTests` (four bodies, on the model); `SnippetsDropTests` | the properties and their writers did not change; read off screen, green |
+| `PoolViewModel`'s `receipt` and `lastError` (not changed; what the page draws of them is) | `ScrapsPanel`, over a model of its own; `TrashSurfaceTests` and `PoolSelectionTests`, on the model with no page | unchanged |
+| `importDrop` (asks `groupToAddTo`, the same two lists in the same order) | the two targets; `SidebarImportDropTests`' one body that mounts the page and counts snippets | the same answer; mounted, so F1 reads it |
+| `BlocksAreaView`, `SnippetsSurface`, `OpenListDrag` read as text | `RawErrorSweepTests`, `DragPayloadTests`, `OpenListDragFaceTests` and the app-wide walks; `BlockTagSheetVoiceTests`; `VX1134TagNameInkTests` | none of what they ask for is on a changed line; read headless, all as they ask |
+| `BlocksAreaView.surfaceCapabilities` (not changed) | `CapabilityRegistryTests`, `BlockHistoryPaneTests` | unchanged |
+| `SnippetsCopy` (not changed) | `TakeCardDoorTests`, `TutorialWalkTests`, `SnippetsVocabularyTests`, `SnippetsDoorsTests` | unchanged |
+| `ImportModel.Outcome` (not changed) | walk 1's table | unchanged |
+| The phone, `Shared/`, `Sources/`, `Tests/` | none | not met |
+
+The one build compiled every one of them: the compiler took again `RootView`, `BlockHistoryPaneTests`, `CapabilityRegistryTests`, `SidebarImportDropTests`, `SnippetsDoorsTests`, `SnippetsRefreshTests` and `SnippetsDropTests`, with no error. **Suites in none of the legs that name one of the page's types:** `BlockHistoryPaneTests`, `TakeCardDoorTests`, `TrashSurfaceTests`, `TrashPoolHonestyTests` and the tutorial walk's; what each reads is on a line that did not change.
+
+## THE OFF-SCREEN READINGS (print-only, no window; `probes/snippets-line-round-3-offscreen.txt`)
+
+| What | Before the fixes (the library of `01b5c8ebc`, 01:16) | On the build from `a6f9a5166` (01:24) |
+|---|---|---|
+| `SnippetsDropTests`, nine of its eleven bodies | the three new pins RED three times of three, by the four issues above; the other six green | **all green ten times of ten**, 570 questions, 0 issues |
+| `ImportFacesTests` whole · `RefusalFaceWordsTests` but for its two walks of another suite's table · `CRLFImportDoorTests` · `SnippetsRefreshTests.swift`'s three suites · `BlockTagSheetVoiceTests` · `SnippetOpenTargetTests` · `SnippetTagDoorTests` | 0 issues of 384 questions | 0 issues of 384 questions |
+| The twenty standing source pins, over the tree with the fixes in it | | 557 questions, all as they ask |
+
+**Not read off screen, and why:** `theTargetUnderTheDragLights` and `aSnippetsOwnDragLightsNothing`, and one question of `withNoGroupTheDropIsDarkAndSaysWhy`, read pictures of the mounted page; `SnippetsLandingTests`, `PoolDragTests`, `VX1134TagNameInkTests` and `SidebarImportDropTests` make windows or an editor. Nothing they read is on a changed line but `importDrop`'s one call. **What only the hosted leg shows:** that the mounted page's own task hears its listing, and that the real targets' drop goes the same way.
+
+**Finding 2's own addition, watched:** with the window's list and the page's both listening, a group made empty elsewhere is heard by the window's and not by the page's; the line falls silent. That group deleted elsewhere again, the sentence is back, and is true.
+
+## THE CHECKS
+
+- **The left-windows scan**, its own code in a print-only program over this tree: 925 files, 346 make a window, **0 tests uncovered**, nothing unparsed. The three new tests are in the file's one suite, which carries the trait.
+- **The standing source pins, headless, all as they ask** (557): `DeadVocabularyTests` (4), `StatusSeamVocabularyTests` (2), `RawErrorSweepTests` (2), `CopyRegisterPinTests`' source walk, `NoLiteralColourTests` (2), `ChromeLineLimitTests` (1), `AlertCancelSweepTests` (2), `DragPayloadTests`' three walks, `OpenListDragFaceTests`' three that read the sources.
+- **The four core suites that read the app's sources**, by filter, ended 01:22:53: "✔ Test run with 6 tests in 2 suites passed after 15.794 seconds." and "✔ Test run with 5 tests in 2 suites passed after 1.673 seconds." (log `core-l3-pins.log`).
+- **`Tools/comment-only`** over `17b7efb80`: YES, 2 files. **`Tools/canon-size`:** "132649  total (harness limit 150000, headroom 17351)".
+- **Files:** three product files (`OpenListDrag.swift` by its comment alone), one test file, one sentence of `notes/SurfaceContracts.md`, this record, walk 1's, one probe. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
+- **Machinery.** Two builds of the app, never beside more than one other; small compiles of print-only programs at `nice -n 10`; one core run. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
+
+## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
+
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `a6f9a5166` (2026-12-25 01:24:38); every commit after it is `notes/` only (`git diff --stat a6f9a5166 HEAD -- App Sources Tests Package.swift` prints nothing).
+
+**2. The commands** are round 1's (`ladder-round-1.md`, THE WINDOW PLAN: `X`, `pins`, `reg`, as they stand), `snip` as `walk-1-snippets-line.md` has it, and one line for P0, from `~/dev/variorum-vx-1361/App/Variorum`:
+
+```zsh
+p0=(-only-testing:VariorumTests/SnippetsDropTests)
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-l3-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+**How the counts moved from the last run's 17, 222, 700 and 36.** Counted from the declarations, a parameterized test once; the same count on `01b5c8ebc` gives the last run's totals exactly. **One suite has moved: `SnippetsDropTests`, 8 to 11.** It is in `pins`, not in `reg` or `snip`.
+- P0: 17 to **11**. It is the suites this round changed, and that is one suite now; `ImportFacesTests` (9) did not change and runs in F1. The same two suites as last time would be 20.
+- F1: 222 to **225**, by the three new tests; 35 suites as before.
+- F2: **700 executing of 702**, as before. F3: **36**, as before.
+
+**3. The legs, in this order. P0 first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0** | `p0` · 11 | "✔ Test run with 11 tests in 1 suite passed", no issue, no restart, no warning of a missing random source | under 1 |
+| **F1** | `pins` · 225 | "✔ Test run with 225 tests in 35 suites passed" | ≈ 5 |
+| **F2** | `reg` · 700 | "✔ Test run with 702 tests in 115 suites passed", two of them skipped by their own knob, so 700 execute | ≈ 6 |
+| **F3** | `snip` · 36 | "✔ Test run with 36 tests in 9 suites passed" | under 1 |
+
+**4. RED ON OLD, in place (O-1361-6's road), at the orchestrator's word, after the green legs.** With everything committed, and named in the plan first. **Two** product files go back to the pins' commit `bdebca902`, uncommitted, and no test file:
+
+```zsh
+cd ~/dev/variorum-vx-1361; P=App/Variorum/Variorum/Features/Pool
+for f in SnippetsSurface.swift BlocksAreaView.swift; do git show bdebca902:$P/$f > $P/$f; done
+```
+
+That content is the built state of `01b5c8ebc` but for the one function the pins call (`cedae9d65`): the two fixes go, and finding 5's comment, and nothing else. No test names a symbol the fixes added. It has not been compiled in that state. The way back: `git restore --worktree` of the two, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** | `p0` · 11 | 11 tests in 1 suite. **Exactly these 3 fail, by 4 issues**; 8 pass | under 1 |
+
+| The red | Issues | What it prints |
+|---|---|---|
+| `SnippetsDropTests.aCardsOlderWordsStayDown` | 1, `:286` | "after it the line says: Block deleted — ⌥⌘Z puts it back, then in the Trash." |
+| `SnippetsDropTests.comingBackToThePageSaysNothing` | 1, `:304` | "back on the page the line says: Block deleted — ⌥⌘Z puts it back, then in the Trash." |
+| `SnippetsDropTests.thatThereIsNoGroupIsSaidOnlyWhileThereIsNone` | 2, `:380`, one for "a typed snippet" and one for "an empty group" | "with a group there the line says: There is no group to add it to yet — make one first." |
+
+Green on both sides, by design: the eight that stood before this round; walk 1's fix is not put back. A red that says "the card's own act is said", "the drop's words have passed", "the drop says why" or "the page hears of it" is the rig's and not red on old. Any of the three green in the leg is hollow: recorded, never "fixed".
+
+**5. For the walk** (Snippets, beside walk 1's rows E1, E6, E9 and its row for a card's words after a drop; the seam's clock is 6 s):
+
+| What to do | What must be seen |
+|---|---|
+| A snippet deleted from its card, a file dropped, 8 s, then the group renamed from its ⋯ | the delete's words, then "Added to ‹group›.", then an empty line, and still empty after the rename |
+| A snippet deleted from its card, then the Library, then Snippets again | the line is empty |
+| A snippet archived from its card | its words are on the line (a card's act still speaks) |
+
+The "no group" sentence needs a library with no snippets group, so the dev store does not show it; its pin is its evidence.
+
+## FOR THE ORCHESTRATOR (none built, none in this session's files)
+
+1. **The same false claim stands in two more comments:** `Core/Views/SidebarLayout.swift:555` ("no synthetic road reaches a drop in the sidebar") and `VariorumTests/OpenListDragTests.swift:17` and `:45` ("No synthetic road reaches a drop in the sidebar, on main too"; "no synthetic road: her hand proves it"). A walk drove one. Comments only.
+2. **The rail does not hear of an empty group made elsewhere.** A group made in another window, by a sync or by an AI client, with nothing in it, is not in the Snippets page's rail, nor a name changed there, until something in the listing changes or she comes back to the page: the page reads its groups again only when its snippets change. Read off screen for the group, by reading for the name. Older than the run. A ticket (Low, Bug, Confirmed, Library & sidebar).
+3. **`notes/SurfaceContracts.md` says nothing of a card's own words on that line**, before this round or after it; P-1361-L3-1 is where it is written.
+4. **The no-group sentence can come back**, true: a group made and deleted again elsewhere, while she does nothing on the page.
 
 ## THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FINAL ROUND'S FIXES
 
