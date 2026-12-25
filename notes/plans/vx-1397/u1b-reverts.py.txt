@@ -1,0 +1,31 @@
+# U1b's reverts, each one an edit to the committed tree: python3 -I notes/plans/vx-1397/u1b-reverts.py.txt <name>, run from the repo
+# root; built, set aside, then undone with git checkout -- App/Variorum/Variorum. What each must turn red is in the record's table.
+import sys
+A='App/Variorum/Variorum/'
+E={
+'flip-off':[('ShellRouter.swift','workspace.keepsWaitingSurfaces = true','workspace.keepsWaitingSurfaces = false')],
+'find-gate':[('Features/Editor/EditorFind.swift','''        guard claims.paneIsLive else { return }
+        guard header?.locked != true else {''','''        guard header?.locked != true else {''')],
+'place-write':[('Features/Editor/EditorViewModel.swift','''            let arrivalFact = claims.paneIsLive
+                ? session.commandRouter.focusedBlock
+                : session.commandRouter.placeThisRun(in: postID)''','''            let arrivalFact = session.commandRouter.focusedBlock''')],
+'place-takes':[('Features/Takes/TakesChoreographer.swift','''            let fact = waits
+                ? model.session.commandRouter.placeThisRun(in: model.postID)
+                : model.session.commandRouter.focusedBlock''','''            let fact = model.session.commandRouter.focusedBlock''')],
+'place-read':[('Features/ReadMode/ReadModeView.swift','''            let fact = waits
+                ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock''','''            let fact = session.commandRouter.focusedBlock''')],
+'place-blocks':[('Features/TOC/BlocksWorkbenchView.swift','''            let fact = model.authority.isHeld
+                ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock''','''            let fact = session.commandRouter.focusedBlock''')],
+'rules-1':[('Features/Takes/CompareBoardView.swift','guard !authority.isHeld, let raw = items.first,','guard let raw = items.first,'),
+           ('Workspace/PaneFocusCatcher.swift','''        // The press goes on to a pane that already knows it is the live one.
+        window.layoutIfNeeded()
+''','')],
+'rules-2':[('Workspace/PaneFocusCatcher.swift','static let presses: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]','static let presses: NSEvent.EventTypeMask = [.leftMouseDown]'),
+           ('Workspace/PaneHeaderInk.swift','{ pane == .waiting ? muted : ink }','{ ink }'),
+           ('Workspace/PaneHeaderInk.swift','{ pane == .waiting ? muted : accent }','{ accent }'),
+           ('Workspace/PaneHeaderInk.swift','{ pane == .waiting ? faint : muted }','{ muted }'),
+           ('Core/Views/QuietReceiptLine.swift','let item = speaks ? status.lineItem : nil','let item = status.lineItem'),
+           ('Core/Views/TourSpotlight.swift','private var stands: Tour.Anchor? { paneMount == .waiting ? nil : anchor }','private var stands: Tour.Anchor? { anchor }')],
+}
+for f,old,new in E[sys.argv[1]]:
+    p=A+f; s=open(p).read(); assert s.count(old)==1,(f,s.count(old),old); open(p,'w').write(s.replace(old,new))
