@@ -140,14 +140,16 @@ final class OpenListDragState {
     /// As it begins, and all through the hold, it says that the row is in
     /// flight; its END, wherever the release fell, ends that row's drag and no
     /// other's. A word that comes after this list's own drop starts nothing: it
-    /// would leave the list's drops standing over rows at rest.
+    /// would leave the list's drops standing over rows at rest. Nor does a word
+    /// of the hold take the place of another row in flight: a session can have
+    /// words left after its release, and the next row's drag may have begun.
     func dragSessionUpdated(_ phase: DragSession.Phase, of noteID: String) {
         switch phase {
         case .initial:
             landed = false
             if dragging != noteID { began(noteID) }
         case .active:
-            if !landed, dragging != noteID { began(noteID) }
+            if !landed, dragging == nil { began(noteID) }
         case .ended:
             if dragging == noteID { ended() }
             landed = false

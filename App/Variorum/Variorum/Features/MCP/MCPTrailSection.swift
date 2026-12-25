@@ -341,7 +341,7 @@ final class MCPTrailDragState {
             landed = false
             if dragging != id { began(id) }
         case .active:
-            if !landed, dragging != id { began(id) }
+            if !landed, dragging == nil { began(id) }
         case .ended:
             if dragging == id { ended() }
             landed = false
