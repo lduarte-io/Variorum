@@ -4,6 +4,7 @@
   A turn:   vm-296-keyboard-log.py turn --log <folder> --run <console.log>=<tree> [--run ...] [--load <file>=<run>]
                                         [--untimed] [--short] [--pictures] [--lines <file>]
   On file:  vm-296-keyboard-log.py on-file --log <folder> --readings <readings.txt> --from "<time>" --to "<time>"
+  A clip:   vm-296-keyboard-log.py clip --log <folder> --clip <recording.mp4> --from "<time>" --to "<time>"
 
 --log       the device's `diagnostics` folder, or a copy of it with `uuidtext` beside it (Devices/<id>/data/var/db)
 --run       a run's console log and its tree, `fix` or `today`, in the order the runs were made
@@ -17,6 +18,10 @@
 each tap; each field's times on each tree, the later taps by themselves and the taps set apart by themselves; the checks of
 section 10.19's item 6; the method against the probe; the outcome by the numbers of item 5 as ruled in 10.18.
 `on-file` lays an older turn's log beside the probe's printed lines, tap by tap, and prints how far apart they are.
+`clip` lays the simulator's own recording beside the log: when the lowest 30 points of the screen change, against the log's
+"starts". The recording has a clock of its own, so it is tied on where most of the log's starts have a move beside them, and
+each is read against the middle of those. It needs ffmpeg and numpy. The moves of a page change count as well as a tap's. A foot that changes before a keyboard comes
+(a field that lights up there) shows as a move that is early: look at its pictures.
 
 The moments of a tap, in ms from the finger's touch, all from one clock:
   asks       the field asks for its keyboard          KeyboardSignposts, reload
@@ -414,6 +419,46 @@ def on_file(args):
     print(f"on file|the probe later by, ms|announced {exact(a)}|stands {exact(b)}")
 
 
+def clip(args):
+    import numpy
+    form = "%Y-%m-%d %H:%M:%S"
+    start, end = (datetime.datetime.strptime(t, form).timestamp() for t in (args.start, args.end))
+    log = [e for e in events(args.log, start, end) if start <= e["epoch"] <= end]
+    starts = []
+    for e in log:
+        if e["begins"] and e["name"] == "animationStarted" and e["process"] not in WITNESSES:
+            if not starts or e["epoch"] - starts[-1][-1] > 0.3:
+                starts.append([e["process"], e["epoch"], e["epoch"]])
+            else:
+                starts[-1][-1] = e["epoch"]
+    read = lambda *command: subprocess.run(command, capture_output=True).stdout
+    times = sorted(float(t.strip(b",")) for t in read("ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                                       "packet=pts_time", "-of", "csv=p=0", args.clip).split() if t.strip(b","))
+    wide, tall, foot = 402, 874, 30
+    raw = read("ffmpeg", "-v", "error", "-threads", "2", "-i", args.clip, "-vf",
+               f"scale={wide}:{tall}:flags=area,crop={wide}:{foot}:0:{tall - foot},format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-")
+    pictures = numpy.frombuffer(raw, numpy.uint8).reshape(-1, foot, wide).astype(int)
+    changed = numpy.abs(pictures[1:] - pictures[:-1]).mean(axis=(1, 2)) > 0.8
+    moves = []
+    for at in (t for t, c in zip(times[1:], changed) if c):
+        if not moves or at - moves[-1][1] > 0.3:
+            moves.append([at, at, 0])
+        moves[-1][1], moves[-1][2] = at, moves[-1][2] + 1
+    moves = [m for m in moves if m[2] > 3]
+    print(f"clip|{len(pictures)} pictures, {len(moves)} moves of the foot, {len(starts)} starts in the log")
+    if not moves or not starts:
+        return
+    apart_from = lambda tie: [min((abs(m[0] - tie - s[1]), m[0] - tie - s[1]) for m in moves)[1] for s in starts]
+    beside = lambda tie: [x for x in apart_from(tie) if abs(x) < 0.06]
+    tie = max((m[0] - s[1] for m in moves for s in starts), key=lambda t: (len(beside(t)), -sum(abs(x) for x in beside(t))))
+    tie += statistics.median(beside(tie))
+    for process, began, _ in starts:
+        near = min(moves, key=lambda m: abs(m[0] - tie - began))
+        apart = (near[0] - tie - began) * 1000
+        print(f"clip|{say_time(began)}|{process}|" + (f"the foot moves {apart:+.0f} ms from it, at {near[0]:.3f} s of the clip, for {1000 * (near[1] - near[0]):.0f} ms, {near[2]} pictures"
+              if abs(apart) < 400 else "no move of the foot near it"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     roads = parser.add_subparsers(dest="road", required=True)
@@ -429,8 +474,13 @@ def main():
     two.add_argument("--readings", required=True)
     two.add_argument("--from", dest="start", required=True)
     two.add_argument("--to", dest="end", required=True)
+    three = roads.add_parser("clip")
+    three.add_argument("--log", required=True)
+    three.add_argument("--clip", required=True)
+    three.add_argument("--from", dest="start", required=True)
+    three.add_argument("--to", dest="end", required=True)
     args = parser.parse_args()
-    turn(args) if args.road == "turn" else on_file(args)
+    {"turn": turn, "on-file": on_file, "clip": clip}[args.road](args)
 
 
 main()

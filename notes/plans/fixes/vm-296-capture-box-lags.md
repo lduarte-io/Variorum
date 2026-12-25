@@ -4153,13 +4153,13 @@ on disk, and what this run's own simulator had already written down in its earli
 | Piece | State |
 |---|---|
 | K1 · The control, proposed (items 1 to 9, and what needs a ruling) | DONE (`d13939cd5`), and ruled: §10.18's closing block, eleven rulings (`e5a6470dc`). Items 4, 5 and 7 below are as ruled |
-| K2 · The measuring code: the UI test class, the bare field, the reader | WRITTEN, not compiled yet: `MobileOtherAppKeyboardUITests`, `TapBareField` in the probe's file, `launchSettled`'s argument, `vm-296-keyboard-log.py`. The reader is TRIED on the 24 taps on file (under "The build") |
-| K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | NOT STARTED |
-| K4 · The untimed turn | NOT STARTED |
-| K5 · The timed turn | NOT STARTED |
+| K2 · The measuring code: the UI test class, the bare field, the reader | BUILT on both trees (`e781300f1`), not tested. The reader is TRIED on what is on file. Under "The build" |
+| K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | BUILT 2026-12-25, 00:45:58 to 00:46:46: twice `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees; the UI test bundle is the same in both |
+| K4 · The untimed turn | READY: about 10 minutes of a 12-minute claim, its commands under "The untimed turn, in order". Waits for the claim |
+| K5 · The timed turn | WRITTEN for a reader with only this record: 20 minutes without the boot, 15 in the short form. Waits for K4's reading and the architect's word on the app |
 | K6 · The readings | NOT STARTED |
 
-**A revert is in flight:** two lines of `MobileShelfView.swift`, by `notes/plans/fixes/vm-296-unit-f-revert.patch`, for today's tree's build. The fix is committed, so `git checkout -- App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift` brings it back.
+No revert is in flight. (One was, until 00:46:31 on 2026-12-25, for the first build.)
 
 #### The control, proposed
 
@@ -4383,6 +4383,158 @@ reading is already tried. **What would make 3:15 wrong:** neither field fit, or 
 5. **Contacts, with Settings taking its place whole if the untimed turn shows Contacts unfit** by checks 1 or 7, by the switch and with no further ruling. Recommended. One system app is timed, not two: a second would cost about five minutes.
 6. **Twenty minutes and three rounds, or fifteen and two** if the stage holder has no more; under fifteen, no turn. Recommended.
 7. **The load:** no run starts above 6; 8 or more spoils a run. Recommended; it is stricter than the stage's own rule (single figures).
+
+#### The build (stop 2: built, not tested, not walked)
+
+**What was written** (`e781300f1`; the reader's `clip` road came with the commit of this section):
+
+- **`MobileOtherAppKeyboardUITests`** (new, one test): a run as item 4 has it, one printed line a tap (`VM296-KEY|…`). It judges no time. It is red when one of our own taps has no keyboard by the probe, a field is not found, or the other app could not be read; in
+  that last case it goes on with the rest. Its switches are named in its header, and its first line says which arrived; a run whose lines say "unnamed" got none.
+- **`TapBareField`**, in `Features/Perf/MobileTapProbe.swift`, inside `#if DEBUG`: a plain `UITextField` on the app's window, only for a launch whose probe is asked for as `bare-field`.
+- **`launchSettled(pressing:probe:)`**, one optional argument. No existing call changes and no other line of the shared case.
+- **`notes/plans/fixes/vm-296-keyboard-log.py`**, the reader. `turn` reads a turn; `on-file` lays an older turn's log beside the probe's lines; `clip` lays a recording beside the log. `--help` has the rest.
+
+**The reader, tried on what is on file** (nothing was run for it):
+
+- *The 24 taps.* The second turn: 15 rises in the log and 15 taps in the readings, the probe later by 0.24 ms (0.20 to 0.42) at the announcement and 0.86 (0.67 to 1.22) at the keyboard up. The third: 9 and 9, 0.35 (0.26 to 1.01) and 1.36 (0.86 to 1.88). Every tap whole.
+- *The whole of `turn`,* on four made-up runs whose lines point at the second turn's taps, the search standing in for the other app: 59 taps of 59 found, the keyboard's place read on each, "it holds" from the check against the probe, and
+  "within one picture" with its number. The rule by itself gives each of item 5's outcomes on made-up numbers: slower, quicker, within one picture with ranges that do not meet, and not settled for each of its reasons.
+- *The clips.* In both recordings on file the foot of the screen starts to move from 13 ms before to 6 ms after the log's line, about the middle of the clip's own ties.
+- *The turns' command blocks* were run with a stand-in in place of `hosted-run`: the switches, the run files and the folders come out as written, the log's copy is 322 MB, and the reader reads from it.
+- *Not tried, since nothing on file has it:* another app's lines, and the switches on a UI test's run.
+
+**The two builds,** one at a time, one other build on the machine at each start, 43 GB free, exit 0, no warning in the three Swift files. The logs are `DerivedData/vm-296-s/control-TK2SpikeUITests-<reverted|fix>.log`.
+
+| Tree | `TK2SpikeUITests` |
+|---|---|
+| Today's (the revert applied) | 00:45:58 to 00:46:20, `** TEST BUILD SUCCEEDED **` |
+| The fix (restored from its commit) | 00:46:31 to 00:46:46, `** TEST BUILD SUCCEEDED **` |
+
+| First 16 of the SHA-256 | The fix (`Build/Products`) | Today's tree (`Products-reverted`) |
+|---|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `58764783b3277c27` | `f0469acfd85e4169` |
+| `VariorumMobileUITests` | `537d7fbe1e05c90b` | `537d7fbe1e05c90b` |
+
+- **The app's code library differs between the trees.** The fix's calls `boxMotion` once, today's never. Neither is the library on file any longer: both have the bare field.
+- **The UI test bundle is the same in both,** to the byte. `MobileOtherAppKeyboardUITests` has one test in each.
+- **The run files** of both folders have "Build/Products" 0 times and "/Users/" 0 times; the quiet one says `keepNever` in both.
+- **`Products-reverted`** was removed and made again at 00:46:31 (§7's four conditions). No evidence folder was touched. The hosted scheme was not built, so the hosted test bundles in both folders are older than the app beside them: **no hosted test may be run from these folders.**
+
+#### The untimed turn, in order
+
+From `App/Variorum/` in this worktree. The claim is `vm-296-capture`, **12 minutes**, held already: the runner never claims. Nothing in it is timed. Each step's shell begins with this block.
+
+```sh
+UDID=D52829FC-D5E7-41A9-BD01-44930EF9F03C;  DEST="platform=iOS Simulator,id=$UDID"
+NEW=DerivedData/vm-296-s/Build/Products;  OLD=DerivedData/vm-296-s/Products-reverted
+XQ=TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence;  R=../../notes/plans/fixes;  SCREENS=../../notes/plans/vm-296-screens
+DEVLOG=~/Library/Developer/CoreSimulator/Devices/$UDID/data/var/db
+key() {   # <evidence> <products> <the run's name> <other: contacts|settings|both> <first: ours|other> <rounds> [look]
+  env TEST_RUNNER_VM296_RUN=$3 TEST_RUNNER_VM296_OTHER=$4 TEST_RUNNER_VM296_FIRST=$5 TEST_RUNNER_VM296_ROUNDS=$6 ${7:+TEST_RUNNER_VM296_LOOK=1} \
+    ../../Tools/hosted-run --targeted --evidence $E/$1 --expect-at-least 1 \
+    -- xcodebuild test-without-building -xctestrun "$2/$XQ" -destination "$DEST" -only-testing:VariorumMobileUITests/MobileOtherAppKeyboardUITests; }
+keep_log() { mkdir -p $E/$1 && cp -Rc $DEVLOG/diagnostics $DEVLOG/uuidtext $E/$1/ && du -sh $E/$1; }      # the device shut down first
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (5.6 min)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd     # an error here means it was not running
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — one round on the fix with both apps, recorded (about 3.7 min). Start it only with five minutes or more of the claim left
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/control-untimed.mp4 & REC=$!
+sleep 2; date
+key k-untimed $NEW fix-0 both ours 1 look
+date; kill -INT $REC; wait $REC
+
+# 3 — down (0.3 min), then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+
+# 4 — no stage needed: the log kept, then read
+keep_log k-untimed-log
+nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-untimed-log/diagnostics --run $E/k-untimed/console.log=fix --untimed \
+  --lines $R/vm-296-control-untimed-lines.txt | tee $R/vm-296-control-untimed-readings.txt
+nice -n 15 python3 $R/vm-296-keyboard-log.py clip --log $E/k-untimed-log/diagnostics --clip $SCREENS/control-untimed.mp4 --from "<step 2's first date>" --to "<its last>"
+grep -n 'VM296-KEY|fix-0|[a-z]*|elements' $E/k-untimed/console.log        # each app's elements, at rest and with the keyboard up
+```
+
+**The minutes:** 5.6 + 3.7 + 0.3 = **about 10 of 12.** No room for a retry: a run that executes 0 tests ends the turn, and it is asked for again.
+
+**What it has to show**
+
+| # | The question | Where the answer is |
+|---|---|---|
+| a | Each app opens with no sheet and no alert | `check 7`, and the picture |
+| b | Its search field and close button are found | The "at rest" and "closed by" lines; else "not read", with the elements printed |
+| c | The keyboard is the box's | `check 1` by the log; the pictures kept in the result bundle, one a field |
+| d | **The app writes the five lines, each once a tap** | "the five lines", 4 of 4 taps for each app |
+| e | The probe and the log agree on our own taps | `check 8`, eight taps |
+| f | The glass: the foot moves with the log's line, for the app as for the box | The `clip` lines, then the pictures: an app whose field sits at the foot may light it up before its keyboard comes |
+| g | The switches arrived | The first line: `fix-0`, rounds 1, both |
+| h | The bare field is seen, clear of the books, and takes the caret | The clip |
+
+**What follows.** Contacts fit by a, b, c and d: the timed turn runs with it. If not, Settings by the same four. Neither writing the lines: stop and report (§10.18's rulings, 2). A prompt on the Mac: type nothing, say so, stop. The run red for any other reason: record it as it is; it is not run again.
+
+#### The timed turn, in order
+
+For a reader who has only this record. **Read first:** §10.18's closing block (the rulings), this section's items 4 to 7, §10.7 from "Under the claim", §10.11's "One rule for every command line" and "The checkpoint rules, restated". Nothing is built and no line of code changes.
+
+**What it needs before it starts:** the untimed turn read and its app named by the architect (`OTHER` below); the rounds the claim has room for (`ROUNDS`: 3 for twenty minutes, 2 for fifteen; under fifteen it is not run); the two folders' hashes as "The build" gives them, or as the last build here has them. The
+architect says when to boot, before the claim, and holds the claim `vm-296-capture`; its end is in `$E/claim-end.txt`.
+
+```sh
+# Each step's shell begins with the untimed turn's first block, then this one.
+OTHER=contacts;  ROUNDS=3
+ask()  { : > $E/$1.ask; }
+wait_go() {   # up to two and a half minutes. "no go yet": call wait_go again, start nothing, and do not ask again
+  for i in $(seq 75); do [ $E/$1.go -nt $E/$1.ask ] && { cat $E/$1.go; return 0; }; sleep 2; done; echo "no go yet"; return 1; }
+quiet_enough() {   # the one-minute load at 6 or under, waited for up to three minutes
+  for i in $(seq 18); do L=$(sysctl -n vm.loadavg | awk '{print $2}'); awk -v l=$L 'BEGIN{exit !(l<=6)}' && { echo "load $L: start"; return 0; }; sleep 10; done
+  echo "LOAD $L: start nothing, and say so"; return 1; }
+leg() {   # <number> <tree: fix|today> <first: ours|other>
+  local out=k-$1-$2 products=$NEW;  [ $2 = today ] && products=$OLD
+  cat $E/claim-end.txt; date; quiet_enough || return 1
+  uptime | tee $E/$out-load.txt;  key $out $products $2-$1 $OTHER $3 $ROUNDS;  uptime | tee -a $E/$out-load.txt; }
+
+# 1 — on the architect's word, before the claim: boot, quiet the daemon, arm accessibility, settle five minutes. The untimed turn's step 1, whole
+
+# 2 — under the claim: the ask; then, in a call of its own, the go. One go is for all four runs
+ask quiet-4
+wait_go quiet-4
+
+# 3 — the four runs, each in a call of its own with the shell's timeout at its ten-minute most (4.7 min each; 3.5 with two rounds)
+leg 1 fix ours
+leg 2 today other
+leg 3 today ours
+leg 4 fix other
+
+# 4 — down, then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+
+# 5 — no stage needed, niced, and not inside another run's quiet stretch without the architect's word. Add --short when ROUNDS was 2
+keep_log k-timed-log
+nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnostics \
+  --run $E/k-1-fix/console.log=fix --run $E/k-2-today/console.log=today --run $E/k-3-today/console.log=today --run $E/k-4-fix/console.log=fix \
+  --load $E/k-1-fix-load.txt=fix-1 --load $E/k-2-today-load.txt=today-2 --load $E/k-3-today-load.txt=today-3 --load $E/k-4-fix-load.txt=fix-4 \
+  --lines $R/vm-296-control-lines.txt | tee $R/vm-296-control-readings.txt
+```
+
+**The minutes, without the boot and its settle:** four runs of 4.7 and the gaps, **20**; with two rounds **15**. The boot and settle are 5.6 more, before the claim.
+
+**The rules of the turn**
+- **A run starts only with six minutes or more of the claim left** (five with two rounds). With less, shut down and release. A tree with one run of its two has too few taps left and is "not settled" by the rule; that is told, never filled in.
+- **A load above 6 after three minutes of waiting:** start nothing more, shut down, release, report.
+- **A run that executes 0 tests:** one fresh boot with its settle and that run once more, into `k-<n>-<tree>-b`, only if the claim has fifteen minutes left; else stop. **No other run is made twice,** whatever it says: a red run's lines stand, and the reader says what they are worth.
+- **Nothing else** is opened on the simulator, no clip is recorded, and no command walks the disk while a run is under way.
+- **The stage holder's own load record** for the stretch is asked for by the architect afterwards. A reading of 8 or more inside a run spoils that run (item 6, check 6): add it as a line to that run's load file (`load averages: 8.10`), say so, and read again.
+
+**What to write,** under "#### The control's readings" at the end of this section: the runs' own result lines and `hosted-run`'s verdicts; the later taps' table for both trees; the outcome lines as the reader prints them, for the start and for the standing; where a gap lies; the checks, each with what it said; every spoiled tap with its
+reason; the taps set apart, in a table of their own; the log copy's size and place. No time is ever written as her phone's, and no sentence calls the wait the system's or the keyboard's own.
 
 ## 11. Ledger
 
