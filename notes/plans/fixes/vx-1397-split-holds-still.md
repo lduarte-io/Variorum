@@ -1357,9 +1357,16 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | 2. Compare, the other pane's strip at the narrowest width (part 6) | TRACED by a layout probe that agrees with the log (below); in the app's own window it is read, not seen. The cause is Compare's floor: U3's, NOTHING BUILT (section 26, item 5). The walk's seventh picture reads it |
 | 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
 | 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
-| 7. The products | NOT BUILT. The new revert and every run line, both halves, are written (`u1b-reverts.py.txt`, `u1b-run.zsh.txt`). The hold on builds is lifted (04:27). When the first build of the fixed tree starts, one line to the orchestrator |
+| 7. The products | THE FIRST HALF IS BEING BUILT (table below). A revert may be in the tree: `git diff` says; undone with `git checkout -- App/Variorum/Variorum` |
 
-**No revert is in the tree. Nothing written in this turn has been compiled.**
+**The tree compiles** (`34b51f47e`, `** TEST BUILD SUCCEEDED **`, 04:32:11, no warning in a changed file). Where a line above says NOT COMPILED, it is compiled now; nothing has RUN.
+
+| Products (the first half; each a clone of `Build/Products` alone) | Tree | The app's code · the tests |
+|---|---|---|
+| `clean-3` | the fixed tree, `34b51f47e`, 04:32:21 | `3d07f764b7a52921` · `053882d94c5ebe1a` |
+| `park-unspent-2` | the same with the `park-unspent` edit | STARTING |
+| `flip-off-3` | the same with the `flip-off` edit | not started |
+| `ring-forgotten` | the same with its edit | not started |
 
 *The turn was cut once, about 04:26 (the account was switched), and went on from this record: nothing in the tree was lost, and the probe that had just run is written down below.*
 
