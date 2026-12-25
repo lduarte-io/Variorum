@@ -26,41 +26,44 @@ final class SyncClient {
     /// calls (WithRandomNumberGenerator locks internally), so jitter never
     /// repeats within a device but stays deterministic per seed.
     private let randomNumberGenerator: WithRandomNumberGenerator
-    /// The device's signed-in owner: the fake server's default account,
-    /// because the born-multi-tenant mirror
+    /// The device's signed-in owner (Phase 9c). Phase 14c changed the
+    /// default from nil (signed out — the pre-9c modeling convenience) to
+    /// the fake server's default account: the born-multi-tenant mirror
     /// refuses unowned pushes on the owner-carrying tables, and
-    /// a syncing device is ALWAYS signed in (the transport requires a
-    /// session). Mutable so a scenario can
+    /// post-14c a syncing device is ALWAYS signed in (the transport
+    /// requires a session; adoption ran at 9c). Mutable so a scenario can
     /// model signed-out or a different account — the next `with`/engine
     /// call binds it.
     var ownerID: String? = FakeSyncServer.defaultUserID
-    /// The device's E2EE key provider: the suite default is the
+    /// The device's E2EE key provider (Phase 14b): the suite default is the
     /// shared test key world, so EVERY scenario runs over ciphertext — the
     /// crown assertion. Mutable so a scenario can model a locked/unenrolled
     /// device (`LockedSyncKeyProvider`) mid-life; the next engine call
     /// binds it.
     var keyProvider: any SyncKeyProviding = FixedSyncKeyProvider()
-    /// VX-314: the account-binding gate's injected facts — nil by default
-    /// (the gate inert). Mutable so a scenario models a mismatched sign-in;
-    /// the next engine call binds it.
+    /// VX-314: the account-binding gate's injected facts — nil by default,
+    /// exactly like production's today-road (the gate inert). Mutable so a
+    /// scenario models a mismatched sign-in; the next engine call binds it.
     var accountBinding: SyncAccountBinding?
-    /// THIS DEVICE'S IDENTITY — the protection record's device section in
+    /// pre-13x 1a: THIS DEVICE'S IDENTITY — the custody item's in
     /// production, the client's own here, riding whatever key world the
     /// client holds (`engine()` wraps it). Mutable so a scenario can model
-    /// a RE-MINTED identity.
+    /// a RE-MINTED identity (a wiped Keychain — §14.37's returner).
     var deviceID: String = UUID().uuidString.lowercased()
-    /// The sample-library dedupe's injected facts — nil by default: the
-    /// repair is inert unless a scenario wires facts in. Mutable so a
-    /// scenario binds it; the next engine call carries it.
+    /// The sample-library dedupe's injected facts (pre-13u Act 0) — nil by
+    /// default, exactly like production: the repair is inert unless a
+    /// scenario wires facts in. Mutable so a scenario binds it; the next
+    /// engine call carries it.
     var sampleLibraryFacts: SampleLibraryDedupeFacts?
-    /// The engine takes a LIST of facts, one per seeded book: a scenario with
-    /// a SECOND book appends its facts here — `engine()` composes the single
-    /// above and these into the list, as `SyncSession.configure` hands every
-    /// book's.
+    /// pre-13x 5a: the engine takes a LIST of facts (one per seeded book);
+    /// the single above stays so every pre-5a scenario rides unmodified, and
+    /// a scenario with a SECOND book appends here — `engine()` composes the
+    /// two into the list exactly as `SyncSession.configure` hands both.
     var additionalSampleLibraryFacts: [SampleLibraryDedupeFacts] = []
-    /// The seeded-furniture fold's facts — nil by default (inert).
+    /// 17y B-DEDUPE: the seeded-furniture fold's facts — nil by default,
+    /// exactly like production's unwired engine (inert).
     var furnitureFacts: SeededFurnitureDedupeFacts?
-    /// The apply profile seam's hook — nil by default, exactly
+    /// VX-497 (U1b): the apply profile seam's hook — nil by default, exactly
     /// like production (inert). The gated bench wires one; the next engine
     /// call carries it.
     var applyProfile: ApplyProfileHook?
@@ -79,23 +82,25 @@ final class SyncClient {
     /// `prefix` must be exactly two hex characters (e.g. "AA", "BB") — it
     /// leads every UUID the device mints, so two devices can never collide.
     ///
-    /// `storeURL` (the restore matrix): an ON-DISK store
+    /// `storeURL` (Phase 13l, Act 4 — the restore matrix): an ON-DISK store
     /// instead of the in-memory default. That is what makes a RESTORED
     /// device modelable without wall-clock tricks or hand-rolled snapshots:
     /// take a real `AppDatabase.backup(to:)` of a converged device, copy the
     /// file, and open a client on the copy. The restored client then carries
-    /// the backup's rows, its cursor and its outbox — and NOT an identity: a
-    /// copy of the library is writing, never a device, so a restored client
-    /// is a NEW device with a fresh `deviceID`.
+    /// the backup's rows, its cursor and its outbox — and, since pre-13x 1a,
+    /// NOT an identity: a copy of the library is writing, never a device
+    /// (the identity rides the sync-key custody item), so a restored client
+    /// is a NEW device with a fresh `deviceID` (M7's flipped premise).
     ///
     /// Give a restored client its OWN `prefix`: the UUID counter restarts at
     /// zero, so reusing the source device's prefix would mint ids it already
     /// minted before the backup. Nothing in sync keys on the prefix.
     ///
-    /// `custody` (the keyed convergence pass):
+    /// `custody` (Phase 13p, ladder R1-m6 — the keyed convergence pass):
     /// explicit per-client key custody for an on-disk store, so two
-    /// simulated devices can each hold their OWN store key instead of sharing
-    /// the ambient process-ephemeral test key. nil keeps the ambient default.
+    /// simulated devices can each hold their OWN store key (R13p-4's
+    /// per-store key) instead of sharing the ambient process-ephemeral
+    /// test key. nil keeps the ambient default.
     init(
         name: String, prefix: String, transport: any SyncTransport,
         clockOffset: TimeInterval = 0, seed: UInt64 = 1, mintsRandomUUIDs: Bool = false,
@@ -155,8 +160,9 @@ final class SyncClient {
 
     // MARK: Engine
 
-    /// The harness keeps ONE size for both directions (`pullWindowSize: batchSize`), so a scenario's batch size sets
-    /// its window count too (the soaks randomize it); the production default is pinned by `ResumableCatchUpTests`.
+    /// VX-494: the harness keeps ONE size for both directions (`pullWindowSize: batchSize`) so every scenario's
+    /// window count — the soaks randomize it — is exactly what it was before the pull window got its own size;
+    /// the production default is pinned by `ResumableCatchUpTests`.
     func engine(batchSize: Int = 200, maxPushIterations: Int = 5) -> SyncEngine {
         SyncEngine(
             transport: transport, batchSize: batchSize, pullWindowSize: batchSize,
@@ -201,7 +207,7 @@ final class SyncClient {
         }
     }
 
-    /// The engine's pull to head.
+    /// pre-13x 2b: the engine's named primitive (§4 step 1).
     @discardableResult
     func pullToHead(batchSize: Int = 200, maxAttempts: Int = 6) async throws -> SyncEngine.PullReport {
         defer { checkWhatWasSentIsStillQueued(after: "pull to head") }
@@ -212,7 +218,7 @@ final class SyncClient {
         }
     }
 
-    /// The engine's own outbox count.
+    /// pre-13x 2b: the engine's outbox count (hoisted from the scheduler).
     func engineOutboxCount() async throws -> Int {
         try await withDependencies { deps in
             bind(&deps)
@@ -297,7 +303,7 @@ func syncToQuiescence(
         try await b.push(batchSize: batchSize)
         try await a.pull(batchSize: batchSize)
         try await b.pull(batchSize: batchSize)
-        // Heads are per-account — quiescence compares one FLEET's
+        // 13y: heads are per-account — quiescence compares one FLEET's
         // cursors against ITS OWN account's head (the pair is always one
         // account's two devices).
         let head = await server.headSeq(for: a.ownerID ?? FakeSyncServer.defaultUserID)
@@ -313,7 +319,7 @@ enum SyncHarnessError: Error {
     case neverQuiesced(maxRounds: Int)
 }
 
-/// A scratch folder plus the two file moves a restore
+/// Phase 13l, Act 4 — a scratch folder plus the two file moves a restore
 /// actually is. Deliberately thin: the point of the restore matrix is that
 /// "restored" means *these bytes, from that moment*, not a fixture that
 /// approximates one.
@@ -357,8 +363,8 @@ struct RestoreScratch {
 }
 
 extension SyncClient {
-    /// What the STORE holds under `sync_state`'s `device_id` key: always nil
-    /// (pinned) — a backup carries NO identity.
+    /// pre-13x 1a: a backup carries NO identity — this is what the STORE
+    /// holds under the retired key (always nil now; pinned).
     func storedDeviceID() throws -> String? {
         try db.fetchString("SELECT value FROM sync_state WHERE key = 'device_id'")
     }

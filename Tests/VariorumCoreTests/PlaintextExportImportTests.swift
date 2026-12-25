@@ -1,14 +1,15 @@
 //
 //  PlaintextExportImportTests.swift
-//  VariorumCoreTests — A PLAINTEXT EXPORT BROUGHT IN AS A NEW LIBRARY (VX-309), its content through the
-//  import road (the ruled mapping: content and its placement ride, including its kept-out-of-view-ness;
-//  configuration does not). A library with books (chapters, a note in two books, an archived book, an empty book), notes
+//  VariorumCoreTests — VX-309 U1b piece 3: T-8, A PLAINTEXT EXPORT BROUGHT IN AS A NEW LIBRARY, its content through the
+//  import road (the mapping ruled at the plan's §5b-R: "Content and its placement ride — including its kept-out-of-view-ness;
+//  configuration does not"). A library with books (chapters, a note in two books, an archived book, an empty book), notes
 //  (titled, untitled-but-dated, archived, a fanned take, tags, one in a second wing), a saved version, a deleted note, a
 //  snippet group and a gathering is exported plain, READ into a plan on a private staged copy, and APPLIED to a fresh
 //  library: every row fresh; each note once, membered in each book in the export's order and chapter; archived things
 //  archived; the empty book left out and named; the wing minted, its tags its own; versions, the Trash and the gathering never
-//  cross. An export of an EARLIER build's schema — its applied migrations a subset of this build's — reads whole
-//  and imports; a NEWER build's refuses (VX-502).
+//  cross. New API — red by construction on the pre-unit tree. VX-502 (her ratified rule, 2026-10-27; supersedes
+//  P-VX309-U1b-7): an export of an EARLIER build's schema — its applied migrations a subset of this build's — reads whole
+//  and imports; a NEWER build's refuses.
 //
 
 import Dependencies
@@ -196,9 +197,10 @@ struct PlaintextExportImportTests {
         }
     }
 
-    // MARK: - VX-502 — the subset rule: an export whose applied
+    // MARK: - VX-502 — the subset rule (her ratified rule, 2026-10-27; supersedes P-VX309-U1b-7): an export whose applied
     // migration set is a SUBSET of this build's known set is accepted; a newer build's (an identifier this build has never
-    // heard of) refuses.
+    // heard of) still refuses. The old two-arm `anExportOfAnotherBuildsSchemaRefuses` split: its earlier-build arm FLIPPED
+    // DELIBERATELY into pin 1, its newer arm kept as pin 3.
 
     /// `identifiers` struck from the export's `grdb_migrations`, the physical schema untouched — for a last migration that
     /// adds only a local-only table, which the export drops, exactly the file the build before it wrote; for any other
@@ -220,7 +222,7 @@ struct PlaintextExportImportTests {
         #expect(remaining == Set(AppDatabase.migrator.migrations).subtracting(identifiers), "a strict subset now")
     }
 
-    /// VX-502 PIN 1 (red on the pre-fix tree): an export whose `grdb_migrations` lacks this build's LAST
+    /// VX-502 PIN 1 — THE F6 SCENE (red on the pre-fix tree): an export whose `grdb_migrations` lacks this build's LAST
     /// identifier (as every export the build before it wrote lacks it) READS WHOLE — the very plan the unaltered file
     /// gives — and imports. The pre-fix gate (`applied == known`) threw `schemaNotCurrent(newer: false)` here.
     @Test func anExportMissingThisBuildsLastMigrationReadsWholeAndImports() throws {
@@ -252,7 +254,7 @@ struct PlaintextExportImportTests {
 
     /// VX-502 PIN 3 — THE NEWER GUARD, KEPT: an identifier this build has never heard of (a newer Variorum wrote it) refuses
     /// before anything is planned — alone, and beside an identifier this build knows but the file lacks (newer wins). Green
-    /// on the pre-fix tree by design; its teeth: with the gate deleted whole this pin is red (the
+    /// on the pre-fix tree by design; its teeth are the behavioral revert RV-A2 (the gate deleted whole → this pin red: the
     /// future export would read).
     @Test func anExportOfANewerBuildsSchemaRefuses() throws {
         let source = try Self.source()
@@ -277,28 +279,28 @@ struct PlaintextExportImportTests {
         }
     }
 
-    // MARK: - VX-502 — THE ERA-FROZEN PIN (the standing feature-detect duty, mechanized)
+    // MARK: - VX-502 ladder round 1, F-1 — THE ERA-FROZEN PIN (the standing feature-detect duty, mechanized)
 
-    /// The oldest era a content-bearing export can carry: release 0.10's, whose schema runs through this identifier —
-    /// the first release whose export keeps its journal in memory (VX-461); every app-written export before it is a
-    /// 0-byte file. FROZEN: never move it forward.
+    /// The oldest era a content-bearing export can carry. VX-461's fix (the export's journal kept in memory) reached users
+    /// in the VX-329 merge — release 0.10 — whose schema runs through this identifier; every app-written export before it
+    /// is a 0-byte file (the VX-502 record's D-A2). FROZEN: never move it forward.
     static let oldestExportEra = "v1_31_protection_record"
 
-    /// What that era's writer left behind: 0.10's `StorePlaintextExport` dropped exactly these — the local-only set as
-    /// 0.10 registered it — and stripped the MCP grants family's rows (empty here by migration, so
+    /// What that era's writer left behind (ladder round 2, R2-M1): 0.10's `StorePlaintextExport` dropped exactly these —
+    /// `SyncSchema.localOnlyTables` at `0aab72c39` — and stripped the MCP grants family's rows (empty here by migration, so
     /// no strip is modeled). FROZEN as a literal: the era file models 0.10's WRITER, never today's.
     static let oldestExportEraDroppedTables = [
         "sync_outbox", "sync_state", "sync_row_seq", "_sync_applying", "protection_record",
     ]
 
-    /// VX-502 — THE ERA-FROZEN PIN: a file migrated only up to the oldest export era, seeded by raw
+    /// VX-502 F-1 (ladder round 1) — THE ERA-FROZEN PIN: a file migrated only up to the oldest export era, seeded by raw
     /// SQL in that era's own columns, with the writer's local-only drop applied — the very shape of a 0.10 export — must
     /// still be CLASSIFIED a plaintext export by THIS build's picked-thing classifier and plan whole under THIS build's
     /// reader, and import. A GUARD pin (the pin-3 class; no red-on-old applies) over BOTH gates an export passes: it goes
-    /// red the moment a migration changes a table the reader touches — a column `plan()`'s SQL names, a column a record
-    /// decodes non-optionally — without a feature-detect (the `hasStatus` precedent), or a change moves a table a 0.10
-    /// export carries into the local-only set the classifier tells export from library by — neither of which pins 1–2
-    /// can see: they strike only `grdb_migrations` rows of a current-schema file.
+    /// red the moment a future migration changes a table the reader touches — a column `plan()`'s SQL names, a column a
+    /// record decodes non-optionally — without a feature-detect (the `hasStatus` precedent), or a future change moves a
+    /// table a 0.10 export carries into the local-only set the classifier tells export from library by (ladder round 2,
+    /// R2-M1) — neither of which pins 1–2 can see: they strike only `grdb_migrations` rows of a current-schema file.
     /// FROZEN: the seed names only the era's columns and the drop is the era writer's literal; neither is ever edited to
     /// follow a later schema — if this goes red, the READER or the CLASSIFIER owes the era a tolerance, not this pin an
     /// edit.
