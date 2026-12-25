@@ -234,6 +234,28 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 - **No DEBUG name was added or used** in the product diff. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
 - **Machinery.** One build of the app (no other running at its start), small compiles of print-only programs at `nice -n 10`, one core run. No debugger, sampler or tracer; no stage claim; no app started. The programs left fifteen empty preference files, removed by name.
 
+## FINDING 1, THE AI SECTION'S HALF
+
+(A fresh implementer's, under O-1361-13. It began 2026-12-24 18:51. The orchestrator changed the order at the start of the work: the trace, the pin, the fix and the reading of the source pins first; then main is merged in by the orchestrator; then the scan, the core suites, the one build and the corrected window plan.)
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| A0 | The reading; the trace | DONE, **by reading** (this commit) |
+| A1 | The pin and the guard, before the fix | NOT STARTED |
+| A2 | The fix, in `MCPTrailSection.swift` alone | NOT STARTED |
+| A3 | The standing source pins read against the diff | NOT STARTED |
+| A4 | After the orchestrator's merge of main: the two pins off screen on the old and the fixed code, the left-windows scan, the four core suites, the build into `DerivedData/vx1361-b3`, THE WINDOW PLAN corrected | WAITS for BUILD NOW |
+
+### THE TRACE
+
+- **Who stands in front.** `MCPTrailRow` lays two halves over the whole row (`MCPTrailSection.swift:235`), each a `dropDestination(for: MCPTrailDragToken.self)` (`:276-285`), drawn whatever is or is not in flight. The column renders the section inside itself (`SidebarView.swift`, `footerSection.content(rowHeight)`), and its import is one `.onDrop` on the whole column. So over a row there are two targets, a half in front and the column's behind.
+- **Who is asked.** Every SwiftUI drop target on the Mac is an AppKit view of its own, registered for all data whatever it takes (`SwiftUIDropDrive`'s head, measured), and AppKit asks the front registered view under the pointer and no other. `.allowsHitTesting(drag.inFlight(in: trail))` (`:272`) does not take that view away. The round's first implementer read exactly this on the real section, off screen (`probes/open-list-at-rest.txt`, `ai`): over each of six halves at rest AppKit names the half.
+- **What it answers.** A half takes only `io.lduarte.variorum.ai-trail-row`. A file and words are neither, so it answers no operation: nothing lights, a release there is never a drop, and `PlainImportDrop` is never asked. Nothing is said, because nothing ran.
+- **The state the fix needs is there.** `MCPTrailDragState` is the section's own, set when the row's payload is made (`beginDrag`) and cleared by the drag session's end or the drop, and `inFlight(in:)` already answers no for a row that has left the trail. The fix stays inside the row.
+- **What it does not touch.** The row order and what the section lists are the trail's (`MCPTrail.groups(showing:)`, `MCPTrail.reordered`), which no drop target decides; `notes/MCPSpec.md` rules both (asks float, one row per place, a row moves among its own kind), and nothing of the wire is in this file.
+
 ## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
 **1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `31a6861aa`; every commit after it is `notes/` only (`git diff --stat 31a6861aa HEAD -- App Sources Package.swift` prints nothing). The app's and the test bundle's signatures verify. It holds batches 1 to 5 and this round.
