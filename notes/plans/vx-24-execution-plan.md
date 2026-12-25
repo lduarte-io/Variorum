@@ -1865,6 +1865,19 @@ No file under `Sources/` and no existing test changed.
 
 **4b's closer (a fresh implementer; this paragraph, §6b, the brief above with its rulings, 4a's "What 4b needs to know", and session 4b's record from "Not done, first: nothing of this half has been compiled or run." to its end are its brief).** It verifies what session 4b wrote and designs nothing. *Reading:* CLAUDE.md and its loaded canon; the sections just named, in full; the seven new source files and the five new test files, whole; the nine list files only as the diff `git diff d7a75a1d9..39f45457b -- ‹the nine›`; the drawn sheet and the files under `notes/plans/vx-24/` only where a failing test or a compile error sends it. Not the two registry files whole. *The place:* the ONE line of `App/Variorum/DerivedData/vx-24.batch4b-closer-place`, read with the clock before EVERY run, and §6b's count and 40 GB free before each; no run while `App/Variorum/DerivedData/vx-24.quiet` exists, and when that flag appears the generated folder `Tests/VariorumCoreTests/Rehearsal4bPublish/` is removed at once and made again only after the flag has gone; waiting is in the foreground. *In order:* (1) the four steps of "What the closer does, in order", on the merged tree; (2) every pin red: the 54 scripted breaks by `VX24_BREAK`, and the five tests with no scripted break as that record says (each announced in the record first, restored by `git restore`, the diff shown empty); a pin that cannot be shown red is said so by name with the reason; (3) the record's PENDING lines flipped to what the runs showed, each run's own line quoted, the hosted list OWED by TYPE name with the floor that then holds; (4) the generated folder and `App/Variorum/DerivedData/vx-24-4b-rehearsal/` deleted. *Its latitude:* it mends what does not compile and what its own tests show wrong against the brief and the rulings, in session 4b's seven new source files, its five test files and its 62 added lines, a commit per mend with the failing test or the compiler's line named. *A STOP with the case, the turn ended:* a change to a line of session B's, to a file under `Sources/`, to an existing test or to anything the merge brought; a design choice the brief and the rulings do not settle; the carried page not in the built bundle (the reserved fork). The checkpoint rules, the public-repo rules and the short final message of "4b's start" bind it; its PROVISIONAL ids go on from `P-24-B4-17`.
 
+#### Session 4b's closer
+
+**Not done, first:** nothing has been compiled or run yet (2026-12-25, 08:51). The place file says reading only.
+
+**No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
+
+**The reading-only look (step 3), done before the first build.** What each line says is by its code; no line of it was run.
+
+- *The web view's navigation answer is the delegate's own method.* `webView(_:decidePolicyFor:decisionHandler:)` with the main-actor, sendable handler is the shape the SDK's header gives (`WKNavigationDelegate.h`); so are the finish, the ended process and the new-window methods. The live test is what shows that they are called.
+- *A greyed tick's reason on hover:* the reason is set outside the greying (`.disabled(…)`, then `.help(…)`), as every greyed door of the app has it (`GatheringNoteDoor`). Whether macOS shows it over a greyed box is for the screen turn.
+- *The rename field's ⎋ and ⏎:* while the field is up neither Cancel nor Publish… has a key, so both keys can only be the field's; ⏎ keeps the name, ⎋ puts back the one from before. For the screen turn: that the field keeps the keyboard when it opens, since a field that loses it closes.
+
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
