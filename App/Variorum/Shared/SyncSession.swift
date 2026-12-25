@@ -193,14 +193,18 @@ final class SyncSession {
         }
 
         // THE ECHO CHECK (`EchoCheckHook`), Debug builds only: one log line per download saved — how many of this
-        // device's own rows came back, how many differed from the row held, and for those the table and the column
-        // names, never a value. A Release build wires none, and the engine then compares nothing.
+        // device's own rows came back and how many of each table (a reading of 0 differed says nothing about a table
+        // that was not compared), how many differed from the row held, and for those the table and the column names,
+        // never a value. A Release build wires none, and the engine then compares nothing.
         #if DEBUG
         let echoCheck: EchoCheckHook? = EchoCheckHook { echoes in
+            let tally = Dictionary(grouping: echoes) { $0.table }.sorted { $0.key < $1.key }
+                .map { "\($0.key) \($0.value.count)" }.joined(separator: ", ")
+            let compared = tally.isEmpty ? "" : " (\(tally))"
             let differing = echoes.filter { !$0.differingColumns.isEmpty }
             let named = differing.map { " · \($0.table): \($0.differingColumns.joined(separator: ", "))" }.joined()
             Logger(subsystem: "io.lduarte.Variorum", category: "sync").notice(
-                "\(echoes.count, privacy: .public) echoes compared, \(differing.count, privacy: .public) differed\(named, privacy: .public)")
+                "\(echoes.count, privacy: .public) echoes compared\(compared, privacy: .public), \(differing.count, privacy: .public) differed\(named, privacy: .public)")
         }
         #else
         let echoCheck: EchoCheckHook? = nil
