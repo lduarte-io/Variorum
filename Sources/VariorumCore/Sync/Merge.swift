@@ -115,21 +115,26 @@ extension SyncEngine {
 
     /// Her delete of a note, a book or a tag (`ownDeleteStandsOverAPutBack`),
     /// uploaded with its reply lost, comes back to a row put back since. It
-    /// takes the merge, so the delete wins: a note or a book is whole in the
-    /// Trash on one stamp, where one Put back returns it, and a tag, which has
-    /// no Trash, is deleted.
+    /// takes the merge, so the delete wins. A note or a book is whole in the
+    /// Trash on one stamp, where one Put back returns it. A TAG HAS NO WAY
+    /// BACK: it has no Trash and its delete's undo is spent, so it is off every
+    /// note for good. What all of this costs, named below, is VX-1440's.
     ///
-    /// WHAT THAT PUT BACK DOES NOT RETURN: words another device typed in a
+    /// WHAT A NOTE'S PUT BACK DOES NOT RETURN: words another device typed in a
     /// paragraph both hold, and uploaded before this sync. They arrive on a
     /// dead row, the note's cascade has taken the take down here too, and dead
     /// against dead `merge` lets this device's older text ride over them, so
-    /// the note comes back with the older words on both devices (VX-1440).
+    /// the note comes back with the older words on both devices.
     ///
-    /// A note's row can be one row of an act too: one that made a note (a
-    /// book's own copy, a duplicate), undone and then made again. It ends with
-    /// that note in the Trash while the act's other rows stand as she left
-    /// them, so a book given its own copy holds neither the original nor the
-    /// copy until the copy is put back (P-1334-1).
+    /// Each of these rows can be one row of an act too, and the act then ends
+    /// in half: that row deleted, its other rows as she left them.
+    /// - A NOTE's: an act that made a note (a book's own copy, a duplicate),
+    ///   undone and then made again. A book given its own copy holds neither
+    ///   the original nor the copy until the copy is put back.
+    /// - A TAG's and a GATHERING's (in `reading`, with the books): her undo of a
+    ///   tag's delete. The tag, and each gathering that delete sent to the
+    ///   Trash, are deleted again; a lane and a tagging-list entry it removed
+    ///   are on rows that never died, so they stay put back and name a dead tag.
     ///
     /// NOT SEEN BY IT: a row she has put back and then deleted AGAIN. Both
     /// sides are dead then, on two stamps, and her second delete stands as any
@@ -142,8 +147,10 @@ extension SyncEngine {
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
-    /// so this delete still lands over that state and no provisional pointer
-    /// is ever uploaded.
+    /// so this delete still lands over that state. In this transaction ONLY:
+    /// when a stall leaves the delete to be met in a later one, the local row
+    /// reads as dead there, so the retirement is kept as a change made since
+    /// and goes up, pointer and all (VX-1440).
     private static func isOwnDeleteMeetingAPutBack(
         local: SyncRow, server: SyncRow, touched: TouchedRows
     ) -> Bool {

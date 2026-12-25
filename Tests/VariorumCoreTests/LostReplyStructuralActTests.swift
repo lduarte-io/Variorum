@@ -11,10 +11,12 @@ import Testing
 /// act would end in a state that never existed, with words no surface shows. A
 /// placement a merge released is not a deleted note.
 ///
-/// One row of an act is the exception: a note's own
-/// (`SyncEngine.ownDeleteStandsOverAPutBack`). An act that made a note, undone
-/// and made again, ends with that note back in the Trash and its other rows as
-/// she left them, which is the last pin here, HELD under P-1334-1.
+/// A parent's own row is the exception
+/// (`SyncEngine.ownDeleteStandsOverAPutBack`), and each kind can be one row of
+/// an act: a note's in an act that made a note, undone and made again; a tag's
+/// and a gathering's in a tag's delete, undone. That row ends deleted again and
+/// the act's other rows as she left them, so the act ends in half. The last two
+/// pins here show it, HELD under VX-1440.
 ///
 /// The undo and the redo are the real ones (`UndoStack`), on the wire-shaped
 /// road.
