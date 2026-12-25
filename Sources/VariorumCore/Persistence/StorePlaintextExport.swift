@@ -35,8 +35,7 @@ public enum StorePlaintextExport {
     /// The tables that stay behind — the registry's local-only set.
     public static var localOnlyTables: Set<String> { SyncSchema.localOnlyTables }
 
-    /// The tables that travel EMPTY — the MCP door's grants store (13n-b,
-    /// A-5).
+    /// The tables that travel EMPTY — the MCP door's grants store.
     public static var strippedTables: Set<String> { MCPGrantSchema.tables }
 
     /// Write the decrypted copy at `destination`. Runs on the caller's
@@ -62,27 +61,26 @@ public enum StorePlaintextExport {
                 throw ExportError(reason: "the destination could not be opened for writing (\(error))")
             }
             defer { try? db.execute(sql: "DETACH DATABASE plain") }
-            // VX-461 (W-VX309-4): the copy's rollback journal lives in MEMORY, never as a file beside it. A sandboxed
-            // save panel grants the picked path alone, so `<picked>-journal` cannot be created there — the copy's first
-            // write failed "unable to open database file" and left the picked file at 0 bytes. The copy is a fresh file
-            // nothing else reads until it is whole, so an on-disk journal protected nothing here.
+            // The copy's rollback journal lives in MEMORY, never as a file beside it (VX-461). A sandboxed save panel
+            // grants the picked path alone, so `<picked>-journal` cannot be created there: the copy's first write would
+            // fail "unable to open database file" and leave the picked file at 0 bytes. The copy is a fresh file
+            // nothing else reads until it is whole, so an on-disk journal would protect nothing here.
             try db.execute(sql: "PRAGMA plain.journal_mode = MEMORY")
             try db.execute(sql: "SELECT sqlcipher_export('plain')")
             for table in localOnlyTables.sorted() {
                 let quoted = table.replacingOccurrences(of: "\"", with: "\"\"")
                 try db.execute(sql: "DROP TABLE IF EXISTS plain.\"\(quoted)\"")
             }
-            // 13n-b (A-5): the MCP door's grants store travels EMPTY — no
+            // The MCP door's grants store travels EMPTY — no
             // client, grant, switch or activity row leaves in the file (a
             // grants list in an export serves nobody), while the tables stay
-            // so the file's schema is whole and a re-opened export needs no
-            // second recreation road (`MCPGrantSchema`).
+            // so the file's schema is whole (`MCPGrantSchema`).
             for table in MCPGrantSchema.childFirstOrder {
                 let quoted = table.replacingOccurrences(of: "\"", with: "\"\"")
                 try db.execute(sql: "DELETE FROM plain.\"\(quoted)\"")
             }
         }
-        // VX-329 ladder r1: no sidecar sweep follows the copy. With the journal in memory the export makes no file beside
+        // No sidecar sweep follows the copy. With the journal in memory the export makes no file beside
         // the pick, so a sweep of `-wal`/`-shm`/`-journal` there could only delete a stranger's file of those names
         // (`StorePlaintextExportTests.aStrangersShmBesideThePickSurvivesTheExport`).
     }
