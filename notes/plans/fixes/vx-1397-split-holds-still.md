@@ -1353,7 +1353,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend WRITTEN (the text is taken as a `String`; its message says where the caret is, and no longer prints two whole notes), NOT COMPILED |
 | 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
 | 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
-| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's. RULED: road (b), on six conditions (the look file, section 26, item 4); VX-1469 carries the app's half. The stepped pins and the known-issue cases: NOT WRITTEN |
+| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's. RULED: road (b), on six conditions (the look file, section 26, item 4); VX-1469 carries the app's half. The stepped pins and the two known-issue cases: WRITTEN (below), NOT COMPILED |
 | 2. Compare, the other pane's strip at the narrowest width (part 6) | TRACED by a layout probe that agrees with the log (below); in the app's own window it is read, not seen. The cause is Compare's floor: U3's, NOTHING BUILT (section 26, item 5). The walk's seventh picture reads it |
 | 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
 | 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
@@ -1479,18 +1479,25 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 
 **The revert of this turn's one app fix, named before it starts.** `ring-forgotten`: in `TourSpotlight.swift`, the line where a door that registers says where its ring stood, taken out; made by `u1b-reverts.py.txt`, built, set aside, undone with `git checkout -- App/Variorum/Variorum`. A fresh session that finds that line missing in `git diff` undoes it. *What must go RED:* `PaneHeaderSignTests.aStepOfTheTourLightsTheActivePanesControlAlone`, alone, on its third step ("and it says where it is", nil), as in the two runs. The two pins mended have no revert of the app: what they were red for was their own.
 
-**What each part is expected to say on the fixed tree** (written before any build; the Compare rows stand as they are until the orchestrator has answered):
+**What each part is expected to say on the fixed tree** (written before any build):
 
 | Run | Expected |
 |---|---|
-| Part 1 | GREEN but for the two Compare cases of red 2, unless their pins are changed at the orchestrator's word. `aSurfaceBornWaitingStandsWhereSheWasInItsNote` has four cases, not five |
+| Part 1 | GREEN, "with 2 known issues": the two jump cases, each naming VX-1469. `aSurfaceBornWaitingStandsWhereSheWasInItsNote` has four cases, not five |
 | Part 3 | GREEN, as from `clean-2` |
 | Part 4 | GREEN, as from `clean-2`; `TourSpotlightTests` is the existing suite nearest the app's one change |
 | Part 5 | GREEN but for `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`, red as before: the old pin is still unedited |
 | Part 6 | RED as from `clean-2`, the Compare strip included: nothing is built for it |
 | `park-unspent-2` | `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` red on "the landing is spent", and on its last `#expect`, which now names the caret it found: the start of the sixth block |
-| `flip-off-3` | as the first turn's table has `flip-off`, less nothing: `aStepOfTheTour…` stays green there (its rig hands the verdict itself) |
+| `flip-off-3` | as the first turn's table has `flip-off`. The stepped pin red for Read, Lenses, Compare and Blocks at both sizes and green for Write and Takes; a stepped case of those four that stays green is hollow. Both jump cases red BY NAME, not excused: today's code brings Compare back at the top of its note, which the mark does not admit. `aStepOfTheTour…` stays green (its rig hands the verdict itself) |
 | The seven of the second half | as the first turn's table, but `place-takes` turns the takes case red alone |
+
+**Red 2 as built (the look file, section 26, item 4).** One road for every mode and both sizes, `SplitShell.scroll(_:by:_:)`: steps of half the page's height with a display pass after each. `aPaneComesBackInItsModeOnItsPage` (batch 0's, the one edit there is a word for) and `aBoardSheScrolledWhileItWaitedOpensThere` scroll by it; what each asks, its tolerance and how far it scrolls are as they were.
+
+- *The jump stays in view* as a test of its own beside each pin, laptop and Compare, scrolled in one jump as before: `aCompareSheJumpedFarIntoComesBackAFewRowsEarlier`, `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`. (A test of its own and not a case among the pin's, so that the pin's cases keep the names the earlier runs have.) The mark covers the one line about the place. It admits: the same note, one to six rows earlier, not the first block, and the SAME OFFSET, which the ruling does not list and the trace gives: all four readings kept it. The mode and the rectangle are asked outside the mark.
+- *If the jump holds still, the mark fails.* In the rig the page sometimes stood through the first change of pane and moved at a later one; the app moved both times, alike to the decimal. So "the known issue was not recorded" in one run is read as that before it is read as a cure.
+- **Left as it was, for a word:** batch 0's other mode pin, `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, still scrolls in one jump. It was green in every run, and it reads the page after ONE change of pane; its laptop Compare case can meet VX-1469 on another day. The ruling names two pins, so this one is not touched.
+- "Older than the flip" is measured in the rig alone; that one pane meets it on today's code is READ.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

@@ -1,7 +1,7 @@
 # VX-1397, batch U1b: the suites to run, one test TYPE to a line, in parts (made and checked by
 # u1b-suites-make.py.txt, which says the rule). 292 types.
 
-# Part 1. This batch and the batches it stands on: its five suites, batch 0's two, U1a's six, V1435's two: 15 types, 70 @Test
+# Part 1. This batch and the batches it stands on: its five suites, batch 0's two, U1a's six, V1435's two: 15 types, 72 @Test
 WaitingBoardDropTests
 PanePressTests
 PaneHeaderSignTests

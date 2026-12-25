@@ -263,11 +263,13 @@ struct SplitModeStabilityTests {
     private static let pane = 1
 
     /// Pane B in `mode`, scrolled well into its page, and what it shows.
-    private func leaveScrolled(_ shell: SplitShell, in mode: PostMode) async throws -> Page {
+    private func leaveScrolled(
+        _ shell: SplitShell, in mode: PostMode, _ how: SplitShell.HerScroll = .jump
+    ) async throws -> Page {
         if mode != .write { await shell.setMode(mode, in: Self.pane) }
         let page = try #require(shell.mainPage(in: Self.pane), "the mode's page scrolls")
         let range = max(0, (page.documentView?.frame.height ?? 0) - page.contentView.bounds.height)
-        SplitShell.scroll(page, by: (min(range * 0.4, 2_400)).rounded())
+        await shell.scroll(page, by: (min(range * 0.4, 2_400)).rounded(), how)
         await shell.rest(1.2)
         let shown = Page(shell, Self.pane)
         #expect(shown.offset > 100, "the instrument scrolled \(mode.rawValue): \(shown)")
@@ -277,16 +279,37 @@ struct SplitModeStabilityTests {
     /// A pane left in a mode comes back in it, on the page it was left on.
     @Test(arguments: SplitFit.allCases, [PostMode.write, .takes, .read, .lenses, .compare, .blocks])
     func aPaneComesBackInItsModeOnItsPage(_ fit: SplitFit, _ mode: PostMode) async throws {
+        try await comesBack(fit, mode, after: .steps) { left, back in
+            #expect(back.stands(where: left, within: Self.tolerance),
+                    "\(fit), \(mode.rawValue): left at \(left); came back at \(back)")
+        }
+    }
+
+    /// The same, after one jump far into a Compare whose columns are narrow:
+    /// VX-1469's fault, and nothing else is excused here.
+    @Test func aCompareSheJumpedFarIntoComesBackAFewRowsEarlier() async throws {
+        try await comesBack(.laptop, .compare, after: .jump) { left, back in
+            let known = back.stands(aFewRowsBefore: left)
+            withKnownIssue("VX-1469: rows a jump lands among are placed before their panes have their height") {
+                #expect(back.stands(where: left, within: Self.tolerance),
+                        "laptop, Compare, after a jump: left at \(left); came back at \(back)")
+            } matching: { _ in known }
+        }
+    }
+
+    private func comesBack(
+        _ fit: SplitFit, _ mode: PostMode, after how: SplitShell.HerScroll,
+        _ judge: @MainActor (_ left: Page, _ back: Page) -> Void
+    ) async throws {
         try await SplitWorld.withSplit(fit, fanned: true) { shell in
-            let left = try await leaveScrolled(shell, in: mode)
+            let left = try await leaveScrolled(shell, in: mode, how)
             await shell.activate(0)
             await shell.activate(Self.pane)
             await shell.rest(1)
             let back = Page(shell, Self.pane)
             #expect(shell.commands.activeMode == mode,
                     "\(fit): the pane was left in \(mode.rawValue) and came back in \(shell.commands.activeMode?.rawValue ?? "nothing")")
-            #expect(back.stands(where: left, within: Self.tolerance),
-                    "\(fit), \(mode.rawValue): left at \(left); came back at \(back)")
+            judge(left, back)
         }
     }
 

@@ -21,12 +21,34 @@ import VariorumCore
 struct SplitWaitingPlaceTests {
     @Test(arguments: [PostMode.takes, .read, .lenses, .compare, .blocks])
     func aBoardSheScrolledWhileItWaitedOpensThere(_ mode: PostMode) async throws {
+        try await opens(mode, after: .steps) { waiting, active in
+            #expect(active.stands(where: waiting, within: 1),
+                    "\(mode.rawValue): waiting, she scrolled it to \(waiting); active, it stands at \(active)")
+        }
+    }
+
+    /// The same, after one jump far into a waiting Compare whose columns are
+    /// narrow: VX-1469's fault, and nothing else is excused here.
+    @Test func aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier() async throws {
+        try await opens(.compare, after: .jump) { waiting, active in
+            let known = active.stands(aFewRowsBefore: waiting)
+            withKnownIssue("VX-1469: rows a jump lands among are placed before their panes have their height") {
+                #expect(active.stands(where: waiting, within: 1),
+                        "Compare, after a jump: waiting, she scrolled it to \(waiting); active, it stands at \(active)")
+            } matching: { _ in known }
+        }
+    }
+
+    private func opens(
+        _ mode: PostMode, after how: SplitShell.HerScroll,
+        _ judge: @MainActor (_ waiting: SplitModeStabilityTests.Page, _ active: SplitModeStabilityTests.Page) -> Void
+    ) async throws {
         try await SplitWorld.withSplit(.laptop, fanned: true) { shell in
             await shell.setMode(mode, in: 1)
             await shell.activate(0)
             let page = try #require(shell.mainPage(in: 1), "the waiting board's page scrolls")
             let range = max(0, (page.documentView?.frame.height ?? 0) - page.contentView.bounds.height)
-            SplitShell.scroll(page, by: min(range * 0.4, 1_811).rounded())
+            await shell.scroll(page, by: min(range * 0.4, 1_811).rounded(), how)
             await shell.rest(1.2)
             let waiting = SplitModeStabilityTests.Page(shell, 1)
             #expect(waiting.offset > 100, "the instrument scrolled the waiting board: \(waiting)")
@@ -34,8 +56,7 @@ struct SplitWaitingPlaceTests {
             await shell.rest(1)
             let active = SplitModeStabilityTests.Page(shell, 1)
             #expect(shell.commands.activeMode == mode)
-            #expect(active.stands(where: waiting, within: 1),
-                    "\(mode.rawValue): waiting, she scrolled it to \(waiting); active, it stands at \(active)")
+            judge(waiting, active)
             #expect(active.fills(sameRectangleAs: waiting, within: 1),
                     "\(mode.rawValue): \(waiting.rectangle) → \(active.rectangle)")
         }
@@ -123,5 +144,45 @@ struct SplitWaitingPlaceTests {
                 #expect(abs(back - active) <= 1, "trip \(trip): and back, \(pt(back))")
             }
         }
+    }
+}
+
+// MARK: - Her scroll
+
+@MainActor
+extension SplitShell {
+    /// How a page is scrolled: as a wheel or a trackpad does it, in steps
+    /// shorter than a page with a display pass after each, so every row she
+    /// passes is drawn; or in one jump, as a press in the scroller's track does,
+    /// which lands among rows that never were.
+    enum HerScroll { case steps, jump }
+
+    func scroll(_ page: NSScrollView, by points: CGFloat, _ how: HerScroll) async {
+        guard how == .steps else { return Self.scroll(page, by: points) }
+        let step = (page.contentView.bounds.height / 2).rounded()
+        var left = points
+        while left > 0 {
+            Self.scroll(page, by: min(step, left))
+            left -= step
+            await HostedEventWait.turn(window, hosting)
+        }
+    }
+}
+
+extension SplitModeStabilityTests.Page {
+    /// Whose block the topmost text pane shows: the seeded words begin with the
+    /// note's letter and the block's number (`SplitWorld.prose`).
+    var firstBlock: (note: Character, number: Int)? {
+        guard line == nil, let words = top?.name, let note = words.first,
+              let number = Int(words.dropFirst().prefix(while: \.isNumber)) else { return nil }
+        return (note, number)
+    }
+
+    /// The one state VX-1469 leaves a page in: the offset it had, over the same
+    /// note, from one to six rows earlier in it, and not at its first.
+    func stands(aFewRowsBefore other: Self) -> Bool {
+        guard let mine = firstBlock, let theirs = other.firstBlock else { return false }
+        return mine.note == theirs.note && mine.number > 1 && (1...6).contains(theirs.number - mine.number)
+            && abs(offset - other.offset) <= 1
     }
 }
