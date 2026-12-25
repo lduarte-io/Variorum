@@ -243,7 +243,7 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 | # | Piece | State |
 |---|---|---|
 | A0 | The reading; the trace | DONE, **by reading** (this commit) |
-| A1 | The pin and the guard, before the fix | NOT STARTED |
+| A1 | The pin and the guard, before the fix (`SidebarImportDropTests`) | WRITTEN (this commit), **NOT COMPILED and never run**: no compile is allowed before the merge |
 | A2 | The fix, in `MCPTrailSection.swift` alone | NOT STARTED |
 | A3 | The standing source pins read against the diff | NOT STARTED |
 | A4 | After the orchestrator's merge of main: the two pins off screen on the old and the fixed code, the left-windows scan, the four core suites, the build into `DerivedData/vx1361-b3`, THE WINDOW PLAN corrected | WAITS for BUILD NOW |

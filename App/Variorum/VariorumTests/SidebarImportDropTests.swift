@@ -22,6 +22,7 @@
 //  target under the pointer; an open note's row wore drops of its own, for the
 //  list's reorder, which took no file and no words, so over the list and the
 //  room under it the column was never asked: nothing lit, landed or was said.
+//  The AI section's rows wore the same two drops at rest.
 //
 //  THE ORACLES. The real column is mounted and its own drop target driven
 //  through AppKit's destination steps (`SwiftUIDropDrive`, which says what
@@ -34,12 +35,15 @@
 //  `whatDidNotLandIsARefusalOnTheSeam`, `theColumnReadsNoneOfTheImportsWords`,
 //  `aTextFileDroppedOnTheColumnBecomesANote`,
 //  `aTextFileDroppedInSnippetsBecomesASnippet`,
-//  `aDropOverTheOpenListIsTheColumnsImport`. The two that hold the column
+//  `aDropOverTheOpenListIsTheColumnsImport`,
+//  `aDropOverAnAISectionRowIsTheColumnsImport`. The two that hold the column
 //  dark (`noDragThatBeginsInTheAppLightsTheColumn`,
-//  `aFileTheDoorOnlySkipsLightsNothing`) are guards, green on both sides.
+//  `aFileTheDoorOnlySkipsLightsNothing`) and the AI section's own reorder
+//  (`anAISectionRowLandsWhereItsLineShowed`) are guards, green on both sides.
 //
 
 import AppKit
+import CoreTransferable
 import Dependencies
 import Foundation
 import GRDB
@@ -47,7 +51,74 @@ import SwiftUI
 import Testing
 import UniformTypeIdentifiers
 import VariorumCore
+import VariorumMCP
 @testable import Variorum
+
+/// The AI section in the column's foot, composed as the root composes it
+/// (`RootView.mcpTrailFooter`): a real door, whose trail holds what a client
+/// changed. The row pitch the section is handed and where it is laid out are
+/// read as the column composes it.
+@MainActor
+private final class TrailFooter {
+    let door: MCPDoor
+    /// Mounted through `ReachedTrailSection`, so that `drag` is known.
+    let reached: Bool
+    var rowHeight: CGFloat?
+    /// The section as laid out, in SwiftUI's `.global`.
+    var frame: CGRect?
+    /// The mounted section's own drag.
+    var drag: MCPTrailDragState?
+
+    init(reached: Bool) {
+        self.reached = reached
+        door = MCPDoor(serverAllowed: false)
+    }
+
+    /// The section's rows, top first: one client's changes, so the trail's order.
+    var rows: [UUID] { door.trail.trail.entries.map(\.id) }
+
+    func section(_ theme: ThemeStore) -> SidebarView.FooterSection {
+        SidebarView.FooterSection(
+            rows: { self.door.trail.trail.drawnRowCount(showing: self.door.trailDial) },
+            headers: { self.door.trail.trail.groups(showing: self.door.trailDial).count },
+            content: { rowHeight in
+                self.rowHeight = rowHeight
+                let section = MCPTrailSection(door: self.door, rowHeight: rowHeight)
+                let mounted = self.reached
+                    ? AnyView(ReachedTrailSection(section: section, footer: self)) : AnyView(section)
+                return AnyView(mounted
+                    .environment(theme)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { self.frame = $0 })
+            })
+    }
+}
+
+/// SwiftUI installs the state and the environment of a view's own
+/// `DynamicProperty` fields. This lets `ReachedTrailSection` hold the section as
+/// one; a section mounted as a view of its own is not changed by it.
+extension MCPTrailSection: @retroactive DynamicProperty {}
+
+/// **The real section, with its own drag in reach.** The section keeps its drag
+/// in private state and no drag can be started here (`SwiftUIDropDrive`), so
+/// nothing outside it can say that one of its rows is in flight. This view holds
+/// the section as a property SwiftUI installs, draws the section's body, and
+/// reads the drag that body reads, found by its TYPE.
+private struct ReachedTrailSection: View {
+    var section: MCPTrailSection
+    let footer: TrailFooter
+
+    var body: some View {
+        let _ = reach()
+        section.body
+    }
+
+    private func reach() {
+        footer.drag = Mirror(reflecting: section).children.lazy.compactMap { child in
+            (child.value as? LazyState<MCPTrailDragState>)?.wrappedValue
+                ?? (child.value as? State<MCPTrailDragState>)?.wrappedValue
+        }.first
+    }
+}
 
 /// The column as the root composes it, over a clear footer.
 @MainActor
@@ -56,6 +127,7 @@ private struct ImportDropHost: View {
     let workspace: WorkspaceModel
     let stars: StarsModel
     let theme: ThemeStore
+    let trail: TrailFooter?
 
     var body: some View {
         SidebarView(
@@ -66,7 +138,8 @@ private struct ImportDropHost: View {
                 get: { workspace.selections[workspace.focusedPane] },
                 set: { picked in if let picked { workspace.select(picked) } }),
             noteBox: nil,
-            bottom: AnyView(Color.clear.frame(height: 64)))
+            bottom: AnyView(Color.clear.frame(height: 64)),
+            footerSection: trail?.section(theme))
             .frame(width: 230)
             .environment(theme)
     }
@@ -80,6 +153,8 @@ private struct ImportColumn {
     let hosting: NSView
     /// The notes open in this column, in the list's order.
     let open: [String]
+    /// The AI section, in a column that has one.
+    let trail: TrailFooter?
 
     private var key: String { SidebarGeometry.bodyKey(for: workspace) }
 
@@ -104,6 +179,22 @@ private struct ImportColumn {
         case .underTheRows: CGPoint(x: zone.midX, y: zone.midY)
         }
         return NSPoint(x: point.x, y: window.frame.height - point.y)
+    }
+
+    /// A place on the AI section's row `index`, `offset` points under its
+    /// middle, in the window's space. The section must show every row it holds,
+    /// under its one header, so a row stands where its place in the list says.
+    func point(onTrailRow index: Int, offset: CGFloat) throws -> NSPoint {
+        let trail = try #require(trail, "the column has an AI section")
+        let section = try #require(trail.frame, "it is laid out")
+        let pitch = try #require(trail.rowHeight, "at the column's row pitch")
+        let rows = trail.rows.count
+        try #require(index < rows, "it holds a row \(index + 1) of \(rows)")
+        let whole = SidebarLayout.aiSectionContentHeight(headers: 1, rows: rows, rowHeight: pitch)
+        try #require(abs(section.height - whole) <= 0.5,
+                     "one header and \(rows) rows, all in view: \(section) at pitch \(pitch)")
+        let middle = section.minY + SidebarLayout.groupHeaderHeight + (CGFloat(index) + 0.5) * pitch
+        return NSPoint(x: section.midX, y: window.frame.height - (middle + offset))
     }
 
     /// The target AppKit asks at `point`: the front one.
@@ -155,8 +246,13 @@ private struct ImportColumn {
        .serialized, .leftWindowsLetGo)
 struct SidebarImportDropTests {
 
+    /// `aiRows`: the places a client changed this session, each through the
+    /// door's own receipt, which is what puts a row in the AI section. (The
+    /// section asks nothing about approved clients; an unapproved one has no
+    /// tool to write with.)
     private func withColumn(
-        openNotes: Int = 0, _ body: @MainActor (ImportColumn) async throws -> Void
+        openNotes: Int = 0, aiRows: Int = 0, reachingTheirDrag: Bool = false,
+        _ body: @MainActor (ImportColumn) async throws -> Void
     ) async throws {
         let db = try AppDatabase.inMemory()
         try await withDependencies {
@@ -173,6 +269,20 @@ struct SidebarImportDropTests {
                 workspace.visit(.post(try session.operations.createPost(title: "open \(index + 1)").id))
             }
             workspace.select(.library)
+            let trail = aiRows > 0 ? TrailFooter(reached: reachingTheirDrag) : nil
+            defer { trail?.door.detach() }
+            if let trail {
+                trail.door.attach(session: session)
+                for index in 0..<aiRows {
+                    let title = "changed \(index + 1)"
+                    let note = try session.operations.createPost(title: title).id
+                    trail.door.landReceipt(MCPWriteReceipt(
+                        clientName: "claude-code", act: .take, targetID: note, targetTitle: title,
+                        show: .note(noteID: note, blockID: nil, select: nil)))
+                }
+                try #require(trail.rows.count == aiRows, "each change is a row")
+                session.status.clear()
+            }
             SidebarGeometry.forgetSections(for: workspace)
             defer { SidebarGeometry.forgetSections(for: workspace) }
             let window = NSWindow(
@@ -185,13 +295,13 @@ struct SidebarImportDropTests {
             }
             let hosting = NSHostingView(rootView: ImportDropHost(
                 session: session, workspace: workspace, stars: StarsModel(session: session),
-                theme: ThemeStore(session: session)))
+                theme: ThemeStore(session: session), trail: trail))
             window.contentView = hosting
             window.orderFront(nil)
             await SwiftUIDropDrive.turn(0.6)
             try await body(ImportColumn(
                 session: session, workspace: workspace, window: window, hosting: hosting,
-                open: workspace.openNotes.shown))
+                open: workspace.openNotes.shown, trail: trail))
         }
     }
 
@@ -336,6 +446,41 @@ struct SidebarImportDropTests {
         var testDescription: String { rawValue }
     }
 
+    /// A text file, then words from another app, held and dropped on the target
+    /// AppKit asks at `point`: each lights the column, lands one note and speaks
+    /// one receipt.
+    private static func expectTheColumnsImport(
+        _ column: ImportColumn, at point: NSPoint, over place: String
+    ) async throws {
+        try await Self.withTextFile("harbour.md", "The lamp is lit.") { file in
+            let words = Foreign.words.board
+            defer { words.releaseGlobally() }
+            for (what, board) in [("a text file", file), ("words from another app", words)] {
+                let before = try await column.notes()
+                column.session.status.clear()
+                #expect(column.outline == nil, "at rest the column is dark")
+                let target = try column.front(at: point)
+                let info = DrivenDraggingInfo(board, in: column.window, at: point)
+                let held = await SwiftUIDropDrive.hold(info, over: target)
+                #expect(held == .copy, "\(what) over \(place): a drop there would act")
+                #expect(column.outline != nil, "\(what) over \(place): so the column is lit")
+                // A drag refused while it is held is never dropped.
+                guard held != [] else {
+                    await SwiftUIDropDrive.leave(info, target)
+                    continue
+                }
+                #expect(await SwiftUIDropDrive.drop(info, on: target), "\(what) dropped on \(place) is taken")
+                #expect(column.outline == nil, "dropped: dark again")
+                _ = await SwiftUIDropDrive.wait(upTo: 3) { ((try? await column.notes()) ?? 0) > before }
+                #expect(try await column.notes() == before + 1, "\(what): one note")
+                _ = await SwiftUIDropDrive.wait(upTo: 1) { column.session.status.spoken != nil }
+                #expect(column.session.status.quietLine?.text == "Imported 1 note."
+                            && column.session.status.quietLine?.kind == .receipt,
+                        "\(what): and one receipt: \(String(describing: column.session.status.spoken))")
+            }
+        }
+    }
+
     /// **RED ON OLD** (the row's half, and the end zone, stood in front and
     /// refused both while they were held: no light, and no drop to land). Over an open note's row and
     /// in the room under the list, a text file and words are the column's
@@ -355,33 +500,82 @@ struct SidebarImportDropTests {
             drag.ended()
             await SwiftUIDropDrive.turn(0.3)
 
-            try await Self.withTextFile("harbour.md", "The lamp is lit.") { file in
-                let words = Foreign.words.board
-                defer { words.releaseGlobally() }
-                for (what, board) in [("a text file", file), ("words from another app", words)] {
-                    let before = try await column.notes()
-                    #expect(column.outline == nil, "at rest the column is dark")
-                    let target = try column.front(at: point)
-                    let info = DrivenDraggingInfo(board, in: column.window, at: point)
-                    let held = await SwiftUIDropDrive.hold(info, over: target)
-                    #expect(held == .copy, "\(what) over \(place.rawValue): a drop there would act")
-                    #expect(column.outline != nil, "\(what) over \(place.rawValue): so the column is lit")
-                    // A drag refused while it is held is never dropped.
-                    guard held != [] else {
-                        await SwiftUIDropDrive.leave(info, target)
-                        continue
-                    }
-                    #expect(await SwiftUIDropDrive.drop(info, on: target), "\(what) dropped on \(place.rawValue) is taken")
-                    #expect(column.outline == nil, "dropped: dark again")
-                    _ = await SwiftUIDropDrive.wait(upTo: 3) { ((try? await column.notes()) ?? 0) > before }
-                    #expect(try await column.notes() == before + 1, "\(what): one note")
-                    _ = await SwiftUIDropDrive.wait(upTo: 1) { column.session.status.spoken != nil }
-                    #expect(column.session.status.quietLine?.text == "Imported 1 note."
-                                && column.session.status.quietLine?.kind == .receipt,
-                            "\(what): and one receipt: \(String(describing: column.session.status.spoken))")
-                }
-            }
+            try await Self.expectTheColumnsImport(column, at: point, over: place.rawValue)
             #expect(column.workspace.openNotes.shown == column.open, "the Open list is as it was")
+        }
+    }
+
+    /// A place on an AI section row: one side of its middle, each side one of
+    /// the row's two drops while a row of the section is dragged.
+    enum TrailPlace: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case above = "an AI section row, just above its middle"
+        case below = "an AI section row, just below its middle"
+        var testDescription: String { rawValue }
+        var offset: CGFloat { self == .above ? -3 : 3 }
+    }
+
+    /// **RED ON OLD** (the row's half stood in front at rest and refused both
+    /// while they were held). Over a row of the AI section, mounted as the root
+    /// mounts it, a text file and words are the column's import, held and
+    /// dropped on the target AppKit asks there. That the place is a row's is
+    /// read from the section's own layout, and `anAISectionRowLandsWhereItsLineShowed`
+    /// finds a row's half at a place read the same way.
+    @Test(arguments: TrailPlace.allCases)
+    func aDropOverAnAISectionRowIsTheColumnsImport(_ place: TrailPlace) async throws {
+        try await withColumn(aiRows: 3) { column in
+            let trail = try #require(column.trail)
+            let rows = trail.rows
+            let point = try column.point(onTrailRow: 1, offset: place.offset)
+            try await Self.expectTheColumnsImport(column, at: point, over: place.rawValue)
+            #expect(trail.rows == rows, "the section is as it was")
+        }
+    }
+
+    /// **A guard: a row of the AI section dragged within it lands where its line
+    /// showed**, from AppKit's own destination steps to the section's new order.
+    /// With the first row in flight the front target on the last row's lower
+    /// half is that half; it takes the row, the line is the last row's lower
+    /// edge, and the column's import stays dark. `endFirst`: the drag's end is
+    /// told before the drop's action runs, which may take the target down.
+    @Test(arguments: [false, true])
+    func anAISectionRowLandsWhereItsLineShowed(endFirst: Bool) async throws {
+        try await withColumn(aiRows: 3, reachingTheirDrag: true) { column in
+            let trail = try #require(column.trail)
+            let drag = try #require(trail.drag, "the section's own drag is in reach")
+            let rows = trail.rows
+            try #require(rows.count == 3)
+            let pitch = try #require(trail.rowHeight)
+            let point = try column.point(onTrailRow: 2, offset: 3)
+            let token = MCPTrailDragToken(entryID: rows[0].uuidString, listID: drag.listID)
+            let payload = try await token.exported(as: MCPTrailDragToken.contentType)
+            let board = SwiftUIDropDrive.board("ai-section-row") {
+                $0.setData(payload, forType: .init(MCPTrailDragToken.contentType.identifier))
+            }
+            defer { board.releaseGlobally() }
+
+            drag.began(rows[0])
+            await SwiftUIDropDrive.turn(0.3)
+            let target = try column.front(at: point)
+            try #require(abs(target.bounds.height - pitch / 2) <= 1,
+                         "the front target there is the row's half: \(target.bounds.size) at pitch \(pitch)")
+            let info = DrivenDraggingInfo(board, in: column.window, at: point)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "it takes the row")
+            #expect(drag.lineEdge(on: rows[2], in: trail.door.trail.trail) == .bottom,
+                    "the line is the last row's lower edge: \(String(describing: drag.target))")
+            #expect(column.outline == nil, "and the column's import is dark")
+
+            try #require(target.prepareForDragOperation(info) && target.performDragOperation(info))
+            target.concludeDragOperation(info)
+            if endFirst {
+                #expect(trail.rows == rows, "the premise: the drop's action has not run yet")
+                drag.dragSessionUpdated(.ended(.copy))
+                column.hosting.layoutSubtreeIfNeeded()
+                #expect(drag.dragging == nil, "the drag is over")
+            }
+            let wanted = [rows[1], rows[2], rows[0]]
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { trail.rows == wanted }
+            #expect(trail.rows == wanted, "the first row landed after the last")
+            #expect(drag.dragging == nil && drag.target == nil, "and the section's drag is over")
         }
     }
 
