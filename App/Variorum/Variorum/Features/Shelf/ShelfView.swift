@@ -736,6 +736,7 @@ struct ShelfView: View {
         // on the row and SHOWS the book's title chip at the cursor — never the
         // row's scattered full-width snapshot.
         .modifier(BookDragSource(book: book, tokens: tokens) { model.beginDrag(.book(reading.id)) })
+        .saysBookcaseDrag(.book(reading.id), to: model)
         .overlay {
             // The whole row: the note goes into this book.
             if noteDropTarget == reading.id, model.noteDropLights(book) {

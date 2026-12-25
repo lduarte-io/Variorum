@@ -89,7 +89,18 @@ extension Notification.Name {
     static let variorumBookcaseDragBegan = Notification.Name("variorumBookcaseDragBegan")
 }
 
+extension ShelfViewModel {
+    /// The drag session of a book's row or a shelf's name moved on.
+    func dragSessionUpdated(_ phase: DragSession.Phase, of drag: BookcaseDrag) {}
+}
+
 extension View {
+    /// A book's row and a shelf's name say through their drag's session what is
+    /// dragged.
+    func saysBookcaseDrag(_ drag: BookcaseDrag, to model: ShelfViewModel) -> some View {
+        onDragSessionUpdated { session in model.dragSessionUpdated(session.phase, of: drag) }
+    }
+
     /// A shelf name's drop target (the strip's chips and the starred word, the
     /// ⋯ panel's rows): it decodes the token and reports its hover. What stands
     /// on the board takes the same token through `OnBoardDrop`.
@@ -275,6 +286,7 @@ struct BookcaseStrip: View {
         // Lit only where the drop would act (`shelfNameDropLights`).
         .overlay { ChipDropLight(light: dropLight, key: shelf.id, tokens: tokens) }
         .draggable(model.beginDrag(.shelf(shelf.id)))
+        .saysBookcaseDrag(.shelf(shelf.id), to: model)
         // 17y B-WALK W-3: a name's right-click menu dismisses the № float
         // (its plain click solos the shelf and leaves the float alone).
         .reportsPress(secondaryOnly: true) { model.mastheadDoorOpened() }
@@ -572,6 +584,7 @@ struct ShelfOverflowPanel: View {
         // dropped here re-shelves, exactly as on a strip name, lit by the
         // strip's own rule.
         .draggable(model.beginDrag(.shelf(shelf.id)))
+        .saysBookcaseDrag(.shelf(shelf.id), to: model)
         .bookcaseDropSite(
             onHover: { hovering in
                 dropLight = .after(

@@ -238,7 +238,7 @@ private struct MCPTrailRow: View {
         // stays its own — SurfaceContracts; VX-70 is Parked); the payload, made
         // when the drag begins, arms the section's drag.
         .draggable(beginDrag())
-        .onDragSessionUpdated { session in drag.dragSessionUpdated(session.phase) }
+        .onDragSessionUpdated { session in drag.dragSessionUpdated(session.phase, of: entry.id) }
         .contextMenu {
             Button(CapabilityRegistry.capability(.mcpDismissTrailEntry).verb) { door.dismissTrailEntry(entry.id) }
             Button(CapabilityRegistry.capability(.mcpClearTrail).verb) { door.clearTrail() }
@@ -329,7 +329,7 @@ final class MCPTrailDragState {
     }
 
     /// The drag SESSION's end, wherever the release fell, ends the drag.
-    func dragSessionUpdated(_ phase: DragSession.Phase) {
+    func dragSessionUpdated(_ phase: DragSession.Phase, of id: UUID) {
         guard case .ended = phase else { return }
         ended()
     }

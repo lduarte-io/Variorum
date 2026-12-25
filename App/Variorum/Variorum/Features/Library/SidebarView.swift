@@ -1413,7 +1413,7 @@ struct SidebarView: View {
         // The source's session END clears the list's drag wherever the
         // release fell (U2c, kept by P-U2d-1).
         .onDragSessionUpdated { session in
-            openListDrag.dragSessionUpdated(session.phase)
+            openListDrag.dragSessionUpdated(session.phase, of: noteID)
         }
         // U2d (P-U2d-1): the row is its own drop on MAIN's per-row road — the
         // targeted row draws the line at its top and takes the drop before it.

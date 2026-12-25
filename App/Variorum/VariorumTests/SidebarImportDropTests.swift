@@ -568,7 +568,7 @@ struct SidebarImportDropTests {
             target.concludeDragOperation(info)
             if endFirst {
                 #expect(trail.rows == rows, "the premise: the drop's action has not run yet")
-                drag.dragSessionUpdated(.ended(.copy))
+                drag.dragSessionUpdated(.ended(.copy), of: rows[0])
                 column.hosting.layoutSubtreeIfNeeded()
                 #expect(drag.dragging == nil, "the drag is over")
             }

@@ -754,9 +754,9 @@ struct OpenListDropDoorTests {
         state.began("a")
         state.targeted(.before("c"), true)
         #expect(state.lineTop(rows: ids, rowHeight: 30) == 59, "a's drag with c targeted")
-        state.dragSessionUpdated(.active)
+        state.dragSessionUpdated(.active, of: "a")
         #expect(state.dragging == "a", "a session in flight keeps its drag")
-        state.dragSessionUpdated(.ended(.cancel))
+        state.dragSessionUpdated(.ended(.cancel), of: "a")
         #expect(state.dragging == nil && state.target == nil, "the session ended: the drag is over")
         // A foreign drag (another window's list) targeting a row after the
         // cancel: no line.
@@ -765,7 +765,7 @@ struct OpenListDropDoorTests {
         state.targeted(.before("d"), false)
         // A landed drop's session end clears it too.
         state.began("b")
-        state.dragSessionUpdated(.ended(.copy))
+        state.dragSessionUpdated(.ended(.copy), of: "b")
         #expect(state.dragging == nil)
     }
 
@@ -782,7 +782,7 @@ struct OpenListDropDoorTests {
         state.read(reading())
         state.began("a")
         state.targeted(.before("c"), true)               // the line at c's top
-        state.dragSessionUpdated(.ended(.copy))       // the source's end FIRST
+        state.dragSessionUpdated(.ended(.copy), of: "a")  // the source's end FIRST
         let token = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
         #expect(OpenListDropDoor.perform([token], onto: .before("c"), state: state, workspace: workspace,
                                          animation: nil))  // …then the drop on c
@@ -1374,7 +1374,7 @@ struct OpenListDragMountTests {
             #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "\(place) takes the row")
             try #require(target.prepareForDragOperation(info) && target.performDragOperation(info))
             target.concludeDragOperation(info)
-            drag.dragSessionUpdated(.ended(.copy))
+            drag.dragSessionUpdated(.ended(.copy), of: column.notes[0])
             column.hosting.layoutSubtreeIfNeeded()
             #expect(drag.dragging == nil, "the drag is over")
 

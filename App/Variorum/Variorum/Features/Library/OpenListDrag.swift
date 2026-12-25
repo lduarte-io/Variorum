@@ -134,7 +134,7 @@ final class OpenListDragState {
     /// The row's drag SESSION moved on (the source's `onDragSessionUpdated`) —
     /// its END, wherever the release fell, ends the drag; a session still in
     /// flight changes nothing.
-    func dragSessionUpdated(_ phase: DragSession.Phase) {
+    func dragSessionUpdated(_ phase: DragSession.Phase, of noteID: String) {
         guard case .ended = phase else { return }
         ended()
     }
