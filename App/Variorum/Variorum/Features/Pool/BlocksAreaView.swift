@@ -427,10 +427,15 @@ struct BlocksAreaView: View {
     }
 
     /// The page's one message line: what the last act did, the page's own or a
-    /// card's. Not private: the drop pins read the line as it is drawn.
+    /// card's. That there is no group to add to is said only while there is
+    /// none: a typed snippet, another window or a sync may make one. Not
+    /// private: the drop pins read the line as it is drawn.
     func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
         if let said = area.receipt { return (said, false) }
-        if let refused = area.lastError { return (refused, true) }
+        if let refused = area.lastError {
+            if refused == SnippetsCopy.noGroupToAddTo, groupToAddTo(area) != nil { return nil }
+            return (refused, true)
+        }
         guard area.cardSpokeLast else { return nil }
         if let said = model.receipt { return (said, false) }
         return model.lastError.map { ($0, true) }
@@ -622,11 +627,18 @@ struct BlocksAreaView: View {
         }
     }
 
+    /// The group a drop lands in. The page hears of a group with its listing,
+    /// which an empty one made elsewhere does not change; the window's own list
+    /// hears of every one.
+    private func groupToAddTo(_ area: SnippetsAreaModel) -> Container? {
+        area.activePool ?? model.activePool
+    }
+
     /// The page's import, one door on two targets: the listing and the dashed
     /// zone. Each lights itself, and what the drop came to is said on the
     /// page's own message line, where its other acts say theirs (P-1361-B3-4).
     private func importDrop(_ area: SnippetsAreaModel, lit: Binding<Bool>) -> PlainImportDrop {
-        let group = area.activePool ?? model.activePool
+        let group = groupToAddTo(area)
         return PlainImportDrop(lit: lit, offers: group != nil) { providers in
             guard let group else {
                 area.say(ImportModel.Outcome(words: SnippetsCopy.noGroupToAddTo, refusing: true))
