@@ -20,7 +20,8 @@ moment needs, with its slots (`{{QN}}`, `{{HER_GO}}`, `{{MERGE_DATE}}`, `{{CANON
 *What is left, in order.*
 1. **The ready line** to the wave's coordinator and the stage holder, opening READY BUT FOR HER GO and naming one whole
    commit; then the product read by a fresh reader, and at most ONE notes-only commit of corrections.
-2. **STOP.** No merge, no cleanup, no ledger in its home and no closing of the run's tickets on anybody's word but hers.
+2. **STOP.** (The ready line went out at 10:17 on `114853050`; the product read answered "holds in part", and its corrections are the one
+   notes-only commit after that; the record's §9 has the row.) No merge, no cleanup, no ledger in its home and no closing of the run's tickets on anybody's word but hers.
 3. **Only at her go, in her own words:** the record's FOR A LATER READER, "At her go", in that order.
 
 *What a later lead reads.* The record's FOR A LATER READER; this block; the working file whole; the skill's "Reading a
@@ -34,7 +35,8 @@ bottom bar". Nothing else of the record unless the fix is reopened.
   the fallback its own PROVISIONAL call names.
 
 *The thirteenth lead's context, by its own log:* about 332,000 after the read-in and at the takeover (10:06); about
-452,000 when the close's records were placed (10:16).
+452,000 when the close's records were placed (10:16); about 488,000
+when the product read's corrections were in (10:24).
 
 **READY FOR A THIRTEENTH LEAD AT THE SEAM "THE SETTLING TURN READ AND RULED; THE CLOSE'S RECORDS DRAFTED WITH
 SLOTS", written 2026-12-25 at 09:45, every slot filled: THE SEAM IS REACHED. This block is the newest word in this
