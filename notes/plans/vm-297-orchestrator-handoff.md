@@ -1,6 +1,6 @@
 # VM-297 — the orchestrator's handoff (kept current by whoever holds the seat)
 
-First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
+First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35; kept by the fourth from 2026-12-25 12:51. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
 
 ## The role, as it stands
 
@@ -10,7 +10,7 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 
 ## Read, in this order
 
-Line numbers are as of this file's commit of 2026-12-25 12:35; no builder is alive, so they hold until the next one writes.
+Line numbers are as of 2026-12-25 12:35. From the fourth seat's first commit (D-36, added after D-35) and session B1c's builder's writing on, the numbers after line 2792 move: find those sections by their headings. D-36 joins item 2's reading: the fourth seat, the stage coordinator's terms as they stand, R-B9.
 
 1. **The record `notes/plans/vm-297-phone-editor-measuring-build.md`, FOR A LATER READER first** (7–13).
 2. **What a lead needs before it starts session B1c, the typed comparison:**
@@ -28,9 +28,9 @@ Line numbers are as of this file's commit of 2026-12-25 12:35; no builder is ali
 5. **The diff,** `git diff 6408d89d6 HEAD -- App/`, by its names first. Read whole: `VariorumMobileApp.swift`'s hunks, `Measuring/MeasuringStart.swift`, `Measuring/MeasuringStop.swift`, and the flagged lines in the three editor files (`git diff 6408d89d6 HEAD -- App/Variorum/VariorumMobile/Features/Write/`: about 107 added lines, five `#else` arms). The rest by their head comments, and whole only where the next session touches them (`MeasuringRehearsal.swift` and `MeasuringRecord.swift` for session B1c).
 6. **Of the mandatory preflight,** what this effort has leaned on, so that a kickoff which shortens the reading can name it: the master plan's "In flight" section (this effort's row and its neighbours') and its latest closeout; on the board, the lines of VM-297, VM-271, VM-250, VM-252, VM-223 and VM-298; `notes/SessionResiliencyProtocol.md`; `notes/plans/workflow-transition-2026-10-06.md`; `notes/TEXTKIT2_NOTES.md` (in full before briefing or ruling on a session in the phone's editor); `notes/CastleRules.md` (in full before any launch of the app, which session B1c's turn is); `notes/OperationContracts.md` (in full before a session whose notes are made through operations: B1c, B2); `notes/SurfaceContracts.md`, "The app", "The note" and, in "Doors to the outside", library protection; `notes/QUESTIONS.md` by search (no entry names this effort). `notes/SyncSpec.md` bears on this effort only through the review ladder, whose reviewer reads it. The kickoff says what must be read; this list is only what was used.
 
-## Where every session stands (2026-12-25 12:35)
+## Where every session stands (2026-12-25 12:54)
 
-- **No session of this effort is alive.** The third orchestrator hands the seat over at this commit (the record's D-35). Session B1b is CLOSED: its writer ended at 09:35 and its closer gave the closing report at 12:32 on 2026-12-25; neither is started again. No reviewer has been started.
+- **The fourth orchestrator holds the seat since 2026-12-25 12:51 (the record's D-36), and session B1c's builder is started right after this commit:** read the record's last LIVE STATUS lines before relying on the rest of this section. The third orchestrator handed the seat over at the record's D-35. Session B1b is CLOSED: its writer ended at 09:35 and its closer gave the closing report at 12:32 on 2026-12-25; neither is started again. No reviewer has been started.
 - No stage claim is held (the last was released at 12:30:52); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
@@ -50,7 +50,7 @@ Written 2026-12-25 12:35 by the third orchestrator at its hand-over.
 
 ## What is owed next, in order
 
-1. **Announce the seat** to the stage coordinator (claim name `b-phone`) and to the sitting's owner, and ask the stage coordinator its terms as they stand (D-29 and D-31 have them as of 2026-12-25: a build only after its go-on, by the count, into the existing folder, stopping at its HOLD; a turn asked early, READY separately, the go only from it with the exact claim line, which the orchestrator runs; it also orders quiet stretches in which nothing builds, runs or searches the whole tree, to be passed on to a live builder at once).
+1. *(Done by the fourth seat on 2026-12-25 at 12:52; a later seat does it again. The terms as they stand are the record's D-36, which replaces what this item quotes.)* **Announce the seat** to the stage coordinator (claim name `b-phone`) and to the sitting's owner, and ask the stage coordinator its terms as they stand (D-29 and D-31 have them as of 2026-12-25: a build only after its go-on, by the count, into the existing folder, stopping at its HOLD; a turn asked early, READY separately, the go only from it with the exact claim line, which the orchestrator runs; it also orders quiet stretches in which nothing builds, runs or searches the whole tree, to be passed on to a live builder at once).
 2. **Session B1c, the typed comparison, by a fresh builder,** from its brief in the record: small and alone. Its start message carries the path of the study's own typing driver, to read only (the sitting's owner gave it on 2026-12-25 with three cautions: type the keys slowly, one at a time, or no grey completion shows; put the simulator's hardware keyboard away; a fresh device's first launch is a run of its own; ask it again for the path, which is never written in the repo). It needs a build of the UI-test scheme and ONE simulator turn of about 25 minutes that launches the app: first with no test runner, going on only at the build's own "root: shell". That launch is also the first launch of session B1b's code. The builder reports at the end of its writing turn, before its first build (D-33); the orchestrator reads its launch arguments and its turn's script before READY. If the two runs differ, the choice of listener is open again (D-25): stop, and take it to the sitting's owner.
 3. **Then session B1d,** the editor's and the library's side: make its draft brief final from session B1c's verdict and D-35's two handed items, tell the stage coordinator the names of the two shared editor files it flags (`Shared/AutosaveCoordinator.swift`, `Shared/EditorBrain/TailCrystallizer.swift`) before its builder starts, and expect to close its writer at "written" and show the work with a closer (D-31, D-33). Then, each briefed in the record before its builder starts and each closing on what a simulator showed and the orchestrator read: **B2** (the notes and the Measuring screen: P6, P7, D-22, D-27, D-28; a door that clears the record file; the table filled at every launch; read the sitting's owner's card once more when it starts); **B3** (the probes, the hold, the cues, the word for a spoiled pass: P4, P5, D-11, D-12, D-27, D-28); **B4** (every row once on a simulator, the long note's cost and its far end, the phone's hosted suites once with every red named).
 4. One review ladder over the whole diff, `notes/REVIEW_PROMPT.md` verbatim, zero framing; the reviewer reads `notes/TEXTKIT2_NOTES.md`, `notes/CastleRules.md` and `notes/SyncSpec.md` in full first.
@@ -93,6 +93,7 @@ From the third seat:
 
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
+- The fourth orchestrator after the read-in (the kickoff's reading, the handoff's ranges for session B1c, the diff's named files, the master plan and the board in part, and the specs owed whole), 12:50 on 2026-12-25: about 225,000. When session B1c's builder was started: about 250,000.
 - The first orchestrator at its cutover: about 700,000.
 - The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. At its hand-over, 2026-12-25 08:33: about 520,000.
 - The third orchestrator after the kickoff's reading (the handoff's ranges, the diff, the master plan and the board in part), 09:06 on 2026-12-25: about 195,000. After the specs owed whole (TEXTKIT2_NOTES, CastleRules, OperationContracts, three sections of SurfaceContracts) and the first notes commit, 09:11: about 275,000.
