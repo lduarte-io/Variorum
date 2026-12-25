@@ -1364,8 +1364,8 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Products (the first half; each a clone of `Build/Products` alone) | Tree | The app's code · the tests |
 |---|---|---|
 | `clean-3` | the fixed tree, `34b51f47e`, 04:32:21 | `3d07f764b7a52921` · `053882d94c5ebe1a` |
-| `park-unspent-2` | the same with the `park-unspent` edit | STARTING |
-| `flip-off-3` | the same with the `flip-off` edit | not started |
+| `park-unspent-2` | the same with the `park-unspent` edit, 04:33:17, undone | `31768b2b04a80ff9` · `436533152e35ce0e` |
+| `flip-off-3` | the same with the `flip-off` edit | STARTING |
 | `ring-forgotten` | the same with its edit | not started |
 
 *The turn was cut once, about 04:26 (the account was switched), and went on from this record: nothing in the tree was lost, and the probe that had just run is written down below.*
@@ -1503,7 +1503,7 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 
 - *The jump stays in view* as a test of its own beside each pin, laptop and Compare, scrolled in one jump as before: `aCompareSheJumpedFarIntoComesBackAFewRowsEarlier`, `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`. (A test of its own and not a case among the pin's, so that the pin's cases keep the names the earlier runs have.) The mark covers the one line about the place. It admits: the same note, one to six rows earlier, not the first block, and the SAME OFFSET, which the ruling does not list and the trace gives: all four readings kept it. The mode and the rectangle are asked outside the mark.
 - *If the jump holds still, the mark fails.* In the rig the page sometimes stood through the first change of pane and moved at a later one; the app moved both times, alike to the decimal. So "the known issue was not recorded" in one run is read as that before it is read as a cure.
-- **Left as it was, for a word:** batch 0's other mode pin, `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, still scrolls in one jump. It was green in every run, and it reads the page after ONE change of pane; its laptop Compare case can meet VX-1469 on another day. The ruling names two pins, so this one is not touched.
+- **Batch 0's other mode pin, `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, stays unedited (the orchestrator's word):** it still scrolls in one jump, its laptop Compare case could meet VX-1469, and a red there is read against that ticket by its own message and traced before anything is changed. *Why it has stayed green:* it reads the page once, after the change that makes Compare's pane WAIT, and in both kept logs the page stood through that one ("2400.0 of 8538.0 … B39 … at 269.5", active and waiting alike); the two reds were read after a change that made the pane LIVE. Why the one places the rows again and the other does not is NOT KNOWN: in the rig starting to wait moved the page too, in some runs.
 - "Older than the flip" is measured in the rig alone; that one pane meets it on today's code is READ.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
