@@ -2275,15 +2275,15 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - Piece 1, the recorder: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `Measuring/MeasuringRecorder.swift`, one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; its events are values (`MeasuringEvents.swift`), and one file object with a serial utility queue makes the lines and writes them.
 - Piece 2, Record and the seeded notes: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `Measuring/MeasuringRecord.swift`: the stored switch (`VariorumMeasuringRecord`, off until set) and the table by note id, empty until something fills it.
 - Piece 3, the listener, way 1: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringListening.swift` without way 2; put on in `attach(textView:)`, off as the leaving ends. The ear makes each heard change on a copy of the page at once and keeps a bounded account of it (`MeasuringPage.swift`).
-- Piece 4, items 1 to 5, 7 and 8 of 6.2: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46 to 11:49; its decision read from the rigs next). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift`, PENDING the comparison without them. Left: test.
+- Piece 4, items 1 to 5, 7 and 8 of 6.2: DONE hosted (written 09:28; compiled 09:45; its tests and its rigs ran and passed 11:46 to 11:49). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift` and STAY: the rigs with and without them read the same (the closer's record).
 - Piece 5, the stops, both layers and both kinds: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46, its test of the gate's question red). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding. Left: test.
 - Piece 6, the file: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringRecordFile.swift`, `MeasuringHeader.swift`.
 - Piece 7, what each change costs: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines.
-- Piece 8, from session B1a's closing notes: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46 to 11:49; its decision read from the rigs next). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), PENDING the hosted comparison.
+- Piece 8, from session B1a's closing notes: DONE hosted (written 09:28; compiled 09:45; its tests and its rigs ran and passed 11:46 to 11:49). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), and it STAYS on: its rig is harmless (the closer's record).
 - Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
 - The hosted tests: IN-PROGRESS (written 09:33; compiled 09:45; ran 11:46 to 11:51, one of 254 red): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: DONE, in "Session B1b, the closer's record".
 
-**What was settled while writing** (read from the code; nothing here has been compiled or run):
+**What was settled while writing** (read from the code; nothing had been compiled or run when it was written):
 
 1. **Whose recorder.** `MeasuringRecord` holds the switch, the table and the file; `begin(for:in:)` is asked once in `attach(textView:)` and, for a page shown again after its leaving, once in `arrive(focus:)`. No entry or Record off: nil, and nothing is written. Record switched on over an open seeded note writes one line, "opened before Record was on". The record of the app itself has an empty table in a test runner's host.
 2. **A change** is one editing pass of the storage that changed characters. The editor's own writes (its edit processing off) are lines and a count of their own and are never judged as crossings.
@@ -2440,7 +2440,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The product, read from itself, and its three hashes: DONE (09:48), below.
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
 - The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
-- The two decisions (the three marked-text overrides; the hearing of the four attribute calls): PENDING, the turn's.
+- The two decisions: DONE (11:54, read from the rigs, below). The three marked-text overrides STAY; the hearing of the four attribute calls STAYS. No code goes.
 - The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; its trace PENDING.
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
@@ -2493,6 +2493,52 @@ On `b-phone-measure` alone, by its id, booted with no window; the product read a
 *The earlier turn's rig file* was renamed on the device to `measuring-rigs.b1a-turn-2.txt` and stands beside this turn's; a copy of this turn's, 996 lines, is in the evidence folder (`b1b-turn-1/rigs.txt`).
 
 *Crash reports:* none of this app's and no host died. Two came from iOS's own `AppIntentsLiveEntityService` (11:46:44 and 11:47:15), as in session B1a's second turn. The screen was not looked at.
+
+#### The rigs' verdicts, and the two decisions (written 2026-12-25 11:54)
+
+*The control holds:* the stock rig gave one reading all three times in each of the eight edit sets, and a planted attribute write was named ("reports, line 21"). 144 runs, 24 to a rig, three to each rig in each set.
+
+**One verdict for all: in every edit set, every rig reads "identical to the stock rig 3 of 3", still ours at every asking, canary quiet, HARMLESS.** No line of the 48 reads otherwise. Heard and missed, by set:
+
+| Edits | The five rigs against stock | Characters heard, and attributes heard too (the same in both) | Misses, all runs | Hears both parts, in order | The recorder's own count, one run: still ours; missed |
+|---|---|---|---|---|---|
+| (a) typed | HARMLESS, all five | 10 in 10 passes | 0 | not asked of this set | 11 of 11; 0 of 11 |
+| (b) U, three blocks | HARMLESS, all five | 3 in 2 passes | 0 | **HEARS** | 3 of 3; 0 of 3 |
+| (b) V, three blocks | HARMLESS, all five | 3 in 2 passes | 0 | **HEARS** | 3 of 3; 0 of 3 |
+| (b) U, one block | HARMLESS, all five | 2 in 1 pass | 0 | **HEARS** | 2 of 2; 0 of 2 |
+| (b) V, one block | HARMLESS, all five | 2 in 1 pass | 0 | **HEARS** | 2 of 2; 0 of 2 |
+| (c) the view's replace | HARMLESS, all five | 1 in 1 pass | 0 | not asked | 2 of 2; 0 of 2 |
+| (d) UIKit's input calls | HARMLESS, all five | 9 in 9 passes | 0 | not asked | 10 of 10; 0 of 10 |
+| (e) more marked text | HARMLESS, all five | 12 in 9 passes | 0 | not asked | 10 of 10; 0 of 10 |
+
+The five: the stock storage with the three marked-text overrides out; characters heard; attributes heard too; recorded; recorded with marks not heard.
+
+*Two of the lines, whole:*
+- "rig: (e) more marked text | stock, marked-text overrides out | identical to the stock rig 3 of 3 | still ours 66 of 66 | canary quiet | HARMLESS"
+- "rig: (e) more marked text | attributes heard too | identical to the stock rig 3 of 3 | still ours 66 of 66 | canary quiet | HARMLESS | heard 12 in 9 passes, misses 0 in all runs"
+
+**DECISION 1: the three marked-text overrides STAY** (that brief's piece 4). The rig with them and the rig without them read the same in all eight sets, (d) and (e) among them, where marked text is set six times (one of them empty), typed over, deleted from and settled. So the names of the attributes set on inserted text are not kept in the app's record; the code for it stays behind `Hearing.marks`, which only the tests turn off.
+
+**DECISION 2: the hearing of the four attribute calls STAYS** (that brief's piece 8). Its rig is harmless in all eight sets, and the recorder, which hears them, is too. So the editor's own attribute writes made inside a final report are counted on each change's line ("editor's attribute writes 1 over (5,1)").
+
+**No code goes by either decision.**
+
+*6.3's first two checks, as counts.* With the recorder on over the eight sets, the editor's writers running: **still ours 43 of 43, missed 0 of 43** in the first of the three runs, whose lines are printed; the suite's own expectations hold the other two to the same (all still ours, none missed). In our small suites the visits whose closing lines are printed read "still ours 6 of 6 · missed 0 of 6" (the typed visit) and "still ours 3 of 3 · missed 0 of 3" twice (the two marked-text visits); the other visits of those suites do not print theirs.
+
+*The fallback:* the test took the REAL road. "UITextView … is switching to TextKit 1 compatibility mode because its layoutManager was accessed", then "fallback: the page left TextKit 2; the canary's own road", then the canary's own handler, counted apart, and the visit marked. The recorder was not told by hand.
+
+**What these runs do not show:**
+1. *No software keyboard typed.* The keys went through the gate and then `insertText`; marked text was set by calling the text view's own methods, never by an input method. Autocorrection, a grey completion, dictation, a paste and a drag were not tried. The typed comparison (session B1c's first piece) is where a real keyboard's roads would show.
+2. *Taking the overrides out was done by giving the class UIKit's own code for the three calls.* A check of UIKit's that asks only whether the class HAS methods of these names would find them in both rigs.
+3. *A widened final report was compared in (b) only.* In (a), (c), (d) and (e) no final report was wider than its first, 29 passes to a run.
+4. *The page's attributes were not compared,* only its characters, the block identities (by the audit) and the reports; nor where anything is drawn.
+5. *The count of the editor's attribute writes is held against no other count.* That hearing them changes nothing is shown; that none is missed is not.
+6. *The iOS 27.0 simulator only,* and the recording's cost on the long note is session B1c's. The timed suite passed with the hooks in place and no recorder on.
+
+*Found on the way, for whoever reads the record:*
+- *Marked text can end with none of the three calls made.* In (e), a word put in over it, a Backspace in it and a letter typed over it each ended it unseen. The record says so, as it was built to: "marked (5,2) -> none · no call was seen to do it: UNKNOWN", three times. So item 4's "every call" is every call that is made, and an ending without one stands as UNKNOWN.
+- *A key over marked text reads "NOT ASKED FOR: question 3 was about another change".* The question named the caret, (38,0) "t", and UIKit replaced the marked word, (36,2). The first builder's rule 4 is doing what it says. In the rigs the test asked the question at the caret; what range a real keyboard names there is not shown.
+- *Lines stand in the order things ended, and carry the time they began.* A marked-text call's line comes after the lines of what it set off, with the earlier time (512.2 after 526.0). Read by the times, not by the place.
 
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 
