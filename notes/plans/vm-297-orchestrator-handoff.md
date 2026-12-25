@@ -94,7 +94,8 @@ From the third seat:
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
 - The fourth orchestrator after the read-in (the kickoff's reading, the handoff's ranges for session B1c, the diff's named files, the master plan and the board in part, and the specs owed whole), 12:50 on 2026-12-25: about 225,000. When session B1c's builder was started: about 250,000. After reading that builder's writing turn (its rehearsal changes, its driver, its script) and ruling on it, 13:11: about 290,000.
-- Session B1c's first builder, by the harness's own figure: 405,266 at the end of its writing turn (13:08 on 2026-12-25), before any compile; its own estimate then was about 230,000.
+- Session B1c's first builder, by the harness's own figure: 405,266 at the end of its writing turn (13:08 on 2026-12-25), before any compile; its own estimate then was about 230,000. At its READY, built green at the first attempt (13:14): 429,555; its own estimate about 265,000. It is closed there (the record's R-B12).
+- The fourth orchestrator after verifying that READY, 13:15: about 310,000.
 - The first orchestrator at its cutover: about 700,000.
 - The second orchestrator after the read-in, 19:30: about 350,000. At 23:47: about 450,000. At its hand-over, 2026-12-25 08:33: about 520,000.
 - The third orchestrator after the kickoff's reading (the handoff's ranges, the diff, the master plan and the board in part), 09:06 on 2026-12-25: about 195,000. After the specs owed whole (TEXTKIT2_NOTES, CastleRules, OperationContracts, three sections of SurfaceContracts) and the first notes commit, 09:11: about 275,000.
