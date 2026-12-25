@@ -282,13 +282,16 @@ struct DragPayloadTests {
 
     /// **RED ON OLD.** The Bookcase's book row takes a note's token and hands
     /// it to its one handler, `ShelfViewModel.acceptNotes`. What stands on the
-    /// board names what it takes as `.token(…)` (`OnBoardDrop`), each a declared
-    /// token.
+    /// board names what it takes as `.token(…, hover:)` (`OnBoardDrop`), each a
+    /// declared token, in whatever file the target stands; the hover, which a
+    /// take cannot leave out, tells it from the app's other `.token(…)`s.
     @Test func aBooksRowTakesANotesTokenThroughItsOneHandler() throws {
-        let onBoard = try Self.sites(#"\.token\s*\("#).filter { $0.file == "ShelfView.swift" }
-        #expect(!onBoard.isEmpty && onBoard.allSatisfy { site in
-            Self.tokens.contains { site.argument.hasPrefix("\($0.name).self,") }
-        }, "what stands on the board takes declared tokens (\(onBoard.map(\.argument)))")
+        let onBoard = try Self.sites(#"\.token\s*\("#).filter { $0.argument.contains("hover:") }
+        #expect(!onBoard.isEmpty, "the walk finds what stands on the board")
+        for site in onBoard {
+            #expect(Self.tokens.contains { site.argument.hasPrefix("\($0.name).self,") },
+                    "\(site.place) takes `\(site.argument.prefix(60))`, which is no declared token")
+        }
         let takers = try Self.sites(#"\bdropDestination\s*\("#).filter { $0.argument == "for: NoteDragToken.self" }
             + onBoard.filter { $0.argument.hasPrefix("NoteDragToken.self") }
         #expect(takers.map(\.file) == ["ShelfView.swift"], "one target takes a note's row (\(takers.map(\.place)))")
