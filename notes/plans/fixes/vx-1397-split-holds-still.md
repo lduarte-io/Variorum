@@ -1100,6 +1100,25 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 **Runs that may freeze** need a watcher of their own: `Tools/hosted-run` does not stop a host that never prints its verdict (the correction is in "Environment traps"; this batch's watcher is `notes/plans/vx-1397/v1435-run.zsh.txt`).
 
+### Batch U1b — the flip: a pane keeps its surface while the other is active (implementer: Opus)
+
+**LIVE STATUS**
+
+*Nothing of this batch has run. Built, tested, walked and verified are four different things here; so far only the reading is done.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (2026-12-24, 22:55) |
+| Item 6, row 30: a held board takes no drop | IN PROGRESS |
+| Item 1: the flip | NOT STARTED. Settled: the window's router turns it on (`ShellRouter`), and `WorkspaceModel`'s own default stays off, so `PaneVerdictTests.whetherPanesWaitIsEachWorkspacesOwn` stands unedited |
+| Items 2 and 3: one header, the sign | NOT STARTED |
+| Item 4 and row 29: a press wakes the pane before it does anything | NOT STARTED |
+| Item 5a: the two unpinned guards | NOT STARTED |
+| Rows 31 and 32: the receipt, the tour's rings | NOT STARTED |
+| The two measurements of item 6 (row 10; one press on a popover) | NOT STARTED |
+| The typing-cost instrument, with the five SwiftUI lines | NOT STARTED |
+| The name line's pins | to be brought to the architect only if one cannot stand |
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
