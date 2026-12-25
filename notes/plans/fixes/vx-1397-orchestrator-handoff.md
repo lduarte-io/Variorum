@@ -1,5 +1,23 @@
 # VX-1397 — the orchestrator's handoff (a role handoff inside a still-open run)
 
+## FOR WHOEVER RESUMES THE RUN (drafted 2026-12-25 before the final tree's last runs and the walk; a slot marked PENDING is filled at the stop, and until then "FOR THE FIFTH ORCHESTRATOR" below governs)
+
+*Once its slots are filled this section governs over everything below it. Verify everything from the repo and the Mac; trust nothing here.*
+
+**The seam.** The run stopped for its wave after U1b's acceptance walk, unmerged; nothing of it was left alive. [PENDING: tip; U1b accepted or not; what the walk found.] Whether and when it resumes, and whether the freeze fix goes ahead by itself, are the author's words to give.
+
+**What you read:** the record's FOR A LATER READER; this section; "The merge road", the ledger, the tickets and "Environment traps" in the record; the rulings that section names; the look file from section 26 on; "Machinery lessons of this run" and "What the second orchestrator learned" below. Before U2's brief: batch 0's record, parts D and E, and the look file's section 7. Before U3's: its part C and the look file's sections 7, 18 and 34 (part 6's faults).
+
+**The steps, in order.**
+
+1. **Main merged in.** It holds the neighbouring run (VX-1361, `2d434e3f5`): files in common `Features/BookView/MembershipChip.swift`, `Features/Canvas/CanvasView.swift`, `Features/Canvas/CanvasViewModel.swift`; read `ReorderDropRule`'s move to `Core/Views/` with them. It also holds the local migration `v1_41`; this branch stopped at `v1_40`, so its products until then opened only a library of their own.
+2. **The neighbouring run's check on the build that holds both,** driven after a CANCELLED drag (a landed one redraws its row and hides the fault): "one drag repeated beside the divider after switching the active pane; then a cancelled drag followed by typing; then Find and undo." Its lead's successor is told what it showed.
+3. **U2, then U3,** as the ledger's rows 5 and 6 have them. U2's own evidence names the author's look.
+4. **The review ladder** over the run's whole diff, `notes/TEXTKIT2_NOTES.md` read in full first; the reviewer pointed, after its cold read, at: a layout forced inside the dispatch of a press (`PaneFocusCatcherView`); a tour ring's remembered frame said again where the layout may have moved (`TourSpotlight`); what U1a's code draws over the other pane; the two guards of item 5a.
+5. **The closeout and the merge road,** as "FOR THE FOURTH ORCHESTRATOR", steps 6 and 7, list them.
+
+**Open with the author:** her questions page and `notes/handoffs/vx-1397-handoff.md` are the text.
+
 ## FOR THE FIFTH ORCHESTRATOR (written 2026-12-25 at 06:54 by the fourth, at a clean seam: no agent, build, runner, app or stage claim of this run is alive)
 
 *This section governs where it and everything below it differ. Verify everything from the repo and the Mac; trust nothing here. The fourth orchestrator asks for a successor here because the pieces still left (one implementer turn, five stage turns, the walk, the stop) do not fit in what is left of its context.*
