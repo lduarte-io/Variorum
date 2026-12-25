@@ -2267,7 +2267,21 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 
 #### Session B1b, the builder's record
 
-(Opened by the builder at its first commit.)
+**NOT DONE YET: everything below that is not marked DONE.** Nothing of this session has been built or run (PENDING until the go-on for builds and the two simulator turns).
+
+**LIVE STATUS** (one line per piece; opened 2026-12-25 09:19)
+
+- Reading: DONE, in the brief's order. `notes/CastleRules.md` and `notes/OperationContracts.md` are read before piece 9.
+- Piece 1, the recorder: NOT-STARTED. The design: one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; events are values in memory; one file object with a serial utility queue makes the lines and writes them.
+- Piece 2, Record and the seeded notes: NOT-STARTED. A stored switch of the app's own; a small table by note id, empty until something fills it.
+- Piece 3, the listener, way 1: NOT-STARTED. Way 2 and its rig go. The ear makes each heard change on a copy of the page at once and keeps only a bounded account of it.
+- Piece 4, items 1 to 5, 7 and 8 of 6.2: NOT-STARTED.
+- Piece 5, the stops, both layers and both kinds: NOT-STARTED.
+- Piece 6, the file: NOT-STARTED.
+- Piece 7, what each change costs: NOT-STARTED.
+- Piece 8, from session B1a's closing notes: NOT-STARTED. The count of the editor's attribute writes rests on the hosted turn (PENDING).
+- Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
+- The hosted tests, the build, the hosted turn's script: NOT-STARTED.
 
 ### D-28 — the card she follows, read once against this record (the orchestrator, 2026-12-25 07:43; for sessions B2 and B3 and for the one-page plan)
 
