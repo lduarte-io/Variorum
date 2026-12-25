@@ -269,7 +269,7 @@ struct SideColumn<Content: View, Panel: View>: View {
                 // half of the grip that overhangs into it is dead — the
                 // exact half that made a press "miss the grip" in 18d batch
                 // 3's own walk.
-                divider
+                divider.zIndex(1)
             }
             // 18d batch 1's lesson, restated because the leading edge makes
             // it easy to lose: a host whose content claims a MEASURE by
@@ -282,7 +282,7 @@ struct SideColumn<Content: View, Panel: View>: View {
             if edge == .trailing, shown {
                 // The mirror: here it is the PANEL that is drawn after the
                 // seam and would take the grip's right half.
-                divider
+                divider.zIndex(1)
                 sidePanel
             }
         }
@@ -350,7 +350,6 @@ struct SideColumn<Content: View, Panel: View>: View {
                     SeamGeometry.key(widthKey, subject: subjectKey), frame, owner: oracleOwner)
                 #endif
             })
-            .zIndex(1)
             .layoutValue(key: SideColumnRow.PartKey.self, value: .line)
     }
 }
