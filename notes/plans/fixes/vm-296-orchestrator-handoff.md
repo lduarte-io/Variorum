@@ -3,8 +3,8 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34, the ninth from 04:14).**
 
-**READY FOR A TENTH LEAD AT THE SEAM "THE SHORT TURN READ AND RECORDED", drafted 2026-12-25 at 04:22 with its open
-slots marked PENDING. This block is the newest word in this file; the blocks below it stand but for what it
+**READY FOR A TENTH LEAD AT THE SEAM "THE SHORT TURN READ AND RECORDED", drafted 2026-12-25 at 04:22, every slot
+filled at 05:35: THE SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it
 replaces. The ninth lead stays in the seat until the tenth has taken over. A slot still marked PENDING at a
 takeover means the seam is not reached: do not take over, tell the wave's coordinator.**
 
@@ -17,9 +17,18 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
   simulator is asked for. Until piece C's commit the control's code is on the branch for such a window.
 - **An account switch at about 04:20 held every new agent, build and turn** until the coordinator's line that it is
   done; the short turn's time is the stage holder's to move.
-- **The short turn** (§10.22, "The stage turn, in order"; its runner briefed in §10.23): PENDING (when it ran; the
-  run's own result line; each test; the mend's line; what it closes by §10.21's ruling 1; ledger row 21; the row
-  in §10.10's table of inputs; her page).
+- **The short turn:** RUN 2026-12-25, the claim from 05:22:31, released 05:32:23, one run on the fix, none
+  repeated (§10.22, "The short turn's readings", `e5dca04c5`). "Executed 3 tests, with 0 failures (0 unexpected)
+  in 195.261 (195.285) seconds"; `hosted-run` GREEN, 3 executed; each of the class's three tests passed. The
+  mend's line: "NOT SEEN: the system gave the page the keyboard's whole room" (the pages given 484 three times, as
+  on the ordinary rise; the box settles at 248 on both). **Read by this seat (§10.21's closing rulings, 20 to
+  23):** ruling 1's third case; ledger row 21 CLOSED as read, one run on a simulator; the row in §10.10's table of
+  inputs corrected; no ticket; nothing built or changed for it. Her page has it in plain words. The stage holder
+  has each test by name and the run's own line.
+- **At this seam, checked by this seat:** the worktree clean and level with origin (the commit that fills this
+  block); the runner closed (about 180,000 tokens; not to be resumed); no agent, build, test or simulator of this
+  run alive, the device shut down, no stage claim of this run open. A third question is on her page since 04:23
+  (what happens to VM-79 at the merge); it holds nothing before the merge.
 
 *What is left, in order.* Items 2 to 7 of "What is left" in the block "READY FOR A NINTH LEAD", with these notes:
 1. **The sanity pass and the lead's own line-by-line check** cover every commit after `b47e36a98` that no round
@@ -79,8 +88,8 @@ lines: `grep` them. §10.19's readings, about 9,000 and ruled: §10.21's rulings
   found once and takes its time from `date`.
 
 *The ninth lead's context, by its own log:* about 299,000 after the read-in (03:50); about 335,000 at the takeover
-(04:14); about 393,000 when the ruling, her page and the messages were in (04:21). At the runner's close: PENDING.
-At the hand-over: PENDING.
+(04:14); about 393,000 when the ruling, her page and the messages were in (04:21). At the runner's close and at the
+hand-over (05:35): about 391,000 by the log's last entry.
 
 **A NINTH LEAD HOLDS THE SEAT since 2026-12-25 04:14** (the block "READY FOR A NINTH LEAD" below it stands but
 for what this block replaces). It checked the state for itself (the record's §9, its last row), and the eighth
