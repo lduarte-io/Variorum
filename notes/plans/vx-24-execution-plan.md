@@ -1867,7 +1867,7 @@ No file under `Sources/` and no existing test changed.
 
 #### Session 4b's closer
 
-**Not done, first:** no pin but one has been seen red yet (the breaks are running, 10:00). Nothing hosted has run.
+**Not done, first:** the breaks are half run (10:00 to 10:03, then a hold). Nothing hosted has run.
 
 **No revert is in flight; no rehearsal folder is in the tree.** Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
 
@@ -1890,6 +1890,12 @@ No file under `Sources/` and no existing test changed.
 
 - The first run, 09:52 to 09:55: everything compiled at once; "✘ Test run with 159 tests in 25 suites failed after 37.003 seconds with 1 issue." The one red is the third mend's.
 - On the mend, at `8ed5fe79c`, 09:57 to 09:59: "✔ Test run with 159 tests in 25 suites passed after 15.278 seconds."
+
+**The deliberate breaks, as far as the hold of 10:03 let them run** (one process each, over the four suites' 36 headless tests)
+
+Red, 26: `added-unsaid` (`itOpensOnWhatIsRememberedAndPointsOutWhatWasAdded`, `theNextSheetOpensAsTheSavedOneWasLeft`); `any-window` (`overTheTakePanelItIsHandedOnOrRefusedInWords`); `anything-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `archived-words-unsaid` (`aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut`); `asks-of-one` (`whatIsAlreadyThereIsAskedAboutOnce`); `back-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `bare-one-has-no-tick` (`anUntickRememberedOnAPassagesOneTakeCanBePutBack`); `blank-always-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `blank-has-ticks` (`aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut`); `cancel-remembers` (`aCancelSavesNothingSaysNothingAndRemembersNothing`); `cancel-replaces` (`whatIsAlreadyThereIsAskedAboutOnce`); `cancel-speaks` (`aCancelSavesNothingSaysNothingAndRemembersNothing`); `damage-reads` (`whatDoesNotReadIsNothingRemembered`); `draft-unmarked` (`aCardSaysWhichReadingsReadItsTake`); `every-door-one` (`aDoorAsksItsOwnWindow`); `failed-remembers` (`anEditionThatWillNotWriteSaysWhyAndIsNotRemembered`); `first-page-stays` (`thePageDrawsThePieceAndMovesBetweenItsReadings`); `frame-parts-unsaid` (`whatIsLeftOutIsCountedAndAFrameIsNamed`); `gone-in-silence` (`aNoteThatIsGoneIsRefused`); `last-tick-goes` (`aPassagesLastTickStays`); `links-dead` (`thePageDrawsThePieceAndMovesBetweenItsReadings`); `names-all` (`whatStopsPublishingIsSaidPlainly`); `names-unread` (`anUntickRememberedOnAPassagesOneTakeCanBePutBack`, `itOpensOnEverythingThatHasWords`); `never-remembers` (`aPageThatWillNotWriteSaysBothFacts`, `theNextSheetOpensAsTheSavedOneWasLeft`); `no-ask` (`whatIsAlreadyThereIsAskedAboutOnce`); `no-page-owed` (`thePageDrawsThePieceAndMovesBetweenItsReadings`).
+
+Green, one: `first-does-not-open`. Its test ticked the note's own reading, which is the opening by default, so it could not tell. The test now ticks a Lens; PENDING its run, whole and broken.
 
 **The reading-only look (step 3), done before the first build.** What each line says is by its code; no line of it was run.
 
