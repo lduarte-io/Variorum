@@ -23,7 +23,7 @@
 //  ── WHAT IS MEASURED AND WHAT IS ESTIMATED ─────────────────────────────
 //  `region` is REAL: it comes from a `GeometryReader` around exactly the
 //  books+writing area, so it already carries the keyboard's inset, the
-//  safe areas, the path line, the status rows and the tab bar.
+//  safe areas, the top line and the tab bar.
 //
 //  The per-row heights below are ESTIMATES of what the shelf's own rows
 //  render at, and they are used for ONE decision only — whether the books

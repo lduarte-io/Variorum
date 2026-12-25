@@ -2,49 +2,32 @@
 //  MobileShelfView.swift
 //  VariorumMobile
 //
-//  Mobile Stage 3, batch 1 — the shelf home (M7), the ratified mockup
-//  §1's shape: the voiced top line (since VM-255 the wing's name alone; since
-//  VM-259 — batch 4a, R-260-11 — with no count under it, the roots' one
-//  `MobileRootTopLine`), the book rows with LK5's faces (note count + tags
-//  lead; ✓ finished a STATE on the name), the tab bar's place below. The
-//  settings door (a gear again since VM-255) rides the line's trailing edge.
+//  THE SHELF, the phone's home: the voiced top line (the wing's name and the
+//  Settings gear, the roots' one `MobileRootTopLine`), the book rows with
+//  LK5's faces (note count + tags lead; ✓ finished a STATE on the name), the
+//  quick-note box, and the tab bar's place below.
 //
-//  ── ROUND 2, BATCH 5 — HER R26/R27 LAYOUT ─────────────────────────────
-//  She said it twice: *"I still see today's entry where i don't want it
-//  and the quick note where i don't want it."* Three changes, one shape
-//  (§40/§41 of `mobile-round-2.md`):
+//  THE LAYOUT (the binding record is `notes/plans/mobile-round-2.md` §40/§41):
 //
-//  1. **The quick-note box takes Today's Entry's place** — its own
-//     separated box below `+ new book`, and it is the shelf's MAIN area.
+//  1. **The quick-note box is the shelf's MAIN area**, its own separated box
+//     below `+ new book`.
 //  2. **The books list is BOUNDED and scrolls inside itself.** Past ~8
 //     books the LIST scrolls; it never pushes the writing area down.
-//  3. **The writing area is about half the phone screen.** The
-//     proportions are `MobileShelfLayout`'s — a pure brain, because they
-//     are a rule and not a modifier, and because the keyboard case (§53
-//     row 6) is exactly the same arithmetic with a smaller region.
-//  3b. **HER TWO 2026-08-30 REFINEMENTS, after reading the result:** the
-//     box is **one line until she clicks into it** (so the books have the
-//     room at rest, and the writing area opens exactly when it is wanted),
-//     and the shelf is **bounded so there is ALWAYS decent room to write**
-//     — the floor is now a GUARANTEE, pinned as a promise rather than as
-//     the arithmetic that happens to produce it.
-//  4. **Today's Entry is now a BADGE on the Journal book's row** (R26.2),
-//     carrying NO blinking cursor (R26.3 — the blinking block is the
-//     terminal voice's QUICK-ENTRY idiom, and now that a real quick-note
-//     box exists the cursor belongs to it; the badge was only ever
-//     borrowing it). When no book on the shelf is the daily journal, the
-//     door falls back to its own row at the end of the list, so it is
-//     reachable in every state (§40's open consequence, answered).
+//  3. **The proportions are `MobileShelfLayout`'s** — a pure brain, because
+//     they are a rule and not a modifier, and because the keyboard case is
+//     exactly the same arithmetic with a smaller region. The box is one line
+//     until she clicks into it, and open it always has room to write.
+//  4. **Today's Entry is a BADGE on the Journal book's row**, with no
+//     blinking cursor: the blinking block is the quick-entry box's. When no
+//     book on the shelf is the daily journal, the door falls back to its own
+//     row at the end of the list, so it is reachable in every state.
 //
 //  Reading is cheap: the one LIVE editor never lives here (P3); the list
-//  is author-scale (a shelf holds books, not corpus). Since round 2's M5
-//  the surface does carry ONE focusable control — the quick-note box's
-//  plain `TextField` — which is not an editor in the invariant's sense:
-//  it mounts no TK2 surface, holds no `BlockRangeIndex`, and is not a
-//  `MobileEditorViewModel`, so the one-live-ring invariant is not
-//  extended here, it is simply not engaged (the Mac pad's own reasoning,
-//  and the Library tab has shipped a `TextField` on this same composition
-//  since parity C3).
+//  is author-scale (a shelf holds books, not corpus). The one focusable
+//  control, the quick-note box's plain `TextField`, is not an editor in the
+//  invariant's sense: it mounts no TK2 surface, holds no `BlockRangeIndex`,
+//  and is not a `MobileEditorViewModel`, so the one-live-ring invariant is
+//  not engaged.
 //
 
 import SwiftUI
@@ -52,38 +35,32 @@ import VariorumCore
 
 struct MobileShelfView<TabBar: View>: View {
     @Bindable var model: MobileShelfViewModel
-    /// The starred set (parity C3, her ruling 10) — since batch 10 this
-    /// surface wears only the book rows' STAR DOOR and the star refusal's
-    /// message slot; the starred LIST moved to its own page at her word
-    /// (*"I don't like where it appears above the shelf, I think it's
-    /// awkward placing"*). Still ONE model, threaded by the shell — the Mac
-    /// StarDoor's one-value discipline.
+    /// The starred set. This surface wears only the book rows' STAR DOOR; the
+    /// starred list is its own page (`MobileStarredView`). ONE model, threaded
+    /// by the shell.
     @Bindable var stars: MobileStarsModel
-    /// The home-screen quick note (round 2, M5). Owned by the shell router
-    /// so the app-lifecycle seam can reach it; the shelf only wears it.
+    /// The home-screen quick note. Owned by the shell router so the
+    /// app-lifecycle seam can reach it; the shelf only wears it.
     @Bindable var quickNote: MobileQuickNoteModel
     let tokens: VoiceTokens
-    /// VM-56 — the wing the phone stands in, named (her SW-1: the wing's
-    /// name is the title on every root); nil while unknown.
+    /// The name of the wing the phone stands in, the title on every root
+    /// (SW-1); nil while unknown.
     var wingName: String? = nil
-    /// VM-225 — the wing's name in the path line is the interim wing door
-    /// (the shell opens the list); nil in harness use draws the plain line.
+    /// The wing's name in the top line is the wing door (VM-225; the shell
+    /// opens the list); nil in harness use draws the plain line.
     var onWingDoor: (() -> Void)? = nil
     /// The bar's place at the foot (VM-253: the shell hands its reserved place
     /// and draws the one bar over it, outside the band; a harness hands nothing).
     @ViewBuilder let tabBar: () -> TabBar
     let onOpenBook: (String) -> Void
-    /// Open a note straight into typing — the Today button's landing AND
-    /// the New Note door's (P33: "the note opens for writing").
+    /// Open a note straight into typing — the Today button's landing AND the
+    /// New Note door's (P33).
     let onOpenForWriting: (String) -> Void
     /// **VM-259 — the books' scroll, read for the top line** (the slim line's
     /// hairline): a harness may hand its own to read the slim/full fact — a TEST
     /// SEAM and nothing else (`MobileShellView(heldDrag:)`'s precedent); the app
     /// hands nothing and the root holds its own.
     var heldGiveWay: MobileTopGiveWayTracker? = nil
-    // (The Trash room's SECOND renderer — batch 6c's finding 1, a deleted book
-    // rows in the Trash — retired at VM-255, her words: "let's just only show
-    // the trash icon within library." The Library's top line is its one door.)
     /// The clock the box's opening waits on, on the road the box's own mint clock
     /// takes its time (`MobileQuickNoteModel.sleep`): the app hands nothing; a
     /// test hands one it holds.
@@ -113,10 +90,9 @@ struct MobileShelfView<TabBar: View>: View {
         let _ = MobileTapProbe.ran(.shelfBody)
         VStack(spacing: 0) {
             pathLine
-            // R27: the books region and the writing region SHARE this
-            // space by rule. The reader is real — it already carries the
-            // safe areas, the path line, the status rows, the tab bar,
-            // and (the §53 row 6 case) the keyboard's own inset — so the
+            // R27: the books region and the writing region SHARE this space by
+            // rule. The reader is real — it already carries the safe areas, the
+            // top line, the tab bar, and the keyboard's own inset — so the
             // brain never has to guess at any of them.
             GeometryReader { proxy in
                 let region = proxy.size.height
@@ -129,8 +105,8 @@ struct MobileShelfView<TabBar: View>: View {
                     bookRows: model.orderedBooks.count,
                     extraRows: extraBooksRegionRows,
                     openIn: openIn,
-                    // VM-48 (W-024): her floor in lines of the box's own
-                    // text, at the current text size.
+                    // Her floor in lines of the box's own text, at the current
+                    // text size (VM-48).
                     lineHeight: MobileShelfLayout.quickEntryLineHeight(
                         voice: tokens.voice, typeSize: typeSize))
                 let _ = MobileTapProbe.ran(.shelfSplit, split.writingHeight)
@@ -149,9 +125,8 @@ struct MobileShelfView<TabBar: View>: View {
                 .frame(
                     width: proxy.size.width, height: proxy.size.height,
                     alignment: .top)
-                // VM-51 (R-47-1, "prose should not be on the tint"): her books
-                // and the box she writes into on the paper; the path line, the
-                // status lines and the tab bar stay on the room.
+                // R-47-1: her books and the box she writes into are on the
+                // paper; the path line and the tab bar stay on the room.
                 .background(tokens.surface)
                 // The two shapes are a state change she asked for, so it
                 // reads as one motion rather than a jump. The motion is the
@@ -180,20 +155,18 @@ struct MobileShelfView<TabBar: View>: View {
             tabBar()
         }
         .background(tokens.room.ignoresSafeArea())
-        // VM-47 (the walk's W-A1, redone): the strips beyond the shell's band —
-        // the path line's room above, the bar's room below.
+        // VM-47: the strips beyond the shell's band — the path line's room
+        // above, the bar's room below.
         .mobileEdgeGrounds(top: tokens.room, bottom: tokens.room)
         .task { await model.start() }
         .task { await model.refreshTags() }
-        // PR4's confirm. `$model.deleteBookPresented` is a real `@Bindable`
-        // projection over the observable model — never a computed
-        // `Binding(get:set:)` (§15's trap (a), the Mac's dead purge doors) —
-        // AND the book rides into the action closure through `presenting:`,
-        // which is the half batch 4 was missing: read back after SwiftUI's
-        // dismissal, it was already `nil` and the book was never deleted
-        // (batch 4.5b's BLOCKER; the rule is at
-        // `MobileShelfViewModel.deleteBookPresented`). The message now names
-        // the book from the SAME captured value, so it can never blank
+        // The delete confirm. `$model.deleteBookPresented` is a real
+        // `@Bindable` projection over the observable model — never a computed
+        // `Binding(get:set:)` — AND the book rides into the action closure
+        // through `presenting:`: read back after SwiftUI's dismissal it is
+        // already `nil`, and the book would never be deleted (the rule is at
+        // `MobileShelfViewModel.deleteBookPresented`). The message names the
+        // book from the SAME captured value, so it can never blank
         // mid-presentation either.
         .alert(
             model.pendingDeleteBook.map {
@@ -222,7 +195,7 @@ struct MobileShelfView<TabBar: View>: View {
         reduceMotion ? nil : .easeOut(duration: 0.18)
     }
 
-    // MARK: - The books region (R27.2 — bounded, and it scrolls)
+    // MARK: - The books region (R27 — bounded, and it scrolls)
 
     /// The trailing doors the region always or sometimes carries, counted
     /// for the layout brain: `+ new book`, plus the Today fallback row
@@ -231,11 +204,9 @@ struct MobileShelfView<TabBar: View>: View {
         showsTodayFallbackRow ? 2 : 1
     }
 
-    /// R26.2's open consequence, answered: the badge hangs off the daily
-    /// journal's row, so the door needs a home when that row does not
-    /// exist — a fresh account with no Journal, or one she deleted.
-    /// (R27b seeds a Journal on a genuinely new store, so this is the
-    /// deliberate-deletion and arriving-from-an-existing-account case.)
+    /// The badge hangs off the daily journal's row, so the door needs a home
+    /// when that row does not exist — an account with no Journal, or one she
+    /// deleted (R26).
     private var showsTodayFallbackRow: Bool {
         !model.orderedBooks.contains { $0.reading.id == model.dailyBookID }
     }
@@ -247,9 +218,9 @@ struct MobileShelfView<TabBar: View>: View {
                     bookRow(book)
                 }
                 if model.orderedBooks.isEmpty {
-                    // Act 0: a fresh install now genuinely holds nothing
-                    // until she writes, so the empty shelf names BOTH
-                    // roads — start one, or bring yours down.
+                    // A fresh install holds nothing until she writes, so the
+                    // empty shelf names BOTH roads — start one, or bring yours
+                    // down.
                     VStack(spacing: 6) {
                         Text(tokens.chromeLabel(MobileEmptyStoreCopy.noBooks))
                         Text(tokens.chromeLabel(MobileEmptyStoreCopy.signIn))
@@ -274,25 +245,16 @@ struct MobileShelfView<TabBar: View>: View {
         .mobileTopGivesWay(giveWay)
     }
 
-    /// **The top line** (VM-255 — her four changes): the wing's name ALONE, the
-    /// wing door (R-260-1: "it says on the bottom what area you're in" — the
-    /// page word left; Study "Home", Terminal "~/home"); trailing, the Mac's
-    /// writing glyph for New Note (P33 — the Library's twin) and the Settings
-    /// gear (S-260-1, the ⋯ gone). No trash door here ("only show the trash
-    /// icon within library"). **No count under the name** (batch 4a, R-260-11 —
-    /// her words: "i also don't like the "2 books" under Home. we don't have
-    /// shelves on here yet, but eventually each shelves should have the numbers.
-    /// in the meantime we just don't need numbers of the books i suppose until
-    /// the shelves are added."; R-260-6's muted "12 books" line is gone — the
-    /// per-shelf count is the phone's shelves' ticket).
+    /// **The top line**: the wing's name ALONE, which is the wing door (Study
+    /// "Home", Terminal "~/home"); trailing, the writing glyph for New Note and
+    /// the Settings gear. No trash door here: the Library's top line is its one
+    /// door. **No count under the name** (R-260-11).
     ///
     /// **ONE 44 pt line** (VM-50): the doors are the phone's icon buttons with
     /// 44 pt hit areas that touch. Pinned by `MobilePathLineGeometryTests`.
-    /// **The same line full or slim** (VM-259, her pick B: "Bookcase and Starred
-    /// get the same slim line (their name and their own doors)"): the roots' one
-    /// face, `MobileRootTopLine` — the line already IS one 44 pt line, so as the
-    /// books scroll under it nothing condenses; its hairline foot marks them
-    /// (PROVISIONAL C-4a-2).
+    /// **The same line full or slim**: the roots' one face, `MobileRootTopLine`
+    /// — the line already IS one 44 pt line, so as the books scroll under it
+    /// nothing condenses; its hairline foot marks them (C-4a-2).
     private var pathLine: some View {
         MobileRootTopLine(tokens: tokens, wing: wingName, onWingDoor: onWingDoor, edge: giveWay.slim) {
             MobileNewNoteGlyphDoor(tokens: tokens) {
@@ -306,10 +268,9 @@ struct MobileShelfView<TabBar: View>: View {
         }
     }
 
-    /// One book's row. Since batch 5 the row is an HStack of two doors
-    /// rather than one Button — a Button nested inside another Button's
-    /// label is swallowed by the outer one, and R26.2 puts a real door
-    /// (the Today badge) on this row.
+    /// One book's row: an HStack of two doors rather than one Button — a Button
+    /// nested inside another Button's label is swallowed by the outer one, and
+    /// a real door (the Today badge, R26) stands on this row.
     private func bookRow(_ book: Queries.ShelfBook) -> some View {
         let isDaily = book.reading.id == model.dailyBookID
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -318,12 +279,11 @@ struct MobileShelfView<TabBar: View>: View {
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     // Terminal reserves the selection-marker column (the
-                    // mockup's alignment); the marker itself marks nothing
-                    // at rest — rows are doors, not a selection. A marker is
-                    // chrome, so `meta` (batch 1's role map; the wing list's
-                    // ✓ column): it holds at xxxLarge, where `rowTitle` grew
-                    // with her words to ≈55 pt at AX5 and left two letters of
-                    // a name (VM-47, the walk's W-A3).
+                    // mockup's alignment); the marker itself marks nothing at
+                    // rest — rows are doors, not a selection. A marker is
+                    // chrome, so `meta`: it holds at xxxLarge, where `rowTitle`
+                    // grows with her words to ≈55 pt at AX5 and would leave two
+                    // letters of a name (VM-47).
                     if !tokens.selectionMarker.isEmpty {
                         Text(tokens.selectionMarker)
                             .phoneType(.meta, tokens)
@@ -335,12 +295,9 @@ struct MobileShelfView<TabBar: View>: View {
                         .foregroundStyle(book.reading.locked ? tokens.accent : tokens.ink)
                         .lineLimit(1)
                     Spacer(minLength: 12)
-                    // The badge IS the daily marker, so the meta line does
-                    // not also say "daily" on the row that wears it — one
-                    // marker for one fact, and phone width is scarce.
-                    // (PROVISIONAL: a view-level call. The brain is
-                    // untouched, so every other surface still reads
-                    // `meta(…, isDaily:)` exactly as before.)
+                    // The badge IS the daily marker, so the meta line does not
+                    // also say "daily" on the row that wears it — one marker
+                    // for one fact, and phone width is scarce (QUESTIONS #194).
                     Text(tokens.chromeLabel(model.rowMeta(for: book, showingDailyMarker: !isDaily)))
                         .phoneType(.meta, tokens)
                         .foregroundStyle(tokens.phone.muted)
@@ -361,12 +318,10 @@ struct MobileShelfView<TabBar: View>: View {
             }
         }
         .padding(.trailing, 12)
-        // The long-press menu (parity C2/C3 — the Mac shelf row's own context
-        // menu, the phone's long-press grammar): Star, then Delete (or
-        // Archive on the daily Journal); the book's other acts live on its
-        // details surface. VM-83 (W-071): the Pin door is retired — it wrote
-        // the same star. The menu is the model's act table (`rowActs`), drawn
-        // in its order — the doors are data, so a pin reads what she sees.
+        // The long-press menu: Star, then Delete (or Archive on the daily
+        // Journal); the book's other acts live on its details surface. The menu
+        // is the model's act table (`rowActs`), drawn in its order — the doors
+        // are data, so a pin reads what she sees.
         .contextMenu {
             let target = StarTarget.reading(book.reading.id)
             ForEach(
@@ -378,11 +333,10 @@ struct MobileShelfView<TabBar: View>: View {
         }
     }
 
-    /// One act of the row's menu. Star (parity C3) lifts the book to the top
-    /// of the shelf. Delete (round 2 batch 4 — PR4): the confirm and the
-    /// wording are the model's, so this door and the book-details door
-    /// cannot describe one act two ways. 13i-e U2 (P-2; the sitting record
-    /// §10): the daily Journal's row offers ARCHIVE in Delete's place.
+    /// One act of the row's menu. Star lifts the book to the top of the shelf.
+    /// Delete: the confirm and the wording are the model's, so this door and
+    /// the book-details door cannot describe one act two ways. The daily
+    /// Journal's row offers ARCHIVE in Delete's place.
     @ViewBuilder
     private func rowActButton(
         _ act: MobileShelfRowAct, book: Queries.ShelfBook, target: StarTarget
@@ -405,30 +359,10 @@ struct MobileShelfView<TabBar: View>: View {
         }
     }
 
-    // **THE STARRED SECTION IS RETIRED FROM THIS SURFACE** (batch 10 —
-    // her words: *"we have the ability to star a note but I don't like
-    // where it appears above the shelf, I think it's awkward placing"*).
-    //
-    // It is a MOVE, not a deletion: the header, the rows and the un-star
-    // door all live on `MobileStarredView` now, reached by the band's
-    // swipe-right and by the tab bar's own door. Retiring it here is what
-    // the brief conditions on — *"should STOP rendering there only if the
-    // new face replaces its job"* — and the new face replaces it whole,
-    // including the books the shelf section also listed.
-    //
-    // Two consequences, both deliberate: the books region no longer
-    // reserves height for stars (the layout brain's `starredRows` parameter
-    // was retired with them at the cold review's NIT 1 — its only caller had
-    // been passing `0`), and the shelf's `onOpenNote` callback went with the
-    // rows that were its only caller.
-    // What STAYS here is the shelf's own star DOOR (the book row's
-    // long-press) and its message slot, because the door still fires here.
-
-    /// "+ new book" (parity C2 — her feel-round finding): the list's own
-    /// trailing row, where a list of books naturally ends with the door
-    /// that adds one; the path line stays two doors wide (the P38
-    /// crowding lesson). Opens the create sheet; the created book lands
-    /// on its contents front.
+    /// "+ new book": the list's own trailing row, where a list of books
+    /// naturally ends with the door that adds one; the top line stays two doors
+    /// wide. Opens the create sheet; the created book lands on its contents
+    /// front.
     private var newBookRow: some View {
         Button {
             createBookPresented = true
@@ -452,30 +386,27 @@ struct MobileShelfView<TabBar: View>: View {
         }
     }
 
-    // MARK: - Today's Entry (R26.2 — a badge, not a button of its own)
+    // MARK: - Today's Entry (R26 — a badge, not a button of its own)
 
-    /// The badge beside the Journal book's name. NO blinking cursor
-    /// (R26.3): the block cursor is the quick-entry idiom and it went
-    /// home to the quick-note box. The words live on `MobileShelfFaces`
-    /// so this door and its fallback row cannot drift.
+    /// The badge beside the Journal book's name. NO blinking cursor: the block
+    /// cursor is the quick-note box's. The words live on `MobileShelfFaces` so
+    /// this door and its fallback row cannot drift.
     private var todayBadge: some View {
         Button {
             openToday()
         } label: {
             Text(tokens.chromeLabel(MobileShelfFaces.todayDoorTitle))
         }
-        // VM-50: the chip (sheet §E's Today door — since VM-273 a 24 pt
-        // near-square chip, 13 medium, in a 44 pt hit area; it was a 32 pt
-        // capsule at 15), replacing the badge's own calm build.
+        // The Today door's chip (VM-273): 24 pt, near-square, 13 medium, in a
+        // 44 pt hit area.
         .buttonStyle(PhoneChipStyle(tokens: tokens))
         .accessibilityLabel(MobileShelfFaces.todayDoorSpoken)
     }
 
-    /// The same door as its own row, for the states in which no shelf row
-    /// can carry the badge. `shelveInDailyJournalBook` creates and stars
-    /// the Journal book when none is designated (AppSpec §9, her 13d
-    /// #37(iii) ruling), so pressing this is also how a shelf that lost
-    /// its Journal gets one back — deliberately, by her asking.
+    /// The same door as its own row, for the states in which no shelf row can
+    /// carry the badge. `shelveInDailyJournalBook` creates and stars the
+    /// Journal book when none is designated, so pressing this is also how a
+    /// shelf that lost its Journal gets one back — deliberately, by her asking.
     private var todayFallbackRow: some View {
         Button {
             openToday()
@@ -511,7 +442,7 @@ private nonisolated struct ShelfRoom: Equatable {
 }
 
 /// The terminal quick-entry idiom: a blinking block cursor
-/// (`VoiceTokens.showsBlockCursor` — R1's "special little ways").
+/// (`VoiceTokens.showsBlockCursor`).
 struct BlinkingCursorBlock: View {
     let color: Color
     @State private var on = true
