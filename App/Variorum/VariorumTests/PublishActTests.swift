@@ -19,6 +19,7 @@ import VariorumCore
 @Suite("Publish… saves what its sheet showed")
 struct PublishActTests {
     /// Every answer the act asks for, and what it asked.
+    @MainActor
     private final class Clerk {
         var save: URL?
         var folder: URL?
