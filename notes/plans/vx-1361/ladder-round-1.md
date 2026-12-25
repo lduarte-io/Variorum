@@ -243,10 +243,13 @@ Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and w
 | # | Piece | State |
 |---|---|---|
 | A0 | The reading; the trace | DONE, **by reading** (this commit) |
-| A1 | The pin and the guard, before the fix (`SidebarImportDropTests`) | WRITTEN (`dc9d78367`), **NOT COMPILED and never run**: no compile is allowed before the merge |
-| A2 | The fix, in `MCPTrailSection.swift` alone | WRITTEN (`3614d5e5a`), **NOT COMPILED** |
+| A1 | The pin and the guard, before the fix (`SidebarImportDropTests`) | DONE (`dc9d78367`), compiled as written. Off screen on the code before the fix, 19:02: **the pin RED by exactly the 8 issues predicted, the guard GREEN in both cases**; the reflection holds, so no DEBUG handle was needed |
+| A2 | The fix, in `MCPTrailSection.swift` alone | DONE (`3614d5e5a`), compiled as written |
 | A3 | The standing source pins read against the diff | DONE, **by reading** (this commit; below) |
-| A4 | After the orchestrator's merge of main: the two pins off screen on the old and the fixed code, the left-windows scan, the four core suites, the build into `DerivedData/vx1361-b3`, THE WINDOW PLAN corrected | WAITS for BUILD NOW |
+| A4 | The left-windows scan over the merged tree, a print-only program, 19:02 | DONE: 925 files, 346 make a window, **0 tests uncovered**, nothing unparsed |
+| A5 | **The build into `App/Variorum/DerivedData/vx1361-b3`** | **"\*\* TEST BUILD SUCCEEDED \*\*", exit 0, ended 2026-12-24 19:08:13** (begun 19:02:44), from `1e3f35094` (its code is the merge commit `4ee8656bb`'s: `git diff --stat 4ee8656bb 1e3f35094 -- App Sources Tests Package.swift` prints nothing), no error line; log `bft-r1-fixed-2.log`. The app's and the test bundle's signatures verify |
+| A6 | The pins off screen on the fixed build | NEXT |
+| A7 | The four core suites on the merged core; the DEBUG-only sweep; THE WINDOW PLAN corrected | NOT STARTED |
 
 ### THE TRACE
 
