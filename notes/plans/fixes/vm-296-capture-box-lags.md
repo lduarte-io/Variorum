@@ -5821,6 +5821,7 @@ the hosted bundle to the same hashes as on `c2a2fbb0f`. No line of code has chan
 | The builds again, on `c2a2fbb0f` | BUILT 2026-12-25, 05:55:57 to 05:56:38: two `** TEST BUILD SUCCEEDED **`. Under "The builds again" |
 | Ruling 7 · the mend's line says NOT TOLD for a page given less than on the ordinary rise (test code only) | WRITTEN in `f7224be80`, and BUILT |
 | The last builds, on `f7224be80`: **the gate's products** | BUILT 2026-12-25, 05:58:50 to 05:59:23: two `** TEST BUILD SUCCEEDED **`. Under "The last builds" |
+| After the cold read (§14.4, rows 1, 3, 4, 5, 6 and 9): six comments corrected in four files | WRITTEN (`29e37270f`), comments only; not built, by the brief. Under "After the cold read" |
 
 No revert is in flight, and none is made in this unit.
 
@@ -5983,6 +5984,32 @@ comment-only: YES — 11 changed Swift file(s), each identical with comments str
 ```
 
 It named no file at either run, so no change was undone. From `c2a2fbb0f` on it names `MobileTapProbe.swift` (ruling 2's removal), and from `f7224be80` on `MobileCaptureBoxRiseUITests.swift` too (ruling 7's branch): both are code. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
+
+#### After the cold read: §14.4's rows 1, 3, 4, 5, 6 and 9
+
+One commit, `29e37270f`, comments only. The gate's products stay those of `f7224be80`. `Tools/comment-only --base f7224be80 -- App/Variorum`, from the worktree's root:
+
+```
+comment-only: base f7224be808c3 (f7224be80) · tip 29e37270f6e6 (HEAD) · paths: App/Variorum
+SAME        App/Variorum/VariorumMobile/Features/Shell/MobileQuickNote.swift (lines 1245 → 1245)
+SAME        App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift (lines 463 → 464)
+SAME        App/Variorum/VariorumMobileTests/MobileShelfOpeningTests.swift (lines 552 → 554)
+SAME        App/Variorum/VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift (lines 257 → 261)
+comment-only: YES — 4 changed Swift file(s), each identical with comments stripped
+```
+
+Each was checked against the code beside it first:
+
+- **Row 1, the mend's line:** `MobileShelfLayout.split` gives an open box the larger of what the books leave and the six-line floor, so at the floor two rooms give one height.
+- **Row 3, the box's newlines:** `isTypedReturn` takes one inserted newline alone as ⏎, and `aBulkPasteKeepsItsNewlines` holds a paste whole.
+- **Row 4, no Journal row:** `Queries.bookcaseReadings` lists one wing's live, unarchived books; `Queries.dailyJournalBookID` asks for no wing and finds an archived Journal. So all four cases are real.
+- **Row 5, the two lists:** `pathLine` draws the New Note glyph before the gear, and the shelf hands `onOpenForWriting` to the box as its `onOpen`.
+- **Row 6, the binding's reason:** it is **not** in `deleteBookPresented`'s own comment, which names that rule and says only that it "names a SYNTAX". It was taken from where it stands,
+  `mobile-round-2.md` §15 and `MobileTrashTests`' header: SwiftUI does not observe such a getter, so the dialog never presents.
+- **Row 9, when the shell mends:** `MobileKeyboardFloor.lift` is the page's foot less the keyboard guide's top, so a guide that is short by as much gives nothing to mend.
+
+**Seen beside row 3 and left, since no row names it:** `MobileShelfLayout.swift`, at `writingLineCap`, "This is about WRAPPING, never about holding several paragraphs". It is said of the line cap,
+and a pasted capture does hold several.
 
 #### For the gate: this run's own tests, counted from the code after piece 1
 
