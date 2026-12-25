@@ -65,71 +65,97 @@ final class ImportModel {
 
     // MARK: - The gestures
 
-    /// One new post per readable file (library) or one scrap batch per file
-    /// (pool). Reads under the drag's security scope; reports per-file
-    /// skips instead of failing the whole drop. **One gesture = ONE undo
-    /// entry** (review round 1, NIT 4): the whole batch registers under a
-    /// single `withCompound`, with per-file failures caught INSIDE the
-    /// compound body so one bad file never unwinds its siblings.
+    /// Files, from wherever they came.
     @discardableResult
     func importFiles(_ urls: [URL], into destination: Destination) async -> Outcome? {
-        // The reads run DETACHED (review round 2 — the same class as the
-        // export writer's round-1 fix: the model is MainActor-isolated, so
-        // N synchronous Data(contentsOf:) reads would hitch the run loop
-        // for a large drop).
+        await importGesture(files: urls, words: [], into: destination)
+    }
+
+    /// Dropped text (a dragged selection, not a file).
+    @discardableResult
+    func importText(_ text: String, into destination: Destination) async -> Outcome? {
+        await importGesture(files: [], words: [text], into: destination)
+    }
+
+    /// What one gesture brings, a file's words or a piece of dropped text
+    /// (which has no name and gives its note no title).
+    nonisolated private struct Piece: Sendable {
+        var file: String?
+        var title: String?
+        let text: String
+    }
+
+    /// One new post per readable file and per piece of dropped text (library),
+    /// or one scrap batch for each (pool). Reads under the drag's security
+    /// scope. **One gesture = ONE batch, ONE report, ONE undo entry**: all of
+    /// it registers under a single `withCompound`, with each piece's failure
+    /// caught INSIDE the compound body so one bad piece never unwinds its
+    /// siblings, and named beside what landed.
+    private func importGesture(
+        files urls: [URL], words: [String], into destination: Destination
+    ) async -> Outcome? {
+        // The reads run DETACHED: the model is MainActor-isolated, so N
+        // synchronous Data(contentsOf:) reads would hitch the run loop for a
+        // large drop.
         let loaded = await Task.detached { Self.readFiles(urls) }.value
-        let readable = loaded.readable
+        let pieces = loaded.readable.map { Piece(file: $0.name, title: $0.title, text: $0.text) }
+            + words.map { Piece(text: $0) }
         var skipped = loaded.skipped
 
         // This gesture's own from here: a drop of files that are all skipped
         // runs no operation, and must not answer with the last one's error.
         lastError = nil
         var imported = 0
-        if !readable.isEmpty {
+        if !pieces.isEmpty {
             let stack = session.undoStack
-            let files = readable
             let wing = session.wing.currentID  // 13i-d U5: this library's
             do {
-                let outcome: (imported: Int, skipped: [String]) =
+                let outcome: (imported: Int, skipped: [String], refused: [any Error]) =
                     try await session.runner.run { ops in
                         var count = 0
                         var skips: [String] = []
+                        var refused: [any Error] = []
                         try stack.withCompound(label: "Import", operations: ops) {
-                            for file in files {
+                            for piece in pieces {
                                 do {
                                     switch destination {
                                     case .library:
                                         // 13i-d U5: the current wing's library.
                                         _ = try ops.importPost(
-                                            title: file.title, text: file.text, wingId: wing)
+                                            title: piece.title, text: piece.text, wingId: wing)
                                     case .pool(let poolID, _):
-                                        _ = try ops.importBlocks(into: poolID, text: file.text)
+                                        _ = try ops.importBlocks(into: poolID, text: piece.text)
                                     }
                                     count += 1
                                 } catch {
-                                    skips.append(
-                                        "\(file.name) (\(PlainImportCopy.skipped(by: error)))")
+                                    if let file = piece.file {
+                                        skips.append("\(file) (\(PlainImportCopy.skipped(by: error)))")
+                                    } else {
+                                        refused.append(error)
+                                    }
                                 }
                             }
                         }
-                        return (count, skips)
+                        return (count, skips, refused)
                     }
                 imported = outcome.imported
                 skipped.append(contentsOf: outcome.skipped)
+                // Dropped text that is all the gesture brought says its refusal
+                // as the whole line; beside anything else it is one of the
+                // skipped.
+                let refusals = Set(outcome.refused.map(PlainImportCopy.refusal(for:)))
+                if imported == 0, skipped.isEmpty, refusals.count == 1 {
+                    lastError = refusals.first
+                } else {
+                    skipped.append(contentsOf: outcome.refused.map {
+                        "\(PlainImportCopy.droppedText) (\(PlainImportCopy.skipped(by: $0)))"
+                    })
+                }
             } catch {
                 lastError = OpsRefusalCopy.macPlainWords(for: error)
             }
         }
         report(imported: imported, skipped: skipped, into: destination)
-        return outcome
-    }
-
-    /// Dropped text (a dragged selection, not a file).
-    @discardableResult
-    func importText(_ text: String, into destination: Destination) async -> Outcome? {
-        if await run(text: text, title: nil, into: destination) {
-            report(imported: 1, skipped: [], into: destination)
-        }
         return outcome
     }
 
@@ -142,16 +168,14 @@ final class ImportModel {
     /// The drop entry point: file URLs and plain text, the declared types.
     /// Returns whether anything was accepted; the loads complete async and
     /// the report lands on this observable. **All provider loads are
-    /// COLLECTED FIRST, then imported as one batch** (review round 2,
-    /// MINOR — a Finder drag delivers one provider per file, and the
-    /// round-1 per-provider tasks made an N-file drop N gestures: N undo
-    /// entries, N overwritten reports; the compound and the aggregated
-    /// report only exist per `importFiles` CALL, so the door must call it
-    /// once).
+    /// COLLECTED FIRST, then imported as one batch**: a drag delivers one
+    /// provider per file or piece of text, and the compound and the one report
+    /// exist per `importGesture` CALL, so the door calls it once, with all of
+    /// them.
     ///
-    /// `saying` hears the gesture's outcome ONCE, when everything it carried
-    /// has landed or been refused — a drop taken whose items gave nothing to
-    /// read included, which refuses rather than say nothing.
+    /// `saying` hears the gesture's outcome ONCE, when everything it gave to
+    /// read has landed or been refused. A drop taken whose items gave nothing
+    /// to read refuses rather than say nothing.
     func handleDrop(
         _ providers: [NSItemProvider], into destination: Destination,
         saying: (@MainActor (Outcome) -> Void)? = nil
@@ -170,7 +194,6 @@ final class ImportModel {
         // One task (created HERE, so the caller's task-locals ride along),
         // awaiting every load before the single batched import call.
         Task { @MainActor in
-            var said: Outcome?
             var urls: [URL] = []
             for provider in urlProviders {
                 if let url = await Self.loadFileURL(provider) {
@@ -185,12 +208,7 @@ final class ImportModel {
                 case nil: break
                 }
             }
-            if !urls.isEmpty {
-                said = await importFiles(urls, into: destination)
-            }
-            for text in words {
-                said = await importText(text, into: destination)
-            }
+            let said = await importGesture(files: urls, words: words, into: destination)
             saying?(said ?? Outcome(
                 words: PlainImportCopy.nothingToImport, refusing: true))
         }
@@ -266,27 +284,6 @@ final class ImportModel {
 
     // MARK: - Internals
 
-    private func run(text: String, title: String?, into destination: Destination) async -> Bool {
-        do {
-            switch destination {
-            case .library:
-                let wing = session.wing.currentID  // 13i-d U5
-                _ = try await session.runner.run { ops in
-                    try ops.importPost(title: title, text: text, wingId: wing)
-                }
-            case .pool(let poolID, _):
-                _ = try await session.runner.run { ops in
-                    try ops.importBlocks(into: poolID, text: text)
-                }
-            }
-            lastError = nil
-            return true
-        } catch {
-            lastError = PlainImportCopy.refusal(for: error)
-            return false
-        }
-    }
-
     private func report(imported: Int, skipped: [String], into destination: Destination) {
         var parts: [String] = []
         if imported > 0 {
@@ -312,6 +309,8 @@ final class ImportModel {
 /// the air is a snippets group, so a missing container is called a group.
 nonisolated enum PlainImportCopy {
     static let nothingToImport = "nothing to import"
+    /// A piece of dropped text among the skipped, where a file has its name.
+    static let droppedText = "dropped text"
     static let sealed = "the destination is sealed — unseal it first"
 
     /// Dropped words that did not land: the whole line.
@@ -325,7 +324,7 @@ nonisolated enum PlainImportCopy {
         }
     }
 
-    /// One file's reason, inside "Skipped: a.md (…)." — a sentence of the
+    /// One piece's reason, inside "Skipped: a.md (…)." — a sentence of the
     /// table's gives up its full stop there.
     static func skipped(by error: Error) -> String {
         switch error {
