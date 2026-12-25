@@ -4,7 +4,7 @@
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18, the eighth from 03:34).**
 
 **READY FOR A NINTH LEAD AT THE SEAM "ROUND 1 RULED ON; THE FIX ROUND BUILT; ITS TEST'S TURN PLACED", drafted
-2026-12-25 at 03:44 with its open slots marked PENDING. This block is the newest word in this file. The block
+2026-12-25 at 03:44, every slot filled at 04:12: THE SEAM IS REACHED. This block is the newest word in this file. The block
 "READY FOR AN EIGHTH LEAD" below it stands but for what this one replaces: its lists of what to read by piece, of
 the two contract sections' bullets, of the one board tool and its call, and its machinery lessons all hold. The
 eighth lead stays in the seat until the ninth has taken over. A slot still marked PENDING at a takeover means the
@@ -18,19 +18,32 @@ seam is not reached: do not take over, tell the wave's coordinator.**
   Her page was corrected the same hour for findings 3 and 4 (the allowance read on the fix's build only; what her
   phone's own table bounds for the half second).
 - **One fix round, briefed in §10.21** (`a88c0d07a`), a fresh Opus implementer whose closeout is §10.22:
-  - Piece A, finding 1's test (ledger row 21): PENDING.
-  - Piece B, the log reader's checks (row 23), and the reader run again on both kept logs with its outcome lines
-    laid beside those on file: PENDING.
-  - Piece C, the control's code off the branch (row 24): PENDING.
-  - The build of the UI test scheme on the fix, its hashes, and the READY: PENDING.
+  - Piece A, finding 1's test (ledger row 21): WRITTEN (`fab6166f1`, `testTheBoxOpensOnceAfterANotesKeyboard`) and
+    BUILT (`f11cd54a1`); not tested. It reads the shell's mend from two heights the probe already records and prints
+    SEEN, NOT SEEN (with why) or NOT TOLD; §10.21's closing rulings, 1, say what each means beside the verdict.
+  - Piece B, the log reader's checks (row 23): WRITTEN (`edea82d47`) and RUN AGAIN on both kept logs
+    (`449274d53`). **It spoils every tap, 16 of 16 and 112 of 112:** the line read as "the keyboard starts to move"
+    is written twice a tap in every app, the two 0.00 to 0.03 ms apart. Tap times are as on file; the committed
+    readings are not replaced. §10.21's closing rulings, 8 to 12, have the facts, the test for a plain answer fixed
+    before the numbers were seen, and its reading: NOT PLAIN by the test as written, and NOT RULED.
+  - Piece C, the control's code off the branch (row 24): NOT DONE; it waits for the ruling on the comparison.
+  - The build of the UI test scheme on the fix: `** TEST BUILD SUCCEEDED **` (04:09:39 to 04:09:51); the app's code
+    library `58764783b3277c27` (the fix's, unchanged), the UI test bundle `ee80fe2aacca6377`. READY sent to the
+    stage holder at 04:12, with the command of §10.22, three tests expected.
   - The short turn (15 minutes with the boot and the settle, claim `vm-296-capture`, `MobileCaptureBoxRiseUITests`
-    alone on the fix, three tests; the stage holder placed it at about 5:45 on 2026-12-25): PENDING.
+    alone on the fix, three tests; the stage holder placed it at about 5:45 on 2026-12-25): NOT RUN. It is the
+    ninth lead's: take the GO, start a fresh runner from §10.22's "The stage turn, in order" (the builder closed
+    near 400,000 tokens and is not resumed). About 10 of the 15 minutes; no retry fits after "0 tests executed".
 - **The stage holder's terms** at this takeover are §7's bullet of that name. Its later word (03:43): the reader may
   run niced, one log copy after the other, never in the still stretch from 3:54 to its "go on", and while it runs
   no build of this run starts; `DerivedData/vm-296-rel` is kept for the Release compile, which waits until the
   other run has merged, with one line to the stage holder before it starts.
 
 *What is left, in order.*
+0. **THE FIRST RULING: what the comparison with Contacts now stands as** (§10.21's closing rulings, 8 to 12, and
+   the three conditions in ruling 12). Her page's newest correction says the facts and that it is not settled.
+   Until it is ruled and on her page, ledger row 20 is not done, the ladder does not close and no ready line goes
+   out. It needs no stage: the saved logs and §10.22's table are the evidence.
 1. **Finding 1's test read.** If its turn has not run at the takeover: take the GO, start a fresh runner from
    §10.22's "The stage turn, in order", and send each run's own line to the stage holder. **Red: stop.** Tell the
    wave's coordinator, and tell her in plain words what that one road shows; no line of the shelf's wait changes
@@ -53,7 +66,7 @@ ledger rows 21 to 24 and §7's two newest bullets.
 
 *The eighth lead's context, by its own log:* about 302,000 after the read-in (01:44); about 368,000 at the takeover
 (03:34); about 438,000 when the rulings, the record's corrections and the brief were in (03:44). At the builder's
-close: PENDING. At the hand-over: PENDING.
+close and at the hand-over (04:12): about 480,000, past this seat's line.
 
 **THE SEAM IS REACHED (2026-12-25, 03:31): every slot below is filled, the tree is clean and pushed, no agent, build,
 test or simulator of this run is alive, and no stage claim of this run is open.**
