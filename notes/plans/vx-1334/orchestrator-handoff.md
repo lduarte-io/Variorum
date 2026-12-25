@@ -4,7 +4,7 @@ Written 2026-12-24 at 23:38 by the first lead, at the word of the coordinator of
 
 ## The seam
 
-**TURN 3, THE REAL ROUND ON THE REAL SERVER: PENDING.** The first lead runs it (it needs instruments built this evening) and replaces this line with the result before the second lead takes over. Until this line is flipped, the seat is the first lead's.
+**TURN 3, THE REAL ROUND ON THE REAL SERVER: DONE AND PASSED (2026-12-24 23:56 to 2026-12-25 0:02).** The first-run walk passed both arms on this branch's app ("first-run-walk PASSED for 'std' (arm 'both' …)"), and the Debug app's comparison lines total 33 of this device's own rows read back from the real server and equal to the rows held: `setting` 3, `block` 7, `container_block` 7, `variant` 7, `container` 3, `commit_point` 6; 0 differed on each of the 13 lines. The shared dev library was set aside by one rename and returned by one: "dev slot returned, 263 files equal, inode 198725396 as before"; the Debug preferences restored to 0 lines' difference; the stage released at 0:02:07; the test account at rest. The record's "TURN 3 — the result" has it whole. **The seat is the second lead's from the moment it says it has taken over; until then it is the first lead's.**
 
 Everything below the seam is the second lead's. Verify, do not trust: `git -C ~/dev/variorum-vx-1334 status` (clean), `git log --oneline -8`, the branch pushed, no revert in flight (`grep -rlE 'VX1334_REVERT|THROWAWAY REVERT' Sources Tests App` finds nothing), nothing of this effort building or running.
 
