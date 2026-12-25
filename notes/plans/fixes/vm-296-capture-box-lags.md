@@ -668,6 +668,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | The orchestrator's seat, the tenth lead | TOOK OVER 2026-12-25 05:36, at the seam "the short turn read and recorded", having checked for itself: the worktree clean and level with origin at `a91ddfea0`; no open slot in the handoff's first block, the short turn's slots filled with the run's own line, each test and what it closes; no simulator booted and this run's device shut down; no process of this run alive; no stage claim of this run open (the stage was another run's); the ninth lead's seat was closed at 05:36:44. It read in by the sections the handoff names, FOR A LATER READER first, with the two contract sections in full and the master plan and the board in part (about 277 thousand tokens by its own log after the read-in, about 292 thousand at the takeover). **Main is merged in** (`9d17c8760`, main at `03f9c121b`, at 05:40, no builder live, no conflict; nothing under the phone's folders came with it, and one shared file, `Shared/SyncSession.swift`): every product built before it is stale and none of them runs on this run's device again. The order it chose: the final comment pass with the control's code off the branch first (§10.24), then ONE fresh implementer's sanity pass over every commit after `b47e36a98` that no round read, those commits among it, and its own line-by-line check; then the gate, the Release compile, the close. The stage holder's terms: §7's bullet for this takeover |
 | The comparison's code off, the final comment pass, the sanity pass | DONE 2026-12-25, 05:44 to 06:14. The control's code is off (`9560634e4`). The comment pass is in (`07a56b365`, `5bc13c95a`, `ff0475b7d`; §10.24, §10.25), with `db9d4a107`, `c2a2fbb0f` and `f7224be80` from the rulings at §10.24's end. The sanity pass read every commit no round had read (§10.26, §10.27): no blocker, no major, one minor, eight nits, each with its disposition (§14.4); `29e37270f` and `5ebc7728b` correct seven comments. **The ladder for stage 2 is closed.** BUILT, not tested: both phone test schemes on `f7224be80` (the hashes in §10.25); nothing but comments changed under `App/` since. **The tenth lead hands over at this seam** (it stood past its context's line); the handoff's first block is the eleventh lead's. Owed, in order: the gate in two turns and the speed leg; the phone's Release compile; the close; the ready line |
 | The orchestrator's seat, the eleventh lead | TOOK OVER 2026-12-25 06:53, at the seam "the ladder closed", having checked for itself: the worktree clean and level with origin at `1765c8070`; no open slot in the handoff's first block; every finding of the sanity pass with its disposition (§14.4); `Tools/comment-only --base f7224be80 -- App/Variorum`: "comment-only: YES — 5 changed Swift file(s), each identical with comments stripped", and the three products' hashes as §10.25 has them, so the products built on `f7224be80` are the final code's; main since `03f9c121b` moved by the board snapshot alone; no build, test, agent or simulator of this run alive and no stage claim of this run open; the tenth lead's seat was closed at 06:53. It read in by the sections the handoff names, FOR A LATER READER first, with the master plan and the board in part (about 223 thousand tokens by its own log); the two contract sections are read before the close, the first piece that rules on a surface. Its own enumeration against main: this run adds 13 hosted tests in 2 suites and removes none, so 1359 tests in 245 suites, 1346 executed, 13 skipped. The stage holder's terms as sent at this takeover are §7's bullet of that name. Next: the gate's first turn, its runner briefed in §10.28 |
+| The gate, turn 1 (the whole phone target) | RUN 2026-12-25, the claim from 07:30:51, released 07:56:16, by a fresh runner (§10.28): one run on this run's own iOS 26.2 device (`b1938e74f`, "Turn 1's readings"). TESTED: passed by the run's own line, "Test run with 1359 tests in 245 suites passed after 958.197 seconds with 6 known issues."; 1346 passed, none failed, 13 skipped, by the log's lines. **The tool's verdict as run was "ZERO EXECUTED (2)" at 1344, a count of names after a hang lost the result bundle, and is not called green** (§10.28, "The architect's reading of turn 1"). NOT RUN: the speed leg, which rides turn 2. Owed, in order: turn 2 (§10.29), placed at about 9:10; the Release compile; the close |
 
 ## 10. Briefs
 
@@ -6479,6 +6480,212 @@ hosted-run exit: 2
 `anEmptyAccessibilityTreeIsDiagnosedRatherThanReadAsAnAbsentDoor()` 2. Each of the three "passed … with 2 known issues". (Part C's `grep` prints 3 for each, since it counts that line too.)
 
 **Skipped, by suite:** 13 tests, all of the one suite "VM-66 — the speed tests run her paths (VM-65's timing layer, read; gated: TEST_RUNNER_VM66_PERF=1 — it runs alone)".
+
+#### The architect's reading of turn 1 (2026-12-25, 07:58)
+
+Checked first against the files, since a finished session's claims are verified and not trusted: `result.txt` and
+the console log were read by the orchestrator itself, and its own count of the log agrees with the runner's.
+
+1. **TESTED, once, on iOS 26.2: the whole phone target passed by the run's own line,** "Test run with 1359 tests in
+   245 suites passed after 958.197 seconds with 6 known issues.", the line predicted from main's baseline and this
+   run's 13 tests in 2 suites. By the log's own lines 1346 tests passed, none failed and 13 were skipped (the gated
+   speed suite, each by its own mark): every enumerated test has its line. The six known issues are main's, two
+   each in the three tests main's baseline names. This run's two suites passed.
+2. **The tool's verdict as run was not green and is not called so:** "VERDICT: ZERO EXECUTED (2) - 1344 test(s)
+   executed over 1 run(s)". Its mechanism, traced: xcodebuild hung after its verdict line and `hosted-run` stopped
+   it by its rule, so the result bundle was never finished; `assert-tests-ran` then counted the console log by
+   distinct test names; two names are each used in two suites (`nothingSeededIsJournalShaped()` in
+   `MobilePerfWalkTests` and `MobileTutorialWalkTests`; `thePlanStaysCheapAtTwentyThousandBlocks()` in
+   `MobileCrossBlockEditTests` and `MobileWholeBlockDeleteTests`), all four passed, so 1346 lines are 1344 names.
+   None of the four is in a file this run changes. The same log read again by the tool at 1344, no test run again:
+   "VERDICT: GREEN (0) - 1344 test(s) executed over 1 run(s)" (kept beside the run as
+   `gate-phone-reread-1344.txt`).
+3. **This run asks for no second whole run:** no test is without a line, and a second run could add nothing about
+   the code. Whether the gate wants the tool's own green from a readable bundle was put to the stage holder with
+   these lines at 07:58; its answer is recorded under this list when it comes.
+4. **The speed leg did not run, by this brief's fault:** its halt for a ZERO EXECUTED verdict sent the runner to
+   shut down with 9 minutes left, where the leg's own floor of 6 was met. It rides turn 2 (§10.29), whose halts
+   are mended.
+5. **A ticket at the close** (Tests & tooling): the console-log count takes two tests of one name in two suites
+   for one, so a whole run whose bundle is lost reads ZERO EXECUTED though every test passed.
+6. **The run's folder is kept:** `gate-phone`, with the hang's sample, goes to the main checkout's ignored
+   `App/Variorum/DerivedData/vm-296-evidence/` at the close and stays until that ticket closes
+   (`notes/KnownFlakes.md`, "Where a kept red log lives").
+
+### 10.29 The merge gate, turn 2 — this run's UI classes, then the speed leg: the runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
+
+**You are the runner of the second turn of the merge gate of the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`. You run seven UI tests in five classes on this
+run's simulator, in four runs, then the gated speed suite in a host of its own (it did not run in turn 1), and record what each printed. You build nothing, you change no line of code or of a
+test, and you judge nothing: whether the gate is green is the orchestrator's reading.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2; in §7 the bullet
+"The stage holder's terms at the eleventh lead's takeover", the bullet "This run's device is written" and
+"Environment traps"; §10.25's "Ruling 7, and the last builds" and "For the gate"; §14.4's row 1 (how the rise
+class's line on the shell's mend is read); this section whole; `notes/SessionResiliencyProtocol.md`; the usage at
+the head of `Tools/hosted-run`. No more of this record than that: it is very long, and nothing else in it is yours.
+
+**The session's two stops.**
+1. **"Read in, ready for the claim line."** Do part A (reading only). Boot nothing and run nothing. Report in at
+   most 10 lines: the tip, the two hashes beside those part A names, the device's state, anything in this section
+   you could not carry out as written. Then end your turn.
+2. **The turn.** You are resumed with one message that holds the claim's end time. The claim `vm-296-capture` is
+   then already held, by the orchestrator: you never claim and never renew. Do part B as written, then part C.
+
+**The device** is this run's own iPhone with iOS 27.0, named `vm-296-capture`; its id is read from the untracked
+file part A names and is written `<simulator-udid>` in everything committed. The device made for turn 1 is not
+touched in this turn.
+
+**What is expected.** Every test GREEN; `hosted-run` says "VERDICT: GREEN (0)" five times.
+
+| Run | Classes | Tests | On file |
+|---|---|---|---|
+| `gate-ui-rise` | `MobileCaptureBoxRiseUITests` | 3 | about 3.5 min; green on the fix in every turn on file |
+| `gate-ui-tap` | `MobileCaptureBoxTapUITests`, `MobileLibrarySearchTapUITests` | 2 | about 6 min for the first; no time on file for the second, reckoned at 1 |
+| `gate-ui-open` | `MobileCaptureBoxOpenUITests` | 1 | about 7 min |
+| `gate-ui-launch` | `MobileLaunchFirstKeyboardUITests` | 1 | about 5 min |
+| `gate-speed` | `MobileHerPathsPerfTests` (hosted, `TEST_RUNNER_VM66_PERF=1`) | 13, none skipped | no time on file; reckoned at 2 min |
+
+The tap, Open and launch classes were last run before the second pass changed the tap of the case they share
+(§10.16; ledger row 19), so this is their first run on the final code. They judge premises and whether a reading
+was taken, never a speed; the rise class judges the box's heights by its rule.
+
+#### A, before the claim (reading only)
+
+From `App/Variorum/` in this worktree.
+
+```sh
+git -C ../.. status --porcelain; git -C ../.. rev-parse --short HEAD         # nothing; then the tip you were given
+B=DerivedData/vm-296-s/Build/Products/Debug-iphonesimulator
+shasum -a 256 $B/VariorumMobile.app/VariorumMobile.debug.dylib \
+  $B/VariorumMobileUITests-Runner.app/PlugIns/VariorumMobileUITests.xctest/VariorumMobileUITests \
+  $B/VariorumMobile.app/PlugIns/VariorumMobileTests.xctest/VariorumMobileTests | cut -c1-16   # 24d507b82c0c6df6, 45d0ed1c6e1493a4, then 3471700cce509494
+XQ=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+grep -c '/Users/' "$XQ"; grep -c 'keepNever' "$XQ"                             # 0; then 1
+UDID=$(cat DerivedData/vm-296-s-evidence/simulator-udid.txt)
+xcrun simctl list devices | grep -c "$UDID) (Shutdown)"                        # 1
+xcrun simctl list devices | grep -c '(Booted)'                                 # how many are booted on the machine, as a fact for the report
+ls DerivedData/vm-296-s-evidence | grep -E '^gate-(ui-|speed)'                 # nothing: hosted-run refuses a used folder
+```
+
+#### B, under the claim
+
+Each step's shell begins with this block.
+
+```sh
+UDID=$(cat DerivedData/vm-296-s-evidence/simulator-udid.txt);  DEST="platform=iOS Simulator,id=$UDID"
+XQ=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+XH=DerivedData/vm-296-s/Build/Products/VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64.xctestrun
+E=DerivedData/vm-296-s-evidence
+left() { local e=$(sed -n 's/^EXPIRES_EPOCH=//p' ~/.variorum/stage.d/claim); grep -c 'WHO=vm-296-capture' ~/.variorum/stage.d/claim; echo "$(( (e - $(date +%s)) / 60 )) minutes left"; }
+run() {       # run <folder> <least> <class>…: one hosted-run, started in the background into a file
+  local out=$1 least=$2; shift 2; local only=(); for s in "$@"; do only+=(-only-testing:VariorumMobileUITests/$s); done
+  ( nohup ../../Tools/hosted-run --targeted --evidence $E/$out --expect-at-least $least \
+      -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" "${only[@]}" > $E/$out.out 2>&1 & ); }
+waitfor() {   # in the foreground, a call of under nine minutes; again, in a call of its own, until result.txt is there
+  until [ -f $E/$1/result.txt ] || [ $SECONDS -gt 520 ]; do sleep 5; done; ls $E/$1/result.txt; grep -h '^VERDICT' $E/$1/result.txt; left; }
+```
+
+`left` prints 1 while the claim is this run's, then the minutes left. A 0 in its first line before any step: the
+claim is not this run's; start nothing, shut down what you booted, report.
+
+```sh
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (5.6 min)
+date; left
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd     # an error here means it was not running
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own
+sleep 150; uptime; left
+
+# 2 — the rise class, three tests (about 3.5 min). Start it only with 5 minutes or more left
+date; uptime; left; run gate-ui-rise 3 MobileCaptureBoxRiseUITests
+waitfor gate-ui-rise
+
+# 3 — the tap class and the search's tap (about 7 min). Start it only with 9 minutes or more left
+date; uptime; left; run gate-ui-tap 2 MobileCaptureBoxTapUITests MobileLibrarySearchTapUITests
+waitfor gate-ui-tap
+
+# 4 — the Open class (about 7 min). Start it only with 9 minutes or more left
+date; uptime; left; run gate-ui-open 1 MobileCaptureBoxOpenUITests
+waitfor gate-ui-open
+
+# 5 — the launch's first keyboard (about 5 min). Start it only with 7 minutes or more left
+date; uptime; left; run gate-ui-launch 1 MobileLaunchFirstKeyboardUITests
+waitfor gate-ui-launch
+
+# 6 — the speed leg, hosted, in a host of its own (reckoned at 2 min). Start it only with 6 minutes or more left
+date; uptime; left
+( TEST_RUNNER_VM66_PERF=1 nohup ../../Tools/hosted-run --targeted --evidence $E/gate-speed --expect-at-least 13 \
+    -- xcodebuild test-without-building -xctestrun "$XH" -destination "$DEST" \
+       -only-testing:VariorumMobileTests/MobileHerPathsPerfTests > $E/gate-speed.out 2>&1 & )
+waitfor gate-speed
+
+# 7 — down, then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+```
+
+**The minutes:** 5.6 + 3.5 + 7 + 7 + 5 + 2 + 0.3 = **about 31;** the claim's length is in the message that
+resumes you. No run takes `--claim`: a stage act follows each, so the release is step 7's. A run is started only when the one before it has written its `result.txt`.
+
+**Halts.** An outcome is never a reason for a second run.
+- **A verdict other than GREEN never ends the turn** (turn 1's lesson): record it and go on to the next step whose
+  minutes are there.
+- **"ZERO EXECUTED (2)":** read that folder's `result.txt` first. If it quotes a result line of the run and the
+  count is only short of the one asked for, it is a matter of counting: go on. If no test started at all: one
+  fresh boot (shut down, step 1 again) and that one run once more, into the same folder's name with `-2` added,
+  only if the minutes left cover the settle and the run; otherwise go on. Once in the turn, not once a run.
+- **A step whose minutes are not there:** do not start it; try the next shorter one, then step 7, and name every
+  run that did not run. It
+  then needs a short place of its own, which the orchestrator asks for.
+- **"PREMISE" or "INCONCLUSIVE" in a failure:** that test gave no verdict. As read, word for word; not run again.
+- **"THE RISE", "THE WAY BACK" or "THE RISE AFTER A NOTE'S KEYBOARD":** red by the rule. First in the report.
+- **Any refusal by `hosted-run` before a run starts (exit 70 to 73):** its words whole; correct nothing beyond a
+  mistyped path; shut down, release, report.
+- **The claim's end reached while a run is still working:** a run that is working is never stopped. Let it
+  finish, start nothing after it, shut down, release, and say so first in the report.
+- **A prompt on the Mac:** nobody answers it; the turn ends and the orchestrator is told.
+- **A file that changes under you that you did not change:** write nothing, report, stop.
+
+#### C, after the release (no stage needed)
+
+```sh
+E=DerivedData/vm-296-s-evidence
+for r in gate-ui-rise gate-ui-tap gate-ui-open gate-ui-launch; do L=$E/$r/console.log; echo "== $r"
+  grep -hE 'Executed [0-9]+ test' $L | tail -1;  grep -h '^VERDICT' $E/$r/result.txt
+  grep -hE '^Test Case .*(passed|failed) \(' $L | sort -u
+  grep -hE "THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE|is not equal to|error:" $L | head -20
+done
+grep -h "the shell's mend" $E/gate-ui-rise/console.log;  grep -h '|heights|' $E/gate-ui-rise/console.log
+S=$E/gate-speed/console.log;  cat $E/gate-speed/result.txt
+grep -hE 'Test run with [0-9]+ tests? in [0-9]+ suites?' $S | tail -1;  grep -cE '^.{0,4}Test .* passed after [0-9]' $S;  grep -cE '^.{0,4}Test .* skipped' $S
+```
+
+**What you write:** one section at the end of this one, directly above "## 11. Ledger", headed
+"#### Turn 2's readings (2026-12-25)": the claim's end as you were given it, each run's start and end with the
+load printed before it, the release's time; the device (`<simulator-udid>`, iOS 27.0) and the tip; for each run
+its own result line and `hosted-run`'s verdict, word for word; test by test, passed or failed, with a failure's
+words whole; the speed leg's own line with its passed and skipped counts; the rise class's line `…|after-note|the shell's mend|…` whole, with the heights printed beside it;
+every run that did not run, and why. No sentence on what any of it means. One commit by path (`Part of VM-79`),
+pushed.
+
+**Builds, tests and the screen.** The five `test-without-building` runs of part B are the only things you run on a
+simulator, and only under the claim. No build of any kind, no `xcodebuild test`, no second simulator, no Debug
+launch, no debugger, nothing that makes macOS ask for a password. Never the installed app's folder path spelled out
+in a command line: bracket a letter of it.
+
+**The checkpoint rules, restated.** Record before you report. Commit by path and push after the commit (the
+pre-push guard runs and is never bypassed); never `git add -A`; no commit trailer; never `git checkout` over
+uncommitted work. Never end your turn while a run of yours is still going: wait for `result.txt` in the
+foreground, call after call. No subagent. The repo is public: nothing you commit names a session, and the device
+is `<simulator-udid>` in everything committed.
+
+**Report back (stop 2), in at most 20 lines:** the claim's end as you were given it and the release's time; for
+each run its own result line and `hosted-run`'s verdict, word for word; each test passed or failed; the mend's
+line whole; any failure first; any run not run; your commit. "Run" and "recorded" are the words for what you did:
+"tested" is the orchestrator's word once it has read the lines.
 
 ## 11. Ledger
 

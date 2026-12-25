@@ -11,8 +11,11 @@ the claim's end; the lead watches the clock and holds the one approved renewal);
 itself, after turn 1 is read; the Release compile; the close. If this seat dies mid-turn: `git log`, the stage's
 claim file and `App/Variorum/DerivedData/vm-296-s-evidence/gate-*/result.txt` first; a booted device of this run is
 shut down and the claim released before anything else.
+**Turn 1 is run and read (07:56 to 07:58):** the record's §10.28, "Turn 1's readings" and "The architect's
+reading of turn 1": passed by the run's own line, the tool's verdict not green for a traced counting reason, the
+speed leg not run. Turn 2 with the speed leg at its end is §10.29, placed at about 9:10.
 *The eleventh lead's context, by its own log:* about 223,000 after the read-in and at the takeover (06:53); about
-285,000 when the first turn's brief was in (06:58).
+285,000 when the first turn's brief was in (06:58); about 354,000 when turn 1 was read and turn 2 briefed (07:58).
 
 **READY FOR AN ELEVENTH LEAD AT THE SEAM "THE LADDER CLOSED", written 2026-12-25 at 06:14, every slot filled: THE
 SEAM IS REACHED. This block is the newest word in this file; the blocks below it stand but for what it replaces.
