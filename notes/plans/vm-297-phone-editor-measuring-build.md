@@ -2267,21 +2267,21 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 
 #### Session B1b, the builder's record
 
-**NOT DONE YET: everything below that is not marked DONE.** Nothing of this session has been built or run (PENDING until the go-on for builds and the two simulator turns).
+**NOT DONE YET: everything below that is not marked DONE.** Pieces 1 to 8 are built and have run hosted on a simulator (the closer's turn of 2026-12-25; its record has the lines); piece 9 is session B1c's.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:19)
 
 - Reading: DONE, in the brief's order. `notes/CastleRules.md` and `notes/OperationContracts.md` are read before piece 9.
-- Piece 1, the recorder: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). `Measuring/MeasuringRecorder.swift`, one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; its events are values (`MeasuringEvents.swift`), and one file object with a serial utility queue makes the lines and writes them. Left: test.
-- Piece 2, Record and the seeded notes: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). `Measuring/MeasuringRecord.swift`: the stored switch (`VariorumMeasuringRecord`, off until set) and the table by note id, empty until something fills it. Left: test.
-- Piece 3, the listener, way 1: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). `MeasuringListening.swift` without way 2; put on in `attach(textView:)`, off as the leaving ends. The ear makes each heard change on a copy of the page at once and keeps a bounded account of it (`MeasuringPage.swift`). Left: test.
-- Piece 4, items 1 to 5, 7 and 8 of 6.2: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift`, PENDING the comparison without them. Left: test.
-- Piece 5, the stops, both layers and both kinds: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding. Left: test.
-- Piece 6, the file: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). `MeasuringRecordFile.swift`, `MeasuringHeader.swift`. Left: test.
-- Piece 7, what each change costs: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines. Left: test.
-- Piece 8, from session B1a's closing notes: IN-PROGRESS (written 09:28; compiled 09:45 by the closer; not run). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), PENDING the hosted comparison.
+- Piece 1, the recorder: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `Measuring/MeasuringRecorder.swift`, one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; its events are values (`MeasuringEvents.swift`), and one file object with a serial utility queue makes the lines and writes them.
+- Piece 2, Record and the seeded notes: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `Measuring/MeasuringRecord.swift`: the stored switch (`VariorumMeasuringRecord`, off until set) and the table by note id, empty until something fills it.
+- Piece 3, the listener, way 1: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringListening.swift` without way 2; put on in `attach(textView:)`, off as the leaving ends. The ear makes each heard change on a copy of the page at once and keeps a bounded account of it (`MeasuringPage.swift`).
+- Piece 4, items 1 to 5, 7 and 8 of 6.2: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46 to 11:49; its decision read from the rigs next). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift`, PENDING the comparison without them. Left: test.
+- Piece 5, the stops, both layers and both kinds: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46, its test of the gate's question red). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding. Left: test.
+- Piece 6, the file: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). `MeasuringRecordFile.swift`, `MeasuringHeader.swift`.
+- Piece 7, what each change costs: DONE hosted (written 09:28; compiled 09:45; its tests ran and passed 11:46 to 11:49). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines.
+- Piece 8, from session B1a's closing notes: IN-PROGRESS (written 09:28; compiled 09:45; ran hosted 11:46 to 11:49; its decision read from the rigs next). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), PENDING the hosted comparison.
 - Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
-- The hosted tests: IN-PROGRESS (written 09:33; compiled 09:45 by the closer; not run): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: DONE, in "Session B1b, the closer's record".
+- The hosted tests: IN-PROGRESS (written 09:33; compiled 09:45; ran 11:46 to 11:51, one of 254 red): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: DONE, in "Session B1b, the closer's record".
 
 **What was settled while writing** (read from the code; nothing here has been compiled or run):
 
@@ -2430,7 +2430,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 #### Session B1b, the closer's record
 
-**NOT DONE YET: everything below that is not marked DONE.** Nothing of this session has run on a simulator (PENDING until the hosted turn's claim).
+**NOT DONE YET: everything below that is not marked DONE.** The hosted turn has run (2026-12-25, 11:40 to 11:51); one test of the 254 is red.
 
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:42)
 
@@ -2439,9 +2439,9 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - The mends: two, both compile errors, neither in an editor file (the list below). More only if the turn shows a red.
 - The product, read from itself, and its three hashes: DONE (09:48), below.
 - The turn's script and its halt list: DONE (09:48), below; its syntax and its counts checked, nothing of it run.
-- The hosted turn: READY, waiting for the claim's line.
+- The hosted turn: DONE (11:40:53 to 11:51:51), 254 executed, 253 passed, one red; its results below.
 - The two decisions (the three marked-text overrides; the hearing of the four attribute calls): PENDING, the turn's.
-- The reds: none read yet.
+- The reds: one, `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion`; its trace PENDING.
 - The closing report of pieces 1 to 8: NOT-STARTED.
 
 **The mends** (one line each: the file, the error, what was changed)
@@ -2473,6 +2473,26 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 If the host dies in a rig, the last "now:" line of the rig file names the rig, and the run goes once more without it (`RIGS='…;…'` names the ones to keep; the stock one is always in). If the time runs short, step 6 is the first to go and is asked for again.
 
 *What halts it:* a hash that differs; `up` finds the device not shut down, an app that draws devices running, or a proxy set; a run with 0 executed after one fresh boot (with its five minutes) and one retry; any system prompt, which nobody answers. A red is read, not repeated. *What it leaves:* on the device, shut down, the app with its test bundle over the last ones, the library untouched, the rig file in the app's Documents folder; four or five logs and result bundles in the evidence folder. No turn ends the app on purpose; a host that dies by itself would leave a crash report, and the crash reporter's window with it.
+
+#### The hosted turn, results (2026-12-25, 11:40:53 to 11:51:51; written 2026-12-25 11:54)
+
+On `b-phone-measure` alone, by its id, booted with no window; the product read above. Step 0: the three hashes equalled the table. The settle ran 11:41:14 to 11:46:14 and the load read 5.81 at its end; `intelligencetasksd` read "disabled". The steps ran in the script's order, no halt, no 0-executed run, nothing repeated. **At the end the device reads `(Shutdown)`, 0 booted (11:51:51).** The last column is from the runs' own result bundles.
+
+| Run | Its own line | From, to | Executed, passed, failed, skipped |
+|---|---|---|---|
+| `ours`, our four small suites | "Test run with 23 tests in 4 suites failed after 6.922 seconds with 2 issues." | 11:46:20, 11:47:11 | 23, 22, **1**, 0 |
+| `rigs`, `MeasuringListeningTests` | "Test run with 3 tests in 1 suite passed after 132.921 seconds." | 11:47:15, 11:49:38 | 3, 3, 0, 0 |
+| `scans`, eleven source-scan suites | "Test run with 34 tests in 11 suites passed after 33.906 seconds." | 11:49:41, 11:50:22 | 34, 34, 0, 0 |
+| `editor`, twenty-nine editor suites | "Test run with 189 tests in 29 suites passed after 44.504 seconds." | 11:50:22, 11:51:14 | 189, 189, 0, 0 |
+| `perf`, `MobilePerfWalkTests`, timed | "Test run with 5 tests in 1 suite passed after 14.083 seconds." | 11:51:21, 11:51:44 | 5, 5, 0, 0 |
+
+*Before the timed run:* 0 builds running, load 6.99 (6.64 five seconds earlier).
+
+*The red,* `MeasuringStopTests.theSecondLayerPassesAStopInsideTheGatesQuestion()`, two issues: "MeasuringStopTests.swift:117:13: Expectation failed: answer == false" ("answer → nil") and "MeasuringStopTests.swift:118:13: Expectation failed: MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1" ("4", where "5" was due).
+
+*The earlier turn's rig file* was renamed on the device to `measuring-rigs.b1a-turn-2.txt` and stands beside this turn's; a copy of this turn's, 996 lines, is in the evidence folder (`b1b-turn-1/rigs.txt`).
+
+*Crash reports:* none of this app's and no host died. Two came from iOS's own `AppIntentsLiveEntityService` (11:46:44 and 11:47:15), as in session B1a's second turn. The screen was not looked at.
 
 ### D-32 — the closer's READY read (the orchestrator, 2026-12-25 09:49, at `4d1ad65e8`)
 
