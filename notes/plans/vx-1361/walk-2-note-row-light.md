@@ -329,17 +329,17 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 
 ### LIVE STATUS
 
-**Not done (said first):** nothing is compiled, run, read off screen or built yet. This part is reading alone, in the quiet part of the night; every "green" and "red" in it is a prediction.
+**Not done (said first):** no hosted leg has run on this unit, the old state is not built, and nothing of it has been on a screen. NOT YET READ (the machine is quiet again from 03:54): the suites' bodies on the BUILT library, the mounted ones among them (`OpenListDragMountTests`, `SidebarImportDropTests`); the four core suites; the pins' commit with D2's added words (3 issues each still, by reading).
 
 | # | Piece | State |
 |---|---|---|
 | U0 | The reading: the record, the three commits line by line, every file they touch, the SDK's own declaration of a drag session's words | DONE, 02:26 to 02:32 |
 | U1 | What the eye found (below) | DONE: no line the compiler should refuse; one fault in the fix by reading (D1), one gap in a pin (D2), one comment (D4), one suite for the lists (D6) |
-| U2 | The pins off screen on the pins' commit | The programs are WRITTEN AS TEXT, not compiled: 87 tests of ten suites with the changed product pieces in the program, 106 of twelve on the built library (two that post clicks are left out). Waits for the word |
-| U3 | The mends, each its own commit, then the pins and the suites' other bodies on the fix | NOT BEGUN |
-| U4 | The left-windows scan, the source pins, the four core suites | NOT BEGUN |
-| U5 | The one build into `App/Variorum/DerivedData/vx1361-b3` | NOT BEGUN |
-| U6 | The window plan and the old state, confirmed or corrected | NOT BEGUN; read once by eye, D6 |
+| U2 | The pins off screen on the pins' commit | DONE 03:28: RED exactly as predicted, 23 issues; the other 81 bodies green (THE READINGS) |
+| U3 | The mends, then the pins and the suites' other bodies | DONE: `3c319da88` (D2's words, red on `6b2ed4195`), `0f37bf18e` (D1), `f59e7d79b` (D4, a comment). On the mended code 87 of 87 bodies green, 1,933 questions, 03:29 |
+| U4 | The left-windows scan, the source pins | DONE 03:30: 925 files, 346 make a window, 0 uncovered, nothing unparsed; twenty source pins, 556 questions, 0 issues. **The four core suites: NOT YET RUN** |
+| U5 | The one build into `App/Variorum/DerivedData/vx1361-b3` | **"** TEST BUILD SUCCEEDED **", exit 0, ended 2026-12-25 03:37:12**, from `f59e7d79b`; ONE start (`bft-u2-fixed-1`, 03:31:16, one other build running); the app's signature verifies |
+| U6 | The window plan and the old state | CONFIRMED, one suite added to F1 (THE WINDOW PLAN AS IT STANDS) |
 
 ### WHAT THE EYE FOUND
 
@@ -371,3 +371,33 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 6. The window plan.
 
 **Expected:** six or seven small compile-and-read cycles, one core run, one build, and a second build only if the test target refuses something a program cannot show.
+
+### THE READINGS (print-only programs, no window ordered in)
+
+| The pin | The pins' commit `1350081cc` | The fix `6b2ed4195`, with D2's words | Mended `0f37bf18e` |
+|---|---|---|---|
+| `OpenListDropDoorTests.aRowDraggedAgainIsInFlightByItsSessionAlone` | RED, 4 | green | green |
+| `OpenListDropDoorTests.aDropEndsItsOwnDragAndNeverTheNext` | RED, 3 | **RED, 1**: "a's late words do not end b's drag" | green |
+| `MCPTrailHandModelTests.aRowDraggedAgainIsInFlightByItsSessionAlone` | RED, 4 | green | green |
+| `MCPTrailHandModelTests.aDropEndsItsOwnDragAndNeverTheNext` | RED, 3 | **RED, 1**: "a row's late words do not end another's drag" | green |
+| `BookcaseDragFaceTests.whatIsDraggedAgainIsWhatIsJudged` | RED, 7 | green | green |
+| `DragPayloadTests.whatIsInFlightIsSaidByTheDragsSession` | RED, 2 | green | green |
+
+Each red is on the line the record predicted, for its reason. The first column was read with the pins as they stood at that commit, before D2's words.
+
+**The mends.** (1) `3c319da88`, test only: in both pins a drop lands, another row's drag begins, and the first row's session says `active` and then its end; the one question that stood there stands after them. (2) `0f37bf18e`: `.active` names the row in flight only when none is named. It changes what the fix does, at the orchestrator's call; the trace is D1. What it rests on: a drag that begins while another row still stands as the one in flight is heard by its `initial`. (3) `f59e7d79b`: the door's comment. Nothing failed to compile, and D7 did not come up.
+
+**The MCP file since `6b2ed4195`:** one line, `:344`, `dragging != id` now `dragging == nil`.
+
+### THE WINDOW PLAN AS IT STANDS
+
+**The product:** `App/Variorum/DerivedData/vx1361-b3`, built from `f59e7d79b`. Counted again from the declarations:
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs |
+|---|---|---|
+| **P0** | the seven suites · 69 | "✔ Test run with 69 tests in 7 suites passed" |
+| **F1** | `pins` and `BookcaseStripChipTests` · 234 | "✔ Test run with 234 tests in 36 suites passed" |
+| **F2** | `reg` · 702 | "✔ Test run with 704 tests in 115 suites passed", two skipped by their own knob |
+| **O1**, the twelve files back, at the orchestrator's word | P0's seven, `BookcaseDropLightTests`, `SnippetsDropTests` · 93 | 93 tests in 9 suites; exactly 13 fail, by 38 issues |
+
+**The mends move none of O1.** The four files of this unit still go back to `1350081cc`, which has neither the mend nor the comment; the state there hears only an end, so D2's added words change nothing before the one question, and each of the two pins stays at 3 issues.
