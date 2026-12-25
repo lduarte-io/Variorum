@@ -1365,8 +1365,8 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 |---|---|---|
 | `clean-3` | the fixed tree, `34b51f47e`, 04:32:21 | `3d07f764b7a52921` · `053882d94c5ebe1a` |
 | `park-unspent-2` | the same with the `park-unspent` edit, 04:33:17, undone | `31768b2b04a80ff9` · `436533152e35ce0e` |
-| `flip-off-3` | the same with the `flip-off` edit | STARTING |
-| `ring-forgotten` | the same with its edit | not started |
+| `flip-off-3` | the same with the `flip-off` edit, 04:34:52, undone | `0487e8216271be6b` · `df6059ca8c937751` |
+| `ring-forgotten` | the same with its edit | STARTING |
 
 *The turn was cut once, about 04:26 (the account was switched), and went on from this record: nothing in the tree was lost, and the probe that had just run is written down below.*
 
