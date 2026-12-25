@@ -1264,7 +1264,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 5 RECORD
 
-**BATCH 5 IS OPEN (2026-12-24).** Started from `ec183b74e`. No revert is applied, no throwaway file is in the tree and nothing is running. Every claim below that a run has not shown is marked PENDING.
+**BATCH 5 IS CLOSED (2026-12-24, 17:15 to 17:30). Not done by it, and owed: every hosted suite and the real round (below). Held by it, by design, 10 known issues: 4 for VX-1440 (M1), 2 for VX-1436 (m1), 4 for VX-1437 (m2). One expectation of the brief did not come out: with the own-upload question switched off (`main`'s road) m2's pin is red too, not green ("The control", below); the pin was not bent.** Started from `ec183b74e`. No production line changed: every changed line under `Sources` is a doc comment. No revert is applied, no throwaway line is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -1277,8 +1277,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | DONE: the counts are 48 and 4 |
 | 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | DONE, comments only, both in `Sync/Merge.swift` |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | DONE: run and restored (17:22), the tree clean, a run on a rebuilt binary after it. M1's pin red there too and m1's ask met, as the brief expects; **m2's pin is NOT green there** (below) |
-| 5 | The runs | NOT STARTED |
-| 6 | What is OWED to the orchestrator, listed | NOT STARTED |
+| 5 | The runs | DONE on the committed sources, rebuilt after the control's restore: the whole core 4878 tests with 99 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the engine suites; the randomized test's default seeds |
+| 6 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The pins, written before any run (what each asks, and what the code says it will show)
 
@@ -1288,7 +1288,7 @@ All three are in `Tests/VariorumCoreTests/LostReplyParagraphTests.swift`, in an 
 - **m1, `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce`.** B's second delete stands on the block and the placement (2 kept); the take, by A's hand, lands on the first delete's stamp. ⌥⌘Z revives what lies on the second. Asked on B at once: the block has a live take. Due red: 1 ask, 1 device, 2 roads, **2**. Plain, due green: after the next downloads the take is back and the note reads both paragraphs, on both devices.
 - **m2, `aParagraphPutBackWhileItsNoteWasDeletedElsewhere`.** 3 kept, and the three rows go up live ahead of the note's delete. Asked at rest: the block and the take on the note's stamp. Due red: 2 rows, 2 devices, **4**. Plain, due green: the placement and the note on that stamp, and one Put back shows both paragraphs.
 
-**One expectation of the brief's control that the code does not bear out, said before the run.** Deliverable 5 expects m2's pin green with the own-upload question switched off (`main`'s road). By reading it will not be: there her own delete of the paragraph wins and all of it is dead, as the reviewer says, but on the PARAGRAPH's own delete's stamp and not on the note's, so the asks as briefed stay red, and one Put back of the note shows the other paragraph alone. Batch 3's record has the second half as measured ("one Put back of the note then shows only the other paragraph"). The pin keeps the brief's ask; the control will say (PENDING).
+**One expectation of the brief's control that the code does not bear out, said before the run.** Deliverable 5 expects m2's pin green with the own-upload question switched off (`main`'s road). By reading it will not be: there her own delete of the paragraph wins and all of it is dead, as the reviewer says, but on the PARAGRAPH's own delete's stamp and not on the note's, so the asks as briefed stay red, and one Put back of the note shows the other paragraph alone. Batch 3's record has the second half as measured ("one Put back of the note then shows only the other paragraph"). The pin keeps the brief's ask; the control says so ("The control", below).
 
 ##### The pins as run
 
@@ -1345,3 +1345,47 @@ So for m2's shape the two roads compare like this, both measured:
 The pin asks what the brief asks and is not bent to be green on `main`: the note's stamp is where a cure should put those rows. What the reading changes is only the sentence beside it: `main` does not end where the pin asks.
 
 **m1's other half, read in the same build, on this branch and on `main`'s road alike:** "One. A's." is on no surface and in no savepoint of either device; the take reads "One." everywhere. It is M1's ride once more, on a paragraph deleted twice, as the review says by reading. No pin holds it: m1's asks for the take alone.
+
+##### The runs
+
+All on the committed sources and tests (`e7ef095d5`; only this record since), on a binary rebuilt after the control's restore, `nice -n 10`, the machine's count of builds under 3 before each (it read 0 or 1).
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`, 17:22, no `--skip-build`, the first run after the restore): "Test run with 53 tests in 7 suites passed after 2.538 seconds with 92 known issues."
+- **The suites that drive the engine** (17:23 to 17:24; every test type in the 75 files that name `SyncClient`, `FakeSyncServer` or make an engine, a scheduler or a janitor, 110 types matched whole, `PurgeSweepTeardownTests` apart): "Test run with 640 tests in 110 suites passed after 44.015 seconds with 94 known issues." The 92 above and VX-1187's 2. The count includes gated suites that were skipped: the cost and apply-profile measurements and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (in the same run), every invariant green: `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`. Batch 4's coverage to the count. It has no put-back and no text, so it says nothing about this batch's pins.
+- **The whole core run** (17:24 to 17:28; `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=8`, `--skip PurgeSweepTeardownTests`, no `--skip-build`): "Test run with 4878 tests in 683 suites passed after 218.743 seconds with 99 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 34.728 seconds." 3 tests more than batch 4's, this batch's three pins. The count includes gated suites that were skipped, the real-server one among them. The 99, by ticket and by test:
+
+| Ticket | Test | Issues |
+|---|---|---|
+| VX-1440, P-1334-1 | `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` | 48 |
+| VX-1440, P-1334-1 | `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` | 4 |
+| VX-1440 | `wordsUploadedElsewhereFromANoteDeletedAndPutBack` (this batch's) | 4 |
+| VX-1436 | `wordsTypedElsewhereInAParagraphDeletedAndPutBack` | 8 |
+| VX-1436 | `aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` | 4 |
+| VX-1436 | `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` (this batch's) | 2 |
+| VX-1437 | `aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` | 4 |
+| VX-1437 | `aParagraphPutBackWhileItsNoteWasDeletedElsewhere` (this batch's) | 4 |
+| VX-1407 | `aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` | 8 |
+| VX-1407 | `aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` | 4 |
+| VX-1407 | `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` | 2 |
+| VX-1187 | `twoDevicesPrinceSeedsMeetingAtSignIn` | 2 |
+| none named (the Castle pair, as in every batch) | `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` | 4 |
+| none named (the Castle pair) | `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` | 1 |
+
+  No other issue, no differing echo and no stray entry on any device of any suite.
+- **`PurgeSweepTeardownTests` alone** (17:28, no `--skip-build`): "Test run with 4 tests in 1 suite passed after 3.764 seconds."
+
+##### Tests outside this batch's own that had to change
+
+The two strings of deliverable 2, and nothing else: no assertion and no helper of any earlier pin. The comment of the suite the new pins extend gained one paragraph.
+
+##### OWED to the orchestrator
+
+1. **Neither app test build is owed by this batch:** no non-comment line under `Sources` changed (counted over the diff against `ec183b74e`: 0) and nothing under `App`. The two on `0f1f6730f` stand for the code.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. The first section's table can name the three pins now: `aParagraphPutBackWhileItsNoteWasDeletedElsewhere` (it says "the ladder's last batch's"), `wordsUploadedElsewhereFromANoteDeletedAndPutBack` (its row for a note says "held under VX-1440", and calls the two older pins held for "VX-1334 and P-1334-1", which is VX-1440 now) and `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` (the second-delete row). Not touched here: this batch appends only.
+
+##### Found outside the batch (nothing done)
+
+- **D-4's "third cost" reads better for `main` than `main` is.** It says that on `main` m2's shape "ends with all of it dead". True, but on the paragraph's own stamp: there one Put back of the note returns the note WITHOUT the paragraph she had put back, which waits in the Trash as a row of its own. On this branch the paragraph is on no surface while the note lies in the Trash, and one Put back returns both. Both readings are in "The control". It is a fact for P-1334-2's third cost, which so far is told from one side.
+- **A paragraph deleted twice also loses the other device's uploaded words** (m1's script, measured above, here and on `main`'s road). It is M1's ride on a paragraph. No pin holds that half: VX-1440's asks about a note, VX-1436's new one about the take. Whoever mends the ride has the script in `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce`.
