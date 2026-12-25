@@ -143,7 +143,7 @@ private struct SideColumnRow: Layout {
     private func shares(
         of offered: CGFloat?, _ subviews: Subviews
     ) -> (panel: CGFloat, line: CGFloat, content: CGFloat?) {
-        let line = part(.line, subviews) == nil ? 0 : SeamGrip.lineWidth
+        let line = part(.line, subviews)?.sizeThatFits(.unspecified).width ?? 0
         let panel = part(.panel, subviews) == nil ? 0 : SideColumnLayout.width(
             remembered: remembered, ideal: ideal, minimum: minimum,
             // Offered nothing at all, the panel is at its least.
