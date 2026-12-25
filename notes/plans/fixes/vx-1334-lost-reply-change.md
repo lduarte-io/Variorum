@@ -1270,12 +1270,39 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 | # | Piece | Status |
 |---|---|---|
-| R | Required reading | IN PROGRESS |
-| 1a | M1: words the other device typed in a paragraph both hold, uploaded before the put-back, the delete's reply lost (both roads); and the same with the reply heard | NOT STARTED. Expected: reply lost, RED, held under VX-1440; reply heard, green by the review's reading (PENDING) |
-| 1b | m1: one paragraph deleted, put back and deleted again, the other device having typed in it; then ⌥⌘Z | NOT STARTED. Expected RED, held under VX-1436 (PENDING) |
-| 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | NOT STARTED. Expected RED for the stamp, held under VX-1437; the Put back plain (PENDING) |
+| R | Required reading | DONE |
+| 1a | M1: words the other device typed in a paragraph both hold, uploaded before the put-back, the delete's reply lost (both roads); and the same with the reply heard | DONE: reply lost, RED on both roads and both devices, as expected; held, 4 known issues naming VX-1440. Reply heard: GREEN, plain. `LostReplyParagraphTests/wordsUploadedElsewhereFromANoteDeletedAndPutBack` |
+| 1b | m1: one paragraph deleted, put back and deleted again, the other device having typed in it; then ⌥⌘Z | DONE: RED on both roads, as expected; held, 2 known issues naming VX-1436: `LostReplyParagraphTests/aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` |
+| 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | DONE: RED for the block and the take, as expected; held, 4 known issues naming VX-1437; the Put back GREEN, plain: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere` |
 | 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | NOT STARTED |
 | 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | NOT STARTED |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
+
+##### The pins, written before any run (what each asks, and what the code says it will show)
+
+All three are in `Tests/VariorumCoreTests/LostReplyParagraphTests.swift`, in an extension of that suite, on its own helpers (where words can be read, delete, ⌥⌘Z). No earlier pin and no earlier helper is touched; the suite's comment gains one paragraph that names the extension. The asks due red are written HELD from the start, one to a known issue, the values read outside it: a red shows as a known issue with its values, a green as "Known issue was not recorded", which fails.
+
+- **M1, `wordsUploadedElsewhereFromANoteDeletedAndPutBack`.** B's sync keeps two rows of its own, the block and the placement; the note takes the merge (condition 4) and its cascade puts the take down; A's row stands two steps up, so it takes `merge`, dead against dead, and B's older words ride over A's. Asked after one Put back, on each device: A's words can be read somewhere (the note, its takes, its deleted takes and blocks, its preserved originals, the Trash, a savepoint). Due red with the reply lost: 1 ask, 2 devices, 2 roads, **4**. With the reply HEARD, plain, due green: B's take is live when A's row arrives, so B's words become a conflict take and A's stay on the deleted one, in the note's tray and in the Trash.
+- **m1, `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce`.** B's second delete stands on the block and the placement (2 kept); the take, by A's hand, lands on the first delete's stamp. ⌥⌘Z revives what lies on the second. Asked on B at once: the block has a live take. Due red: 1 ask, 1 device, 2 roads, **2**. Plain, due green: after the next downloads the take is back and the note reads both paragraphs, on both devices.
+- **m2, `aParagraphPutBackWhileItsNoteWasDeletedElsewhere`.** 3 kept, and the three rows go up live ahead of the note's delete. Asked at rest: the block and the take on the note's stamp. Due red: 2 rows, 2 devices, **4**. Plain, due green: the placement and the note on that stamp, and one Put back shows both paragraphs.
+
+**One expectation of the brief's control that the code does not bear out, said before the run.** Deliverable 5 expects m2's pin green with the own-upload question switched off (`main`'s road). By reading it will not be: there her own delete of the paragraph wins and all of it is dead, as the reviewer says, but on the PARAGRAPH's own delete's stamp and not on the note's, so the asks as briefed stay red, and one Put back of the note shows the other paragraph alone. Batch 3's record has the second half as measured ("one Put back of the note then shows only the other paragraph"). The pin keeps the brief's ask; the control will say (PENDING).
+
+##### The pins as run
+
+17:19, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`, on a build made for it a minute before (`swift build --build-tests`); nothing under `Sources` differs from `ec183b74e`:
+
+> Test run with 53 tests in 7 suites passed after 3.052 seconds with 92 known issues.
+
+The 92 are the 82 of batch 4's close, by test and to the count, and these 10:
+
+| Pin | What the tree shows | Issues |
+|---|---|---|
+| M1, `wordsUploadedElsewhereFromANoteDeletedAndPutBack`, the reply LOST | RED on both roads and both devices. 2 kept (the block, the placement); the note goes back to the Trash; after one Put back it reads "One." on both, and "One. A's." is on no surface and in no savepoint | 4, held (VX-1440) |
+| The same, the reply HEARD | GREEN on both roads: 0 kept, the put-back stands, and A's words are on the note's deleted takes (the tray) and in the Trash, on both devices. Plain | 0 |
+| m1, `aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` | RED on both roads. 2 kept (the block, the placement). After ⌥⌘Z the block is live with 0 live takes and the note reads "(nothing to show)", "Two." on the device she is at. Once the next downloads have run it reads "One.", "Two." on both (plain, green) | 2, held (VX-1436) |
+| m2, `aParagraphPutBackWhileItsNoteWasDeletedElsewhere` | RED. 3 kept, the three rows live on the server ahead of the note's delete; at rest the block and the take have no delete stamp at all on either device, and the placement and the note are on the note's (plain, green). One Put back shows both paragraphs on both devices (plain, green) | 4, held (VX-1437) |
+
+No value differs from what was written before the run.
