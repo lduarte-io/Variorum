@@ -760,7 +760,7 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - THE STAND-IN IS BUILT. `** BUILD SUCCEEDED **`, exit 0, one build, started 16:49:17 and ended 16:55:38, of `a5b970bd1` in the second worktree, whose tracked files are unchanged after it (`git status --short` prints nothing). Its product is read in "S0b". It is the one Release build this session makes.
 - S1 answers the stage coordinator's two questions: "THE WORDS ARE IN NO LOG" and "A STOP IS SEEN WITHOUT A PICTURE". The helpers were tried with the simulator command stubbed out and on made-up words; no simulator has met them.
 - CHANGED in S1 and S2 by this part: a launch in which the words card can be up no longer mirrors the system's log into its file; nothing erases a device but the one erase R-A10 allows; every step goes on only through a gate; every launch names its app by identifier.
-- Next: the first turn, from S1's Block 3, when it is opened.
+- The first turn, from S1's Block 3: DONE, "Turn (a), results" below.
 
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
@@ -874,9 +874,41 @@ The line, run once from `App/Variorum/` of the second worktree: `nice -n 10 xcod
 
 Read the way S0 reads the measuring product (`plutil` on `Info.plist`; `lipo`, `segedit` and `plutil` for the entitlements embedded in the program), with S0's limit: a simulator product shows what the project gives the app, not what a signature carries. The two groups in that order are the ones read from the build that is on the author's phone (D-2, settled). The build folder is 2.1 GB; 54 GB were free on the disk after it (16:57).
 
+#### Turn (a), results (the first simulator turn; 2026-12-24, 18:30:04 to 18:39:46; written 2026-12-24 18:40)
+
+On `b-phone-measure` alone, by its id: iPhone 17 Pro, iOS 27.0, booted with no window, `intelligencetasksd` disabled in it, settled from 18:30:34 to 18:35:34 (load 4.38 at the end of it). No test framework, no press by any tool, nine launches. **At the end the device reads `(Shutdown)`, 0 devices booted.** The product is the one of S0. The files are in the ignored evidence folder, `turn-1/`.
+
+| Evidence | Verdict | What was run, and its own output |
+|---|---|---|
+| The first launch, ended with the card up | SHOWN | `first one`, `gate one 'words card'`, `finish`: "root: opening", "fence: up; it refused the launch's own check", "root: words card" (18:35:40 to :43); its process is gone after it |
+| **The words are in no log** | **0, and 0 again** | `wordcount one 'root: words card'`: `0`, status 0, at 18:36:11, before anything else was read; and `0`, status 0, at 18:39:41, over the whole turn and every launch's file |
+| **R-A5: the second launch goes straight to the shell** | **SHOWN** | `begin two`, `gate two shell` (18:36:19 to :21): "root: opening", then "root: shell"; no "words card". The same in each of the seven launches after it |
+| A1, launches, makes a library, reaches the shell | SHOWN | "road: created — library 91a7554e key f8b0d615" for `one`; "road: opened — library 91a7554e key f8b0d615" for `two`; `a1-shell.png` |
+| A1, D-4 (b), the installs before any screen of the app's | SHOWN | in `two`, in this order: "root: opening", "fence: up", "start: the database and the owner identity are installed; the library is handed on", "root: shell" |
+| A1, no dependency fault | SHOWN | the search for the dependency library's own sentences in the launches' files prints nothing; the log's fault-level lines for the processes of `two` and `three`: none (the same question asked of every process: 689, so it does find faults) |
+| A1, no second store | SHOWN | `Application Support` holds `Variorum-dev` and, once its first save had landed, `Timing`; no `Variorum`. The only `.sqlite` in the container is `Variorum-dev/variorum.sqlite` |
+| A2, D-4 (a), the encrypted store at the dev store's address | SHOWN, but for one part | the file is at `Library/Application Support/Variorum-dev/variorum.sqlite`; its first sixteen bytes are `2453 56cb 7f97 7873 86e0 03b3 2852 2611`, not a plain database's opening; plain `sqlite3` on a copy says "file is not a database (26)". That `AppDatabase.openStore(at:custody:)` opened it is read from the code (the "start:" line is written on its result). The folder's protection class: NOT something a simulator shows |
+| A3, D-4 (c), a kill and a relaunch | SHOWN | "note: made" in `two`; `kill -9` of its process, gone; in `three`, "root: shell" and "note: here, word for word"; one library id and one key fingerprint in all three launches |
+| A4, the keychain | SHOWN | from a copy of the device's own file: two rows, both in the group `384925MZJ6.io.lduarte.VariorumMeasuring`, both `sync` 0, `tomb` 0, `pdmn` `aku` (when unlocked, this device only). Their services are the hashes of `library-key` and `memory`; their accounts are the hashes of `Variorum-dev-<fingerprint>-silent` and `Variorum-dev-<library id>`. No row in the shared group, no synchronizable row in the whole file, none in the other three tables |
+| A6, the mark | SHOWN, with the two limits of D-13 | five "pose:" lines, each "keyboard 328 pt high; the text box holds it true; mark showing true … level 2 over 1, key window false, takes a touch false; the page's top inset 62". Pictures: the home page at rest; the home page's own box with the keyboard up, light and dark; a plain sheet with the keyboard up, light in Study's face and Terminal's, and dark in Terminal's. The plate stands under the battery with its foot on the safe area's edge, covers nothing of the page, and touches the top edge of a full-height sheet without covering what is in it |
+| A6, the name on the Home Screen | SHOWN | `a6-home-screen.png`: "Measuring", under the yellow M |
+| A6, the name on the app switcher's card | NOT REACHED | nothing without a finger or a driver opens the switcher |
+| A6, the name in the Settings list | NOT REACHED | `simctl openurl` with three address forms opened Settings at its first page and never the list of apps; a fourth form was refused |
+| A7 | SHOWN | "no protected file" |
+| A8, no request leaves | SHOWN | "fence: up; it refused the launch's own check" once in each of the nine launches; requests refused: 0; STOP lines: 0; no network socket held by the process at any of seven looks (`lsof`). No sign-in door was pressed; the unreachable vault is read from the code |
+
+*What a launch and a kill keep, as looked for (D-15, 1).* The launch command wrote the two files it was asked for and no other; the first launch's holds three lines, the three above. iOS kept two launch-screen pictures in the folder `{DEFAULT GROUP}`, both made at the install, five minutes before the first launch; no folder of the app's own screen was ever made. No crash report. This Mac's own log holds no entry of the first launch's process. No `simctl io` ran before "root: shell" in `two`.
+
+*Three things to know.*
+- *The first call of the word count did not run.* The shell these commands are typed into has a file-matching form switched off that the helper used, so it printed no number, said the scan did not cover the launch, and nothing else was done until the same command, unchanged, had been run in a plain `zsh -f` and printed 0 (18:35:46, then 18:36:11). Every later block ran in `zsh -f`, and the helper no longer depends on the form.
+- *One line of the system's at every launch* says that a task "finished with error [-1009]": the fence's refusal of the launch's own check, as the system words it. It is not a request of the app's.
+- *At a relaunch only the Apple key is made again:* "Apple keys readable" names a new one at each launch, and "repair remakeAppleRoad: done" follows, as T5's item 2 says.
+
+*What the software keyboard shows:* it rises with no simulator window once the hardware keyboard is put away, with its bar of three suggestions. Whether grey completions show while typing was not looked at.
+
 #### S1 — the script of the first simulator turn (A1 to A4, A6 to A8; commands only, none of it run)
 
-Blocks 1 and 2 are DONE (Part 2 and S0). Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
+Blocks 1 and 2 are DONE (Part 2 and S0). Blocks 3 to 10 are the turn. Every block is one `zsh -f` command (`zsh -f <<'EOF' … EOF`) that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
 
 **The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records. The app is found by its identifier and by the process id its own launch printed, never by name (D-14).
 
@@ -1011,7 +1043,7 @@ picture() {
 # wordcount <launch> <a line the log must hold>: ONE NUMBER, from that launch on; expected 0, and anything else is a failure
 wordcount() {
   local n s
-  n=$(xcrun simctl spawn $U log show --last 60m --info --debug --style ndjson 2>/dev/null | python3 -I $V/words.py ~/dev/variorum-vm-297/Sources/VariorumCore/Resources/bip39-english.txt "$(<$E/$1.at)" "$2" $E/*.err(N) $E/*.out(N)); s=$?
+  n=$(xcrun simctl spawn $U log show --last 60m --info --debug --style ndjson 2>/dev/null | python3 -I $V/words.py ~/dev/variorum-vm-297/Sources/VariorumCore/Resources/bip39-english.txt "$(<$E/$1.at)" "$2" ${(f)"$(find $E -name '*.err' -o -name '*.out')"}); s=$?
   print -r -- $n; (( s == 0 )) || { print "the scan did not cover the launch: that is NOT a zero"; return 3 }
   [[ $n == 0 ]]
 }
