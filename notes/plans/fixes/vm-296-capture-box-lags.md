@@ -5756,8 +5756,8 @@ or `Tools/`. No project, scheme, target, configuration or entitlement change.
 
 | Piece | State |
 |---|---|
-| 1 · The control's code off the branch | WRITTEN, in the commit that opens this section. Its compile check is the two builds |
-| The builds, `TK2SpikeUITests` then `VariorumMobile` | PENDING |
+| 1 · The control's code off the branch | WRITTEN in `9560634e4`, and BUILT (the two builds are its compile check) |
+| The builds, `TK2SpikeUITests` then `VariorumMobile` | BUILT 2026-12-25, 05:45:00 to 05:46:24, on `9560634e4`: two `** TEST BUILD SUCCEEDED **`. Under "The builds" |
 | 2 · `MobileTapProbe.swift` | NOT STARTED |
 | 2 · `MobileQuickNote.swift` | NOT STARTED |
 | 2 · `MobileShelfLayout.swift` | NOT STARTED |
@@ -5790,6 +5790,28 @@ No revert is in flight, and none is made in this unit.
   `noteWordsInPage` (`MobileTiming` marks it, the Open suite reads it).
 - *One member with no reader that is not the control's:* `MobileTapSnapshot.fromCaret(_:)`. It was there before `e781300f1`, so this piece leaves it; it is in the list for
   the orchestrator.
+
+#### The builds (built, not tested, not walked)
+
+Both on `9560634e4`, the tree with main (`03f9c121b`) in it and the control's code off, one after the other, by the brief's command. The logs are
+`DerivedData/vm-296-s/bft-<scheme>.log`; the two that had those names are kept beside them as `bft-<scheme>-before-pass.log`.
+
+| Scheme | From, to | Builds on the machine at the start | Free | Its own line |
+|---|---|---|---|---|
+| `TK2SpikeUITests` | 05:45:00 to 05:45:30 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+| `VariorumMobile` | 05:45:44 to 05:46:24 | 0 | 48 GB | exit 0, `** TEST BUILD SUCCEEDED **` |
+
+| The product, in `Build/Products/Debug-iphonesimulator` | First 16 of the SHA-256 |
+|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `ae56b1d426ce20b2` |
+| `VariorumMobileUITests` | `dd35b6b0492f6e03` |
+| `VariorumMobileTests` | `1c67bc42e8219cea` |
+| `VariorumMobile` (the 40 KB stub) | `2f8a0e07b80455b4` |
+
+- **The run files:** the quiet one was made again from the fresh one between the two builds. In all three "Build/Products" 0 times and "/Users/" 0 times; the quiet one says
+  `keepNever` once and names its products by `__TESTROOT__` 15 times.
+- `Products-reverted` was not built into, copied or used.
+- **They were built before piece 2.** What piece 2 changes is comments, so the code they hold is the branch's; the line numbers in a failure's message are `9560634e4`'s.
 
 ## 11. Ledger
 
