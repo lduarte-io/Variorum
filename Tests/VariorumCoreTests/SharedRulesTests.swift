@@ -105,8 +105,8 @@ struct SharedRulesTests {
 
     // MARK: - Names with nothing to see in them (S-3)
 
-    /// The seven characters the two sides were unsure of, and whether the app's
-    /// own rule for "this text holds no words" finds each one blank.
+    /// Characters nobody sees, and whether the app's own rule for "this text
+    /// holds no words" finds each one blank. The published file's does for all.
     private static let invisible: [(scalar: Unicode.Scalar, blankInTheApp: Bool)] = [
         ("\u{0}", true), ("\u{85}", true), ("\u{200B}", true),
         ("\u{200C}", false), ("\u{200D}", false), ("\u{2060}", false), ("\u{FEFF}", false),
@@ -117,120 +117,138 @@ struct SharedRulesTests {
         "\\u" + String(format: "%04x", scalar.value)
     }
 
-    @Test func aNameOfOneInvisibleCharacterInAFile() throws {
-        for (scalar, blank) in Self.invisible {
-            #expect(StoredText.isBlank(String(scalar)) == blank, "\(escape(scalar))")
+    /// The agreed set, character by character, and no other in all of Unicode.
+    @Test func whatIsBlankInAPublishedFile() {
+        let blank = (0...0x10FFFF).compactMap(Unicode.Scalar.init).filter { Published.isBlank(String($0)) }.map(\.value)
+        #expect(blank == [0] + Array(0x9...0xD) + [0x20, 0x85, 0xA0, 0x1680] + Array(0x2000...0x200D)
+            + [0x2028, 0x2029, 0x202F, 0x205F, 0x2060, 0x3000, 0xFEFF])
+        #expect(Published.isBlank("") && Published.isBlank(" \u{200D}\u{FEFF}\n"))
+        #expect(!Published.isBlank(" \u{200D}a\u{FEFF}"), "it is not a trim")
+        for (scalar, blank) in Self.invisible { #expect(StoredText.isBlank(String(scalar)) == blank, "\(escape(scalar))") }
+    }
+
+    @Test func aNameWithNothingToSeeInAFile() throws {
+        for (scalar, _) in Self.invisible where scalar != "\0" {
             let alone = escape(scalar), around = "\(alone)Q\(alone)", kept = "\(scalar)Q\(scalar)"
-            expect(blank ? .malformed("readings[0].name") : .opens, Piece.with { $0.name = alone }.data, "name \(alone)")
-            expect(blank ? .malformed("passages[1].callout.kind") : .opens, Piece.with { $0.kind = alone }.data, "kind \(alone)")
-            let untitled = try VariorumFile.published(from: Piece.with { $0.title = alone }.data)
-            #expect(untitled.title.map { Array($0.utf8) } == (blank ? nil : Array(String(scalar).utf8)), "title \(alone)")
+            expect(.malformed("readings[0].name"), Piece.with { $0.name = alone }.data, "name \(alone)")
+            expect(.malformed("passages[1].callout.kind"), Piece.with { $0.kind = alone }.data, "kind \(alone)")
+            #expect(try VariorumFile.published(from: Piece.with { $0.title = alone }.data).title == nil, "title \(alone)")
 
             let file = try VariorumFile.published(from: Piece.with { $0.title = around; $0.name = around; $0.kind = around }.data)
             #expect(Array(file.readings[0].name.utf8) == Array(kept.utf8), "name \(around)")
             #expect(try Array(#require(file.passages[1].callout).kind.utf8) == Array(kept.utf8), "kind \(around)")
-            // A title alone has the null character taken out as it is read.
-            #expect(try Array(#require(file.title).utf8) == Array((scalar == "\0" ? "Q" : kept).utf8), "title \(around)")
+            #expect(try Array(#require(file.title).utf8) == Array(kept.utf8), "title \(around)")
         }
     }
 
-    @Test func aNameOfOneInvisibleCharacterThatIsWritten() throws {
-        for (scalar, blank) in Self.invisible {
+    /// The writer holds the same rule, so no file is written that is refused.
+    @Test func aNameWithNothingToSeeIsNeverWritten() throws {
+        func file(title: String = "Small", name: String = "First", kind: String = "callout") -> Published {
+            Published(
+                title: title, opening: "r1",
+                passages: [.init(id: "p1", callout: BlockPresentation(kind: kind), takes: [.init(id: "p1a", text: "One.")])],
+                readings: [.init(id: "r1", name: name, picks: [:])])
+        }
+        for (scalar, _) in Self.invisible where scalar != "\0" {
             let alone = String(scalar), around = "\(scalar)Q\(scalar)", says = escape(scalar)
-            func file(title: String = "Small", name: String = "First", kind: String = "callout") -> Published {
-                Published(
-                    title: title, opening: "r1",
-                    passages: [.init(id: "p1", callout: BlockPresentation(kind: kind), takes: [.init(id: "p1a", text: "One.")])],
-                    readings: [.init(id: "r1", name: name, picks: [:])])
+            #expect(throws: VariorumFile.Failure.malformed(at: "readings[0].name"), "\(says)") {
+                try VariorumFile.data(for: file(name: alone))
             }
-            /// Read back by the check, and looked for in the bytes as it is spelled there.
-            func written(_ file: Published) throws -> Published {
-                try VariorumFile.published(from: try VariorumFile.data(for: file))
+            #expect(throws: VariorumFile.Failure.malformed(at: "passages[0].callout.kind"), "\(says)") {
+                try VariorumFile.data(for: file(kind: alone))
             }
+            #expect(!String(decoding: try VariorumFile.data(for: file(title: alone)), as: UTF8.self).contains(#""title""#), "\(says)")
+            #expect(try file(title: alone).workingCopy(made: Date(timeIntervalSince1970: 0)).title == nil, "\(says)")
 
-            if blank {
-                #expect(throws: VariorumFile.Failure.malformed(at: "readings[0].name"), "\(says)") { try written(file(name: alone)) }
-                #expect(throws: VariorumFile.Failure.malformed(at: "passages[0].callout.kind"), "\(says)") {
-                    try written(file(kind: alone))
-                }
-                #expect(try written(file(title: alone)).title == nil, "\(says)")
-            } else {
-                #expect(try written(file(name: alone)).readings[0].name == alone, "\(says)")
-                #expect(try written(file(kind: alone)).passages[0].callout?.kind == alone, "\(says)")
-                #expect(try written(file(title: alone)).title == alone, "\(says)")
-            }
-            let whole = file(title: around, name: around, kind: around), again = try written(whole)
+            let whole = file(title: around, name: around, kind: around)
+            let again = try VariorumFile.published(from: try VariorumFile.data(for: whole))
             #expect(Array(again.readings[0].name.utf8) == Array(around.utf8), "\(says)")
             #expect(try Array(#require(again.passages[0].callout).kind.utf8) == Array(around.utf8), "\(says)")
-            #expect(try Array(#require(again.title).utf8) == Array((scalar == "\0" ? "Q" : around).utf8), "\(says)")
-            // The null character is written as an escape and the others as they are.
-            let spelled = scalar == "\0" ? #"\u0000Q\u0000"# : around
-            #expect(try VariorumFile.data(for: whole).range(of: Data("\"name\" : \"\(spelled)\"".utf8)) != nil, "\(says)")
+            #expect(try Array(#require(again.title).utf8) == Array(around.utf8), "\(says)")
         }
     }
 
-    /// The publishing act refuses only the note's own reading's name. A Lens's
-    /// name and a frame's kind are the check's to find, when the bytes are asked for.
+    /// No string of a published value may hold U+0000, wherever it stands: the
+    /// writer refuses it, and so does the import of a value made by hand.
+    @Test func aPublishedValueThatHoldsTheNullCharacterIsNeverWritten() throws {
+        let sound = Published(
+            title: "Small", opening: "r1",
+            passages: [.init(
+                id: "p1", callout: BlockPresentation(color: "blue", emoji: "💡"),
+                takes: [.init(id: "p1a", text: "One."), .init(id: "p1b", text: "Two.")])],
+            readings: [.init(id: "r1", name: "First", picks: ["p1": "p1a"])])
+        #expect(throws: Never.self) { try VariorumFile.data(for: sound) }
+        let cases: [(at: String, change: (inout Published) -> Void)] = [
+            ("title", { $0.title = "Sm\0all" }), ("title", { $0.title = "\0" }), ("opening", { $0.opening = "r1\0" }),
+            ("passages[0].id", { $0.passages[0].id = "p1\0" }), ("passages[0].takes[1].id", { $0.passages[0].takes[1].id = "p\01b" }),
+            ("passages[0].takes[0].text", { $0.passages[0].takes[0].text = "One\0." }),
+            ("passages[0].callout.kind", { $0.passages[0].callout?.kind = "\0" }),
+            ("passages[0].callout.color", { $0.passages[0].callout?.color = "blue\0" }),
+            ("passages[0].callout.emoji", { $0.passages[0].callout?.emoji = "\0" }),
+            ("readings[0].id", { $0.readings[0].id = "\0r1" }), ("readings[0].name", { $0.readings[0].name = "\0" }),
+            ("readings[0].picks", { $0.readings[0].picks = ["p1\0": "p1a"] }),
+            ("readings[0].picks", { $0.readings[0].picks = ["p1": "p1a\0"] }),
+        ]
+        for (at, change) in cases {
+            var file = sound
+            change(&file)
+            #expect(throws: VariorumFile.Failure.nullCharacter(at: at)) { try VariorumFile.data(for: file) }
+            #expect(throws: VariorumFile.Failure.nullCharacter(at: at)) { try file.workingCopy(made: Date(timeIntervalSince1970: 0)) }
+        }
+    }
+
     @Test func aNoteWithSuchANamePublished() throws {
-        func note(title: String = "Small", lens: String = "Night", kind: String = "callout") -> VariorumFile.Note {
+        func note(title: String = "Small", lenses: [String] = ["Night"], kind: String = "callout") -> VariorumFile.Note {
             VariorumFile.Note(
                 title: title,
                 blocks: [VariorumFile.Block(
-                    id: "b1", callout: BlockPresentation(kind: kind), chosenTake: "t1", defaultTake: "t1",
+                    id: "b1", callout: BlockPresentation(kind: kind, color: "blue"), chosenTake: "t1", defaultTake: "t1",
                     takes: [.init(id: "t1", text: "One.")])],
-                lenses: [.init(id: "l1", name: lens, made: Date(timeIntervalSince1970: 0))])
+                lenses: lenses.enumerated().map { .init(id: "l\($0 + 1)", name: $1, made: Date(timeIntervalSince1970: 0)) })
         }
-        func publish(_ note: VariorumFile.Note, own: String = "Original") throws -> Published {
+        func publish(_ note: VariorumFile.Note, _ change: (inout Publishing.Choices) -> Void = { _ in }) throws -> Published {
             var choices = Publishing.defaults(for: note)
-            choices.noteReadingName = own
-            return try Publishing.publish(note, choices).file
+            change(&choices)
+            return try VariorumFile.published(from: try VariorumFile.data(for: try Publishing.publish(note, choices).file))
         }
-        func written(_ file: Published) -> Answer {
-            do {
-                _ = try VariorumFile.data(for: file)
-                return .opens
-            } catch let failure as VariorumFile.Failure { return .refused(failure) } catch { return .refused(.notJSON) }
-        }
-        for (scalar, blank) in Self.invisible {
+        for (scalar, _) in Self.invisible {
             let alone = String(scalar), says = escape(scalar)
-            #expect(try publish(note(title: alone)).title == (blank ? nil : alone), "\(says)")
-            let lens = try publish(note(lens: alone))
-            #expect(lens.readings[1].name == alone, "\(says)")
-            #expect(written(lens) == (blank ? .malformed("readings[1].name") : .opens), "\(says)")
-            let framed = try publish(note(kind: alone))
-            #expect(framed.passages[0].callout?.kind == alone, "\(says)")
-            #expect(written(framed) == (blank ? .malformed("passages[0].callout.kind") : .opens), "\(says)")
-            if blank {
-                #expect(throws: Publishing.Refusal.noteReadingWithoutName, "\(says)") { try publish(note(), own: alone) }
-            } else {
-                #expect(try publish(note(), own: alone).readings[0].name == alone, "\(says)")
-            }
+            #expect(try publish(note(title: alone)).title == nil, "\(says)")
+            #expect(try publish(note(kind: alone)).passages[0].callout == nil, "\(says)")
+            #expect(throws: Publishing.Refusal.noteReadingWithoutName, "\(says)") { try publish(note()) { $0.noteReadingName = alone } }
+
+            // Each such Lens is named, in note order, and one that is not ticked is no matter.
+            let several = note(lenses: [alone, "Night", " \(alone) "])
+            #expect(throws: Publishing.Refusal.readingWithoutName(readings: [.lens("l1"), .lens("l3")]), "\(says)") { try publish(several) }
+            #expect(try publish(several) { $0.readings = [.note, .lens("l2")] }.readings.map(\.name) == ["Original", "Night"], "\(says)")
         }
+        #expect(try publish(note()).passages[0].callout == BlockPresentation(color: "blue"))
     }
 
-    /// Which of them a library can hold, by the operations its doors call.
-    @Test func whatALibraryKeepsOfSuchAName() throws {
+    /// Such names in a library, by the operations its doors call. A Lens may be
+    /// named so, and then the author is told which one before anything is written.
+    @Test func whatALibraryKeepsOfSuchANameAndHowItPublishes() throws {
         try withLibrary(seed: 140) { ops, db, _ in
-            for (scalar, blank) in Self.invisible {
+            for (scalar, blankInTheApp) in Self.invisible {
                 let alone = String(scalar), says = escape(scalar)
                 let post = try ops.createPost(title: alone).id
                 let block = try ops.newBlock(in: post, text: "One.").block.id
-                if blank {
+                if blankInTheApp {
                     #expect(throws: OperationError.invalidLensName(name: alone), "\(says)") { try ops.createLens(post: post, name: alone) }
                 } else {
                     #expect(try ops.createLens(post: post, name: alone).name == alone, "\(says)")
-                }
-                // A frame's kind is refused by its ends' whitespace alone, so
-                // the null character is a kind to it.
-                if blank, scalar != "\0" {
-                    #expect(throws: OperationError.invalidPresentationKind, "\(says)") {
-                        try ops.setBlockPresentation(block, BlockPresentation(kind: alone))
-                    }
-                } else {
                     try ops.setBlockPresentation(block, BlockPresentation(kind: alone))
-                    #expect(try db.wholeCopy(post).blocks[0].callout?.kind == StoredText.stripped(alone), "\(says)")
                 }
-                #expect(try db.wholeCopy(post).title == (blank ? nil : alone), "\(says)")
+                let note = try db.wholeCopy(post)
+                #expect(note.title == (blankInTheApp ? nil : alone), "\(says)")
+                var choices = Publishing.defaults(for: note)
+                if !blankInTheApp {
+                    let lens = Publishing.Source.lens(note.lenses[0].id)
+                    #expect(throws: Publishing.Refusal.readingWithoutName(readings: [lens]), "\(says)") { try Publishing.publish(note, choices) }
+                    choices.readings.remove(lens)
+                }
+                let file = try VariorumFile.published(from: try VariorumFile.data(for: try Publishing.publish(note, choices).file))
+                #expect(file.title == nil && file.passages[0].callout == nil && file.readings.map(\.name) == ["Original"], "\(says)")
             }
         }
     }
@@ -345,16 +363,16 @@ struct SharedRulesTests {
     // MARK: - Half a character, and the null character (S-5, S-6)
 
     /// The piece with `escape` written in each place a known field's string can
-    /// stand.
-    private func everywhere(_ escape: String) -> [(what: String, data: Data)] {
+    /// stand, and what the check calls the first of them.
+    private func everywhere(_ escape: String) -> [(what: String, at: String, data: Data)] {
         [
-            ("a take's text", Piece.with { $0.text = "a\(escape)b" }.data),
-            ("a passage's id and the pick's key", Piece.with { $0.passage = "p\(escape)" }.data),
-            ("a take's id and the pick's value", Piece.with { $0.take = "t\(escape)" }.data),
-            ("the opening and the id it names", Piece.with { $0.reading = "r\(escape)" }.data),
-            ("the title", Piece.with { $0.title = "a\(escape)b" }.data),
-            ("a reading's name", Piece.with { $0.name = "a\(escape)b" }.data),
-            ("a callout's kind", Piece.with { $0.kind = "a\(escape)b" }.data),
+            ("a take's text", "passages[0].takes[0].text", Piece.with { $0.text = "a\(escape)b" }.data),
+            ("a passage's id and the pick's key", "passages[0].id", Piece.with { $0.passage = "p\(escape)" }.data),
+            ("a take's id and the pick's value", "passages[0].takes[0].id", Piece.with { $0.take = "t\(escape)" }.data),
+            ("the opening and the id it names", "opening", Piece.with { $0.reading = "r\(escape)" }.data),
+            ("the title", "title", Piece.with { $0.title = "a\(escape)b" }.data),
+            ("a reading's name", "readings[0].name", Piece.with { $0.name = "a\(escape)b" }.data),
+            ("a callout's kind", "passages[1].callout.kind", Piece.with { $0.kind = "a\(escape)b" }.data),
         ]
     }
 
@@ -368,7 +386,7 @@ struct SharedRulesTests {
 
     @Test func halfACharacter() throws {
         for half in [#"\ud800"#, #"\udc00"#, #"\udc00\ud800"#, #"\ud800\ud800"#] {
-            for (what, data) in everywhere(half) { expect(.refused(.notJSON), data, "\(half) in \(what)") }
+            for (what, _, data) in everywhere(half) { expect(.refused(.notJSON), data, "\(half) in \(what)") }
             let unknown = inAnUnknownField(half)
             expect(.opens, unknown[0].data, "\(half) in \(unknown[0].what)")
             expect(.opens, unknown[1].data, "\(half) in \(unknown[1].what)")
@@ -376,25 +394,36 @@ struct SharedRulesTests {
         }
         // Both halves in their order are one character, in every place.
         let whole = #"\ud83d\ude00"#
-        for (what, data) in everywhere(whole) + inAnUnknownField(whole) { expect(.opens, data, "\(whole) in \(what)") }
+        for (what, data) in everywhere(whole).map({ ($0.what, $0.data) }) + inAnUnknownField(whole) { expect(.opens, data, "\(whole) in \(what)") }
         #expect(try VariorumFile.published(from: Piece.with { $0.text = whole }.data).passages[0].takes[0].text == "\u{1F600}")
     }
 
-    @Test func theNullCharacterInAFileAndWhatItsImportLands() throws {
+    @Test func theNullCharacterInAPublishedFile() {
+        for (what, at, data) in everywhere(#"\u0000"#) { expect(.refused(.nullCharacter(at: at)), data, what) }
+        for (what, data) in inAnUnknownField(#"\u0000"#) { expect(.opens, data, what) }
+    }
+
+    /// Only this app reads a working copy, so the character is no question
+    /// between two readers: the file opens, and the import drops it as the
+    /// store's rule has it (`StoredText`).
+    @Test func theNullCharacterInAWorkingCopyIsDroppedAsItLands() throws {
         try withLibrary(seed: 141) { ops, db, _ in
-            for (what, data) in everywhere(#"\u0000"#) + inAnUnknownField(#"\u0000"#) {
-                expect(.opens, data, what)
-                let copy = try ops.importPublished(try VariorumFile.published(from: data))
-                let note = try db.wholeCopy(copy.post.id)
-                #expect(note.title == (what == "the title" ? "ab" : "Small"), "\(what)")
-                #expect(note.blocks[0].takes[0].text == (what == "a take's text" ? "ab" : "One."), "\(what)")
-                #expect(note.lenses.map(\.name) == ["Second"], "\(what)")
-                #expect(note.blocks[1].callout?.kind == (what == "a callout's kind" ? "ab" : "callout"), "\(what)")
+            let null = #"\u0000"#
+            let data = Data("""
+                { "variorum": 1, "kind": "working", "title": "Sm\(null)all", "unheard\(null)Of": "\(null)",
+                  "blocks": [ { "id": "b1\(null)", "name": "open\(null)ing", "chosen": "t1", "default": "t1",
+                                "callout": { "kind": "call\(null)out", "emoji": "\(null)💡" }, "tags": [ "po\(null)ems" ],
+                                "takes": [ { "id": "t1", "text": "On\(null)e.", "label": "wi\(null)nd" } ],
+                                "comments": [ { "id": "m1", "text": "Too qui\(null)et?", "written": "2026-12-03T10:00:00.000Z" } ] } ],
+                  "lenses": [ { "id": "l1", "name": "Ni\(null)ght", "made": "2026-12-06T10:00:00.000Z" } ] }
+                """.utf8)
+            expectWorking(.opens, data, "the null character everywhere")
+            let copy = try ops.importWorkingCopy(try VariorumFile.workingCopy(from: data))
+            let landed = try db.workingCopy(copy.post.id), text = String(decoding: landed, as: UTF8.self)
+            #expect(!text.contains(null))
+            for words in ["Small", "opening", "callout", "💡", "poems", "One.", "wind", "Too quiet?", "Night"] {
+                #expect(text.contains("\"\(words)\""), "\(words)")
             }
-            // A reading that does not open lands as a Lens, whose name loses it.
-            let named = Piece().json.replacingOccurrences(of: "Second", with: #"Sec\u0000ond"#)
-            let copy = try ops.importPublished(try VariorumFile.published(from: Data(named.utf8)))
-            #expect(try db.wholeCopy(copy.post.id).lenses.map(\.name) == ["Second"])
         }
     }
 

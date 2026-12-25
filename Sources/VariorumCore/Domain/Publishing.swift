@@ -120,8 +120,12 @@ public enum Publishing {
         case noReadingTicked
         /// The reading to open on is not ticked.
         case openingNotTicked
-        /// The note's own reading is ticked and has no name.
+        /// The note's own reading is ticked and has no name a reader would see.
         case noteReadingWithoutName
+        /// Ticked Lenses whose names have nothing in them a reader would see
+        /// (`VariorumFile.Published.isBlank`), in note order. The app lets a
+        /// Lens be named so, and a published file does not.
+        case readingWithoutName(readings: [Source])
         /// No block of the note has any words.
         case nothingToPublish
         /// A tick on something the note does not offer: an archived take, a
@@ -199,12 +203,12 @@ public enum Publishing {
 
         return Publication(
             file: VariorumFile.Published(
-                title: VariorumFile.name(note.title),
+                title: VariorumFile.Published.title(VariorumFile.name(note.title)),
                 // `check` has it that the opening is one of the ticked readings.
                 opening: readingID(sources.firstIndex(of: choices.opening) ?? 0),
                 passages: passages.enumerated().map { place, passage in
                     VariorumFile.Published.Passage(
-                        id: passageID(place), callout: passage.block.callout,
+                        id: passageID(place), callout: frame(of: passage.block),
                         takes: passage.takes.enumerated().map {
                             VariorumFile.Published.Take(id: takeID(place, $0), text: $1.text)
                         })
@@ -235,9 +239,20 @@ public enum Publishing {
         if let stray = named.subtracting(note.lenses.map(\.id)).min() { throw .notOffered(stray) }
         guard !choices.readings.isEmpty else { throw .noReadingTicked }
         guard choices.readings.contains(choices.opening) else { throw .openingNotTicked }
-        if choices.readings.contains(.note), StoredText.isBlank(choices.noteReadingName) {
+        if choices.readings.contains(.note), VariorumFile.Published.isBlank(choices.noteReadingName) {
             throw .noteReadingWithoutName
         }
+        let nameless = note.lenses.filter {
+            choices.readings.contains(.lens($0.id)) && VariorumFile.Published.isBlank($0.name)
+        }
+        guard nameless.isEmpty else { throw .readingWithoutName(readings: nameless.map { .lens($0.id) }) }
+    }
+
+    /// The frame that goes out with a block. One whose kind has nothing in it to
+    /// see is no frame a published file may hold, and none the app draws, so it
+    /// is left out (PROVISIONAL P-24-S-1, `notes/plans/vx-24-execution-plan.md` §6k).
+    private static func frame(of block: VariorumFile.Block) -> BlockPresentation? {
+        block.callout.flatMap { VariorumFile.Published.isBlank($0.kind) ? nil : $0 }
     }
 
     /// The readings a note offers: its own, then its Lenses in order.

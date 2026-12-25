@@ -15,7 +15,8 @@ extension VariorumFile {
     /// every passage that has more than one, so no later change to the note can
     /// move a published reading.
     public struct Published: Equatable, Sendable {
-        /// Nil when the note was never named. A blank one reads as none.
+        /// Nil when the note was never named. A blank one (`isBlank`) reads as
+        /// none and is never written.
         public var title: String?
         /// The reading the file opens on, by its id.
         public var opening: String
@@ -71,6 +72,27 @@ extension VariorumFile {
             }
         }
 
+        /// **Blank in a published file**: nothing in it a reader would see. It
+        /// is every character with Unicode's White_Space property and six more,
+        /// wherever they stand, and it is no trim: a name with a letter in it
+        /// is kept as it is written.
+        ///
+        /// It is the format's own rule for a title, a reading's name and a
+        /// callout's kind, the same one the browser reader has
+        /// (`notes/plans/vx-24/agreed-with-the-reader.md` §8, S-3). Whether a
+        /// take holds words is the app's to say (`StoredText.isBlank`).
+        static func isBlank(_ text: String) -> Bool {
+            text.unicodeScalars.allSatisfy { scalar in
+                switch scalar {
+                case "\u{0}", "\u{200B}", "\u{200C}", "\u{200D}", "\u{2060}", "\u{FEFF}": true
+                default: scalar.properties.isWhitespace
+                }
+            }
+        }
+
+        /// A title as a published file has it: as it is, and nil for a blank one.
+        static func title(_ raw: String?) -> String? { raw.flatMap { isBlank($0) ? nil : $0 } }
+
         /// What a reading reads: one take for each passage, in order. In a
         /// checked file it is whole.
         public func takes(in reading: Reading) -> [Take] {
@@ -116,10 +138,12 @@ extension VariorumFile {
 
 extension VariorumFile.Published {
     /// Everything a published file must hold: one meaning per id, a take in
-    /// every passage, at least one reading, every pick naming a take of its own
-    /// passage, a pick wherever there is a choice, and an opening that is one
-    /// of the readings.
+    /// every passage, at least one reading, a name on each that a reader can
+    /// see, every pick naming a take of its own passage, a pick wherever there
+    /// is a choice, and an opening that is one of the readings. No string of it
+    /// holds U+0000.
     public func validate() throws(VariorumFile.Failure) {
+        try refuseNullCharacters()
         var ids: Set<String> = []
         func claim(_ id: String) throws(VariorumFile.Failure) {
             guard ids.insert(id).inserted else { throw .duplicateID(id) }
@@ -128,14 +152,14 @@ extension VariorumFile.Published {
             try claim(passage.id)
             for take in passage.takes { try claim(take.id) }
             if passage.takes.isEmpty { throw .passageWithoutTake(passage: passage.id) }
-            if let callout = passage.callout, StoredText.isBlank(callout.kind) {
+            if let callout = passage.callout, Self.isBlank(callout.kind) {
                 throw .malformed(at: "passages[\(index)].callout.kind")
             }
         }
         if readings.isEmpty { throw .noReading }
         for (index, reading) in readings.enumerated() {
             try claim(reading.id)
-            if StoredText.isBlank(reading.name) { throw .malformed(at: "readings[\(index)].name") }
+            if Self.isBlank(reading.name) { throw .malformed(at: "readings[\(index)].name") }
         }
 
         // Every pointer, now that every id is known.
@@ -151,6 +175,30 @@ extension VariorumFile.Published {
             }
         }
         guard readings.contains(where: { $0.id == opening }) else { throw .openingNotInFile(opening) }
+    }
+
+    private func refuseNullCharacters() throws(VariorumFile.Failure) {
+        func check(_ texts: String?..., at place: String) throws(VariorumFile.Failure) {
+            for case let text? in texts where StoredText.containsNull(text) { throw .nullCharacter(at: place) }
+        }
+        try check(title, at: "title")
+        try check(opening, at: "opening")
+        for (index, passage) in passages.enumerated() {
+            let at = "passages[\(index)]"
+            try check(passage.id, at: "\(at).id")
+            try check(passage.callout?.kind, at: "\(at).callout.kind")
+            try check(passage.callout?.color, at: "\(at).callout.color")
+            try check(passage.callout?.emoji, at: "\(at).callout.emoji")
+            for (place, take) in passage.takes.enumerated() {
+                try check(take.id, at: "\(at).takes[\(place)].id")
+                try check(take.text, at: "\(at).takes[\(place)].text")
+            }
+        }
+        for (index, reading) in readings.enumerated() {
+            try check(reading.id, at: "readings[\(index)].id")
+            try check(reading.name, at: "readings[\(index)].name")
+            for (passage, take) in reading.picks { try check(passage, take, at: "readings[\(index)].picks") }
+        }
     }
 }
 
@@ -169,7 +217,7 @@ extension VariorumFile.Published {
         guard let first = readings.first(where: { $0.id == opening }) else { throw .openingNotInFile(opening) }
         let shown = takes(in: first)
         return VariorumFile.Note(
-            title: VariorumFile.name(title),
+            title: Self.title(title),
             blocks: zip(passages, shown).map { passage, shown in
                 VariorumFile.Block(
                     id: passage.id, callout: passage.callout, chosenTake: shown.id, defaultTake: shown.id,
@@ -218,7 +266,7 @@ extension VariorumFile.Published: Codable {
         try decoder.refuseWorkingCopyFields()
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            title: VariorumFile.name(try fields.ifThere(String.self, .title)),
+            title: Self.title(try fields.ifThere(String.self, .title)),
             opening: try fields.decode(String.self, forKey: .opening),
             passages: try fields.decode([Passage].self, forKey: .passages),
             readings: try fields.decode([Reading].self, forKey: .readings))
@@ -226,7 +274,7 @@ extension VariorumFile.Published: Codable {
 
     public func encode(to encoder: any Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encodeIfPresent(VariorumFile.name(title), forKey: .title)
+        try fields.encodeIfPresent(Self.title(title), forKey: .title)
         try fields.encode(opening, forKey: .opening)
         try fields.encode(passages, forKey: .passages)
         try fields.encode(readings, forKey: .readings)
