@@ -125,7 +125,7 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/` or `App
 | R | Every other reader; the off-screen readings before and after | DONE (below) |
 | B | The checks and the build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-25 01:24:38** (begun 01:23:44), from `a6f9a5166`, exit 0, no error line; log `bft-l3-fixed-2.log`. One earlier build of the same product code: 01:19:43 to 01:21:03, from `0d84201b1`, the same line. Both signatures verify |
 | W | THE WINDOW PLAN | DONE (below) |
-| D | The four closeout drafts; the copy list's line numbers | see the last commits of this round; the row is flipped with them |
+| D | The four closeout drafts; the copy list's line numbers | DONE (`ca615096b`, `f1f32e5df`; `83cb5db24`), and below |
 | X | The window, red on old in place, the way back; the walk | PENDING the orchestrator |
 
 ### FINDING 1 — AGREE
@@ -181,6 +181,13 @@ Paths are under `App/Variorum/Variorum/` unless they start with `notes/` or `App
 - **(b)** a drop alone takes them down, for as long as no card acts again: the finding's three steps are mended, and the words still come back over "Snippet moved to …" once that passes to a silent act, and on returning to the page.
 - **(c)** as before the run: until the next card act, whatever is said over them between.
 One true sentence is lost by (a): after a card's delete and then a rename, ⌥⌘Z would still put the snippet back, and the line no longer says so. The bulk bar's delete has always lost it so.
+
+### FINDING 4, THE IMPLEMENTER'S PART — documents only
+
+- **`closeout-drafts/appspec-record-entry.md` · `master-plan-lines.md`** (`ca615096b`): three rounds with their counts; the final code `a6f9a5166`, its four hosted lines left as named blanks beside the last run's quoted ones; walk 1, what it saw and found; the Snippets line as built; her one answer, quoted as the plan has it; the riders closed without an answer; the Open list's reorder as walk 1 drove it; the mobile check run again, still empty.
+- **`closeout-drafts/questions-bundle.md`** (`f1f32e5df`): question 5 answered and its premise corrected; question 1 closed; (g) no longer says the words stay; two calls more, (h) P-1361-W1-1 with its options and the half-landed drop's "Skipped: …", (i) P-1361-L3-1. The letters after (g) move on by two, and the correction of #127 names (t) where it named (r).
+- **`closeout-drafts/tickets-to-file.md`** (`f1f32e5df`): the three owed (12, 13, 14), a fourth this session met (15, FOR THE ORCHESTRATOR 2), the VX-375 line as walked, and two comments more on ticket 11. Eleven became fifteen; the plan's own line still says eleven.
+- **The copy list** (`83cb5db24`): sixteen entries' line numbers, six of `BlocksAreaView.swift` and ten of `ImportModel.swift`; no word changed. The 82 entries that quote words no longer in their files are the ones round 2 counted.
 
 ## EVERY OTHER READER (the app, the phone, the whole test target, the core tests; read by type, by function, by file name and by every string a source pin asks for)
 
