@@ -1782,6 +1782,23 @@ It says which bytes the preview is given. It does not say what a web view draws 
 
 **4b's place and its order of work (the architect's, 2026-12-25, 08:26; it binds where it differs from "4b's start").** The stage holder's word of 08:26: session 4b's incremental `build-for-testing` into `App/Variorum/DerivedData/vx-24` and its filtered headless rehearsal may start from about 09:35, on its line and not before; until then reading and writing only. The place reaches the builder as the ONE line of `App/Variorum/DerivedData/vx-24.batch4b-place`, which is rewritten when the stage holder's line comes: read it and the clock before EVERY run; when work is left that needs a run and the line covers none, wait in the foreground for the line to change (a loop that reads the file and sleeps, repeated past the tool's time limit), never by ending the turn. No run starts while `App/Variorum/DerivedData/vx-24.quiet` exists: the orchestrator sets that flag for its own whole core run (about 11:00) and takes it away afterwards, and no rehearsal folder stands in the tree while the flag does. *So the order is:* read in; write items 5 to 7, 9 and 10 with their tests, a commit per piece; then the sheet (item 8). The check that the carried page reaches the app is the FIRST thing done at the first build, in place of "before any face is written": after `build-for-testing`, the built app's bundle of the core package holds `variorum-reader.html` beside the word list (the record names the path and the file's SHA-256); if it does not, that is the reserved fork, whatever is already written: commit, and end the turn with the proposal. What a compiled app answers from `Publishing.edition(of:_:)` is then shown by a hosted test of this batch (OWED with the list) and at the screen turn. If the session grows past the size where its own checks can be relied on before the build place opens, it commits what is written, says exactly what is not verified, and ends: a fresh closer verifies under the place, as session B's did.
 
+#### Session 4b, the app
+
+**LIVE STATUS, session 4b (the app)** (opened 2026-12-25, 08:33, from `e1e84e54d`; no revert is in flight)
+
+| Piece | Status |
+|---|---|
+| 5. the capability, declared once, and its doors | NOT-STARTED. Design: `.publish`, `.exportWorkingCopy`'s shape, right after it in the five lists |
+| 6. the request and the presenter | NOT-STARTED. Design: `ShellRouter.publishRequest`; `PublishPresenter` in a new file; it refuses in words where the palette or another sheet stands over the take panel |
+| 7. the act and its seam | NOT-STARTED. Design: `Core/Views/PublishAct.swift`, `offer` and `publish`; panels, the one alert and the write behind one value a test hands in |
+| 9. the model and the memory's store | NOT-STARTED. Design: `PublishModel` (`@Observable`), `PublishMemoryStore` (JSON in a `UserDefaults` handed to it; the app hands in `NoteMemoryDefaults.store`) |
+| 8. the preview (its navigation decision pure) and the sheet | NOT-STARTED |
+| 10. every word in `PublishCopy` | NOT-STARTED |
+| the carried page reaches the app (the reserved fork) | PENDING, the first thing at the first build |
+| the app targets compiled; the headless rehearsal | PENDING, no place before about 09:35 |
+| the hosted list | OWED to the orchestrator |
+
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
