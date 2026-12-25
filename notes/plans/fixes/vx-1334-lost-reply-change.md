@@ -1275,7 +1275,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1b | m1: one paragraph deleted, put back and deleted again, the other device having typed in it; then ⌥⌘Z | DONE: RED on both roads, as expected; held, 2 known issues naming VX-1436: `LostReplyParagraphTests/aParagraphDeletedAgainAndPutBackHasItsTakeAtOnce` |
 | 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | DONE: RED for the block and the take, as expected; held, 4 known issues naming VX-1437; the Put back GREEN, plain: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere` |
 | 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | DONE: the counts are 48 and 4 |
-| 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | NOT STARTED |
+| 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | DONE, comments only, both in `Sync/Merge.swift` |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
@@ -1310,3 +1310,7 @@ No value differs from what was written before the run.
 ##### The two strings and the comments
 
 - **The strings:** the known issues of `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` (its file's `held` helper, which that pin alone uses) and `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` now open "VX-1440, P-1334-1:". No assertion changed. In the run below, 52 known issues carry that name, 48 and 4 by test, and none names VX-1334 any more.
+- **`isOwnDeleteMeetingAPutBack` (`Sync/Merge.swift`), two sentences.** "One Put back returns all of it" is now "returns it", with what it does not return beside it: words another device typed in a paragraph both hold and uploaded before this sync, over which `merge` lets this device's older text ride (VX-1440). And the paragraph about a row deleted AGAIN names what stays behind on the first stamp for each table (a note's paragraph, a paragraph's own take, a book's membership, a tag's wearing) and says VX-1407 is about the note's alone.
+- Every changed line under `Sources` is a `///` line (checked by a filter over the diff). `refusalMustWait`'s doc already names m2's road and is untouched.
+
+**The run on both** (17:20, rebuilt, no `--skip-build`, the same filter): "Test run with 53 tests in 7 suites passed after 2.986 seconds with 92 known issues." The same 92 by test.
