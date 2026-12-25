@@ -9,18 +9,21 @@ This block is the newest word in this file. The fifth lead stays in the seat unt
 *What happened since 21:41.* The mend of the two tests red on both trees: proposed by a fresh builder (the record's
 §10.13, `cd70ece13`), ruled on (§10.12's closing block, nine rulings, `60f39c470`), written in test code only and
 built on both trees (`3c616b219`; no app line changed; the two libraries' hashes differ). A fresh runner is briefed
-(§10.14). **The mend's turn: PENDING.** The stage holder placed it at about 23:06 (25 minutes, eleven tests on each
-tree). Its readings land under "#### The mend's readings" at the end of §10.13, and the architect's rulings on them
-under those; this line is flipped then.
+(§10.14). **The mend's turn: RUN AND READ, 2026-12-24, 22:56:06 to 23:10.** Eleven tests on each tree, each as
+predicted: the pin red on today's tree and green on the fix again; both mended tests green on both trees. The
+caret before her words was the test's own way of tapping, not the app's (ledger row 17 closed, no ticket). The
+readings are under "#### The mend's readings" at the end of §10.13, and the architect's rulings on them under
+those. The stage holder has each run's own line.
 
 *What is left, in order.*
-1. **If this block still says PENDING above:** the turn's readings read against the predictions (§10.13, "The stage
-   turn proposed"), each run's own line sent to the stage holder with each test's outcome beside its prediction, and
-   the caret reading's verdict ruled (ledger row 17).
-2. **The second small pass in test code** (§10.12's rulings 2 and 3), by a fresh implementer, the architect's word
-   first: the words test's tap and expectation follow the reading's verdict, and the reading's class
-   (`MobileCaptureBoxCaretUITests.swift`, one file) comes off the branch once its readings are recorded. If the
-   caret's place is the app's own: a ticket (Bug) and her to be told in plain chat; no fix in this run.
+1. **Done 2026-12-24:** the turn's readings read against the predictions, each run's own line sent to the stage
+   holder with each test's outcome beside its prediction, the caret reading's verdict ruled, and she was told in
+   plain chat and on her page that it was the test's tap and not the app.
+2. **The second small pass in test code** (§10.13, ruling 3 of the architect's rulings on the readings), by a
+   fresh implementer, its proposal in one paragraph first: the words test taps the folded box by a finger's
+   coordinate on a word and holds the letter at the finger on both trees; its constant "xKept." and that comment
+   go; the reading's class (`MobileCaptureBoxCaretUITests.swift`, one file) comes off the branch. Then the two
+   schemes built on both trees and the words test seen green on both, in a short turn or with the gate's.
 3. **The ladder for stage 2,** as the third lead's block has it (item 3): the run ticket's sub-issues listed on the
    board again first; a fresh Opus reviewer per round, `notes/REVIEW_PROMPT.md` verbatim, over the run's whole diff
    against main; findings repo-first in §14.3; a fresh implementer per fix round; the cap is five.
@@ -69,7 +72,8 @@ is not this seat's to decide.
 *The fifth lead's context, by its own log:* about 108,000 when the seat opened; 247,000 at the takeover, the plan
 read by sections; 316,000 after the app's own preflight; about 341,000 after the two contract sections; 396,000
 after the proposal's ruling, the build's check and the runner's brief (22:03). The mend's builder closed at about
-435,000 and is not resumed.
+435,000 and is not resumed. About 440,000 when the mend's runner closed and its readings were ruled on (23:13),
+which is where this seat hands over.
 
 **A FIFTH LEAD HOLDS THE SEAT since 2026-12-24 21:41** (the block above it is newer)**; the block "READY
 FOR A FIFTH LEAD" under it stands for the older items of what is left.**
