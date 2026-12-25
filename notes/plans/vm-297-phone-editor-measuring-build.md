@@ -2281,7 +2281,7 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 - Piece 7, what each change costs: IN-PROGRESS (written 09:28, not compiled). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines. Left: compile, test.
 - Piece 8, from session B1a's closing notes: IN-PROGRESS (written 09:28, not compiled). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), PENDING the hosted comparison.
 - Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
-- The hosted tests, the build, the hosted turn's script: NOT-STARTED.
+- The hosted tests: IN-PROGRESS (written 09:33, not compiled): `MeasuringListeningTests` (way 2's rig gone; the rigs are now the stock one, the stock one with the three overrides out, characters heard, attributes heard too, recorded, and recorded with marks not heard; a set (e) of marked text), `MeasuringRecorderTests.swift` (three suites), `MeasuringStopTests` with the second layer, `MeasuringTestSupport.swift`. The build and the hosted turn's script: NOT-STARTED.
 
 ### D-28 — the card she follows, read once against this record (the orchestrator, 2026-12-25 07:43; for sessions B2 and B3 and for the one-page plan)
 

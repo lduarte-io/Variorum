@@ -40,7 +40,7 @@ enum MeasuringHeader {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "?"
         let build = info["CFBundleVersion"] as? String ?? "?"
-        let keyboards = UITextInputMode.activeInputModes.compactMap(\.primaryLanguage)
+        let keyboards = UITextInputMode.activeInputModes.compactMap { $0.primaryLanguage }
         let trial = MeasuringListening.trial
         func line(_ cells: String...) -> String { "  " + cells.joined(separator: " · ") }
         var lines: [String] = []

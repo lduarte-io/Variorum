@@ -73,7 +73,7 @@ nonisolated final class MeasuringEar {
     private var reports = 0
 
     init(page: NSString = "", namesAttributes: Bool = false, now: @escaping () -> UInt64 = MeasuringClock.now) {
-        self.page = NSMutableString(string: page)
+        self.page = NSMutableString(string: page as String)
         self.namesAttributes = namesAttributes
         self.now = now
     }

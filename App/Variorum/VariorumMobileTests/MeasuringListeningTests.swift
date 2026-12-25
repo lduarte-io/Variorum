@@ -2,26 +2,30 @@
 //  MeasuringListeningTests.swift
 //  VariorumMobileTests
 //
-//  VM-297 — THREE RIGS, THE SAME EDITS: which way of hearing each replacement the
-//  editor's text storage receives is only an observer
-//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1a, piece 1).
+//  VM-297 — THE SAME EDITS, HEARD AND UNHEARD: whether what the measuring build puts
+//  round the editor's text is only an observer
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, sessions B1a and B1b).
 //
 //  · stock: nothing listens;
-//  · way 1: the storage the view already has takes a listening subclass of its own
-//    class (`MeasuringListening`);
-//  · way 2: a storage of our own (`MeasuringTextStorage`) is handed to the content
-//    storage while `MobileEditorTextView.make()` builds the view.
+//  · stock, the marked-text overrides out: the text view's three overrides
+//    (`MobileEditorTextView`) answer with UIKit's own code for the length of a run;
+//  · characters heard: the storage the view already has takes a listening subclass of
+//    its own class (`MeasuringListening`);
+//  · attributes heard too: the same, with the four calls that write attributes;
+//  · recorded: the recorder whole, on a record of the suite's own;
+//  · recorded, marks not heard: the same with the names of a replacement's
+//    attributes in place of the calls about marked text.
 //
-//  A candidate is an observer only if it is HARMLESS (everything the editor was
-//  told and everything it did is what the stock rig's was) and it HEARS (two
-//  replacements of one editing pass, apart and in order).
+//  A rig is HARMLESS when everything the editor was told and everything it did is what
+//  the stock rig's was: the storage's reports, the block index, the page, the caret, the
+//  saved texts, the edit trace. A listener HEARS when two replacements of one editing
+//  pass reach it apart and in order.
 //
-//  WHAT A GREEN RUN SAYS, AND WHAT IT DOES NOT. This is an experiment, so a
-//  candidate that fails is an answer and not a red. The expectations hold the
-//  experiment itself: the stock rig gives one reading every time, the comparison
-//  can see a difference, the edits landed. THE VERDICTS ARE THE PRINTED LINES that
-//  begin with "rig:", which are also in `measuring-rigs.txt` in the host's
-//  Documents folder.
+//  WHAT A GREEN RUN SAYS, AND WHAT IT DOES NOT. This is an experiment, so a rig that
+//  fails is an answer and not a red. The expectations hold the experiment itself: the
+//  stock rig gives one reading every time, the comparison can see a difference, the
+//  edits landed. THE VERDICTS ARE THE PRINTED LINES that begin with "rig:", which are
+//  also in `measuring-rigs.txt` in the host's Documents folder.
 //
 
 import Dependencies
@@ -36,12 +40,25 @@ import VariorumCore
 
 private enum Rig: String, CaseIterable {
     case stock
-    case way1 = "way 1"
-    case way2 = "way 2"
+    case withoutTheOverrides = "stock, marked-text overrides out"
+    case characters = "characters heard"
+    case attributes = "attributes heard too"
+    case recorded = "recorded"
+    case recordedWithoutMarks = "recorded, marks not heard"
+
+    /// What its record listens to; nil when it has none.
+    var hearing: MeasuringRecord.Hearing? {
+        switch self {
+        case .recorded: MeasuringRecord.Hearing(attributeWrites: true, marks: true)
+        case .recordedWithoutMarks: MeasuringRecord.Hearing(attributeWrites: true, marks: false)
+        case .stock, .withoutTheOverrides, .characters, .attributes: nil
+        }
+    }
 }
 
-/// The edit sets of the brief: (a) the typed script, (b) the two histories, (c) the view's own replace; and the other
-/// calls UIKit makes of a text view, for the question whether one of them can pass a listener by.
+/// The edit sets: (a) the typed script, (b) the two histories, (c) the view's own replace, (d) the other calls UIKit makes
+/// of a text view, for the question whether one of them can pass a listener by, and (e) the rest of what can be done with
+/// marked text.
 enum RigEdits: String, CaseIterable, Sendable, CustomTestStringConvertible {
     case typed = "(a) typed"
     case historyUInThreeBlocks = "(b) U, three blocks"
@@ -50,6 +67,7 @@ enum RigEdits: String, CaseIterable, Sendable, CustomTestStringConvertible {
     case historyVInOneBlock = "(b) V, one block"
     case viewReplace = "(c) the view's replace"
     case inputCalls = "(d) UIKit's input calls"
+    case markedText = "(e) more marked text"
 
     var testDescription: String { rawValue }
 
@@ -57,19 +75,21 @@ enum RigEdits: String, CaseIterable, Sendable, CustomTestStringConvertible {
         switch self {
         case .historyUInThreeBlocks, .historyVInThreeBlocks: ["ax", "pB", "cy"]
         case .historyUInOneBlock, .historyVInOneBlock: ["ax\npB\ncy"]
-        case .typed, .viewReplace, .inputCalls: ["Alpha beta.", "Second block prose."]
+        case .typed, .viewReplace, .inputCalls, .markedText: ["Alpha beta.", "Second block prose."]
         }
     }
 
     /// What a listener has to have heard of a history, in order: the range, what stood there, what came.
     var history: [MeasuringHeard]? {
         func said(_ location: Int, _ length: Int, _ old: String, _ new: String) -> MeasuringHeard {
-            MeasuringHeard(range: NSRange(location: location, length: length), old: old, new: new, call: "")
+            MeasuringHeard(
+                range: NSRange(location: location, length: length), old: MeasuringText(old), new: MeasuringText(new),
+                call: "")
         }
         switch self {
         case .historyUInThreeBlocks, .historyUInOneBlock: return [said(4, 3, "B\nc", "Z"), said(1, 1, "x", "X")]
         case .historyVInThreeBlocks, .historyVInOneBlock: return [said(6, 1, "c", "pZ"), said(1, 4, "x\npB", "X")]
-        case .typed, .viewReplace, .inputCalls: return nil
+        case .typed, .viewReplace, .inputCalls, .markedText: return nil
         }
     }
 }
@@ -107,10 +127,12 @@ private struct RigRun {
     var stillOurs = 0
     var asked = 0
     var canaryFired = false
+    /// The lines of its own record, where the rig has one.
+    var record: [String] = []
 }
 
 /// Stands between the storage and the model's own observer: notes each report, passes it on unchanged, and at the end of
-/// each pass holds the listener against the page. The same in all three rigs.
+/// each pass holds the listener against the page. The same in every rig.
 @MainActor
 private final class RigFollower: NSObject, NSTextStorageDelegate {
     private let inner: MobileStorageObserver
@@ -118,8 +140,6 @@ private final class RigFollower: NSObject, NSTextStorageDelegate {
     private let storage: NSTextStorage
     private let kind: AnyClass?
     private let ear: MeasuringEar?
-    /// The page as the heard replacements make it.
-    private let page: NSMutableString
     private(set) var reports: [String] = []
     private(set) var run = RigRun()
 
@@ -130,9 +150,10 @@ private final class RigFollower: NSObject, NSTextStorageDelegate {
         self.storage = textView.textStorage
         self.kind = object_getClass(textView.textStorage)
         self.ear = ear
-        self.page = NSMutableString(string: textView.textStorage.string)
         super.init()
+        // What was heard of the note's opening is not a pass of the edits: the copy starts level with the page.
         _ = ear?.take()
+        ear?.adopt(textView.textStorage.mutableString)
         storage.delegate = self
     }
 
@@ -174,18 +195,15 @@ private final class RigFollower: NSObject, NSTextStorageDelegate {
         }
     }
 
-    /// Makes the heard replacements on the copy of the page and compares. Called at the end of each pass that changed
+    /// Holds the copy the heard replacements were made on against the page. Called at the end of each pass that changed
     /// characters, and again after each edit, for a change that made no report.
     private func holdAgainstThePage(at place: String) {
         guard let ear else { return }
         let heard = ear.take()
         if !heard.isEmpty { run.heard.append(heard) }
-        for one in heard where one.range.upperBound <= page.length {
-            page.replaceCharacters(in: one.range, with: one.new)
-        }
-        guard !page.isEqual(to: storage.string) else { return }
-        run.misses.append("at \(place): the page is \(storage.string.debugDescription), as heard it is \((page as String).debugDescription)")
-        page.setString(storage.string)
+        guard let missed = MeasuringPage.difference(from: ear.page, to: storage.mutableString) else { return }
+        run.misses.append("at \(place): \(MeasuringWords.told(missed))")
+        ear.adopt(storage.mutableString)
     }
 
     func editEnded(_ name: String) {
@@ -196,85 +214,43 @@ private final class RigFollower: NSObject, NSTextStorageDelegate {
     func detach() { storage.delegate = nil }
 }
 
-// MARK: - The keyboard's road (the flight-fence suite's shape)
-
+/// Runs `body` with the text view's three marked-text overrides answering with UIKit's own code, and puts them back. A
+/// check of UIKit's that looks for an override by its code finds none.
 @MainActor
-private func key(_ textView: UITextView, _ text: String) -> Bool {
-    guard textView.delegate?.textView?(
-        textView, shouldChangeTextIn: textView.selectedRange, replacementText: text) ?? true
-    else { return false }
-    textView.insertText(text)
-    return true
-}
-
-@MainActor
-private func backspace(_ textView: UITextView) -> Bool {
-    let caret = textView.selectedRange
-    guard caret.length == 0, caret.location > 0 else { return false }
-    let span = (textView.textStorage.string as NSString).rangeOfComposedCharacterSequence(at: caret.location - 1)
-    guard textView.delegate?.textView?(textView, shouldChangeTextIn: span, replacementText: "") ?? true
-    else { return false }
-    textView.deleteBackward()
-    return true
-}
-
-/// The posture a phone types in: the foreground scene's key window, the text view holding the keyboard.
-@MainActor
-private func host(_ surface: MobileWriteSurfaceView) throws -> UIWindow {
-    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    let scene = try #require(
-        scenes.first { $0.activationState == .foregroundActive } ?? scenes.first, "a window scene to type in")
-    let window = UIWindow(windowScene: scene)
-    window.frame = CGRect(x: 0, y: 0, width: 393, height: 700)
-    let controller = UIViewController()
-    controller.view.addSubview(surface)
-    window.rootViewController = controller
-    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    window.makeKeyAndVisible()
-    _ = surface.textView.becomeFirstResponder()
-    return window
-}
-
-/// Runs `build` with every content storage it makes given `storage` before its layout manager is attached, so
-/// `MobileEditorTextView.make()` builds today's view, untouched, over a storage it did not choose. The one method is
-/// exchanged for the length of one synchronous call on the main thread and put back.
-@MainActor
-private func handing<T>(_ storage: NSTextStorage, to build: () -> T) throws -> T {
-    let selector = #selector(NSTextContentManager.addTextLayoutManager(_:))
-    let method = try #require(class_getInstanceMethod(NSTextContentStorage.self, selector))
-    typealias Call = @convention(c) (NSTextContentManager, Selector, NSTextLayoutManager) -> Void
-    let stock = method_getImplementation(method)
-    let own = unsafeBitCast(stock, to: Call.self)
-    let handed: @convention(block) (NSTextContentManager, NSTextLayoutManager) -> Void = { manager, layout in
-        (manager as? NSTextContentStorage)?.textStorage = storage
-        own(manager, selector, layout)
+private func withoutTheOverrides<T>(_ body: () async throws -> T) async throws -> T {
+    var kept: [(Method, IMP)] = []
+    for name in ["setMarkedText:selectedRange:", "setAttributedMarkedText:selectedRange:", "unmarkText"] {
+        let selector = Selector((name))
+        let ours = try #require(class_getInstanceMethod(MobileEditorTextView.self, selector))
+        let stock = try #require(class_getInstanceMethod(UITextView.self, selector))
+        try #require(ours != stock, "\(name) is one the text view overrides")
+        kept.append((ours, method_setImplementation(ours, method_getImplementation(stock))))
     }
-    method_setImplementation(method, imp_implementationWithBlock(handed))
-    defer { method_setImplementation(method, stock) }
-    return build()
+    defer { for (method, own) in kept { method_setImplementation(method, own) } }
+    return try await body()
 }
 
 // MARK: - The suite
 
 @MainActor
-@Suite("VM-297 — three rigs, the same edits", .serialized)
+@Suite("VM-297 — the same edits, heard and unheard", .serialized)
 struct MeasuringListeningTests {
     private static let repeats = 3
 
-    /// All three, or the ones named in `MEASURING_RIGS` (a comma between them), so that a run can go on without a rig that
-    /// ends the host.
+    /// All of them, or the ones named in `MEASURING_RIGS` (a semicolon between them), so that a run can go on without a rig
+    /// that ends the host.
     private static let rigs: [Rig] = {
         guard let named = ProcessInfo.processInfo.environment["MEASURING_RIGS"] else { return Rig.allCases }
-        let names = named.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        let names = named.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }
         return Rig.allCases.filter { $0 == .stock || names.contains($0.rawValue) }
     }()
 
     // MARK: The experiment
 
-    /// One edit set through the three rigs, three times each, turn about, so that what one run leaves in the process is
-    /// before every rig alike. The table's three rows for the set are printed.
+    /// One edit set through every rig, three times each, turn about, so that what one run leaves in the process is before
+    /// every rig alike. The table's rows for the set are printed.
     @Test(arguments: RigEdits.allCases)
-    func theThreeRigsTakeTheSameEdits(_ edits: RigEdits) async throws {
+    func everyRigTakesTheSameEdits(_ edits: RigEdits) async throws {
         var runs: [Rig: [RigRun]] = [:]
         for turn in 1...Self.repeats {
             for rig in Self.rigs {
@@ -293,11 +269,12 @@ struct MeasuringListeningTests {
                 continue
             }
             Self.say(row(edits, rig, mine, against: stock.reading))
+            if rig == .recorded { for run in mine { hold(run, to: stock.reading, edits) } }
             if rig == .stock {
                 for line in first.reading.parts.first(where: { $0.name == "reports" })?.lines ?? [] {
                     Self.say("    \(edits.rawValue) | stock | report: \(line)")
                 }
-                for name in ["index", "page", "saved", "stops", "counters"] {
+                for name in ["index", "page", "saved", "stops", "counters", "trace"] {
                     let lines = first.reading.parts.first { $0.name == name }?.lines ?? []
                     Self.say("    \(edits.rawValue) | stock | \(name): \(lines.joined(separator: " ; "))")
                 }
@@ -307,7 +284,25 @@ struct MeasuringListeningTests {
                     Self.say("    \(edits.rawValue) | \(rig.rawValue) | heard, pass \(n + 1): \(told)")
                 }
                 for miss in first.misses { Self.say("    \(edits.rawValue) | \(rig.rawValue) | MISS \(miss)") }
+                for line in first.record { Self.say("    \(edits.rawValue) | \(rig.rawValue) | record: \(line)") }
             }
+        }
+    }
+
+    /// THE RECORDER AS THE APP HAS IT IS HELD TO, where the other rigs are only told of: with it on, the reports, the block
+    /// index, the saves, the stored texts and the edit trace are what they are with it off; the storage was still the
+    /// listening object at every change, and none passed it by.
+    private func hold(_ run: RigRun, to stock: RigReading, _ edits: RigEdits) {
+        let difference = run.reading.firstDifference(from: stock)
+        #expect(difference == nil, "\(edits.rawValue): the recorder changes something the editor does")
+        #expect(run.stillOurs == run.asked, "\(edits.rawValue): the storage stays the listening object")
+        #expect(!run.canaryFired)
+        let told = run.record.compactMap { $0.firstMatch(of: /^  still ours (\d+) of (\d+) · missed (\d+) of (\d+) /) }
+        #expect(told.count == 1, "\(edits.rawValue): one visit, closed")
+        for one in told {
+            #expect(one.1 == one.2, "\(edits.rawValue): still ours at every change")
+            #expect(one.3 == "0", "\(edits.rawValue): nothing passed the listener by")
+            #expect(one.2 != "0", "\(edits.rawValue): and there were changes to hold it to")
         }
     }
 
@@ -336,19 +331,19 @@ struct MeasuringListeningTests {
         var kind: AnyClass? = object_getClass(storage)
         while let one = kind { chain.append(NSStringFromClass(one)); kind = class_getSuperclass(one) }
         Self.say("class | stock: \(chain.joined(separator: " < ")); fixes attributes lazily \(storage.fixesAttributesLazily)")
-        let made = MeasuringListening.listen(on: storage, MeasuringEar())
-        Self.say("class | way 1: a listening subclass was \(made ? "made and taken" : "NOT made"); the object is now "
-            + "\(object_getClass(storage).map(NSStringFromClass) ?? "?"); fixes attributes lazily \(storage.fixesAttributesLazily)")
-        MeasuringListening.stopListening(on: storage)
-        Self.say("class | way 1, taken off: \(object_getClass(storage).map(NSStringFromClass) ?? "?")")
-        #expect(object_getClass(storage).map(NSStringFromClass) == chain.first, "the storage has its own class back")
-
-        let own = MeasuringTextStorage()
-        let handed = try handing(own) { MobileEditorTextView.make() }
-        let content = handed.textLayoutManager?.textContentManager as? NSTextContentStorage
-        Self.say("class | way 2: the view hands out our storage \(handed.textStorage === own), the content storage holds it "
-            + "\(content?.textStorage === own); fixes attributes lazily \(own.fixesAttributesLazily)")
-        #expect(MobileEditorTextView.make().textStorage !== own, "the exchange was put back")
+        for attributes in [false, true] {
+            let made = MeasuringListening.listen(on: storage, MeasuringEar(), attributes: attributes)
+            Self.say("class | attributes \(attributes): a listening subclass was \(made ? "made and taken" : "NOT made"); the "
+                + "object is now \(object_getClass(storage).map(NSStringFromClass) ?? "?"); fixes attributes lazily "
+                + "\(storage.fixesAttributesLazily)")
+            #expect(!MeasuringListening.listen(on: storage, MeasuringEar()), "a storage is listened to once")
+            MeasuringListening.stopListening(on: storage)
+            #expect(object_getClass(storage).map(NSStringFromClass) == chain.first, "the storage has its own class back")
+        }
+        let trial = MeasuringListening.trial
+        Self.say("class | the launch's own trial, on a text stack no note is in: \(trial.storageClass), "
+            + "\(trial.hears ? "it hears" : "IT DOES NOT HEAR")")
+        #expect(trial.hears)
     }
 
     // MARK: One run
@@ -356,6 +351,20 @@ struct MeasuringListeningTests {
     /// Opens a made-up note in `rig`, makes the edits, leaves the note, and reads everything. nil when the rig cannot be
     /// made.
     private static func run(_ edits: RigEdits, in rig: Rig, oneWriteMore: Bool = false) async throws -> RigRun? {
+        guard let hearing = rig.hearing else {
+            guard rig == .withoutTheOverrides else { return try await run(edits, in: rig, nil, oneWriteMore) }
+            return try await withoutTheOverrides { try await run(edits, in: rig, nil, oneWriteMore) }
+        }
+        let own = try MeasuringTestRecord(hearing: hearing)
+        defer { own.discard() }
+        return try await MeasuringRecord.$inATest.withValue(own.record) {
+            try await run(edits, in: rig, own, oneWriteMore)
+        }
+    }
+
+    private static func run(
+        _ edits: RigEdits, in rig: Rig, _ own: MeasuringTestRecord?, _ oneWriteMore: Bool
+    ) async throws -> RigRun? {
         let stop: @Sendable @MainActor (String, StaticString, UInt) -> Void = { message, _, _ in
             Self.stopsOfThisRun.append(message)
         }
@@ -364,21 +373,15 @@ struct MeasuringListeningTests {
             try await MobileEditTrace.$testRecorder.withValue(MobileEditTrace.Recorder(armed: true)) {
                 try await withEditorWorld { session, db in
                     let postID = try await makePost(session, blocks: edits.blocks)
-                    let surface: MobileWriteSurfaceView
+                    own?.record.seeds.add(.forATest, postID: postID)
+                    let surface = MobileWriteSurfaceView()
                     var ear: MeasuringEar?
-                    switch rig {
-                    case .stock:
-                        surface = MobileWriteSurfaceView()
-                    case .way1:
-                        surface = MobileWriteSurfaceView()
+                    if rig == .characters || rig == .attributes {
                         let fresh = MeasuringEar()
-                        guard MeasuringListening.listen(on: surface.textView.textStorage, fresh) else { return nil }
+                        guard MeasuringListening.listen(
+                            on: surface.textView.textStorage, fresh, attributes: rig == .attributes)
+                        else { return nil }
                         ear = fresh
-                    case .way2:
-                        let own = MeasuringTextStorage()
-                        surface = try handing(own) { MobileWriteSurfaceView() }
-                        guard surface.textView.textStorage === own else { return nil }
-                        ear = own.ear
                     }
                     let textView = surface.textView
                     let model = MobileEditorViewModel(
@@ -386,8 +389,9 @@ struct MeasuringListeningTests {
                     model.tailIdleSleep = { _ in throw CancellationError() }
                     surface.frame = CGRect(x: 0, y: 0, width: 393, height: 700)
                     model.attach(textView: textView)
+                    guard (model.measuring != nil) == (own != nil) else { return nil }
                     await model.loadOnce()
-                    let window = try host(surface)
+                    let window = try measuringHost(surface)
                     // UIKit's own work as the view takes the keyboard is over before the first edit: the width of a
                     // report can depend on it (TEXTKIT2_NOTES section 3, the VM-78 finding).
                     try await Task.sleep(for: .milliseconds(400))
@@ -400,11 +404,16 @@ struct MeasuringListeningTests {
                     }
                     // A desync's heal reads the library in a task of its own; the leaving then lands everything.
                     try await Task.sleep(for: .milliseconds(150))
+                    // The recorder takes its listener off as the leaving ends, so whose the storage is, is asked first.
+                    follower.editEnded("the edits")
+                    let whose = (follower.run.stillOurs, follower.run.asked)
                     await model.teardown()
                     follower.editEnded("the leaving")
 
                     var run = follower.run
+                    if own != nil { (run.stillOurs, run.asked) = whose }
                     run.canaryFired = textView.canaryFired
+                    run.record = own?.lines ?? []
                     let index = model.index
                     let saved = try await storedBlockTexts(db, postID: postID)
                     run.reading.parts = [
@@ -470,14 +479,14 @@ struct MeasuringListeningTests {
         switch edits {
         case .typed:
             caret(5)
-            for letter in ["x", "y"] { try await edit("a letter inside a block") { key(textView, letter) } }
-            try await edit("a Backspace inside a block") { backspace(textView) }
+            for letter in ["x", "y"] { try await edit("a letter inside a block") { measuringKey(textView, letter) } }
+            try await edit("a Backspace inside a block") { measuringBackspace(textView) }
             caret((storage.string as NSString).range(of: "\n").location)
-            for letter in ["!", "s"] { try await edit("a letter at a block's end") { key(textView, letter) } }
+            for letter in ["!", "s"] { try await edit("a letter at a block's end") { measuringKey(textView, letter) } }
             caret(storage.length)
-            try await edit("a Return at the note's end") { key(textView, "\n") }
-            for letter in ["D", "o", "g"] { try await edit("a letter in the open tail") { key(textView, letter) } }
-            try await edit("a Backspace in the open tail") { backspace(textView) }
+            try await edit("a Return at the note's end") { measuringKey(textView, "\n") }
+            for letter in ["D", "o", "g"] { try await edit("a letter in the open tail") { measuringKey(textView, letter) } }
+            try await edit("a Backspace in the open tail") { measuringBackspace(textView) }
             #expect(storage.string == "Alphax beta.!s\nSecond block prose.\nDo", "the typed script landed")
         case .historyUInThreeBlocks, .historyUInOneBlock:
             try await edit("history U") { inOnePass((range(4, 3), "Z"), (range(1, 1), "X")); return true }
@@ -507,6 +516,32 @@ struct MeasuringListeningTests {
             try await edit("an undo") { textView.undoManager?.undo(); return true }
             try await edit("a redo") { textView.undoManager?.redo(); return true }
             Self.say("    (d) | the page after the input calls: \(storage.string.debugDescription)")
+        case .markedText:
+            let input: any UITextInput = textView
+            caret(5)
+            try await edit("attributed marked text") {
+                input.setAttributedMarkedText?(written("mo"), selectedRange: range(1, 0)); return true
+            }
+            try await edit("a word put in over it") { textView.insertText("more"); return true }
+            try await edit("marked text again") {
+                textView.setMarkedText("row", selectedRange: range(0, 3)); return true
+            }
+            try await edit("marked text emptied") {
+                textView.setMarkedText("", selectedRange: range(0, 0)); return true
+            }
+            caret((storage.string as NSString).range(of: "\n").location)
+            try await edit("marked text at a block's end") {
+                textView.setMarkedText(" gh", selectedRange: range(3, 0)); return true
+            }
+            try await edit("a Backspace in it") { measuringBackspace(textView) }
+            try await edit("it is settled") { textView.unmarkText(); return true }
+            caret(storage.length)
+            try await edit("a Return at the note's end") { measuringKey(textView, "\n") }
+            try await edit("marked text in the open tail") {
+                textView.setMarkedText("ta", selectedRange: range(2, 0)); return true
+            }
+            try await edit("a letter typed over it") { measuringKey(textView, "t") }
+            Self.say("    (e) | the page after the marked text: \(storage.string.debugDescription)")
         }
         return answers
     }
@@ -532,11 +567,11 @@ struct MeasuringListeningTests {
             edits.rawValue, rig.rawValue, "identical to the stock rig \(same) of \(runs.count)",
             "still ours \(ours) of \(asked)", "canary \(canary ? "FIRED" : "quiet")",
         ]
-        if rig != .stock {
+        if rig != .stock { cells.append(harmless ? "HARMLESS" : "NOT HARMLESS") }
+        if rig == .characters || rig == .attributes {
             let misses = runs.map(\.misses.count).reduce(0, +)
             let heard = runs.first?.heard.map(\.count).reduce(0, +) ?? 0
             cells.append("heard \(heard) in \(runs.first?.heard.count ?? 0) passes, misses \(misses) in all runs")
-            cells.append(harmless ? "HARMLESS" : "NOT HARMLESS")
             if let history = edits.history {
                 let hears = runs.allSatisfy { run in
                     guard let pass = run.heard.first, pass.count == history.count else { return false }
@@ -550,7 +585,7 @@ struct MeasuringListeningTests {
     }
 
     private static func told(_ one: MeasuringHeard) -> String {
-        "(\(one.range.location),\(one.range.length)) \(one.old.debugDescription) to \(one.new.debugDescription)"
+        "\(MeasuringWords.told(one.range)) \(one.old.quoted) to \(one.new.quoted)"
     }
 
     /// One line, printed and kept.

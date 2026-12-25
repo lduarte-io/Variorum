@@ -175,7 +175,7 @@ final class MeasuringRecorder {
                 summary.attributePasses += 1
                 return
             }
-            let final = MeasuringReport(
+            let report = MeasuringReport(
                 range: range, delta: delta, marked: readMark(), firstBindingReached: firstBindingReached)
             let first = theFirst
             let reportedAt = firstReportAt ?? now
@@ -188,7 +188,7 @@ final class MeasuringRecorder {
 
             // What was replaced in the page as it stood, and what stands there now: from the parts when they were heard,
             // else from the report made before attribute fixing could widen it.
-            let told = first ?? final
+            let told = first ?? report
             let joint = MeasuringCrossing.joint(of: parts.map { ($0.range, $0.new.length) })
                 ?? (NSRange(location: told.range.location, length: max(0, told.range.length - told.delta)),
                     told.range.length)
@@ -209,8 +209,8 @@ final class MeasuringRecorder {
             }
 
             var change = MeasuringChange(
-                parts: parts, first: first, final: final, asked: answer, page: holdAgainstThePage(), crossing: crossing,
-                window: window)
+                parts: parts, firstReport: first, finalReport: report, asked: answer, page: holdAgainstThePage(),
+                crossing: crossing, window: window)
             change.wholeIsFromTheQuestion = isAsked
             let its = isAsked ? asked : nil
             answering.append(Answering(
@@ -451,7 +451,7 @@ final class MeasuringRecorder {
         hasEnded = true
         counted {
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)
-            MeasuringListening.stopListening(on: storage)
+            if listeningClass != nil { MeasuringListening.stopListening(on: storage) }
         }
         summary.why = why
         summary.ended = record.calendar()

@@ -73,4 +73,49 @@ struct MeasuringStopTests {
         }
         #expect(!reaches, "the hosted suites keep the seam's own default")
     }
+
+    /// A task that has no binding of the first layer's: made detached, as iOS might make one of its own. A stop fired
+    /// inside the editor's own callback is passed there by the second, and the heal the editor starts from inside it
+    /// runs. `standsInForTheApp` gives the second layer the handler it has in the app and lacks in a test runner's host.
+    @Test func theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach() async throws {
+        try await withEditorWorld { session, _ in
+            let postID = try await makePost(session, blocks: ["Alpha beta.", "Gamma delta."])
+            let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+            let page = surface.textView.textStorage.string
+            let before = MeasuringStop.counts
+            let reached = await Task.detached {
+                await MeasuringStop.$standsInForTheApp.withValue(true) {
+                    await MainActor.run {
+                        systemPathEdit(
+                            surface.textView.textStorage, range: NSRange(location: 9, length: 5), replacement: "Z")
+                        return MeasuringStop.reachesHere
+                    }
+                }
+            }.value
+            #expect(!reached, "the first binding does not reach this task")
+            #expect(model.desyncRecoveryCount == 1, "the stop's place was come to")
+            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1, "and passed by the second layer")
+            await settleEditor(until: { surface.textView.textStorage.string == page })
+            #expect(surface.textView.textStorage.string == page, "the heal ran")
+        }
+    }
+
+    /// The same for the gate's question: its own index check fires inside the callback.
+    @Test func theSecondLayerPassesAStopInsideTheGatesQuestion() async throws {
+        try await withEditorWorld { session, _ in
+            let postID = try await makePost(session, blocks: ["Alpha beta."])
+            let (_, surface) = await makeSurfaceEditor(session, postID: postID)
+            let before = MeasuringStop.counts
+            let answer = await Task.detached {
+                await MeasuringStop.$standsInForTheApp.withValue(true) {
+                    await MainActor.run {
+                        surface.textView.delegate?.textView?(
+                            surface.textView, shouldChangeTextIn: NSRange(location: 900, length: 1), replacementText: "")
+                    }
+                }
+            }.value
+            #expect(answer == false, "a question past the page's end is refused")
+            #expect(MeasuringStop.counts.desyncRecoveries == before.desyncRecoveries + 1)
+        }
+    }
 }

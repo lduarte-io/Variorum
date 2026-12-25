@@ -191,7 +191,7 @@ final class MeasuringRecord {
             .joined(separator: "\n")
     }
 
-    struct Totals: Equatable {
+    nonisolated struct Totals: Equatable, Sendable {
         var opened = 0
         var ended = 0
         var bindingMisses = 0
@@ -202,7 +202,7 @@ final class MeasuringRecord {
 
     /// Added up from the file's own lines, so that a relaunch in the middle of a sitting loses none of it. A visit that
     /// never closed (the app ended in it) has no closing lines: `opened` less `ended` says how many.
-    static func totals(of written: String) -> Totals {
+    nonisolated static func totals(of written: String) -> Totals {
         var totals = Totals()
         for line in written.split(separator: "\n") {
             if line.hasPrefix("== visit ") { totals.opened += 1 }

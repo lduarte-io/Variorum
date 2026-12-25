@@ -96,8 +96,8 @@ nonisolated struct MeasuringChange: Sendable {
     /// Written by the editor's own code with its edit processing off: a render, a take shown, a tail rewritten.
     var byTheApp = false
     let parts: [MeasuringHeard]
-    let first: MeasuringReport?
-    let final: MeasuringReport
+    let firstReport: MeasuringReport?
+    let finalReport: MeasuringReport
     let asked: Asked
     let page: Page
     let crossing: MeasuringCrossing.Verdict
@@ -275,9 +275,9 @@ nonisolated enum MeasuringWords {
             let itself = difference.map { told($0) } ?? "none"
             cells.append("not listened to, true difference \(itself)")
         }
-        let first = one.first.map { "\(told($0.range)) \(signed($0.delta))" } ?? "NOT GIVEN"
+        let first = one.firstReport.map { "\(told($0.range)) \(signed($0.delta))" } ?? "NOT GIVEN"
         cells.append("first \(first)")
-        cells.append("final \(told(one.final.range)) \(signed(one.final.delta))")
+        cells.append("final \(told(one.finalReport.range)) \(signed(one.finalReport.delta))")
         if !one.byTheApp {
             switch one.asked {
             case .byQuestion(let number): cells.append("asked by question \(number)")
@@ -289,16 +289,16 @@ nonisolated enum MeasuringWords {
         }
         if case .matches = one.page { cells.append("page matches") }
         if case .missed(let difference) = one.page { cells.append("MISSED: true difference \(told(difference))") }
-        let marks = [one.first?.marked, one.final.marked]
+        let marks = [one.firstReport?.marked, one.finalReport.marked]
         cells.append(marks[0] == marks[1]
-            ? "marked \(told(one.final.marked))" : "marked \(told(marks[0])) then \(told(marks[1]))")
+            ? "marked \(told(one.finalReport.marked))" : "marked \(told(marks[0])) then \(told(marks[1]))")
         if let writes = one.writes {
             let over = writes.range.map { " over \(told($0))" } ?? ""
             cells.append("editor's attribute writes \(writes.count)\(over)")
         }
         if let ours = one.stillOurs { cells.append(ours ? "storage still ours" : "STORAGE NO LONGER OURS") }
         if one.fellBack { cells.append("TEXTKIT 1: NOT A READING OF TODAY'S EDITOR") }
-        cells.append(binding([one.first?.firstBindingReached, one.final.firstBindingReached].compactMap { $0 }))
+        cells.append(binding([one.firstReport?.firstBindingReached, one.finalReport.firstBindingReached].compactMap { $0 }))
         let start = one.wholeIsFromTheQuestion ? "the question" : "the first call"
         let audit = one.audit.map { milliseconds($0) } ?? "not run"
         cells.append("took \(milliseconds(one.whole)) from \(start), of it audit \(audit), record \(milliseconds(one.own))")
