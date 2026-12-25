@@ -2080,13 +2080,13 @@ The three with no scripted break:
 
 ### The mend's record
 
-**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **REVERT STARTING, the second of two, in `App/Variorum/Variorum/Core/Views/WorkingCopyExportSheet.swift` alone: the line `guard !isOpening else { return }` and `adopt`'s first ask, the one before the read, taken out.** (The first, `adopt` back to the silent guard, is made and restored.) It is restored with `git restore --staged --worktree` of that file; anything `git diff` shows in it is the revert)
+**LIVE STATUS** (written by the implementer at its start and flipped in the same commit as each piece; **no revert is in flight**)
 
 | Piece | Status |
 |---|---|
 | 0. the two traces | DONE: A-1's read from the code; C-1's shown in a headless probe, and it corrects the cold reading |
-| 1. A-1: the pins red, the mend, green, the revert verified | IN-PROGRESS: pins red on the old behaviour, the mend written, green; the two behavioural reverts are next |
-| 2. C-1: the pin red, the mend, green, the revert verified | NOT-STARTED |
+| 1. A-1: the pins red, the mend, green, the revert verified | DONE headless: three pins, each red on its revert and green on the mend; hosted PENDING (OWED) |
+| 2. C-1: the pin red, the mend, green, the revert verified | IN-PROGRESS: the mend's form is being measured; nothing of it is in the tree |
 | 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
@@ -2137,6 +2137,10 @@ The mend needs `PublishSheet.swift` alone.
 - Red first, on the answer moved out with the old behaviour unchanged (14:29 to 14:31): "✘ Test run with 16 tests in 1 suite failed after 3.015 seconds with 5 issues.", all five in the first two pins.
 - On the mend (14:31 to 14:32): "✔ Test run with 16 tests in 1 suite passed after 2.945 seconds."
 - Revert 1, `adopt` back to the silent guard, on the committed mend (14:32 to 14:33): "✘ Test run with 16 tests in 1 suite failed after 2.980 seconds with 5 issues.", the same five in the same two pins. Restored; `git diff` empty.
+- Revert 2, the drop of a second press and the ask before the read taken out (14:33): "✘ Test run with 16 tests in 1 suite failed after 0.518 seconds with 4 issues.": `aSecondPressWhileTheFirstIsAnsweredSaysNothing` for the first, `theWindowShowsItAndASecondOneIsRefusedInWords` for the second. Restored; `git diff` empty.
+- Green on the committed tree, with Publish…'s door suite and the nine that read the app's sources (14:33 to 14:34): "✔ Test run with 42 tests in 11 suites passed after 15.311 seconds."
+
+*Not shown by the rehearsal:* the registry, the menus, the real session and the real windows (stand-ins), and whether the refusal can be read under the panel's dimming; the last is for the screen turn, as it was for Publish….
 
 ## 7. Ledger
 
