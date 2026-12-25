@@ -53,8 +53,11 @@ struct WaitingGuardTests {
     /// Her place in a note is read from the active note's current block, which
     /// is not the waiting note's: a surface born waiting reads this run's memory
     /// of its own note instead. Without that the page still comes back (it is
-    /// kept apart), and her caret, her ring or her row does not.
-    @Test(arguments: [PostMode.write, .takes, .lenses, .read, .blocks])
+    /// kept apart), and her caret, her ring or her row does not. Only the modes that
+    /// arrive on a block: Lenses and Compare take no ring on arriving
+    /// (`TakesChoreographer.landingEnabled` is the Takes board's), so they read
+    /// nobody's place.
+    @Test(arguments: [PostMode.write, .takes, .read, .blocks])
     func aSurfaceBornWaitingStandsWhereSheWasInItsNote(_ mode: PostMode) async throws {
         try await SplitWorld.withStore(voice: .terminal) { session in
             let a = try SplitWorld.seed(session, title: "The first note", mark: "A", count: 24, fanned: true)
@@ -102,7 +105,7 @@ struct WaitingGuardTests {
             switch mode {
             case .write:
                 #expect(shell.editor(in: 0)?.selectedRange() == caret)
-            case .takes, .lenses:
+            case .takes:
                 let ring = shell.livePanes(in: 0).first?.identifier?.rawValue ?? "no live pane"
                 let hers = try await session.database.read { try Queries.blockFan($0, blockID: mine).map(\.id) }
                 #expect(hers.contains { ring.hasSuffix("|\($0)") }, "the ring is on \(ring)")

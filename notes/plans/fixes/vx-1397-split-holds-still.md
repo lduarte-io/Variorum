@@ -1350,15 +1350,15 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Piece | State |
 |---|---|
 | Required reading | DONE (04:12) |
-| 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend decided, NOT WRITTEN |
+| 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend WRITTEN (the text is taken as a `String`; its message says where the caret is, and no longer prints two whole notes), NOT COMPILED |
 | 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
-| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend: its Lenses case goes. NOT WRITTEN |
+| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
 | 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is NOT DECIDED: the two roads are below |
 | 2. Compare, the other pane's strip at the narrowest width (part 6) | HALF TRACED (below, PENDING a layout probe, which waits with the builds): beside a narrow Compare the waiting pane's bottom bar seems to leave the window's foot |
 | 6. The small comments, and the replacement pin's failing message | NOT STARTED |
 | 7. The products | NOT STARTED. **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
 
-**No line of the app or of a test is changed yet. No revert is in the tree.**
+**No revert is in the tree. Nothing written in this turn has been compiled.**
 
 *Changed while the turn ran (the orchestrator, 04:10):* the floor for a clone is 35 GB free; this turn builds only the first half of the products (`clean-3`, `park-unspent` and `flip-off` on the fixed tree, one revert for each fix); the first turn's other seven are the second half, built in a later turn.
 

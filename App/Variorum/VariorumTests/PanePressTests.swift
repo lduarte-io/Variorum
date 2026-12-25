@@ -52,10 +52,14 @@ struct PanePressTests {
             }
             #expect(shell.commands.focusedBlock?.blockID == shell.b.blocks[shell.b.block(containing: clicked)],
                     "the block she clicked in is the note's current one")
-            let text = editor.string as NSString
+            // A `String` first: `editor.string as NSString` is the view's own live
+            // string, and it would hold the key by the time it is read.
+            let text: String = editor.string
             (shell.window.firstResponder as? NSTextView)?
                 .insertText("q", replacementRange: NSRange(location: NSNotFound, length: 0))
-            #expect(editor.string == text.replacingCharacters(in: NSRange(location: clicked, length: 0), with: "q"))
+            let typed = editor.string == (text as NSString)
+                .replacingCharacters(in: NSRange(location: clicked, length: 0), with: "q")
+            #expect(typed, "\(fit): the key typed after the click did not land at \(clicked), and only there; the caret is at \(editor.selectedRange())")
         }
     }
 
