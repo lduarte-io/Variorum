@@ -111,6 +111,19 @@ struct CatalogWorld: Sendable {
     // book's rule names, deleted, and the hidden wing's live tag.
     var deadWalk = "", studioGarden = "", walkBook = "", goneBook = "", walkLanes = ""
     var hiddenDeadTag = "", atticTopic = ""
+    // VX-1065, VX-146, VX-148: a Home note under its own READ grant, sealed, one
+    // of its takes locked, a link and a file kept beside it, a comment deleted
+    // (every store).
+    var guarded = ""
+    // VX-1064: (A only) the hidden note that rang first at Traveler's Arrivals.
+    var hiddenWaiter = ""
+    // VX-1064: a Home book that owns its notes and a note waiting there (every
+    // store); in A the note stands in a hidden plain book.
+    var claimBook = "", claimWaiter = ""
+    // VX-1064: a Home tag a note was rung by and has lost since, named by no rule,
+    // and that note, waiting at the same book; in A the tag has been renamed and
+    // only a hidden note wears it.
+    var errand = "", errandWaiter = ""
 }
 
 /// One call of the walk.
@@ -269,6 +282,15 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try ops.newBlock(in: duplicableMember.id, text: "A page to duplicate.", registeringUndo: false)
         _ = try ops.addPostToReading(duplicableMember.id, to: duplicable.id)
         w.duplicableMember = duplicableMember.id
+        // VX-1064: the owned book and the note that will wait there — minted before
+        // the hidden half, which files the note in a hidden plain book in A.
+        w.claimBook = try ops.createReading(name: "Claim book", kind: .book).id
+        _ = try ops.setReadingOwned(w.claimBook, owned: true)
+        let claimWaiter = try ops.createPost(title: "claim waiter")
+        _ = try ops.newBlock(in: claimWaiter.id, text: "Claimed, then sent back.", registeringUndo: false)
+        w.claimWaiter = claimWaiter.id
+        w.errand = try ops.createTag(name: "errand").id
+        w.errandWaiter = try ops.createPost(title: "errand waiter").id
         if hidden { try buildHidden(h, &w, board: board.id, idea: idea.id) }
 
         // VX-859 (red on old): the interleaved book's READABLE members, minted
@@ -328,6 +350,37 @@ struct MCPTwoStoreCatalogServerTests {
         try ops.setGatheringLanes(walkLanes.id, lanes: [.init(rule: .tag(walk)), .init(name: "Beds", rule: .tag(garden))])
         w.walkLanes = walkLanes.id
         try ops.deleteTag(walk, removing: .empty)
+        // VX-1065: a starred note of the shared book, a starred book and a
+        // starred gathering — every listing arm reads their stars (in A the
+        // hidden half stars hidden things beside them).
+        for target in [StarTarget.post(w.second), .reading(w.traveler), .reading(w.interleavedGathering)] {
+            try ops.setStarred(target, starred: true)
+        }
+        // VX-1064: what waits at Traveler's Arrivals in reach — two notes tagged
+        // into it, and one whose cause says another book owns it (in A a hidden
+        // book does; in B and C none); in A the hidden waiter rang before them.
+        for waiter in [w.loose, w.capMember] { _ = try ops.applyTag(travel.id, toPost: waiter) }
+        _ = try ops.proposeNoteToBook(
+            w.ownedNote, book: w.traveler, provenance: .init(kind: .ownedElsewhere), undoLabel: "rung")
+        // And one sent back to waiting at a book that owns its notes, for standing
+        // in another book (in A a hidden plain one; in B and C none).
+        _ = try ops.proposeNoteToBook(
+            w.claimWaiter, book: w.claimBook,
+            provenance: .init(kind: .ownedElsewhere, at: Date(timeIntervalSince1970: 1_782_870_000)), undoLabel: "rung")
+        _ = try ops.proposeNoteToBook(
+            w.errandWaiter, book: w.claimBook, provenance: .init(kind: .tagged, tag: w.errand), undoLabel: "rung")
+        // VX-1065: the note the read's own facts are read from — minted last,
+        // its seal set last (a seal refuses every write above it).
+        let guarded = try ops.createPost(title: "guarded")
+        let guardedBlock = try ops.newBlock(in: guarded.id, text: "Guarded words.", registeringUndo: false)
+        let guardedTake = try ops.branchVariant(guardedBlock.block.id, from: guardedBlock.variant.id)
+        try ops.lockVariant(guardedTake.id)
+        _ = try ops.addReference(to: guarded.id, kind: .url, name: "example.com", url: "https://example.com/source")
+        _ = try ops.addReference(to: guarded.id, kind: .file, name: "Paper.pdf", fileBookmark: Data("bookmark".utf8))
+        let guardedComment = try ops.addBlockComment(to: guardedBlock.block.id, text: "Taken back.")
+        try ops.deleteBlockComment(guardedComment.id)
+        try ops.lockPost(guarded.id)
+        w.guarded = guarded.id
         return w
     }
 
@@ -430,6 +483,13 @@ struct MCPTwoStoreCatalogServerTests {
             })
             let waiter = try ops.createPost(title: "hidden waiter")
             _ = try ops.applyTag(travelTag, toPost: waiter.id)
+            w.hiddenWaiter = waiter.id
+            // VX-1064: a hidden PLAIN book holds the note that waits at the owned book.
+            let plainHolder = try ops.createReading(name: "Plain holder", kind: .book)
+            _ = try ops.addPostToReading(w.claimWaiter, to: plainHolder.id)
+            // And the lost tag, renamed since, worn by a hidden note alone.
+            try ops.renameTag(w.errand, newName: "zebra-errand")
+            _ = try ops.applyTag(w.errand, toPost: waiter.id)
             let twin = try ops.createReading(name: "Traveler", kind: .book, wingId: w.studio)
             _ = try ops.setBookPrivate(twin.id, true)
             // A hidden note in the Fenced book, fenced by a hidden PRIVATE book
@@ -546,6 +606,24 @@ struct MCPTwoStoreCatalogServerTests {
             try ops.deleteTag(hike.id, removing: .empty)
             w.hiddenDeadTag = hike.id
             w.atticTopic = atticTopic.id
+            // VX-1065: stars on hidden things — a Private member of the shared
+            // book, the secret note, an ungranted book and a Private one.
+            for target in [
+                StarTarget.post(w.privateShared), .post(w.secretNote), .reading(w.vault), .reading(w.diary),
+            ] {
+                try ops.setStarred(target, starred: true)
+            }
+            // VX-146: references beside hidden notes — the secret note, and a
+            // Private member of the shared book.
+            for note in [w.secretNote, w.privateShared] {
+                _ = try ops.addReference(to: note, kind: .url, name: "zebra.example", url: "https://zebra.example")
+            }
+            // VX-148: a deleted comment on the secret note.
+            let secretGone = try ops.addBlockComment(to: w.secretBlock, text: "zebra, taken back")
+            try ops.deleteBlockComment(secretGone.id)
+            // VX-1065: a hidden note's take locked, and a hidden note sealed.
+            try ops.lockVariant(w.secretTake)
+            try ops.lockPost(w.atticNote)
         }
     }
 
@@ -570,6 +648,12 @@ struct MCPTwoStoreCatalogServerTests {
         }
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.loose))
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.empty))
+        _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.guarded))
+        // VX-1064: read on the owned book, and on the notes that wait there.
+        _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.claimBook))
+        for note in [w.claimWaiter, w.errandWaiter] {
+            _ = try h.operations.grantMCPAccess(client, spec(.read, .note, note))
+        }
         // VX-977: write new — and only write new — on the pair.
         for note in [w.rungOne, w.rungTwo] { _ = try h.operations.grantMCPAccess(client, spec(.writeNew, .note, note)) }
         return connection
@@ -745,5 +829,6 @@ extension CatalogWorld {
         trashedAtticBook = a.trashedAtticBook; trashedJournal = a.trashedJournal
         deadHiddenChapter = a.deadHiddenChapter
         hiddenDeadTag = a.hiddenDeadTag; atticTopic = a.atticTopic
+        hiddenWaiter = a.hiddenWaiter
     }
 }

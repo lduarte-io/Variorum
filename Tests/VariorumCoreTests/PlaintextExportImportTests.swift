@@ -202,12 +202,12 @@ struct PlaintextExportImportTests {
     // heard of) still refuses. The old two-arm `anExportOfAnotherBuildsSchemaRefuses` split: its earlier-build arm FLIPPED
     // DELIBERATELY into pin 1, its newer arm kept as pin 3.
 
-    /// `identifiers` struck from the export's `grdb_migrations`, the physical schema untouched — for the last identifier
-    /// (`v1_32`, one local-only table the export drops) exactly the file the build before it wrote; for deeper strikes, the
-    /// gate's own arithmetic (the reader's tolerance of older physical schemas is the VX-502 record's D-A2 verification,
-    /// not these pins'). The identifiers must be KNOWN and DISTINCT (an unknown one's DELETE would take nothing and still
-    /// leave the set-equality true), and the remaining set is checked to be the known set minus them, so a pin can never
-    /// pass on a delete that took nothing.
+    /// `identifiers` struck from the export's `grdb_migrations`, the physical schema untouched — for a last migration that
+    /// adds only a local-only table, which the export drops, exactly the file the build before it wrote; for any other
+    /// strike, the gate's own arithmetic (the reader's tolerance of an older physical schema is
+    /// `anExportOfTheOldestExportEraStillReadsWhole`'s, not these pins'). The identifiers must be KNOWN and DISTINCT
+    /// (an unknown one's DELETE would take nothing and still leave the set-equality true), and the remaining set is
+    /// checked to be the known set minus them, so a pin can never pass on a delete that took nothing.
     static func forgetMigrations(_ identifiers: [String], in url: URL) throws {
         #expect(Set(identifiers).isSubset(of: Set(AppDatabase.migrator.migrations))
             && Set(identifiers).count == identifiers.count, "known, distinct identifiers")
@@ -223,9 +223,8 @@ struct PlaintextExportImportTests {
     }
 
     /// VX-502 PIN 1 — THE F6 SCENE (red on the pre-fix tree): an export whose `grdb_migrations` lacks this build's LAST
-    /// identifier (today `v1_32_sync_pull_stage` — a local-only table the export drops anyway: exactly the shape of every
-    /// export 0.10 (9093) wrote) READS WHOLE — the very plan the unaltered file gives — and imports. The pre-fix gate
-    /// (`applied == known`) threw `schemaNotCurrent(newer: false)` here.
+    /// identifier (as every export the build before it wrote lacks it) READS WHOLE — the very plan the unaltered file
+    /// gives — and imports. The pre-fix gate (`applied == known`) threw `schemaNotCurrent(newer: false)` here.
     @Test func anExportMissingThisBuildsLastMigrationReadsWholeAndImports() throws {
         let source = try Self.source()
         defer { try? FileManager.default.removeItem(at: source.url.deletingLastPathComponent()) }

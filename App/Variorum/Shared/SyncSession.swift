@@ -40,6 +40,9 @@ import Foundation
 import GRDB // AsyncValueObservation iteration (member import visibility)
 import Network // VX-544: the reachability trigger's path monitor
 import Observation
+#if DEBUG
+import os // the echo check's one log line (`configure`)
+#endif
 import VariorumCore
 
 /// **VX-510 D-A1 — what an account act's first round came to** (`SyncSession.roundNow`, through
@@ -189,6 +192,24 @@ final class SyncSession {
             await old.awaitIdle()
         }
 
+        // THE ECHO CHECK (`EchoCheckHook`), Debug builds only: one log line per download saved — how many of this
+        // device's own rows came back and how many of each table (a reading of 0 differed says nothing about a table
+        // that was not compared), how many differed from the row held, and for those the table and the column names,
+        // never a value. A Release build wires none, and the engine then compares nothing.
+        #if DEBUG
+        let echoCheck: EchoCheckHook? = EchoCheckHook { echoes in
+            let tally = Dictionary(grouping: echoes) { $0.table }.sorted { $0.key < $1.key }
+                .map { "\($0.key) \($0.value.count)" }.joined(separator: ", ")
+            let compared = tally.isEmpty ? "" : " (\(tally))"
+            let differing = echoes.filter { !$0.differingColumns.isEmpty }
+            let named = differing.map { " · \($0.table): \($0.differingColumns.joined(separator: ", "))" }.joined()
+            Logger(subsystem: "io.lduarte.Variorum", category: "sync").notice(
+                "\(echoes.count, privacy: .public) echoes compared\(compared, privacy: .public), \(differing.count, privacy: .public) differed\(named, privacy: .public)")
+        }
+        #else
+        let echoCheck: EchoCheckHook? = nil
+        #endif
+
         // Phase 13j (batch 6b): the purge janitor rides the scheduler —
         // wired exactly when the transport carries the purge surface
         // (`SupabaseTransport` does; test wrappers don't, so their worlds
@@ -209,7 +230,7 @@ final class SyncSession {
             transport: transport, keyProvider: keyProvider,
             sampleLibraryFacts: SampleLibrarySeeder.allDedupeFacts(),
             furnitureFacts: furnitureFacts ?? SampleLibrarySeeder.furnitureDedupeFacts(),
-            accountBinding: accountBinding)
+            accountBinding: accountBinding, echoCheck: echoCheck)
         // The engine and the janitor are composed on this ONE transport object, and must stay so: a
         // round's challenge signer is built on the engine's transport and its nonces are spent on the
         // janitor's calls, so a second transport would present one server's nonces to another

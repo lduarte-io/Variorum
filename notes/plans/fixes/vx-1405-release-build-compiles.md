@@ -16,7 +16,7 @@
 
 **The review.** One round, Opus, cold: no blocker, no major, three minor and three nits, all about the record; no code change asked (THE LADDER).
 
-**Open.** `OneSyncKeysLeafCompositionTests`, the one source-walking suite the hosted leg missed, runs with the release's next hosted leg; the fix cannot turn it red (THE LADDER, finding 2). The gap that let this through is VX-1406 (no gate builds Release). The tidy-up of the marker's two guards is VX-1408. The Release compile of the MERGED tree is the release build itself, recorded in `notes/plans/fixes/vx-1259-release-17-ready.md`.
+**Open.** Nothing of the fix's own. `OneSyncKeysLeafCompositionTests`, the one source-walking suite the hosted leg missed (THE LADDER, finding 2), ran with the release's first-run tests on the merged tree `a5b970bd1`: "✔ Test run with 12 tests in 2 suites passed after 42.051 seconds." The Release compile of the merged tree is the release build itself, which passed: 1.7 (17175), "VERDICT: PASS — 58 of 58 checks". The gap that let this through is VX-1406 (no gate builds Release). The tidy-up of the marker's two guards is VX-1408. Both are recorded in `notes/plans/fixes/vx-1259-release-17-ready.md`, THE RELEASE.
 
 ## LIVE STATUS
 

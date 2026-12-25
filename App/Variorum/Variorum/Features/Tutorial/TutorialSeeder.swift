@@ -2504,11 +2504,17 @@ enum TutorialSeeder {
             // act a card names is a tool at that rung (pinned against the catalog).
             // Read also PROPOSES notes to a book (`propose_notes_to_book`, a
             // read-rung act — VX-811), each waiting at the book's Arrivals for her
-            // Add or Dismiss — never seated by the AI.
+            // Add or Dismiss — never seated by the AI. What it reads beside the text
+            // is said here too, always of the notes it can read: a grant on a book
+            // alone reaches none of the notes that only wait there.
             "Each grant says how much a client may do, in four steps, each "
             + "including the ones before it. Read: it can read and search what you "
             + "shared, and propose notes to a book, where they wait at its Arrivals "
-            + "for you to add or dismiss. Suggest: it can add new takes and comments beside your text, "
+            + "for you to add or dismiss. It can also see what is starred, locked or "
+            + "sealed, read a note's deleted comments and the names and links of its "
+            + "references (never a file itself), and list the tags on your shared notes "
+            + "and which of those notes wait at a book's Arrivals. "
+            + "Suggest: it can add new takes and comments beside your text, "
             + "one at a time or many at once, and save a lens; it can't change a "
             + "word you wrote.",
 

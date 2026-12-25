@@ -615,19 +615,23 @@ extension SyncEngine {
 
         var resolved = row
         let stamp = nowStamp()
-        // B1 (design §5): the batch already says the rival is dead — its
-        // tombstone arrives in this download at a version above the local
-        // row's, so it will land or merge here, never be skipped as this
-        // device's own echo. The fold does not rank: the incoming row lands
-        // live and the rival is written retired into it with NO outbox row —
-        // a provisional state the rival's own arriving row overwrites, in
-        // this transaction or after a stall. (K could otherwise keep the
-        // rival, retiring the path's only live tag into one about to arrive
-        // dead: a fold made by an earlier build kept the smaller id.) The
-        // one repair write deliberately not enqueued. No colour rule runs for
-        // the rival until its own row lands: arriving retired, the settle
-        // carries its colour (her unpushed colour riding it, W5); arriving as
-        // her delete, the incoming tag is new and takes none of it.
+        // B1 (SyncSpec §7): the batch already says the rival is dead — its
+        // tombstone is in this download at a version above the local row's,
+        // so the local row will meet it, now or after a stall, and it is
+        // never skipped as this device's own echo. The fold does not rank:
+        // the incoming row lands live and the rival is written retired into
+        // it with NO outbox row, the one repair write deliberately not
+        // enqueued. (K could otherwise keep the rival, retiring the path's
+        // only live tag into one about to arrive dead: a fold made by an
+        // earlier build kept the smaller id.) The state is provisional: the
+        // rival's own arriving row overwrites it, in this transaction or
+        // after a stall, with one exception past a stall. When that row is
+        // this device's own earlier delete of a tag it has since put back,
+        // the tag is still queued, so the retirement stands as a change made
+        // since and is uploaded. No colour rule runs for the rival until its
+        // own row lands: arriving retired, the settle carries its colour (her
+        // unpushed colour riding it, W5); arriving as her delete, the
+        // incoming tag is new and takes none of it.
         if let arriving = touched.arrivingDeadTagVersions[rivalID],
            let localVersion = try Int.fetchOne(
                db, sql: "SELECT sync_version FROM tag WHERE id = ?", arguments: [rivalID]),

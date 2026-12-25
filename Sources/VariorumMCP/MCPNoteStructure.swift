@@ -20,6 +20,9 @@ import VariorumCore
 /// **What it carries besides (R-13nb-11):**
 /// - `entry_date` where the note carries one (read-only here; set at create —
 ///   R-13nb-26 (b));
+/// - `locked: true` on a take whose guard is on (the tray's takes too) and
+///   `sealed: true` on a sealed note, on a live read only (a saved version is
+///   born sealed);
 /// - `books`: the BOOKS holding the note that THIS CLIENT MAY READ, each with
 ///   the chapter it is filed under (AF-10 (f): a book the grant does not reach
 ///   keeps its name — names stay with grants; a dangling chapter pointer reads
@@ -34,7 +37,11 @@ import VariorumCore
 ///   Texts ride newest-first ACROSS the note until the answer carries
 ///   `commitTextBudget` characters of them; a commit past that says
 ///   `text_omitted: true` and is fetched by id (`commit_ids`, ≤20 per call,
-///   always with text) — a bounded answer with complete reach (AF-10 (d)).
+///   always with text) — a bounded answer with complete reach (AF-10 (d));
+/// - **`with_references`** (VX-146): her reference panel's rows (`references`),
+///   the live read's alone — a saved version holds none;
+/// - **`with_deleted_comments`** (VX-148): on each block that has some, the fold
+///   her comments panel shows under the live ones (`deleted_comments`).
 ///
 /// **Paging (VX-256):** with `page` the read is ONE keyset page of the note's
 /// placements in its own order (`(position, placement id)` on
@@ -43,9 +50,9 @@ import VariorumCore
 /// characters (the first page's carriage counted; `fitPage`), never splitting a
 /// block and always holding one, so a block larger than its page has left comes
 /// alone; every carriage ask reads for THAT page's blocks only (∝ the page,
-/// P1), the note-wide lists (`with_tray`, `with_versions`, `dangling_picks`)
-/// riding the first page, which also says `block_count`; `next_cursor` comes
-/// back only while blocks remain. Pages are NOT a snapshot (each its own
+/// P1), the note-wide lists (`with_tray`, `with_versions`, `with_references`,
+/// `dangling_picks`) riding the first page, which also says `block_count`;
+/// `next_cursor` comes back only while blocks remain. Pages are NOT a snapshot (each its own
 /// transaction — P-VX256-2). `idsOnly` answers every take's `sha256`
 /// (`MCPTextDigest`) in place of its text. With neither, the read is the whole
 /// note, each take with its text.
@@ -71,6 +78,10 @@ enum MCPNoteStructure {
         var withLenses = false
         /// The note's saved VERSIONS (Note ▸ Versions' listing).
         var withVersions = false
+        /// The note's REFERENCES (her reference panel's listing).
+        var withReferences = false
+        /// Each block's DELETED comments (her comments panel's fold).
+        var withDeletedComments = false
         /// The tray's clock (the 30-day window is "now"-relative).
         var now = Date()
         /// VX-172: read the note THROUGH this lens — each block's
@@ -146,8 +157,8 @@ enum MCPNoteStructure {
         WHERE cb.container_id = ? AND cb.deleted_at IS NULL
         """
 
-    /// The most deleted blocks, deleted takes, versions and lenses one answer
-    /// carries (each list says `truncated` past it) — ∝ the note, bounded.
+    /// The most deleted blocks, deleted takes, versions, lenses and references
+    /// one answer carries (each list says `truncated` past it) — ∝ the note, bounded.
     static let carriageCap = 200
 
     /// The characters of commit text one answer carries before later
@@ -202,7 +213,7 @@ enum MCPNoteStructure {
         for row in try Row.fetchAll(
             db,
             sql: """
-                SELECT v.id, v.block_id, v.label, v.working_text, v.status, v.parent_variant_id
+                SELECT v.id, v.block_id, v.label, v.working_text, v.status, v.locked, v.parent_variant_id
                 FROM json_each(?) j
                 JOIN variant v ON v.block_id = j.value
                 WHERE v.deleted_at IS NULL AND (v.status = 'active' OR ?)
@@ -260,6 +271,11 @@ enum MCPNoteStructure {
             arguments: [json]) {
             comments[row["block_id"], default: []].append(["comment_id": row["id"] as String, "text": row["text"] as String])
         }
+        // VX-148: her comments panel's fold — deleted, never deleted forever,
+        // newest deletion first (the panel's own predicate) — for these blocks
+        // only; a block with none is absent.
+        let deletedComments = options.withDeletedComments
+            ? try Queries.deletedBlockComments(db, blockIDs: blockIDs) : [:]
         // The unpaged read's commits, under the note-wide budget; a PAGE reads
         // its commits once its blocks are weighed (`fitPage`).
         let commitLists = page == nil && (options.withCommits || !options.commitIDs.isEmpty)
@@ -297,6 +313,9 @@ enum MCPNoteStructure {
                 if options.idsOnly { entry["sha256"] = MCPTextDigest.sha256(text) } else { entry["text"] = text }
                 if let label: String = take["label"] { entry["label"] = label }
                 if (take["status"] as String) == "archived" { entry["archived"] = true }
+                // The take's guard, while it is on (the live read's alone, as
+                // the note's `sealed` is).
+                if liveNoteID == nil, take["locked"] as Bool { entry["locked"] = true }
                 if let commitLists { entry["commits"] = commitLists[id] ?? [] }
                 if options.withLineage, let parent: String = take["parent_variant_id"] {
                     for (key, value) in parents[parent] ?? Self.beyondGrantParent { entry[key] = value }
@@ -325,6 +344,15 @@ enum MCPNoteStructure {
             var entry: [String: Any] = [
                 "block_id": blockID, "takes": entries, "comments": comments[blockID] ?? [],
             ]
+            if let deleted = deletedComments[blockID] {
+                entry["deleted_comments"] = deleted.map { comment -> [String: Any] in
+                    var said: [String: Any] = ["comment_id": comment.id, "text": comment.text]
+                    if let at = comment.deletedAt {
+                        said["deleted_at"] = DateFormatter.variorumISO8601.string(from: at)
+                    }
+                    return said
+                }
+            }
             if let shownTakeID { entry["shown_take_id"] = shownTakeID }
             if let via { entry["via"] = via }
             if let name: String = placement["name"], !name.isEmpty { entry["name"] = name }
@@ -350,10 +378,14 @@ enum MCPNoteStructure {
             let tags = try Queries.wornTags(db, noteIDs: [noteID])[noteID] ?? []
             answer["tag_ids"] = tags.map(\.id)
             answer["tags"] = tags.map(\.path)
-            // The note's word target, present only when it has one.
-            if let target = try Int.fetchOne(
-                db, sql: "SELECT word_target FROM container WHERE id = ?", arguments: [noteID]) {
-                answer["word_target"] = target
+            // The note's word target, present only when it has one, and its
+            // seal, present only while it is on — whoever sealed it, her own
+            // seal or a sealed book's. The live read's alone: a saved version
+            // is born sealed by construction, so there it would say nothing.
+            if let note = try Row.fetchOne(
+                db, sql: "SELECT word_target, locked FROM container WHERE id = ?", arguments: [noteID]) {
+                if let target: Int = note["word_target"] { answer["word_target"] = target }
+                if note["locked"] as Bool { answer["sealed"] = true }
             }
         }
         if let trayAnswer { answer["tray"] = trayAnswer }
@@ -371,6 +403,11 @@ enum MCPNoteStructure {
             let versions = try versions(db, noteID: noteID)
             answer["versions"] = versions.entries
             if versions.truncated { answer["versions_truncated"] = true }
+        }
+        if options.withReferences, firstPage {
+            let references = try references(db, noteID: noteID)
+            answer["references"] = references.entries
+            if references.truncated { answer["references_truncated"] = true }
         }
         // F-U1-1 (R-825): a lineage far side beyond the client's reach is ABSENT,
         // and the answer says the lineage is scoped in ONE fixed sentence, ALWAYS
@@ -573,6 +610,7 @@ enum MCPNoteStructure {
                     "text": take.text,
                 ]
                 if let label = take.label { entry["label"] = label }
+                if take.locked { entry["locked"] = true }
                 return entry
             },
         ]
@@ -620,6 +658,27 @@ enum MCPNoteStructure {
                 "block_count": item.blockCount,
             ]
             if let preview = item.preview { entry["preview"] = String(preview.prefix(280)) }
+            return entry
+        }
+        return (entries, all.count > carriageCap)
+    }
+
+    /// **The note's REFERENCES** (VX-146) — her reference panel's listing
+    /// (`Queries.references`: the live rows, in the panel's order), each as its
+    /// id, its kind, its name when it has one and, on a URL reference, its
+    /// address. A file reference is a permission this Mac holds, so nothing that
+    /// reaches the file crosses the wire: never the bookmark, a path or her
+    /// remembered page — and a URL reference whose address is a file's is a path
+    /// too, so its address is left out.
+    /// Capped at `carriageCap` with a truncated flag. ∝ the note's references.
+    static func references(_ db: Database, noteID: String) throws -> (entries: [[String: Any]], truncated: Bool) {
+        let all = try Queries.references(db, containerID: noteID)
+        let entries = all.prefix(carriageCap).map { reference -> [String: Any] in
+            var entry: [String: Any] = ["reference_id": reference.id, "kind": reference.kind.rawValue]
+            if let name = reference.name, !name.isEmpty { entry["name"] = name }
+            if reference.kind == .url, let url = reference.url, !url.isEmpty, !url.lowercased().hasPrefix("file:") {
+                entry["url"] = url
+            }
             return entry
         }
         return (entries, all.count > carriageCap)

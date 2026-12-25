@@ -4,19 +4,30 @@
 
 ## Your checklist
 
-*Brought level on 2026-12-24 at 02:32, while the release was under way. The release session's tab has the live state; this is where it stood.*
+*Variorum 1.7 was released on 2026-12-24: the server updated at 05:04, the installer and the update feed published at 05:19, 1.7 installed on the Pro at 05:22 and on your phone at 05:49; you opened it on both and updated your Air that morning. What is left is small, and yours.*
 
-- [x] **The 1.7 release notes, whole:** "yes on release notes".
-- [x] **The line for people with more than one device:** not added, at your word.
-- [x] **The Delete Wing confirm's sentence:** kept as built ("9. good").
-- [x] **The old-client check you added:** on test builds only, its test account may be reset, and it goes as planned; if its second half fails, the publish waits until the cause is understood.
-- [x] **Your look (VX-1286):** done, all twelve items answered. From it: VX-1404 filed, VX-1270 made Low, VX-216 added to, VX-1219 and VX-789 closed.
-- [x] **Your go for the release,** and your yes to the four steps that cannot be undone (the server update, the publish, the Pro's install, the phone's).
-- [ ] **The phone build tonight:** install 1.7 as built, with the test-coverage instrumentation every phone build has carried, or rebuild without it first. Recommended: as built, and the uninstrumented build as its own piece of work.
+- [x] **Open Variorum on the Pro.** *Done 2026-12-24: "I also opened my variorum on the pro, confirmed it synced to the air."* It is 1.7 (build 17175) and has not been opened: the first open migrates your library. A safety copy was taken first, `Backups/safety-copies/A1-20261224T122124Z-pre-1.7-install` inside the library's own folder, 129 MB, six files, each compared equal. It is the only road back to 1.6.
+- [x] **Update your Air.** *Done 2026-12-24: "i updated my air's variorum already".* It offers 1.7 by itself; until then it shows "Sync paused: the app and the server are on different schema versions" and loses nothing.
+- [ ] **One small edit on each Mac,** to see it arrive on the other. *From the Pro to the Air: seen (your words above). From the Air to the Pro: not said yet.*
+- [x] **Your phone:** the 1.7 build went on at 05:49 on 2026-12-24, over the old one, at your go. *Done: "ok phone build installed, merged, and is syncing successfully."*
 - [ ] **One press, when you next have a take panel open in Write:** the panel's own history button, with the palette closed. VX-687 stays open until you have seen it open History & Lineage.
-- [ ] **After 1.7 is installed:** Codex with your own setup, and the two phone checks still on VX-1286 (the tag-delete confirm, and the gathering page after a tag delete).
+- [ ] **At your leisure:** Codex with your own setup, and the two phone checks still on VX-1286 (the tag-delete confirm, and the gathering page after a tag delete).
+- [ ] **VX-1411, if it bothers you:** on the test builds of 1.6 and 1.7 alike, Tag Note's shortcut (⌘⇧I) shows the tag box but leaves the keyboard in the note, so a tag's name typed at once goes into the note's text. You said it does not hold 1.7. It is a Medium ticket, seen only with a test driver's key presses so far.
+- [ ] **An old Variorum 1.4 bundle is in your Trash** and macOS still lists it under the app's identity. Emptying the Trash clears it.
 
-**What you should know happened on the way.** The release's first build stopped: main did not compile in the Release configuration, because of two lines merged on Dec 14 that only test builds could compile. Nothing was notarized, published or installed. The fix is VX-1405 (four added lines, merged as PR #89), and VX-1406 is the gap behind it: no gate builds Release. You were told at the time that your yes had been given to a build thought ready.
+**What happened on the way, in four lines.** The release's first build stopped: main did not compile in the Release configuration (VX-1405, fixed and merged as PR #89; VX-1406 is the gap behind it: no gate builds Release). The upgrade check you were recommended, a 1.6 library holding unsent edits opened by 1.7, took three runs of its first half, the first two stopped by its own test driver and none by the app; it then passed whole, and after the server update its second half showed the unsent edits arriving. Every 1.6 was paused for fifteen minutes, 05:04 to 05:19. The whole account, with each run's own result line, is `notes/plans/fixes/vx-1259-release-17-ready.md`, THE RELEASE.
+
+**Tickets filed by this run:**
+
+- [ ] VX-1406 (High, Debt, Backlog): no gate builds the Release configuration, so a break there is found only by the release script.
+- [ ] VX-1400 (Medium, Debt, Backlog): land the upgrade-and-send test as a standing test.
+- [ ] VX-1404 (Medium, Bug, Backlog): dragging a note under the last note in a book's Outline does not work.
+- [ ] VX-1411 (Medium, Bug, Backlog): Tag Note's shortcut opens the tag field but the keyboard stays in the note.
+- [ ] VX-1398 (Low, Bug, Backlog): the find bar's dead-key accent after ⌘F in Takes.
+- [ ] VX-1399 (Low, Debt, Backlog): AppSpec's line about where All wings sits in the wing menu.
+- [ ] VX-1408 (Low, Debt, Backlog): the Book Panel marker's two Debug guards.
+- [ ] VX-1415 (Low, Debt, Backlog): the walks leave a backups folder per test library.
+- [x] VX-1405 (Urgent, Bug, Done): the Release build compiles again.
 
 ## What merged
 
