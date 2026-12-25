@@ -1247,7 +1247,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Required reading | DONE (00:04) |
 | 1. The instrument: the whole process's time beside the main thread's, and what the other pane holds | WRITTEN; compiling is PENDING |
 | 2. The ninth revert, `park-unspent` | NAMED below, not started |
-| 3. The two comments | not started |
+| 3. The two comments | DONE (`a899882c1`), shown comment-only |
 | 4. Three products: `clean-2`, `flip-off-2`, `park-unspent` | not started |
 
 **1. The instrument** (`WaitingPaneCostMeasurements.aKeystrokeBesideAWaitingNote`). Beside every reading of the main thread's time stands one of the process's, over the same two stretches: `CLOCK_PROCESS_CPUTIME_ID`, which counts every thread, the ended ones too (checked with a probe of a few lines: a second thread that computed 300 ms added 300.1 ms to it and 0.08 ms to the main thread's clock; a second of nothing added 0.01). A row now reads, in the same three numbers each: key · display · whole · the same stretch at rest · **every thread, whole · every thread, at rest · every thread, whole less rest** · load. The totals carry the same.
@@ -1272,6 +1272,18 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - then, ten seconds after the window is the key one again, the last wait gives up, on line 65 (the wait's own `#require`), "the editor again, with her caret in it": the detail made again is handed the parked block a second time and puts the caret at the start of the sixth block, and not where she left it, four characters into the first. This is the one that says what she would see. (Its message ends in "nil": the words are put together before the wait begins, when there is no editor. The caret it found is not in the log.)
 
 *What must stay green:* the suite's other two tests, all eight cases: no door in them names a block.
+
+**3. The two comments** (`a899882c1`, a commit of its own). `PaneVerdictTests`: "the app ships it off" is now "the app asks for every window (`ShellRouter.workspace`)". `PaneSplitTests`: the phrase "cannot co-mount" stands in the doc comment of `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler`, and the file's header says the same thing in other words, so both places are corrected: two details are mounted at once, what the app has one of is the active pane's, and one structural act at a time is the note's own latch and leans on neither. `Tools/comment-only --base HEAD~1 --tip HEAD` over the two files:
+
+    SAME        App/Variorum/VariorumTests/PaneSplitTests.swift (lines 656 → 657)
+    SAME        App/Variorum/VariorumTests/PaneVerdictTests.swift (lines 135 → 136)
+    comment-only: YES — 2 changed Swift file(s), each identical with comments stripped
+
+**Found and left alone** (reported, not built):
+
+- More comments the flip made untrue. In `PaneSplitTests`, the doc of `aDetailUnmountingUnderAFocusMigrationStillLandsItsText` ("clicking the other pane makes this one read-cheap, which unmounts its detail": now only a window that stops being the key one does that). In the app, `ShellRouter`'s docs of `park` and `spendLanding` ("the shell re-mounts it whenever the pane stops being the live one — a split's other pane taking focus", "a split's focus round trip"): the split no longer does, and the second window still does.
+- The name `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` says "mounts"; what it asks, and what stays true, is one REGISTERED detail and one handler. A name is code, so it stands.
+- The last wait of `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` can only say "nil" when it fails (part 2 above). A red there names the claim and not the caret it found.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
