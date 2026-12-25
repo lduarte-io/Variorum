@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 17:02).** Both products are BUILT for the simulator and NEITHER has been run: the measuring build (D-14) and the stand-in for the released app (D-16). The first simulator turn is placed by the stage coordinator for about 18:50 on 2026-12-24, with READY owed by about 18:35; its script is section 9, S1, its conditions D-15. The stand-in turn (S2) follows. Unit B is PROPOSED, not built (D-10 to D-12). The profile check is done. Held: what the build does at a Debug-only stop (D-10 B-2, D-11).
+- **Where it stands (2026-12-24 18:41).** Unit A is BUILT and its first simulator turn is DONE (D-17): the start of its own works with no protected file changed; the made-up library opens, survives a kill, and writes nothing to a shared keychain group; no request leaves the app; the words card was never shown again, pressed or captured. Still owed for unit A: the stand-in turn (A5; section 9, S2), and from the signed device build what a simulator cannot show. Unit B is PROPOSED, not built (D-10 to D-12). Held: what the build does at a Debug-only stop (D-10 B-2, D-11).
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1386,6 +1386,22 @@ Added to the first turn's evidence, taken after the shell is up: what the app's 
 - **R-A12 — reading the device's log in place is inside the limit.** The scan reads the log of `b-phone-measure` with the simulator's own log tool, by that device's id; nothing is copied to disk. The limit on simulator data folders (no file of any other device; this device's files only as a copy) stands for files.
 - **In the stand-in turn no step finds an app by name:** both products are named `VariorumMobile` and log under one subsystem, so log lines are picked by process id and every install, launch, end and uninstall goes by identifier.
 
+### D-17 — the first simulator turn, read by the orchestrator (2026-12-24 18:41, at `757003cac`; the lines themselves are section 9, "Turn (a), results")
+
+The turn ran on `b-phone-measure` alone, 18:29:37 to 18:40:44 by the stage claim, nine launches, no halt, the device shut down before the claim was released. Verified by the orchestrator: the device reads Shutdown and nothing is booted; the claim is released; one capture read (the shell after the second launch).
+
+- **D-1, Road A, works on a simulator.** The start in a file of its own makes a made-up library, installs the database and opens the shell with no line of the protected files changed. Road B is not needed.
+- **R-A5 SHOWN:** the second launch went from "opening" to "shell" and never showed the words card; so did the seven after it. No press, no capture, no test framework.
+- **The words: two count-only scans, 0 and 0.** The first call of the scan did not run (the builder's shell had a file-matching form switched off that the helper used): it printed no number and said the launch was not covered. The same command, unchanged, in a plain shell then printed 0, before anything else was read. **Ruled:** a scan that did not run is not a count; the turn rightly went on only after the 0. The helper no longer depends on that form; its new version has only been checked to parse.
+- **D-4 (a) SHOWN but for one thing:** the one store is `Variorum-dev/variorum.sqlite` in the app's own container; plain `sqlite3` answers "file is not a database", so it is encrypted on disk; it is opened by `AppDatabase.openStore(at:custody:)` (read from the code). NOT shown: the folder's file-protection class, which a simulator does not have.
+- **D-4 (b) SHOWN:** the build's line "the database and the owner identity are installed" stands above "root: shell"; no fault line from the app in those launches; no second store file anywhere in the container.
+- **D-4 (c) SHOWN:** a made-up note, `kill -9`, a relaunch to "shell", the note back word for word.
+- **A4 SHOWN, from a copy of this device's own keychain file:** two items, both in the app's own group, neither synchronizable, both this-device-only (the library's key and what the device remembers). Nothing in a shared group. What a device enforces is still owed from the signed build.
+- **A8 SHOWN:** the fence refused its own launch check in all nine launches; 0 other requests refused; no network socket at any of seven looks. One system line at launch ("finished with error [-1009]") is the fence refusing its own check.
+- **A6, the mark: SHOWN in part. R-A4 confirmed by the orchestrator from the capture:** a small dark plate reading "Measuring build" in the status bar strip at the trailing edge, above the page's own top row, covering nothing of the page. Its pose lines read "key window false, takes a touch false" with the keyboard up. It touches the top edge of a full-height sheet without covering anything in it. NOT shown: a touch landing under it, and one of the app's own sheets under it (both need a driver).
+- **The app's name:** on the Home Screen it reads "Measuring". NOT REACHED: the app switcher's card and the Settings list.
+- **A7 holds.**
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -1393,7 +1409,7 @@ Added to the first turn's evidence, taken after the shell is up: what the app's 
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
-| 4 | The start (D-1, Road A) built and shown on a simulator | BUILT 2026-12-24 (D-14; section 9, S0), one build, no fix. NOT yet run: evidence lines A1 to A6 and A8 wait on the first simulator turn, which is held; A7 holds |
+| 4 | The start (D-1, Road A) built and shown on a simulator | SHOWN on a simulator 2026-12-24 (D-17): A1 to A4, A7 and A8; A6 in part. Road B is not needed |
 | 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | both products BUILT 2026-12-24 (D-14, D-16); NOT yet run: the stand-in turn (section 9, S2) follows the first simulator turn |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
@@ -1413,3 +1429,4 @@ Added to the first turn's evidence, taken after the shell is up: what the app's 
 - 2026-12-24 16:24 — unit A's second writing part verified and ruled on (D-13); D-11, D-12 and the settled profile check recorded.
 - 2026-12-24 16:48 — the measuring build compiles (D-14); the build place released; the stand-in's build asked for; the first simulator turn still held.
 - 2026-12-24 17:02 — the stand-in is built (D-16); the four launch conditions recorded (D-15); the first simulator turn moved by the stage coordinator to about 18:50, READY by about 18:35.
+- 2026-12-24 18:41 — the first simulator turn done and read (D-17); the stage claim released at 18:40:44 with the device shut down.
