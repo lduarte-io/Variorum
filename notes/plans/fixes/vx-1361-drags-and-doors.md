@@ -278,6 +278,9 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 
 ## OWED AT THE CLOSE (gathered as the run goes; beyond CLAUDE.md's standing ritual)
 
+- **The ready line names what each review read (2026-12-25 02:28, the wave coordinator's condition).** The ladder's third and final round read the tree at `413b3da61` (the code of `01b5c8ebc`). Everything after it is later code: round 3's own fixes (`cedae9d65` to `a6f9a5166`, checked line by line by the orchestrator), walk 2's fix (`78c3c8b92` to `2942d00bc`) and unit 2 (`90fa2a9dd`, `1350081cc`, `6b2ed4195` and whatever the build session mends). A fresh cold review reads the late fixes before the merge; the ready line and the handoff say which commits the third round read and which only that late review read.
+- **A sentence of hers enters this branch only from a public ruling or from words she typed about the feature, quoted from the record of the sitting** (2026-12-25 02:28, after a slip: one pushed commit called a sentence of the wave's own file her words; the next commit says the run's aim in the record's own words; the history is left as it is, a rewrite being hers alone to ask for).
+
 - SurfaceContracts lines, in place with one pointer each, for whatever the run changes on the sidebar's drops, the Bookcase's drops, the Snippets zone, the status seam's import receipt and the quick-entry box; the dated entry in `notes/AppSpecRecord.md`; `Tools/canon-size`.
 - `notes/QUESTIONS.md`: ONE bundle entry for this run's PROVISIONALs, at the merge moment.
 - A residual umbrella for whatever this run files (search for an existing one first).
