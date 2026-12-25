@@ -10,8 +10,8 @@
 |---|---|---|
 | W0 | The reading; the trace; the options | DONE, **by reading** (this commit) |
 | W1 | The seam a pin needs on the old code: the page's line can be read as drawn (`BlocksAreaView.messageLine`, no longer private) | DONE (`f1ee66d8a`), not compiled yet |
-| W2 | The pins, before the fix (`SnippetsDropTests`: two pins, one guard) | WRITTEN (this commit), not compiled yet. Their questions read OFF SCREEN with no window (THE PINS), 23:52, on the built library of `4eb75e436` (the old code of this finding): **the two RED, 1 issue each, three times of three; the guard green** |
-| W3 | The fix (`SnippetsSurface.swift` · `BlocksAreaView.swift` · `ImportModel.swift`) | NOT STARTED |
+| W2 | The pins, before the fix (`SnippetsDropTests`: two pins, one guard) | WRITTEN (`2276b5d53`), not compiled yet. Their questions read OFF SCREEN with no window (THE PINS), 23:52, on the built library of `4eb75e436` (the old code of this finding): **the two RED, 1 issue each, three times of three; the guard green** |
+| W3 | The fix (`SnippetsSurface.swift` · `BlocksAreaView.swift` · `ImportModel.swift`) | WRITTEN (this commit), not compiled yet |
 | W4 | Canon: one sentence of SurfaceContracts, in place | NOT STARTED |
 | W5 | The checks: the left-windows scan, the standing source pins | NOT STARTED |
 | W6 | The one build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
@@ -67,6 +67,16 @@
 **O-1361-5.** The drop is a `DropDelegate`'s, so it keeps the test's scope; the snippet typed after it is minted from the test's own turn; an undo mints nothing.
 
 **The off-screen reading** (a print-only program of this session, no window and no event; the page's model started as the page starts it, the drop handed to the import as the page hands it; everything else is the pins' own questions).
+
+## THE FIX AS BUILT (three product files)
+
+- **`Features/Import/ImportModel.swift`** — what a gesture came to (`Outcome`) carries the undo entry of what landed, read on the store's runner in the same turn that registered it (`UndoStack.newestEntryID` before, `entryIDs(newerThan:)` after: the road the stack documents and the MCP door uses). Nil where nothing landed. No words, no landing and no undo entry changes; the sidebar does not read it.
+- **`Features/Pool/SnippetsSurface.swift`** — `say`: a refusal stands as it did; a receipt keeps its entry and starts the seam's clock (`StatusCenter.dismissAfter`, the app's one auto-dismiss number, read when it is said). `start`, which runs while the page is up, listens to the stack's finished undos and takes the receipt off when the entry undone is the receipt's own; the listener goes with the page. Whatever sets or clears the receipt ends the clock and forgets the entry, so an older drop's clock can never take a newer act's words.
+- **`Features/Pool/BlocksAreaView.swift`** — the line's rule gains one step. A card's words sit behind the page's (`PoolViewModel` keeps its own, in a file this fix may not edit), so once a drop's receipt goes by itself an older "… ⌥⌘Z puts it back …" of a card's would have come up in its place. After a drop has spoken they stay down until the next act.
+
+**What does not change:** what a drop does, its words, what it lights, one ⌥⌘Z entry a drop; every other act's words on that line; the sidebar's import; the seam. ⇧⌥⌘Z brings the snippet back and says "Redid: Import" on the seam; the line stays empty.
+
+**A receipt that names a skip beside what landed** ("Added to ‹group›. Skipped: a.png (not plain text).") passes whole, as the sidebar's does (P-1361-B2-3): it is one receipt. Alternative, not built: the Skipped half stands.
 
 ## FOR THE ORCHESTRATOR
 

@@ -51,6 +51,10 @@ final class ImportModel {
     struct Outcome: Equatable, Sendable {
         let words: String
         let refusing: Bool
+        /// The undo entry of what landed: its token on the session's
+        /// `UndoStack`, for a door whose words must go when that entry is
+        /// undone. Nil where nothing landed.
+        var undoEntry: Int?
     }
 
     /// Plain-prose files only — the pipeline treats contents verbatim
@@ -106,12 +110,14 @@ final class ImportModel {
         var skipped = loaded.skipped
         var refusal: String?
         var imported = 0
+        var undoEntry: Int?
         if !pieces.isEmpty {
             let stack = session.undoStack
             let wing = session.wing.currentID  // 13i-d U5: this library's
             do {
-                let outcome: (imported: Int, skipped: [String], refused: [any Error]) =
+                let outcome: (imported: Int, skipped: [String], refused: [any Error], entry: Int?) =
                     try await session.runner.run { ops in
+                        let before = stack.newestEntryID
                         var count = 0
                         var skips: [String] = []
                         var refused: [any Error] = []
@@ -136,9 +142,10 @@ final class ImportModel {
                                 }
                             }
                         }
-                        return (count, skips, refused)
+                        return (count, skips, refused, stack.entryIDs(newerThan: before).last)
                     }
                 imported = outcome.imported
+                undoEntry = outcome.entry
                 skipped.append(contentsOf: outcome.skipped)
                 // Dropped text that is all the gesture brought says its refusal
                 // as the whole line; beside anything else it is one of the
@@ -162,7 +169,7 @@ final class ImportModel {
         lastReport = report
         lastReportIsRefusal = nothingLanded
         if let refusal { return Outcome(words: refusal, refusing: true) }
-        return report.map { Outcome(words: $0, refusing: nothingLanded) }
+        return report.map { Outcome(words: $0, refusing: nothingLanded, undoEntry: undoEntry) }
     }
 
     /// The drop entry point: file URLs and plain text, the declared types.

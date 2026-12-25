@@ -284,13 +284,35 @@ final class SnippetsAreaModel {
     private(set) var lastError: String?
     /// A success's own words — never rendered in the error slot (the
     /// ledger row 6 split, as everywhere).
-    private(set) var receipt: String?
+    private(set) var receipt: String? {
+        didSet {
+            // Whatever is said next, or nothing, ends what the last words
+            // were waiting for.
+            receiptEntry = nil
+            receiptClock?.cancel()
+            receiptClock = nil
+        }
+    }
+    /// A drop's receipt goes by itself: with its undo entry, or on the clock.
+    @ObservationIgnored private var receiptEntry: Int?
+    @ObservationIgnored private var receiptClock: Task<Void, Never>?
+    /// The page spoke last, for a drop: once those words have gone the line is
+    /// empty, and a card's older ones do not come back up under it.
+    private(set) var dropSpokeLast = false
 
     init(session: AppSession) {
         self.session = session
     }
 
     func start() async {
+        // While the page is up it hears every undo, whichever window or door
+        // it came from.
+        let stack = session.undoStack
+        let listening = stack.addWalkObserver { [weak self] walk in
+            guard walk.direction == .undo else { return }
+            Task { @MainActor [weak self] in self?.undid(walk.entryID) }
+        }
+        defer { stack.removeWalkObserver(listening) }
         do {
             for try await value in session.database.observeAllPoolItems() {
                 items = value
@@ -468,10 +490,31 @@ final class SnippetsAreaModel {
         (try? await session.database.read { try Queries.allTags($0) }) ?? []
     }
 
-    /// What was dropped on the page came to, said where its other acts are.
+    /// What was dropped on the page came to, said where its other acts are. A
+    /// refusal stands until the next act. What landed passes as a receipt does
+    /// on the status seam, on the seam's clock, and goes at once when the drop
+    /// is undone, since it is then no longer so (PROVISIONAL P-1361-W1-1,
+    /// `notes/plans/vx-1361/walk-1-snippets-line.md`).
     func say(_ outcome: ImportModel.Outcome) {
         clear()
-        if outcome.refusing { lastError = outcome.words } else { receipt = outcome.words }
+        dropSpokeLast = true
+        guard !outcome.refusing else {
+            lastError = outcome.words
+            return
+        }
+        receipt = outcome.words
+        receiptEntry = outcome.undoEntry
+        receiptClock = Task { [weak self, after = session.status.dismissAfter] in
+            try? await Task.sleep(for: after)
+            guard !Task.isCancelled else { return }
+            self?.receipt = nil
+        }
+    }
+
+    /// An undo ran `entry`. Whether it changed anything or found it already
+    /// gone, what that entry landed is not there.
+    private func undid(_ entry: Int) {
+        if receiptEntry == entry { receipt = nil }
     }
 
     /// The last act's words go: another act begins, here or on a card (whose
@@ -479,5 +522,6 @@ final class SnippetsAreaModel {
     func clear() {
         lastError = nil
         receipt = nil
+        dropSpokeLast = false
     }
 }
