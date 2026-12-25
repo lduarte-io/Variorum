@@ -48,7 +48,9 @@ final class WorkspaceModel {
     private(set) var focusedPane: PaneID = .primary
     /// Whether a pane that is not the focused one keeps its own surface while
     /// it waits (`PaneMount.Kind.waiting`) or draws the read tier. One input of
-    /// the one mount rule, held here because it is the window's.
+    /// the one mount rule, held here because it is the window's: every window's
+    /// router turns it on (`ShellRouter.workspace`), and a workspace nobody
+    /// asked draws the read tier.
     var keepsWaitingSurfaces = false
 
     /// What `pane` mounts in this workspace: the ONE verdict, with the window's
@@ -498,7 +500,7 @@ final class WorkspaceModel {
     /// `select`'s `takingFocus`). Each pane leaves the tombstone IN PLACE, and
     /// the focused pane stays focused. A client deleting the note in the pane
     /// she is not typing in, or her own Delete aimed from one pane at the note
-    /// in the other, no longer moves her caret's pane to the read tier.
+    /// in the other, never stops her caret's pane from being the live one.
     @discardableResult
     func notesDeleted(_ ids: [String]) -> Bool {
         let gone = Set(ids)

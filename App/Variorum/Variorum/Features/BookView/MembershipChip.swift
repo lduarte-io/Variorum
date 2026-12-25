@@ -38,6 +38,7 @@ struct MembershipChip: View {
 
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.paneMount) private var paneMount
     @State private var ownMembership = NoteMembershipModel()
     @State private var addableBooks: [Reading] = []
     /// R98 (batch 10): unlocked SMART books join the add list — adding
@@ -90,7 +91,7 @@ struct MembershipChip: View {
         } label: {
             Text(tokens.chromeLabel(label))
                 .font(tokens.small)
-                .foregroundStyle(books.count > 1 ? tokens.accent : tokens.muted)
+                .foregroundStyle(books.count > 1 ? tokens.headerAccent(paneMount) : tokens.muted)
                 // Row 80b (the correction round, batch G): on a masthead too
                 // narrow for the chip's whole path the chip ELLIPSIZES at
                 // its tail rather than pushing the tag cluster (P-8: a chrome

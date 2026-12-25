@@ -191,6 +191,11 @@ private struct TourAnchorModifier: ViewModifier {
     @Environment(TourSpotlight.self) private var spotlight: TourSpotlight?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.paneMount) private var paneMount
+
+    /// What this door answers to now. Two panes side by side can draw the same
+    /// control, and a step points at ONE: a waiting pane's answers to nothing.
+    private var stands: Tour.Anchor? { paneMount == .waiting ? nil : anchor }
 
     /// Which spotlight this door registered with, and as which anchor (a
     /// restarted tour is a new spotlight; the old one is gone with its
@@ -206,16 +211,16 @@ private struct TourAnchorModifier: ViewModifier {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
     }
 
-    private var lit: Bool { anchor.map { spotlight?.isLit($0) ?? false } ?? false }
+    private var lit: Bool { stands.map { spotlight?.isLit($0) ?? false } ?? false }
 
     func body(content: Content) -> some View {
         content
             .overlay {
                 ZStack {
-                    if lit, let spotlight, let anchor {
+                    if lit, let spotlight, let stands {
                         TourRing(tokens: tokens, cornerRadius: cornerRadius, outset: outset)
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                frame in spotlight.report(frame, for: anchor)
+                                frame in spotlight.report(frame, for: stands)
                             }
                             .transition(.opacity)
                     }
@@ -234,17 +239,18 @@ private struct TourAnchorModifier: ViewModifier {
                 unregister()
                 register()
             }
-            .onChange(of: anchor) { _, _ in
-                // The door now names another anchor (or none).
+            .onChange(of: stands) { _, _ in
+                // The door now names another anchor (or none), or its pane
+                // has started or stopped waiting.
                 unregister()
                 register()
             }
     }
 
     private func register() {
-        guard let spotlight, let anchor, registered == nil else { return }
-        spotlight.arrive(anchor)
-        registered = Registration(spotlight: ObjectIdentifier(spotlight), anchor: anchor)
+        guard let spotlight, let stands, registered == nil else { return }
+        spotlight.arrive(stands)
+        registered = Registration(spotlight: ObjectIdentifier(spotlight), anchor: stands)
     }
 
     private func unregister() {

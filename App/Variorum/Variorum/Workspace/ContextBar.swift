@@ -117,6 +117,7 @@ struct ContextBar: View {
     ]
 
     @State private var listingBooks = false
+    @Environment(\.paneMount) private var paneMount
 
     /// The doors this bar renders, in her screenshot's order — and the
     /// literal thing the body iterates, so "the row never changes" is a
@@ -203,7 +204,7 @@ struct ContextBar: View {
     ) -> some View {
         content()
             .font(tokens.small)
-            .foregroundStyle(enabled ? tokens.accent : tokens.faint)
+            .foregroundStyle(enabled ? tokens.headerAccent(paneMount) : tokens.faint)
             .frame(minWidth: 15)
             .padding(.vertical, 2)
             .padding(.horizontal, 3)

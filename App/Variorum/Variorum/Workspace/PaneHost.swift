@@ -13,8 +13,10 @@
 //    <book>" — for the same reason, and 13k K11 made both, plus the tag
 //    door and a real forward door, one constant icon row), and —
 //    when the pane draws the read tier — a quiet name line, because a pane
-//    holding its own surface brings its own masthead and one that does not
-//    would otherwise be anonymous.
+//    holding its own surface brings its own header and one that does not
+//    would otherwise be anonymous. The panes of a split keep their surfaces,
+//    so the line stands only in a window that is not the key one, and which
+//    pane is the active one is the header's ink to say (`PaneHeaderInk`).
 //  - **Per window** (and therefore not here): the sidebar, the status
 //    toast, the ⌘K palette.
 //
@@ -40,8 +42,7 @@ struct PaneHost<Content: View>: View {
     /// (`PaneMount.liveCount`).
     let mount: PaneMount.Kind
     /// Whether a split exists at all — with one pane there is nothing to
-    /// signal, so the name line stays away and the chrome reads as it did
-    /// before the split existed.
+    /// signal, so no pane watches for a press and no name line stands.
     let split: Bool
     let onBack: () -> Void
     /// 13k K11: the → is a real forward door now — ⌥⌘]'s face (R4-1
@@ -198,7 +199,8 @@ struct PaneHost<Content: View>: View {
         books = BookChooserOrder.ordered(found, recentlyVisited: workspace.recentBookIDs)
     }
 
-    /// The quiet name line an unfocused pane wears in place of a masthead.
+    /// The quiet name line a pane that draws the read tier wears in place of a
+    /// masthead.
     /// `lineLimit(1)` on the name is P-8's chrome rule (the b6dae25 class:
     /// an unlimited `fixedSize` text in chrome inflates the window's
     /// min-height probe).

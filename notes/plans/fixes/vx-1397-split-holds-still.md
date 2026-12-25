@@ -1110,11 +1110,11 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 |---|---|
 | Required reading | DONE (2026-12-24, 22:22) |
 | Item 6, row 30: a held board takes no drop | BUILT (compiles, 22:31), its pins written: `WaitingBoardDropTests`. Not run. Red on the old code: PENDING |
-| Item 1: the flip | NOT STARTED. Settled: the window's router turns it on (`ShellRouter`), and `WorkspaceModel`'s own default stays off, so `PaneVerdictTests.whetherPanesWaitIsEachWorkspacesOwn` stands unedited |
-| Items 2 and 3: one header, the sign | NOT STARTED |
-| Item 4 and row 29: a press wakes the pane before it does anything | NOT STARTED |
+| Item 1: the flip | BUILT (compiles, 22:31), its pins are batch 0's nine. Not run. As built: the window's router turns it on (`ShellRouter`), and `WorkspaceModel`'s own default stays off, so `PaneVerdictTests.whetherPanesWaitIsEachWorkspacesOwn` stands unedited |
+| Items 2 and 3: one header, the sign | BUILT (`Workspace/PaneHeaderInk.swift`); pin being written |
+| Item 4 and row 29: a press wakes the pane before it does anything | BUILT (`Workspace/PaneFocusCatcher.swift`: either button, and the verdict delivered before the press goes on); pins being written |
 | Item 5a: the two unpinned guards | NOT STARTED |
-| Rows 31 and 32: the receipt, the tour's rings | NOT STARTED |
+| Rows 31 and 32: the receipt, the tour's rings | BUILT; pins being written |
 | The two measurements of item 6 (row 10; one press on a popover) | NOT STARTED |
 | The typing-cost instrument, with the five SwiftUI lines | NOT STARTED |
 | The name line's pins | to be brought to the architect only if one cannot stand |

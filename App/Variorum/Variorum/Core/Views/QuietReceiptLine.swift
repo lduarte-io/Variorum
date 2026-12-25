@@ -65,12 +65,16 @@ struct QuietReceiptLine: View {
     /// claim). (The Bookcase's ⌘J · ⌘N hint asks for none: it yields while
     /// the line speaks — VX-409.)
     var separated = false
+    /// Two notes side by side draw two bars, and a receipt is the app's
+    /// sentence about ONE act: only the active pane's bar says it (`false`
+    /// where the note's pane waits). The slot stays, asking for nothing.
+    var speaks = true
 
     var body: some View {
         // VX-676: the line shows a quiet receipt while one speaks, else a
         // STANDING offer once its toast is gone (`StatusCenter.lineItem` — the
         // one rule; the AI's ask to show her something holds here).
-        let item = status.lineItem
+        let item = speaks ? status.lineItem : nil
         HStack(spacing: 6) {
             Text(item?.text ?? "")
                 .font(tokens.small)

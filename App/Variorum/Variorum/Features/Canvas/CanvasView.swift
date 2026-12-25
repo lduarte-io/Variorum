@@ -1104,6 +1104,7 @@ struct PoolDetailView: View {
     static let sideColumnWidthKey = "scrapsSideColumnWidth"
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.paneMount) private var paneMount
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
     }
@@ -1133,6 +1134,7 @@ struct PoolDetailView: View {
                     withAnimation(PostDetailView.panelAnimation) { trayShown.toggle() }
                 }
                 .labelStyle(.iconOnly)
+                .foregroundStyle(tokens.headerInk(paneMount))
                 .help("What this scraps area has set aside: blocks it archived, "
                     + "and everything of its own on the \(TrashWindow.days)-day clock")
             }

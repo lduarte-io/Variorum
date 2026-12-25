@@ -824,6 +824,7 @@ struct PostDetailView: View {
         /// the field opens; nil on a titled note.
         @State private var offer: String?
         @FocusState private var fieldFocused: Bool
+        @Environment(\.paneMount) private var paneMount
         #if DEBUG
         /// This title's own name in the DEBUG oracle (18k UNIT C4): it owns
         /// the title door and the shown words, and takes them with it.
@@ -998,7 +999,8 @@ struct PostDetailView: View {
                 } else {
                     Text(displayed)
                         .font(tokens.title)
-                        .foregroundStyle(title.isEmpty ? tokens.muted : tokens.ink)
+                        .foregroundStyle(title.isEmpty
+                            ? tokens.headerStandIn(paneMount) : tokens.headerInk(paneMount))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         #if DEBUG

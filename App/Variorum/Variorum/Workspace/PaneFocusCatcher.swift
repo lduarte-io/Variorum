@@ -44,13 +44,25 @@
 //  ordinary one-pane window carries no monitor at all. The decision itself
 //  is pure (`PaneFocusClick`) and pinned as arithmetic; the view is the wire.
 //
+//  ── THE PANE IS THE ACTIVE ONE BEFORE THE PRESS DOES ANYTHING ────────────
+//  Either button wakes it: a right press opens a menu, and every menu acts on
+//  the note it was opened over (P-1397-5, PROVISIONAL). And the verdict is
+//  DELIVERED before the event goes on, not only asked for: AppKit asks a view
+//  for its menu inside the very dispatch of the press, before SwiftUI would
+//  have told anyone below that their pane is live, so a menu would open with
+//  the rows of a page that waits. SwiftUI marks its hosting view as needing
+//  layout the moment the model changes, and a layout asked for here runs that
+//  update (measured on macOS 27.0.1: `window.layoutIfNeeded()` and the hosting
+//  view's own `layoutSubtreeIfNeeded()` deliver it, `displayIfNeeded()` does
+//  not — `notes/plans/vx-1397/probes/u1b-verdict-probe.swift.txt`).
+//
 
 import AppKit
 import SwiftUI
 
 // MARK: - The decision (pure)
 
-/// Whether a left mouse-down belongs to this pane. Deliberately total and
+/// Whether a press belongs to this pane. Deliberately total and
 /// side-free — "left" and "right" appear nowhere; a pane is a rectangle in a
 /// window, which is what keeps this honest under the free-tiling rider.
 nonisolated enum PaneFocusClick {
@@ -72,6 +84,9 @@ nonisolated enum PaneFocusClick {
 @MainActor
 final class PaneFocusCatcherView: NSView {
     var onFocus: (() -> Void)?
+
+    /// The presses that make a pane the active one.
+    static let presses: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
 
     /// Installed only while the pane is unfocused in a split.
     var active = false {
@@ -124,11 +139,13 @@ final class PaneFocusCatcherView: NSView {
         else { return }
         focusRequests += 1
         onFocus?()
+        // The press goes on to a pane that already knows it is the live one.
+        window.layoutIfNeeded()
     }
 
     private func install() {
         guard monitor == nil, window != nil else { return }
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) {
+        monitor = NSEvent.addLocalMonitorForEvents(matching: Self.presses) {
             [weak self] event in
             MainActor.assumeIsolated { self?.handleLocalMouseDown(event) }
             // Untouched: the click goes on to do whatever it was going to do.

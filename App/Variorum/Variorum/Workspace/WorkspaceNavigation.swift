@@ -69,7 +69,8 @@ nonisolated enum PaneMount {
         /// Another pane of the key window: its own surface stays mounted,
         /// holds none of them and takes no edit.
         case waiting
-        /// Renders read-cheap — no authority, no handler, no live editor.
+        /// Renders read-cheap — no authority, no handler, no live editor. Every
+        /// pane of a window that is not the key one.
         case readCheap
 
         var isLive: Bool { self == .live }
@@ -639,16 +640,17 @@ nonisolated enum WorkspaceNaming {
     /// Act 10 correction round, batch A (row 2).
     static let toggleSidebarVerb = "Toggle Sidebar"
 
-    // MARK: - The unfocused pane's own line (13g L5 — WT-5)
+    // MARK: - The line of a pane that draws the read tier (13g L5 — WT-5)
 
-    /// What an UNFOCUSED pane calls itself. Her report: *"it's a bit
+    /// What a pane that draws the read tier calls itself (a pane of a split
+    /// whose window is not the key one; a waiting pane keeps its own surface
+    /// and says its mode by being in it). Her report: *"it's a bit
     /// confusing to see it return to read ? or write ? mode when you click
     /// away from it, if you were just in takes."*
     ///
-    /// A pane that loses liveness renders read-cheap, and read-cheap looks
-    /// like Write — so a pane she left in Takes read as a pane that had
-    /// silently changed mode. It had not: the mode is remembered per note
-    /// and comes straight back when the pane goes live again. This line is
+    /// The read tier looks like Write — so a pane she left in Takes read as a
+    /// pane that had silently changed mode. It had not: the mode is remembered
+    /// per note and comes straight back with the pane's surface. This line is
     /// that fact, SAID: the pane names the mode it is holding, so the change
     /// on screen reads as "showing quietly" instead of "reset".
     ///

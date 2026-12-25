@@ -61,8 +61,14 @@ final class ShellRouter {
     /// toolbar door and View ▸ Toggle Sidebar (⌃⌘S) alike.
     var sidebarShown = true
 
-    /// 13f batch 3: the window's open notes + per-pane back/forward.
-    let workspace = WorkspaceModel()
+    /// 13f batch 3: the window's open notes + per-pane back/forward. In a
+    /// window's split the pane beside the active one keeps the surface it holds
+    /// (`PaneMount.Kind.waiting`), so a change of pane moves nothing.
+    let workspace: WorkspaceModel = {
+        let workspace = WorkspaceModel()
+        workspace.keepsWaitingSurfaces = true
+        return workspace
+    }()
 
     /// **A book's CHAPTER landing** (13n-b U4 — `show_in_app`'s book target
     /// and a receipt's "Open ›" on a chapter; AF-11 F-3): the book named

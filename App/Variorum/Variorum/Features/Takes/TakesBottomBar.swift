@@ -44,6 +44,7 @@ struct TakesBottomBar: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.paneMount) private var paneMount
 
     /// The registry ids this bar renders (walk-asserted with CommitBar's
     /// against the bottomBar door set).
@@ -368,7 +369,8 @@ struct TakesBottomBar: View {
 
     /// 18i: the ONE quiet slot this bar composes, reading the ONE centre.
     private var quietReceipt: some View {
-        QuietReceiptLine(status: model.session.status, tokens: tokens)
+        QuietReceiptLine(
+            status: model.session.status, tokens: tokens, speaks: paneMount != .waiting)
     }
 
     /// Take context + take acts (the block menu, + take, commit, history).

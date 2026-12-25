@@ -617,9 +617,11 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     }
 
     /// This editor's pane waits (`EditorPaneClaims`): the page is shown and
-    /// takes nothing, so a drag over it is refused where the pointer is and a
-    /// right-click offers what a page to read offers. (Not `isEditable`: a
-    /// SEALED note is not editable either, and its drop speaks its refusal.)
+    /// takes nothing, so a drag over it is refused where the pointer is. (Not
+    /// `isEditable`: a SEALED note is not editable either, and its drop speaks
+    /// its refusal.) A right press makes the pane the active one before the
+    /// menu is asked for (`PaneFocusCatcherView`); a menu asked for without a
+    /// press — an accessibility client's — offers what a page to read offers.
     var isWaiting = false
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {

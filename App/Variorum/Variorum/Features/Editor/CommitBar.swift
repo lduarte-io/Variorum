@@ -115,6 +115,7 @@ struct CommitBar: View {
     // are PROMINENT (the terminal mockup's liked idiom).
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.paneMount) private var paneMount
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -622,7 +623,8 @@ struct CommitBar: View {
     /// 18i: the ONE quiet slot this bar composes (both arrangements read
     /// it), reading the ONE centre — no per-bar copy, no second setting read.
     private var quietReceipt: some View {
-        QuietReceiptLine(status: model.session.status, tokens: tokens)
+        QuietReceiptLine(
+            status: model.session.status, tokens: tokens, speaks: paneMount != .waiting)
     }
 
     /// The flat row's block half: where you are, the block group, and the

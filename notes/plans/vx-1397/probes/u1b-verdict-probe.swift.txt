@@ -1,0 +1,79 @@
+// Does a change made to an @Observable model inside an event monitor reach a
+// SwiftUI subtree BEFORE the event goes on? Off screen, never shown.
+import AppKit
+import SwiftUI
+import Observation
+
+enum Kind { case live, waiting }
+private struct KindKey: EnvironmentKey { static let defaultValue = Kind.live }
+extension EnvironmentValues { var kind: Kind { get { self[KindKey.self] } set { self[KindKey.self] = newValue } } }
+
+@MainActor @Observable final class Workspace { var focused = 0 }
+@MainActor final class Log { static var lines: [String] = []; static func say(_ s: String) { lines.append(s) } }
+
+final class Text: NSTextView { var waiting = false }
+
+struct Editor: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSScrollView {
+        let s = NSTextView.scrollableTextView(); return s
+    }
+    func updateNSView(_ v: NSScrollView, context: Context) {
+        (v.documentView as? NSTextView)?.isEditable = context.environment.kind == .live
+        Log.say("updateNSView \(context.environment.kind)")
+    }
+}
+struct Follow: View {
+    @Environment(\.kind) var kind
+    let name: Int
+    var body: some View {
+        Editor().onChange(of: kind) { _, k in Log.say("onChange \(name) \(k)") }
+    }
+}
+struct Root: View {
+    let w: Workspace
+    var body: some View {
+        GeometryReader { _ in
+            HStack { ForEach(0..<2, id: \.self) { i in Follow(name: i).environment(\.kind, w.focused == i ? .live : .waiting) } }
+        }
+    }
+}
+
+@MainActor func turn(_ n: Int = 5) { for _ in 0..<n { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) } }
+
+@MainActor func measure() {
+    let w = Workspace()
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 400), styleMask: [.titled], backing: .buffered, defer: false)
+    let host = NSHostingView(rootView: Root(w: w))
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    turn()
+    func tryIt(_ what: String, _ flush: () -> Void) {
+        Log.lines = []
+        w.focused = 1 - w.focused
+        let before = Log.lines
+        let needs = host.needsLayout
+        flush()
+        print("\(what): after the write \(before) needsLayout \(needs); after the flush \(Log.lines)")
+        Log.lines = []
+        turn()
+        print("    and on later turns \(Log.lines)")
+    }
+    tryIt("nothing") {}
+    tryIt("host.layoutSubtreeIfNeeded") { host.layoutSubtreeIfNeeded() }
+    tryIt("needsLayout + layoutSubtreeIfNeeded") { host.needsLayout = true; host.layoutSubtreeIfNeeded() }
+    tryIt("window.layoutIfNeeded") { window.layoutIfNeeded() }
+    tryIt("window.displayIfNeeded") { window.displayIfNeeded() }
+    tryIt("CATransaction.flush") { CATransaction.flush() }
+    tryIt("fittingSize") { _ = host.fittingSize }
+    print("the next event asked for, with one waiting in the queue already:")
+    Log.lines = []
+    w.focused = 1 - w.focused
+    let e = NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 0, data1: 0, data2: 0)!
+    NSApp.postEvent(e, atStart: false)
+    _ = NSApp.nextEvent(matching: .any, until: .distantFuture, inMode: .eventTracking, dequeue: true)
+    print("    \(Log.lines)")
+}
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+app.finishLaunching()
+MainActor.assumeIsolated { measure() }

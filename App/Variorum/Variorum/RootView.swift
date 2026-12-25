@@ -1489,11 +1489,10 @@ struct RootView: View {
                     initialMode: router.landingMode(for: postID),
                     recentBookIDs: router.workspace.recentBookIDs)
                     // **The park is spent when it lands.** A re-mount is not
-                    // a navigation — the shell re-creates this view whenever
-                    // the pane stops being live (a split's other pane taking
-                    // focus, a second window becoming key) — so an unspent
-                    // park would re-throw her to the named block instead of
-                    // the caret she left.
+                    // a navigation — the shell re-creates this view when its
+                    // window is the key one again — so an unspent park would
+                    // re-throw her to the named block instead of the caret
+                    // she left.
                     //
                     // `.id` comes LAST in this chain (a few lines down), so it
                     // identifies the `.onAppear` written here and a new
@@ -1626,9 +1625,10 @@ struct RootView: View {
         }
     }
 
-    /// An unfocused note pane: the read tier, in its own scroll (the read
-    /// view is content-sized and never brings one — the `SpreadPage`
-    /// precedent), with its click-to-focus door pointed at this pane.
+    /// A note pane of a window that is not the key one: the read tier, in its
+    /// own scroll (the read view is content-sized and never brings one — the
+    /// `SpreadPage` precedent), with its click-to-focus door pointed at this
+    /// pane.
     ///
     /// A pane she left in TAKES keeps showing takes while it waits its turn
     /// (R5-1), as a read-only projection that owns no authority and registers
