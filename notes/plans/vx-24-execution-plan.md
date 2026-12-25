@@ -1875,9 +1875,9 @@ No file under `Sources/` and no existing test changed.
 
 - The first, at `f11280be9`, 09:42 to 09:46: "** TEST BUILD FAILED **". The app compiled; one test file did not (the first mend).
 - The second, at `9d9ccd8b6`, 09:46 to 09:50: "** TEST BUILD SUCCEEDED **", with no warning in any file of this half.
-- The last, of the final tree: PENDING.
-- **The carried page is in the built app,** beside the word list: `App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app/Contents/Resources/VariorumCore_VariorumCore.bundle/Contents/Resources/variorum-reader.html`, 34,290 bytes, SHA-256 `03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24`, the hash of ruling 9. The reserved fork does not arise. That a running app reads it from there is the hosted test `thePageReachesTheApp`.
-- The app of the final build, never launched: PENDING.
+- The last, of the final tree at `328965164` (its last source commit `034b0668b`), 10:16 to 10:18: "** TEST BUILD SUCCEEDED **". The commit after it changes this file only. These are the products the hosted list runs on.
+- **The carried page is in the built app,** in the second product and in the last, beside the word list: `App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app/Contents/Resources/VariorumCore_VariorumCore.bundle/Contents/Resources/variorum-reader.html`, 34,290 bytes, SHA-256 `03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24`, the hash of ruling 9. The reserved fork does not arise. That a running app reads it from there is the hosted test `thePageReachesTheApp`.
+- The app of the final build, never launched: `CFBundleVersion` 17676, CDHash `4a76e2d6ebb584f51eab08129eeaceb538dfd216`; its signature verifies.
 
 **The mends**
 
