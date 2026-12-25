@@ -649,6 +649,8 @@ By the old rule the topmost pane is a hidden one (B39, B31: the very readings th
 
 ## 34. The final tree — the rest of its runs, in pieces (2026-12-25, from 15:19, the claim `vx-1397` taken anew for each piece, the test app in front; `clean-4` `0b786ffc750ecdae` · `fa2ccfa6beb1335a` and the eight reverts, each product's hashes read with its claim; run by the fifth orchestrator; none of these runs is timed, and other sessions' low-priority builds may run beside them)
 
+**Who read what.** At the author's word the orchestrator's model was changed from Fable 5.2 to Opus 5.6 at xhigh effort at 15:42:42 on 2026-12-25; the seat, the claim name, the rules and the stopping point are the same. The rows that ended before 15:42:42 (`small-1`, `small-2`, `part-6-final`) were read before the change, every later row after it. The products, the runner and the predictions did not change with it.
+
 Every run below closed "0 resign(s), 0 other app(s) took the front … verdict: held the front", with no restart and no new crash report, and the watcher never acted, unless its row says otherwise. Evidence: `notes/plans/vx-1397-screens/runs/u1b/<label>` (local). Each row is read against the record's "Fourth turn" table and section 31.
 
 | Run | Product | When, and the load before | The run's own line | Against the prediction |

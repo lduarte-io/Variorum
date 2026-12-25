@@ -130,7 +130,7 @@ The skill's application notes bind too (`.claude/skills/architect-phase/SKILL.md
 
 ## Cast and reading
 
-- Orchestrator: Fable (this session). Never implements.
+- Orchestrator: Fable until 2026-12-25, 15:42:42; Opus 5.6 at xhigh from then on, at the author's word, in the same session and seat. Never implements.
 - Implementer: `opus-implementer`, a fresh one per batch, one at a time. Reviewer: `opus-reviewer`, a fresh one per ladder round, running `notes/REVIEW_PROMPT.md` verbatim.
 - **Required reading for every implementer and reviewer of this run:** this file whole; CLAUDE.md and its loaded canon; `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md` in full (the run touches or borders the editor seam); `notes/SurfaceContracts.md`, the sections "The app", "The Library" and "The note"; the 13f record's batch-4 proposal and ruling (`notes/plans/phase-13f-workspace.md`, "THE PROPOSAL (the gate)" through "THE ARCHITECT'S RULING on the Batch 4 proposal").
 
