@@ -1350,12 +1350,15 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Piece | State |
 |---|---|
 | Required reading | DONE (04:12) |
-| 1. A click on a word (`PanePressTests.swift:58`) | TRACED: the PIN's fault. The caret does land. Not mended yet |
-| 2. Compare: the page on coming back (`SplitFocusStabilityTests.swift:288`), the page she scrolled while it waited (`SplitWaitingPlaceTests.swift:37`), the other pane's strip at the narrowest width (part 6) | NOT TRACED |
-| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | NOT TRACED |
-| 4. The tour's ring on the active pane's control (`PaneHeaderSignTests.swift:151`) | TRACED: the APP's fault. Not mended yet |
+| 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend decided, NOT WRITTEN |
+| 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend tried in the probe only, NOT WRITTEN in the app |
+| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend: its Lenses case goes. NOT WRITTEN |
+| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's, older than the flip. What to do about it is NOT DECIDED: the two roads are below |
+| 2. Compare, the other pane's strip at the narrowest width (part 6) | NOT TRACED. Next: the strip lines of part 6 against batch V1435's control (`runs/v1435/old-2-overdraw`), and which surface each run took for the other pane's own strip |
 | 6. The small comments, and the replacement pin's failing message | NOT STARTED |
-| 7. The products | NOT STARTED |
+| 7. The products | NOT STARTED. **No build starts until the orchestrator says so** (its word, at this checkpoint). When the first build of the fixed tree starts, one line to it |
+
+**No line of the app or of a test is changed yet. No revert is in the tree.**
 
 *Changed while the turn ran (the orchestrator, 04:10):* the floor for a clone is 35 GB free; this turn builds only the first half of the products (`clean-3`, `park-unspent` and `flip-off` on the fixed tree, one revert for each fix); the first turn's other seven are the second half, built in a later turn.
 
@@ -1372,6 +1375,26 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | back to A after 0.3 s | B departs · a new ring reports 150 · A arrives | A's |
 
 So `TourSpotlight.frames` is dropped with the last door that leaves, and nothing makes the door that comes back say it again. What she would see: with a step of the tour pointing at a control both panes draw, a change of pane and straight back leaves the ring lit on the right control and the card in its corner, not beside it. The flip is what makes it reachable: a door used to be made again with its pane. *The mend, tried in the same probe, holds at every rest from 0 to 0.5 s:* a door remembers where its ring last stood and says so when it registers again.
+
+**Red 3, `aSurfaceBornWaitingStandsWhereSheWasInItsNote`, Lenses: the pin's fault** (read in the code; no probe). The pin asks for a live pane on her place, and a Lenses board takes no ring when it arrives, waiting or live, in one pane or two: `TakesChoreographer.consumeLandings` stops at `guard landingEnabled`, and the app sets that in two places, both in `TakesBoardView` (its `init` and its `onAppear`). So the guard this pin is about ("read this run's place, not the active note's") is behind a door Lenses never opens. The pin's last line, that the app still says her block is the current one, passed for Lenses in both runs. *The mend:* the Lenses case goes, and `place-takes` is expected to turn the takes case red alone. Whether Lenses SHOULD arrive with a ring is a product question; nothing is built for it.
+
+**Red 2, Compare's two reds: the app's fault, older than the flip.** A rig of the board's own nesting (`probes/u1b-compare-column-probe.swift.txt`: the shell, the detail, the board, its lazy column, its cells, panes that start 24 pt high and grow at their first width) prints the app's own readings to the tenth of a point:
+
+| | The app, both runs | The rig |
+|---|---|---|
+| scrolled 2,400 at once | 2400 of 8538, B39 at 269.5 | the same |
+| after changes of pane | 2400 of 9435, B36 at 312.0 | B36 at 312.0; the length passes 8846, 9145, 9435 |
+| scrolled 1,811 at once while waiting | 1811 of 8935, B31 at 283.5 | the same |
+| after | 1811 of 9347, B27 at 294.0 | the same |
+
+*The mechanism.* A jump longer than a page lands among rows the lazy column has never drawn. It places about 18 of them at the 24-pt height a pane starts with; each then grows to its real height (about 300 pt in Compare's half column, 181.5 wide). The column keeps the places it gave until something runs its rows again, and then it places every row again from the top: the same offset is now three or four rows earlier in the note.
+
+- **It is not the verdict and not the flip.** In the rig any re-run of the board does it, in one pane: the cells reading a changed authority, or the board handed in again. A change of pane is one such occasion (`RootView.body` reads the router's mode, and hands the detail in again). In the app this is read, not seen: PENDING.
+- **What it needs is the jump.** Scrolled 2,400 in steps of 40 or of 400 pt, the rig's page stands through every change of pane. Panes given their height from the start never move, however they are scrolled; a wide column hardly grows and stands, which is why the large window and the other boards are green.
+- `scrollPosition(id:)` and `ScrollPosition`, tried in the rig, do not hold it. Taking out the `GeometryReader`s, the drop targets or the padding changes nothing.
+- **So she can meet it** by dragging the scroller, or pressing in its track, far into a long note in a narrow Compare; not by the wheel, as far as the rig shows.
+
+*The two roads, neither taken:* (a) the app: a pane is as tall as its text the first time it is placed. That is `PaneSurface`, which every board shares and whose first height has its own pins and rulings (VX-788): a unit of its own. (b) the pins: scroll as she scrolls, in steps shorter than a page, with (a) as a ticket. `SplitModeStabilityTests` is batch 0's, so its edit needs the orchestrator's word.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

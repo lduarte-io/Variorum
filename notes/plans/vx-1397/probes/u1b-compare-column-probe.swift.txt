@@ -1,0 +1,225 @@
+// Compare's own lazy column in the shell's own chain (root, detail, board, cells, panes that grow from a 24-pt seed), scrolled one of
+// three ways and then changed pane four times. Off screen, never shown: swiftc -Onone, activation prohibited.
+// Compare's own column: a lazy column of rows whose text panes grow from a 24-pt seed to their measured height at the
+// first layout with a width. Scrolled in one jump, then touched the ways a change of pane touches it. Off screen.
+import AppKit
+import SwiftUI
+
+let bodyFont = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+func prose(_ i: Int) -> String {
+    let s = ["B\(i) begins here, in plain words that say what the morning was like before anyone spoke.",
+        "The road went down past the mill and the light came up slowly behind the trees on the ridge.",
+        "Nobody had asked for the story, and so it was told properly, one small thing after another.",
+        "There was a boat at the harbor with its name painted out and a dog asleep on the ropes.",
+        "It was not until much later that the letter turned up, folded twice, in the wrong drawer."]
+    let count = 1 + (i * 7) % 5, kept = i % 4 == 0 ? count : min(count, 3)
+    return s.prefix(max(1, kept)).joined(separator: " ") + (i % 4 == 0 && kept < 4 ? " The harbor was quiet." : "")
+}
+final class Pane: NSTextView {
+    var onWidth: (() -> Void)?
+    private var last: CGFloat = -1
+    override func layout() {
+        super.layout()
+        if abs(bounds.width - last) > 0.01 { last = bounds.width; onWidth?() }
+    }
+    var measured: CGFloat {
+        guard let m = textLayoutManager else { return 24 }
+        m.ensureLayout(for: m.documentRange)
+        var bottom: CGFloat = 0
+        m.enumerateTextLayoutFragments(from: m.documentRange.endLocation, options: [.reverse, .ensuresLayout]) { bottom = $0.layoutFragmentFrame.maxY; return false }
+        return ceil(bottom) + 12
+    }
+}
+struct Rep: NSViewRepresentable {
+    let text: String; @Binding var height: CGFloat
+    func makeNSView(context: Context) -> Pane {
+        let v = Pane(usingTextLayoutManager: true)
+        v.isEditable = false; v.font = bodyFont; v.textContainerInset = NSSize(width: 6, height: 6)
+        v.isVerticallyResizable = false; v.textContainer?.widthTracksTextView = true; v.drawsBackground = false
+        v.string = text
+        let b = $height
+        v.onWidth = { [weak v] in guard let v, v.bounds.width > 20 else { return }; let h = v.measured; if abs(h - b.wrappedValue) > 0.5 { b.wrappedValue = h } }
+        return v
+    }
+    func updateNSView(_ v: Pane, context: Context) {}
+}
+struct PaneView: View {
+    let text: String; let live: Bool
+    @State private var height: CGFloat = 24
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rep(text: text, height: $height).frame(height: height)
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(live ? Color.red : .clear, lineWidth: 2))
+        }
+    }
+}
+enum Fix: String, CaseIterable { case none = "as shipped", id = "scrollPosition(id:), top", idNoAnchor = "scrollPosition(id:), no anchor", pos = "scrollPosition(ScrollPosition)" }
+@MainActor var fix = Fix.none
+struct Held: ViewModifier {
+    @State private var top: Int?
+    @State private var pos = ScrollPosition(idType: Int.self)
+    func body(content: Content) -> some View {
+        switch fix {
+        case .none: content
+        case .id: content.scrollPosition(id: $top, anchor: .top)
+        case .idNoAnchor: content.scrollPosition(id: $top)
+        case .pos: content.scrollPosition($pos, anchor: .top)
+        }
+    }
+}
+struct Target: ViewModifier { func body(content: Content) -> some View { if fix == .none { content } else { content.scrollTargetLayout() } } }
+@MainActor enum Count { static var cells = 0, boards = 0, details = 0, roots = 0; static func take() -> String { defer { cells = 0; boards = 0; details = 0; roots = 0 }; return "bodies run: root \(roots) detail \(details) board \(boards) cells \(cells)" } }
+@MainActor @Observable final class Model {
+    struct Authority: Equatable { var ring: Int?; var isHeld = false; mutating func hold() { isHeld = true }; mutating func release() { isHeld = false }; func isLive(_ i: Int) -> Bool { ring == i && !isHeld } }
+    var authority = Authority()
+    var held: Bool { get { authority.isHeld } set { if newValue { authority.hold() } else { authority.release() } } }
+    var projection = 0              // the projection: the board reads it
+    var ask: String?                // what the board's own body might read
+}
+@MainActor @Observable final class Shell { var active = 1; var ink = 0; var activeMode: String?; @ObservationIgnored var holder: String? }
+struct Cell: View {
+    let model: Model; let i: Int; let lane: CGFloat
+    @Binding var target: Int?
+    var body: some View {
+        let _ = { Count.cells += 1 }()
+        VStack(alignment: .leading, spacing: 2) {
+            if target == i { Rectangle().fill(.red).frame(height: 2) }
+            HStack(alignment: .top, spacing: 4) {
+                if lane > 0 { Color.clear.frame(width: lane, height: 1) }
+                Color.clear.frame(width: 4)
+                Text("⠿").font(.system(size: 11)).draggable("x\(i)")
+                VStack(alignment: .leading, spacing: 2) {
+                    if i % 9 == 0 { Button("⑂3") {}.buttonStyle(.plain).font(.system(size: 11)) }
+                    PaneView(text: prose(i), live: model.authority.isLive(i))
+                }
+            }
+            .overlay(alignment: .topLeading) { GeometryReader { p in Color.clear.frame(width: 1, height: p.size.height) } }
+        }
+        .contentShape(Rectangle())
+        .dropDestination(for: String.self) { _, _ in false } isTargeted: { if $0 { target = i } else if target == i { target = nil } }
+    }
+}
+struct Board: View {
+    let shell: Shell; let note: Int
+    @State private var model: Model
+    @State private var target: Int?
+    @State private var token: Int?
+    init(shell: Shell, model: Model?, note: Int) { self.shell = shell; self.note = note; let m = model ?? Model(); _model = State(initialValue: m) }
+    var body: some View {
+        let _ = model.projection
+        let _ = { Count.boards += 1 }()
+        return VStack(alignment: .leading, spacing: 0) {
+            GeometryReader { proxy in
+                let lane: CGFloat = proxy.size.width > 300 ? 38 : 0
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(1...120), id: \.self) { i in
+                            HStack(alignment: .top, spacing: 8) {
+                                Cell(model: model, i: i, lane: lane, target: $target).frame(maxWidth: .infinity, alignment: .topLeading)
+                                VStack(alignment: .leading, spacing: 4) { Color.clear.frame(maxWidth: .infinity, minHeight: 1) }
+                                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                            }
+                        }
+                        Color.clear.frame(height: 12)
+                    }
+                    .modifier(Target())
+                    .padding(12)
+                }
+                .modifier(Held())
+            }
+        }
+        .modifier(Follower { live in
+            guard model.authority.isHeld == live else { return }
+            if live { model.authority.release() } else { model.authority.hold() }
+            token = live ? 1 : nil
+        })
+    }
+}
+private struct K: EnvironmentKey { static let defaultValue = true }
+extension EnvironmentValues { var paneLive: Bool { get { self[K.self] } set { self[K.self] = newValue } } }
+struct Follower: ViewModifier {
+    @Environment(\.paneLive) private var live
+    let follow: (Bool) -> Void
+    func body(content: Content) -> some View { content.onAppear { follow(live) }.onChange(of: live) { _, l in follow(l) } }
+}
+final class Membership {}
+struct Detail: View {
+    let shell: Shell; let name: String; let mode: String
+    @Environment(\.paneLive) private var live
+    @State private var membership = Membership()
+    @State private var token: Int?
+    var body: some View {
+        let _ = { Count.details += 1 }()
+        VStack(spacing: 0) {
+            Text(name).foregroundStyle(live ? .red : .gray).frame(height: 316)
+            if mode == "compare" { Board(shell: shell, model: nil, note: 0) } else { Text("the editor").frame(maxHeight: .infinity) }
+        }
+        .onAppear { if live { register() } }
+        .onChange(of: live) { _, l in l ? register() : handOver() }
+    }
+    func register() { shell.holder = name; shell.activeMode = mode; token = 1 }
+    func handOver() { if shell.holder == name { shell.holder = nil; shell.activeMode = nil }; token = nil }
+}
+struct Shell2Root: View {
+    let shell: Shell
+    var body: some View {
+        let _ = { Count.roots += 1 }()
+        HStack(spacing: 0) {
+            Text(shell.activeMode ?? "takes").frame(width: 60)
+            ForEach(0..<2, id: \.self) { i in
+                Detail(shell: shell, name: i == 0 ? "A" : "B", mode: i == 0 ? "write" : "compare")
+                    .id(i)
+                    .environment(\.paneLive, shell.active == i)
+                    .frame(width: 519, height: 872)
+            }
+        }
+    }
+}
+struct Root: View {
+    let shell: Shell; let model: Model
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("The second note").foregroundStyle(shell.active == 1 ? .red : .gray).frame(height: 316)
+            Board(shell: shell, model: model, note: shell.ink)
+        }
+        .environment(\.paneLive, shell.active == 1)
+        .frame(width: 519, height: 872)
+    }
+}
+@MainActor func rest(_ w: NSWindow, _ h: NSView, _ s: Double) async {
+    let end = Date().addingTimeInterval(s)
+    repeat {
+        h.layoutSubtreeIfNeeded(); w.layoutIfNeeded(); w.displayIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02)); await Task.yield(); try? await Task.sleep(for: .milliseconds(20))
+    } while Date() < end
+}
+@MainActor func views<V: NSView>(_ t: V.Type, _ v: NSView) -> [V] { ((v as? V).map { [$0] } ?? []) + v.subviews.flatMap { views(t, $0) } }
+@MainActor func page(_ h: NSView) -> String {
+    guard let s = views(NSScrollView.self, h).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }) else { return "no page" }
+    let shown = s.convert(s.bounds, to: h)
+    let panes = views(Pane.self, s).filter { $0.window != nil }
+    let tops = panes.map { ($0.string.prefix(5), $0.convert($0.bounds, to: h)) }.filter { $0.1.maxY > shown.minY + 1 && $0.1.minY < shown.maxY }.sorted { $0.1.minY < $1.1.minY }
+    return String(format: "offset %.1f of %.1f", s.contentView.bounds.minY, s.documentView?.frame.height ?? 0)
+        + ", top \(tops.first.map { "\($0.0) at \(String(format: "%.1f", $0.1.minY)) w \($0.1.width) h \($0.1.height)" } ?? "none") · \(panes.count) panes: \(panes.map { String($0.string.prefix(4)).trimmingCharacters(in: .whitespaces) }.sorted().joined(separator: " "))"
+}
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+app.finishLaunching()
+Task { @MainActor in
+    for kind in Fix.allCases { for (how, step) in [("one jump", 2400.0), ("steps of 40, as a wheel", 40.0), ("steps of 400, as a scroller dragged", 400.0)] {
+        fix = kind
+        let shell = Shell()
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1098, height: 872), styleMask: [.titled], backing: .buffered, defer: false)
+        w.isReleasedWhenClosed = false
+        let h = NSHostingView(rootView: Shell2Root(shell: shell)); h.frame = NSRect(x: 0, y: 0, width: 1098, height: 872); w.contentView = h
+        await rest(w, h, 1.0)
+        let s = views(NSScrollView.self, h).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) })!
+        let c = s.contentView; var gone = 0.0
+        while gone < 2400 { c.scroll(to: NSPoint(x: 0, y: c.bounds.minY + step)); s.reflectScrolledClipView(c); gone += step; h.layoutSubtreeIfNeeded(); w.displayIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.008)); await Task.yield() }
+        await rest(w, h, 1.2)
+        print("--- \(kind.rawValue) · \(how)\n  scrolled  \(page(h).prefix(82))")
+        for _ in 1...4 { shell.active = 1 - shell.active; await rest(w, h, 0.6); print("  \(shell.active == 1 ? "B live   " : "B waiting") \(page(h).prefix(82))") }
+    } }
+    exit(0)
+}
+app.run()
