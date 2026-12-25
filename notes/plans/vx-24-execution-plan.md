@@ -1679,18 +1679,102 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 
 ### Batch 4 record
 
-**Not done, first:** the app's half (4b, items 5 to 10) is not started. Everything below is core.
+**Not done, first:** the app's half (4b, items 5 to 10) is not started. Everything below is core: nothing was compiled for the app, nothing was drawn, and no web view has shown the page. The whole core package and the MCP target were not run on this code (OWED, below).
 
-**LIVE STATUS, session 4a (core)** (started 2026-12-25 07:48 at `f47de0167`; flipped in the same commit as each piece; unverified claims are marked PENDING; no revert is in flight)
+**LIVE STATUS, session 4a (core)** (2026-12-25, 07:48 to 08:15, from `f47de0167`; **4a CLOSED**; the last source and test commit is `777934b46`; no revert is in flight)
 
 | Piece | Status |
 |---|---|
-| 1. the key: one read, the value and which library take and Lens each file id is | DONE, green in the run below. `Publishing.Key` (file id to library id, takes and Lenses) and `Queries.noteAndKeyForPublishing` in `Queries/WorkingCopyExport.swift`; the reader notes each library id as it hands out the file id |
-| 2. the memory's rule | DONE, green: `PublishingMemoryTests.swift` with `PublishingReadTests` unmodified, 07:56, "✔ Test run with 17 tests in 2 suites passed after 1.599 seconds." `Domain/PublishingMemory.swift`: `Publishing.Memory` (library ids and one name), `Publishing.start(for:_:remembering:)`. Two private helpers of `Publishing.swift` are now the module's (`offered`, `offeredReadings`), so what is offered has one home; no other line of that file moved |
-| 3. the page | DONE, green in the same run as piece 4's. `Domain/PublishedPage.swift`; `Resources/variorum-reader.html` carried by the core package's bundle; its sentence in `Domain/VariorumFileRefusal.swift` |
-| 4. one call for the sheet | DONE, green with piece 3, 07:58: "✔ Test run with 11 tests in 2 suites passed after 0.477 seconds." (`PublishedPageTests`, `PublishedEditionTests`). `Domain/PublishedEdition.swift`: `Publishing.edition(of:_:)`, its three kinds of failure |
-| the tests, each new pin shown red by a deliberate break | the tests are written and green; **BREAKS IN FLIGHT from the commit that says so:** one at a time over `Queries/WorkingCopyExport.swift`, `Domain/PublishingMemory.swift`, `Domain/Publishing.swift`, `Domain/PublishedPage.swift`, `Domain/PublishedEdition.swift`, `Domain/VariorumFileRefusal.swift` and the carried page; a tree found changed there is a break, and `git restore Sources` ends it |
+| 1. the key: one read, the value and which library take and Lens each file id is | DONE (`3f135a8e4`). `Queries.noteAndKeyForPublishing` in `Queries/WorkingCopyExport.swift`; `Publishing.Key` (file id to library id, takes and Lenses). The reader notes each library id as it hands out the file id, so the two cannot come from different reads; `noteForPublishing` is now that read without the key |
+| 2. the memory's rule | DONE (`3f135a8e4`). `Domain/PublishingMemory.swift`: `Publishing.Memory`, `Publishing.start(for:_:remembering:)` |
+| 3. the page | DONE (`e54757a44`, its one road pinned in `777934b46`). `Domain/PublishedPage.swift`; `Resources/variorum-reader.html`, the handed-over bytes (the commit's own blob hashes to `03729a5d…`); the page road's sentence, `VariorumFile.Failure.pageRefusal`, in `Domain/VariorumFileRefusal.swift`. The push guard passed the file |
+| 4. one call for the sheet | DONE (`833b1f2fe`). `Domain/PublishedEdition.swift`: `Publishing.edition(of:_:)`, `Edition`, `Stop`, `Fault` |
+| the tests, each new pin shown red by a deliberate break | DONE: three new suites, 23 tests (`PublishingMemoryTests` 11, `PublishedPageTests` 7, `PublishedEditionTests` 5); 33 breaks, each red, each restored by `git restore` with the diff empty (the table below) |
+| the filtered green run, on the committed tree at `777934b46`, 08:10 to 08:11 | DONE: "✔ Test run with 297 tests in 22 suites passed after 27.545 seconds." (this run's fifteen core suites with the reader's folder named, so none skipped, and seven that read the sources, the manifest or the core's bundle) and "✔ Test run with 6 tests in 2 suites passed after 15.100 seconds." (the MCP target's two that read the sources). Every suite that stood before passes unmodified |
 | the whole core package and the MCP target | OWED to the orchestrator: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
+| the app targets' compile against this core | OWED, 4b's own |
+
+**What existing source files were touched, and how far.** `Package.swift`: one resource line. `Queries/WorkingCopyExport.swift`: the read above. `Domain/Publishing.swift`: two private helpers are now the module's (`offered`, `offeredReadings`), so what is offered keeps one home; its opening comment names the sheet's new road; no other line. `Domain/VariorumFileRefusal.swift`: the table's sentences take what they speak of and how they end, so Import and the page road share it; every sentence Import says is byte for byte what it was (its suites pass unmodified). None of session B's seventeen files. No field of either file format, no schema, no operation, no `Sync/` line. In `from-the-reader.md` one sentence, that the page's bytes are now in this repo.
+
+**The rule as built, where ruling 3 leaves something to say**
+
+- *What a take or a Lens is told by* is its library id alone. A take with none (the blank one the read makes for a note with saved Versions and no block left) starts as the defaults have it, is not pointed out and is not kept.
+- *Added since* means offered now and not offered at the last saved publication, so a take brought back out of the archive is among them. With nothing remembered nothing is.
+- *With no ticked reading left,* the opening is the note's own by name only: `noReadingTicked` is what is said, and no untick is undone for it.
+- *What is kept holds none of the note's words:* library ids, and the one name typed on the sheet, as it was typed.
+
+**The deliberate breaks** (each one build and one run, on the committed tree, 07:59 to 08:10)
+
+| The break | The tests that failed |
+|---|---|
+| the key names live takes only · gives a Lens by its name | `theKeyNamesTheLibrarysTakeAndLensUnderEveryId` (both) |
+| the made-up take is in the key · a take of no library id is pointed out | `aTakeTheReadMadeUpIsNoneOfTheLibrarys` |
+| a remembered untick is not kept | `anUntickThatNowLeavesAPassageBareIsSaidAndNeverUndone`, `theNoteItselfOpensAsItWasLeft`, `whatWasUntickedStartsUntickedThoughTheNoteWentOn`, `aTakeOfferedThenKeepsItsTickWhateverItSaysNow` |
+| a remembered tick is the defaults' | `aTakeOfferedThenKeepsItsTickWhateverItSaysNow` |
+| a take added since is not pointed out | `aTakeAddedSinceStartsAsTheDefaultsHaveItAndIsPointedOut`, `whatWasUntickedStartsUnticked…` |
+| no first ticked reading to open on · it opens on an unticked one | `anOpeningThatIsGoneGivesWayToTheNotesOwnReadingElseTheFirstTicked` |
+| a Lens added since starts unticked | `aLensKeepsItsTickAndOneAddedSinceStartsTicked`, `whatWasUntickedStartsUnticked…` |
+| the name is not kept | `theNoteItselfOpensAsItWasLeft`, `whatWasUntickedStartsUnticked…` |
+| with nothing remembered every take is new | `withNothingRememberedItOpensOnTheDefaults` |
+| an archived take is remembered as offered | `whatIsKeptIsLibraryIdsAndTheOneName`, `whatWasUntickedStartsUnticked…` |
+| a passage left bare gets a tick by itself | `anUntickThatNowLeavesAPassageBareIsSaidAndNeverUndone` |
+| the base64 is broken into lines · the piece is written again and not its own bytes | `theSlotHoldsTheFilesExactBytesAndNoOtherByteMoves` |
+| a byte at the end of the page goes missing | the same, and `thePreviewOfAnExampleHoldsWhatItsTicksSay` |
+| the bytes are not checked again | `aMarkedFileIsRefusedAndNoPageIsMade` (all three marked files) |
+| a second slot is passed over · what stands in the slot is passed over | `aPageWithoutExactlyOneEmptySlotMakesNothing` |
+| the page road speaks of importing | `aRefusalSaysWhatWasFoundAndNeverSpeaksOfImporting`, `aMarkedFileIsRefused…` |
+| the page is known by its size alone | `aPageWithAnotherByteIsNotThePage` |
+| the carried page has another byte | `thePageIsTheOneThatWasHandedOver` and seven more: no page is given at all |
+| another road reaches the page · the page is opened to the app | `onlyThePublishingActPutsAFileInThePage` |
+| the marks are made from the picks alone | `eachTakeNamesTheReadingsThatReadIt` |
+| the page carries other bytes than the file · an unticked take goes out | `thePreviewOfAnExampleHoldsWhatItsTicksSay` |
+| a refusal is said as a fault · a null character is said as a fault | `aRefusalIsTheAuthorsToAnswer` · `aNullCharacterIsNamedByItsPlaceAndIsNoRefusalAndNoFault` |
+| a list that does not agree, a missing page, a page with no slot, each said as something else | `whatDoesNotAgreeWithItselfIsAFault` |
+
+*Not shown by any test:* the faults `fileNotWritten` and `fileRefused`. Nothing that `publish` hands on brings them about, so no test can reach them without a door made for it.
+
+**The preview's check, for the exchanged examples** (`proof-with-the-reader.md` §1; in core, over the bytes inside the made page as text, read by none of the code under test). Each file's hash is the one in its exchanged `.sha256`.
+
+| Example | SHA-256 of the bytes in the page | Held against the ticks |
+|---|---|---|
+| 1, second opening private | `28bb8a55bfcd73427112ef70902e55b3b36392b36e9c02aa5e6c91b6eef6c78b` | 29 items, 29 hold |
+| 2, both openings, both endings | `6752a8b27047e9ddc370eb7086412ed679eaf4d9d8a09f0d16daf66976f98796` | 29 items, 29 hold |
+| 2, after the edit | `0d39ff9bc12e00e8194a171904eb7b7e5c0a1a40369007010a202b864cd26d10` | 29 items, 29 hold |
+| 3, a third ending no reading picks | `bdbbed13583f8b2ef643014fe631a0e8394be1b43438188a4622bc5da4943649` | 30 items, 30 hold |
+| 4, the same sentence twice | `bfe99af4e1c8377070740242448216661269ff3e6cfd52df951b00995ab4c38f` | 17 items, 17 hold |
+
+It says which bytes the preview is given. It does not say what a web view draws from them.
+
+**PROVISIONAL**
+
+- **P-24-B4-7.** A take that was offered at the last publication keeps the tick it had, whatever it says now (ruling 3's own words). So a take that was blank then, and so unticked, stays unticked after words are written in it, and is not pointed out as new. The alternative: a take that was blank then and has words now counts as added, so it starts ticked and is pointed out.
+- **P-24-B4-8.** The page road's sentences (DRAFT): Import's own table with "The file" for the name and "No web page was made." for the ending. The alternative: "The edition" for "The file", which reads wrongly of a working copy.
+
+**What 4b needs to know**
+
+1. *The read:* `Queries.noteAndKeyForPublishing(_:postID:)` gives `(note, key)`, nil for a note that is gone. Keep both for the sheet's life; `noteForPublishing` is not needed beside it.
+2. *When it opens:* `Publishing.start(for: note, key, remembering: memory)` gives `choices` and `added` (the note's take ids to point out on their cards; blank ones too). `Publishing.Memory` is `Codable`; what does not decode is nothing remembered (hand in nil).
+3. *After the edition is saved, and only then:* `Publishing.Memory(choices, for: note, key)`, with the choices of the edition that was saved. Its fields are the core's own; a test compares two values, or asks `start` what they open.
+4. *At every change:* `Publishing.edition(of: note, choices)`. It is pure and is one call: `data` is what is saved, `page` is the web page as saved, `pageText` is the same page for `loadHTMLString(_, baseURL: nil)`. Keep the `Edition` the sheet shows and save that one. Its cost grows with the piece: in a debug build, one measured call each took 0.002 s at 1,000 words, 0.015 s at 10,000 and 0.15 s at 100,000 (666 passages, six readings), so it belongs off the main thread and after a change settles.
+5. *What it shows:* `inventory` (in the file, left out, each callout frame), `notices`, `origin`, `piece` (decoded from the bytes), and `readers`: the names of the readings that read each take, by the note's take id. A take in `inventory.passages[…].takesIn` with no entry there is "no reading picks it". Two readings of one name are both listed. "Night picked this" on an unticked card is the `picked` of a `readsAnotherTake`.
+6. *When there is nothing:* it throws `Publishing.Stop`: `.refused(Refusal)`, eight, each with its sentence in `PublishCopy`; `.nullCharacter(at:)`; `.fault(Fault)`. `fileRefused(failure)` has a sentence already, `failure.pageRefusal`; the other faults want one of `PublishCopy`'s. With a `Stop` there is no list and there are no marks; the cards have only the note and the choices.
+7. *The two holds are the sheet's:* nothing in core stops the last tick of a passage or the opening reading from being unticked; it answers with `noTakeTicked` and `openingNotTicked`. The takes to count are the block's live ones.
+8. *The page cannot be named from the app:* `PublishedPage` is internal, and a core test holds that only `edition(of:_:)` uses it. So the scan pin over `App/` has this left to say: no app source imports the core as `@testable`, and none holds the slot's tag or the page's file name.
+9. *Look at this first in the compiled app:* the page reaches it as the word list does, as a resource of the core package. A build without it answers every choice with `.fault(.noPage)`. If that is what happens, it is the fork §6l reserves.
+10. *`FilledPage`* (at the foot of `PublishedPageTests.swift`) takes a saved page apart without the code under test. The hosted suites cannot import it; it is fifteen lines.
+
+**What the ladder and batch 5 need to know**
+
+- The exchanged `.check.md` files still end "the preview: not checked, it does not exist yet", since their suite stays unmodified in this batch. The check now exists (the table above); batch 5 changes that line where it sends the files, with the two saved pages (`proof-with-the-reader.md` §3).
+- When the reader's side sends another page, four things move together: the file, and `version`, `byteCount` and `sha256` in `PublishedPage`. `thePageIsTheOneThatWasHandedOver` holds the same values a second time.
+- The core package's resources go into the phone's app too, so it carries 34 KB it does not use.
+
+**Noticed for a writer**
+
+- A remembered untick lasts as long as its take is offered each time she publishes. A draft she unticked, then archived, then published without, then brought back starts ticked again; the sheet points it out as added. That is ruling 3 as written ("an id no longer offered is dropped").
+- The untick of a take is kept on one Mac. On her other Mac the same draft starts ticked (Q9 (a), as drawn).
+
+*One slip, put right at once:* an empty folder was made inside `App/Variorum/DerivedData/vx-24-evidence/` and removed again (07:52). Nothing that was there was opened or changed.
 
 ## 7. Ledger
 
