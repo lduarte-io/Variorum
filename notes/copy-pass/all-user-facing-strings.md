@@ -100,7 +100,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\(notes) note\(notes == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:129` (templated)
 - `"finished"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:130`
 - `"unfiled"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:208`
-- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:1442`
+- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:1441`
 - `"\(multiCount) notes selected — the Tag, Untag and Delete doors above act on all of them."` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:294` (templated)
 - `"Open Book"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:306`
 - `"Open this book — a double-click on the row does the same"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:311`
@@ -1294,7 +1294,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"A\u{2013}Z"` — `App/Variorum/Shared/BookcaseBoard.swift:38`
 - `"last edited"` — `App/Variorum/Shared/BookcaseBoard.swift:39`
 - `"my order"` — `App/Variorum/Shared/BookcaseBoard.swift:40`
-- `"\(count) \(count == 1 ? "book" : "books")"` — `App/Variorum/Shared/BookcaseBoard.swift:73`, `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:273` (tooltip) (templated)
+- `"\(count) \(count == 1 ? "book" : "books")"` — `App/Variorum/Shared/BookcaseBoard.swift:73`, `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:294` (tooltip) (templated)
 - `"\(count) \(count == 1 ? "gathering" : "gatherings")"` — `App/Variorum/Shared/BookcaseBoard.swift:74` (templated)
 - `"\(count) finished"` — `App/Variorum/Shared/BookcaseBoard.swift:75` (templated)
 - `"\(count) owned"` — `App/Variorum/Shared/BookcaseBoard.swift:76` (templated)
@@ -1303,9 +1303,9 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"unshelved"` — `App/Variorum/Shared/BookcaseBoard.swift:98`
 - `"Home"` — `App/Variorum/Shared/WingWords.swift:16`, `Sources/VariorumCore/Operations/Operations+Wing.swift:98`, `Sources/VariorumCore/Queries/WingQueries.swift:201`
 - `"A wing is a separate library in the same app — a different room in the same house. Nothing crosses between wings except what you move or copy yourself."` — `App/Variorum/Shared/WingWords.swift:20`
-- `"book"` — `App/Variorum/Shared/WingWords.swift:36`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:622`
+- `"book"` — `App/Variorum/Shared/WingWords.swift:36`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:644`
 - `"books"` — `App/Variorum/Shared/WingWords.swift:36`
-- `"gathering"` — `App/Variorum/Shared/WingWords.swift:37`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1002`
+- `"gathering"` — `App/Variorum/Shared/WingWords.swift:37`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1004`
 - `"gatherings"` — `App/Variorum/Shared/WingWords.swift:37`
 - `"note"` — `App/Variorum/Shared/WingWords.swift:38`
 - `"notes"` — `App/Variorum/Shared/WingWords.swift:38`
@@ -1372,18 +1372,18 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\u{201C}\(title)\u{201D} is in \u{201C}\(book)\u{201D}, which is finished \u{2014} reopen it (or unseal it) before moving the note to another wing."` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:268` (templated)
 - `"a version of this note lives in another library \u{2014} the wing \u{201C}\(wing)\u{201D}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:274` (templated)
 - `"go to \(wing) \u{203A}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:276` (templated)
-- `"Every shelf — type to find one"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:188` (tooltip)
-- `"+ shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:196`
-- `"Make a new shelf at the end of the strip"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:209` (tooltip)
-- `"All"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:232`
-- `"Every shelf, stacked in strip order — unshelved books on top"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:233` (tooltip)
-- `" · opens here"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:273` (tooltip)
+- `"Every shelf — type to find one"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:209` (tooltip)
+- `"+ shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:217`
+- `"Make a new shelf at the end of the strip"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:230` (tooltip)
+- `"All"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:253`
+- `"Every shelf, stacked in strip order — unshelved books on top"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:254` (tooltip)
+- `" · opens here"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:294` (tooltip)
 - `"order \u{00B7} \(model.orderMode.label)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:311` (templated)
 - `"A\u{2013}Z · last edited · my order — \u{201C}my order\u{201D} is where you place books by hand"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:329` (tooltip)
-- `"details"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:385`
-- `"Hide the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:392`
-- `"Show the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:393`
-- `"Showing only: \(solo.label(count: census[solo] ?? 0)) — \(line)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:431` (templated)
+- `"details"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:407`
+- `"Hide the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:414`
+- `"Show the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:415`
+- `"Showing only: \(solo.label(count: census[solo] ?? 0)) — \(line)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:453` (templated)
 - `"clear"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:382`
 - `"solo"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:382`
 - `"The store couldn't take it just now."` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:278`
@@ -1395,13 +1395,13 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Save"` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:95`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:892`
 - `"New Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:184`
 - `"Create Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:186`
-- `"Untitled"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:455`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1048`
+- `"Untitled"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:455`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1050`
 - `"Create Journal Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:206`
 - `"Untitled Journal"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:460`
 - `"It lands on \u{201C}\($0.name)\u{201D}, the shelf you're looking at. "` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:336` (templated)
 - `"Rename Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:220`
 - `"Rename"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:358`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:128`
-- `"New Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:340`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:879`
+- `"New Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:340`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:901`
 - `"Make Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:342`
 - `"It joins the end of the strip. Drag a book onto its name to put it there."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:348`
 - `"Rename Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:351`
@@ -1411,49 +1411,49 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Nothing on this shelf yet — drag a book onto its name."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:554`
 - `"Show this shelf's books"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:627` (tooltip)
 - `"Fold this shelf away"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:627` (tooltip)
-- `"Rename\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:630`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:880`
+- `"Rename\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:630`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:902`
 - `"Manage Notes\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:650`
 - `"Length & Extent\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:671`
 - `"Use as Daily Journal"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:679`
 - `"Export Markdown\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:696`
 - `"Export PDF\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:697`
-- `"⌘K — find anything: notes, books, commands"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:897`
-- `"⌘J today · ⌘N new note"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:909`
-- `"\(n) \(n == 1 ? "arrival" : "arrivals")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:970` (templated)
-- `"\(gatheringCount) \(gatheringCount == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:987` (templated)
-- `"\(shown) \(shown == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:991` (templated)
-- `"\(progress.percent)% of \(progress.target.formatted())w"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:996` (templated)
-- `"living"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1004`
-- `"sealed"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1007`
-- `"finished"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1009`
-- `"owned"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1011`
+- `"⌘K — find anything: notes, books, commands"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:899`
+- `"⌘J today · ⌘N new note"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:911`
+- `"\(n) \(n == 1 ? "arrival" : "arrivals")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:972` (templated)
+- `"\(gatheringCount) \(gatheringCount == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:989` (templated)
+- `"\(shown) \(shown == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:993` (templated)
+- `"\(progress.percent)% of \(progress.target.formatted())w"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:998` (templated)
+- `"living"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1006`
+- `"sealed"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1009`
+- `"finished"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1011`
+- `"owned"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1013`
 - `"Length & Extent — “\(reading.name)”"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:878` (templated)
 - `"A word target shows progress on the Bookcase; at its end, extend it or start a new book. The note cap refuses further adds when full. Blank clears."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:879`
 - `"Extents are plain positive numbers (e.g. 10000) — nothing was changed."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:896`
-- `"shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:593`
-- `"A book holds the notes you put in it, in your order; a gathering shows every note its rule matches and holds none of them; a journal book holds dated entries."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:854`
-- `"Already showing \u{2014} it matches this gathering's rule."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:862`
+- `"shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:615`
+- `"A book holds the notes you put in it, in your order; a gathering shows every note its rule matches and holds none of them; a journal book holds dated entries."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:876`
+- `"Already showing \u{2014} it matches this gathering's rule."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:884`
 - `"Tagged "` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:487`
 - `" \u{2014} the gathering shows it now, as its rule matches."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:488`
-- `"Set Glyph\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:881`
-- `"Make Default"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:882`
-- `"Open on All Instead"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:885`
-- `"Move to Start"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:886`
-- `"Move to End"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:887`
-- `"Delete Shelf\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:888`
-- `"Move to Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:889`
-- `"Send to Top"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:890`
-- `"Send to Bottom"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:891`
-- `"Unshelved"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:892`
-- `"Open the Bookcase to arrange shelves and books."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:903`
-- `"Switch the Bookcase's order to \u{201C}my order\u{201D} to place books by hand."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:905`
-- `"Delete the shelf \u{201C}\(name)\u{201D}?"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:923` (templated)
-- `"It holds no books. No book is ever touched by deleting a shelf."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:928`
-- `"Its \(books) \(books == 1 ? "book returns" : "books return") to Unshelved — no book is touched."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:929` (templated)
-- `"Deleted the shelf \u{201C}\(name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:935` (templated)
-- `"Deleted the shelf \u{201C}\(name)\u{201D} — its \(books) \(books == 1 ? "book is" : "books are") unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:936` (templated)
-- `"Moved \u{201C}\(book)\u{201D} to \(shelf)."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:941` (templated)
-- `"\u{201C}\(book)\u{201D} is unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:942` (templated)
+- `"Set Glyph\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:903`
+- `"Make Default"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:904`
+- `"Open on All Instead"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:907`
+- `"Move to Start"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:908`
+- `"Move to End"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:909`
+- `"Delete Shelf\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:910`
+- `"Move to Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:911`
+- `"Send to Top"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:912`
+- `"Send to Bottom"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:913`
+- `"Unshelved"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:914`
+- `"Open the Bookcase to arrange shelves and books."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:925`
+- `"Switch the Bookcase's order to \u{201C}my order\u{201D} to place books by hand."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:927`
+- `"Delete the shelf \u{201C}\(name)\u{201D}?"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:945` (templated)
+- `"It holds no books. No book is ever touched by deleting a shelf."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:950`
+- `"Its \(books) \(books == 1 ? "book returns" : "books return") to Unshelved — no book is touched."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:951` (templated)
+- `"Deleted the shelf \u{201C}\(name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:957` (templated)
+- `"Deleted the shelf \u{201C}\(name)\u{201D} — its \(books) \(books == 1 ? "book is" : "books are") unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:958` (templated)
+- `"Moved \u{201C}\(book)\u{201D} to \(shelf)."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:963` (templated)
+- `"\u{201C}\(book)\u{201D} is unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:964` (templated)
 - `"Which library you're in \u{2014} each wing is a separate library"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:115` (tooltip)
 - `"Make Wing"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:118`
 - `"Delete Wing"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:136`
@@ -2279,8 +2279,8 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Click into the text you want to format first — formatting acts on the writing surface you're in."` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:124`
 - `"\u{201C}\(raw)\u{201D} isn't a position number — type 1 to \(model.rows.count)."` — `App/Variorum/Variorum/Features/ReadMode/NoteIndexColumn.swift:204`, `App/Variorum/Variorum/Features/TOC/BlocksWorkbenchView.swift:336` (templated)
 - `"Decoration observation failed: \(error)"` — `App/Variorum/Variorum/Features/ReadTier/ReadPostViewModel.swift:153` (templated)
-- `"Made the shelf \u{201C}\(shelf.name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:574` (templated)
-- `"That book can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:785` (templated)
+- `"Made the shelf \u{201C}\(shelf.name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:596` (templated)
+- `"That book can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:807` (templated)
 - `"Already block \(clamped) of \(rows.count)."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:367` (templated)
 - `"Moved — now block \(clamped) of \(rows.count) (⌥⌘Z undoes)."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:372` (templated)
 - `"Moved to \(name) — the block LEFT this note (a block lives in one place; its takes went with it). Find it in Snippets; ⌥⌘Z brings it back."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:409` (templated)
@@ -3600,8 +3600,8 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"No copies here yet."` — `App/Variorum/Variorum/Features/Settings/DataSafetyPane.swift:405`
 - `"Nothing recorded yet on this Mac."` — `App/Variorum/Variorum/Features/Settings/DataSafetyPane.swift:467`
 - `"B9A7E6"` — `App/Variorum/Variorum/Features/Settings/PaletteCopy.swift:100`
-- `"Find a shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:511`
-- `"No shelf matches."` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:530`
+- `"Find a shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:533`
+- `"No shelf matches."` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:552`
 - `"new note — just start typing · ⏎ opens it · ⇧ ⏎ new paragraph"` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:152`
 - `"or type one"` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:68`
 - `"No books yet — create one, or just start typing below."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:524`
@@ -3802,16 +3802,16 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"Exported \(what) to \(url.lastPathComponent)."` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:134` (templated)
 - `"Variorum"` — `App/Variorum/Variorum/Features/Export/PDFExporter.swift:94`
 - `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:235` (templated)
-- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:316`
-- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:319`
-- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:327`: words dropped on a Snippets group that has gone
-- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:338`: a file's reason, inside "Skipped: a.md (…)."
-- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:340`: the same, for a failure with no sentence of its own
-- `"dropped text"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:318`: what a piece of dropped text is called among the skipped, where a file has its name, as in "Skipped: dropped text (nothing to import)."
-- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:299` (templated)
+- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:317`
+- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:320`
+- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:328`: words dropped on a Snippets group that has gone
+- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:339`: a file's reason, inside "Skipped: a.md (…)."
+- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:341`: the same, for a failure with no sentence of its own
+- `"dropped text"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:319`: what a piece of dropped text is called among the skipped, where a file has its name, as in "Skipped: dropped text (nothing to import)."
+- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:300` (templated)
 - `"Added to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:117` (templated): a drop that landed in a Snippets group
 - `"There is no group to add it to yet \u{2014} make one first."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:119`: a drop on Snippets while it has no group
-- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:305` (templated)
+- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:306` (templated)
 - `"Import"` — `App/Variorum/Variorum/Features/Import/DocumentImporter.swift:258`: the open panel's button
 - `"--- Alternates for this block ---"` — `Sources/VariorumCore/Queries/Export.swift:22`
 - `"take: \"\(label)\""` — `Sources/VariorumCore/Queries/Export.swift:25` (templated)
