@@ -19,8 +19,8 @@ public struct ApplyProfileHook: Sendable {
         /// Inside the apply: the straggler FIXPOINT — `foreignKeysSatisfiable` over the batch until the stop index
         /// settles (one `PRAGMA foreign_key_list` per row per pass; the `foreignKeyList` callback counts them).
         case fixpoint
-        /// Inside the apply: the row loop — `isEnqueued`, then merge or `writeResolvedRow` (inline repairs included)
-        /// and `recordSeq`, per row.
+        /// Inside the apply: the row loop — `isEnqueued`, then `meetServerRow` or `writeResolvedRow` (inline repairs
+        /// included) and `recordSeq`, per row.
         case rowLoop
         /// Inside the apply: `runPostApplyRepairs`.
         case repairs

@@ -232,11 +232,11 @@ extension SyncEngine {
     /// learned of the fold — is carried in any order; spending the member is
     /// what makes a carry happen once, and waiting for a clean root keeps a
     /// carry that a concurrent edit of the root rejects free to run again.
-    /// A member B1 retired provisionally is neither carried nor spent until
-    /// its own arriving row has landed: that row says whether it was folded
-    /// (its colour then carried like any member's) or deleted (a new tag
-    /// takes nothing of a deleted one's colour).
-    /// No write touches `updated_at`.
+    /// A member B1 retired provisionally in this transaction is neither
+    /// carried nor spent in it until its own arriving row has landed: that
+    /// row says whether it was folded (its colour then carried like any
+    /// member's) or deleted (a new tag takes nothing of a deleted one's
+    /// colour). No write touches `updated_at`.
     func settleClassColour(_ db: Database, rootID: String, touched: inout TouchedRows) throws {
         guard let root = try Row.fetchOne(
             db, sql: "SELECT color FROM tag WHERE id = ? AND deleted_at IS NULL", arguments: [rootID])
