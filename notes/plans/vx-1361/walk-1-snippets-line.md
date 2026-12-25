@@ -2,7 +2,7 @@
 
 *The fixer's record (one session, one small fix in the run's own work). The finding: `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCHES 2 AND 3 — WALK 1", rows E1, E6, E9 and "What walk 1 found beside", item 1. Part of VX-1358.*
 
-**Not done (said first):** no hosted test has run on any of this and nothing was on screen; nothing here is walked. The fixed state is built, the old one is not. Every red and green below is a prediction or an off-screen reading, and says which.
+**Not done (said first):** the window has run once and stopped at F1, red by three pins of the import's this session's fix had made false and it had not looked at (F1 RED, below). They are mended and the fixed state is built again; no hosted test has run on that build. F2, F3 and O1 have not run at all, the old state is not built, and nothing is walked. Every reading below that is not the orchestrator's window is a prediction or an off-screen reading, and says which.
 
 ## LIVE STATUS
 
@@ -17,8 +17,8 @@
 | W6 | The one build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-24 23:56:25** (begun 23:55:01), from `0f2f86d24`, no error line; log `bft-w1-fixed-1.log`. The app's and the test bundle's signatures verify |
 | W7 | THE WINDOW PLAN | DONE (`3da9b8b38`); its F1 prediction was wrong; corrected (F1 RED, below) |
 | W7b | The window's first try (the orchestrator's, 2026-12-25) | **P0 GREEN**: "✔ Test run with 8 tests in 1 suite passed after 14.019 seconds." **F1 RED**: "✘ Test run with 222 tests in 35 suites failed after 143.943 seconds with 5 issues.", 219 passed, 3 failed, all in `ImportFacesTests`. F2, F3 and O1 not run |
-| W7c | F1's red: the trace; the mend, test target only (`ImportFacesTests.swift`); every other place that meets an import's answer; the off-screen readings | DONE (this commit; F1 RED, below) |
-| W7d | The fixed state built again | PENDING |
+| W7c | F1's red: the trace; the mend, test target only (`ImportFacesTests.swift`); every other place that meets an import's answer; the off-screen readings | DONE (`01b5c8ebc`; F1 RED, below) |
+| W7d | The fixed state built again, into the same folder | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-25 00:21:20** (begun 00:20:23), from `01b5c8ebc`, no error line; one file compiled, `ImportFacesTests.swift`; log `bft-w1-fixed-2.log`. Both signatures verify. Off screen on it: the 384 and the 69 questions, 0 issues |
 | W8 | The window; red on old in place; the way back; the walk of the rows E1, E6, E9 | PENDING the orchestrator |
 
 ## THE TRACE
@@ -93,7 +93,7 @@
 - **Files:** three product files, one test file, one sentence of `notes/SurfaceContracts.md`, this record and its probe. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
 - **Machinery.** One build of the app, six small compiles of print-only programs at `nice -n 10` (one of them failed, for a missing helper), one core run, one at a time. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
 
-## F1 RED (2026-12-25 00:14; traced and mended 00:17 to 00:25)
+## F1 RED (2026-12-25 00:14; traced and mended 00:17 to 00:20)
 
 **The cause.** The fix gave `ImportModel.Outcome` a third field, `undoEntry`. Three standing pins of `ImportFacesTests` compare the door's whole answer with one built from two (`.init(words: …, refusing: …)`), whose entry is nil; a drop that lands something now answers with its entry. All five issues are that and nothing else: in each, by the issue's own text, the words and the flag are the ones asked for, and the entry is `Optional(3)` once and `Optional(2)` four times, against nil. The two cases that land nothing passed, their entry being nil.
 
@@ -121,7 +121,7 @@
 | `DocumentImportDoorTests` | another importer (`DocumentImporter`); names neither type | not met |
 | `Shared/`, the phone, the core tests | none | not met |
 
-**So no suite of F2 or F3 builds, compares or hears an `Outcome`.** Of F2's 115 suites one names a type this fix changed (`CapabilityRegistryTests`, a static list of `BlocksAreaView`'s) and three walk the sources (`MCPIconTwinsTests` for two glyph names, `DuplicateDoorsTests` for a retired label, `ShellChromeTests` for `oneTimeCode`): none of their words is in the diff. Of F3's nine, the five of the page's model and `BlockTagSheetVoiceTests` were read off screen below but for one; `VX1134TagNameInkTests` asks `BlocksAreaView.swift` for one line, which stands; `PoolDragTests`, `PoolSelectionTests` and `SnippetsLandingTests` open the editor or the cards' model, which did not change.
+**So no suite of F2 or F3 builds, compares or hears an `Outcome`.** Of F2's 115 suites one names a type this fix changed (`CapabilityRegistryTests`, a static list of `BlocksAreaView`'s) and three walk the sources (`MCPIconTwinsTests` for two glyph names, `DuplicateDoorsTests` for a retired label, `ShellChromeTests` for `oneTimeCode`): none of their words is in the diff. Of F3's nine, five were read off screen (below). Of the other four `VX1134TagNameInkTests` asks `BlocksAreaView.swift` for one line, which stands; `PoolDragTests`, `PoolSelectionTests` and `SnippetsLandingTests` open the editor or the cards' model, which did not change.
 
 **Off screen, before the build** (00:19; print-only, no window, on the built library of `0f2f86d24`, whose app code is the code to be built; `probes/import-answers-offscreen.txt`):
 
@@ -136,22 +136,24 @@
 
 ## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
-**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, PENDING its build (W7d).
+**What changed from the plan as the first try ran it:** P0 is two suites and 17 tests (it was one and 8), since the mend changed a second suite; O1 runs the same 17 (it was 8), its two reds and their two issues the same. **F1, F2 and F3 keep their numbers** (222, 700 of 702, 36): the mend adds, takes away and renames no test. F1's prediction is the same line as before and was false then; what stands behind it now is F1 RED, above. The app's own code is the first try's, unchanged.
+
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `01b5c8ebc` (2026-12-25 00:21:20); every commit after it is `notes/` only (`git diff --stat 01b5c8ebc HEAD -- App Sources Tests Package.swift` prints nothing).
 
 **2. The commands** are round 1's (`ladder-round-1.md`, THE WINDOW PLAN, the zsh lists as they stand: `X`, `pins`, `reg`), from `~/dev/variorum-vx-1361/App/Variorum`, with one list for P0 and one more offered:
 
 ```zsh
-p0=(-only-testing:VariorumTests/SnippetsDropTests)
+p0=(-only-testing:VariorumTests/SnippetsDropTests -only-testing:VariorumTests/ImportFacesTests)
 snip=(
   SnippetsGroupDoorsTests SnippetFilterTests SnippetOpenTargetTests SnippetTagDoorTests SnippetsLandingTests
   BlockTagSheetVoiceTests VX1134TagNameInkTests PoolDragTests PoolSelectionTests
 )
 snip=(${snip/#/-only-testing:VariorumTests/})
-# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-w1-w/<leg> --expect-at-least <N> \
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-w1-w/<leg, a fresh name: P0b, F1b, F2, F3> --expect-at-least <N> \
 #   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
 ```
 
-**How the counts moved from round 2's.** Counted from the declarations, a parameterized test once; the same count on round 2's tree (`4eb75e436`) gives its three totals exactly (9, 219, 702). One suite has moved since: `SnippetsDropTests`, 5 to 8, by the three tests of this fix. It is in `pins` and not in `reg`. So P0 is another suite than round 2's (`ImportFacesTests`, 9, whose code did not change) and executes 8; F1 goes from 219 to 222; F2 stays at 700 executed of 702. Every name is a declared type, none is an XCTest class, none is named twice, and no two of the lists share one.
+**How the counts moved from round 2's.** Counted from the declarations, a parameterized test once; the same count on round 2's tree (`4eb75e436`) gives its three totals exactly (9, 219, 702). One suite has moved since: `SnippetsDropTests`, 5 to 8, by the three tests of this fix. It and `ImportFacesTests` (9, as in round 2) are in `pins` and not in `reg`. So P0 goes from 9 to 17; F1 from 219 to 222; F2 stays at 700 executed of 702. Every name is a declared type, none is an XCTest class, none is named twice, and no two of the lists share one.
 
 **`snip` is offered, not asked for:** neither list of round 1's holds the page model's own suites, since that round did not change `SnippetsSurface.swift`. These nine are the suites that call the page's model or its cards' model, or read `BlocksAreaView.swift` by name.
 
@@ -159,7 +161,7 @@ snip=(${snip/#/-only-testing:VariorumTests/})
 
 | Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
-| **P0** | `p0` · 8 | "✔ Test run with 8 tests in 1 suite passed", no issue, no restart, no warning of a missing random source | under 1 |
+| **P0** | `p0` · 17 | "✔ Test run with 17 tests in 2 suites passed", no issue, no restart, no warning of a missing random source | under 1 |
 | **F1** | `pins` · 222 | "✔ Test run with 222 tests in 35 suites passed" | ≈ 5 |
 | **F2** | `reg` · 700 | "✔ Test run with 702 tests in 115 suites passed", two of them skipped by their own knob (`SidebarSectionWindowMountTests`' two trace legs), so 700 execute | ≈ 6 |
 | **F3**, offered | `snip` · 36 | "✔ Test run with 36 tests in 9 suites passed" | under 1 |
@@ -177,14 +179,14 @@ That content is round 2's built state of the three files (`4eb75e436`'s) but for
 
 | Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
-| **O1** | `p0` · 8 | 8 tests in 1 suite. **Exactly these 2 fail, by 2 issues**; 6 pass | under 1 |
+| **O1** | `p0` · 17 | 17 tests in 2 suites. **Exactly these 2 fail, by 2 issues**; 15 pass | under 1 |
 
 | The red | Issues | What it prints |
 |---|---|---|
 | `SnippetsDropTests.undoingTheDropTakesItsWordsOffTheLine` | 1, `:238` | "with the snippet gone the line says: Added to scraps." |
 | `SnippetsDropTests.whatLandedPassesAsAReceiptDoes` | 1, `:258` | "past the clock the line says: Added to scraps." |
 
-Green on both sides, by design: `whatDidNotLandStands`, this fix's guard, and the five tests of batch 3, whose fix is not put back. A red that says "the drop is said", "the undo is over", "the later act is undone" or "the drop is undone" is the rig's or the undo's and not red on old. Either of the two green in the leg is hollow: recorded, never "fixed".
+Green on both sides, by design: `whatDidNotLandStands`, this fix's guard, the five tests of batch 3, whose fix is not put back, and all nine of `ImportFacesTests`, which read the words and the flag and name nothing the old answer lacks. A red that says "the drop is said", "the undo is over", "the later act is undone" or "the drop is undone" is the rig's or the undo's and not red on old. Either of the two green in the leg is hollow: recorded, never "fixed".
 
 **5. For the walk** (Snippets with a group picked; the seam's clock is 6 s, so take the first still at once):
 
