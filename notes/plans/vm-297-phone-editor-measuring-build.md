@@ -3659,6 +3659,33 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 *(Opened by the orchestrator. The closer writes below this line.)*
 
+**NOT DONE at this line (2026-12-25 15:11): nothing of session B1d is compiled, built or run, by this session or by the one before it.** Step 1 of the closer's brief is WRITTEN; the build waits for its word.
+
+| Step | State |
+|---|---|
+| Read in | done: the brief's list in its order, and the code it names |
+| 1. The input language read again (D-43, (b)) | WRITTEN and pushed at `6d93dc8c3`; whether it compiles, and what it shows, PENDING |
+| 2. The build, the product's names and its three hashes | not started: waits for the build's word |
+| 3. READY | not started |
+| 4. The one hosted turn | not started |
+| 5. The visit read, the closing report | not started |
+
+**Step 1, as written.** Where the opening line reads "not told", the recorder asks the text view again in `selectionTold`, the hook both selection callbacks already call after the app's own line, right after the selection's own line. The first time a language is told it is one line of its own, and it is not asked for again:
+
+```
+language    input language en-US · the text view had told none until now
+```
+
+- No hook is added and no editor file is touched. Beside `MeasuringRecorder.swift` it needed a case of `MeasuringEvent` with its words (`MeasuringEvents.swift`) and, in `MeasuringRecord.swift`, the asking itself as a value of the record's, beside its clock and its calendar. The reason is the test: iOS's input mode cannot be made in a test, and what the simulator's text view answers is not known.
+- The header's `format` and `instrument` stay 2: no build has yet written a file with those numbers.
+- What it costs: one more read of the text view's input mode at each selection line, until one is told. If a device never tells one, that is every selection of the visit, and it is inside the record's own time. Read from the code.
+- The test, `theInputLanguageIsReadUntilItIsFirstTold` in `MeasuringRecorderTests`: a view that tells its language at the opening is asked once and has no second line; one that first tells it at the third asking has "not told" on its opening line, one `language` line right after the second selection's, and no further asking though selections follow. It says nothing of what iOS answers: that is a typed run's to show (D-43).
+- **The turn's first run is therefore 32 tests in 6 suites, not 31** (24 in the four small suites and 8 of this session's), counted in the source.
+
+**The written code, read for what will not compile or will fail.** Every type, label and access the new code uses was held against its definition, the script of the hosted tests was followed by hand through the editor's code, and the pure tables were worked out by hand. Nothing found; nothing mended. This is a reading and not a compile. What only the turn can show: whether a display link ticks in the hosted app within the 40 ms the script leaves for it, whether the made block stays out of the slots until the test asks, and whether the simulator's two selection callbacks come as the script takes them to.
+
+**The D-3 check at `6d93dc8c3`** (`git diff --name-only 6408d89d6 HEAD`): under `App/Variorum/Shared/` exactly `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`, with no line of it removed; nothing under `Shared/Protection/`, `Sources/` or `Server/`; not `AppBootstrap.swift`, not `VariorumMobile.entitlements`, not `MobileEditTrace.swift`.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -3725,3 +3752,4 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - 2026-12-25 15:00 — session B1d: pieces 5 and 6 written (the hosted tests over one script, the pure tables, the visit with its reopening). Nothing compiled. Next: the writing report.
 - 2026-12-25 15:01 — session B1d's writing turn ends: the six pieces written and pushed, the writing report in its record with R-B16's three answers and three things to rule. Nothing compiled, nothing run.
 - 2026-12-25 15:04 — session B1d's writing turn ended at `fd7eebf61` (15:01), nothing compiled; its shared-file lines, its hooks and its turn's script read by the orchestrator, its three answers and three questions ruled (D-43). The writer is closed at "written" (the harness's figure 521,119; R-B17) and a fresh closer is briefed for one small addition, the build, the mends, the one hosted turn and the closing report. The build waits for the stage coordinator's word.
+- 2026-12-25 15:11 — session B1d's closer has read in; the input language read again until the text view first tells one (D-43, (b)) is written with its hosted test, at `6d93dc8c3`. The written code read against the types it uses: nothing found that will not compile. Nothing compiled, nothing run. Next: the build, on its word.
