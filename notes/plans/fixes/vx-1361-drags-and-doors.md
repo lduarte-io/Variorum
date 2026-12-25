@@ -174,6 +174,8 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 ## LIVE STATUS (the orchestrator flips rows; an implementer flips its own batch record's lines in its own commits)
 
+> **A REVERT IS IN FLIGHT IN THIS WORKTREE, begun 2026-12-24 20:35:21 (the ladder's final round, red on old in place; the orchestrator's hands).** ONE product file is put back, UNCOMMITTED, to the pin's own commit `3fbb5c4e9`'s: `App/Variorum/Variorum/Features/Import/ImportModel.swift` (round 1's fixed state of the file: the round's fix, one doc and one corrected comment go; nothing else). No test file changes. **Nobody commits, stages or restores this file, and no session writes under `App/`, until this note is gone.** The way back: `git restore --worktree` of the one file, an empty `git diff`, a clean `git status`, one incremental build back. The walks' apps are copies and are not touched (`DerivedData/vx1361-b5-walk-app` for walks 1 and 2; `DerivedData/vx1361-r2-walk-app`, copied 20:34:54 from the final round's build, for walk 3).
+
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`577748a99`), VX-1361 In Progress, announced to the stage holder, this plan | DONE 2026-12-23 |
@@ -305,6 +307,16 @@ Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no re
 **Round 2 — findings received 2026-12-24 19:54: no BLOCKER, no MAJOR, 2 MINOR, 2 NIT.** Verbatim, with the bounds, the trace and the fixes as they land, in `notes/plans/vx-1361/ladder-round-2.md`. Round 1's fixes hold; one of them left a small regression against main (a landed drop can be reported with an earlier drop's refusal when two drops overlap), which is fixed in this round with its pin. **A round with no new BLOCKER or MAJOR earns no further round: round 2 is the ladder's FINAL round**, and its fixes get the orchestrator's line-by-line check against each finding. Finding 2 (the closeout's stale and missing lines) is the orchestrator's own and is corrected in place.
 
 **Round 2 — the fixes (2026-12-24 20:17; `notes/plans/vx-1361/ladder-round-2.md`).** No dispute. Finding 1: the pin `3fbb5c4e9`, then the fix `a326fa1cb` (an import gesture answers with its own words: its refusal and its report are locals, the three observable properties written once at the end). Findings 3 and 4 and the run's FINAL COMMENT PASS: comments only (`e32b13ddc` · `7950cb864` · `e94a262b5` · `9d82b4878` · `5dc9f2b06` · `e2b9e2c7a`); `Tools/comment-only` over everything after the fix answers YES for all 16 changed Swift files. The copy list brought level (`3d0b0ac2d` · `4eb75e436`). Built 20:11:23 from `4eb75e436`, "** TEST BUILD SUCCEEDED **", no error line. **The orchestrator's line-by-line check of this final round's fixes is written in the round file.** Owed, asked of the stage holder: P0 9 tests in 1 suite · F1 219 in 35 · F2 700 executing in 115; then the old state in place (ONE file, `ImportModel.swift`, back to `3fbb5c4e9`'s) and O1, 9 tests with exactly 1 predicted red by 2 issues.
+
+**Round 2 — THE WINDOW: P0, F1, F2 GREEN (2026-12-24 20:28–20:34; the orchestrator's hands; claim `vx-1361` taken 20:28:26 on the stage holder's GO, released 20:34:53, no renewal used; `DerivedData/vx1361-b3` built 20:11:23 from `4eb75e436`; normal host, `test-without-building` through `Tools/hosted-run --targeted`; load 2; evidence `App/Variorum/DerivedData/vx1361-r2-w/P0`, `F1`, `F2`).**
+
+| Leg | When | The run's own line | Reading |
+|---|---|---|---|
+| **P0** — `ImportFacesTests` alone | 20:28:32–20:28:42 | "✔ Test run with 9 tests in 1 suite passed after 0.956 seconds." | **GREEN.** 1 named, 1 started; 9 executed, 9 passed |
+| **F1** — the pins, the standing source pins and the wording sweeps | 20:28:42–20:31:06 | "✔ Test run with 219 tests in 35 suites passed after 138.506 seconds." | **GREEN.** 35 named, 35 started; 219 executed, 219 passed |
+| **F2** — the regression list | 20:31:06–20:34:45 | "✔ Test run with 702 tests in 115 suites passed after 209.744 seconds." | **GREEN.** 115 named, 115 started; 700 executed, 700 passed; 2 skipped by their own knob |
+
+Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no restart; the bundles' own summaries agree (0 skipped on P0 and F1). After the window: no runner, no instance, no reporter window, no new crash report. The final build's app was copied for walk 3 at 20:34:54 (`DerivedData/vx1361-r2-walk-app`; byte-checked, signature verified): walk 3 walks the code that merges. **Owed: red on old in place** (one file; O1, 9 tests with exactly 1 predicted red by 2 issues).
 
 ## BATCH BRIEFS AND RECORDS
 
