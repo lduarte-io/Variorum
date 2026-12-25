@@ -315,7 +315,7 @@ struct LostReplyStructuralActTests {
         try await world.settle()
         for client in world.both {
             let held = try notes(in: book, on: client)
-            withKnownIssue("VX-1334, P-1334-1: a note's own delete wins over the redo that brought the note back") {
+            withKnownIssue("VX-1440, P-1334-1: a note's own delete wins over the redo that brought the note back") {
                 #expect(held == [copy], "\(client.name): the book holds the copy")
             }
         }

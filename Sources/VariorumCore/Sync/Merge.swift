@@ -116,8 +116,14 @@ extension SyncEngine {
     /// Her delete of a note, a book or a tag (`ownDeleteStandsOverAPutBack`),
     /// uploaded with its reply lost, comes back to a row put back since. It
     /// takes the merge, so the delete wins: a note or a book is whole in the
-    /// Trash on one stamp, where one Put back returns all of it, and a tag,
-    /// which has no Trash, is deleted.
+    /// Trash on one stamp, where one Put back returns it, and a tag, which has
+    /// no Trash, is deleted.
+    ///
+    /// WHAT THAT PUT BACK DOES NOT RETURN: words another device typed in a
+    /// paragraph both hold, and uploaded before this sync. They arrive on a
+    /// dead row, the note's cascade has taken the take down here too, and dead
+    /// against dead `merge` lets this device's older text ride over them, so
+    /// the note comes back with the older words on both devices (VX-1440).
     ///
     /// A note's row can be one row of an act too: one that made a note (a
     /// book's own copy, a duplicate), undone and then made again. It ends with
@@ -130,7 +136,9 @@ extension SyncEngine {
     /// later change does, on every table; so what she typed between the
     /// put-back and that delete goes down with its note and comes back with
     /// it. What another device's cascade took on the first delete stays on the
-    /// first stamp, where one Put back of the note does not reach it (VX-1407).
+    /// first stamp, and bringing back what lies on the second does not reach
+    /// it: a note's paragraph, a paragraph's own take, a book's membership, a
+    /// tag's wearing. VX-1407 is about the note's alone.
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
