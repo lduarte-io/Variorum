@@ -1,0 +1,94 @@
+VX-1361, walk 1's finding on the Snippets line, after its F1 came back red: a throwaway probe kept as text. The import's own pins, and every
+other pin that meets its answer or the Snippets page's model and makes no window, read off screen on the built library of 0f2f86d24.
+
+It makes no window, posts no event and touches no pasteboard; its stores are in memory. It is not a test run: the pins' text is taken from the
+test files with every expectation turned into a printed line and the testing library taken away. build.sh is the one in
+bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b".
+
+  python3 genout.py before    ImportFacesTests as F1 ran it (taken from the commit before the mend)
+  python3 genout.py outcomes  the mended file and the others, whole but for what is named below
+  python3 genout.py bite      the three mended pins, each expectation asked with a turned flag, then with one word more
+
+What it answered (2026-12-25, 00:19, macOS 27.0.1):
+- before: RED by F1's own five issues, in the same three tests, words for words; the other tests green.
+- outcomes: "== 0 issues, 384 asked, windows 0". ImportFacesTests (9 tests, 12 runs), RefusalFaceWordsTests (9 of its 11: the two that walk
+  another suite's table of refusals are left out), CRLFImportDoorTests (5), SnippetsVocabularyTests (2), SnippetFilterTests (3),
+  SnippetsGroupDoorsTests (4), BlockTagSheetVoiceTests (4), SnippetOpenTargetTests (3), SnippetTagDoorTests (3).
+- bite: "== 14 issues, 34 asked": every wrong flag and every wrong word is caught, in every case.
+No preference file was left.
+
+=== genout.py
+import re,sys
+T='<repo>/App/Variorum/VariorumTests/'
+S='<scratch>/head/'
+calls=[]
+def plain(s,name):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=s.replace(', CustomTestStringConvertible','')
+    s=re.sub(r'^    @Test(\(arguments: .*\))?\n(?=    func)','',s,flags=re.M).replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(').replace('#filePath',f'"{T}{name}"')
+    assert not re.search(r'#expect|#require|@Test|@Suite',s),name
+    return s
+def cut(s,start,end):
+    i=s.index(start); j=s.index(end,i) if end else len(s); return s[:i]+s[j:]
+def take(out,name,only=None,edit=None,skip=()):
+    s=open(T+name+'.swift').read()
+    if edit: s=edit(s)
+    for m in re.finditer(r'^struct (\w+Tests) \{\n(.*?)^\}\n',s,re.S|re.M):
+        suite,body=m.group(1),m.group(2)
+        for t in re.finditer(r'^    @Test(?:\(arguments: ([\w.]+)\))?\s*func (\w+)\((?:_ \w+: (\w+))?\)([^{]*)\{',body,re.M):
+            args,fn,typ,eff=t.groups()
+            if only and fn not in only: continue
+            if fn=='theSharedRoadsAnswerAsTheyDid': print('left out:',fn); continue
+            if skip and 'MCPWireRefusalSweepTests' in body[t.end():].split('\n    }\n')[0]: print('left out:',fn); continue
+            e=('try ' if 'throws' in eff else '')+('await ' if 'async' in eff else '')
+            if args: calls.append(f'    for a in {suite}.{args} {{ await run("{suite}.{fn}(\\(a.rawValue))") {{ {e}{suite}().{fn}(a) }} }}\n')
+            else: calls.append(f'    await run("{suite}.{fn}") {{ {e}{suite}().{fn}() }}\n')
+    s=plain(s,name+'.swift')
+    code='\n'.join(l for l in s.split('\n') if not l.strip().startswith('//'))
+    assert 'NSWindow' not in code and 'NSHostingView' not in code,name
+    open(S+out+'/'+name+'.swift','w').write(s)
+def support(out):
+    seed=open(T+'EditorTestSupport.swift').read(); a=seed.index('struct SeededGenerator')
+    open(S+out+'/Seed.swift','w').write(seed[a:seed.index('\n}\n',a)+3])
+    open(S+out+'/Common.swift','w').write('''import AppKit
+import Foundation
+struct Missing: Error { let what: String }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+func note(_ s: String, line: Int = #line) { bad += 1; print("   ISSUE :\\(line) " + s.prefix(260)) }
+func check(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) { asked += 1; if !ok { note(s(), line: line) } }
+func need(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) throws { asked += 1; if !ok { throw Missing(what: ":\\(line) " + s()) } }
+func need<T>(_ value: T?, _ s: @autoclosure () -> String = "", line: Int = #line) throws -> T { asked += 1; guard let value else { throw Missing(what: ":\\(line) " + s()) }; return value }
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    let (was, had) = (bad, asked)
+    do { try await body() } catch { note("stopped: \\(String(describing: error).prefix(300))") }
+    print((bad == was ? "ok   " : "RED  ") + name + " (\\(bad - was) issues, \\(asked - had) asked)")
+}
+''')
+    open(S+out+'/Main.swift','w').write('import AppKit\n@testable import Variorum\n@main struct P { @MainActor static func main() async {\n    setvbuf(stdout, nil, _IOLBF, 0)\n    NSApplication.shared.setActivationPolicy(.prohibited)\n'
+      +''.join(calls)+'    print("== \\(bad) issues, \\(asked) asked, windows \\(NSApplication.shared.windows.count)")\n    exit(0)\n} }\n')
+if sys.argv[1]=='outcomes':
+    take('outcomes','ImportFacesTests'); take('outcomes','RefusalFaceWordsTests',skip=['TABLE']); take('outcomes','CRLFImportDoorTests')
+    take('outcomes','SnippetsRefreshTests'); take('outcomes','BlockTagSheetVoiceTests')
+    take('outcomes','SnippetsDoorsTests',edit=lambda s:cut(s,'@Suite("Snippets — the editor lands','@Suite("Snippets — the tag door'))
+    support('outcomes')
+    open(S+'outcomes/Stub.swift','w').write('import VariorumCore\nenum MCPWireRefusalSweepTests { static let samples: [OperationError] = [] }\n')
+elif sys.argv[1]=='before': # the pins as F1 ran them
+    import subprocess
+    was=subprocess.run(['git','-C',T,'show','HEAD:./ImportFacesTests.swift'],capture_output=True,text=True).stdout
+    assert 'struct Said' not in was
+    take('before','ImportFacesTests',edit=lambda s:was); support('before')
+else: # the mended pins with a wrong word, then a wrong flag, in what they ask
+    three=['aDropOfSeveralPiecesOfTextIsOneImport','whatADropRefusesIsSaidBesideWhatItLands','aDropThatLandsIsNotToldAnEarlierDropsRefusal']
+    def wrong(s):
+        lines=s.split('\n'); n=0
+        for i,l in enumerate(lines):
+            if re.search(r'#expect\((heard|first|second) == \[\.init\(',l):
+                n+=1
+                a=re.sub(r'refusing: (\w+)\)',r'refusing: !\1)',l); b=re.sub(r'words: (.+), refusing',r'words: \1 + "x", refusing',l)
+                assert a!=l and b!=l; lines[i]=a+'; '+b.strip()
+        assert n==4,n
+        return '\n'.join(lines)
+    take('bite','ImportFacesTests',only=three,edit=wrong); support('bite')

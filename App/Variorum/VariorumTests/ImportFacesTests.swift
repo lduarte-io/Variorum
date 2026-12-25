@@ -210,12 +210,27 @@ struct ImportFacesTests {
         return provider
     }
 
+    /// What a door tells her of a drop: the words, and whether they refuse. The
+    /// undo entry that comes with them is the stack's own number, and the door
+    /// that uses it has the pin for it (`SnippetsDropTests`).
+    private struct Said: Equatable {
+        let words: String
+        let refusing: Bool
+
+        init(words: String, refusing: Bool) {
+            self.words = words
+            self.refusing = refusing
+        }
+
+        @MainActor init(_ outcome: ImportModel.Outcome) {
+            self.init(words: outcome.words, refusing: outcome.refusing)
+        }
+    }
+
     /// What the door says of one drop, and how often it says it.
-    private func said(
-        of providers: [NSItemProvider], _ importer: ImportModel
-    ) async -> [ImportModel.Outcome] {
-        var said: [ImportModel.Outcome] = []
-        #expect(importer.handleDrop(providers, into: .library) { said.append($0) }, "the door takes the drop")
+    private func said(of providers: [NSItemProvider], _ importer: ImportModel) async -> [Said] {
+        var said: [Said] = []
+        #expect(importer.handleDrop(providers, into: .library) { said.append(Said($0)) }, "the door takes the drop")
         for _ in 0..<2000 where said.isEmpty { try? await Task.sleep(for: .milliseconds(2)) }
         try? await Task.sleep(for: .milliseconds(50))
         return said
@@ -309,10 +324,10 @@ struct ImportFacesTests {
             for _ in 0..<2000 where !held.value { try? await Task.sleep(for: .milliseconds(2)) }
             try #require(held.value, "premise: the store's runner is held")
 
-            var (first, second): ([ImportModel.Outcome], [ImportModel.Outcome]) = ([], [])
-            #expect(importer.handleDrop([provider(of: " \n ")], into: .library) { first.append($0) })
+            var (first, second): ([Said], [Said]) = ([], [])
+            #expect(importer.handleDrop([provider(of: " \n ")], into: .library) { first.append(Said($0)) })
             _ = await said(of: [provider(of: " ")], beside)
-            #expect(importer.handleDrop([provider(of: "The lamp is lit.")], into: .library) { second.append($0) })
+            #expect(importer.handleDrop([provider(of: "The lamp is lit.")], into: .library) { second.append(Said($0)) })
             _ = await said(of: [provider(of: " ")], beside)
             try #require(first.isEmpty && second.isEmpty, "premise: neither drop is over while the runner is held")
 

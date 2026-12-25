@@ -15,7 +15,10 @@
 | W4 | Canon: one sentence of SurfaceContracts, in place | DONE (`0f2f86d24`) |
 | W5 | The checks: the left-windows scan, the standing source pins, the four core suites | DONE (THE CHECKS, below) |
 | W6 | The one build into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", ended 2026-12-24 23:56:25** (begun 23:55:01), from `0f2f86d24`, no error line; log `bft-w1-fixed-1.log`. The app's and the test bundle's signatures verify |
-| W7 | THE WINDOW PLAN | DONE (this commit) |
+| W7 | THE WINDOW PLAN | DONE (`3da9b8b38`); its F1 prediction was wrong; corrected (F1 RED, below) |
+| W7b | The window's first try (the orchestrator's, 2026-12-25) | **P0 GREEN**: "✔ Test run with 8 tests in 1 suite passed after 14.019 seconds." **F1 RED**: "✘ Test run with 222 tests in 35 suites failed after 143.943 seconds with 5 issues.", 219 passed, 3 failed, all in `ImportFacesTests`. F2, F3 and O1 not run |
+| W7c | F1's red: the trace; the mend, test target only (`ImportFacesTests.swift`); every other place that meets an import's answer; the off-screen readings | DONE (this commit; F1 RED, below) |
+| W7d | The fixed state built again | PENDING |
 | W8 | The window; red on old in place; the way back; the walk of the rows E1, E6, E9 | PENDING the orchestrator |
 
 ## THE TRACE
@@ -90,9 +93,50 @@
 - **Files:** three product files, one test file, one sentence of `notes/SurfaceContracts.md`, this record and its probe. Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`; `DocumentImporter.swift` untouched.
 - **Machinery.** One build of the app, six small compiles of print-only programs at `nice -n 10` (one of them failed, for a missing helper), one core run, one at a time. No debugger, sampler or tracer; no stage claim; no app started; no preference file left.
 
+## F1 RED (2026-12-25 00:14; traced and mended 00:17 to 00:25)
+
+**The cause.** The fix gave `ImportModel.Outcome` a third field, `undoEntry`. Three standing pins of `ImportFacesTests` compare the door's whole answer with one built from two (`.init(words: …, refusing: …)`), whose entry is nil; a drop that lands something now answers with its entry. All five issues are that and nothing else: in each, by the issue's own text, the words and the flag are the ones asked for, and the entry is `Optional(3)` once and `Optional(2)` four times, against nil. The two cases that land nothing passed, their entry being nil.
+
+**The miss, said plainly.** This session looked for the answer's other users by its full name (`ImportModel.Outcome`), which three pins do not write; it ran its own pins off screen and not the import's, whose answer it had changed; and it predicted F1 green. A stage slot went on it.
+
+**The product is right as it stands, and unchanged.** The entry belongs to what a gesture came to: it is the one thing that says WHICH act a door's words speak of, it is known only on the store's runner in the turn that registered it, and the door that must take its words back has no other road to it (a label does not tell two drops apart, and asking the stack later could name a newer act). `saying` is where a door hears what its drop came to, once. The two alternatives were weighed: a second argument to `saying` is the same fact in another place and moves every caller; an equality that leaves the entry out would call two different drops one answer. The door that has no use for it, the sidebar, reads the words and the flag and nothing else.
+
+**The mend (`ImportFacesTests.swift`).** A small `Said` holds the two fields those pins ask about, made from the door's answer; what each pin hears is a list of those. **The four expectations themselves are not touched, letter for letter**, so each asks what it asked: how many answers, the whole of the words, and the flag. The entry's number is the stack's business and `SnippetsDropTests` asks what it is for.
+
+**Every other place that builds, compares or hears an `Outcome`** (read by the type, by `Outcome(`, by `.init(words:` over any line break, by `saying`, `handleDrop`, `importFiles`, `importText`; test target, the Mac app, `Shared/`, the phone, the core tests):
+
+| Place | What it does | Verdict |
+|---|---|---|
+| `ImportModel.swift`, `importGesture` (2) and `handleDrop` (1) | the only builders in the product but one: a refusal and "nothing to import" with no entry, a report with its own | right |
+| `BlocksAreaView.importDrop` | builds the "no group" refusal; hands `area.say` to the door | right, no entry |
+| `SnippetsAreaModel.say` | the one reader of the entry | the fix |
+| `SidebarView`'s drop | reads `words` and `refusing` | unchanged |
+| `ImportFacesTests` `:252`, `:296`, `:338` | compared a landed answer whole | **the three reds, mended** |
+| `ImportFacesTests` `:337` | compared a refusal whole; green | asks the same through `Said` |
+| `RefusalFaceWordsTests` `:141`, `:153`, `:164` | compare three refusals whole with `Outcome(words:refusing:)` | green in F1 and left as they are: nothing landed, so the entry must be nil, and they now ask that too |
+| `SnippetsDropTests` `:255` | builds an answer with no entry, for the clock's pin | green in P0; what it means to ask |
+| `ImportFacesTests`' other calls, `CRLFImportDoorTests` `:88`, `ConfirmationsSettingTests` `:242` and `:255` | call `importFiles` or `importText` and drop the answer; read `lastReport`, `lastError`, `lastReportIsRefusal`, which did not change | green in F1 |
+| `DragPayloadTests` `:404` | calls `handleDrop` with no listener | green in F1 |
+| `SidebarImportDropTests` | drives the column and the page, reads the seam and the store; names no `Outcome` | green in F1 |
+| `DocumentImportDoorTests` | another importer (`DocumentImporter`); names neither type | not met |
+| `Shared/`, the phone, the core tests | none | not met |
+
+**So no suite of F2 or F3 builds, compares or hears an `Outcome`.** Of F2's 115 suites one names a type this fix changed (`CapabilityRegistryTests`, a static list of `BlocksAreaView`'s) and three walk the sources (`MCPIconTwinsTests` for two glyph names, `DuplicateDoorsTests` for a retired label, `ShellChromeTests` for `oneTimeCode`): none of their words is in the diff. Of F3's nine, the five of the page's model and `BlockTagSheetVoiceTests` were read off screen below but for one; `VX1134TagNameInkTests` asks `BlocksAreaView.swift` for one line, which stands; `PoolDragTests`, `PoolSelectionTests` and `SnippetsLandingTests` open the editor or the cards' model, which did not change.
+
+**Off screen, before the build** (00:19; print-only, no window, on the built library of `0f2f86d24`, whose app code is the code to be built; `probes/import-answers-offscreen.txt`):
+
+| What | Reading |
+|---|---|
+| `ImportFacesTests` as F1 ran it | **the same five issues, in the same three tests**: the program sees what the stage saw |
+| `ImportFacesTests` mended, whole (9 tests, 12 runs) | green |
+| `RefusalFaceWordsTests` but for its two walks over another suite's table · `CRLFImportDoorTests` whole | green |
+| `SnippetsRefreshTests.swift`'s three suites, `BlockTagSheetVoiceTests`, `SnippetOpenTargetTests`, `SnippetTagDoorTests` (F3's, but for the vocabulary's, which is F1's) | green |
+| All of the above together | 0 issues of 384 questions |
+| The mended three with one word more, then with the flag turned round, in each expectation | **red every time**, 14 issues of 14: they are not blind to either |
+
 ## THE WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
-**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, built from `0f2f86d24` (23:56:25); every commit after it is `notes/` only (`git diff --stat 0f2f86d24 HEAD -- App Sources Tests Package.swift` prints nothing).
+**1. The product.** `App/Variorum/DerivedData/vx1361-b3`, PENDING its build (W7d).
 
 **2. The commands** are round 1's (`ladder-round-1.md`, THE WINDOW PLAN, the zsh lists as they stand: `X`, `pins`, `reg`), from `~/dev/variorum-vx-1361/App/Variorum`, with one list for P0 and one more offered:
 
