@@ -1,0 +1,63 @@
+# VX-1361 handoff — the drags and doors the drag sweep wrote down (2026-12-25)
+
+**State: ⟨DRAFT, written before the last two walks and the gate; the marks ⟨…⟩ are filled at the close⟩.** The record is `notes/plans/fixes/vx-1361-drags-and-doors.md`, FOR A LATER READER at its top.
+
+**What "fixed" does not cover, first.**
+- **One place can still put a code into your writing:** the reorder grips in Lenses and Compare still carry plain text, so a grip dragged into a note's text, onto the sidebar or onto a Snippets group leaves its code there (VX-1354). It was offered as a rider and not added.
+- **Raw errors:** this run made the faces the ticket named say a sentence. Elsewhere in the Mac app an error's internal name can still show (VX-1434; a test now lists every such place, so no new one can appear).
+- **A drag repeated right after a cancelled one** shows no landing line in Settings ▸ Wings, the reorder lists of Book Settings, a book's page, the Book Panel and the grips in Lenses and Compare, though it lands where you drop it (VX-1468). On the surfaces this run built, that is mended.
+- **VX-1339 is not fixed** (the last line of this page).
+
+## Your checklist
+
+1. **Your own check before the next release** (your answer of 2026-12-24: "I'll do this before release, we shouldn't gate merging on it I don't think."). In the Debug app: drag a row of the sidebar's Open list down one, up one, and under the last row; a thin line should show where it will land, and the row land there. If the sidebar's AI section shows rows: one of them down and up. Since you answered, two walks drove the Open list's rows on the final build, a repeated drag after a cancelled one included, and they landed. The AI section's rows could NOT be walked (the test library shows none); their tests stand for them.
+2. **Three questions are still open; each is built to the default I recommended** (your questions page; `notes/QUESTIONS.md` ⟨#NNN⟩): what ⏎ does in the quick entry when only tags are typed (built: it keeps what you typed and says why nothing was filed); what a file dropped on a book's row does (built: what it does anywhere on the Bookcase, a loose note in the Pool); how far "no raw error" goes (built: the named places; the rest is VX-1434).
+3. **Provisional calls you may overrule,** the ones you will meet (all 25 are in the same bundle, each with its other form):
+   - On Snippets, "Added to ‹group›." goes by itself after about six seconds, and at once if you undo the drop; a line that also names something skipped goes with it; a refusal alone stays until your next act there; a card's own sentence goes at the page's next act.
+   - The sentence under the quick-entry box stays until your next ⏎ there, also after you clear the box by hand.
+   - "Imported 1 note." after a drop on the sidebar speaks on the app's ordinary message line and fades; on a page with no such line, the quiet setting shows nothing for a drop that worked.
+   - Over the sidebar a picture or a folder shows no light but can still be dropped, and is then refused by name.
+4. **Found beside the run, on the app you have, not built here (VX-1472):** with two notes side by side, after you open Find and close it with Esc, typing goes nowhere until you click in the note. The released 1.7 code does the same by the same steps. The split-view run has taken the fix. Until then: in a split, after closing Find, click in the note before typing.
+5. **The drag beside a split's divider:** walked on this run's final build and right. The same three steps on the build that holds both this run and the split-view run are owed by name by that run before its own merge; it does not merge in this wave.
+6. **Tickets this run filed** are listed at the foot, by priority. None needs your call before a release but the three questions above.
+
+## What the run did
+
+- **Nine members fixed.** A dragged row no longer carries text an app can type (VX-1336). The sidebar lights where a drop will act, says what it did, and its receipt fades (VX-1337, VX-1338). The Bookcase's and Snippets' drops light where they act and say what they did (VX-1357, VX-1358). A block's grip is dark at its own place, and a Canvas card rides its drag (VX-1391, VX-1359). The named faces say a sentence where they said an error's name (VX-1362), and the quick entry keeps a tags-only capture and says why (VX-1348).
+- **What the walks found in the run's own work, and what was done.** Walk 1: on Snippets the line stood after an undo: fixed. Walk 2: a book's row lit for a note it already held when the same row was dragged again. Its cause was general (the system may not ask again what a row's drag carries when the same row is dragged a second time), and it also sat under this run's own earlier fix for the sidebar, where a repeated drag would have found no place to land. Mended for every surface this run built, the same night, and seen working in the running app (walk 3a; ⟨walk 4⟩).
+- **Reviews.** Four cold rounds. The first found one major fault (a file dropped on a row of the Open list was swallowed): fixed. The other three found no blocker and no major. The third read the tree at `413b3da61`; only the fourth read the fixes written after it; the last comment changes were read by no reviewer, only by the orchestrator and by the comment-only check ("comment-only: YES — 16 changed Swift file(s), each identical with comments stripped").
+- **Evidence, each by the run's own line.** On the final compiled code (`f59e7d79b`, build 17576): "✔ Test run with 69 tests in 7 suites passed after 59.445 seconds.", "✔ Test run with 234 tests in 36 suites passed after 161.541 seconds.", "✔ Test run with 704 tests in 115 suites passed after 210.675 seconds." (702 executed; 2 skip by their own setting). The late fixes on their old code: "✘ Test run with 93 tests in 9 suites failed after 127.185 seconds with 38 issues.", exactly the 13 tests predicted. The merge gate on the merged tip ⟨commit⟩: ⟨the whole core's line; the whole Mac target in four parts, its line; the normal-host pass; the release archive's line⟩.
+- **Walks.** Walk 1 (the sidebar, files on the Bookcase, Snippets), walk 2 (the Bookcase's drags), walk 3a (the sidebar's repeated drag, Snippets' line, Write's grips, the Canvas, the quick entry, the divider row), a control of the divider row on the released code, ⟨walk 4: the Bookcase's repeated drags⟩, ⟨walk 3b: the rest of the grips and the Canvas, the Lenses and Compare grips for VX-1468⟩. Not walked: the AI section's two rows.
+- **Canon.** `notes/SurfaceContracts.md` changed in place; `notes/TEXTKIT2_NOTES.md` gained one entry (the system's drag behaviours this run leans on, each as far as it was measured; two are tagged macOS 27.0 ⟨or 27.0.1 after the walks⟩); `notes/AppSpec.md` did not change. `Tools/canon-size`: ⟨its line at the merge⟩. **Mobile parity:** nothing mobile-visible.
+
+## Tickets filed
+
+Tickets filed:
+- [ ] VX-1434 (Medium, Bug, Backlog): No raw error on a Mac face, the remainder beyond the places this run closed.
+- [ ] VX-1453 (Medium, Bug, Backlog): Write: a block's grip can lose its drag when the page is scrolled, and the landing line then stays.
+- [ ] VX-1456 (Medium, Bug, Backlog): Snippets: the entry box empties before the snippet is made, so a refusal loses what was typed.
+- [ ] VX-1457 (Medium, Bug, Backlog): Exporting a note or a book from its row says nothing, whether it worked or failed.
+- [ ] VX-1468 (Medium, Bug, Backlog): A drag repeated after a cancelled one shows no landing line on six older surfaces.
+- [ ] VX-1472 (Medium, Bug, Backlog): Two notes side by side: after Find is closed with Esc, typing goes nowhere until you click in the note.
+- [ ] VX-1452 (Low, Umbrella, Todo): VX-1361 residuals — what the drags and doors run found and left.
+- [ ] VX-1454 (Low, Improvement, Backlog): Esc does not cancel the drag of a block's grip in Write, or of a card on the Canvas.
+- [ ] VX-1455 (Low, Bug, Backlog): Lenses and Compare: a sealed note's grip lights a landing line where the drop is refused.
+- [ ] VX-1458 (Low, Bug, Backlog): A Snippets group opened in the editor offers note-only acts it refuses.
+- [ ] VX-1459 (Low, Improvement, Backlog): The Bookcase: a shelf cannot be dragged to the end of the strip.
+- [ ] VX-1460 (Low, Bug, Backlog): The tag sheets: after a refused change the box still shows the old state.
+- [ ] VX-1461 (Low, Bug, Backlog): The test runner's checker reads a test's argument as a skipped test.
+- [ ] VX-1462 (Low, Debt, Backlog): The operations layer should take its random source when its session is made.
+- [ ] VX-1463 (Low, Debt, Backlog): Comments that are no longer true about driving a drop in a hosted test.
+- [ ] VX-1464 (Low, Bug, Backlog): Snippets: after ⌥⌘Z the page still says a snippet was moved, deleted or archived.
+- [ ] VX-1465 (Low, Bug, Backlog): Snippets: a card's menu says "Delete Scrap" and "Archive Scrap".
+- [ ] VX-1466 (Low, Bug, Backlog): Snippets: an empty group made in another window does not show until something else changes.
+- [ ] VX-1467 (Low, Bug, Backlog): The Bookcase: a click on the word "Unshelved" folds the group and may not unfold it again.
+⟨any ticket the last walks or the gate add⟩
+
+## For a later session
+
+- The record's FOR A LATER READER is the page to read; this handoff adds nothing a later session needs beyond it.
+- Not built, on the board, each named above or in the record: VX-1354, VX-1404, VX-1408 and VX-38 (the riders that were not added), VX-1434, VX-1468, the residual umbrella VX-1452.
+- The walk kits and their stills were the run's working evidence and are removed after the merge; the record's walk sections are the evidence of record.
+
+**Nine of the ten members are fixed, and VX-1339 is handed over unfixed (VX-1401):** while a drag hovers over another window, that window can redraw its note as an empty Untitled page. The drag is not the cause; the window's note page is taken down and rebuilt when the window stops being, or becomes, the one in front. No patch was built; the trace and the captures went to VX-1401.
