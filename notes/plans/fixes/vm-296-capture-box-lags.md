@@ -4096,7 +4096,7 @@ code, the simulator's runtime on disk, and what this run's own simulator had alr
 
 | Piece | State |
 |---|---|
-| K1 · The control, proposed (items 1 to 9, and what needs a ruling) | WRITTEN 2026-12-25, waiting for the architect's rulings |
+| K1 · The control, proposed (items 1 to 9, and what needs a ruling) | WRITTEN 2026-12-25 (`d13939cd5`), waiting for the architect's rulings |
 | K2 · The measuring code: the UI test class, the bare field, the reader | NOT STARTED: waits for K1's rulings |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | NOT STARTED |
 | K4 · The untimed turn | NOT STARTED |
@@ -4142,7 +4142,7 @@ name and photo; SUSPECTED to need an account, and this device has none).
 **2. How the finger's touch is placed**
 
 **By the simulator's own log, not in the recording.** While any app runs, the system writes lines with the machine's clock on them. Five are used, the same
-five for every field, and for a tap they must all come from one process, the app the finger was in:
+five for every field; for a tap the last four must all come from one process, the app the finger was in:
 
 | Moment | The line | Who writes it |
 |---|---|---|
