@@ -201,13 +201,18 @@ The app is the one in `vx1361-b3`, or a copy of it. Two windows as in walk 2: th
 
 ### LIVE STATUS
 
-**Not done (said first):** nothing of this unit has been compiled, run or read off screen, and nothing of it is in `App/` yet: the hosted legs of tonight's fix read the app's sources from this worktree while they run, so its code waits for the orchestrator's word as text and patches.
+**Not done (said first):** nothing of this unit has been compiled, run or read off screen. It was written by reading alone, in the quiet part of the night (02:12 to 02:25); every red below is a prediction.
 
 | Piece | State |
 |---|---|
 | The trace, three surfaces | DONE, by reading |
-| The seam, the pins, the fix | WRITTEN AS PATCHES (`unit-2-patches.txt`), read line by line, not in `App/`; they go in at the orchestrator's word, in that order, a commit each |
-| Compile, the pins off screen before and after, the build | wait for the orchestrator's word |
+| The seam: a drag's session names its row; heard as before | WRITTEN (`90fa2a9dd`) |
+| The pins, before the fix | WRITTEN (`1350081cc`), four test files |
+| The fix | WRITTEN (`6b2ed4195`), six product files |
+| Compile, the pins read off screen before and after, the scan and the source pins, the ONE build | NOT BEGUN: at the orchestrator's word |
+| P0, F1, F2, the red on old in place, the walk | the orchestrator's |
+
+**What the next session does first, after the word:** read the pins on the old code by a print-only program (the library in `vx1361-b3` is the tree of `2942d00bc`, before the seam, so the six product files of `1350081cc` are compiled into the program or the seam's three signatures are given to it as text); then on the fix; then the left-windows scan, the standing source pins, the build. `unit-2-patches.txt` held the three commits while they waited; it is spent and can be removed.
 
 **Test files this unit touches, named first:** `OpenListDragTests.swift` · `SidebarImportDropTests.swift` (one call's spelling) · `MCPTrailTests.swift` · `BookcaseDragFaceTests.swift` · `DragPayloadTests.swift`.
 
@@ -247,16 +252,17 @@ The app is the one in `vx1361-b3`, or a copy of it. Two windows as in walk 2: th
 - **What a drop does, says and moves is untouched;** what lights where changes for a repeated drag alone.
 - **Cost:** about three words a second while a drag is held; (a) and (b) write nothing after the first, (c) writes one unobserved value a board.
 
-**The lines of `Features/MCP/MCPTrailSection.swift`** (numbers of the file as it stands at `2942d00bc`), for the MCP run:
+**The lines of `Features/MCP/MCPTrailSection.swift`** (the numbers before this unit, at `2942d00bc`), for the MCP run:
 - `:238-239` a comment · `:241` the session's call names its row (`of: entry.id`)
-- `:248-251` `beginDrag()`'s comment, and its `drag.began(entry.id)` gone
+- `:248` `beginDrag()`'s comment · `:250-251` its `drag.began(entry.id)` gone, the token returned as before
 - after `:314` one new private value, `landed`
-- `:331-335` `dragSessionUpdated` · `:337-340` `ended()`
+- `:331-334` `dragSessionUpdated`, its comment and its body · `:338` in `ended()`
+- As it stands now (`6b2ed4195`): `:238-239`, `:241`, `:248-249`, `:251`, `:315-317`, `:334-349`, `:353-356`.
 - Nothing else: no view, no word, no row order, nothing the section lists, nothing of the wire.
 
 ### COMMENTS
 
-Corrected in the files of the fix: `OpenListDrag.swift` (its head, `began`, the halves), `SidebarView.openRow`, `MCPTrailSection` (two), `ShelfViewModel.dragInFlight` and `dragBegan`, `BookDragSource`, the Bookcase drag's notification. **Left for the ticket**, each saying that a payload is made when a drag begins: `Core/Views/DragChipCanvas.swift:115` · `Core/Views/ReorderLineList.swift:94` · `Features/Settings/WingsPane.swift:220` · `Features/Takes/TakesStructureController.swift:328` and `CompareBoardView.swift:913` (both also name `ShelfViewModel.dragInFlight` as resting on it, which it no longer does) · `CompareBoardView.swift:2193` · `LensesBoardView.swift:640` · `Features/BookView/BookPanelModel.swift:754` · `BookLanes.swift:288`, `:314` and `:320` · `BookStructureModel.swift:266` · `BookDragToken.swift:39` · in the tests `BookDropFaceTests.swift:22` and `ChapterDropLineTests.swift:17`.
+Corrected in the files of the fix: `OpenListDrag.swift` (its head, `began`, the halves), `SidebarView.openRow`, `MCPTrailSection` (two), `ShelfViewModel.dragInFlight` and `dragBegan`, `BookDragSource`, the Bookcase drag's notification. **Left for the ticket**, each saying that a payload is made when a drag begins: `Core/Views/DragChipCanvas.swift:115` · `Core/Views/ReorderLineList.swift:94` · `Features/Settings/WingsPane.swift:220` · `Features/Takes/TakesStructureController.swift:328` and `CompareBoardView.swift:913` (both also name `ShelfViewModel.dragInFlight` as resting on it, which it no longer does) · `CompareBoardView.swift:2193` · `LensesBoardView.swift:640` · `Features/BookView/BookPanelModel.swift:754` · `BookLanes.swift:288`, `:314` and `:320` · `BookStructureModel.swift:266` · `BookDragToken.swift:39` · in the tests `BookDropFaceTests.swift:22`, `ChapterDropLineTests.swift:17` and `ReorderDropLineTests.swift:20`.
 
 ### EVERY OTHER READER (by reading; the whole app and test target searched)
 
@@ -313,6 +319,6 @@ On each, a thing dragged, let go over nothing and dragged again would set no rec
 |---|---|
 | `bdebca902` (round 3) | `Features/Pool/SnippetsSurface.swift` · `Features/Pool/BlocksAreaView.swift` |
 | `f73b5e6ef` (the note's row) | `Core/Views/NoteDragToken.swift` · `Features/Library/LibraryCatalogView.swift` · `Features/Pool/PoolPostsView.swift` · `Features/Shelf/NoteRowDrop.swift` · `Features/Shelf/ShelfView.swift` · `Features/Shelf/ShelfViewModel.swift` |
-| this unit's pins' commit (named when it is made) | `Features/Library/OpenListDrag.swift` · `Features/Library/SidebarView.swift` · `Features/MCP/MCPTrailSection.swift` · `Features/Shelf/BookcaseStrip.swift` |
+| `1350081cc` (this unit's pins) | `Features/Library/OpenListDrag.swift` · `Features/Library/SidebarView.swift` · `Features/MCP/MCPTrailSection.swift` · `Features/Shelf/BookcaseStrip.swift` |
 
 - **O1: P0's seven, `BookcaseDropLightTests` (13) and `SnippetsDropTests` (11): 93 tests in 9 suites. Exactly 13 fail, by 38 issues:** this unit's six by 24 (4 · 3 · 4 · 3 · 7, and 3 for `whatIsInFlightIsSaidByTheDragsSession`, since the older `ShelfView` lacks its wiring line too); the note's row's four by 10; round 3's three by 4.
