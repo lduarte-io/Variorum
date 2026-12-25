@@ -817,6 +817,9 @@ final class MobileEditorViewModel {
         // still get it: a take can arrive without a byte of text moving.
         chromeLaidOutByApply = false
         applyProjection(takes.overlay(projection.slots), fromDelivery: fromDelivery)
+        #if MEASURING_BUILD
+        measuring?.projectionTakenIn()
+        #endif
         if !chromeLaidOutByApply { layOutChrome() }
         // An open browser re-renders its cards from the fresh fan state
         // (and closes if its block left the surface); the comments and
@@ -1015,6 +1018,9 @@ final class MobileEditorViewModel {
             delivery: fromDelivery,
             matchesSurface: ledger.matches(new, entries: index.entries),
             sameSequence: new.map(\.blockID) == index.entries.map(\.blockID))
+        #if MEASURING_BUILD
+        measuring?.projectionDecided(decision, delivered: fromDelivery, blocks: new.count)
+        #endif
         switch decision {
         case .initialRender:
             renderFull(new, preserveTail: false)
@@ -1233,6 +1239,9 @@ final class MobileEditorViewModel {
         statusMessage = message
         statusAction = action
         MobileLine.say(message, as: line, session: session, door: undoDoor)
+        #if MEASURING_BUILD
+        measuring?.said(message, as: line, standing: session.status.current)
+        #endif
     }
 
     // MARK: - The pending-text contract
@@ -1304,6 +1313,10 @@ final class MobileEditorViewModel {
     /// `newBlock` rewrites no text, so its window holds no stale write —
     /// `MobileStructuralController.holdsFencingFlight`).
     func structuralFlightChanged() {
+        #if MEASURING_BUILD
+        measuring?.flightEdgeBegins(at: flightFence.phase)
+        defer { measuring?.flightEdgeEnded(at: flightFence.phase) }
+        #endif
         if structural.holdsFencingFlight || undoDoor.inFlight {
             flightFence.flightBegan()
             return
@@ -1751,6 +1764,10 @@ final class MobileEditorViewModel {
     /// tail is not yet a block (PROVISIONAL wording).
     func openTakesBrowserAtCaret() {
         let caret = textView?.selectedRange.location ?? 0
+        #if MEASURING_BUILD
+        measuring?.takesAsked(atCaret: caret, standing: session.status.current)
+        defer { measuring?.takesAnswered(standing: session.status.current) }
+        #endif
         guard let blockID = blockIDNearOffset(caret) else {
             report("Tap into a block first — takes live on blocks.")
             return
@@ -1991,6 +2008,9 @@ final class MobileEditorViewModel {
     /// its own flush contract and store-time re-checks. Every claiming road
     /// runs on the next main-actor turn through the one chained schedule.
     private func performCrossBlockRoute(_ route: EditorEditRoute.Route, range: NSRange) {
+        #if MEASURING_BUILD
+        measuring?.crossBlockEditTaken(route)
+        #endif
         switch route {
         case .deleteWholeBlocks(let blockIDs):
             // **NO CONFIRM HERE, and that is a RULING, not an oversight**

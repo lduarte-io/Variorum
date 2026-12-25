@@ -240,10 +240,16 @@ final class TailCrystallizer {
     func armIdleMint(host: some TailCrystallizerHost) {
         idleTask?.cancel()
         guard isMintable(host: host) else { return }
+        #if MEASURING_BUILD
+        MeasuringRecorder.of(host)?.idleClockSet(for: idleDebounce, tail: text)
+        #endif
         idleTask = Task { [weak self, weak host, idleSleep, idleDebounce] in
             guard (try? await idleSleep(idleDebounce)) != nil else { return }
             guard !Task.isCancelled else { return }
             guard let host else { return }
+            #if MEASURING_BUILD
+            MeasuringRecorder.of(host)?.idleClockFired()
+            #endif
             self?.idleMintTail(host: host)
         }
     }
@@ -260,6 +266,9 @@ final class TailCrystallizer {
         // Phase 9 review round 1, MAJOR): skip this tick and re-arm; the
         // flight's defer re-arms too.
         if host.holdsTailForStructuralFlight {
+            #if MEASURING_BUILD
+            MeasuringRecorder.of(host)?.idleMakingPutBack(.structuralFlight)
+            #endif
             armIdleMint(host: host)
             return
         }
@@ -268,6 +277,9 @@ final class TailCrystallizer {
         // the region mid-composition. Skip this tick and re-arm the clock (on
         // iOS multi-stage input is COMMON, so this guard earns its keep).
         if host.surfaceHasMarkedText {
+            #if MEASURING_BUILD
+            MeasuringRecorder.of(host)?.idleMakingPutBack(.markedText)
+            #endif
             armIdleMint(host: host)
             return
         }
@@ -369,6 +381,9 @@ final class TailCrystallizer {
         }
         // Any plan covers the whole current tail — the flag is consumed.
         host.clearBulkPending()
+        #if MEASURING_BUILD
+        MeasuringRecorder.of(host)?.paragraphsSent(plan)
+        #endif
         mintInFlight = true
         let post = host.postID
         let runner = host.mintRunner
@@ -420,6 +435,9 @@ final class TailCrystallizer {
         kind: CrystallizationPlanner.Kind,
         host: some TailCrystallizerHost
     ) {
+        #if MEASURING_BUILD
+        MeasuringRecorder.of(host)?.paragraphsMade(minted)
+        #endif
         mintInFlight = false
         host.noteOwnWritesSettled() // our mint's writes settled (MAJOR 3's fence)
         let outcome = CrystallizationReconciler.reconcile(
@@ -527,6 +545,9 @@ final class TailCrystallizer {
         // by hand — the audit runs here on both platforms for that reason.
         host.auditIdentityProjection()
         host.didApplyMint()
+        #if MEASURING_BUILD
+        MeasuringRecorder.of(host)?.madeBlocksStandInTheIndex(outcome.applied.count)
+        #endif
         // New paragraphs may have completed during the flight — and a
         // paste-during-mint's still-armed bulk flag is honored here.
         crystallizeIfNeeded(host: host)

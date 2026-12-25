@@ -37,6 +37,8 @@ nonisolated enum MeasuringEvent: Sendable {
     /// The marked range was found to be another than the last time it was read, and no call was seen to do it.
     case markMoved(from: NSRange?, to: NSRange?, callsAreListenedTo: Bool)
     case stop(MeasuringStopped)
+    /// Something the editor did of its own.
+    case act(MeasuringAct)
     case leaving(page: MeasuringText)
     case visitEnded(MeasuringVisitEnded)
 }
@@ -48,6 +50,8 @@ nonisolated struct MeasuringVisitOpened: Sendable {
     /// nil when the storage took the listener; else why the visit records the page's true difference alone.
     let notListening: String?
     let marksAreListenedTo: Bool
+    /// The text view's own, as it is opened; nil when it tells none.
+    let inputLanguage: String?
     /// The typing traits the text view does not leave to iOS.
     let traitsSet: [String]
     let page: MeasuringText
@@ -210,6 +214,9 @@ nonisolated enum MeasuringWords {
                 ? "no call was seen to do it: UNKNOWN" : "UNKNOWN by which call: calls about marked text are not listened to"
             return [timed(entry, "marked", "\(told(from)) -> \(told(to)) · \(who)")]
         case .stop(let one): return [timed(entry, "STOP", stop(one))]
+        case .act(let one):
+            let (name, words) = one.line
+            return [timed(entry, name, words)]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
         case .visitEnded(let one): return ended(one)
         }
@@ -361,6 +368,7 @@ nonisolated enum MeasuringWords {
         let cells = [
             listening ?? "listening on the view's own storage",
             "calls about marked text \(one.marksAreListenedTo ? "listened to" : "not listened to")",
+            "input language \(one.inputLanguage ?? "not told")",
             "typing traits \(one.traitsSet.isEmpty ? "all iOS's own" : one.traitsSet.joined(separator: ", "))",
             "page \(one.page.quoted)",
         ]

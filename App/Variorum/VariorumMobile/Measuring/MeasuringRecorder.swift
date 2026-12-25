@@ -2,16 +2,18 @@
 //  MeasuringRecorder.swift
 //  VariorumMobile
 //
-//  VM-297 — WHAT WRITES DOWN ONE OPENING OF A SEEDED NOTE: the text side of it, what
-//  the keyboard asked, what the storage received, what the page then was. This file
-//  is compiled into the measuring build only (`MEASURING_BUILD`, the phone target's
-//  Debug configuration on the measuring branch).
+//  VM-297 — WHAT WRITES DOWN ONE OPENING OF A SEEDED NOTE: what the keyboard asked,
+//  what the storage received, what the page then was, and what the editor did of its
+//  own. This file is compiled into the measuring build only (`MEASURING_BUILD`, the
+//  phone target's Debug configuration on the measuring branch).
 //
 //  The editor's hooks call it. IT ONLY APPENDS VALUES IN MEMORY: no hook awaits,
 //  posts, writes to the storage, sets a selection or touches observed state, so none
 //  can reorder what the editor does. It reads the storage only where the editor's own
 //  audit already reads it, and never the selection from inside the storage's own
-//  processing, where that read could set TextKit to work in the middle of a change.
+//  processing, where that read could set TextKit to work in the middle of a change. The
+//  one thing it starts is a display link for the first frame after a change
+//  (`MeasuringFrameTick`), which is gone after one tick.
 //
 //  A CHANGE is one editing pass of the storage that changed characters: the
 //  replacements heard in it, its first and its final report, and the page after it.
@@ -62,6 +64,7 @@ final class MeasuringRecorder {
             number: visit, note: note, opened: record.calendar(),
             notListening: listens ? nil : "the class of its storage took no listener",
             marksAreListenedTo: record.hearing.marks,
+            inputLanguage: textView.textInputMode?.primaryLanguage,
             traitsSet: MeasuringHeader.traitsSet(on: textView),
             page: MeasuringText(storage.mutableString))))
     }
@@ -92,7 +95,8 @@ final class MeasuringRecorder {
         var question: MeasuringQuestion
         let at: UInt64
         let ownBefore: UInt64
-        let replacementLength: Int
+        let replacement: String
+        var replacementLength: Int { (replacement as NSString).length }
     }
     /// Questions being answered now: one, or more if an answer ever led to another question.
     private var asking: [Asked] = []
@@ -116,7 +120,7 @@ final class MeasuringRecorder {
                 question: MeasuringQuestion(
                     number: summary.questions, range: range, text: MeasuringText(text), byTheApp: appIsAsking > 0,
                     selection: known.selection, marked: readMark(), firstBindingReached: firstBindingReached),
-                at: at, ownBefore: ownBefore, replacementLength: (text as NSString).length))
+                at: at, ownBefore: ownBefore, replacement: text))
         }
     }
 
@@ -139,6 +143,12 @@ final class MeasuringRecorder {
         let at: UInt64
         let ownBefore: UInt64
         let held: Int
+        /// What it replaced: the stretch in the page as it stood, and the length of what stands there now.
+        let joint: (old: NSRange, newLength: Int)
+        let pageBefore: Int
+        /// How often the editor had set out to repair the page before this change.
+        let repairsBefore: Int
+        var verdict: BlockRangeIndex.Verdict?
         var auditBegan: UInt64?
     }
     private var theFirst: MeasuringReport?
@@ -215,7 +225,8 @@ final class MeasuringRecorder {
             let its = isAsked ? asked : nil
             answering.append(Answering(
                 change: change, asked: asked, at: its?.at ?? min(heardAt ?? reportedAt, reportedAt),
-                ownBefore: its?.ownBefore ?? ownBeforeIt, held: ear.reportBegins()))
+                ownBefore: its?.ownBefore ?? ownBeforeIt, held: ear.reportBegins(), joint: joint,
+                pageBefore: storage.length - delta, repairsBefore: model?.desyncRecoveryCount ?? 0))
         }
     }
 
@@ -231,6 +242,7 @@ final class MeasuringRecorder {
             let by = boundToTheQuestion ? "by the question's own answer"
                 : fromTheFirstReport ? "by the first report" : "by the final report alone"
             answering[last].change.routed = "\(name(of: verdict)), \(by)"
+            answering[last].verdict = verdict
         }
     }
 
@@ -268,6 +280,12 @@ final class MeasuringRecorder {
             if one.change.byTheApp, lastAsked == nil { lastAsked = one.asked }
             append(.change(one.change), at: one.at)
             noticeWhatNoReportTold(while: "inside the answer to it")
+            if one.change.byTheApp {
+                owed.editorWrote()
+            } else {
+                writeMap(touched: touched(by: one.verdict), "after change \(one.change.number)")
+                lookForAFrame(owed.changeEnded(one.change.number, toRead: expected(after: one)))
+            }
         }
     }
 
@@ -406,6 +424,228 @@ final class MeasuringRecorder {
         }
     }
 
+    // MARK: 6 — the editor's own acts
+
+    /// The recorder of the note a crystallizer works for. The shared crystallizer keeps no recorder and asks its host for
+    /// none: the host is the phone's editor, and the editor has it.
+    static func of(_ host: some TailCrystallizerHost) -> MeasuringRecorder? {
+        (host as? MobileEditorViewModel)?.measuring
+    }
+
+    func idleClockSet(for quiet: Duration, tail: String) {
+        counted {
+            let (seconds, attoseconds) = quiet.components
+            append(.act(.idleSet(
+                milliseconds: Double(seconds) * 1000 + Double(attoseconds) / 1e15, tail: tail.utf16.count)))
+        }
+    }
+
+    /// The clock has run out, whatever becomes of it: the same moment whether the tail is then made into blocks at once,
+    /// waits, or is put off.
+    func idleClockFired() {
+        counted { append(.act(.idleFired(marked: readMark()))) }
+    }
+
+    func idleMakingPutBack(_ why: MeasuringAct.PutBack) {
+        counted { append(.act(.idlePutBack(why))) }
+    }
+
+    func paragraphsSent(_ plan: CrystallizationPlanner.Plan) {
+        counted {
+            append(.act(.sent(
+                plan.kind, paragraphs: plan.mints.count,
+                texts: plan.mints.prefix(MeasuringAct.textsTold).map { MeasuringText($0) })))
+        }
+    }
+
+    func paragraphsMade(_ minted: [CrystallizationReconciler.MintedBlock]) {
+        counted { append(.act(.made(minted.map(\.blockID)))) }
+    }
+
+    /// The last `count` blocks of the index are the ones just made, and the page is theirs.
+    func madeBlocksStandInTheIndex(_ count: Int) {
+        counted {
+            guard let entries = model?.index.entries else { return }
+            let places = max(0, entries.count - count)..<entries.count
+            madeWithoutASlot = places
+            writeMap(touched: places, "after a making")
+            lookForAFrame(owed.blocksMade(entries[places].map(\.blockID)))
+        }
+    }
+
+    /// The gate has refused an edit over a block's edge, inside its question, and this is what takes it up.
+    func crossBlockEditTaken(_ route: EditorEditRoute.Route) {
+        counted {
+            let question = asking.last?.question.number ?? summary.questions
+            append(.act(.route(question: question, route)))
+            switch route {
+            case .deleteWholeBlocks, .editAcrossBlocks: owed.actStarted(byQuestion: question)
+            // The edit made inside one block is asked and reported as a change of its own.
+            case .editInBlock, .refuseAwaitingSync, .refuse, .refuseFindReplace, .carveEmptyBlock, .mergeTextedSeam: break
+            }
+        }
+    }
+
+    private var flightPhase = StructuralFlightFence.Phase.open
+
+    /// The editor is told of an edge of a structural door's latch: called before it answers, and again after.
+    func flightEdgeBegins(at phase: StructuralFlightFence.Phase) { flightPhase = phase }
+
+    func flightEdgeEnded(at phase: StructuralFlightFence.Phase) {
+        guard phase != flightPhase else { return }
+        counted {
+            switch phase {
+            case .flying:
+                append(.act(.flightBegins))
+            case .settling:
+                append(.act(.flightLands(pageHoldsTheLibrary: false)))
+            case .open:
+                append(.act(.flightLands(pageHoldsTheLibrary: true)))
+                owed.actLanded()
+            }
+        }
+    }
+
+    /// The library's version of the note has come, and the editor has decided what to do with it.
+    func projectionDecided(_ decision: EditorProjectionPolicy.Decision, delivered: Bool, blocks: Int) {
+        counted {
+            append(.act(.projection(decision, delivered: delivered, blocks: blocks)))
+            drawing = MeasuringAct.draws(decision) ? MeasuringAct.told(decision) : nil
+        }
+    }
+
+    /// The editor has done with it what it decided: the index, the slots and the page are as it leaves them.
+    func projectionTakenIn() {
+        counted {
+            writeMap(touched: madeWithoutASlot, "after the library's version was taken in")
+            if let drawing { lookForAFrame(owed.drawn(drawing)) }
+            drawing = nil
+        }
+    }
+    private var drawing: String?
+
+    /// The note's editor has spoken on the phone's one status line. `standing` is what the line then shows.
+    func said(_ message: String?, as line: MobileLine.Class, standing: StatusCenter.Item?) {
+        counted {
+            let words = (message ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let kind: MeasuringSaid.Kind
+            switch line {
+            case .refusal: kind = .refusal
+            case .direction: kind = .direction
+            case .ordinary: kind = .ordinary
+            case .removal: kind = .removal
+            }
+            // A nil sentence takes an earlier one back; only a removal's Undo is shown without words.
+            guard !words.isEmpty || kind == .removal else { return }
+            let isShown = standing?.text == words
+            if isShown, let standing { spoken = (standing.id, words, clock()) }
+            append(.act(.said(MeasuringSaid(kind: kind, text: MeasuringText(words), isShown: isShown))))
+        }
+    }
+    /// The status line's last item that this note put there.
+    private var spoken: (id: UUID, words: String, at: UInt64)?
+
+    // MARK: 9 — the block index, the slots, and Takes' answer
+
+    /// The last line written of them. Never the index itself (`MeasuringMap`).
+    private var lastMap: MeasuringMap?
+    /// The places in the index of blocks made and not yet seen among the slots.
+    private var madeWithoutASlot: Range<Int>?
+
+    private func writeMap(touched: Range<Int>?, _ moment: String) {
+        guard let model else { return }
+        let map = MeasuringMap(index: model.index, slots: model.slots, touched: touched)
+        if madeWithoutASlot != nil, map.count == map.slotCount, map.allHaveSlots { madeWithoutASlot = nil }
+        guard map.isNews(after: lastMap) else { return }
+        lastMap = map
+        append(.act(.map(map, after: moment)))
+    }
+
+    /// The places a change concerns. An edit of the open tail can hand its first line breaks to the block before it.
+    private func touched(by verdict: BlockRangeIndex.Verdict?) -> Range<Int>? {
+        switch verdict {
+        case .block(let at): return at..<(at + 1)
+        case .tail, .openTail, .closeTail:
+            let count = model?.index.entries.count ?? 0
+            return max(0, count - 1)..<count
+        case .refuse, nil: return nil
+        }
+    }
+
+    private struct TakesTap {
+        var takes: MeasuringTakes
+        var block: String?
+        let at: UInt64
+        let itemBefore: UUID?
+        /// The door at the caret goes on through the door of a block, and the two are one ask.
+        var depth = 1
+    }
+    private var tap: TakesTap?
+
+    /// Takes is asked for: at the caret, or on a block by name. `standing` is what the status line shows as it is asked.
+    func takesAsked(atCaret caret: Int? = nil, on block: String? = nil, standing: StatusCenter.Item?) {
+        counted {
+            if tap == nil {
+                tap = TakesTap(takes: MeasuringTakes(caret: caret), at: clock(), itemBefore: standing?.id)
+            } else {
+                tap?.depth += 1
+            }
+            guard let block else { return }
+            tap?.block = block
+            tap?.takes.block = MeasuringAct.short(block)
+            if let slot = model?.slot(for: block) { tap?.takes.slot = slot.isGap ? .notArrived : .there }
+        }
+    }
+
+    func takesAnswered(standing: StatusCenter.Item?) {
+        counted {
+            tap?.depth -= 1
+            guard var one = tap, one.depth == 0 else { return }
+            tap = nil
+            if let block = one.block, let browser = model?.takesBrowser, browser.openBlockID == block {
+                one.takes.isOpen = true
+                one.takes.cards = browser.cards().map { card in
+                    MeasuringAct.short(card.variantID) + (card.isChosen ? " (chosen)" : "")
+                }
+            }
+            if let standing {
+                let mine = spoken.flatMap { $0.id == standing.id ? $0 : nil }
+                one.takes.statusLine = standing.id == one.itemBefore
+                    ? .standing(mine?.words, since: mine.map { $0.at - opened }) : .new(mine?.words)
+            }
+            append(.act(.takes(one.takes)), at: one.at)
+        }
+    }
+
+    // MARK: 12 — the first correct frame
+
+    private var owed = MeasuringOwed()
+    /// The one tick under way: what ends before it comes is told of together.
+    private var frameTick: MeasuringFrameTick?
+
+    private func lookForAFrame(_ isWanted: Bool) {
+        guard isWanted, !hasEnded, frameTick == nil else { return }
+        frameTick = MeasuringFrameTick(for: self)
+    }
+
+    func frameHandedOver() {
+        frameTick = nil
+        counted {
+            if let frame = owed.tick(over: storage.mutableString) { append(.act(.frame(frame))) }
+        }
+    }
+
+    /// What the page is to read after a change: what its question asked for, or, for one nobody asked about, what it left.
+    /// nil where the editor has set out to repair the page.
+    private func expected(after one: Answering) -> MeasuringExpected? {
+        guard (model?.desyncRecoveryCount ?? 0) == one.repairsBefore else { return nil }
+        if one.change.wholeIsFromTheQuestion, let asked = one.asked {
+            return MeasuringExpected(asked: asked.question.range, asked.replacement, pageBefore: one.pageBefore)
+        }
+        return MeasuringExpected(
+            leftIn: storage.mutableString, at: NSRange(location: one.joint.old.location, length: one.joint.newLength))
+    }
+
     // MARK: The binding, and the stops
 
     private func readBinding(_ reached: Bool) {
@@ -449,7 +689,10 @@ final class MeasuringRecorder {
     func end(why: String) {
         guard !hasEnded else { return }
         hasEnded = true
+        frameTick?.cancel()
+        frameTick = nil
         counted {
+            if let unseen = owed.unseen { append(.act(.frame(unseen))) }
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)
             if listeningClass != nil { MeasuringListening.stopListening(on: storage) }
         }

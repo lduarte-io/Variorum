@@ -3545,6 +3545,17 @@ Given by the sitting's owner in the minutes before this entry (this line first s
 
 *(Opened by the orchestrator. The session writes below this line.)*
 
+**LIVE STATUS** (one line per piece; opened 2026-12-25 14:55). Nothing of this session is compiled or run: every line below is WRITTEN, and whether it compiles, and what it shows, is PENDING.
+
+- Piece 1, the editor's own acts: written. `Measuring/MeasuringActs.swift` (new), the hooks in `TailCrystallizer.swift` (seven), `MobileEditorViewModel.swift` and `MobileTakesBrowser.swift`.
+- Piece 2, the index, the slots and Takes' answer: written. `Measuring/MeasuringMap.swift` (new) and the recorder.
+- Piece 3, the first correct frame: written. `Measuring/MeasuringFrame.swift` (new) and the recorder.
+- Piece 4, the header's sentence and the input language: written; `format` and `instrument` are 2.
+- Piece 5, the hosted tests: next.
+- Piece 6, one visit's file: next, with piece 5.
+
+Pieces 1 to 4 are one commit and not four: they meet in the recorder's one file, and a part of them alone would not have compiled.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -3607,3 +3618,4 @@ Given by the sitting's owner in the minutes before this entry (this line first s
 - 2026-12-25 14:13 — session B1c CLOSED: its one turn ran 13:50:59 to 14:02:13 with no halt (the first launch of session B1b's code, and four typed runs, each "** TEST EXECUTE SUCCEEDED **"); the brief's pair read "VERDICT: DIFFERENT", the two further runs showed the first typing on the device to be the odd one, and the sitting's owner ruled that the listener stands (D-40). The hosted scheme is built again. The fourth orchestrator hands the seat over at this seam; session B1d's brief is the next seat's to make final.
 - 2026-12-25 14:15 — two things from the sitting's owner recorded for the sessions to come (D-41): the marked range and the marked-text calls stay in every row that types; iOS's "Inline Predictions" card, and a warm-up note ahead of the first row's note for session B2 to weigh.
 - 2026-12-25 14:41 — a fifth orchestrator holds the seat since 14:34, the state verified and its reading recorded (D-42). What was session B1d is cut in two (R-B15): B1d the editor's side, its brief final; B1e the library's side, a draft. The stage coordinator has the seat and the two shared editor files' names; its terms as restated are recorded. Session B1d's builder is started next and writes first; nothing builds before its writing report is read.
+- 2026-12-25 14:55 — session B1d's builder at work: its reading done; pieces 1 to 4 written (the editor's own acts, the block index with the slots and Takes' answer, the first correct frame, the header and the input language). Nothing compiled.

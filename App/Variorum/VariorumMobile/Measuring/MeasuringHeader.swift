@@ -16,8 +16,8 @@ import UIKit
 @MainActor
 enum MeasuringHeader {
     /// The shape of the file, and what the build can read; each goes up by one when it changes.
-    static let format = 1
-    static let instrument = 1
+    static let format = 2
+    static let instrument = 2
 
     /// The header of a launch.
     static func lines(record: MeasuringRecord) -> [String] {
@@ -66,6 +66,9 @@ enum MeasuringHeader {
             "times are milliseconds from their visit's opening, all from an instrumented Debug build",
             "ranges are (start,length) in UTF-16 units",
             "\"by the keyboard\" is iOS asking, \"by the app itself\" the editor's own question before an edit of its own"))
+        lines.append(line(
+            "the lines stand in the order things ended and carry the time they began, so they are read by their times",
+            "a \"frame\" is one display-link tick: a frame handed over, never the glass"))
         return lines
     }
 

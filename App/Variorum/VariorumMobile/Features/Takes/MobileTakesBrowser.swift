@@ -309,6 +309,11 @@ final class MobileTakesBrowserController {
     /// chicken-and-egg, the phone's edition).
     func open(blockID: String) {
         guard let model else { return }
+        #if MEASURING_BUILD
+        // VM-297: every answer of this door is written down, the silent return below among them.
+        model.measuring?.takesAsked(on: blockID, standing: session.status.current)
+        defer { model.measuring?.takesAnswered(standing: session.status.current) }
+        #endif
         guard let slot = model.slot(for: blockID) else { return }
         guard !slot.isGap else {
             // The standing read-only-slot copy — the one block the verbs
