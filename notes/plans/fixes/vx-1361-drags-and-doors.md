@@ -4,7 +4,28 @@
 
 ## FOR A LATER READER
 
-**Not written yet: this run is open.** It is written last, at the closeout, from the settled facts. Until then the map of what shipped is the section CLOSEOUT — WHAT SHIPPED, and the truth of the moment is LIVE STATUS.
+**A DRAFT, written 2026-12-25 02:27 while the run is still open; the marks ⟨…⟩ are filled at the closeout, and until then LIVE STATUS is the truth of the moment.**
+
+**What the run was.** VX-1361, ten members the drag sweep of VX-1232 wrote down. Its outcome, in her words for the wave: every drag shows where it will drop, and none pastes an internal id into her writing. **Nine members are fixed; VX-1339 is traced and handed over unfixed (VX-1401).** VX-1362 is closed at its named sites only (the remainder is VX-1434). The riders were not added, so one known id-paste remains: the reorder grips in Lenses and Compare (VX-1354).
+
+**The mechanisms as settled, one pointer each.**
+- **A row's drag carried plain text** (VX-1336), which every text receiver on the Mac takes, so an id could be typed into a note or minted as a note or a snippet. Every drag that begins in the app now hands a declared token of the app's own type (`NoteDragToken`; the plist's exported types; `DragPayloadTests` names every source and target). `notes/plans/vx-1361/batch-1-note-row-token.md`.
+- **AppKit asks only the front drop target** (VX-1337, VX-1338), so a target that takes a drop and does nothing swallows it for everything under it. The sidebar's column lights for what it will import and says what it did on the status seam; the Open list's and the AI section's own drops stand only while one of their own rows is in flight. `batch-2-sidebar-drops.md`; `ladder-round-1.md`, finding 1.
+- **The Bookcase and Snippets** (VX-1357, VX-1358): one light per thing in flight, dark where the drop would only refuse (`BookcaseDropLight`, `NoteRowDrop`, `OnBoardDrop`), and Snippets' zone lands text files and says so on the page's own line. `batch-3-bookcase-snippets-drops.md`; `walk-1-snippets-line.md` for that line's life.
+- **The grips** (VX-1391, VX-1359): a block's grip is dark at its own slot (`ReorderDropRule`), and a Canvas card rides its drag and lights the bank. `batch-4-grips.md`.
+- **Words** (VX-1362 at its named sites, VX-1348): a refusal on those faces is a sentence (`macPlainWords`, `plainWords`), `RawErrorSweepTests` lists every place left, and the quick entry keeps what was typed and says why nothing was filed. `batch-5-words.md`.
+- **A repeated drag makes no new payload** (found by the second walk): SwiftUI does not make a row's `.draggable` payload again when the same row is dragged again without having been redrawn, while the drag's session still speaks; a drag that lands redraws its row and hides this. Anything that recorded "what is in flight" in the payload alone was stale or empty at a repeated drag. Mended for this run's own surfaces by one road, the session says what is in flight (O-1361-15): a note's row over a book, the Open list, the AI section's rows, the Bookcase's own drags. The older surfaces are VX-1468. `walk-2-note-row-light.md`.
+- **VX-1339** (another window under a drag): the drag is not the cause; the window's note page is taken down and re-made when the window stops being, or becomes, the one in front. No patch was built; the captures and the trace went to VX-1401. `batch-6-other-window.md`.
+
+**Her words and the calls.** Her one answer: the Open list's reorder, "I'll do this before release, we shouldn't gate merging on it I don't think." (2026-12-24, about 23:31; HER QUESTIONS 5). Three questions are open and built to their defaults (tags-only quick entry; a file on a book's row; how far VX-1362 goes). The provisional calls are in HER BUNDLE by id (P-1361-B1-1 to P-1361-L3-1); the orchestrator's calls are O-1361-1 to O-1361-15. Canon: `notes/SurfaceContracts.md` changed in place; `notes/AppSpec.md` did not.
+
+**The evidence that matters.** Every batch and every later fix: green on its fixed code and red on its old code in exactly its predicted tests, by the run's own lines (THE LADDER and the batch sections). The ladder: ⟨three rounds and a fourth over the walk-found fixes: its counts⟩. The last window on the final code: ⟨P0 · F1 · F2, their lines⟩. The old-code leg for the late fixes: ⟨its line⟩. The walks: walk 1 (the sidebar, files on the Bookcase, Snippets), walk 2 (the Bookcase's drags), ⟨walk 3 and walk 4: what they saw⟩. The merge gate: ⟨the whole-Mac run's own line; the Release archive step⟩.
+
+**Open after the run.**
+- Hers, before a release: drag an Open row down one, up one and under the last row, and one AI section row if that section shows rows (the handoff's checklist).
+- The split-view run owes OB-4 by name for the build that holds both runs (O-1361-14).
+- On the board: VX-1401 with VX-1339; VX-1434; the residual umbrella VX-1452 (VX-1453 to VX-1468 under it and under VX-1212 and VX-1216); VX-1354, VX-1404, VX-1408 and VX-38, not built here.
+- ⟨anything the last walks or the gate leave⟩.
 
 ## THE KICKOFF MESSAGE (given verbatim to each batch's implementer, `N` filled in, with the phase skill's implementer addendum after it)
 
