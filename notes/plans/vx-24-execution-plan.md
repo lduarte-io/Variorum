@@ -864,7 +864,7 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 
 **Two sessions, one record.** Session A (coming back in: items 0, 0a, 4, 5, the import's words of item 6, the importer's tests) writes here first. Session B's rows stay NOT-STARTED until it opens them; session A builds no part of them.
 
-**No revert is in flight.** Before a deliberate break goes in, this line says so and names the file. (The closer's breaks in core, from 03:32 to 03:41 on 2026-12-25, are over: both files restored with `git restore`, `git diff` empty.)
+**A DELIBERATE BREAK IS IN FLIGHT (session B's closer, from 03:49 on 2026-12-25)**, never committed: the one `.workingCopyExport(` line taken out of `App/Variorum/Variorum/RootView.swift`, then out of `App/Variorum/Variorum/Workspace/NoteWindowView.swift`, for one run each of a test that reads the two files. Restored with `git restore --staged --worktree` on both. Before a deliberate break goes in, this line says so and names the file.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 

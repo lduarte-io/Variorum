@@ -160,6 +160,20 @@ struct WorkingCopyExportTests {
         }
     }
 
+    /// A note whose only words are still being typed has something to send.
+    @Test func typingStillPendingIsSomethingToSend() async throws {
+        try await withCopySession { session in
+            let (bare, take) = try await session.runner.run { ops in
+                let bare = try ops.createPost(title: nil).id
+                return (bare, try ops.newBlock(in: bare, text: "", registeringUndo: false).variant.id)
+            }
+            let typing = session.autosave(forPost: bare, debounce: .seconds(600))
+            typing.record(variantID: take, text: "A moth.", charDelta: 7)
+            #expect(await WorkingCopyExport.offer(postID: bare, session: session) != nil)
+            #expect(session.status.spoken == nil)
+        }
+    }
+
     /// Only a note that holds nothing at all is refused; one with a title and
     /// no words is a note.
     @Test func aNoteThatHoldsNothingIsRefusedBeforeTheSheet() async throws {
