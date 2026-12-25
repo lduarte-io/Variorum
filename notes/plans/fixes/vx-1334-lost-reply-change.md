@@ -1870,6 +1870,8 @@ Nothing is thrown away: the wide pass stays in this branch's history (`5575e7b55
 
 #### BATCH 9 RECORD
 
+**Not done, and owed to the orchestrator:** no hosted suite ran, and the app was not compiled (nothing under `App` differs from `ec06570e2` any more). **One hunk on this effort's own lines was restored against the letter of (a):** `Migrations.swift`, the `v1_41` comment; the reason is under "Restored, and why it needs saying". Everything else in the brief is done.
+
 **Started from `3d62a76a8337b5b47d2caa699114334a3e294fa7`, 2026-12-25 at 0:35.** Comments only, and no new wording: every comment is either the wide pass's text (`f6e3b6491`) or the text before it (`ec06570e2`). The table is append-only: a later line on a piece supersedes the earlier one.
 
 ##### LIVE STATUS
@@ -1883,3 +1885,84 @@ Nothing is thrown away: the wide pass stays in this branch's history (`5575e7b55
 | 0:38 | 1. The Persistence files | DONE (this commit): `Migrations.swift` and `LocalMachineryRecreation.swift` whole at the older text; one hunk kept in `LibraryClassifier.swift`; in `StorePlaintextExport.swift` the named stale sentences of the type's doc only |
 | 0:38 | 1. The `Sync` files and `SyncSession.swift` | DONE (this commit): `SyncSchema`, `PurgeFamily` and `SyncSession` whole at the older text; three hunks kept in `Merge`, two in `SyncEngine`; `Repairs`, `SyncScheduler`, `SyncTransport`, `TagFold`, `ApplyProfile` and `Operations/OwnerIdentity` stand as the wide pass left them (their one hunk each is kept) |
 | 0:38 | 1. The test files | DONE (this commit): one hunk kept in each of `LocalMachineryRecreationTests`, `MigrationTests`, `PlaintextExportImportTests` and `SyncTestHarness`; `LostReplyChangeTests`, `LostReplyEdgeTests` and `StoreRestoreDrillTests` stand as the wide pass left them |
+| 0:41 | 2. The proof | DONE (this commit): comments only, 17 files; the table, the totals and the tool's output below |
+| 0:41 | 3. The runs | DONE on `1bf77aa9f`, 0:39 to 0:40: the build, "55 tests in 7 suites" with "116 known issues", the suites that read source text; the lines below |
+| 0:41 | The record | DONE (this commit). BATCH 9 is closed on the builder's side |
+
+##### 1. How each hunk was judged
+
+The wide pass is 425 hunks (`git diff -U0 ec06570e2 f6e3b6491`, per file). Each old line was marked as this effort's own when `git diff -U0 origin/main ec06570e2` adds it. 14 hunks change only own lines, 2 hold both kinds, 409 change only older lines; the 409 were read for (b), against the closed list in the ruling and the BATCH 8 RECORD's grep. The files were then rebuilt from `ec06570e2`'s text with the kept hunks laid in, so every line in them is one of the two texts' lines, with one exception: `StorePlaintextExport.swift` line 16, where the stale sentence began with the line's last word ("Every") and the line now ends at the sentence before it.
+
+##### 2. The kept hunks (line ranges in `ec06570e2`)
+
+| File | Lines | Kind | For (b), what was untrue |
+|---|---|---|---|
+| `Persistence/LibraryClassifier.swift` | 47 to 49 | (a) |  |
+| `Sync/Merge.swift` | 106 | (a) |  |
+| `Sync/Merge.swift` | 146 | (a) |  |
+| `Sync/Merge.swift` | 153 | (a) |  |
+| `Sync/SyncEngine.swift` | 216 | (a) |  |
+| `Sync/SyncEngine.swift` | 476 | (a) |  |
+| `LocalMachineryRecreationTests.swift` | 7 to 14 | (a) |  |
+| `LostReplyChangeTests.swift` | 339 | (a) |  |
+| `LostReplyEdgeTests.swift` | 220 to 221 | (a) |  |
+| `LostReplyEdgeTests.swift` | 640 to 643 | (a) |  |
+| `LostReplyEdgeTests.swift` | 791 to 792 | (a) |  |
+| `MigrationTests.swift` | 52 to 54 | (a) |  |
+| `PlaintextExportImportTests.swift` | 207 to 210 | (a) |  |
+| `Operations/OwnerIdentity.swift` | 151 to 156 | (b) | "the reload clears seqs and cursor" (it clears `sync_sent` too) |
+| `Persistence/StorePlaintextExport.swift` | 16 to 18 (line 16: its last word) | (b) | "a door reconciles a re-opened export" |
+| `Persistence/StorePlaintextExport.swift` | 20 to 22 | (b) | "a door's reconciliation recreates the tables" |
+| `Sync/ApplyProfile.swift` | 22 to 23 | (b) | "a queued row is always merged" |
+| `Sync/Repairs.swift` | 618 to 630 | (b) | "its arriving row always overwrites it" |
+| `Sync/SyncScheduler.swift` | 53 to 55 | (b) | "put off only for missing referents" |
+| `Sync/SyncTransport.swift` | 23 to 25 | (b) | "a refused row is always merged" |
+| `Sync/TagFold.swift` | 235 to 239 | (b) | "unspent until its own row lands" (past a stall it is remembered no longer) |
+| `StoreRestoreDrillTests.swift` | 79 to 81 | (b) | "the bookkeeping is cursor, outbox, seqs" |
+| `Support/SyncTestHarness.swift` | 270 to 271 | (b) | "local-only is outbox, cursors, seqs" |
+
+**Totals:** 23 hunks kept, 13 under (a) and 10 under (b); 402 restored; the narrowed diff is **246 lines** (`git diff -U0 ec06570e2 HEAD -- Sources App Tests | wc -l`; 17 files changed, 80 insertions(+), 75 deletions(-)), from 3,218.
+
+**Restored, by file:** `Shared/SyncSession.swift` 40 · `Persistence/LibraryClassifier.swift` 16 · `Persistence/LocalMachineryRecreation.swift` 7 · `Persistence/Migrations.swift` 100 · `Persistence/StorePlaintextExport.swift` 7 · `Sync/Merge.swift` 6 · `Sync/PurgeFamily.swift` 12 · `Sync/SyncEngine.swift` 70 · `Sync/SyncSchema.swift` 65 · `LocalMachineryRecreationTests.swift` 2 · `MigrationTests.swift` 46 · `PlaintextExportImportTests.swift` 11 · `Support/SyncTestHarness.swift` 20. Five files are byte for byte `ec06570e2`'s again: `SyncSession.swift`, `LocalMachineryRecreation.swift`, `Migrations.swift`, `PurgeFamily.swift`, `SyncSchema.swift`.
+
+##### 3. Restored, and why it needs saying
+
+- **`Migrations.swift` 1360 to 1365, the `v1_41` comment: this effort's own lines, restored.** The wide pass made one move in two places: it took "not a lockstep event, never a payload, the export drops it" out of each migration's comment and said it once at the file's top. The top's lines are older and are back as they were, so the short form here would have left the file saying nowhere that `v1_41` is no lockstep event. The older text is true, stood through the ladder's rounds, and holds nothing the comment rule bans. To keep the short form after all: that one hunk of `f6e3b6491`.
+- **Two blocks restored whole because a split would not read,** both in `LocalMachineryRecreation.swift`: the file's header, 4 to 14 (own lines 8 to 14), and `recreateIfMissing`'s doc, 74 to 78 (own lines 75 and 76). The pass reflowed each block from its first, older line, so no line of the new text follows one of the old.
+- **`StorePlaintextExport.swift` 11 to 16, the hand list of the local tables and the sentence about keys:** in the same hunk as a kept sentence, restored because the ruling keeps the named stale sentences only. Both are still stale.
+- **Read for (b) and found untrue, or short, before this effort already, so restored:** `SyncEngine.swift`, `chunk` "is what the reject path merges from" (main already merged the current local row); `SyncSchema.swift`, the local-only set as "exactly the schema minus the synced registry"; `LocalMachineryRecreation.swift`, "the DDL is RESTATED from the migration"; `MigrationTests.swift`, "the local-only tables must NOT carry it" over a list of four (main's set had six).
+- **Kept under (b) on the ruling's word, though short before this effort too:** the two hand lists in `StoreRestoreDrillTests.swift` and `SyncTestHarness.swift`; `sync_sent` is one more table each left out.
+
+##### 4. The proof (on `1bf77aa9f`)
+
+```
+comment-only: base ec06570e225b (ec06570e2) · tip 1bf77aa9f2bd (HEAD) · paths: Sources App Tests
+SAME        Sources/VariorumCore/Operations/OwnerIdentity.swift (lines 177 → 177)
+SAME        Sources/VariorumCore/Persistence/LibraryClassifier.swift (lines 306 → 305)
+SAME        Sources/VariorumCore/Persistence/StorePlaintextExport.swift (lines 93 → 94)
+SAME        Sources/VariorumCore/Sync/ApplyProfile.swift (lines 70 → 70)
+SAME        Sources/VariorumCore/Sync/Merge.swift (lines 396 → 396)
+SAME        Sources/VariorumCore/Sync/Repairs.swift (lines 1355 → 1359)
+SAME        Sources/VariorumCore/Sync/SyncEngine.swift (lines 1355 → 1357)
+SAME        Sources/VariorumCore/Sync/SyncScheduler.swift (lines 476 → 476)
+SAME        Sources/VariorumCore/Sync/SyncTransport.swift (lines 252 → 253)
+SAME        Sources/VariorumCore/Sync/TagFold.swift (lines 372 → 372)
+SAME        Tests/VariorumCoreTests/LocalMachineryRecreationTests.swift (lines 128 → 127)
+SAME        Tests/VariorumCoreTests/LostReplyChangeTests.swift (lines 608 → 608)
+SAME        Tests/VariorumCoreTests/LostReplyEdgeTests.swift (lines 963 → 963)
+SAME        Tests/VariorumCoreTests/MigrationTests.swift (lines 598 → 597)
+SAME        Tests/VariorumCoreTests/PlaintextExportImportTests.swift (lines 396 → 396)
+SAME        Tests/VariorumCoreTests/StoreRestoreDrillTests.swift (lines 129 → 129)
+SAME        Tests/VariorumCoreTests/Support/SyncTestHarness.swift (lines 375 → 375)
+comment-only: YES — 17 changed Swift file(s), each identical with comments stripped
+```
+
+##### 5. The runs (on `1bf77aa9f`; 1 build running on the machine before each, none of this effort's)
+
+- `nice -n 10 swift build --build-tests -j 4`: exit 0, "Build complete! (29.41 sec)".
+- `nice -n 10 swift test -j 4 --filter "LostReply|SentRowsTests|EchoCheckTests"`, no `--skip-build`: **"Test run with 55 tests in 7 suites passed after 2.487 seconds with 116 known issues."** No test skipped.
+- The core suites that read source text, the eleven BATCH 8 ran: "Test run with 9 tests in 3 suites passed after 17.855 seconds." and "Test run with 37 tests in 8 suites passed after 1.724 seconds."
+
+##### Found outside the batch (nothing done)
+
+- For the wider sweep's ticket: with the older text back, the older comments the BATCH 8 RECORD names as untrue before this effort are untrue in the tree again (its section 2, the rows for `Migrations.swift`, `SyncEngine.swift`, `SyncSchema.swift`, `LocalMachineryRecreation.swift` and the test harness, and the two sentences of `StorePlaintextExport.swift` above).
