@@ -594,8 +594,7 @@ struct BlocksAreaView: View {
         Divider()
         // Ledger row 14 (F1): archive rides beside delete, kept road first.
         Button(CapabilityRegistry.capability(.archiveScrap).menuTitle()) {
-            area.clear()
-            Task { await model.archiveScrap(item.block.blockID) }
+            cardActs(area) { await model.archiveScrap(item.block.blockID) }
         }
         // Ledger row 4(b): ordinary move-to-Trash, no confirm (13j's rule:
         // notes confirm, blocks and takes do not).
@@ -603,9 +602,17 @@ struct BlocksAreaView: View {
             CapabilityRegistry.capability(.deleteScrap).menuTitle(),
             role: .destructive
         ) {
-            area.clear()
-            Task { await model.deleteScrap(item.block.blockID) }
+            cardActs(area) { await model.deleteScrap(item.block.blockID) }
         }
+    }
+
+    /// What a card's own menu does to it: the last act's words go from the
+    /// page's line, and the card's, which its own model keeps, are drawn there.
+    /// Not private: the drop pins act on a card through it.
+    @discardableResult
+    func cardActs(_ area: SnippetsAreaModel, _ act: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        area.clear()
+        return Task { await act() }
     }
 
     private func toggle(_ blockID: String) {
