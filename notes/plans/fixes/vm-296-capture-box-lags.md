@@ -5750,7 +5750,8 @@ or `Tools/`. No project, scheme, target, configuration or entitlement change.
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done:** PENDING, said here at the close. Nothing of this unit is tested or walked, by its brief.
+**Not done:** nothing of this unit has been tested or walked, by its brief: no test ran, no simulator was booted and no app was launched. The phone's Release compile is not
+this unit's and was not made. Five points are left for the orchestrator, listed at the end.
 
 #### LIVE STATUS (the final comment pass, implementer; opened 2026-12-25, 05:44)
 
@@ -5758,17 +5759,17 @@ or `Tools/`. No project, scheme, target, configuration or entitlement change.
 |---|---|
 | 1 · The control's code off the branch | WRITTEN in `9560634e4`, and BUILT (the two builds are its compile check) |
 | The builds, `TK2SpikeUITests` then `VariorumMobile` | BUILT 2026-12-25, 05:45:00 to 05:46:24, on `9560634e4`: two `** TEST BUILD SUCCEEDED **`. Under "The builds" |
-| 2 · `MobileTapProbe.swift` | NOT STARTED |
-| 2 · `MobileQuickNote.swift` | NOT STARTED |
-| 2 · `MobileShelfLayout.swift` | NOT STARTED |
-| 2 · `MobileShelfView.swift` | NOT STARTED |
-| 2 · `MobileShelfOpeningTests.swift` | NOT STARTED |
-| 2 · `MobileCaptureBoxOpenUITests.swift` | NOT STARTED |
-| 2 · `MobileCaptureBoxRiseUITests.swift` | NOT STARTED |
-| 2 · `MobileCaptureBoxTapUITests.swift` | NOT STARTED |
-| 2 · `MobileLaunchFirstKeyboardUITests.swift` | NOT STARTED |
-| 2 · `MobileQuickNoteTests.swift` (the stale comments only) | NOT STARTED |
-| The proof, `Tools/comment-only` | PENDING |
+| 2 · `MobileTapProbe.swift` | WRITTEN (`07a56b365`): reduced |
+| 2 · `MobileQuickNote.swift` | WRITTEN (`5bc13c95a`): six claims corrected, the rest reduced |
+| 2 · `MobileShelfLayout.swift` | WRITTEN (`5bc13c95a`, `ff0475b7d`): one claim corrected, the rest reduced |
+| 2 · `MobileShelfView.swift` | WRITTEN (`ff0475b7d`): two claims corrected, the rest reduced |
+| 2 · `MobileShelfOpeningTests.swift` | WRITTEN (`07a56b365`): one claim corrected, three lines reduced |
+| 2 · `MobileCaptureBoxOpenUITests.swift` | WRITTEN (`07a56b365`): reduced |
+| 2 · `MobileCaptureBoxRiseUITests.swift` | WRITTEN (`07a56b365`): reduced |
+| 2 · `MobileCaptureBoxTapUITests.swift` | WRITTEN (`07a56b365`): reduced |
+| 2 · `MobileLaunchFirstKeyboardUITests.swift` | WRITTEN (`07a56b365`): reduced |
+| 2 · `MobileQuickNoteTests.swift` (the stale comments only) | WRITTEN (`07a56b365`): the one stale comment corrected |
+| The proof, `Tools/comment-only` | RUN on `ff0475b7d` against `9560634e4`: "comment-only: YES". Under "The proof" |
 
 No revert is in flight, and none is made in this unit.
 
@@ -5788,8 +5789,8 @@ No revert is in flight, and none is made in this unit.
   `keyboardAwayID` (the probe's two elements, found by their text in `CaptureBoxTapCase`), `pressKeyboardAway` (the Open, rise and launch suites), `beforeTheTap`, `tappedAt` and
   `aKeyboardRose` (the launch suite), `theHoldsWereHeard` (the Open suite), `passKeyboardCard`, `fieldOnThePage` and `onScreen` (the suites), `launchSettled(pressing:)` (the launch suite),
   `noteWordsInPage` (`MobileTiming` marks it, the Open suite reads it).
-- *One member with no reader that is not the control's:* `MobileTapSnapshot.fromCaret(_:)`. It was there before `e781300f1`, so this piece leaves it; it is in the list for
-  the orchestrator.
+- *Three members with no reader that are not the control's:* `MobileTapSnapshot`'s `fromCaret(_:)`, `moment(_:)` and `count(_:_:)` (read by `fromCaret` alone). They were there
+  before `e781300f1`, so this piece leaves them; they are in the list for the orchestrator.
 
 #### The builds (built, not tested, not walked)
 
@@ -5812,6 +5813,95 @@ Both on `9560634e4`, the tree with main (`03f9c121b`) in it and the control's co
   `keepNever` once and names its products by `__TESTROOT__` 15 times.
 - `Products-reverted` was not built into, copied or used.
 - **They were built before piece 2.** What piece 2 changes is comments, so the code they hold is the branch's; the line numbers in a failure's message are `9560634e4`'s.
+
+#### Piece 2, the comment pass, file by file
+
+**Corrected in place** (the old claim, and why it was false):
+
+- **`MobileQuickNote.swift`**
+  - `isFocused`: "the SHELF sizes its two regions from it", with the box one line "until she clicks into it". The caret only asks: the shelf opens the box once the room under it has
+    stood still, and closes it in the pass in which the caret goes (finding 7).
+  - The same comment: "the software keyboard never presents under `xcodebuild test`". This run's UI tests raise one. The reason that stays is that a pin cannot set a `@FocusState`.
+  - The face, where the caret is reported: "the two regions are sized from this" (finding 7).
+  - `collapsed`: "nothing but the shelf asks for the two-state behaviour". Three hosts in `MobileQuickNoteTests` rule a region too; the comment now says whom the two shapes are for.
+  - The field's frame: "a tap anywhere lands the caret rather than merely raising the keyboard". It says more than was read (§10.13); what stays is that the whole area is the field's
+    own hit target, beside the measured note on why the height sits on the field.
+  - Two claims about the Mac with no pin (that its bar keeps nothing until ⏎, and that it has no surface that mints as she types), and a plan for the day it would. Out.
+- **`MobileShelfLayout.swift`:** the header's room "already carries … the status rows". The shelf has none; they speak on the shell's one line.
+- **`MobileShelfView.swift`:** the same status rows, at the reader and at the paper's ground; and "the star refusal's message slot", which the shelf does not have, for the same reason.
+- **`MobileShelfOpeningTests.swift`:** "After a note's keyboard the shell mends the page's foot a moment after the next one has taken its room". Read once on the fix, it did not (§10.21,
+  ruling 20). It now says when the shell mends: where the system takes less of the page than a keyboard covers.
+- **`MobileQuickNoteTests.swift`:** a host with a writing height is "the shelf's real shape". The shelf also hands `isOpen`; this host does not, so its box opens at the caret (finding 7). It
+  is the only one of the three hosts that carried a comment, and no other line of the file was touched.
+
+**Reduced only:**
+
+- **The tap probe and the four UI test files:** the section numbers of this record, so each header has one path. The Open's header names the trace alone.
+- **`MobileQuickNote.swift`:** quotes, finding ids (Q1 to Q3, A1-19), a batch item, a ladder round, status words; the ownership reasoning, told twice, is told once at
+  `ownsTheWholeNote`. The measured note on the held restore, the boundary rule and every reason about the caret, the refusals and the filing stand.
+- **`MobileShelfLayout.swift`:** R27's quote, dates, batch and sweep ids, and the note on the starred rows that left. "PROVISIONAL" is gone beside P-296-F2 and P-296-F3 and the ids stay (finding
+  8); what each of the two numbers was read from stands.
+- **`MobileShelfView.swift`:** the header's history told as what the surface is; two tombstones (the Trash room's second door, the starred section); quotes, batch and walk ids, status
+  words. Where a call is still hers to make, the pointer is the QUESTIONS number (#194) or its id (C-4a-2).
+
+**What no comment says, checked by `grep` over the nine files read whole:** that the tap's wait is the system's, iOS's or the keyboard's own; that the after-a-note test is red on the old tree;
+the removed class, the bare field or its launch value.
+
+#### The proof
+
+`Tools/comment-only --base 9560634e4 -- App/Variorum`, from the worktree's root, on `ff0475b7d`:
+
+```
+comment-only: base 9560634e45b7 (9560634e4) · tip ff0475b7de8d (HEAD) · paths: App/Variorum
+SAME        App/Variorum/VariorumMobile/Features/Perf/MobileTapProbe.swift (lines 499 → 499)
+SAME        App/Variorum/VariorumMobile/Features/Shell/MobileQuickNote.swift (lines 1284 → 1245)
+SAME        App/Variorum/VariorumMobile/Features/Shell/MobileShelfLayout.swift (lines 312 → 272)
+SAME        App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift (lines 532 → 463)
+SAME        App/Variorum/VariorumMobileTests/MobileQuickNoteTests.swift (lines 1393 → 1395)
+SAME        App/Variorum/VariorumMobileTests/MobileShelfOpeningTests.swift (lines 553 → 552)
+SAME        App/Variorum/VariorumMobileUITests/MobileCaptureBoxOpenUITests.swift (lines 354 → 352)
+SAME        App/Variorum/VariorumMobileUITests/MobileCaptureBoxRiseUITests.swift (lines 255 → 255)
+SAME        App/Variorum/VariorumMobileUITests/MobileCaptureBoxTapUITests.swift (lines 426 → 425)
+SAME        App/Variorum/VariorumMobileUITests/MobileLaunchFirstKeyboardUITests.swift (lines 170 → 170)
+comment-only: YES — 10 changed Swift file(s), each identical with comments stripped
+```
+
+It named no file at any run, so no change was undone. By the tool's own help, a suite that reads source text reads comments too: the phone's source scans run in the gate as they are.
+
+#### For the gate: this run's own tests, counted from the code after piece 1
+
+| Hosted (`VariorumMobileTests`, `MobileShelfOpeningTests.swift`) | Tests |
+|---|---|
+| `MobileShelfOpeningRuleTests` | 5 |
+| `MobileShelfOpeningTests` | 8 (one of them, `theBoxOnlyFoldsAsTheKeyboardLeaves`, runs three cases) |
+| **Together** | **13 in 2 suites** |
+
+Counted by reading `@Test`, and not by a run. The run changes no other hosted file but the one comment.
+
+| UI test class (`VariorumMobileUITests`) | Its tests |
+|---|---|
+| `MobileCaptureBoxTapUITests` | `testWhatATapSetsOff` |
+| `MobileLibrarySearchTapUITests` | `testWhatATapOnTheSearchSetsOff` |
+| `MobileCaptureBoxTapClipUITests` | `testOneTapForTheRecording` |
+| `MobileCaptureBoxOpenUITests` | `testWhatAnOpenSetsOff` |
+| `MobileCaptureBoxOpenClipUITests` | `testOneOpenForTheRecording` |
+| `MobileCaptureBoxRiseUITests` | `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt`, `testHerWordsAndTheCaretStandThroughARise`, `testTheBoxOpensOnceAfterANotesKeyboard` |
+| `MobileLaunchFirstKeyboardUITests` | `testALaunchsFirstKeyboard` |
+
+Nine tests in seven classes. `CaptureBoxTapCase`, the case they share, holds none.
+
+#### Left for the orchestrator
+
+1. **`MobileShelfLayoutTests.swift`, header, "under `xcodebuild test` the software keyboard never presents":** as wide as it is written, this run's UI tests make it false; for that file's own
+   hosted tests nothing here was read. The file is not in the pass.
+2. **`MobileTapProbe.swift`, `fromCaret(_:)`, `moment(_:)` and `count(_:_:)` on `MobileTapSnapshot`:** no reader outside the file. Code, so not touched.
+3. **`MobileShelfView.swift`, "`shelveInDailyJournalBook` creates and stars the Journal book when none is designated":** left as it is; its truth is an operation's, not read here.
+4. **`MobileQuickNoteTests.swift`:** its older comments carry finding, batch and round ids throughout. They are not this run's and the brief keeps the file's pass to the stale ones.
+5. **`MobileQuickNote.swift` and `MobileShelfView.swift`:** some comments keep more than one ruling id where each belongs to its own sentence (A5-1, A5-3 and A5-5 in the filing; VM-47 to
+   VM-259 in the shelf).
+
+In `MobileShellView.swift`, `MobileLibraryView.swift`, `MobileStarredView.swift` and `MobileTiming.swift` this run's lines are calls alone, and a `grep` for the box and its caret found no comment there
+that the run made false.
 
 ## 11. Ledger
 
