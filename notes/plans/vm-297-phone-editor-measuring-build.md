@@ -2397,6 +2397,41 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - **Open until the hosted turn:** the three marked-text overrides and the hearing of the four attribute calls, each kept only if the comparison shows it harmless (the brief, pieces 4 and 8).
 - **The disk:** 38 GB free at 09:36, under the 40 the stage coordinator's terms need for a build to start; told to it at once. No build starts under its line without its word.
 
+### D-31 — session B1b's first builder closed at "written"; a fresh closer compiles and shows it (the orchestrator, 2026-12-25 09:39)
+
+- **The choice.** The first builder of session B1b is closed at its writing turn's end (`270ea17f1`): its report of that turn is its closing report, and it is not started again. The compile, the mends, the hosted turn and the closing report of pieces 1 to 8 go to ONE fresh builder, the closer, briefed below.
+- **Why.** The harness's figure for the first builder was 643,530 tokens with nothing yet compiled. It is read as that builder's context and not a running total: session B1a's figure fell between two of its turns, which a total cannot do. That is far past the line at which a builder's work degrades (about 500,000), and what is left is the half where judgment counts most: the first compile of about 2,800 unbuilt lines, mends that may land in the editor's hooks, reds to read, two fallbacks to decide by a comparison. A fresh reader's re-orientation costs less than that risk. This amends D-21's "one builder holds one session from its brief to its closing report" for this session only: session B1b has a writer and a closer.
+- **The stage coordinator, 09:40 the same morning (amends D-29's terms):** an incremental build into the existing folder, and its compile-fix rebuilds, may start at 38 GB free and stop under 35 (the 40 is for new folders and large builds). Its go-on for builds is expected about 09:50. The one hosted turn is taken at 35 minutes, 254 tests in 46 suites, the load under ten, placed behind the walks already waiting, with nothing heavy building beside it.
+
+### Unit B, session B1b, the closer — the brief: compile, mend, show
+
+**For the builder that closes session B1b. This section, with section 8's rules, D-29's terms as D-31 amends them, and the brief of session B1b above (its pieces 1 to 8, its hosted tests and its closing report's list), is the whole brief.** One fresh session. It writes no new piece. It makes what the first builder wrote compile, shows it in one hosted simulator turn, decides the two things that brief leaves to a comparison, and gives session B1b's closing report.
+
+**Read first, in this order.** In this record: FOR A LATER READER; section 1; section 8; D-3; D-24; D-25; D-29; D-30; D-31; "Unit B, session B1b — the brief" whole; "Session B1b, the builder's record" whole; in "Unit B, the proposal": P1's rows 1 to 5, 7 and 8, P2, P8, P10; in "Session B1a, the builder's record": "What piece 1's suite does", "The helper files of both turns", turn 2's script, and turn 2's results. Then `notes/TEXTKIT2_NOTES.md` in full and the checkpoint protocol of `notes/SessionResiliencyProtocol.md`.
+
+**Code to read before the first build:** `git diff e8cf1554c 270ea17f1 -- App/` whole: the files written or rewritten under `VariorumMobile/Measuring/` and `VariorumMobileTests/`, and the flagged lines in `MobileEditorViewModel.swift`, `MobileEditorTextView.swift` and `MobileMarkdownActs.swift`, each with the code round it. The first builder's helper for the turn is `App/Variorum/DerivedData/vm-297-evidence/b1b.zsh` (not in git; only its syntax and its suite counts were checked).
+
+**What the first builder said of its own work, shown by nothing yet:** nothing was compiled; the hosted runs it planned are its four small suites (23 tests), `MeasuringListeningTests` (3), eleven source-scan suites (34), twenty-nine editor suites (189) and `MobilePerfWalkTests` (5); one test may not be able to make the editor's text view leave TextKit 2 for real, and then tells the recorder by hand and prints which road it took; an export's text is a function no button calls yet; a rehearsal line that put an error into a string was changed so that the phone's own source rule passes.
+
+**What it does.**
+
+1. **The build,** only after the orchestrator passes on the go-on, by D-29's terms as D-31 amends them: one `build-for-testing` of the hosted scheme into the existing folder, then rebuilds as the mends need.
+2. **The mends.** A compile error is mended in the smallest way that keeps what the first builder meant. In an editor file a mend keeps the hooks' rules: behind the flag; each `#else` arm today's lines letter for letter; a hook notes values the code already holds, or runs the editor's own call inside the second layer and returns its answer unchanged; none awaits, posts, writes to the storage, sets a selection or touches observed state. If an error cannot be mended without changing what a piece does, or seems to need a file outside the brief's list, stop and report before changing it.
+3. **The product, read from itself** (rule 13): identifier, display name, version, keychain groups; and the three hashes the stage coordinator asks with READY.
+4. **The turn's script and its halt list,** written into its record; then READY.
+5. **The hosted turn,** at the claim's line, as session B1a's second turn ran.
+6. **What the turn decides.** The three marked-text overrides stay only if the rigs with and without them read the same; else they go, and each replacement then carries the names of the attributes set on inserted text (that brief's piece 4). The hearing of the four attribute calls stays only if its rig is harmless; else the record says those writes are not counted (piece 8). Where `listen` answers false, the page's true difference alone (piece 3).
+7. **The reds.** A red is read, not repeated. One traced to the measuring code is mended and shown again in a turn asked for afresh; one not caused by it is named with its trace.
+8. **Session B1b's closing report,** by that brief's own list, for pieces 1 to 8, with piece 9 as moved (D-30).
+
+**Files it may change:** those the brief of session B1b lists, but for `VariorumMobileUITests/`; this record, under "Session B1b, the closer's record". Nothing under `App/Variorum/Shared/`.
+
+**Simulator turns:** one hosted turn on `b-phone-measure` by its id; no launch of the app, so no first launch and no scan. No turn ends the app on purpose (D-24).
+
+#### Session B1b, the closer's record
+
+(Opened by the closer at its first commit.)
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -2438,3 +2473,4 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 - 2026-12-25 08:33 — session B1a CLOSED: its second turn ran (08:22 to 08:29, both suites 3 of 3, the run sound) and the listener is ruled, way 1 (D-25); the sitting's owner's answers to D-28 recorded; session B1b's brief is final and its builder is the next seat's to start. The second orchestrator hands the seat over at this seam.
 - 2026-12-25 09:09 — a third orchestrator holds the seat since 09:06, the state verified and its reading recorded (D-29). FOR A LATER READER brought level; session B1b's brief corrected in place; the stage coordinator's terms as restated recorded (D-29). Its builder is started next and writes first; its build waits for the stage coordinator's go-on.
 - 2026-12-25 09:37 — session B1b's writing turn ended at `270ea17f1`, nothing compiled; its hooks read by the orchestrator (D-30); its last piece, the typed comparison, moved to session B1c (R-B7). The build waits for the stage coordinator's go-on and for the disk (38 GB free, 40 needed).
+- 2026-12-25 09:39 — session B1b's first builder closed at "written" and a fresh closer briefed for the compile, the mends, the hosted turn and the closing report (D-31). The stage coordinator lets an incremental build start at 38 GB free; its go-on is expected about 09:50.
