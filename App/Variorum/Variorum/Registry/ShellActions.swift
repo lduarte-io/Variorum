@@ -446,6 +446,17 @@ struct ShellActions {
         WorkingCopyDoor(router: shell).open(postID)
     }
 
+    /// **File ▸ Publish… and ⌘K's row**: the note on screen, asked of this
+    /// window, which shows the sheet (`publishing`). With no note in reach the
+    /// registry's honest note speaks (P-2).
+    func publish() {
+        guard let postID = noteOnScreen else {
+            status.refuse(CapabilityRegistry.capability(.publish).unavailableNote)
+            return
+        }
+        PublishDoor(router: shell).open(postID)
+    }
+
     /// **⌘K's "Shift date a day earlier"** (VX-587 — R-805-3; and the menu
     /// bar's key, once her chord is ruled): the MOUNTED detail's note — the
     /// note the router's `noteHasEntryDate` fact speaks for — one day earlier
@@ -1009,6 +1020,8 @@ struct ShellActions {
         .exportNote,
         // …and the whole note, for another library.
         .exportWorkingCopy,
+        // …and the note as a file for readers.
+        .publish,
         // VX-587 (the VX-805 run; R-805-3): Shift date a day earlier — LISTED
         // only while the mounted note has a date (`paletteEntries`, P-2).
         .shiftEntryDateEarlier,
@@ -1166,6 +1179,7 @@ struct ShellActions {
         case .copyForAI: return { copyForAI() }
         case .exportNote: return { exportNote() }
         case .exportWorkingCopy: return { exportWorkingCopy() }
+        case .publish: return { publish() }
         case .shiftEntryDateEarlier: return { shiftEntryDateEarlier() }
         case .duplicateNoteWithTags: return { duplicateNote(tags: .applied) }
         case .duplicateNoteWithoutTags: return { duplicateNote(tags: .none) }

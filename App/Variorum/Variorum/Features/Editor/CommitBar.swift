@@ -56,6 +56,8 @@ struct CommitBar: View {
     /// This window's road to Export Working Copy…'s sheet; nil in a harness
     /// mount, where the row is not drawn (P-2).
     @Environment(\.workingCopyDoor) private var workingCopyDoor
+    /// …and to Publish…'s, on the same terms.
+    @Environment(\.publishDoor) private var publishDoor
     /// N15: the bar's measured width — the one-row/two-row switch.
     @State private var barWidth: CGFloat = 0
     #if DEBUG
@@ -170,6 +172,8 @@ struct CommitBar: View {
             .exportNote,
             // Export Working Copy…, right after it.
             .exportWorkingCopy,
+            // Publish…, right after that.
+            .publish,
             // VX-587 (the VX-805 run; R-805-3): Shift date a day earlier — under
             // the date door, drawn on a dated note (`EntryDateShift.doorShows`).
             .shiftEntryDateEarlier,
@@ -916,6 +920,12 @@ struct CommitBar: View {
                 if let workingCopyDoor {
                     Button(CapabilityRegistry.capability(.exportWorkingCopy).menuTitle()) {
                         workingCopyDoor.open(model.postID)
+                    }
+                }
+                // The note as a file for readers, behind its own sheet.
+                if let publishDoor {
+                    Button(CapabilityRegistry.capability(.publish).menuTitle()) {
+                        publishDoor.open(model.postID)
                     }
                 }
                 // 13n-b U2 (R-13nb-4): "Private — never shared with AI", and

@@ -492,6 +492,7 @@ struct RootView: View {
         // VX-1041: the wing switchers' "All wings" — this window's Library.
         .environment(\.allWingsDoor, allWingsDoor)
         .workingCopyExport(session: session, router: router, windowID: windowID, theme: theme)
+        .publishing(session: session, router: router, windowID: windowID, theme: theme)
         .onChange(of: router.whatsNewRequested) { _, requested in
             guard requested else { return }
             whatsNewShown = true

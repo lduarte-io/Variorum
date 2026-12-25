@@ -122,6 +122,7 @@ struct NoteWindowView: View {
         .environment(theme)
         .environment(wings)
         .workingCopyExport(session: session, router: router, windowID: windowID, theme: theme)
+        .publishing(session: session, router: router, windowID: windowID, theme: theme)
         // This window's road and its grant sheet (RootView's shape).
         .environment(\.mcpShareRoad, mcpRoad)
         .sheet(item: $mcpGrantSheet) { opening in

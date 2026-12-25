@@ -44,6 +44,8 @@ struct TakesBottomBar: View {
     /// This window's road to Export Working Copy…'s sheet; nil in a harness
     /// mount, where the row is not drawn (P-2).
     @Environment(\.workingCopyDoor) private var workingCopyDoor
+    /// …and to Publish…'s, on the same terms.
+    @Environment(\.publishDoor) private var publishDoor
     @Environment(\.openWindow) private var openWindow
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
@@ -89,6 +91,8 @@ struct TakesBottomBar: View {
             .exportNote,
             // Export Working Copy…, right after it.
             .exportWorkingCopy,
+            // Publish…, right after that.
+            .publish,
             // VX-587 (the VX-805 run): Shift date a day earlier — Write's bar's
             // twin (R6-2), drawn on a dated note.
             .shiftEntryDateEarlier,
@@ -523,6 +527,12 @@ struct TakesBottomBar: View {
             if let workingCopyDoor {
                 Button(CapabilityRegistry.capability(.exportWorkingCopy).menuTitle()) {
                     workingCopyDoor.open(model.postID)
+                }
+            }
+            // Write's bar's Publish… row, here too.
+            if let publishDoor {
+                Button(CapabilityRegistry.capability(.publish).menuTitle()) {
+                    publishDoor.open(model.postID)
                 }
             }
             // 13n-b U2 (R-13nb-4): Write's bar's Private row, here too.

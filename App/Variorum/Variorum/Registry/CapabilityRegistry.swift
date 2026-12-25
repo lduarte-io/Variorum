@@ -2520,6 +2520,16 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: WorkingCopyExportCopy.unavailableNote,
             availability: noteScoped),
+        // PUBLISH: the note as a file for readers (`PublishAct`), right after
+        // Export Working Copy in every group that draws it, under the same
+        // availability rule, and with no key for the same reason (PROVISIONAL
+        // with its words, `notes/plans/vx-24/sitting-2-the-screens.html` §7).
+        Capability(
+            id: .publish, verb: PublishCopy.verb, scope: .post,
+            doors: [.menuBar, .palette, .bottomBar],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: PublishCopy.unavailableNote,
+            availability: noteScoped),
         // SHIFT DATE A DAY EARLIER (VX-587, R-805-3): a dated note's
         // `entry_date` one day back, the receipt naming the new date
         // (`EntryDateShift`, the ONE act). Doors: both `note ▾` menus

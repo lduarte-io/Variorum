@@ -141,6 +141,13 @@ final class ShellRouter {
         let token: UUID
     }
     var workingCopyRequest: WorkingCopyRequest?
+    /// Publish…: the note this window shows its sheet for (`publishing`), the
+    /// same shape.
+    struct PublishRequest: Equatable, Sendable {
+        let postID: String
+        let token: UUID
+    }
+    var publishRequest: PublishRequest?
 
     // MARK: - The shell's CONFIRM (13u4 UNIT S3 — KnownIssues row 67)
 

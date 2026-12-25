@@ -108,6 +108,8 @@ struct EditorCommands: Commands {
         .exportNote,
         // The whole note, for another library, right after it.
         .exportWorkingCopy,
+        // …and the note as a file for readers.
+        .publish,
         .structuralUndo, .structuralRedo,
         // 13n-b U4: the offer door's keyboard road, beside its veto.
         .showLastAIChange,
@@ -673,6 +675,9 @@ struct EditorCommands: Commands {
             // The whole note as one file: the key window shows the sheet.
             Button(verb(.exportWorkingCopy)) { actions?.exportWorkingCopy() }
                 .disabled(!enabled(.exportWorkingCopy))
+            // The note as a file for readers, behind its own sheet.
+            Button(verb(.publish)) { actions?.publish() }
+                .disabled(!enabled(.publish))
             // Round-1 MINOR-3: the ONE enablement idiom (the registry) —
             // attachment-level; a caret outside any block speaks in
             // ShellActions instead of silently returning.

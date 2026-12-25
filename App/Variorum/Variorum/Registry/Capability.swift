@@ -903,6 +903,10 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// `.exportNote`'s neighbour, behind a sheet with two ticks
     /// (`WorkingCopyExport`). Post scope; reads only.
     case exportWorkingCopy
+    /// The note as a file for readers, and a web page with the reader built in
+    /// where asked — behind a sheet that chooses what goes out (`PublishAct`).
+    /// Post scope; reads only.
+    case publish
     /// VX-587: "Shift date a day earlier" — a dated note's `entry_date` one
     /// day back (`EntryDateShift`, the one act). Post scope; both `note ▾`
     /// menus, the menu bar (⌥⌘J) and ⌘K render it while the note HAS a date
