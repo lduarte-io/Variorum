@@ -1,0 +1,120 @@
+VX-1361, ladder round 4's documents session, a throwaway probe kept as text: the standing pins that read the app's sources, read again
+over the changed comments. The app was not built: the program links the library built from f59e7d79b, whose code the comments leave as
+it is, and every pin here reads the working tree's text.
+
+Every body is its test file's own, with each expectation turned into a counted line. Only bodies that read a source are run, and none
+that makes a window or an editor; it orders no window in, posts no event and starts no drag. It is not a test run.
+
+  python3 gen.py MCPIconTwinsTests VX1134TagNameInkTests    then    build.sh    then    <scratch>/pins
+  (the two suites named are left out: each needs a helper of another test file)
+
+What it answered (2026-12-25 04:17, macOS 27.0.1, the tree with every comment of the round in it):
+120 bodies of 33 suites, 0 not as asked, 1,365 asked, windows on screen 0.
+It leaves one empty preference file, vx589.<uuid>.plist; it was removed.
+
+=== gen.py
+# gen.py : the standing pins that read the app's sources, as a print-only program. Every body is the test file's own, each
+# expectation turned into a counted line; only the bodies that read a source are run, none that makes a window or an editor.
+import re,os,sys
+R='<repo>/'; T=R+'App/Variorum/VariorumTests/'
+O='<scratch>/src/'
+WHOLE='DeadVocabularyTests StatusSeamVocabularyTests RawErrorSweepTests CopyRegisterPinTests NoLiteralColourTests ChromeLineLimitTests AlertCancelSweepTests VocabularySweepTests VM61MacStatusSeamPinTests VM62MacRefusalWordsPinTests DuplicateDoorsTests MarkdownPaletteWritersTests BookcaseStripChipTests BookRowMenuTests OpenListStarredFilterTests MCPIconTwinsTests VX1134TagNameInkTests GatheringKindWordTests LeftWindowsCoverageTests'.split()
+READS='OpenListDragTests MCPTrailTests BookcaseDragFaceTests DragPayloadTests BookcaseCensusMenuTests BookcaseMastheadPopoverTests SidebarNoteRowMenuTests OpenListCloseTests SidebarRowLeadsTests SidebarSectionWindowTests'.split()
+skip=set(sys.argv[1:])
+for f in os.listdir(O): os.remove(O+f)
+def balanced(s,i):          # s[i] is '('; the index after its partner
+    d=0;q=False
+    while True:
+        c=s[i]
+        if c=='"' and s[i-1]!='\\': q=not q
+        if not q: d+=(c=='(')-(c==')')
+        i+=1
+        if d==0: return i
+def unmark(s,word):
+    while True:
+        m=re.search(r'^[ \t]*'+word+r'\(',s,re.M)
+        if not m: break
+        s=s[:m.start()]+s[balanced(s,m.end()-1):]
+    return re.sub(r'^([ \t]*)'+word+r'\b[ \t]*\n?',r'\1',s,flags=re.M)
+def body(s,i):
+    j=s.find('\n    }\n',i); return s[i:j]
+calls=[];left=[]
+for name in WHOLE+READS:
+    if name in skip: continue
+    s=open(T+name+'.swift').read()
+    if name=='DragPayloadTests': s=s[:s.index('    /// The pasteboard a drag of `payload` offers')]+'}\n'
+    for m in re.finditer(r'^(?:@MainActor\s+)?(?:private |final )?(?:struct|enum|class) (\w+)\b[^\n]*\{\n(.*?)^\}\n',s,re.S|re.M):
+        suite,b=m.groups()
+        for t in re.finditer(r'^    (?:@MainActor[ \n]+)?@Test\b',b,re.M):
+            i=t.end(); args=None
+            if b[i]=='(':
+                e=balanced(b,i); a=b[i+1:e-1]; k=a.find('arguments:'); args=a[k+10:].strip() if k>=0 else None; i=e
+            h=re.compile(r'\s*(?:@MainActor\s+)?func (\w+)\((.*?)\)([^\n{]*)\{').match(b,i)
+            if not h: left.append(suite+' ?'); continue
+            fn,params,eff=h.groups(); x=body(b,h.end())
+            reads=bool(re.search(r'contentsOf|[sS]ource|\bcode\(|files\(|sites\(|appRoot|swiftFiles|scan|walk|Coverage',x))
+            live=bool(re.search(r'NSWindow\(|withEditor|NSHostingView|withBoard|withColumn|mounted',x))
+            if name in READS and not reads: continue
+            if live or args: 
+                if reads: left.append(f'{suite}.{fn}'+(' (arguments)' if args else ' (window)'))
+                continue
+            calls.append((suite,fn,eff))
+    p=s.replace('import Testing\n','')
+    p=unmark(p,'@Suite'); p=unmark(p,'@Test')
+    p=re.sub(r', CustomTestStringConvertible|CustomTestStringConvertible, |: CustomTestStringConvertible','',p)
+    p=p.replace('try #require(','try need(').replace('#require(','need(').replace('#expect(','check(').replace('Issue.record(','note(')
+    p=p.replace('#filePath','"'+T+name+'.swift"')
+    p=re.sub(r'^ *window\.(?:orderFront|orderOut|makeKeyAndOrderFront)\(nil\)\n','',p,flags=re.M)
+    p=re.sub(r'window\.(?:orderFrontRegardless|makeKey)\(\)','_ = 0',p).replace('window.orderOut(nil); ','').replace('defer: false)','defer: true)')
+    open(O+name+'.swift','w').write(p)
+for f in ['LeftWindowsCoverage','SwiftUIDropDrive','DropPicture']: 
+    if os.path.exists(T+f+'.swift'):
+        q=open(T+f+'.swift').read().replace('import Testing\n','').replace('Issue.record(','note(').replace('try #require(','try need(').replace('#expect(','check(').replace('#filePath','"'+T+f+'.swift"')
+        open(O+f+'.swift','w').write(q)
+open(O+'Common.swift','w').write('''import AppKit
+import Foundation
+struct Missing: Error { let what: String }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+nonisolated func note(_ s: String, line: Int = #line) { bad += 1; print("   NO  \\(line) " + s.prefix(400)) }
+nonisolated func check(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) { asked += 1; if !ok { note(s(), line: line) } }
+nonisolated func need(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) throws { asked += 1; if !ok { throw Missing(what: "\\(line) " + s()) } }
+nonisolated func need<T>(_ value: T?, _ s: @autoclosure () -> String = "", line: Int = #line) throws -> T { asked += 1; guard let value else { throw Missing(what: "\\(line) " + s()) }; return value }
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    let (was, had) = (bad, asked)
+    do { try await body() } catch { note("stopped: \\(String(describing: error).prefix(300))") }
+    print((bad == was ? "ok   " : "RED \\(bad - was) ") + name + " (\\(asked - had) asked)")
+}
+''')
+seed=open(T+'EditorTestSupport.swift').read(); a=seed.index('struct SeededGenerator'); open(O+'Seed.swift','w').write(seed[a:seed.index('\n}\n',a)+3])
+L=[]
+for n,f,e in calls:
+    k=('try ' if 'throws' in e else '')+('await ' if 'async' in e else '')
+    L.append(f'    await run("{n}.{f}") {{ {k}{n}().{f}() }}\n')
+open(O+'Main.swift','w').write('import AppKit\n@main struct P { @MainActor static func main() async {\n    setvbuf(stdout, nil, _IOLBF, 0)\n    NSApplication.shared.setActivationPolicy(.prohibited)\n'
+ +''.join(L)+f'    print("== {len(calls)} bodies: \\(bad) not as asked, \\(asked) asked, windows on screen \\(NSApp.windows.filter(\\.isVisible).count)")\n    exit(0)\n}} }}\n')
+print(len(calls),'bodies to read'); print('not read here:',left)
+
+=== build.sh
+#!/bin/zsh
+D=<scratch>
+V=<repo>
+B=$V/App/Variorum/DerivedData/vx1361-b3
+X=/Applications/Xcode.app/Contents/Developer
+cd $D/src || exit 1
+nice -n 10 xcrun swiftc -module-name BoardProbe -Onone -j 4 -DDEBUG -swift-version 6 \
+ -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault \
+ -sdk $X/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -target arm64-apple-macos26.0 \
+ -module-cache-path $D/modules \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/swift-system/Sources/CSystem/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CSQLiteMemoryStatistics.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CArgon2.modulemap \
+ -Xcc -I$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include -Xcc -I$V/Sources/CSQLiteMemoryStatistics/include -Xcc -I$V/Vendor/CArgon2/include \
+ -I $B/Build/Products/Debug -F $B/Build/Products/Debug/PackageFrameworks -F $B/Build/Products/Debug \
+ -parse-as-library *.swift \
+ $B/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/MacOS \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/Frameworks \
+ -o $D/pins > $D/build.log 2>&1
+echo "exit $?"

@@ -53,7 +53,7 @@ struct BookStructureModelTests {
             createdAt: Date(), updatedAt: Date())
     }
 
-    @Test func groupingFollowsChapterOrderWithUnfiledLast() {
+    @Test func groupingFollowsChapterOrderWithUnfiledLast() throws {
         let sections = [
             section("s1", "I", position: "a"),
             section("s2", "II", position: "b"),
@@ -63,7 +63,7 @@ struct BookStructureModelTests {
             entries: entries,
             sections: sections,
             assignments: ["p1": "s2", "p3": "s1", "p4": "s1"])
-        #expect(grouped.count == 3)
+        try #require(grouped.count == 3)
         #expect(grouped[0].section?.id == "s1")
         #expect(grouped[0].entries.map(\.postID) == ["p3", "p4"],
                 "within a chapter, the reading's own entry order holds")
@@ -73,14 +73,14 @@ struct BookStructureModelTests {
         #expect(grouped[2].entries.map(\.postID) == ["p2"], "unfiled trails")
     }
 
-    @Test func emptyChaptersStillRenderAndNoUnfiledGroupWhenAllFiled() {
+    @Test func emptyChaptersStillRenderAndNoUnfiledGroupWhenAllFiled() throws {
         let sections = [section("s1", "I", position: "a")]
         let grouped = BookStructureModel.grouped(
             entries: [entry("p1")], sections: sections, assignments: ["p1": "s1"])
         #expect(grouped.count == 1)
         let withEmpty = BookStructureModel.grouped(
             entries: [], sections: sections, assignments: [:])
-        #expect(withEmpty.count == 1)
+        try #require(withEmpty.count == 1)
         #expect(withEmpty[0].entries.isEmpty, "an empty chapter is a visible place to file into")
     }
 
@@ -117,8 +117,8 @@ struct BookStructureModelTests {
         #expect(Drag.decode(Drag.post("p1").payload) == .post("p1"))
         #expect(Drag.chapter("x").payload != Drag.post("x").payload,
                 "the same id means two different things — the prefix is why")
-        // Every other drag in the app is a bare id or a differently-prefixed
-        // one; none of them may act on a book's structure.
+        // Words that are no book drag's — a bare id, another board's prefix —
+        // name nothing; none of them may act on a book's structure.
         for foreign in ["s1", "p1", "lens-move:b1", "", "book-chapterish:s1"] {
             #expect(Drag.decode(foreign) == nil, "\(foreign)")
         }
@@ -658,7 +658,7 @@ struct JournalBooksTests {
             }
             try await refresh()
             let ids = structure.sections.map(\.id)
-            #expect(structure.sections.map(\.name) == ["I", "II", "III"])
+            try #require(structure.sections.map(\.name) == ["I", "II", "III"])
 
             // Drop III before I.
             await structure.moveChapter(ids[2], before: ids[0])
@@ -772,7 +772,7 @@ struct BookDropTests {
                     "assignPostToSection did the filing")
             let after = entries.map(\.postID)
             let landed = try #require(after.firstIndex(of: book.posts[0]))
-            #expect(after[landed + 1] == book.posts[3],
+            #expect(after.dropFirst(landed + 1).first == book.posts[3],
                     "…and reorderReadingPost put it directly above the post she dropped on")
             #expect(after != before, "the order really moved")
             #expect(Set(after) == Set(before))
@@ -796,7 +796,9 @@ struct BookDropTests {
             let chapterOneFirst = try #require(
                 book.structure.grouped(entries: entries)
                     .first { $0.section?.id == book.sections[0] }?.entries.first?.postID)
-            #expect(before.firstIndex(of: moved)! > before.firstIndex(of: chapterOneFirst)!,
+            let (movedAt, firstAt) = (try #require(before.firstIndex(of: moved)),
+                                      try #require(before.firstIndex(of: chapterOneFirst)))
+            #expect(movedAt > firstAt,
                     "it starts BELOW the chapter it is about to join")
 
             await book.structure.filePost(
@@ -808,7 +810,7 @@ struct BookDropTests {
             let after = entries.map(\.postID)
             #expect(after.first == moved, "it landed at the chapter's TOP, not its end")
             let landed = try #require(after.firstIndex(of: moved))
-            #expect(after[landed + 1] == chapterOneFirst)
+            #expect(after.dropFirst(landed + 1).first == chapterOneFirst)
             #expect(Set(after) == Set(before), "nothing joined or left the book")
         }
     }

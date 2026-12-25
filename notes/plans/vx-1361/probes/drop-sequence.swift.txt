@@ -1,0 +1,54 @@
+// VX-1361 batch 1, a throwaway probe kept as text (compiled with swiftc -parse-as-library; no window shown, private pasteboards, a synthetic id).
+// What a String's and a token's board do to a bare NSTextView, driven through AppKit's four destination steps.
+import AppKit
+import CoreTransferable
+import UniformTypeIdentifiers
+
+struct Tok: Codable, Transferable { let noteID: String
+  static let contentType = UTType(exportedAs: "io.lduarte.variorum.note-item")
+  static var transferRepresentation: some TransferRepresentation { CodableRepresentation(contentType: contentType) } }
+
+final class Info: NSObject, NSDraggingInfo {
+    let pb: NSPasteboard; weak var win: NSWindow?; let at: NSPoint
+    init(_ pb: NSPasteboard, _ win: NSWindow?, _ at: NSPoint) { self.pb = pb; self.win = win; self.at = at }
+    var draggingDestinationWindow: NSWindow? { win }
+    var draggingSourceOperationMask: NSDragOperation { [.copy, .generic] }
+    var draggingLocation: NSPoint { at }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingPasteboard: NSPasteboard { pb }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    var numberOfValidItemsForDrop: Int { get { 1 } set {} }
+    var draggingFormation: NSDraggingFormation { get { .default } set {} }
+    var animatesToDestination: Bool { get { false } set {} }
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func resetSpringLoading() {}
+}
+@MainActor func board<T: Transferable>(_ p: T) async throws -> NSPasteboard {
+    let b = NSPasteboard(name: .init("vx1336-\(UUID().uuidString)")); b.clearContents()
+    for t in type(of: p).exportedContentTypes() { b.setData(try await p.exported(as: t), forType: .init(t.identifier)) }
+    return b
+}
+@main struct P { @MainActor static func main() async throws {
+    _ = NSApplication.shared
+    let id = "00000000-0000-4000-8000-000000000001"
+    for inWindow in [false, true] {
+      for (name, b) in [("string", try await board(id)), ("token", try await board(Tok(noteID: id)))] {
+        let tv = NSTextView(usingTextLayoutManager: true)
+        tv.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        tv.isRichText = false; tv.allowsUndo = true
+        tv.string = "alpha\nbeta"
+        let win = NSWindow(contentRect: tv.frame, styleMask: [.titled], backing: .buffered, defer: true)
+        win.isReleasedWhenClosed = false
+        if inWindow { win.contentView = tv }
+        let info = Info(b, inWindow ? win : nil, NSPoint(x: 12, y: 290))
+        let reg = Set(tv.registeredDraggedTypes.map(\.rawValue)), types = (b.types ?? []).map(\.rawValue)
+        let e = tv.draggingEntered(info), u = tv.draggingUpdated(info), pr = tv.prepareForDragOperation(info), pe = tv.performDragOperation(info)
+        tv.concludeDragOperation(info)
+        print("window:\(inWindow) \(name) board=\(types) registered=\(types.contains { reg.contains($0) }) entered=\(e.rawValue) updated=\(u.rawValue) prepare=\(pr) perform=\(pe) text=\(tv.string.debugDescription)")
+      }
+    }
+} }

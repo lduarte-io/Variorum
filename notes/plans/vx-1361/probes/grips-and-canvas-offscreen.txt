@@ -1,0 +1,161 @@
+VX-1361 batch 4, throwaway probes kept as text: the grips' pins read off screen, and the Canvas's held card.
+
+Two print-only programs, linked to the app library of a built tree. Each window is made deferred and never ordered in; nothing is
+posted, no drag begins and no pasteboard is read. They print, save pictures under the scratch folder, and exit.
+- grips: the five bodies of BlockGripDropLineTests, each expectation turned into a printed line. The mouse events are handed to the
+  grips by the pins themselves, as in the hosted run.
+- canvas: the real CanvasView over an in-memory store. The real gesture cannot be driven without a window on screen, so the card is
+  held by the call the gesture makes (CanvasViewModel.boardDragMoved), and the pictures are read as the pins read them.
+
+  python3 gen.py    then    build.sh grips    and    build.sh canvas    (build.sh is the one in bookcase-pins-offscreen.txt, with
+  "nice -n 10" for "taskpolicy -b"), one compile at a time.
+
+What they answered (2026-12-24, 10:46, macOS 27.0.1, the app library built at 66e9f975f, whose app code is 1753ac8e3's):
+- grips: all five as the pins ask, 183 lines asked, 0 not as asked.
+- canvas, in the fallback look (Terminal, light and dark) and under the sea-glass (Study light and dark, Terminal light): over the
+  bank the chip hangs at the pointer wearing its words, and the outline runs round the whole bank; back over the board and after the
+  release both are gone, and the card is in the bank. The bank stands at the foot of the hosting view (y 610 to 700 of 700), so the
+  canvas's own space is the picture's.
+- the outline on the bank's ground is over 3 to 1 in the fallback looks and in the dark sea-glass, and between 2.5 and 3 in the
+  light sea-glass, both voices. The picture reads plainly there.
+- one of the pins' own lines was wrong: "no change at all above the held card" fails in light, because the card's shadow reaches
+  there. The pin asks for a chip's edge instead since a94c58ad3; this program still asks the old way (its line 85).
+"windows on screen: 0" after each. They left one small preference file each, named for the program; both were removed.
+
+=== gen.py
+import re
+T='<repo>/App/Variorum/VariorumTests/'
+S='<scratch>/'
+def plain(s):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+    s=s.replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(')
+    s=re.sub(r'^ *window\.order(?:Front|Out|FrontRegardless)\((?:nil)?\)\n','',s,flags=re.M)
+    s=s.replace('defer: false)','defer: true)')
+    s=s.replace('Issue.record(','note(')
+    assert not re.search(r'orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite',s), re.findall(r'.*(?:orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite).*',s)
+    return s
+pins=open(T+'BlockGripDropLineTests.swift').read()
+a=pins.index("/// The rule's two spellings")
+pins=plain(pins[:a])
+sup=open(T+'EditorTestSupport.swift').read()
+b=sup.index("// MARK: - A pin that starts a REAL ThemeStore")
+harness=plain(re.sub(r"^//.*\n","",sup[:b],flags=re.M))
+common='''
+struct Missing: Error { let what: String }
+@MainActor var bad = 0
+@MainActor func note(_ s: String) { bad += 1; print("   NO  " + s) }
+@MainActor func check(_ ok: Bool, _ s: String = "", line: Int = #line) { if ok { print("   yes " + String(line) + " " + s.prefix(150)) } else { note(String(line) + " " + s.prefix(400)) } }
+func need(_ ok: Bool, _ s: String = "") throws { if !ok { throw Missing(what: s) } }
+func need<T>(_ value: T?, _ s: String = "") throws -> T { guard let value else { throw Missing(what: s) }; return value }
+'''
+open(S+'grips/Pins.swift','w').write(pins)
+open(S+'grips/Harness.swift','w').write(harness)
+open(S+'grips/Main.swift','w').write('import AppKit\nimport Foundation\n'+common+'''
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let pins = BlockGripDropLineTests()
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        let was = bad; print("== " + name)
+        do { try await body() } catch { note("stopped: " + String(describing: error).prefix(400)) }
+        print(bad == was ? "-> as the pin asks" : "-> NOT as the pin asks (" + String(bad - was) + ")")
+        print("   windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+    await run("theBarIsDarkOverTheBlocksOwnSlot") { try await pins.theBarIsDarkOverTheBlocksOwnSlot() }
+    await run("aLitBarGoesOutWhenTheBlockIsBroughtHome") { try await pins.aLitBarGoesOutWhenTheBlockIsBroughtHome() }
+    await run("theBarStandsExactlyWhereTheReleaseMovesTheBlock") { try await pins.theBarStandsExactlyWhereTheReleaseMovesTheBlock() }
+    await run("aReleaseAtTheOwnSlotWritesNothing") { try await pins.aReleaseAtTheOwnSlotWritesNothing() }
+    await run("aSealedNotesGripLightsNothingAndItsReleaseStillSaysWhy") { try await pins.aSealedNotesGripLightsNothingAndItsReleaseStillSaysWhy() }
+    print("== done, " + String(bad) + " not as asked")
+    exit(0)
+} }
+''')
+seed=sup[sup.index('struct SeededGenerator'):]; seed=seed[:seed.index('\n}\n')+3]
+open(S+'canvas/Picture.swift','w').write(plain(open(T+'DropPicture.swift').read()))
+open(S+'canvas/Main.swift','w').write('import AppKit\nimport Foundation\nimport SwiftUI\nimport Dependencies\nimport GRDB\nimport VariorumCore\n@testable import Variorum\n'+common+seed+'''
+@MainActor func pump(_ s: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+@MainActor func settle(_ v: NSView, _ turns: Int = 6) async { for _ in 0..<turns { v.layoutSubtreeIfNeeded(); pump(0.03); await Task.yield(); try? await Task.sleep(for: .milliseconds(15)) } }
+@MainActor func save(_ v: NSView, _ name: String) {
+    guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+    v.cacheDisplay(in: v.bounds, to: rep)
+    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "<scratch>/canvas/" + name + ".png"))
+}
+@MainActor func look(_ name: String, dark: Bool, theme: Queries.ThemeSettings?) async throws {
+    print("== " + name)
+    let db = try AppDatabase.inMemory()
+    try await withDependencies {
+        $0.database = db; $0.uuid = .incrementing; $0.date = DateGenerator { Date(timeIntervalSince1970: 1_782_864_000) }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1359))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let (pool, placed) = try await session.runner.run { ops -> (String, String) in
+            let pool = try ops.createPool(title: "board")
+            let placed = try ops.newBlock(in: pool.id, text: "placed card", at: .end).block
+            _ = try ops.newBlock(in: pool.id, text: "waiting card", at: .end)
+            _ = try ops.setCanvasPosition(container: pool.id, block: placed.id, x: 40, y: 40)
+            return (pool.id, placed.id)
+        }
+        let model = CanvasViewModel(session: session, containerID: pool)
+        let window = NSWindow(contentRect: NSRect(x: 120, y: 120, width: 900, height: 700), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let canvas = CanvasView(session: session, containerID: pool, offersLensSave: false, model: model)
+        let root: AnyView = theme.map { AnyView(canvas.environment(ThemeStore(session: session, placeholder: $0))) } ?? AnyView(canvas)
+        let hosting = NSHostingView(rootView: root)
+        hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
+        window.contentView = hosting
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        for _ in 0..<60 where model.projection.cards.count < 2 { await settle(hosting, 1) }
+        if !model.bankOpen { model.toggleBank() }
+        await settle(hosting)
+        let strip = model.bankRect
+        print("   window \\(window.frame.height), hosting view \\(hosting.bounds), the bank \\(strip), the board \\(model.boardViewportRect), visible \\(model.visibleRect)")
+        try need(model.bankCards.count == 1, "one card waits")
+        let bank = CGPoint(x: strip.minX + 700, y: strip.midY), board = CGPoint(x: 700, y: 260)
+        @MainActor func band(_ p: CGPoint) -> CGRect { CGRect(x: p.x - 75, y: p.y - 27, width: 150, height: 8) }
+        let rest = try DropPicture(hosting)
+        @MainActor func edge(_ p: DropPicture, _ c: Double) -> [CGPoint] { p.changes(since: rest, in: strip, contrast: c).filter { !strip.insetBy(dx: 3, dy: 3).contains($0) } }
+        // The card as the gesture's own moves leave it: held at a point by its header.
+        @MainActor func hold(_ p: CGPoint) async throws -> DropPicture {
+            let resting = model.restingPosition(blockID: placed), o = model.boardOrigin, v = model.boardViewportRect, s = model.visibleRect
+            let head = CGPoint(x: v.minX + resting.x + 120 - (s.isEmpty ? o.x : s.minX), y: v.minY + resting.y + 17 - (s.isEmpty ? o.y : s.minY))
+            model.boardDragMoved(blockID: placed, translation: CGSize(width: p.x - head.x, height: p.y - head.y), to: p)
+            await settle(hosting)
+            return try DropPicture(hosting)
+        }
+        let over = try await hold(bank); save(hosting, name + "-bank")
+        let chip = over.changes(since: rest, in: band(bank), contrast: 3).box
+        check((chip?.width ?? 0) > 120, "the chip's top edge above the card's: \\(String(describing: chip))")
+        check(!over.changes(since: rest, in: CGRect(x: bank.x - 70, y: bank.y - 22, width: 140, height: 20), contrast: 3).isEmpty, "its words")
+        for c in [3.0, 2.5, 2.0] { print("   the light at \\(c) to 1: \\(String(describing: edge(over, c).box)), \\(edge(over, c).count) points") }
+        let light = edge(over, 3).box
+        check(light.map { $0.minX < strip.minX + 3 && $0.maxX > strip.maxX - 3 && $0.minY < strip.minY + 3 && $0.maxY > strip.maxY - 3 } == true, "the light runs round the bank")
+        let back = try await hold(board); save(hosting, name + "-board")
+        check(!back.changes(since: rest, in: CGRect(x: board.x - 110, y: board.y - 10, width: 220, height: 100), contrast: 1.01).isEmpty, "over the board the card is at the pointer")
+        check(back.changes(since: rest, in: band(board), contrast: 1.01).isEmpty, "no second image over the board")
+        check(edge(back, 1.01).isEmpty, "the bank is dark, over the board: \\(edge(back, 1.01).count)")
+        check(back.changes(since: rest, in: band(bank), contrast: 1.01).isEmpty, "no chip left over the bank")
+        _ = try await hold(bank)
+        check(model.boardDragReleased(at: bank) == .bank, "the release unplaces")
+        await model.returnToBank(blockID: placed)
+        for _ in 0..<60 where model.bankCards.count < 2 { await settle(hosting, 1) }
+        await settle(hosting); save(hosting, name + "-after")
+        let after = try DropPicture(hosting)
+        check(model.bankCards.count == 2 && edge(after, 1.01).isEmpty, "released: in the bank, the light out")
+        check(after.changes(since: rest, in: band(bank), contrast: 1.01).isEmpty, "nothing hangs")
+        print("   windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+}
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    var sea = Queries.ThemeSettings(); sea.palette = .seaglass
+    for (name, dark, voice) in [("fallback-light", false, nil), ("fallback-dark", true, nil), ("seaglass-study-light", false, ThemeVoice.study), ("seaglass-terminal-light", false, .terminal), ("seaglass-study-dark", true, .study)] as [(String, Bool, ThemeVoice?)] {
+        do { var s = sea; if let voice { s.voice = voice }; try await look(name, dark: dark, theme: voice == nil ? nil : s) } catch { note("stopped: " + String(describing: error).prefix(300)) }
+    }
+    print("== done, " + String(bad) + " not as asked")
+    exit(0)
+} }
+''')

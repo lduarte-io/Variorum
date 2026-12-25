@@ -314,12 +314,12 @@ struct QuickEntryFileWithoutOpeningModelTests {
         }
     }
 
-    /// An empty box — or nothing but tokens — files nothing and says nothing,
-    /// exactly as ⏎ does (#127(f)); the button is grey there.
+    /// An empty box files nothing and says nothing, exactly as ⏎ does; the
+    /// button is grey there.
     @Test func anEmptyBoxFilesNothingAndSaysNothing() async throws {
         try await withFileWorld(seed: 914) { session, db in
             let box = QuickEntryModel(session: session)
-            for text in ["", "   \n", "{#draft}"] {
+            for text in ["", "   \n"] {
                 box.text = text
                 #expect(!box.canFile, "grey for \(text.debugDescription)")
                 #expect(await box.fileWithoutOpening { _ in } == nil)
@@ -327,6 +327,27 @@ struct QuickEntryFileWithoutOpeningModelTests {
             let posts = try await FileRig.livePostIDs(db)
             #expect(posts.isEmpty)
             #expect(spoken(session) == nil)
+        }
+    }
+
+    /// Nothing but tokens is no empty box: ⌘⏎ keeps it as ⏎ does, with the line
+    /// under it, and the status line stays quiet because nothing was filed. The
+    /// button is grey, so only the key gets here (QUESTIONS #127(f)).
+    ///
+    /// RED ON OLD: the box was emptied and no line was set.
+    @Test func tokensAloneKeepTheBoxAndTheStatusLineStaysQuiet() async throws {
+        try await withFileWorld(seed: 917) { session, db in
+            let box = QuickEntryModel(session: session)
+            box.text = "{#draft} {#sea}"
+            #expect(!box.canFile, "the button is grey")
+            #expect(await box.fileWithoutOpening { _ in } == nil)
+            #expect(box.text == "{#draft} {#sea}")
+            #expect(box.lastError
+                    == "Nothing was filed \u{2014} that's only tags, and a note needs some words.",
+                    "\(box.lastError ?? "nothing was said")")
+            #expect(spoken(session) == nil, "nothing was filed, so nothing says where")
+            let posts = try await FileRig.livePostIDs(db)
+            #expect(posts.isEmpty)
         }
     }
 

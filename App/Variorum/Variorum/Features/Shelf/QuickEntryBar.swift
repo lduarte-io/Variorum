@@ -28,12 +28,8 @@ import VariorumCore
 /// and left a raw `\(error)` dump where the reason should be. Her text
 /// lives NOWHERE but this box until the mint returns. That is exactly the
 /// phone's Q2 case, and it gets the phone's answer: reset ONLY on a
-/// completed hand-off, and speak in words.
-///
-/// *(`QuickNotePad.take()` clears before filing too, deliberately: that pad
-/// mints as you type, so the text is already a note by the time it files,
-/// and its copy already speaks. Left alone — the two are different
-/// machines.)*
+/// completed hand-off, and speak in words. The quick note keeps the same rule
+/// (`QuickNotePad.take`).
 @Observable
 @MainActor
 final class QuickEntryModel {
@@ -130,10 +126,15 @@ final class QuickEntryModel {
         let picked = tagPicks
         let capture = CaptureMicrosyntax.parse(submitted)
         guard !capture.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            // Nothing to keep and nothing to file — and the stale error goes
-            // with it. A capture of NOTHING BUT TOKENS lands here too: there
-            // is no note for a tag to go on, so the door takes its standing
-            // empty branch unchanged (PROVISIONAL, QUESTIONS #127(f)).
+            // A capture of NOTHING BUT TOKENS has no note for a tag to go on,
+            // and it is still hers: the box, the name choice and the picks
+            // stay, and the line says why (QUESTIONS #127(f)).
+            guard !capture.carriesTokens else {
+                lastError = CaptureWithoutWordsCopy.refusal(for: capture)
+                return nil
+            }
+            // An empty box: nothing to keep and nothing to file — and the
+            // stale error goes with it.
             text = ""
             lastError = nil
             titleFromFirstWords = false

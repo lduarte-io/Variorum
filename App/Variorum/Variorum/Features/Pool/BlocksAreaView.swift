@@ -54,15 +54,20 @@ struct BlocksAreaView: View {
     @Environment(\.tagColorBook) private var colorBook
     @State private var area: SnippetsAreaModel
     @State private var importer: ImportModel?
+    /// A drag that would import is held over the listing, over the dashed zone.
+    @State private var listingLit = false
+    @State private var zoneLit = false
 
+    /// `area` hands in the page's model (a mounted pin reads what the page
+    /// says there); nil makes the page its own.
     init(
-        session: AppSession, model: PoolViewModel,
+        session: AppSession, model: PoolViewModel, area: SnippetsAreaModel? = nil,
         openSnippet: @escaping (SnippetOpenTarget) -> Void
     ) {
         self.session = session
         self.model = model
         self.openSnippet = openSnippet
-        _area = State(initialValue: SnippetsAreaModel(session: session))
+        _area = State(initialValue: area ?? SnippetsAreaModel(session: session))
     }
     @State private var entryText = ""
     @State private var cursorOn = true
@@ -400,14 +405,14 @@ struct BlocksAreaView: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
             }
-            .onDrop(of: [.fileURL, .plainText], isTargeted: nil) { providers in
-                dropIn(area, providers)
+            .onDrop(of: PlainImportDrop.types, delegate: importDrop(area, lit: $listingLit))
+            .overlay {
+                if listingLit { ImportDropOutline(tokens: tokens) }
             }
-            if let line = area.receipt ?? area.lastError ?? model.receipt ?? model.lastError {
-                Text(tokens.chromeLabel(line))
+            if let message = messageLine(area) {
+                Text(tokens.chromeLabel(message.words))
                     .font(tokens.small)
-                    .foregroundStyle(
-                        (area.receipt ?? model.receipt) != nil ? tokens.muted : tokens.alarm)
+                    .foregroundStyle(message.refusing ? tokens.alarm : tokens.muted)
                     // lineLimit beside fixedSize in chrome (the b6dae25 class).
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -419,6 +424,21 @@ struct BlocksAreaView: View {
             dropzone(area)
             entryBar(area)
         }
+    }
+
+    /// The page's one message line: what the last act did, the page's own or a
+    /// card's. That there is no group to add to is said only while there is
+    /// none: a typed snippet, another window or a sync may make one. Not
+    /// private: the drop pins read the line as it is drawn.
+    func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
+        if let said = area.receipt { return (said, false) }
+        if let refused = area.lastError {
+            if refused == SnippetsCopy.noGroupToAddTo, groupToAddTo(area) != nil { return nil }
+            return (refused, true)
+        }
+        guard area.cardSpokeLast else { return nil }
+        if let said = model.receipt { return (said, false) }
+        return model.lastError.map { ($0, true) }
     }
 
     private func bulkBar(_ area: SnippetsAreaModel) -> some View {
@@ -578,7 +598,7 @@ struct BlocksAreaView: View {
         Divider()
         // Ledger row 14 (F1): archive rides beside delete, kept road first.
         Button(CapabilityRegistry.capability(.archiveScrap).menuTitle()) {
-            Task { await model.archiveScrap(item.block.blockID) }
+            cardActs(area) { await model.archiveScrap(item.block.blockID) }
         }
         // Ledger row 4(b): ordinary move-to-Trash, no confirm (13j's rule:
         // notes confirm, blocks and takes do not).
@@ -586,8 +606,17 @@ struct BlocksAreaView: View {
             CapabilityRegistry.capability(.deleteScrap).menuTitle(),
             role: .destructive
         ) {
-            Task { await model.deleteScrap(item.block.blockID) }
+            cardActs(area) { await model.deleteScrap(item.block.blockID) }
         }
+    }
+
+    /// What a card's own menu does to it: the last act's words go from the
+    /// page's line, and the card's, which its own model keeps, are drawn there.
+    /// Not private: the drop pins act on a card through it.
+    @discardableResult
+    func cardActs(_ area: SnippetsAreaModel, _ act: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        area.clear(onCard: true)
+        return Task { await act() }
     }
 
     private func toggle(_ blockID: String) {
@@ -598,30 +627,48 @@ struct BlocksAreaView: View {
         }
     }
 
-    private func dropIn(_ area: SnippetsAreaModel, _ providers: [NSItemProvider]) -> Bool {
-        guard let pool = area.activePool ?? model.activePool else { return false }
-        let importModel = importer ?? ImportModel(session: session)
-        importer = importModel
-        return importModel.handleDrop(providers, into: .pool(pool.id))
+    /// The group a drop lands in. The page hears of a group with its listing,
+    /// which an empty one made elsewhere does not change; the window's own list
+    /// hears of every one.
+    private func groupToAddTo(_ area: SnippetsAreaModel) -> Container? {
+        area.activePool ?? model.activePool
+    }
+
+    /// The page's import, one door on two targets: the listing and the dashed
+    /// zone. Each lights itself, and what the drop came to is said on the
+    /// page's own message line, where its other acts say theirs (P-1361-B3-4).
+    private func importDrop(_ area: SnippetsAreaModel, lit: Binding<Bool>) -> PlainImportDrop {
+        let group = groupToAddTo(area)
+        return PlainImportDrop(lit: lit, offers: group != nil) { providers in
+            guard let group else {
+                area.say(ImportModel.Outcome(words: SnippetsCopy.noGroupToAddTo, refusing: true))
+                return false
+            }
+            let importModel = importer ?? ImportModel(session: session)
+            importer = importModel
+            return importModel.handleDrop(
+                providers, into: .pool(group.id, named: PoolNaming.title(group)), saying: area.say)
+        }
     }
 
     private func dropzone(_ area: SnippetsAreaModel) -> some View {
         Text(tokens.chromeLabel(SnippetsCopy.dropTarget))
             .font(tokens.small)
-            .foregroundStyle(tokens.faint)
+            .foregroundStyle(zoneLit ? tokens.ink : tokens.faint)
             .lineLimit(1)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .overlay(
+            .overlay {
+                // Lit, the dashes close into the import outline's own stroke.
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(
-                        tokens.line, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-            )
+                        zoneLit ? tokens.accent.opacity(0.6) : tokens.line,
+                        style: zoneLit
+                            ? StrokeStyle(lineWidth: 1.5) : StrokeStyle(lineWidth: 1, dash: [5, 4]))
+            }
             .padding(.horizontal, 18)
             .padding(.bottom, 8)
-            .onDrop(of: [.fileURL, .plainText], isTargeted: nil) { providers in
-                dropIn(area, providers)
-            }
+            .onDrop(of: PlainImportDrop.types, delegate: importDrop(area, lit: $zoneLit))
     }
 
     /// The standalone-snippet entry (the quick-entry idiom): ⏎ mints ONE

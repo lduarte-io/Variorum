@@ -189,11 +189,10 @@ final class QuickNotePad {
         let picked = tagPicks
         // **13u4 UNIT C1 — THE CAPTURE MICROSYNTAX PARSES HERE** (her ruling
         // R-13u4-1), at the HAND-OFF and nowhere else, through the same
-        // shared rule the shelf's box uses. A capture of NOTHING BUT TOKENS
-        // has nothing to file and takes the pad's standing empty branch
-        // unchanged (PROVISIONAL, QUESTIONS #127(f)).
+        // shared rule the shelf's box uses.
         let capture = CaptureMicrosyntax.parse(submitted)
-        guard QuickNoteMint.mints(capture.text) else {
+        let hasWords = QuickNoteMint.mints(capture.text)
+        guard hasWords || capture.carriesTokens else {
             text = ""
             titleFromFirstWords = false
             tagPicks.clear()
@@ -215,7 +214,15 @@ final class QuickNotePad {
                 : nil)
         lastError = nil
         restoredNote = nil
-        let outcome = await mintNow(capture.text, title: title)
+        // A capture of NOTHING BUT TOKENS has no note for a tag to go on, and
+        // it is still hers: refused in words, so the pad keeps it, and a close
+        // or a quit parks it like any refused capture (QUESTIONS #127(f)).
+        let outcome: QuickNoteMint.Outcome
+        if hasWords {
+            outcome = await mintNow(capture.text, title: title)
+        } else {
+            outcome = .refused(CaptureWithoutWordsCopy.refusal(for: capture))
+        }
         switch outcome {
         case .filed(let postID):
             // The note exists; the tokens act on it now, and a tag that does

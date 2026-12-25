@@ -435,7 +435,7 @@ struct MembershipChoiceTests {
             _ = try ops.addPostToReading(entry.container.id, to: claimer.id)
 
             let structure = BookStructureModel(session: session, readingID: journal.id)
-            // The drag roads: a bare note id (the Pool's / Library's payload).
+            // The drag roads: a payload that names a note but is no book drag's.
             let accepted = structure.acceptDrop(
                 [BookDragToken(modelID: structure.modelID, payload: entry.container.id)],
                 chapter: .end, post: .unfiled,
@@ -511,7 +511,8 @@ struct MembershipChoiceTests {
                 readings: ReadingsViewModel(session: session),
                 onOpen: { _ in }, onTodaysEntry: {})
             ) {
-                await model.addPost(world.shared.id, to: world.mine.id)
+                // The row's own handler, with what a note's row drags.
+                #expect(model.acceptNotes([NoteDragToken(noteID: world.shared.id)], onto: world.mine.id))
                 await settle(until: { MembershipChoiceProbe.shown != nil })
                 let shown = try #require(MembershipChoiceProbe.shown, "the choice sheet presented")
                 #expect(shown.kind == .copyOrMove)

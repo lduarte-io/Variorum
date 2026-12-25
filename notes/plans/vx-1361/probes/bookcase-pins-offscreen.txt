@@ -1,0 +1,124 @@
+VX-1361 batch 3, a throwaway probe kept as text: the Bookcase pins' own bodies, read off screen.
+
+It mounts the REAL ShelfView (the program links the app's debug library out of a built tree's products, and nothing of the
+app's own start runs) over an in-memory store, in a TITLED window made deferred and never ordered in; it posts no event, starts
+no drag, and touches privately named pasteboards only. It prints, and exits. It is not a test run: the pins' text is taken from
+BookcaseDropLightTests.swift with every expectation turned into a printed line, and with the line that orders the window in, the
+line that orders it out and the testing library taken away.
+
+  python3 gen.py <a copy of BookcaseDropLightTests.swift> <a folder's name> <a label>    then    build.sh <the folder's name>
+
+What it answered (2026-12-24, macOS 27.0.1, the app library built at 419fdaa84):
+- The pins as they ran in the red leg (their one later edit, a count that stops the pin instead of trapping): window 892, hosting
+  view 860, so a title bar of 32; the strip read at y 76 where its names stand at 55 to 77; and the leg's own red, line for line:
+  1 name found, 0 found, 216, 315, 334 twice and 335, 387, 389 and 390, and the crossing's premise.
+- The pins with their frames put into the hosting view's space, nothing else changed: every one as it asks.
+No window was on screen at any point ("windows on screen: 0" after each).
+It leaves one empty preference file per board mounted (~/Library/Preferences/bookcase-drop-light-<uuid>.plist, twelve a run):
+remove those it made.
+
+=== gen.py
+import re,sys
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/'
+src,out,label=sys.argv[1:4]
+def plain(s):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+    s=s.replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(')
+    s=s.replace('Issue.record(','note(')
+    s=re.sub(r'^ *window\.order(?:Front|Out)\(nil\)\n','',s,flags=re.M)
+    s=s.replace('defer: false)','defer: true)')
+    assert not re.search(r'orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite',s)
+    return s
+t=plain(open(src).read())
+a='''        try need(SwiftUIDropDrive.targets(in: hosting, at: windowPoint(point)).first, "a target stands at \\(point)")
+'''
+assert t.count(a)==1
+t=t.replace(a,'''        let found = try need(SwiftUIDropDrive.targets(in: hosting, at: windowPoint(point)).first, "a target stands at \\(point)")
+        print("   asked at y \\(point.y): the target there is \\(frame(found))")
+        return found
+''')
+a='''        return SwiftUIDropDrive.targets(in: hosting)
+'''
+assert t.count(a)==1
+t=t.replace(a,'''        print("   window \\(window.frame.height), hosting view \\(hosting.bounds.height), the strip read at \\(strip)")
+        print("   every target: \\(SwiftUIDropDrive.targets(in: hosting).map(frame))")
+'''+a)
+face=open(T+'BookcaseDragFaceTests.swift').read()
+a=face.index('    /// The rendered view\'s canvas and the box'); b=face.index('    /// **Round 1\'s NIT-3 — the strip\'s drop outlines ask')
+face='@MainActor enum BookcaseDragFaceTests {\n'+plain(face[a:b])+'}\n'
+drive=open(T+'SwiftUIDropDrive.swift').read()
+pic=plain(open(sys.argv[4] if len(sys.argv)>4 else T+'DropPicture.swift').read())
+seed=open(T+'EditorTestSupport.swift').read()
+a=seed.index('struct SeededGenerator'); seed=seed[a:seed.index('\n}\n',a)+3]
+import os
+os.makedirs(D+out,exist_ok=True)
+open(D+out+'/Pins.swift','w').write(t)
+open(D+out+'/Drive.swift','w').write(drive)
+open(D+out+'/Picture.swift','w').write(pic)
+open(D+out+'/Face.swift','w').write('import AppKit\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'+face)
+open(D+out+'/Main.swift','w').write('''import AppKit
+import Foundation
+'''+seed+'''
+struct Missing: Error { let what: String }
+@MainActor var bad = 0
+@MainActor func note(_ s: String) { bad += 1; print("   NO  " + s) }
+@MainActor func check(_ ok: Bool, _ s: String = "", line: Int = #line) { if ok { print("   yes " + String(line) + " " + s.prefix(170)) } else { note(String(line) + " " + s.prefix(400)) } }
+func need(_ ok: Bool, _ s: String = "") throws { if !ok { throw Missing(what: s) } }
+func need<T>(_ value: T?, _ s: String = "") throws -> T { guard let value else { throw Missing(what: s) }; return value }
+
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let pins = BookcaseDropLightTests()
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        let was = bad; print("== '''+label+''' " + name)
+        do { try await body() } catch { note("stopped: " + String(describing: error).prefix(400)) }
+        print(bad == was ? "-> as the pin asks" : "-> NOT as the pin asks (" + String(bad - was) + ")")
+        print("   windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+    await run("aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen") { try await pins.aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen() }
+    await run("aBookLiftedInAnotherWindowLightsHereToo") { try await pins.aBookLiftedInAnotherWindowLightsHereToo() }
+    await run("aShelfDraggedAlongTheStripShowsTheLineItLandsAt") { try await pins.aShelfDraggedAlongTheStripShowsTheLineItLandsAt() }
+    await run("aNoteHeldOverABooksRowLightsWhereItWouldAct") { try await pins.aNoteHeldOverABooksRowLightsWhereItWouldAct() }
+    await run("aNoteOverARowThatWouldOnlyRefuseIsDark") { try await pins.aNoteOverARowThatWouldOnlyRefuseIsDark() }
+    await run("whatTheRuleReadsOfAHeldNote") { try await pins.whatTheRuleReadsOfAHeldNote() }
+    await run("aNoteThatJoinsABookIsSaid") { try await pins.aNoteThatJoinsABookIsSaid() }
+    for place in ["a book's row", "a section's header", "the bare board"] {
+        await run("aFileOverWhatStandsOnTheBoardIsTheBoardsImport: " + place) { try await pins.aFileOverWhatStandsOnTheBoardIsTheBoardsImport(place) }
+    }
+    for order in ["the board is entered first", "the row is left first"] {
+        await run("theOutlineStandsAsAFileCrossesFromARowToTheBareBoard: " + order) { try await pins.theOutlineStandsAsAFileCrossesFromARowToTheBareBoard(order) }
+    }
+    print("== done, " + String(bad) + " not as asked")
+    exit(0)
+} }
+''')
+
+=== build.sh
+#!/bin/zsh
+# build.sh <dir>
+D=<scratch>
+V=<repo>
+B=$V/App/Variorum/DerivedData/vx1361-b3
+X=/Applications/Xcode.app/Contents/Developer
+cd $D/$1 || exit 1
+taskpolicy -b xcrun swiftc -module-name BoardProbe -Onone -j 4 -DDEBUG -swift-version 6 \
+ -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault \
+ -sdk $X/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -target arm64-apple-macos26.0 \
+ -module-cache-path $D/modules \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/swift-system/Sources/CSystem/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CSQLiteMemoryStatistics.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CArgon2.modulemap \
+ -Xcc -I$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include -Xcc -I$V/Sources/CSQLiteMemoryStatistics/include -Xcc -I$V/Vendor/CArgon2/include \
+ -I $B/Build/Products/Debug -F $B/Build/Products/Debug/PackageFrameworks -F $B/Build/Products/Debug \
+ -parse-as-library *.swift \
+ $B/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/MacOS \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/Frameworks \
+ -o $D/$1/board-probe-$1
+echo "exit $?"

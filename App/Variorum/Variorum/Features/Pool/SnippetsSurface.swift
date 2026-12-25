@@ -112,6 +112,11 @@ nonisolated enum SnippetsCopy {
         (count == 1 ? "Snippet moved" : "\(count) snippets moved") + " to \(group)."
     }
     static func groupCreated(_ name: String) -> String { "Group \(name) created." }
+    /// A drop that landed. It names the group, which with none picked is the
+    /// first one.
+    static func added(to group: String) -> String { "Added to \(group)." }
+    /// A drop with no group to land in.
+    static let noGroupToAddTo = "There is no group to add it to yet \u{2014} make one first."
 
     /// The pin's sweep set: every string above, enumerated so the
     /// vocabulary test cannot miss one added later without being extended
@@ -126,7 +131,7 @@ nonisolated enum SnippetsCopy {
             bulkArchive, bulkDelete, bulkClear, tagAny, tagFilter("x"),
             sortLabel(.recent), takesBadge(2), words(2), edited("today"),
             movedSnippets(2, to: "x"), groupCreated("x"), tagChipHelp,
-            tagNoneYet,
+            tagNoneYet, added(to: "x"), noGroupToAddTo,
         ]
     }
 }
@@ -279,13 +284,36 @@ final class SnippetsAreaModel {
     private(set) var lastError: String?
     /// A success's own words — never rendered in the error slot (the
     /// ledger row 6 split, as everywhere).
-    private(set) var receipt: String?
+    private(set) var receipt: String? {
+        didSet {
+            // Whatever is said next, or nothing, ends what the last words
+            // were waiting for.
+            receiptEntry = nil
+            receiptClock?.cancel()
+            receiptClock = nil
+        }
+    }
+    /// A drop's receipt goes by itself: with its undo entry, or on the clock.
+    @ObservationIgnored private var receiptEntry: Int?
+    @ObservationIgnored private var receiptClock: Task<Void, Never>?
+    /// A card's own act was the last. Only then does the line draw a card's
+    /// words: the window keeps them past the page, so an older act's would come
+    /// back up whenever the page has none of its own.
+    private(set) var cardSpokeLast = false
 
     init(session: AppSession) {
         self.session = session
     }
 
     func start() async {
+        // While the page is up it hears every undo, whichever window or door
+        // it came from.
+        let stack = session.undoStack
+        let listening = stack.addWalkObserver { [weak self] walk in
+            guard walk.direction == .undo else { return }
+            Task { @MainActor [weak self] in self?.undid(walk.entryID) }
+        }
+        defer { stack.removeWalkObserver(listening) }
         do {
             for try await value in session.database.observeAllPoolItems() {
                 items = value
@@ -463,8 +491,36 @@ final class SnippetsAreaModel {
         (try? await session.database.read { try Queries.allTags($0) }) ?? []
     }
 
-    private func clear() {
+    /// What was dropped on the page came to, said where its other acts are. A
+    /// refusal stands until the next act. What landed passes as a receipt does
+    /// on the status seam, on the seam's clock, and goes at once when the drop
+    /// is undone, since it is then no longer so (P-1361-W1-1).
+    func say(_ outcome: ImportModel.Outcome) {
+        clear()
+        guard !outcome.refusing else {
+            lastError = outcome.words
+            return
+        }
+        receipt = outcome.words
+        receiptEntry = outcome.undoEntry
+        receiptClock = Task { [weak self, after = session.status.dismissAfter] in
+            try? await Task.sleep(for: after)
+            guard !Task.isCancelled else { return }
+            self?.receipt = nil
+        }
+    }
+
+    /// An undo ran `entry`. Whether it changed anything or found it already
+    /// gone, what that entry landed is not there.
+    private func undid(_ entry: Int) {
+        if receiptEntry == entry { receipt = nil }
+    }
+
+    /// The last act's words go: another act begins, the page's own or a card's
+    /// (`onCard`), whose words the line then draws.
+    func clear(onCard: Bool = false) {
         lastError = nil
         receipt = nil
+        cardSpokeLast = onCard
     }
 }

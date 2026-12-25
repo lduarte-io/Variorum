@@ -143,7 +143,7 @@ final class BookStructureModel {
             }
         } catch is CancellationError {
         } catch {
-            lastError = String(describing: error)
+            lastError = OpsRefusalCopy.macReadWords(for: error)
         }
     }
 
@@ -937,11 +937,8 @@ final class BookStructureModel {
                 copied: result.copied.count, leftOut: result.leftOut.count,
                 promise: await BindCopy.promise(session, of: result.reading)))
             return true
-        } catch let error as OperationError {
-            lastError = ReadingsViewModel.message(error)
-            return false
         } catch {
-            lastError = String(describing: error)
+            lastError = ReadingsViewModel.plainWords(error)
             return false
         }
     }
@@ -1049,11 +1046,8 @@ final class BookStructureModel {
                 session.status.receipt(receipt)
             }
             return outcome.id
-        } catch let error as OperationError {
-            lastError = ReadingsViewModel.message(error)
-            return nil
         } catch {
-            lastError = String(describing: error)
+            lastError = ReadingsViewModel.plainWords(error)
             return nil
         }
     }
@@ -1073,11 +1067,8 @@ final class BookStructureModel {
             }
             lastError = nil
             return post.id
-        } catch let error as OperationError {
-            lastError = ReadingsViewModel.message(error)
-            return nil
         } catch {
-            lastError = String(describing: error)
+            lastError = ReadingsViewModel.plainWords(error)
             return nil
         }
     }
@@ -1104,15 +1095,11 @@ final class BookStructureModel {
             session.status.receipt(BookcaseCopy.shownByMint(
                 result.appliedTagPaths, starred: result.starred))
             return result.post.id
-        } catch let error as OperationError {
-            if case .smartFilterUnsatisfiable(_, let reason) = error {
-                lastError = reason
-            } else {
-                lastError = ReadingsViewModel.message(error)
-            }
+        } catch OperationError.smartFilterUnsatisfiable(_, let reason) {
+            lastError = reason
             return nil
         } catch {
-            lastError = String(describing: error)
+            lastError = ReadingsViewModel.plainWords(error)
             return nil
         }
     }
@@ -1121,10 +1108,8 @@ final class BookStructureModel {
         do {
             try await session.runner.run(body)
             lastError = nil
-        } catch let error as OperationError {
-            lastError = ReadingsViewModel.message(error)
         } catch {
-            lastError = String(describing: error)
+            lastError = ReadingsViewModel.plainWords(error)
         }
     }
 }

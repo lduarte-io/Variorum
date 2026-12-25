@@ -1,0 +1,118 @@
+// VX-1361 batch 3, a throwaway probe kept as text (swiftc -parse-as-library -swift-version 5; the window is made deferred and
+// never ordered in, so none is opened; private pasteboards; no event posted).
+// After a file is dropped, does the board's outline go out? `Relight` is the batch's rule as written (a target sets the shared
+// light again while a file moves over it: `OnBoardDrop.dropUpdated` over `BookcaseImportDrop`); `Keyed` puts out only the light
+// it set, and never sets it from an update. Each AppKit step is marked, so the call that sends SwiftUI's last update is named.
+import AppKit
+import SwiftUI
+import CoreTransferable
+import UniformTypeIdentifiers
+
+struct Tok: Codable, Transferable { let id: String
+  static let contentType = UTType(exportedAs: "io.lduarte.variorum.bookcase-item")
+  static var transferRepresentation: some TransferRepresentation { CodableRepresentation(contentType: contentType) } }
+
+@MainActor @Observable final class Log { var lines: [String] = []; var lit: String?
+  func say(_ s: String) { lines.append(s) } }
+
+final class Info: NSObject, NSDraggingInfo {
+    let pb: NSPasteboard; weak var win: NSWindow?; var at: NSPoint
+    @objc var _lastDragDestinationOperation: UInt = 0
+    init(_ pb: NSPasteboard, _ win: NSWindow?, _ at: NSPoint) { self.pb = pb; self.win = win; self.at = at }
+    var draggingDestinationWindow: NSWindow? { win }
+    var draggingSourceOperationMask: NSDragOperation { [.copy, .generic] }
+    var draggingLocation: NSPoint { at }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingPasteboard: NSPasteboard { pb }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    var numberOfValidItemsForDrop: Int { get { 1 } set {} }
+    var draggingFormation: NSDraggingFormation { get { .default } set {} }
+    var animatesToDestination: Bool { get { false } set {} }
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func resetSpringLoading() {}
+}
+
+
+enum Rule: String { case relight = "RELIGHT", keyed = "KEYED" }
+@MainActor @Observable final class Light { var on = false; var place: String? }
+
+struct Drop: DropDelegate {
+    let name: String; let rule: Rule; let light: Light; let log: Log
+    private var lit: Bool { rule == .relight ? light.on : light.place == name }
+    private func set(_ on: Bool) {
+        if rule == .relight { light.on = on } else if on { light.place = name } else if light.place == name { light.place = nil }
+    }
+    func validateDrop(info: DropInfo) -> Bool { info.hasItemsConforming(to: [.fileURL]) }
+    func dropEntered(info: DropInfo) { set(validateDrop(info: info)); log.say("\(name) entered") }
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        log.say("\(name) updated")
+        if rule == .relight, !light.on { set(validateDrop(info: info)); log.say("\(name) SET THE LIGHT AGAIN") }
+        return DropProposal(operation: .copy)
+    }
+    func dropExited(info: DropInfo) { set(false); log.say("\(name) exited") }
+    func performDrop(info: DropInfo) -> Bool { set(false); log.say("\(name) performed"); return true }
+}
+
+struct Page: View {
+    let rule: Rule; let light: Light; let log: Log
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                Text("row").frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle())
+                    .onDrop(of: [.fileURL], delegate: Drop(name: "row", rule: rule, light: light, log: log))
+            }
+        }
+        .onDrop(of: [.fileURL], delegate: Drop(name: "board", rule: rule, light: light, log: log))
+        .frame(width: 300, height: 300)
+    }
+}
+
+@main struct P { @MainActor static func main() async throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    func pump(_ s: TimeInterval = 0.12) async {
+        let end = Date().addingTimeInterval(s)
+        while Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)); await Task.yield(); try? await Task.sleep(for: .milliseconds(3)) }
+    }
+    func targets(_ v: NSView) -> [NSView] { v.subviews.flatMap { targets($0) } + (v.registeredDraggedTypes.isEmpty ? [] : [v]) }
+    let file = NSPasteboard(name: .init("vx1361-f-\(UUID().uuidString)")); file.clearContents()
+    file.writeObjects([URL(fileURLWithPath: "/tmp/x.md") as NSURL])
+    for rule in [Rule.relight, .keyed] {
+        let light = Light(), log = Log()
+        let host = NSHostingView(rootView: Page(rule: rule, light: light, log: log))
+        host.frame = NSRect(x: 0, y: 0, width: 300, height: 300)
+        let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: true)
+        win.isReleasedWhenClosed = false; win.contentView = host
+        host.layoutSubtreeIfNeeded(); await pump(0.4)
+        let all = targets(host).sorted { $0.bounds.height < $1.bounds.height }
+        guard all.count == 2 else { print("targets", all.count); return }
+        let (row, board) = (all[0], all[1])
+        var lit: Bool { rule == .relight ? light.on : light.place != nil }
+        func info(_ t: NSView) -> Info { Info(file, win, t.convert(NSPoint(x: t.bounds.midX, y: t.bounds.midY), to: nil)) }
+        func enter(_ t: NSView, _ i: Info) { i._lastDragDestinationOperation = t.draggingEntered(i).rawValue }
+        func update(_ t: NSView, _ i: Info) { i._lastDragDestinationOperation = t.draggingUpdated(i).rawValue }
+        for (name, t) in [("the row", row), ("the board", board)] {
+            log.lines = []; let i = info(t)
+            enter(t, i); await pump(); update(t, i); await pump()
+            let held = lit
+            _ = t.prepareForDragOperation(i); log.say("[prepared]")
+            _ = t.performDragOperation(i); log.say("[performDragOperation returned]")
+            t.concludeDragOperation(i); log.say("[concluded]"); await pump(0.5)
+            print("== \(rule.rawValue) a file DROPPED on \(name): lit while held \(held), lit after the drop \(lit) | \(log.lines)")
+            light.on = false; light.place = nil
+        }
+        for boardFirst in [true, false] {
+            log.lines = []; let (a, b) = (info(row), info(board))
+            enter(row, a); await pump(); update(row, a); await pump()
+            if boardFirst { enter(board, b); row.draggingExited(a) } else { row.draggingExited(a); enter(board, b) }
+            await pump(); update(board, b); await pump(); let over = lit
+            board.draggingExited(b); await pump()
+            print("== \(rule.rawValue) row to board, \(boardFirst ? "the board told first" : "the row told first"): lit over the board \(over), after leaving \(lit)")
+            light.on = false; light.place = nil
+        }
+    }
+    file.releaseGlobally()
+} }

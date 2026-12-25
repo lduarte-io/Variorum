@@ -1,0 +1,46 @@
+// Prints (1) the string constants that stand beside AppKit's window-spring timer, (2) whether
+// SwiftUI's hosting view answers for itself when AppKit asks whether a press should delay a
+// window's ordering, and (3) the system's spring settings. Reads this process's own memory and
+// two global defaults; no window, no event, no pasteboard.
+import AppKit
+import MachO
+import ObjectiveC
+import SwiftUI
+
+print(NSStringFromClass(NSWindow.self), ProcessInfo.processInfo.operatingSystemVersionString)
+for i in 0..<_dyld_image_count() {
+    guard let c = _dyld_get_image_name(i), let h = _dyld_get_image_header(i),
+          (String(cString: c) as NSString).lastPathComponent == "AppKit" else { continue }
+    h.withMemoryRebound(to: mach_header_64.self, capacity: 1) { header in
+        var size: UInt = 0
+        guard let p = getsectiondata(header, "__TEXT", "__cstring", &size) else { return }
+        var all: [String] = []
+        var at = 0
+        p.withMemoryRebound(to: CChar.self, capacity: Int(size)) { base in
+            while at < Int(size) { all.append(String(cString: base + at)); at += strlen(base + at) + 1 }
+        }
+        for (k, s) in all.enumerated() where s.contains("_springTargetWindowToFrontTimer") {
+            print("-- around #\(k)")
+            for j in max(0, k - 6)...min(all.count - 1, k + 6) { print("   \(j == k ? ">" : " ") \(all[j].prefix(150))") }
+        }
+    }
+}
+let asked = ["shouldDelayWindowOrderingForEvent:", "acceptsFirstMouse:"]
+let host: AnyClass = NSHostingView<Text>.self
+for name in asked {
+    var owner = "nobody"
+    var c: AnyClass? = host
+    while let k = c {
+        var n: UInt32 = 0
+        if let list = class_copyMethodList(k, &n) {
+            let own = (0..<Int(n)).contains { NSStringFromSelector(method_getName(list[$0])) == name }
+            free(list)
+            if own { owner = String(cString: class_getName(k)); break }
+        }
+        c = class_getSuperclass(k)
+    }
+    print("\(name) is answered by \(owner)")
+}
+let g = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain) ?? [:]
+print("com.apple.springing.enabled =", g["com.apple.springing.enabled"] ?? "unset",
+      " com.apple.springing.delay =", g["com.apple.springing.delay"] ?? "unset")

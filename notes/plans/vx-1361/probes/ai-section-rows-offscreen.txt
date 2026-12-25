@@ -1,0 +1,84 @@
+VX-1361, the ladder's round 1, a throwaway probe kept as text: SidebarImportDropTests' own bodies, read off screen, on the code
+before the AI section's fix and on the fixed build.
+
+It mounts the real sidebar column (with the real AI section under it, over a real door handed three receipts) in a titled window
+made deferred and never ordered in. It starts no drag and posts no event; the pasteboards are private. It prints, and exits. It is
+not a test run: the pins' text is taken from the test file with every expectation turned into a printed line, and with the lines
+that order the window in and out and the testing library taken away. build.sh is the one in bookcase-pins-offscreen.txt, with
+"nice -n 10" for "taskpolicy -b".
+
+  python3 gen.py    then    build.sh pins    then    board-probe-pins [ai] [guard] [open] [rest]
+
+What it answered (2026-12-24, macOS 27.0.1):
+- 19:02, the library built from 31a6861aa (the Open list's fix in it, the AI section's not):
+  aDropOverAnAISectionRowIsTheColumnsImport RED, 4 issues in each of its two cases: for the file and for the words "a drop there
+  would act" and "so the column is lit"; anAISectionRowLandsWhereItsLineShowed green in both cases;
+  aDropOverTheOpenListIsTheColumnsImport green in its four.
+- 19:09, the build from 1e3f35094 (both fixes): every body of the suite green, 19 readings of 10 tests. The eleventh,
+  noDragThatBeginsInTheAppLightsTheColumn, is not read here: it takes its list of tokens from DragPayloadTests.
+"windows on screen 0" after each. No preference file was left.
+
+=== gen.py
+import re
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/pins/'
+s=open(T+'SidebarImportDropTests.swift').read()
+s=s.replace('import Testing\n','')
+s=re.sub(r'^@Suite\([\s\S]*?\)\nstruct SidebarImportDropTests',r'struct SidebarImportDropTests',s,flags=re.M)
+s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+s=s.replace('    @Test func','    func').replace(', CustomTestStringConvertible','')
+s=s.replace('try #require(','try need(').replace('#expect(','check(').replace('#filePath','"'+T+'SidebarImportDropTests.swift"')
+s=re.sub(r'^ *window\.order(?:Front|Out)\(nil\)\n','',s,flags=re.M).replace('defer: false)','defer: true)')
+assert not re.search(r'orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite',s),re.findall(r'.*(?:orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite).*',s)
+open(D+'Pins.swift','w').write(s)
+open(D+'Drive.swift','w').write(open(T+'SwiftUIDropDrive.swift').read())
+seed=open(T+'EditorTestSupport.swift').read()
+a=seed.index('struct SeededGenerator'); open(D+'Seed.swift','w').write(seed[a:seed.index('\n}\n',a)+3])
+open(D+'Main.swift','w').write('''import AppKit
+import Foundation
+import UniformTypeIdentifiers
+@testable import Variorum
+
+nonisolated(unsafe) var failed = 0
+nonisolated(unsafe) var asked = 0
+struct Missing: Error {}
+func check(_ ok: Bool, _ what: @autoclosure () -> String = "", line: Int = #line) {
+    asked += 1
+    if !ok { failed += 1; print("   ISSUE Pins:\\(line) \\(what().prefix(300))") }
+}
+func need<T>(_ value: T?, _ what: @autoclosure () -> String = "", line: Int = #line) throws -> T {
+    guard let value else { failed += 1; print("   REQUIRE Pins:\\(line) \\(what().prefix(300))"); throw Missing() }
+    return value
+}
+func need(_ ok: Bool, _ what: @autoclosure () -> String = "", line: Int = #line) throws {
+    guard ok else { failed += 1; print("   REQUIRE Pins:\\(line) \\(what().prefix(300))"); throw Missing() }
+}
+enum DragPayloadTests { static let tokens: [(name: String, types: [UTType])] = [] }
+
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        failed = 0; asked = 0
+        let from = Date()
+        do { try await body() } catch { print("   threw \\(error)"); if !(error is Missing) { failed += 1 } }
+        print("\\(failed == 0 ? "ok " : "RED") \\(name): \\(failed) issues, \\(asked) asked, \\(String(format: "%.1f", Date().timeIntervalSince(from))) s; windows on screen \\(NSApp.windows.filter(\\.isVisible).count)")
+    }
+    let t = SidebarImportDropTests()
+    let only = Set(CommandLine.arguments.dropFirst())
+    func wants(_ k: String) -> Bool { only.isEmpty || only.contains(k) }
+    if wants("ai") { for p in SidebarImportDropTests.TrailPlace.allCases { await run("aDropOverAnAISectionRowIsTheColumnsImport(\\(p.rawValue))") { try await t.aDropOverAnAISectionRowIsTheColumnsImport(p) } } }
+    if wants("guard") { for e in [false, true] { await run("anAISectionRowLandsWhereItsLineShowed(endFirst: \\(e))") { try await t.anAISectionRowLandsWhereItsLineShowed(endFirst: e) } } }
+    if wants("open") { for p in SidebarImportDropTests.OpenPlace.allCases { await run("aDropOverTheOpenListIsTheColumnsImport(\\(p.rawValue))") { try await t.aDropOverTheOpenListIsTheColumnsImport(p) } } }
+    if wants("rest") {
+        for f in SidebarImportDropTests.Foreign.allCases { await run("theColumnLightsWhileADropThereWouldImport(\\(f.rawValue))") { try await t.theColumnLightsWhileADropThereWouldImport(f) } }
+        for f in SidebarImportDropTests.Skipped.allCases { await run("aFileTheDoorOnlySkipsLightsNothing(\\(f.rawValue))") { try await t.aFileTheDoorOnlySkipsLightsNothing(f) } }
+        for f in ["harbour.md", "harbour.txt"] { await run("aTextFileDroppedOnTheColumnBecomesANote(\\(f))") { try await t.aTextFileDroppedOnTheColumnBecomesANote(f) } }
+        await run("aTextFileDroppedInSnippetsBecomesASnippet") { try await t.aTextFileDroppedInSnippetsBecomesASnippet() }
+        await run("whatLandedIsAReceiptOnTheSeamAndNothingStaysInTheFoot") { try await t.whatLandedIsAReceiptOnTheSeamAndNothingStaysInTheFoot() }
+        for f in SidebarImportDropTests.Barren.allCases { await run("whatDidNotLandIsARefusalOnTheSeam(\\(f.rawValue))") { try await t.whatDidNotLandIsARefusalOnTheSeam(f) } }
+        await run("theColumnReadsNoneOfTheImportsWords") { try t.theColumnReadsNoneOfTheImportsWords() }
+    }
+    exit(0)
+} }
+''')

@@ -76,6 +76,8 @@ struct DragTypeDeclarationTests {
         // Settings ▸ Wings' card reorder.
         ("WingCardDragToken (Settings ▸ Wings' reorder — VX-1088)",
          WingCardDragToken.exportedContentTypes()),
+        ("NoteDragToken (a note's row in the Library and the Pool — VX-1336)",
+         NoteDragToken.exportedContentTypes()),
     ]
 
     @Test func theAppsDragTokensExportDeclaredDataTypes() {
@@ -106,9 +108,9 @@ struct DragTypeDeclarationTests {
         }
     }
 
-    /// The class, not just today's three: ANY `UTType(exportedAs:)` in the
-    /// Mac app's or the shared sources must be declared (a fourth drag token
-    /// added later would otherwise ship dead exactly like these did).
+    /// The class, not just the tokens listed above: ANY `UTType(exportedAs:)`
+    /// in the Mac app's or the shared sources must be declared (a drag token
+    /// added later without its declaration would ship dead).
     @Test func everyExportedIdentifierInTheSourcesIsDeclared() throws {
         let declared = Self.declarations()
         let pattern = try NSRegularExpression(pattern: #"UTType\(exportedAs:\s*"([^"]+)""#)

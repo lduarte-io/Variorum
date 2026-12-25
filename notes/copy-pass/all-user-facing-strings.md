@@ -49,19 +49,19 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Folder"` — `App/Variorum/Variorum/Features/Folder/FolderView.swift:87`
 - `"Showing the \(FolderViewModel.window) most recently touched notes with this tag — older ones aren't listed."` — `App/Variorum/Variorum/Features/Folder/FolderView.swift:123` (templated)
 - `"All"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:38`
-- `"Books"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:39`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:581`
-- `"Notes"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:40`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:481`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:612`
+- `"Books"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:39`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1039`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1191`
+- `"Notes"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:40`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1061`
 - `"Blocks"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogModel.swift:41`, `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:622`
 - `"Tagged \(postIDs.count - failed) of \(postIDs.count) notes — \(failed) refused (\(lastRefusal ?? "a note may be gone")). The tagged ones keep the tag."` — `App/Variorum/Variorum/Features/Library/LibraryCatalogTagActs.swift:81` (templated)
-- `"Mark as Versions with"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:261`
-- `"Unmark Versions with"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:261`
-- `"Nothing matches."` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:263`
-- `"No notes are marked as versions of this one."` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:264`
-- `"already versions"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:269`
+- `"Mark as Versions with"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:407`
+- `"Unmark Versions with"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:407`
+- `"Nothing matches."` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:409`
+- `"No notes are marked as versions of this one."` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:410`
+- `"already versions"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:415`
 - `"Rename Note"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:282`
 - `"Rename"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:289`
 - `"Cancel"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:296`
-- `"Library"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:437`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:145`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:399`
+- `"Library"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:716`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:179`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:399`
 - `"everything — sortable, searchable"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:440`
 - `"List"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:480`
 - `"Timeline"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:482`, `App/Variorum/Variorum/Features/Timeline/TimelineView.swift:148`
@@ -69,17 +69,17 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Untag \(selectedPosts.count) notes"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:541` (templated)
 - `"Delete \(selectedPosts.count) notes\u{2026}"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:557` (templated)
 - `"in \(home)"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:628` (templated)
-- `"Open this note"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:779` (tooltip)
-- `"Open"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:857`, `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:306`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:391`
+- `"Open this note"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1429` (tooltip)
+- `"Open"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1523`, `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:306`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:391`
 - `"Rename…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:869`
-- `"Tags…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:876`
-- `"Mark as Versions with…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:887`
-- `"Unmark Versions with…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:895`
+- `"Tags…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1547`
+- `"Mark as Versions with…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1566`
+- `"Unmark Versions with…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1574`
 - `"Duplicate as Version"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:898`
-- `"Export"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:911`
-- `"Markdown…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:912`
-- `"Markdown with Takes…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:913`
-- `"PDF…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:914`
+- `"Export"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1599`
+- `"Markdown…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1600`
+- `"Markdown with Takes…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1601`
+- `"PDF…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:1602`
 - `"Scope the listing to books, notes or blocks"` — `App/Variorum/Variorum/Features/Library/LibraryCopy.swift:37`
 - `"A day names notes \u{2014} clear it to scope books and blocks again"` — `App/Variorum/Variorum/Features/Library/LibraryCopy.swift:39`
 - `"showing the first \(page) \u{2014} narrow the search"` — `App/Variorum/Variorum/Features/Library/LibraryCopy.swift:44` (templated)
@@ -100,7 +100,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\(notes) note\(notes == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:129` (templated)
 - `"finished"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:130`
 - `"unfiled"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:208`
-- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:789`
+- `"Close"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:283`, `App/Variorum/Variorum/Features/Library/SidebarView.swift:1441`
 - `"\(multiCount) notes selected — the Tag, Untag and Delete doors above act on all of them."` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:294` (templated)
 - `"Open Book"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:306`
 - `"Open this book — a double-click on the row does the same"` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:311`
@@ -115,10 +115,10 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"oldest first"` — `App/Variorum/Variorum/Features/Library/LibraryTimeFace.swift:68`
 - `"Sort the notes \u{2014} "` — `App/Variorum/Variorum/Features/Library/LibraryTimeFace.swift:172`
 - `", newest or oldest first"` — `App/Variorum/Variorum/Features/Library/LibraryTimeFace.swift:173`
-- `"Bookcase"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:144`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:398`
-- `"Pool"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:146`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:400`
-- `"Snippets"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:150`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:401`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:406`
-- `"this note"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:592`
+- `"Bookcase"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:178`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:398`
+- `"Pool"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:180`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:400`
+- `"Snippets"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:184`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:401`, `App/Variorum/Variorum/Workspace/WorkspaceNavigation.swift:406`
+- `"this note"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:926`
 - `"Close this row — the note itself is untouched"` — `App/Variorum/Variorum/Features/Library/SidebarView.swift:740` (tooltip)
 - `"Toggle Star"` — `App/Variorum/Variorum/Features/Stars/StarsModel.swift:117`
 - `"Star"` — `App/Variorum/Variorum/Features/Stars/StarsModel.swift:118`
@@ -298,42 +298,42 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"(empty)"` — `App/Variorum/Variorum/Features/Pool/BlockTagViews.swift:40`
 - `"tags for this \(noun) \u{2014} \u{201C}\(subject)\u{201D}"` — `App/Variorum/Variorum/Features/Pool/BlockTagViews.swift:41` (templated)
 - `"done"` — `App/Variorum/Variorum/Features/Pool/BlockTagViews.swift:178`
-- `"Rename Group"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:126`
-- `"Rename"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:133`
-- `"Cancel"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:137`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:149`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:163`
-- `"New Group"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:139`
-- `"Create"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:141`
-- `"Delete the group \u{201C}\($0.name)\u{201D}?"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:152` (templated)
-- `"Delete"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:159`
-- `"The group is empty."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:166`
-- `"Its \(confirm.snippets == 1 ? "1 snippet goes" : "\(confirm.snippets) snippets go") to the Trash with it — \(TrashWindow.days) days to put it back."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:167` (templated)
-- `"This group in the full editor — type, split, fan takes"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:243` (tooltip)
-- `"Groups are free-standing — no book or note owns one. A snippet lives in exactly one group; tags are labels it can wear many of."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:255` (tooltip)
-- `"No tags yet — create one in Settings"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:430`
-- `"in \(PoolNaming.title(home))"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:521` (templated)
-- `"Drag into an open editor — a copy with lineage; ⌥ carries the whole fan"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:532` (tooltip)
-- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:662`
-- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:675`
-- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:683` (templated)
-- `"Pool"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:245`, `App/Variorum/Variorum/Features/Pool/PoolSection.swift:105`
-- `"Add to Book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:330`
-- `"add to book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:424`
-- `"Into a book — the pool's whole point. Search opens; finished books say so."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:428` (tooltip)
-- `"Open"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:439`
+- `"Rename Group"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:133`
+- `"Rename"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:140`
+- `"Cancel"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:144`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:156`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:170`
+- `"New Group"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:146`
+- `"Create"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:148`
+- `"Delete the group \u{201C}\($0.name)\u{201D}?"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:159` (templated)
+- `"Delete"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:166`
+- `"The group is empty."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:173`
+- `"Its \(confirm.snippets == 1 ? "1 snippet goes" : "\(confirm.snippets) snippets go") to the Trash with it — \(TrashWindow.days) days to put it back."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:174` (templated)
+- `"This group in the full editor — type, split, fan takes"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:254` (tooltip)
+- `"Groups are free-standing — no book or note owns one. A snippet lives in exactly one group; tags are labels it can wear many of."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:266` (tooltip)
+- `"No tags yet — create one in Settings"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:462`
+- `"in \(PoolNaming.title(home))"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:557` (templated)
+- `"Drag into an open editor — a copy with lineage; ⌥ carries the whole fan"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:568` (tooltip)
+- `"(empty snippet)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:725`
+- `"No snippets group could be created."` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:738`
+- `"New snippet refused: \(error)"` — `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:746` (templated)
+- `"Pool"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:308`, `App/Variorum/Variorum/Features/Pool/PoolSection.swift:105`
+- `"Add to Book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:417`
+- `"add to book"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:534`
+- `"Into a book — the pool's whole point. Search opens; finished books say so."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:538` (tooltip)
+- `"Open"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:550`
 - `"Duplicate as Version"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:453`
-- `"1 note"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:518`
-- `"\(count) notes"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:518` (templated)
-- `"1 in a gathering"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:522`
-- `"\(count) in gatherings"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:522` (templated)
-- `"hide"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:533`
-- `"show"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:533`
-- `"Tuck the notes that show in gatherings back behind the count."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:537`
-- `"Notes that show in gatherings tuck behind this count \u{2014} one click lists them here too."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:538`
-- `"in gatherings"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:542`
-- `"loose notes"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:545`
-- `"Every note lives in a book. The pool is empty."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:553`
-- `"No loose notes \u{2014} the one bookless note shows in a gathering."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:554`
-- `"No loose notes \u{2014} all \(tucked) bookless notes show in gatherings."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:555` (templated)
+- `"1 note"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:635`
+- `"\(count) notes"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:635` (templated)
+- `"1 in a gathering"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:639`
+- `"\(count) in gatherings"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:639` (templated)
+- `"hide"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:650`
+- `"show"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:650`
+- `"Tuck the notes that show in gatherings back behind the count."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:654`
+- `"Notes that show in gatherings tuck behind this count \u{2014} one click lists them here too."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:655`
+- `"in gatherings"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:659`
+- `"loose notes"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:662`
+- `"Every note lives in a book. The pool is empty."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:670`
+- `"No loose notes \u{2014} the one bookless note shows in a gathering."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:671`
+- `"No loose notes \u{2014} all \(tucked) bookless notes show in gatherings."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:672` (templated)
 - `"no group"` — `App/Variorum/Variorum/Features/Pool/ScrapsPanel.swift:43`
 - `"Snippets"` — `App/Variorum/Variorum/Features/Pool/ScrapsPanel.swift:44`, `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:29`
 - `"snippets"` — `App/Variorum/Variorum/Features/Pool/ScrapsPanel.swift:74`
@@ -370,42 +370,43 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"delete"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:78`
 - `"clear"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:79`
 - `"tag: any"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:82`
-- `"This snippet's tags — click to add or remove them"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:98` (tooltip)
-- `"⑂ \(count) takes"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:101` (templated)
-- `"1 word"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:103`
-- `"\(count) words"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:103` (templated)
-- `"Snippet moved"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:109`
-- `"\(count) snippets moved"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:109` (templated)
-- `" to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:109` (templated)
-- `"Group \(name) created."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:111` (templated)
-- `"recent"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:134`
-- `"oldest"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:134`
-- `"longest"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:134`
+- `"This snippet's tags — click to add or remove them"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:101` (tooltip)
+- `"⑂ \(count) takes"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:104` (templated)
+- `"1 word"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:106`
+- `"\(count) words"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:106` (templated)
+- `"Snippet moved"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:112`
+- `"\(count) snippets moved"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:112` (templated)
+- `" to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:112` (templated)
+- `"Group \(name) created."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:114` (templated)
+- `"recent"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:142`
+- `"oldest"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:142`
+- `"longest"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:142`
 
 — 88 strings
 
 
 ## Quick note & capture
 
-- `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:536`
-- `"New Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:539`
-- `"quick note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:540`
+- `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:727`
+- `"New Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:730`
+- `"quick note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:731`
 - `"files it · ⇧ ⏎ new paragraph · closing files it too"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:547`
-- `"File It"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:548`
+- `"File It"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:773`
 - `"Filed in Quicknotes — tagged #quicknote."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:556`
-- `"Filed in the Pool — tagged #quicknote."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:563`
+- `"Filed in the Pool — tagged #quicknote."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:788`
 - `"Kept as a note in the Pool — the Quicknotes filing didn't take: \(reason)."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:575` (templated)
-- `"The quick note wasn't filed:"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:577`
-- `"The store couldn't take it just now."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:588`
-- `"\(refusedPrefix) \(reason) Your text is still here — try again in a moment."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:589` (templated)
-- `"The quick note wasn't filed. Your words are kept — the next quick note opens with them."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:607`
-- `"the capture that couldn't be filed — ⏎ tries again"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:611`
+- `"The quick note wasn't filed:"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:802`
+- `"The store couldn't take it just now."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:813`
+- `"\(refusedPrefix) \(reason) Your text is still here — try again in a moment."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:814` (templated)
+- `"The quick note wasn't filed. Your words are kept — the next quick note opens with them."` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:832`
+- `"the capture that couldn't be filed — ⏎ tries again"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:836`
 - `"Quicknotes"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:24`
 - `"the quicknotes shelf could not be reached"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:173`, `Sources/VariorumCore/Operations/Operations+Quicknote.swift:181`
 - `"the note is no longer there"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:177`
 - `"the quicknote tag is no longer there"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:179`
+- `"Nothing was filed \u{2014} that's only \(held), and a note needs some words."` — `App/Variorum/Variorum/Core/Views/CaptureLanding.swift:53` (templated): under the quick-entry box on the Bookcase and in the Library, and in the quick note, for a capture that holds only `{#tag}` or `{t:"…"}` tokens; `held` is "a tag", "tags", "a title", "a title and a tag" or "a title and tags"
 
-— 17 strings
+— 18 strings
 
 
 ## Note chrome — masthead, mode row, tags, context bar, panes
@@ -629,32 +630,32 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"A genuinely different take, from scratch — NOT chosen until you ✓ it (⌥⌘T)"` — `App/Variorum/Variorum/Features/Takes/WriteTakesPanel.swift:285` (tooltip)
 - `"＋ blank & choose"` — `App/Variorum/Variorum/Features/Takes/WriteTakesPanel.swift:287`
 - `"The power gesture: a blank take that becomes the note's text right now (⇧⌥⌘T)"` — `App/Variorum/Variorum/Features/Takes/WriteTakesPanel.swift:296` (tooltip)
-- `"newlines make blocks: on"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:30`
-- `"newlines make blocks: off"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:31`
+- `"newlines make blocks: on"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:31`
+- `"newlines make blocks: off"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:32`
 - `"Newlines now stay inside the block in this note — typing and pasting won't make new blocks; Divide (⌘⇧D) or New Block Below (⌘⇧ ⏎ ) split deliberately. Existing blocks are untouched."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:37`
-- `"Newlines make blocks again in this note — in Write, Return makes a block wherever the cursor is, and pasted paragraphs arrive as blocks. Existing blocks are untouched."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:44`
-- `"This note now follows your global setting — and that is currently \"newlines don't make blocks\", so newlines still stay inside the block here. Change it in Settings ▸ Appearance ▸ Writing."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:57`
+- `"Newlines make blocks again in this note — in Write, Return makes a block wherever the cursor is, and pasted paragraphs arrive as blocks. Existing blocks are untouched."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:45`
+- `"This note now follows your global setting — and that is currently \"newlines don't make blocks\", so newlines still stay inside the block here. Change it in Settings ▸ Appearance ▸ Writing."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:58`
 - `"ON (the standard): in Write, Return makes a block wherever the cursor is — a new block below at a paragraph's end, a divide inside its text — and pasted paragraphs arrive as blocks; ⇧ ⏎ stays a newline inside the block, and a take pane's ⏎ is always content. OFF (opt-in): newlines stay INSIDE the block — typing and pasting never make blocks in this note; Divide (⌘⇧D) or New Block Below (⌘⇧ ⏎ ) split deliberately. Governs future entry only — existing blocks never re-segment. Per note — ON means \"follow the global setting\" (Settings ▸ Appearance ▸ Writing)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:71`
-- `"Word counts \u{2014} "` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:127`
-- `"click condenses them; right-click sets a word target for this note, which shows progress here and is a measure, never a wall."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:128`
-- `"Word counts"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:134`
-- `"Set a word target\u{2026}"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:139`
-- `"Change the word target\u{2026}"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:140`
-- `"Clear the word target"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:141`
-- `"Full counts"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:148`
-- `"Only the note"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:149`
-- `"Only this \(unitNoun)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:150` (templated)
-- `"Just an icon"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:151`
-- `"Word target (blank = none)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:154`
-- `"Targets are plain positive numbers (e.g. 5000) — nothing was changed."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:155`
-- `"Word target set — \(target.formatted())w. Progress shows beside the word counts; a target is a measure, never a wall."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:157` (templated)
-- `"Word target cleared."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:160`
-- `"\(percent)% of \(target.formatted())w target"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:164` (templated)
-- `"Make every newline a block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:480`
-- `"Split this block at its newlines"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:482`
-- `"split at newlines"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:484`
-- `"Every paragraph in this note becomes its own block — the takes on a multi-paragraph block stay with its TOP paragraph. Lists stay whole. \u{2325}\u{2318}Z undoes the whole thing."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:487`
-- `"This block's paragraphs become their own blocks — its takes stay with the top one. \u{2325}\u{2318}Z undoes."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:491`
+- `"Word counts \u{2014} "` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:128`
+- `"click condenses them; right-click sets a word target for this note, which shows progress here and is a measure, never a wall."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:129`
+- `"Word counts"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:135`
+- `"Set a word target\u{2026}"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:140`
+- `"Change the word target\u{2026}"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:141`
+- `"Clear the word target"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:142`
+- `"Full counts"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:149`
+- `"Only the note"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:150`
+- `"Only this \(unitNoun)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:151` (templated)
+- `"Just an icon"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:152`
+- `"Word target (blank = none)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:155`
+- `"Targets are plain positive numbers (e.g. 5000) — nothing was changed."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:156`
+- `"Word target set — \(target.formatted())w. Progress shows beside the word counts; a target is a measure, never a wall."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:158` (templated)
+- `"Word target cleared."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:161`
+- `"\(percent)% of \(target.formatted())w target"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:165` (templated)
+- `"Make every newline a block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:592`
+- `"Split this block at its newlines"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:594`
+- `"split at newlines"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:596`
+- `"Every paragraph in this note becomes its own block — the takes on a multi-paragraph block stay with its TOP paragraph. Lists stay whole. \u{2325}\u{2318}Z undoes the whole thing."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:599`
+- `"This block's paragraphs become their own blocks — its takes stay with the top one. \u{2325}\u{2318}Z undoes."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:603`
 
 — 206 strings
 
@@ -1077,48 +1078,48 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 
 ## Note mode row — Canvas
 
-- `"Save this canvas's takes as a lens"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:236`
-- `"Open a card's ‹ › switcher first — stepping and choosing act on it."` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:257`
-- `"all tags"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:299`
-- `"Show only cards wearing a tag — a LABEL filter, not a pool: pools are containers (a block lives in exactly one); tags are labels (a block can wear many). Every card stays where it lives."` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:304` (tooltip)
-- `"back to 1:1"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:309`
-- `"Leave the overview — or click any card to land on it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:310` (tooltip)
-- `"fit all"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:312`
-- `"See every card at once — small boards scroll into view; big boards open a read-only overview"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:313` (tooltip)
-- `"hide bank"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:324`
-- `"Cards you haven't placed wait in the bank — drag one out to put it where you drop it, or drop a placed card back in"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:330` (tooltip)
-- `"click cards in reading order — \(model.orderSequence.count) numbered"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:338` (templated)
-- `"apply order"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:342`
-- `"The numbered cards lead the note in click order; everything else keeps its relative order after them (⌥⌘Z undoes)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:345` (tooltip)
-- `"cancel"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:347`
-- `"order by clicking…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:350`
-- `"Click cards in the order the note should read — one confirm reorders the note; the spatial arrangement never moves"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:351` (tooltip)
-- `"save picks as lens…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:359`
-- `"This canvas's viewed takes become a named lens — open it in Lenses, adopt it, or promote it later"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:360` (tooltip)
-- `"tag filter: all"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:392`
-- `"bank · \(model.bankCards.count)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:403` (templated)
-- `"click a card to number it, here or on the board"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:408`
-- `"drag a card onto the board to place it — drop a placed card here to unplace it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:409`
-- `"hide"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:414`
-- `"every card is placed — drop one here to park it again"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:420`
-- `"Drag onto the board to place this card where you drop it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:480` (tooltip)
-- `"Place on the board"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:502`
-- `"Tags…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:508`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:996`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1017`
-- `"viewing — not what the note shows"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:799`
-- `"Drag here to move the card — dragging in the text selects text"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:807` (tooltip)
-- `"Block \(ordinal) of the note's current order"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:910` (tooltip) (templated)
-- `"done"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:932`
-- `"✓ choose this take (the note shows it)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:940`
-- `"⑂ see takes (\(item.block.activeVariantCount))"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:950` (templated)
-- `"take — of \(position.count)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:960` (templated)
-- `"take \(index + 1) of \(position.count)\(name)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:964` (templated)
-- `"Drag to resize this card (remembered on this Mac)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:977` (tooltip)
-- `"Reset size"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1006`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1027`
-- `"✓ Choose this take (the note shows it)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1032`
-- `"Scraps"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1053`
-- `"Canvas"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1054`
-- `"Pool mode"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1092`
-- `"What this scraps area has set aside: blocks it archived, and everything of its own on the \(TrashWindow.days)-day clock"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1105` (tooltip) (templated)
+- `"Save this canvas's takes as a lens"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:229`
+- `"Open a card's ‹ › switcher first — stepping and choosing act on it."` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:250`
+- `"all tags"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:292`
+- `"Show only cards wearing a tag — a LABEL filter, not a pool: pools are containers (a block lives in exactly one); tags are labels (a block can wear many). Every card stays where it lives."` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:297` (tooltip)
+- `"back to 1:1"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:302`
+- `"Leave the overview — or click any card to land on it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:303` (tooltip)
+- `"fit all"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:305`
+- `"See every card at once — small boards scroll into view; big boards open a read-only overview"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:306` (tooltip)
+- `"hide bank"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:317`
+- `"Cards you haven't placed wait in the bank — drag one out to put it where you drop it, or drop a placed card back in"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:323` (tooltip)
+- `"click cards in reading order — \(model.orderSequence.count) numbered"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:331` (templated)
+- `"apply order"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:335`
+- `"The numbered cards lead the note in click order; everything else keeps its relative order after them (⌥⌘Z undoes)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:338` (tooltip)
+- `"cancel"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:340`
+- `"order by clicking…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:343`
+- `"Click cards in the order the note should read — one confirm reorders the note; the spatial arrangement never moves"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:344` (tooltip)
+- `"save picks as lens…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:352`
+- `"This canvas's viewed takes become a named lens — open it in Lenses, adopt it, or promote it later"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:353` (tooltip)
+- `"tag filter: all"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:386`
+- `"bank · \(model.bankCards.count)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:397` (templated)
+- `"click a card to number it, here or on the board"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:402`
+- `"drag a card onto the board to place it — drop a placed card here to unplace it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:403`
+- `"hide"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:408`
+- `"every card is placed — drop one here to park it again"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:414`
+- `"Drag onto the board to place this card where you drop it"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:484` (tooltip)
+- `"Place on the board"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:506`
+- `"Tags…"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:512`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1003`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1024`
+- `"viewing — not what the note shows"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:805`
+- `"Drag here to move the card — dragging in the text selects text"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:813` (tooltip)
+- `"Block \(ordinal) of the note's current order"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:917` (tooltip) (templated)
+- `"done"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:939`
+- `"✓ choose this take (the note shows it)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:947`
+- `"⑂ see takes (\(item.block.activeVariantCount))"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:957` (templated)
+- `"take — of \(position.count)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:967` (templated)
+- `"take \(index + 1) of \(position.count)\(name)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:971` (templated)
+- `"Drag to resize this card (remembered on this Mac)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:984` (tooltip)
+- `"Reset size"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1013`, `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1034`
+- `"✓ Choose this take (the note shows it)"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1039`
+- `"Scraps"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1063`
+- `"Canvas"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1064`
+- `"Pool mode"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1116`
+- `"What this scraps area has set aside: blocks it archived, and everything of its own on the \(TrashWindow.days)-day clock"` — `App/Variorum/Variorum/Features/Canvas/CanvasView.swift:1130` (tooltip) (templated)
 - `"Committed — an immutable savepoint of this take."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:784`
 
 — 43 strings
@@ -1293,7 +1294,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"A\u{2013}Z"` — `App/Variorum/Shared/BookcaseBoard.swift:38`
 - `"last edited"` — `App/Variorum/Shared/BookcaseBoard.swift:39`
 - `"my order"` — `App/Variorum/Shared/BookcaseBoard.swift:40`
-- `"\(count) \(count == 1 ? "book" : "books")"` — `App/Variorum/Shared/BookcaseBoard.swift:73`, `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:252` (tooltip) (templated)
+- `"\(count) \(count == 1 ? "book" : "books")"` — `App/Variorum/Shared/BookcaseBoard.swift:73`, `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:294` (tooltip) (templated)
 - `"\(count) \(count == 1 ? "gathering" : "gatherings")"` — `App/Variorum/Shared/BookcaseBoard.swift:74` (templated)
 - `"\(count) finished"` — `App/Variorum/Shared/BookcaseBoard.swift:75` (templated)
 - `"\(count) owned"` — `App/Variorum/Shared/BookcaseBoard.swift:76` (templated)
@@ -1302,9 +1303,9 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"unshelved"` — `App/Variorum/Shared/BookcaseBoard.swift:98`
 - `"Home"` — `App/Variorum/Shared/WingWords.swift:16`, `Sources/VariorumCore/Operations/Operations+Wing.swift:98`, `Sources/VariorumCore/Queries/WingQueries.swift:201`
 - `"A wing is a separate library in the same app — a different room in the same house. Nothing crosses between wings except what you move or copy yourself."` — `App/Variorum/Shared/WingWords.swift:20`
-- `"book"` — `App/Variorum/Shared/WingWords.swift:36`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:256`
+- `"book"` — `App/Variorum/Shared/WingWords.swift:36`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:644`
 - `"books"` — `App/Variorum/Shared/WingWords.swift:36`
-- `"gathering"` — `App/Variorum/Shared/WingWords.swift:37`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:826`
+- `"gathering"` — `App/Variorum/Shared/WingWords.swift:37`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1004`
 - `"gatherings"` — `App/Variorum/Shared/WingWords.swift:37`
 - `"note"` — `App/Variorum/Shared/WingWords.swift:38`
 - `"notes"` — `App/Variorum/Shared/WingWords.swift:38`
@@ -1348,7 +1349,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\(quoted(ask.sourceName)) ends empty \u{2014} then Delete Wing\u{2026} can take it."` — `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:295` (templated)
 - `"Moved everything in \(quoted(source)) to \(quoted(wing)) \u{2014} \(quoted(source)) is empty now."` — `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:300` (templated)
 - `"\(quoted(source)) is already empty \u{2014} there's nothing to move. Delete Wing\u{2026} can take it."` — `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:304` (templated)
-- `"Cancel"` — `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:329`, `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:349`, `App/Variorum/Variorum/Core/Views/WingsModel.swift:351`, `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:94`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:213`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:234`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:243`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:259`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:272`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:891`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:122`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:132`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:139`
+- `"Cancel"` — `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:329`, `App/Variorum/Variorum/Core/Views/WingBookMoves.swift:349`, `App/Variorum/Variorum/Core/Views/WingsModel.swift:351`, `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:94`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:346`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:362`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:375`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:122`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:132`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:139`
 - `"New Wing\u{2026}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:219`
 - `"Rename Wing\u{2026}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:220`
 - `"Delete Wing\u{2026}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:221`
@@ -1371,22 +1372,22 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"\u{201C}\(title)\u{201D} is in \u{201C}\(book)\u{201D}, which is finished \u{2014} reopen it (or unseal it) before moving the note to another wing."` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:268` (templated)
 - `"a version of this note lives in another library \u{2014} the wing \u{201C}\(wing)\u{201D}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:274` (templated)
 - `"go to \(wing) \u{203A}"` — `App/Variorum/Variorum/Core/Views/WingsModel.swift:276` (templated)
-- `"Every shelf — type to find one"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:188` (tooltip)
-- `"+ shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:195`
-- `"Make a new shelf at the end of the strip"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:201` (tooltip)
-- `"All"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:218`
-- `"Every shelf, stacked in strip order — unshelved books on top"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:219` (tooltip)
-- `" · opens here"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:252` (tooltip)
+- `"Every shelf — type to find one"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:209` (tooltip)
+- `"+ shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:217`
+- `"Make a new shelf at the end of the strip"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:230` (tooltip)
+- `"All"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:253`
+- `"Every shelf, stacked in strip order — unshelved books on top"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:254` (tooltip)
+- `" · opens here"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:294` (tooltip)
 - `"order \u{00B7} \(model.orderMode.label)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:311` (templated)
 - `"A\u{2013}Z · last edited · my order — \u{201C}my order\u{201D} is where you place books by hand"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:329` (tooltip)
-- `"details"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:332`
-- `"Hide the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:339`
-- `"Show the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:340`
-- `"Showing only: \(solo.label(count: census[solo] ?? 0)) — \(line)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:353` (templated)
+- `"details"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:407`
+- `"Hide the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:414`
+- `"Show the counts, words and status at each row's end"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:415`
+- `"Showing only: \(solo.label(count: census[solo] ?? 0)) — \(line)"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:453` (templated)
 - `"clear"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:382`
 - `"solo"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:382`
-- `"The store couldn't take it just now."` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:164`
-- `"The note wasn't created. \(reason) Your text is still here — try again in a moment."` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:165` (templated)
+- `"The store couldn't take it just now."` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:278`
+- `"The note wasn't created. \(reason) Your text is still here — try again in a moment."` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:279` (templated)
 - `"Set Glyph \u{2014} \u{201C}\(shelf.name)\u{201D}"` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:45` (templated)
 - `"One character, set in the strip's own ink \u{2014} no emoji, no colour."` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:46`
 - `"A glyph is one character, and never an emoji."` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:83`
@@ -1394,65 +1395,65 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Save"` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:95`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:892`
 - `"New Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:184`
 - `"Create Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:186`
-- `"Untitled"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:189`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:923`
+- `"Untitled"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:455`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1050`
 - `"Create Journal Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:206`
-- `"Untitled Journal"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:209`
-- `"It lands on \u{201C}\($0.name)\u{201D}, the shelf you're looking at. "` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:216` (templated)
+- `"Untitled Journal"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:460`
+- `"It lands on \u{201C}\($0.name)\u{201D}, the shelf you're looking at. "` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:336` (templated)
 - `"Rename Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:220`
-- `"Rename"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:227`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:255`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:128`
-- `"New Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:237`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:492`
-- `"Make Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:239`
-- `"It joins the end of the strip. Drag a book onto its name to put it there."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:245`
-- `"Rename Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:248`
-- `"Bookcase"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:360`
-- `"Today's Entry"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:370`
-- `"+ New Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:374`
-- `"Nothing on this shelf yet — drag a book onto its name."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:411`
-- `"Show this shelf's books"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:471` (tooltip)
-- `"Fold this shelf away"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:471` (tooltip)
-- `"Rename\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:630`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:493`
+- `"Rename"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:358`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:128`
+- `"New Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:340`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:901`
+- `"Make Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:342`
+- `"It joins the end of the strip. Drag a book onto its name to put it there."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:348`
+- `"Rename Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:351`
+- `"Bookcase"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:489`
+- `"Today's Entry"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:500`
+- `"+ New Book"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:504`
+- `"Nothing on this shelf yet — drag a book onto its name."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:554`
+- `"Show this shelf's books"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:627` (tooltip)
+- `"Fold this shelf away"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:627` (tooltip)
+- `"Rename\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:630`, `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:902`
 - `"Manage Notes\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:650`
 - `"Length & Extent\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:671`
 - `"Use as Daily Journal"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:679`
 - `"Export Markdown\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:696`
 - `"Export PDF\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:697`
-- `"⌘K — find anything: notes, books, commands"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:747`
-- `"⌘J today · ⌘N new note"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:751`
-- `"\(n) \(n == 1 ? "arrival" : "arrivals")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:794` (templated)
-- `"\(gatheringCount) \(gatheringCount == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:811` (templated)
-- `"\(shown) \(shown == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:815` (templated)
-- `"\(progress.percent)% of \(progress.target.formatted())w"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:820` (templated)
-- `"living"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:828`
-- `"sealed"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:831`
-- `"finished"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:833`
-- `"owned"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:835`
+- `"⌘K — find anything: notes, books, commands"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:899`
+- `"⌘J today · ⌘N new note"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:911`
+- `"\(n) \(n == 1 ? "arrival" : "arrivals")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:972` (templated)
+- `"\(gatheringCount) \(gatheringCount == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:989` (templated)
+- `"\(shown) \(shown == 1 ? "note" : "notes")"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:993` (templated)
+- `"\(progress.percent)% of \(progress.target.formatted())w"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:998` (templated)
+- `"living"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1006`
+- `"sealed"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1009`
+- `"finished"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1011`
+- `"owned"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:1013`
 - `"Length & Extent — “\(reading.name)”"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:878` (templated)
 - `"A word target shows progress on the Bookcase; at its end, extend it or start a new book. The note cap refuses further adds when full. Blank clears."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:879`
 - `"Extents are plain positive numbers (e.g. 10000) — nothing was changed."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:896`
-- `"shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:227`
-- `"A book holds the notes you put in it, in your order; a gathering shows every note its rule matches and holds none of them; a journal book holds dated entries."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:479`
-- `"Already showing \u{2014} it matches this gathering's rule."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:485`
+- `"shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:615`
+- `"A book holds the notes you put in it, in your order; a gathering shows every note its rule matches and holds none of them; a journal book holds dated entries."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:876`
+- `"Already showing \u{2014} it matches this gathering's rule."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:884`
 - `"Tagged "` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:487`
 - `" \u{2014} the gathering shows it now, as its rule matches."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:488`
-- `"Set Glyph\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:494`
-- `"Make Default"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:495`
-- `"Open on All Instead"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:498`
-- `"Move to Start"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:499`
-- `"Move to End"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:500`
-- `"Delete Shelf\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:501`
-- `"Move to Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:502`
-- `"Send to Top"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:503`
-- `"Send to Bottom"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:504`
-- `"Unshelved"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:505`
-- `"Open the Bookcase to arrange shelves and books."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:506`
-- `"Switch the Bookcase's order to \u{201C}my order\u{201D} to place books by hand."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:508`
-- `"Delete the shelf \u{201C}\(name)\u{201D}?"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:513` (templated)
-- `"It holds no books. No book is ever touched by deleting a shelf."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:518`
-- `"Its \(books) \(books == 1 ? "book returns" : "books return") to Unshelved — no book is touched."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:519` (templated)
-- `"Deleted the shelf \u{201C}\(name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:525` (templated)
-- `"Deleted the shelf \u{201C}\(name)\u{201D} — its \(books) \(books == 1 ? "book is" : "books are") unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:526` (templated)
-- `"Moved \u{201C}\(book)\u{201D} to \(shelf)."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:531` (templated)
-- `"\u{201C}\(book)\u{201D} is unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:532` (templated)
+- `"Set Glyph\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:903`
+- `"Make Default"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:904`
+- `"Open on All Instead"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:907`
+- `"Move to Start"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:908`
+- `"Move to End"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:909`
+- `"Delete Shelf\u{2026}"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:910`
+- `"Move to Shelf"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:911`
+- `"Send to Top"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:912`
+- `"Send to Bottom"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:913`
+- `"Unshelved"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:914`
+- `"Open the Bookcase to arrange shelves and books."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:925`
+- `"Switch the Bookcase's order to \u{201C}my order\u{201D} to place books by hand."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:927`
+- `"Delete the shelf \u{201C}\(name)\u{201D}?"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:945` (templated)
+- `"It holds no books. No book is ever touched by deleting a shelf."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:950`
+- `"Its \(books) \(books == 1 ? "book returns" : "books return") to Unshelved — no book is touched."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:951` (templated)
+- `"Deleted the shelf \u{201C}\(name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:957` (templated)
+- `"Deleted the shelf \u{201C}\(name)\u{201D} — its \(books) \(books == 1 ? "book is" : "books are") unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:958` (templated)
+- `"Moved \u{201C}\(book)\u{201D} to \(shelf)."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:963` (templated)
+- `"\u{201C}\(book)\u{201D} is unshelved now."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:964` (templated)
 - `"Which library you're in \u{2014} each wing is a separate library"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:115` (tooltip)
 - `"Make Wing"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:118`
 - `"Delete Wing"` — `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:136`
@@ -1564,16 +1565,16 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"This book neither gathers by a tag nor tags what's written in it, so the gathering shows every note in this library that matches \(filterWords) \u{2014} not only this book's. No note moves."` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:145` (templated)
 - `"Saved \u{201C}\(name)\u{201D} as a gathering \u{2014} it's on the Bookcase, unshelved."` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:152` (templated)
 - `"Save"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:283`, `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:479`
-- `"Cancel"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:291`, `App/Variorum/Variorum/Features/BookView/BookView.swift:384`, `App/Variorum/Variorum/Features/BookView/BookView.swift:398`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:405`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:550`, `App/Variorum/Variorum/Features/Readings/BookStateDoors.swift:814`, `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift:174`, `App/Variorum/Variorum/Features/Readings/MintGatheringSheet.swift:62`, `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:477`
+- `"Cancel"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:291`, `App/Variorum/Variorum/Features/BookView/BookView.swift:689`, `App/Variorum/Variorum/Features/BookView/BookView.swift:703`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:405`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:550`, `App/Variorum/Variorum/Features/Readings/BookStateDoors.swift:814`, `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift:174`, `App/Variorum/Variorum/Features/Readings/MintGatheringSheet.swift:62`, `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:477`
 - `"group"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:94`
 - `"chapters"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:95`
 - `"none"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:96`
 - `"a tag family"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:97`
 - `"other"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:102`
 - `"Group this Index by the book's chapters, by a tag family, or not at all \u{2014} a way of looking: nothing is written, and the book's own chapters are untouched."` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:105`
-- `"unfiled"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:289`, `App/Variorum/Variorum/Features/BookView/BookPanelModel.swift:70`, `App/Variorum/Variorum/Features/BookView/BookView.swift:654`, `App/Variorum/Variorum/Features/BookView/BookView.swift:1477`
+- `"unfiled"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:289`, `App/Variorum/Variorum/Features/BookView/BookPanelModel.swift:70`, `App/Variorum/Variorum/Features/BookView/BookView.swift:1137`, `App/Variorum/Variorum/Features/BookView/BookView.swift:3797`
 - `"\(notes) shown"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:331` (templated)
-- `"\(notes) note\(notes == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:331`, `App/Variorum/Variorum/Features/BookView/BookView.swift:2724` (templated)
+- `"\(notes) note\(notes == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:331`, `App/Variorum/Variorum/Features/BookView/BookView.swift:5792` (templated)
 - `"\(chapters) chapter\(chapters == 1 ? "" : "s") · \(count)"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:334` (templated)
 - `"showing the first \(BookViewModel.entryWindow) notes"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:817` (templated)
 - `"fold all"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:854`
@@ -1645,40 +1646,40 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Word target"` — `App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift:228`
 - `"Note cap"` — `App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift:229`
 - `"Extents are plain positive numbers (e.g. 10000) — nothing was changed."` — `App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift:672`
-- `"No deleted chapter to restore."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:185`
+- `"No deleted chapter to restore."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:390`
 - `"Today's entry opened, but this book is sealed — it wasn't added. Unseal the book in its settings (that reopens it too), or pick a new daily journal (Use as Daily Journal)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:611`
 - `"Today's entry opened, but this book is finished — it wasn't added. Reopen the book in its settings, or pick a new daily journal (Use as Daily Journal)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:615`
 - `"Today's entry opened, but this book is at its note cap — it wasn't added. Extend the cap in the book's settings."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:620`
-- `"Today's entry opened, but “\(bookName)” is sealed — it wasn't added. Pick a new daily journal from a book's menu on the Bookcase (Use as Daily Journal), or unseal “\(bookName)” (that reopens it too)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:772` (templated)
-- `"Today's entry opened, but “\(bookName)” is finished — it wasn't added. Pick a new daily journal from a book's menu on the Bookcase (Use as Daily Journal), or reopen “\(bookName)”."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:777` (templated)
-- `"Today's entry opened, but “\(bookName)” is at its note cap — it wasn't added. Extend the cap or start a new daily journal (Use as Daily Journal in a book's menu on the Bookcase)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:781` (templated)
-- `"Today's entry opened, but “\(bookName)” is a gathering — it shows what its rule matches and can't hold entries. Pick a book with Use as Daily Journal."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:786` (templated)
-- `"Today's entry opened, but it wasn't added to a daily journal book. Pick one with Use as Daily Journal."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:806`
-- `"Today's entry opened \u{2014} it's waiting at \(quoted(journal))'s door, "` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:857` (templated)
-- `"because \(quoted(owner)) owns it. Open \(quoted(journal)) to copy it in or dismiss it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:859` (templated)
-- `"because \(quoted(journal)) owns its notes and the entry also lives in \(MembershipChoiceCopy.list(elsewhere)). Open \(quoted(journal)) to copy it in, move it in, or dismiss it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:863` (templated)
-- `"because it already lives in another book and one of them owns its notes. Open \(quoted(journal)) to judge it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:867` (templated)
-- `"New Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:378`
-- `"Create"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:380`, `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:111`
-- `"Rename Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:387`
-- `"Rename"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:394`
-- `"book"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:464`, `App/Variorum/Variorum/Features/BookView/BookView.swift:1417`, `App/Variorum/Variorum/Features/BookView/BookView.swift:2722`
-- `" — collecting, finish, seal, own, length, rename"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:476`
+- `"Today's entry opened, but “\(bookName)” is sealed — it wasn't added. Pick a new daily journal from a book's menu on the Bookcase (Use as Daily Journal), or unseal “\(bookName)” (that reopens it too)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1192` (templated)
+- `"Today's entry opened, but “\(bookName)” is finished — it wasn't added. Pick a new daily journal from a book's menu on the Bookcase (Use as Daily Journal), or reopen “\(bookName)”."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1197` (templated)
+- `"Today's entry opened, but “\(bookName)” is at its note cap — it wasn't added. Extend the cap or start a new daily journal (Use as Daily Journal in a book's menu on the Bookcase)."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1201` (templated)
+- `"Today's entry opened, but “\(bookName)” is a gathering — it shows what its rule matches and can't hold entries. Pick a book with Use as Daily Journal."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1206` (templated)
+- `"Today's entry opened, but it wasn't added to a daily journal book. Pick one with Use as Daily Journal."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1226`
+- `"Today's entry opened \u{2014} it's waiting at \(quoted(journal))'s door, "` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1275` (templated)
+- `"because \(quoted(owner)) owns it. Open \(quoted(journal)) to copy it in or dismiss it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1277` (templated)
+- `"because \(quoted(journal)) owns its notes and the entry also lives in \(MembershipChoiceCopy.list(elsewhere)). Open \(quoted(journal)) to copy it in, move it in, or dismiss it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1281` (templated)
+- `"because it already lives in another book and one of them owns its notes. Open \(quoted(journal)) to judge it."` — `App/Variorum/Variorum/Features/BookView/BookStructureModel.swift:1285` (templated)
+- `"New Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:683`
+- `"Create"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:685`, `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:111`
+- `"Rename Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:692`
+- `"Rename"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:699`
+- `"book"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:833`, `App/Variorum/Variorum/Features/BookView/BookView.swift:5787`
+- `" — collecting, finish, seal, own, length, rename"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:893`
 - `"Outline"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:482`
 - `"Index"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:483`
 - `"Read"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:485`
-- `"Scroll"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:497`
-- `"Pages"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:498`
-- `"Read the book as one continuous scroll, or as real pages with the text flowing across them"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:502` (tooltip)
-- `"The book's writing surface — every note in one column"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:547`
-- `"The book's index — chapters and notes beside the whole text"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:548`
-- `"The two-up spread — each page a whole note"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:549`
-- `"Read the book as pure text"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:550`
-- `"+ new chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:769`, `App/Variorum/Variorum/Features/BookView/BookView.swift:834`
-- `"restore deleted chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:780`
-- `"+ new entry"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:792`, `App/Variorum/Variorum/Features/BookView/BookView.swift:1535`
-- `"+ new note"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:806`
-- `"A new note born inside this book — no drag needed"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:816`, `App/Variorum/Variorum/Features/BookView/BookView.swift:1560` (tooltip)
+- `"Scroll"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:966`
+- `"Pages"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:967`
+- `"Read the book as one continuous scroll, or as real pages with the text flowing across them"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:971` (tooltip)
+- `"The book's writing surface — every note in one column"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1038`
+- `"The book's index — chapters and notes beside the whole text"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1040`
+- `"The two-up spread — each page a whole note"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1041`
+- `"Read the book as pure text"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1042`
+- `"+ new chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1782`
+- `"restore deleted chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1813`
+- `"+ new entry"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1793`, `App/Variorum/Variorum/Features/BookView/BookView.swift:2997`, `App/Variorum/Variorum/Features/BookView/BookView.swift:3591`
+- `"+ new note"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1801`, `App/Variorum/Variorum/Features/BookView/BookView.swift:3591`
+- `"A new note born inside this book — no drag needed"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1807`, `App/Variorum/Variorum/Features/BookView/BookView.swift:3012` (tooltip)
 - `"Chapters need a book that holds its notes — this offers to bind the gathering into one, keeping every note it shows; "` — `App/Variorum/Variorum/Features/BookView/BookView.swift:843` (tooltip)
 - `"it keeps collecting after."` — `App/Variorum/Variorum/Features/BookView/BookView.swift:849`
 - `"after that it collects only when it catches up."` — `App/Variorum/Variorum/Features/BookView/BookView.swift:850`
@@ -1686,60 +1687,60 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Save as This Book's Order"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1084`
 - `"order · \(current ?? stored)"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1095` (templated)
 - `"Look at this book in a different order — nothing is written until you save it as the book's own order."` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1105` (tooltip)
-- `"Rename…"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1355`
-- `"Delete Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1374`
-- `"Restore Last Deleted Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1377`
-- `"expand all"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1428`
-- `"collapse all"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1432`
+- `"Rename…"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2819`
+- `"Delete Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2838`
+- `"Restore Last Deleted Chapter"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2841`
+- `"expand all"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2889`
+- `"collapse all"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2893`
 - `"Showing the first \(BookViewModel.entryWindow) notes — the rest of this book isn't loaded yet (windowing arrives with Phase 12)."` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1523` (templated)
-- `"+ new note in this book"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1548`
-- `"Drag to reorder this chapter — here or in the navigator (right-click for Move Up / Move Down)"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1777` (tooltip)
-- `"Put this chapter at the top of the page"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:1795` (tooltip)
-- `"Collapse this note back to its card"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2489` (tooltip)
-- `"open ↗"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2503`, `App/Variorum/Variorum/Features/BookView/BookView.swift:2558`, `App/Variorum/Variorum/Features/BookView/SpreadBookView.swift:332`
-- `"Open this note in the full editor (Write · Takes · Lenses · …)"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2509`, `App/Variorum/Variorum/Features/BookView/BookView.swift:2564`, `App/Variorum/Variorum/Features/BookView/SpreadBookView.swift:338` (tooltip)
-- `"Unfold this note in place — write in it right here"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2544` (tooltip)
-- `"Click to open this note in the full editor; ▸ unfolds it here"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2590`
-- `"gathering"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2722`
-- `"\(chapters) chapter\(chapters == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2723` (templated)
+- `"+ new note in this book"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:3005`
+- `"Drag to reorder this chapter — here or in the navigator (right-click for Move Up / Move Down)"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:3337` (tooltip)
+- `"Put this chapter at the top of the page"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:3355` (tooltip)
+- `"Collapse this note back to its card"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5365` (tooltip)
+- `"open ↗"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5395`, `App/Variorum/Variorum/Features/BookView/BookView.swift:5469`, `App/Variorum/Variorum/Features/BookView/SpreadBookView.swift:332`
+- `"Open this note in the full editor (Write · Takes · Lenses · …)"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5397`, `App/Variorum/Variorum/Features/BookView/BookView.swift:5471`, `App/Variorum/Variorum/Features/BookView/SpreadBookView.swift:338` (tooltip)
+- `"Unfold this note in place — write in it right here"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5440` (tooltip)
+- `"Click to open this note in the full editor; ▸ unfolds it here"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5506`
+- `"gathering"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5787`
+- `"\(chapters) chapter\(chapters == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/BookView.swift:5788` (templated)
 - `"gathering \u{2014} it shows every note its rule matches and holds none of them. A note comes and goes with its tags and its star."` — `App/Variorum/Variorum/Features/BookView/BookView.swift:2736`
 - `"Which books hold this note — add it to one, or diverge a copy"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:102` (tooltip)
 - `"Open “\(book.name)” at this note"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:133` (tooltip) (templated)
-- `"diverge"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:141`
+- `"diverge"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:142`
 - `"Add to Book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:177`
 - `"\(BookArchiveCopy.name(book)) (by tagging)"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:190` (templated)
 - `"Duplicate as Version"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:213`
 - `"A full copy — takes and all — as a new note, linked to this one as a version"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:216` (tooltip)
-- `"in \(name)"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:278` (templated)
-- `"in no book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:305`
-- `"in \(bookNames.count) books"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:307` (templated)
-- `"This note is in no book \u{2014} it lives in the Pool"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:316`
-- `" \u{2014} and appears in \(gatheringsWord(g)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:319` (templated)
-- `"This note is in \(booksWord(b)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:320` (templated)
-- `"This note is in \(booksWord(b)) and appears in \(gatheringsWord(g)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:321` (templated)
-- `"\(n) book\(n == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:325` (templated)
-- `"\(n) gathering\(n == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:326` (templated)
+- `"in \(name)"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:274` (templated)
+- `"in no book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:301`
+- `"in \(bookNames.count) books"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:303` (templated)
+- `"This note is in no book \u{2014} it lives in the Pool"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:312`
+- `" \u{2014} and appears in \(gatheringsWord(g)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:315` (templated)
+- `"This note is in \(booksWord(b)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:316` (templated)
+- `"This note is in \(booksWord(b)) and appears in \(gatheringsWord(g)):"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:317` (templated)
+- `"\(n) book\(n == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:321` (templated)
+- `"\(n) gathering\(n == 1 ? "" : "s")"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:322` (templated)
 - `"Editing here edits the note everywhere it appears. To make a separate note that can diverge:"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:352`
 - `"To make a separate, linked copy of this note:"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:354`
 - `"Already collected — it matches “\(book.name)”'s filter."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:406` (templated)
 - `"Added by tagging \(result.appliedTagPaths.map { "#\($0)" }.joined(separator: " ")) — “\(book.name)” collects by filter."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:407` (templated)
-- `"Diverge for This Book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:515`
-- `"Diverge for \u{201c}\(book)\u{201d}"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:519` (templated)
-- `"Make a copy that can diverge and put it in \u{201c}\(book)\u{201d} in this note's place — the original stays in its other books and in the library"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:522` (templated)
-- `"Diverged — \u{201c}\(book)\u{201d} holds the copy now, in the same place; the original is untouched elsewhere. \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:527` (templated)
-- `"Open the Copy"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:537`
-- `"Open the Copy in \u{201c}\(book)\u{201d}"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:538` (templated)
+- `"Diverge for This Book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:600`
+- `"Diverge for \u{201c}\(book)\u{201d}"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:604` (templated)
+- `"Make a copy that can diverge and put it in \u{201c}\(book)\u{201d} in this note's place — the original stays in its other books and in the library"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:607` (templated)
+- `"Diverged — \u{201c}\(book)\u{201d} holds the copy now, in the same place; the original is untouched elsewhere. \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:612` (templated)
+- `"Open the Copy"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:622`
+- `"Open the Copy in \u{201c}\(book)\u{201d}"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:623` (templated)
 - `"\u{201c}\(book)\u{201d} collects by its tags, so there is no membership to move — a copy would only appear there if it carried the same tags. Duplicate as Version, then tag the copy."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:546` (templated)
-- `"that book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:567`
-- `"\(book) is sealed — unseal it (its settings) to change what's in it; unsealing reopens it too."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:571` (templated)
-- `"\(book) is finished — reopen it (its settings) to change what's in it."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:573` (templated)
-- `"\(book) is at its note cap — extend the cap in its settings."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:575` (templated)
-- `"This note is already in \(book)."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:577` (templated)
-- `"This note is sealed — unseal it first."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:579`
-- `"no pages"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:344`
-- `"pages \(first.pageNumber)–\(second.pageNumber)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:348` (templated)
-- `"page \(first.pageNumber)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:350` (templated)
-- `"\(numbers) of \(approx)\(index.totalPages)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:352` (templated)
+- `"that book"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:654`
+- `"\(book) is sealed — unseal it (its settings) to change what's in it; unsealing reopens it too."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:658` (templated)
+- `"\(book) is finished — reopen it (its settings) to change what's in it."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:660` (templated)
+- `"\(book) is at its note cap — extend the cap in its settings."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:662` (templated)
+- `"This note is already in \(book)."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:664` (templated)
+- `"This note is sealed — unseal it first."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:666`
+- `"no pages"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:363`
+- `"pages \(first.pageNumber)–\(second.pageNumber)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:367` (templated)
+- `"page \(first.pageNumber)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:369` (templated)
+- `"\(numbers) of \(approx)\(index.totalPages)"` — `App/Variorum/Variorum/Features/BookView/PagedReadModel.swift:371` (templated)
 - `"Turn the leaf back — two pages (←)"` — `App/Variorum/Variorum/Features/BookView/PagedReadView.swift:177` (tooltip)
 - `"Scrub through the book — the page domain is estimated until a page has been read"` — `App/Variorum/Variorum/Features/BookView/PagedReadView.swift:184` (tooltip)
 - `"Turn the leaf on — two pages (→)"` — `App/Variorum/Variorum/Features/BookView/PagedReadView.swift:190` (tooltip)
@@ -1896,14 +1897,17 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Ordered by the book's sort — manual reorder applies in Manual order."` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:55`
 - `"Add Note…"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:88`
 - `"Done"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:122`
-- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every face speaking `ReadingsViewModel.message` (`App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:163`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
-- `"This book is finished \u{2014} reopen it first; if it\u{2019}s sealed, unseal it."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:172`
-- `"That note is already in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:174`
-- `"This book is at its note limit."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:176`
-- `"That's already a book — only a gathering binds into one."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:184`
-- `"Only hand-shaped (curated) books hold a note list you pick by hand."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:185`
-- `"That note isn't in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:187`
-- (no literal of its own) — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:197`, `ReadingsViewModel.message`'s last arm: every other operations refusal speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`)
+- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every face speaking `ReadingsViewModel.message` or `ReadingsViewModel.plainWords` (`App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:167`, `:178`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
+- `"This book is finished \u{2014} reopen it first; if it\u{2019}s sealed, unseal it."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:189`
+- `"That note is already in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:191`
+- `"This book is at its note limit."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:193`
+- `"That's already a book — only a gathering binds into one."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:199`
+- `"Only hand-shaped (curated) books hold a note list you pick by hand."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:200`
+- `"That note isn't in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:202`
+- (no literal of its own) — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:170`, `ReadingsViewModel.message`'s last arm: every other operations refusal speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`). `ReadingsViewModel.plainWords` (`:176`), which the Bookcase's and the book page's own acts speak, says the same words and ends in "That couldn't be done." instead (VX-1362)
+- `"That chapter isn't in this book any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:495`: the book page's foot, for a chapter that has gone since the page showed it (its rename, delete or move, a note filed under it, a new note or entry in it)
+- `"That chapter is already back."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:497`: the same foot, Restore Last Deleted Chapter pressed twice
+- `"This couldn't be read just now."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:465` (`macReadFailure`): a page's own read that failed, on a book's page, in its search and under Read's pages
 - `"Edit Rule…"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:44`
 - `"A rule belongs to a book or a gathering \u{2014} right-click one on the Bookcase to edit it."` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:47`
 - `"Rule \u{2014} \u{201C}\(name)\u{201D}"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:49` (templated)
@@ -1944,7 +1948,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"sealed book"` — `Sources/VariorumCore/Queries/ShelfQueries.swift:918`
 - `"finished book"` — `Sources/VariorumCore/Queries/ShelfQueries.swift:919`
 
-— 479 strings
+— 482 strings
 
 
 ## Menus, command palette & structural-undo labels
@@ -1963,7 +1967,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Undo Structural Change"` — `App/Variorum/Variorum/EditorCommands.swift:873`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:1036`
 - `"Redo \($0)"` — `App/Variorum/Variorum/EditorCommands.swift:879` (templated)
 - `"Redo Structural Change"` — `App/Variorum/Variorum/EditorCommands.swift:879`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:1048`
-- `"Order Blocks"` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:855`
+- `"Order Blocks"` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:950`
 - `"Make Block"` — `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:314`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2173`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2178`
 - `"Divide"` — `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:619`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:586`, `Sources/VariorumCore/Operations/Operations+Structural.swift:197`, `Sources/VariorumCore/Operations/Operations+Structural.swift:667`
 - `"Merge Blocks"` — `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:868`, `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:530`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:871`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:234`
@@ -1973,8 +1977,8 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Heading 1"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:78`
 - `"Heading 2"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:79`
 - `"Heading 3"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:80`
-- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:85`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
-- `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:550`
+- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:124`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
+- `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:775`
 - `"Move Blocks"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:440`
 - `"Split at Newlines"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:608`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:290`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:581`, `Sources/VariorumCore/Operations/Operations+Structural.swift:839`
 - `"Divide Block at Cursor"` — `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:191`
@@ -2202,16 +2206,15 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Undo \(warning.label)?"` — `App/Variorum/Shared/StructuralUndoCopy.swift:66` (templated)
 - `"Click into some text first — this pastes into a note you are writing in."` — `App/Variorum/Variorum/EditorCommands.swift:431`
 - `"A gathering needs a name."` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:207`
-- `"“\(book.name)” can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:410` (templated)
-- `"Added to “\(book.name)”."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:434` (templated)
+- `"“\(book.name)” can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:478` (templated)
+- `"Added to \u{201C}\(name)\u{201D}."` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:623` (templated): a note put in a book, by its own Add to Book or by dropping its row on the book's row in the Bookcase
 - `"Duplicated — the copy is its own note now (in the Pool until you shelve it)."` — `App/Variorum/Variorum/Features/BookView/MembershipChip.swift:496`
-- `"✓ chosen — the note shows this take everywhere now."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:637`
-- `"Saved — “\(lens.name)” remembers this canvas's takes (open it in Lenses)."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:658` (templated)
-- `"Click into a card first — ⌘S commits the take you're editing."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:749`, `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:774`
-- `"This note is sealed — order stays frozen until it's unsealed."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:803`
-- `"Ordered — \(count) card\(count == 1 ? "" : "s") lead the note now (⌥⌘Z undoes)."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:868` (templated)
-- `"Nothing to fit — this canvas has no cards."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:900`
-- `"Comments observation failed: \(error)"` — `App/Variorum/Variorum/Features/Editor/CommentsPanel.swift:140` (templated)
+- `"✓ chosen — the note shows this take everywhere now."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:686`
+- `"Saved — “\(lens.name)” remembers this canvas's takes (open it in Lenses)."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:707` (templated)
+- `"Click into a card first — ⌘S commits the take you're editing."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:829`, `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:865`
+- `"This note is sealed — order stays frozen until it's unsealed."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:898`
+- `"Ordered — \(count) card\(count == 1 ? "" : "s") lead the note now (⌥⌘Z undoes)."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:963` (templated)
+- `"Nothing to fit — this canvas has no cards."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:995`
 - `"This block's takes changed — try the divide again."` — `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:325`, `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:675`, `App/Variorum/Variorum/Features/Editor/FannedDefaults.swift:268`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:477`
 - `"This block's takes changed while the sheet was open — the cuts were re-proposed; review before dividing."` — `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:715`
 - `"edit"` — `App/Variorum/Variorum/Features/Editor/EditorFind.swift:373`, `App/Variorum/Variorum/Features/Editor/EditorFind.swift:398`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2527`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2747`, `App/Variorum/Variorum/Features/Editor/EditorViewModel.swift:1042`
@@ -2276,8 +2279,8 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Click into the text you want to format first — formatting acts on the writing surface you're in."` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:124`
 - `"\u{201C}\(raw)\u{201D} isn't a position number — type 1 to \(model.rows.count)."` — `App/Variorum/Variorum/Features/ReadMode/NoteIndexColumn.swift:204`, `App/Variorum/Variorum/Features/TOC/BlocksWorkbenchView.swift:336` (templated)
 - `"Decoration observation failed: \(error)"` — `App/Variorum/Variorum/Features/ReadTier/ReadPostViewModel.swift:153` (templated)
-- `"Made the shelf \u{201C}\(shelf.name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:208` (templated)
-- `"That book can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:407` (templated)
+- `"Made the shelf \u{201C}\(shelf.name)\u{201D}."` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:596` (templated)
+- `"That book can't take this note: \(reason)"` — `App/Variorum/Variorum/Features/Shelf/ShelfViewModel.swift:807` (templated)
 - `"Already block \(clamped) of \(rows.count)."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:367` (templated)
 - `"Moved — now block \(clamped) of \(rows.count) (⌥⌘Z undoes)."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:372` (templated)
 - `"Moved to \(name) — the block LEFT this note (a block lives in one place; its takes went with it). Find it in Snippets; ⌥⌘Z brings it back."` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:409` (templated)
@@ -2401,57 +2404,55 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"The unencrypted export lives in Settings ▸ Data Safety."` — `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:2055`
 - `"The open note changed — that request no longer applies."` — `App/Variorum/Variorum/Registry/CommandRouter.swift:465`
 - `"That take is now the block below — the original is archived on its block (\u{201c}archived \u{B7} n\u{201d} under its takes brings it back); \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:182`
-- `"1 take is now its own block below"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:191`
-- `"\(blocks) takes are now their own blocks below"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:192` (templated)
-- `" — this block still shows the take it showed, and the originals are archived on it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:193`
-- `" 1 blank take was left alone (there was nothing to make a block from)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:197`
-- `" \(skippedBlanks) blank takes were left alone (there was nothing to make blocks from)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:198` (templated)
-- `" \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:201`
-- `"1 block picked — \u{2318}-click another, or \u{2318}\u{21e7}-click to pick a whole run"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:217`
-- `"\(picked) blocks picked"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:219` (templated)
-- `"Delete Block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:223`
-- `"Delete \(picked) Blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:223` (templated)
-- `"Delete every picked block — \u{2325}\u{2318}Z brings them all back at once, and afterwards they wait in \(TrayPath.menuLabel)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:235` (templated)
-- `"then in \(TrayPath.menuLabel) \u{2014} \(TrayPath.doorPhrase)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:278` (templated)
-- `"then in the \(RecoveryCopy.trashSection)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:280` (templated)
-- `"Block deleted — \u{2325}\u{2318}Z puts it back, \(road)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:283` (templated)
-- `"\(count) blocks deleted — \u{2325}\u{2318}Z puts them all back in one go, "` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:284` (templated)
-- `"Block archived — it's kept, with no countdown, in \(TrayPath.menuLabel(for: home)) \u{2014} \(TrayPath.doorPhrase(for: home)). \u{2325}\u{2318}Z undoes this."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:307` (templated)
-- `" The original preserved from this block's divide rides the Trash with it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:319`
-- `" \(count) preserved originals ride the Trash with these blocks."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:320` (templated)
-- `"\u{2318}-click the blocks you want to remove first — they highlight as you pick them."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:326`
-- `"deleted"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:349`
-- `"it may have been deleted since you picked it"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:349`
-- `"merged"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:361`
-- `"it may have been deleted or moved elsewhere"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:361`
-- `"One of the blocks you picked is already gone — \(hedge). Nothing was \(nothingWas); pick again and retry."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:367` (templated)
-- `"sealed"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:391`, `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:402`
-- `"unseal"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:391`, `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:402`
-- `"⌥⌘⇧D arranges them differently"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:400`
+- `"1 take is now its own block below"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:233`
+- `"\(blocks) takes are now their own blocks below"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:234` (templated)
+- `" — this block still shows the take it showed, and the originals are archived on it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:235`
+- `" 1 blank take was left alone (there was nothing to make a block from)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:239`
+- `" \(skippedBlanks) blank takes were left alone (there was nothing to make blocks from)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:240` (templated)
+- `" \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:243`
+- `"1 block picked — \u{2318}-click another, or \u{2318}\u{21e7}-click to pick a whole run"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:259`
+- `"\(picked) blocks picked"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:261` (templated)
+- `"Delete Block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:265`
+- `"Delete \(picked) Blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:265` (templated)
+- `"Delete every picked block — \u{2325}\u{2318}Z brings them all back at once, and afterwards they wait in \(TrayPath.menuLabel)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:277` (templated)
+- `"then in \(TrayPath.menuLabel) \u{2014} \(TrayPath.doorPhrase)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:320` (templated)
+- `"then in the \(RecoveryCopy.trashSection)."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:322` (templated)
+- `"Block deleted — \u{2325}\u{2318}Z puts it back, \(road)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:325` (templated)
+- `"\(count) blocks deleted — \u{2325}\u{2318}Z puts them all back in one go, "` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:326` (templated)
+- `"Block archived — it's kept, with no countdown, in \(TrayPath.menuLabel(for: home)) \u{2014} \(TrayPath.doorPhrase(for: home)). \u{2325}\u{2318}Z undoes this."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:349` (templated)
+- `" The original preserved from this block's divide rides the Trash with it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:361`
+- `" \(count) preserved originals ride the Trash with these blocks."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:362` (templated)
+- `"\u{2318}-click the blocks you want to remove first — they highlight as you pick them."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:368`
+- `"deleted"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:391`
+- `"it may have been deleted since you picked it"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:391`
+- `"merged"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:403`
+- `"it may have been deleted or moved elsewhere"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:403`
+- `"One of the blocks you picked is already gone — \(hedge). Nothing was \(nothingWas); pick again and retry."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:409` (templated)
+- `"sealed"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:433`, `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:444`
+- `"unseal"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:433`, `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:444`
+- `"⌥⌘⇧D arranges them differently"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:442`
 - `"That's a deliberate ⌘S savepoint — those are never pruned, in any mode."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:420`
 - `"You can star \(limit) things at a time — un-star one in the \(StarCopy.sectionHeader) list at the top of the sidebar, and this can take its place."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:429` (templated)
-- `"Every checked take is parked at the same end — one of the two new blocks would have no takes. Split at least one take, or park one at the other end."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:452`
-- `"The merged block needs at least one take — pair takes with ＋, or check “carry” on one."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:456`
-- `"A take can sit in only one pairing (and a paired take can't also carry) — remove the duplicate first."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:459`
-- `"\(made) blocks from \(from == 1 ? "1 block" : "\(from) blocks")"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:499` (templated)
-- `" — every take stayed with its top paragraph"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:501`
-- `"; 1 empty take stayed with the original block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:505`
-- `"; \(takesLeftBehind) empty takes stayed with the original block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:506` (templated)
-- `". \u{2325}\u{2318}Z undoes."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:508`
-- `"Every block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:545`
-- `"This block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:546`
-- `"Every picked block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:547`
-- `"1 block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:601`
-- `"\(outcome.deletedCount) blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:601` (templated)
-- `"\(noun) to \(TrayPath.menuLabel(for: home))"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:602` (templated)
+- `"Every checked take is parked at the same end — one of the two new blocks would have no takes. Split at least one take, or park one at the other end."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:547`
+- `"The merged block needs at least one take — pair takes with ＋, or check “carry” on one."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:551`
+- `"A take can sit in only one pairing (and a paired take can't also carry) — remove the duplicate first."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:554`
+- `"\(made) blocks from \(from == 1 ? "1 block" : "\(from) blocks")"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:611` (templated)
+- `" — every take stayed with its top paragraph"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:613`
+- `"; 1 empty take stayed with the original block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:617`
+- `"; \(takesLeftBehind) empty takes stayed with the original block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:618` (templated)
+- `". \u{2325}\u{2318}Z undoes."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:620`
+- `"Every block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:657`
+- `"This block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:658`
+- `"Every picked block is already one paragraph."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:659`
+- `"1 block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:611`
+- `"\(outcome.deletedCount) blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:714` (templated)
+- `"\(noun) to \(TrayPath.menuLabel(for: home))"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:715` (templated)
 - `"the ends joined \u{2014} originals under \(BlockHistoryPath.cameFromSection)"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:608` (templated)
-- `"the ends kept their own blocks \u{2014} one has takes"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:612`
-- `"edited across blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:619`
-- `". \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:620`
+- `"the ends kept their own blocks \u{2014} one has takes"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:727`
+- `"edited across blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:734`
+- `". \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:735`
 - `"New note failed: \(error)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:239` (templated)
 - `"Today's entry failed: \(error)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:259` (templated)
-- `"Import failed: \(failure)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:273` (templated)
-- `"Import finished."` — `App/Variorum/Variorum/Registry/ShellActions.swift:278`
 - `"Export Library"` — `App/Variorum/Variorum/Registry/ShellActions.swift:285`
 - `"Export failed: \(failure)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:291`, `App/Variorum/Variorum/Registry/ShellActions.swift:332` (templated)
 - `"Export finished."` — `App/Variorum/Variorum/Registry/ShellActions.swift:295`, `App/Variorum/Variorum/Registry/ShellActions.swift:336`
@@ -2487,7 +2488,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"its filter needs \(name), which doesn't exist right now — recreate it (Settings → Tags) first"` — `Sources/VariorumCore/Operations/Operations+SmartCollect.swift:158` (templated)
 - `"tagging alone can't satisfy its filter"` — `Sources/VariorumCore/Operations/Operations+SmartCollect.swift:184`
 
-— 377 strings
+— 374 strings
 
 
 ## Dialogs, sheets & ceremonies (Divide/Merge choosing takes, confirms, pickers)
@@ -2517,7 +2518,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"A book this note would leave is finished, so it can\u{2019}t move \u{2014} copy it in instead."` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:181`
 - `"\(quoted(finished)) is sealed, so this note can\u{2019}t leave it \u{2014} copy it in instead, or unseal \(quoted(finished)) first (that reopens it too)."` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:189` (templated)
 - `"\(quoted(finished)) is finished, so this note can\u{2019}t leave it \u{2014} copy it in instead, or reopen \(quoted(finished)) first."` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:191` (templated)
-- `"Cancel"` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:477`, `App/Variorum/Variorum/Features/Editor/CeremonySheetChrome.swift:162`, `App/Variorum/Variorum/Features/Library/NoteDeletion.swift:267`, `App/Variorum/Variorum/Registry/ShellActions.swift:576`, `App/Variorum/Variorum/RootView.swift:1073`
+- `"Cancel"` — `App/Variorum/Variorum/Core/Views/MembershipChoice.swift:534`, `App/Variorum/Variorum/Features/Editor/CeremonySheetChrome.swift:162`, `App/Variorum/Variorum/Features/Library/NoteDeletion.swift:267`, `App/Variorum/Variorum/Registry/ShellActions.swift:576`, `App/Variorum/Variorum/RootView.swift:1073`
 - `"finished"` — `App/Variorum/Variorum/Core/Views/NotePicker.swift:175`
 - `"search notes"` — `App/Variorum/Variorum/Core/Views/NotePicker.swift:195`
 - `"cancel"` — `App/Variorum/Variorum/Core/Views/NotePicker.swift:214`
@@ -2828,12 +2829,12 @@ The Settings window has nine panes (General · Editor · Takes · Writing · Sho
 - `"Whether a new paragraph becomes its own block as you type past it. Synced; a note's own chip still wins where it is set."` — `App/Variorum/Variorum/Features/Settings/SettingsShape.swift:231`
 - `"How often Variorum writes a quiet savepoint for you. The insurance occasions stay on in every mode."` — `App/Variorum/Variorum/Features/Settings/SettingsShape.swift:237`
 - `"Whether old quiet savepoints are trimmed, and after how long. Never means never, on every device."` — `App/Variorum/Variorum/Features/Settings/SettingsShape.swift:243`
-- `"Newlines make blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:88`
-- `"On — each paragraph becomes its own block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:89`
-- `"Off — newlines stay inside the block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:90`
+- `"Newlines make blocks"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:89`
+- `"On — each paragraph becomes its own block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:90`
+- `"Off — newlines stay inside the block"` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:91`
 - `"The default for every note that has no setting of its own. ON (the standard): in Write, Return makes a block wherever the cursor is, and pasted paragraphs arrive as blocks. OFF: newlines stay inside the block everywhere — Divide (⌘⇧D) or New Block Below (⌘⇧ ⏎ ) split deliberately. Governs future entry only; existing blocks never re-segment, and a note with its own setting keeps it. Synced to all your devices."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:93`
-- `"Newlines make blocks by default again. Existing blocks are untouched, and notes with their own setting keep it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:102`
-- `"Newlines now stay inside the block by default — typing and pasting won't make new blocks. Existing blocks are untouched, and notes with their own setting keep it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:105`
+- `"Newlines make blocks by default again. Existing blocks are untouched, and notes with their own setting keep it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:103`
+- `"Newlines now stay inside the block by default — typing and pasting won't make new blocks. Existing blocks are untouched, and notes with their own setting keep it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:106`
 
 — 21 strings
 
@@ -3558,7 +3559,7 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"no name"` — `App/Variorum/Variorum/Core/Views/SavepointNameField.swift:84`
 - `"by tag"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:101`
 - `"no tags on this book's notes"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:107`
-- `"Name"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:282`, `App/Variorum/Variorum/Features/BookView/BookView.swift:379`, `App/Variorum/Variorum/Features/BookView/BookView.swift:393`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:132`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:140`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:540`, `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift:154`, `App/Variorum/Variorum/Features/Readings/MintGatheringSheet.swift:47`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:185`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:226`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:238`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:254`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:117`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:127`
+- `"Name"` — `App/Variorum/Variorum/Features/BookView/BookFilterBar.swift:282`, `App/Variorum/Variorum/Features/BookView/BookView.swift:684`, `App/Variorum/Variorum/Features/BookView/BookView.swift:698`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:139`, `App/Variorum/Variorum/Features/Pool/BlocksAreaView.swift:147`, `App/Variorum/Variorum/Features/Readings/BookOrderAndConversion.swift:540`, `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift:154`, `App/Variorum/Variorum/Features/Readings/MintGatheringSheet.swift:47`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:341`, `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:357`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:117`, `App/Variorum/Variorum/Features/Shelf/WingSwitcherMenu.swift:127`
 - `"no tag families in this book's notes"` — `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift:103`
 - `"filter this book"` — `App/Variorum/Variorum/Features/BookView/BookIndexView.swift:843`
 - `"nothing by itself"` — `App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift:78`
@@ -3574,14 +3575,14 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"No archived book matches that."` — `App/Variorum/Variorum/Features/Library/ArchivedView.swift:400`
 - `"No archived notes."` — `App/Variorum/Variorum/Features/Library/ArchivedView.swift:401`
 - `"Title"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:288`
-- `"Search books, notes, blocks…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:457`
+- `"Search books, notes, blocks…"` — `App/Variorum/Variorum/Features/Library/LibraryCatalogView.swift:210`
 - `"No notes match."` — `App/Variorum/Variorum/Features/Library/LibraryCopy.swift:30`
 - `"No text yet"` — `App/Variorum/Variorum/Features/Library/LibraryCopy.swift:50`
 - `"No text yet."` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:390`
 - `"No notes in this book yet."` — `App/Variorum/Variorum/Features/Library/LibraryInfoPanel.swift:474`
 - `"No tags yet \u{2014} make one in Settings \u{25B8} Tags."` — `App/Variorum/Variorum/Features/Pool/BlockTagViews.swift:21`
-- `"search books"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:331`
-- `"No books match."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:332`
+- `"search books"` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:418`
+- `"No books match."` — `App/Variorum/Variorum/Features/Pool/PoolPostsView.swift:419`
 - `"search snippets"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:37`
 - `"No snippets yet — type one below, or drop text here."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:51`
 - `"no snippet here wears a tag yet \u{2014} right-click one \u{25B8} Tags\u{2026}"` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:90`
@@ -3599,12 +3600,12 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"No copies here yet."` — `App/Variorum/Variorum/Features/Settings/DataSafetyPane.swift:405`
 - `"Nothing recorded yet on this Mac."` — `App/Variorum/Variorum/Features/Settings/DataSafetyPane.swift:467`
 - `"B9A7E6"` — `App/Variorum/Variorum/Features/Settings/PaletteCopy.swift:100`
-- `"Find a shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:425`
-- `"No shelf matches."` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:444`
+- `"Find a shelf"` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:533`
+- `"No shelf matches."` — `App/Variorum/Variorum/Features/Shelf/BookcaseStrip.swift:552`
 - `"new note — just start typing · ⏎ opens it · ⇧ ⏎ new paragraph"` — `App/Variorum/Variorum/Features/Shelf/QuickEntryBar.swift:152`
 - `"or type one"` — `App/Variorum/Variorum/Features/Shelf/ShelfGlyphSheet.swift:68`
-- `"No books yet — create one, or just start typing below."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:393`
-- `"Nothing in view matches \u{201C}\(solo.label(count: 0).dropFirst(2))\u{201D} — click \u{2116} to clear it."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:419` (templated)
+- `"No books yet — create one, or just start typing below."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:524`
+- `"Nothing in view matches \u{201C}\(solo.label(count: 0).dropFirst(2))\u{201D} — click \u{2116} to clear it."` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:562` (templated)
 - `"Word target (e.g. 10000)"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:883`
 - `"Note cap (max notes)"` — `App/Variorum/Variorum/Features/Shelf/ShelfView.swift:884`
 - `"filter blocks"` — `App/Variorum/Variorum/Features/TOC/BlocksWorkbenchView.swift:366`
@@ -3800,13 +3801,18 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"\(base.isEmpty ? "Block" : base).md"` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:113` (templated)
 - `"Exported \(what) to \(url.lastPathComponent)."` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:134` (templated)
 - `"Variorum"` — `App/Variorum/Variorum/Features/Export/PDFExporter.swift:94`
-- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:174` (templated)
-- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:247`
-- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:249`
-- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:260` (templated)
-- `"Added to the pool."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:262`
-- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:266` (templated)
-- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:286`
+- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:235` (templated)
+- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:317`
+- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:320`
+- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:328`: words dropped on a Snippets group that has gone
+- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:339`: a file's reason, inside "Skipped: a.md (…)."
+- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:341`: the same, for a failure with no sentence of its own
+- `"dropped text"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:319`: what a piece of dropped text is called among the skipped, where a file has its name, as in "Skipped: dropped text (nothing to import)."
+- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:300` (templated)
+- `"Added to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:117` (templated): a drop that landed in a Snippets group
+- `"There is no group to add it to yet \u{2014} make one first."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:119`: a drop on Snippets while it has no group
+- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:306` (templated)
+- `"Import"` — `App/Variorum/Variorum/Features/Import/DocumentImporter.swift:258`: the open panel's button
 - `"--- Alternates for this block ---"` — `Sources/VariorumCore/Queries/Export.swift:22`
 - `"take: \"\(label)\""` — `Sources/VariorumCore/Queries/Export.swift:25` (templated)
 - `"--- end alternates ---"` — `Sources/VariorumCore/Queries/Export.swift:31`
@@ -3818,7 +3824,7 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"Pools/\(base.isEmpty ? DisplayTitle.placeholder : base)"` — `Sources/VariorumCore/Queries/Export.swift:342` (templated)
 - `"Readings/\(base.isEmpty ? "Untitled" : base)"` — `Sources/VariorumCore/Queries/Export.swift:353` (templated)
 
-— 23 strings
+— 28 strings
 
 
 ## Seeded content
@@ -3885,7 +3891,7 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | Sidebar & Library chrome (Library, Timeline, Folder, Starred, the Open list, back/forward) | 122 |
 | Archived & Deleted (the Trash) and putting things back | 124 |
 | Pool & Snippets (the scraps area) | 88 |
-| Quick note & capture | 17 |
+| Quick note & capture | 18 |
 | Note chrome — masthead, mode row, tags, context bar, panes | 33 |
 | Note mode row — Write (the editor, bottom bar, comments, find, formatting, references, word targets) | 206 |
 | Note mode row — Takes | 160 |
@@ -3897,9 +3903,9 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | This Note's Tray & Block History | 102 |
 | Note Versions | 50 |
 | Book surfaces — the Bookcase, shelves & wings | 168 |
-| Book surfaces — books & gatherings (Outline · Index · Book · Read, book settings and states, membership, rules, arrivals) | 479 |
+| Book surfaces — books & gatherings (Outline · Index · Book · Read, book settings and states, membership, rules, arrivals) | 482 |
 | Menus, command palette & structural-undo labels | 154 |
-| Refusals, offers & receipts (the status seam) | 377 |
+| Refusals, offers & receipts (the status seam) | 374 |
 | Dialogs, sheets & ceremonies (Divide/Merge choosing takes, confirms, pickers) | 161 |
 | Settings — window chrome, pane list & search | 24 |
 | Settings — General | 52 |
@@ -3914,11 +3920,11 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | Protection, encryption, account & sync surfaces | 561 |
 | Empty states & placeholders | 75 |
 | Tooltips & help text — the Shortcuts & Dictionary window | 159 |
-| Import & export (templates, file names, reports) | 23 |
+| Import & export (templates, file names, reports) | 28 |
 | Seeded content | 7 |
 | Accessibility-only labels | 11 |
 | Anything else user-visible | 7 |
-| **All groups** | **3630** |
+| **All groups** | **3636** |
 
 Counts are bullets (distinct literals per group, every code site on one bullet); the seeded-content row counts documents, not words.
 
@@ -3927,7 +3933,7 @@ Counts are bullets (distinct literals per group, every code site on one bullet);
 **How the sweep was done.** Every `.swift` file under `App/Variorum/Variorum/`, `App/Variorum/Shared/` and `Sources/VariorumCore/` was tokenized for string literals (including multi-line `"""` literals and `"…" + "…"` chains); `#if DEBUG` and `#if os(iOS)` regions were dropped; each remaining literal was judged user-facing or internal by reading its line in context, file by file. Every bullet's `path:line` was machine-checked against the source (the literal's opening text is on that line).
 
 **Deliberately included (judgment calls).**
-- Developer-flavoured text that CAN render: `"Project keys not configured (ProjectConfig.swift)"` and `"Project keys are not filled in yet (ProjectConfig.swift) — sign-in is dormant."` (`AppServices.swift`, `AuthViews.swift`), `"Sync off (dev store)"` (`SyncStatusViews.swift:277`), `"Sync is off in this build (development store)."` (`SyncSafetyWords.swift:45`), the `"… observation failed: \(error)"` status lines (Editor/Read/Compare/Takes view models), and the encryption-migration failure reasons in `Sources/VariorumCore/Persistence/StoreEncryptionMigration.swift` (they can reach the store-failure screen as an error's text). All under their surface groups.
+- Developer-flavoured text that CAN render: `"Project keys not configured (ProjectConfig.swift)"` and `"Project keys are not filled in yet (ProjectConfig.swift) — sign-in is dormant."` (`AppServices.swift`, `AuthViews.swift`), `"Sync off (dev store)"` (`SyncStatusViews.swift:277`), `"Sync is off in this build (development store)."` (`SyncSafetyWords.swift:45`), the `"… observation failed: \(error)"` status lines (Editor/Read/Compare/Takes view models) — every such line of the Mac app's own folder is named in `RawErrorSweepTests` (VX-1434 closes them), and the encryption-migration failure reasons in `Sources/VariorumCore/Persistence/StoreEncryptionMigration.swift` (they can reach the store-failure screen as an error's text). All under their surface groups.
 - Internal references that leak into visible copy — worth a look in the pass: `"(SyncSpec §12)"` inside the schema-skew sync pause (`Sources/VariorumCore/Sync/SyncSchema.swift:698`); `"(R13 — the transient marker)"` in a Takes tooltip (`TakesBoardView.swift:472`); `"(Sitting 9, R60)"` in a Compare tooltip (`CompareBoardView.swift:1239`); `"(windowing arrives with Phase 12)"` (`BookView.swift:1523`); the runbook's pointer to `notes/DataSafetyRunbook.md` (`DataSafetyCopy.swift:83`).
 - Words the ruled vocabulary bans from user copy (`pre-13x-copy.md`: never *box, vault, escrow, KDF, token, session, RLS*) that still render: `"escrow"` in the Settings ▸ Protection catalog blurb (`SettingsShape.swift:258`); `"vault"` in `EncryptionSession.swift:661/672/674/679` (these four are §11's documented REGISTER exemptions), `PassphraseSetModel.swift:78/241`, `SecretCheck.swift:57/131/209` (not in §11's exemption list).
 - `TextField`/`SecureField` labels and the save/open panel button titles (`"Use This Folder"`, `"Import"`, `"Add Reference"`, `"Export Library"`) — they render as placeholder or button text.
@@ -3942,14 +3948,16 @@ Counts are bullets (distinct literals per group, every code site on one bullet);
 - The public-domain book bodies (Sherlock, Jekyll) — listed as documents only.
 
 **Where the sweep can't see (dynamic strings).**
-- **Enum raw values shown as labels**: `PostMode` (`Write`…`Canvas`, `PostMode.swift:40`–`:46`), `TimelineView` lenses, `BlocksWorkbenchView` filters/sorts (`:184`–`:206`), `SnippetSort` (`recent`/`oldest`/`longest`, `SnippetsSurface.swift:134`, case names with no literal), `TimeStampFace.Subject` (`edited`/`created`/`dated`, `Sources/VariorumCore/Domain/TimeStampFace.swift:67`–`:71`, also capitalised for tooltips), `BookSettingsSheet` field names. A rename of the case changes the label.
+- **Enum raw values shown as labels**: `PostMode` (`Write`…`Canvas`, `PostMode.swift:40`–`:46`), `TimelineView` lenses, `BlocksWorkbenchView` filters/sorts (`:184`–`:206`), `SnippetSort` (`recent`/`oldest`/`longest`, `SnippetsSurface.swift:142`, case names with no literal), `TimeStampFace.Subject` (`edited`/`created`/`dated`, `Sources/VariorumCore/Domain/TimeStampFace.swift:67`–`:71`, also capitalised for tooltips), `BookSettingsSheet` field names. A rename of the case changes the label.
 - **A database enum turned into words at runtime**: `BookOrderAndConversion.swift:60` renders a reading's `sort_field` raw value with `_` → space (e.g. *last major revision ↓*) for any order not in the fixed list at `:45`–`:51`.
 - **Composed menu titles**: `Capability.swift:406` appends the shortcut as `"\(base) (\(shortcutLabel))"`; `CapabilityRegistry` verbs are reused by toolbars, context menus and the ⌘K palette (`CommandPalette.swift` lists the registry, books and notes — its entries are the verbs above plus user content).
-- **Error text from below**: any `\(error)`, `String(describing: error)` or `localizedDescription` interpolation (`"Refused: \(error)"`, `"Operation failed: \(error)"`, `"Import failed: \(failure)"`, `"Sign-in failed: \(…)"`, the sync `"Sync refused: '\(table)' row …"` lines) can show system, GRDB, URLSession or server wording the app does not own.
+- **Error text from below**: any `\(error)`, `String(describing: error)` or `localizedDescription` interpolation (`"Refused: \(error)"`, `"That couldn't be done — \(error)."`, `"Export failed: \(failure)"`, `"Sign-in failed: \(…)"`, the sync `"Sync refused: '\(table)' row …"` lines) can show system, GRDB, URLSession or server wording the app does not own. In the Mac app's own folder each such line, and each call of a home that can end so, is named in `App/Variorum/VariorumTests/RawErrorSweepTests.swift`; a line not on that list fails it. The shared sources are not on it.
 - **Pieces joined at runtime**: plural/variant switches inside interpolations, `joined(separator:)` lists (" · ", ", ", " and "), and copy enums that assemble sentences from fragments (`RecoveryCopy`, `WingBookMoves`, `MembershipChoiceCopy`, `OpsRefusalCopy`, `BookStateDoors`). Each fragment is listed; the assembled sentences are not.
 - **System-owned chrome**: the standard macOS App/Edit/View/Window/Help menu items, NSOpenPanel/NSSavePanel chrome, the Touch ID sheet (only the reason `"Unlock your Variorum library"` is ours), the Emoji & Symbols picker, the spelling panel, date/number formatting (`.formatted(…)`, `DateFormatter` templates — the locale owns the words, e.g. *at* in *Sep 9, 2026 at 4:02 PM*).
 - **User and seeded content** shown in chrome (note titles, book names, tag paths, take labels) — not inventoried except the seeded names above.
 - **The Settings ▸ Shortcuts pane** renders the capability registry's verbs and chords (listed under Menus) — its own literals are only the two sentences in its group.
+
+**Where a line number can be trusted.** In the files VX-1361 changed (`git diff --name-only` over its merge), the numbers were brought level with the tree. 82 of the bullets that name one of those files quote words that are no longer in it, from changes older than that run; they keep the place they were compiled with. Every other file's numbers are as they were last written.
 
 **Ambiguities resolved by placement, not by deletion.**
 - Refusal text that lives in a surface's copy enum stays with its surface; inline seam text is in the status-seam group. `CapabilityRegistry` "unavailable" sentences (the refusal a menu door speaks when it can't act) are in the status-seam group; the verbs are in Menus.

@@ -155,6 +155,10 @@ final class ReadingsViewModel {
         }
     }
 
+    /// The books' words for a refusal, then the Mac's, then the shared table's
+    /// on the Mac's roads. A case none of them words ends in the table's pinned
+    /// last resort, "Refused: ‹case›" (`VM62MacRefusalWordsPinTests`); a door
+    /// that must never show a case's name asks `plainWords`.
     static func message(_ error: Error) -> String {
         // A failure that is no operations refusal speaks the Mac's words for
         // it, else the Mac's plain sentence, its detail to the log — never the
@@ -162,6 +166,20 @@ final class ReadingsViewModel {
         guard let op = error as? OperationError else {
             return OpsRefusalCopy.macPlainWords(for: error)
         }
+        return bookWords(op)
+            ?? OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
+    }
+
+    /// **The same words, never a case's name**: the Bookcase's and the book
+    /// page's own acts. The books' words first, then `macPlainWords`, which
+    /// ends in the Mac's plain sentence.
+    static func plainWords(_ error: Error) -> String {
+        if let op = error as? OperationError, let words = bookWords(op) { return words }
+        return OpsRefusalCopy.macPlainWords(for: error)
+    }
+
+    /// What the books' own faces say, nil where they have no sentence.
+    private static func bookWords(_ op: OperationError) -> String? {
         switch op {
         case .lockedReading:
             // This generic arm knows no book,
@@ -190,11 +208,7 @@ final class ReadingsViewModel {
         case .gatheringRequiresRule:
             return OpsRefusalCopy.message(for: op)
         default:
-            // Every other refusal in the Mac's words where it has them, else
-            // the shared table's on the Mac's roads. A case the table does
-            // not word falls to its pinned last resort, "Refused: ‹case›"
-            // (`VM62MacRefusalWordsPinTests`).
-            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
+            return nil
         }
     }
 }

@@ -619,7 +619,9 @@ nonisolated extension AddToBookCopy {
     static let empty = "No other books here \u{2014} type a name to make one."
     /// The create row — names exactly what it will make.
     static func newBook(_ typed: String) -> String { "New book \u{201C}\(typed)\u{201D}" }
-    /// The quiet receipt.
+    /// A plain add that landed.
+    static func added(to name: String) -> String { "Added to \u{201C}\(name)\u{201D}." }
+    /// The inline mint's receipt.
     static func made(_ name: String) -> String {
         "Made the book \u{201C}\(name)\u{201D} and added this note."
     }

@@ -140,7 +140,7 @@ final class PagedReadModel {
             await realize()
         } catch is CancellationError {
         } catch {
-            lastError = String(describing: error)
+            lastError = OpsRefusalCopy.macReadWords(for: error)
         }
     }
 
@@ -240,7 +240,7 @@ final class PagedReadModel {
         } catch is CancellationError {
             return nil
         } catch {
-            lastError = String(describing: error)
+            lastError = OpsRefusalCopy.macReadWords(for: error)
             return nil
         }
     }

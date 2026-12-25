@@ -1,0 +1,125 @@
+VX-1361, walk 2's finding, a throwaway probe kept as text: BookcaseDropLightTests' own bodies, read off screen before the fix, on the
+fixed files, and on the fixed build; and DragPayloadTests' source walks over the old tree and the new.
+
+It orders no window in, posts no event and starts no drag; its stores are in memory and its pasteboards private. It is not a test run.
+The pins' text is taken from the test file with every expectation turned into a printed line. build.sh is the one in
+bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b".
+
+  python3 gen.py <BookcaseDropLightTests.swift> old old      the library built from a6f9a5166, which has no `announce`: `began` stands for it
+  python3 gen.py <BookcaseDropLightTests.swift> built built  the library built from 2942d00bc
+  "new" is the second with the ten files of Features/Shelf and NoteDragToken.swift compiled into the program itself, before any build
+  (three helpers renamed, one conformance taken out, default isolation MainActor), so that the fix could be read before it was built.
+
+What it answered (2026-12-25, macOS 27.0.1):
+- old, 01:57: 14 bodies as asked; aBookTheNoteWasJustDroppedInIsDarkForItsNextDrag 1 issue ("a plain holds the note now: dark");
+  aNoteChangedElsewhereIsJudgedByWhatItIsNow 2 issues ("b holds it no longer holds it: lit", "f collects shows it already: dark").
+- new, 01:58: 16 of 16. built, 02:07: 16 of 16, three times over, 171 questions each, 0 issues, "windows on screen: 0".
+- the source walks: the pins' tree, everyDragHandsADeclaredToken 4 issues and aNotesRowSaysItsNoteWheneverItIsDragged 3; the fixed tree 0.
+What it cannot see: a type name that Testing also has (`Tag`) compiles here and not in the test target, since the program does not import it.
+
+A second program tried to count a hosted row's payloads, by handing it mouse events in a window never ordered in and catching AppKit's
+beginDraggingSession. In five forms no press reached SwiftUI; it answered nothing and is not kept.
+
+=== gen.py
+import re,sys
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/'
+src,out,label=sys.argv[1:4]
+def plain(s):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+    s=s.replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(')
+    s=s.replace('Issue.record(','note(')
+    s=re.sub(r'^ *window\.order(?:Front|Out)\(nil\)\n','',s,flags=re.M)
+    s=s.replace('defer: false)','defer: true)')
+    assert not re.search(r'orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite',s)
+    return s
+t=plain(open(src).read())
+if label=='old': t=t.replace('NoteDragToken.announce(noteID)','_ = NoteDragToken.began(noteID)')
+a='''        try need(SwiftUIDropDrive.targets(in: hosting, at: windowPoint(point)).first, "a target stands at \\(point)")
+'''
+assert t.count(a)==1
+t=t.replace(a,'''        let found = try need(SwiftUIDropDrive.targets(in: hosting, at: windowPoint(point)).first, "a target stands at \\(point)")
+        print("   asked at y \\(point.y): the target there is \\(frame(found))")
+        return found
+''')
+a='''        return SwiftUIDropDrive.targets(in: hosting)
+'''
+assert t.count(a)==1
+t=t.replace(a,'''        print("   window \\(window.frame.height), hosting view \\(hosting.bounds.height), the strip read at \\(strip)")
+        print("   every target: \\(SwiftUIDropDrive.targets(in: hosting).map(frame))")
+'''+a)
+face=open(T+'BookcaseDragFaceTests.swift').read()
+a=face.index('    /// The rendered view\'s canvas and the box'); b=face.index('    /// **Round 1\'s NIT-3 — the strip\'s drop outlines ask')
+face='@MainActor enum BookcaseDragFaceTests {\n'+plain(face[a:b])+'}\n'
+drive=open(T+'SwiftUIDropDrive.swift').read()
+pic=plain(open(sys.argv[4] if len(sys.argv)>4 else T+'DropPicture.swift').read())
+seed=open(T+'EditorTestSupport.swift').read()
+a=seed.index('struct SeededGenerator'); seed=seed[a:seed.index('\n}\n',a)+3]
+import os
+os.makedirs(D+out,exist_ok=True)
+open(D+out+'/Pins.swift','w').write(t)
+open(D+out+'/Drive.swift','w').write(drive)
+open(D+out+'/Picture.swift','w').write(pic)
+open(D+out+'/Face.swift','w').write('import AppKit\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'+face)
+open(D+out+'/Main.swift','w').write('''import AppKit
+import Foundation
+'''+seed+'''
+struct Missing: Error { let what: String }
+@MainActor var bad = 0
+@MainActor func note(_ s: String) { bad += 1; print("   NO  " + s) }
+@MainActor func check(_ ok: Bool, _ s: String = "", line: Int = #line) { if ok { print("   yes " + String(line) + " " + s.prefix(170)) } else { note(String(line) + " " + s.prefix(400)) } }
+func need(_ ok: Bool, _ s: String = "") throws { if !ok { throw Missing(what: s) } }
+func need<T>(_ value: T?, _ s: String = "") throws -> T { guard let value else { throw Missing(what: s) }; return value }
+
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let pins = BookcaseDropLightTests()
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        let was = bad; print("== '''+label+''' " + name)
+        do { try await body() } catch { note("stopped: " + String(describing: error).prefix(400)) }
+        print(bad == was ? "-> as the pin asks" : "-> NOT as the pin asks (" + String(bad - was) + ")")
+        print("   windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+    await run("aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen") { try await pins.aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen() }
+    await run("aBookLiftedInAnotherWindowLightsHereToo") { try await pins.aBookLiftedInAnotherWindowLightsHereToo() }
+    await run("aShelfDraggedAlongTheStripShowsTheLineItLandsAt") { try await pins.aShelfDraggedAlongTheStripShowsTheLineItLandsAt() }
+    await run("aNoteHeldOverABooksRowLightsWhereItWouldAct") { try await pins.aNoteHeldOverABooksRowLightsWhereItWouldAct() }
+    await run("aNoteOverARowThatWouldOnlyRefuseIsDark") { try await pins.aNoteOverARowThatWouldOnlyRefuseIsDark() }
+    await run("whatTheRuleReadsOfAHeldNote") { try await pins.whatTheRuleReadsOfAHeldNote() }
+    await run("aGatheringLightsOnlyWhereTheDropWouldWrite") { try await pins.aGatheringLightsOnlyWhereTheDropWouldWrite() }
+    await run("aBookTheNoteWasJustDroppedInIsDarkForItsNextDrag") { try await pins.aBookTheNoteWasJustDroppedInIsDarkForItsNextDrag() }
+    await run("aNoteChangedElsewhereIsJudgedByWhatItIsNow") { try await pins.aNoteChangedElsewhereIsJudgedByWhatItIsNow() }
+    await run("theNoteSaidLastIsTheOneJudged") { try await pins.theNoteSaidLastIsTheOneJudged() }
+    await run("aNoteThatJoinsABookIsSaid") { try await pins.aNoteThatJoinsABookIsSaid() }
+    for place in ["a book's row", "a section's header", "the bare board"] {
+        await run("aFileOverWhatStandsOnTheBoardIsTheBoardsImport: " + place) { try await pins.aFileOverWhatStandsOnTheBoardIsTheBoardsImport(place) }
+    }
+    for order in ["the board is entered first", "the row is left first"] {
+        await run("theOutlineStandsAsAFileCrossesFromARowToTheBareBoard: " + order) { try await pins.theOutlineStandsAsAFileCrossesFromARowToTheBareBoard(order) }
+    }
+    print("== done, " + String(bad) + " not as asked")
+    exit(0)
+} }
+''')
+
+
+=== the source walks' Main.swift (the suite's body cut at its first editor pin, its app root read from the first argument)
+import Foundation
+struct Missing: Error { let what: String }
+@MainActor var bad = 0
+@MainActor func note(_ s: String) { bad += 1; print("   NO  " + s) }
+@MainActor func check(_ ok: Bool, _ s: String = "", line: Int = #line) { if !ok { note(String(line) + " " + s) } }
+func need<T>(_ value: T?, _ s: String = "") throws -> T { guard let value else { throw Missing(what: s) }; return value }
+@main struct P { @MainActor static func main() {
+    let pins = DragPayloadTests()
+    func run(_ n: String, _ b: () throws -> Void) { let was = bad; print("== " + n); do { try b() } catch { note("stopped: \(error)") }; print(bad == was ? "-> as the pin asks" : "-> NOT as the pin asks (\(bad - was))") }
+    run("everyDragHandsADeclaredToken") { try pins.everyDragHandsADeclaredToken() }
+    run("everyTargetThatTakesTextIsNamed") { try pins.everyTargetThatTakesTextIsNamed() }
+    run("aBooksRowTakesANotesTokenThroughItsOneHandler") { try pins.aBooksRowTakesANotesTokenThroughItsOneHandler() }
+    run("noTokenIsText") { pins.noTokenIsText() }
+    run("aNotesRowSaysItsNoteWheneverItIsDragged") { try pins.aNotesRowSaysItsNoteWheneverItIsDragged() }
+} }

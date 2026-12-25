@@ -254,6 +254,9 @@ struct SidebarView: View {
     @Environment(\.colorScheme) private var scheme
     /// Phase 11b (B2): the drop-in import model, created on first drop.
     @State private var importer: ImportModel?
+    /// A drag that would import something is held over the column's own drop
+    /// target: the outline stands exactly then.
+    @State private var importLit = false
     /// The column's height, as laid out — the fit test's input
     /// (`SidebarLayout`). Zero on the first pass, which never compresses.
     @State private var columnHeight: CGFloat = 0
@@ -492,15 +495,23 @@ struct SidebarView: View {
         .task(id: workspace.titleSubjectsKey) {
             await workspace.observeTitles(session: session)
         }
-        // The library import door (Phase 11b, B2): drop `.md`/plain text
-        // anywhere on the sidebar → new post(s). The Blocks rows carry
-        // their own, deeper drop target, so a drop there lands as scraps.
-        // (The Open strip's row reorder rides its OWN transfer type, so a
-        // dragged row can never be mistaken for droppable text.)
-        .onDrop(of: [.fileURL, .plainText], isTargeted: nil) { providers in
+        // The library import door: a `.md`/plain-text file, or words from
+        // another app, dropped on the column → new post(s), and lit only while
+        // it would import (`PlainImportDrop`). AppKit asks this target only
+        // where no other drop target stands in front of it, so the reorder
+        // drops of the Open list and of the AI section stand only while a row
+        // of their own is in flight. What landed, or why nothing did, is said
+        // once on the status seam (P-1361-B2-1).
+        .onDrop(of: PlainImportDrop.types, delegate: PlainImportDrop(lit: $importLit) { providers in
             let model = importer ?? ImportModel(session: session)
             importer = model
-            return model.handleDrop(providers, into: .library)
+            let status = session.status
+            return model.handleDrop(providers, into: .library) { outcome in
+                status.say(outcome.words, refusing: outcome.refusing)
+            }
+        })
+        .overlay {
+            if importLit { importOutline }
         }
         // VX-425: the note rows' asks, hosted on the column (an alert cannot
         // hang off a menu item) — the ONE rename ask, the ONE delete confirm,
@@ -545,20 +556,25 @@ struct SidebarView: View {
             #endif
         }
         .overlay(alignment: .bottom) {
-            if let error = model.lastError ?? importer?.lastError {
+            if let error = model.lastError {
                 Text(error)
                     .font(tokens.small)
                     .alarmVoice()
                     .textSelection(.enabled)
                     .padding(4)
-            } else if let status = importer?.lastReport {
-                Text(status)
-                    .font(tokens.small)
-                    .foregroundStyle(tokens.muted)
-                    .textSelection(.enabled)
-                    .padding(4)
             }
         }
+    }
+
+    /// The import's lit outline, around the whole column — what takes the drop.
+    private var importOutline: some View {
+        ImportDropOutline(tokens: tokens)
+            #if DEBUG
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                SidebarGeometry.recordImportOutline(frame, for: workspace)
+            }
+            .onDisappear { SidebarGeometry.recordImportOutline(nil, for: workspace) }
+            #endif
     }
 
     // MARK: - The grammar (the mockup's `.sb-group` / `.sb-head` / `.sb-row` / `.sb-sep`)
@@ -1386,18 +1402,17 @@ struct SidebarView: View {
         .tourAnchor(.sidebarOpenRow(noteID), cornerRadius: 6, outset: 0)
         // VX-288: the system drag, its image the row's title as the compact
         // chip AT THE GRAB POINT (her VX-70 ruling — the Open list's rows
-        // only); the payload (made when the drag begins — U2b's trace) arms
-        // the list's drag and tells it which row it is.
+        // only).
         .modifier(ChipDragSource(payload: {
-            openListDrag.began(noteID)
-            return OpenNoteDragToken(noteID: noteID, listID: openListDrag.listID)
+            OpenNoteDragToken(noteID: noteID, listID: openListDrag.listID)
         }) {
             Self.openRowChip(noteRowLabel(noteID), tokens: tokens)
         })
-        // The source's session END clears the list's drag wherever the
-        // release fell (U2c, kept by P-U2d-1).
+        // The source's session tells the list which row is in flight, and its
+        // END clears it wherever the release fell. The payload tells it
+        // nothing: SwiftUI may keep it for the row's next drag (`NoteDragToken`).
         .onDragSessionUpdated { session in
-            openListDrag.dragSessionUpdated(session.phase)
+            openListDrag.dragSessionUpdated(session.phase, of: noteID)
         }
         // U2d (P-U2d-1): the row is its own drop on MAIN's per-row road — the
         // targeted row draws the line at its top and takes the drop before it.
@@ -1698,6 +1713,14 @@ enum SidebarGeometry {
         openListEndZones[bodyKey(for: workspace)] = frame
     }
 
+    /// **The import's lit outline, as drawn** (global; absent while the column
+    /// is dark), keyed by the column's workspace.
+    static var importOutlines: [String: CGRect] = [:]
+
+    static func recordImportOutline(_ frame: CGRect?, for workspace: WorkspaceModel) {
+        importOutlines[bodyKey(for: workspace)] = frame
+    }
+
     /// **VX-424 — the FIRST Open row's two drop halves, as laid out** (global;
     /// upper, lower), keyed like every oracle here.
     static var openListFirstRowHalves: [String: (upper: CGRect, lower: CGRect)] = [:]
@@ -1736,6 +1759,7 @@ enum SidebarGeometry {
         openListDrags[key] = nil
         openListLines[key] = nil
         openListEndZones[key] = nil
+        importOutlines[key] = nil
         openListFirstRowHalves[key] = nil
         openListFirstRowCloses[key] = nil
         openRowLabels[key] = nil

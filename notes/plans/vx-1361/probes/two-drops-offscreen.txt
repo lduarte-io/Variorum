@@ -1,0 +1,121 @@
+VX-1361, the ladder's round 2, a throwaway probe kept as text: ImportFacesTests' own bodies, read off screen, on the code before
+the fix of finding 1 and on the fixed build; and the standing source walks, headless, over the tree after the comment pass.
+
+The first program makes no window, posts no event and touches no pasteboard; its stores are in memory. The second reads source files.
+Both print and exit. Neither is a test run: the pins' text is taken from the test files with every expectation turned into a printed
+line and the testing library taken away. build.sh is the one in bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b".
+
+  python3 gen.py      build.sh pins     pins/probe 10
+  python3 gensrc.py   build.sh src      src/probe
+
+What they answered (2026-12-24, macOS 27.0.1):
+- 19:59, the library built from 1e3f35094 (this finding's old code), the machine's load over 300 at that minute:
+  aDropThatLandsIsNotToldAnEarlierDropsRefusal RED ten times of ten, 2 issues each: the second drop's words
+  [Outcome(words: "nothing to import", refusing: true)], and the same words left on the model. The rest of the suite green.
+- Between 20:11:23 and 20:12:09, the build from 4eb75e436 (the fix in it): the same body green ten times of ten; the rest of the suite green.
+- Between 20:12:09 and 20:13:16, the source walks over 4eb75e436: twenty pins of nine suites, all as they ask, 557 questions.
+No preference file was left.
+
+=== gen.py
+import re
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/pins/'
+s=open(T+'ImportFacesTests.swift').read()
+s=s.replace('import Testing\n','')
+s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+s=s.replace('    @Test func','    func').replace(', CustomTestStringConvertible','')
+s=s.replace('try #require(','try need(').replace('#expect(','check(')
+assert not re.search(r'#expect|#require|@Test|@Suite|NSWindow',s)
+open(D+'Pins.swift','w').write(s)
+seed=open(T+'EditorTestSupport.swift').read()
+a=seed.index('struct SeededGenerator'); open(D+'Seed.swift','w').write(seed[a:seed.index('\n}\n',a)+3])
+open(D+'Main.swift','w').write('''import AppKit
+import Foundation
+@testable import Variorum
+
+nonisolated(unsafe) var failed = 0
+nonisolated(unsafe) var asked = 0
+struct Missing: Error {}
+@MainActor func check(_ ok: Bool, _ what: @autoclosure () -> String = "", line: Int = #line) {
+    asked += 1
+    if !ok { failed += 1; print("   ISSUE Pins:\\(line) \\(what().prefix(300))") }
+}
+@MainActor func need(_ ok: Bool, _ what: @autoclosure () -> String = "", line: Int = #line) throws {
+    guard ok else { failed += 1; print("   REQUIRE Pins:\\(line) \\(what().prefix(300))"); throw Missing() }
+}
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        failed = 0; asked = 0
+        let from = Date()
+        do { try await body() } catch { print("   threw \\(error)"); if !(error is Missing) { failed += 1 } }
+        print("\\(failed == 0 ? "ok " : "RED") \\(name): \\(failed) issues, \\(asked) asked, \\(String(format: "%.2f", Date().timeIntervalSince(from))) s")
+    }
+    let t = ImportFacesTests()
+    let times = Int(CommandLine.arguments.dropFirst().first ?? "1") ?? 1
+    for _ in 0..<times { await run("aDropThatLandsIsNotToldAnEarlierDropsRefusal") { try await t.aDropThatLandsIsNotToldAnEarlierDropsRefusal() } }
+    await run("aDroppedFileBecomesAPostAndTheSourceIsUntouched") { try await t.aDroppedFileBecomesAPostAndTheSourceIsUntouched() }
+    await run("multipleFilesMintOnePostEachAndNonTextSkipsVisibly") { try await t.multipleFilesMintOnePostEachAndNonTextSkipsVisibly() }
+    await run("droppedTextLandsInThePoolAsScraps") { try await t.droppedTextLandsInThePoolAsScraps() }
+    await run("aMultiFileDropUnwindsWithOneUndo") { try await t.aMultiFileDropUnwindsWithOneUndo() }
+    await run("aMultiProviderDropRegistersOneCompoundAndOneReport") { try await t.aMultiProviderDropRegistersOneCompoundAndOneReport() }
+    await run("aDropOfSeveralPiecesOfTextIsOneImport") { try await t.aDropOfSeveralPiecesOfTextIsOneImport() }
+    for m in ImportFacesTests.Mixed.allCases { await run("whatADropRefusesIsSaidBesideWhatItLands(\\(m.rawValue))") { try await t.whatADropRefusesIsSaidBesideWhatItLands(m) } }
+    await run("anEmptyDropReportsInsteadOfMinting") { try await t.anEmptyDropReportsInsteadOfMinting() }
+    exit(0)
+} }
+''')
+
+=== gensrc.py
+import re
+T='<repo>/App/Variorum/VariorumTests/'
+D='<scratch>/src/'
+def plain(s,name):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\([\s\S]*?\)\n(?=(?:@MainActor\n)?struct )','',s,flags=re.M)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+    s=s.replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(').replace('Issue.record(','note(')
+    s=s.replace('#filePath',f'"{T}{name}"')
+    return s
+calls=[]
+def take(name,tests,stop=None):
+    s=open(T+name+'.swift').read()
+    if stop: s=s[:s.index(stop)]+'}\n'
+    s=plain(s,name+'.swift'); open(D+name+'.swift','w').write(s)
+    for t,k in tests: calls.append((name,t,k))
+take('DeadVocabularyTests',[('noShippedWordSpeaksTheRetiredVocabulary',1),('theMatcherFiresOnTheBannedFormsOnly',0),('noLabelOrHeaderSaysSavepoint',1),('theSavepointFenceFiresOnLabelsAndSparesExplanationsAndKeys',0)])
+take('StatusSeamVocabularyTests',[('noStatusDoorIsNamedForItsPlacementInsteadOfItsClass',1),('theBoardsStatusLineIsWrittenOnlyThroughItsClassedDoors',1)])
+take('RawErrorSweepTests',[('everyRawErrorSiteIsNamed',1),('theFinderBites',1)])
+take('CopyRegisterPinTests',[('noUserFacingStringInTheCopyHomesNamesAKeyFamilyInternal',1)])
+take('NoLiteralColourTests',[('noViewPaintsALiteralColour',1),('theHexValuesLiveOnlyInTheSharedTokenLayer',1)])
+take('ChromeLineLimitTests',[('everyBareFixedSizeStatesItsLinePolicy',1)])
+take('AlertCancelSweepTests',[('theScannerSeesTheVX561ShapeAndOnlyIt',0),('noAlertInTheMacAppPairsAFieldWithThreeOrMoreButtons',1)])
+take('DragPayloadTests',[('everyDragHandsADeclaredToken',1),('everyTargetThatTakesTextIsNamed',1),('aBooksRowTakesANotesTokenThroughItsOneHandler',1)],stop='    /// The guard, and the premise: a token exports data that is never text,')
+s=open(T+'OpenListDragTests.swift').read()
+a=s.index('struct OpenListDragFaceTests'); b=s.index('\n}\n',a)+3
+face=s[a:b]
+# the first of the suite draws a chip, no source; it is left out
+i=face.index('    @Test func theOpenRowsChipIsItsTitleAtTheGrabPoint'); j=face.index('\n    }\n',i)+7
+face=face[:i]+face[j:]
+open(D+'Face.swift','w').write('import AppKit\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'+plain(face,'OpenListDragTests.swift'))
+for t in ('theRowDragsItsChipAndIsItsOwnDrop','eachRowIsATargetedDropOnMainsRoadAndNoSessionFormRemains','eachRowsTwoHalvesAreDropsOnMainsRoadLiveOnlyWhileItsDragIsInFlight'): calls.append(('OpenListDragFaceTests',t,1))
+open(D+'Common.swift','w').write('''import AppKit
+import Foundation
+struct Missing: Error { let what: String }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+func note(_ s: String, line: Int = #line) { bad += 1; print("   NO  \\(line) " + s.prefix(400)) }
+func check(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) { asked += 1; if !ok { note(s(), line: line) } }
+func need(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) throws { asked += 1; if !ok { throw Missing(what: "\\(line) " + s()) } }
+func need<T>(_ value: T?, _ s: @autoclosure () -> String = "", line: Int = #line) throws -> T { asked += 1; guard let value else { throw Missing(what: "\\(line) " + s()) }; return value }
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    let (was, had) = (bad, asked)
+    do { try await body() } catch { note("stopped: \\(String(describing: error).prefix(300))") }
+    print((bad == was ? "ok   " : "RED  ") + name + " (\\(asked - had) asked)")
+}
+''')
+open(D+'Main.swift','w').write('import AppKit\n@main struct P { @MainActor static func main() async {\n    setvbuf(stdout, nil, _IOLBF, 0)\n'
+ +''.join(f'    await run("{n}.{t}") {{ {"try " if k else ""}{n}().{t}() }}\n' for n,t,k in calls)+'    print("== \\(bad) not as asked, \\(asked) asked")\n    exit(0)\n} }\n')

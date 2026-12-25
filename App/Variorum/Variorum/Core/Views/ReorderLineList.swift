@@ -13,7 +13,7 @@
 //    ring ink stands in that gap — centred between the two rows, or under the
 //    last row for the end — and only where the drop would change the order
 //    (the false-offer rule: the dragged row's own two gaps light nothing, and
-//    a drop there moves nothing, so the image slides back);
+//    a drop there moves nothing; how the image leaves is AppKit's);
 //  · the drag's image is a compact chip of the row's name at the grab point
 //    (`ChipDragSource`), never the row;
 //  · the drop hands `move(from, before:)` to the host, which writes it.
@@ -91,8 +91,9 @@ final class ReorderLineState {
     private(set) var dragging: Int?
     private(set) var target: Int?
 
-    /// A drag began on row `index` (the payload is made when a drag BEGINS —
-    /// `ChipDragSource`). Returns the row's token.
+    /// A drag began on row `index`: called as the row's payload is made, so at
+    /// its first drag, and it may not be at the next (`NoteDragToken`). Returns
+    /// the row's token.
     func began(_ index: Int) -> ReorderRowToken {
         dragging = index
         if target != nil { target = nil }

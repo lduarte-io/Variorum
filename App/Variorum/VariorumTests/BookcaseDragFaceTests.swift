@@ -141,9 +141,47 @@ struct BookcaseDragFaceTests {
         }
     }
 
-    /// The payload is made when a drag BEGINS, never while the board draws —
-    /// the rule above reads the drag in flight, so an eager payload would
-    /// name the last row drawn. Mounting a board with books makes none.
+    /// **RED ON OLD** (only the closure that makes the payload said what was
+    /// dragged, and SwiftUI may not run it again for a row's next drag,
+    /// `NoteDragToken`). A book's drag, another's, then the first one's again,
+    /// with no payload made for the third: it is judged by its own shelf, not
+    /// the other's. A shelf's name the same. A session's end says nothing: it
+    /// can come after another drag has begun.
+    @Test func whatIsDraggedAgainIsWhatIsJudged() async throws {
+        try await withSession { session in
+            let ops = session.operations
+            let work = try ops.createShelf(name: "Work")
+            let ideas = try ops.createShelf(name: "Ideas")
+            let later = try ops.createShelf(name: "Later")
+            let onWork = try ops.createReading(name: "on work", kind: .book, shelfId: work.id)
+            let onIdeas = try ops.createReading(name: "on ideas", kind: .book, shelfId: ideas.id)
+            let model = ShelfViewModel(session: session, defaults: try defaults())
+            let observe = Task { await model.start() }
+            defer { observe.cancel() }
+            for _ in 0..<300 where model.books.count < 2 { try? await Task.sleep(for: .milliseconds(10)) }
+            try #require(model.shelves.map(\.id) == [work.id, ideas.id, later.id], "the strip's order")
+
+            _ = model.beginDrag(.book(onWork.id))
+            _ = model.beginDrag(.book(onIdeas.id))
+            model.dragSessionUpdated(.active, of: .book(onWork.id))
+            #expect(!model.shelfNameDropLights(shelfID: work.id), "its own shelf's name: the drop does nothing")
+            #expect(model.shelfNameDropLights(shelfID: ideas.id), "the other's shelf: the drop files it there")
+            #expect(!model.headerDropLights(sectionShelfID: work.id), "its own shelf's header")
+            #expect(model.headerDropLights(sectionShelfID: ideas.id), "the other's header")
+            model.dragSessionUpdated(.ended(.cancel), of: .book(onIdeas.id))
+            #expect(model.dragInFlight == .book(onWork.id), "the other's late end says nothing")
+
+            _ = model.beginDrag(.shelf(work.id))
+            _ = model.beginDrag(.shelf(ideas.id))
+            model.dragSessionUpdated(.initial, of: .shelf(work.id))
+            #expect(!model.shelfNameDropLights(shelfID: work.id), "a name over itself: the drop does nothing")
+            #expect(model.shelfNameDropLights(shelfID: later.id), "over Later it moves: Ideas, Work, Later")
+        }
+    }
+
+    /// No payload is made while the board draws: the rule above reads the drag
+    /// in flight, so an eager payload would name the last row drawn. Mounting a
+    /// board with books makes none.
     @Test func mountingTheBoardBeginsNoDrag() async throws {
         try await withSession { session in
             _ = try session.operations.createReading(name: "alpha", kind: .book)

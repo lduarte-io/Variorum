@@ -46,11 +46,11 @@ struct PoolDragTests {
             }
 
             let after = try h.storeSlots()
-            #expect(after.count == 3)
+            try #require(after.count == 3)
             let copy = after[0]
             #expect(copy.text == "a loose idea")
             #expect(copy.blockID != scrapID, "a COPY — never shared ownership")
-            #expect(after[1].blockID == before[0].blockID)
+            #expect(after[1].blockID == before.first?.blockID)
 
             // Row-level: one pool_copy edge from the copy to the source;
             // commits never copied; the copy carries ONE variant (rendered
@@ -75,7 +75,7 @@ struct PoolDragTests {
                         arguments: [copyID]) ?? -1,
                      try Queries.renderPost(db, containerID: poolID))
                 }
-            #expect(edges.count == 1)
+            try #require(edges.count == 1)
             #expect(edges[0]["target_block_id"] == scrapID)
             #expect(edges[0]["type"] == "derived_from")
             #expect(edges[0]["origin_op"] == "pool_copy")
@@ -97,7 +97,7 @@ struct PoolDragTests {
                 await Task.yield()
             }
             let after = try h.storeSlots()
-            #expect(after.count == 2)
+            try #require(after.count == 2)
             let copy = after[1]  // offset past everything ⇒ .end
             let variants = try await h.database.read { [id = copy.blockID] db in
                 try Queries.blockFan(db, blockID: id)
@@ -110,6 +110,7 @@ struct PoolDragTests {
         try await withEditor(seedBlocks: ["aaaa", "bbbb"]) { h in
             // Document: "aaaa\nbbbb" — entries at 0..<4 and 5..<9.
             let slots = try h.storeSlots()
+            try #require(slots.count == 2)
             let a = slots[0].blockID
             let b = slots[1].blockID
             #expect(h.model.insertPosition(forOffset: 0) == .before(a))
@@ -214,13 +215,11 @@ struct PoolDragTests {
 }
 
 /// The minimum an `NSDraggingInfo` must be to drive an `NSView` destination's
-/// own four-step sequence (13f W12). Deliberately AppKit-only: SwiftUI's
-/// hosting drop path calls PRIVATE selectors on the dragging info
-/// (`_lastDragDestinationOperation` — measured), so a fake like this can drive
-/// an NSTextView destination and can never drive a `.dropDestination`. That
-/// asymmetry is why this pin exists here and why the chapter-drag half of the
-/// same class stays honestly unpinnable.
-private final class FakePoolDraggingInfo: NSObject, NSDraggingInfo {
+/// own four-step sequence (13f W12). AppKit-only: SwiftUI's drop views ask the
+/// dragging info for a selector outside the protocol
+/// (`_lastDragDestinationOperation`), which this one does not answer;
+/// `DrivenDraggingInfo` (`SwiftUIDropDrive.swift`) does, and drives them.
+final class FakePoolDraggingInfo: NSObject, NSDraggingInfo {
     private let pasteboard: NSPasteboard
     init(pasteboard: NSPasteboard) { self.pasteboard = pasteboard }
     var draggingDestinationWindow: NSWindow? { nil }

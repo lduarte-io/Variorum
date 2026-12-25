@@ -5,7 +5,7 @@
 //  Phase 11b, Step B2 — the drop-in import faces (the KnownIssues row):
 //  `.md`/plain text dropped on the library mints a new post; dropped on the
 //  pool it lands as scraps in that pool. Everything flows through the
-//  import OPERATIONS (one transaction per gesture, `bulkSegments` inside —
+//  import OPERATIONS (one undo entry per gesture, `bulkSegments` inside —
 //  the same pipeline as paste, so the spacing ruling rides). The dropped
 //  file is a ONE-WAY SOURCE: this model only ever READS the URL — never
 //  writes, never links, never re-opens it (in-place file editing is the
@@ -26,7 +26,8 @@ final class ImportModel {
     /// appends scraps to itself.
     enum Destination: Equatable, Sendable {
         case library
-        case pool(String)
+        /// A snippets group, and its name as the page says it.
+        case pool(String, named: String? = nil)
     }
 
     @ObservationIgnored private let session: AppSession
@@ -38,12 +39,23 @@ final class ImportModel {
     /// refused, which an empty `.md` produces on its own (`importPost` throws
     /// `emptyImport`) — says that nothing happened, and a door that says
     /// nothing happened is a REFUSAL: it must reach her whatever her
-    /// confirmations setting is (P-2), and the Library it fires from mounts no
-    /// bottom bar, so a receipt there is invisible under her own default.
+    /// confirmations setting is (P-2).
     ///
-    /// ONE predicate with one home, the `SplitAtNewlinesCopy.acted` shape; the
-    /// door routes on it through `StatusCenter.say(_:refusing:)`.
+    /// ONE predicate with one home, the `SplitAtNewlinesCopy.acted` shape; a
+    /// gesture's `Outcome` carries it to the door that speaks.
     private(set) var lastReportIsRefusal = false
+
+    /// **What one gesture came to, in words, and whether they refuse** — for
+    /// the door it was dropped on to say, once
+    /// (`StatusCenter.say(_:refusing:)`).
+    struct Outcome: Equatable, Sendable {
+        let words: String
+        let refusing: Bool
+        /// The undo entry of what landed: its token on the session's
+        /// `UndoStack`, for a door whose words must go when that entry is
+        /// undone. Nil where nothing landed.
+        var undoEntry: Int?
+    }
 
     /// Plain-prose files only — the pipeline treats contents verbatim
     /// (headings stay Markdown in block text, AppSpec §6; nothing is
@@ -57,78 +69,124 @@ final class ImportModel {
 
     // MARK: - The gestures
 
-    /// One new post per readable file (library) or one scrap batch per file
-    /// (pool). Reads under the drag's security scope; reports per-file
-    /// skips instead of failing the whole drop. **One gesture = ONE undo
-    /// entry** (review round 1, NIT 4): the whole batch registers under a
-    /// single `withCompound`, with per-file failures caught INSIDE the
-    /// compound body so one bad file never unwinds its siblings.
-    func importFiles(_ urls: [URL], into destination: Destination) async {
-        // The reads run DETACHED (review round 2 — the same class as the
-        // export writer's round-1 fix: the model is MainActor-isolated, so
-        // N synchronous Data(contentsOf:) reads would hitch the run loop
-        // for a large drop).
-        let loaded = await Task.detached { Self.readFiles(urls) }.value
-        let readable = loaded.readable
-        var skipped = loaded.skipped
+    /// Files alone, awaited to the gesture's end: the pins' entry. A drop comes
+    /// through `handleDrop`.
+    @discardableResult
+    func importFiles(_ urls: [URL], into destination: Destination) async -> Outcome? {
+        await importGesture(files: urls, words: [], into: destination)
+    }
 
+    /// One piece of text alone: the pins' entry, as `importFiles` is.
+    @discardableResult
+    func importText(_ text: String, into destination: Destination) async -> Outcome? {
+        await importGesture(files: [], words: [text], into: destination)
+    }
+
+    /// What one gesture brings, a file's words or a piece of dropped text
+    /// (which has no name and gives its note no title).
+    nonisolated private struct Piece: Sendable {
+        var file: String?
+        var title: String?
+        let text: String
+    }
+
+    /// One new post per readable file and per piece of dropped text (library),
+    /// or one scrap batch for each (pool). Reads under the drag's security
+    /// scope. **One gesture = ONE batch, ONE report, ONE undo entry**: all of
+    /// it registers under a single `withCompound`, with each piece's failure
+    /// caught INSIDE the compound body so one bad piece never unwinds its
+    /// siblings, and named beside what landed.
+    private func importGesture(
+        files urls: [URL], words: [String], into destination: Destination
+    ) async -> Outcome? {
+        // The reads run DETACHED: the model is MainActor-isolated, so N
+        // synchronous Data(contentsOf:) reads would hitch the run loop for a
+        // large drop.
+        let loaded = await Task.detached { Self.readFiles(urls) }.value
+        let pieces = loaded.readable.map { Piece(file: $0.name, title: $0.title, text: $0.text) }
+            + words.map { Piece(text: $0) }
+        // Two gestures can be in flight at once, so what this one comes to is
+        // its own until it is over.
+        var skipped = loaded.skipped
+        var refusal: String?
         var imported = 0
-        if !readable.isEmpty {
+        var undoEntry: Int?
+        if !pieces.isEmpty {
             let stack = session.undoStack
-            let files = readable
             let wing = session.wing.currentID  // 13i-d U5: this library's
             do {
-                let outcome: (imported: Int, skipped: [String]) =
+                let outcome: (imported: Int, skipped: [String], refused: [any Error], entry: Int?) =
                     try await session.runner.run { ops in
+                        let before = stack.newestEntryID
                         var count = 0
                         var skips: [String] = []
+                        var refused: [any Error] = []
                         try stack.withCompound(label: "Import", operations: ops) {
-                            for file in files {
+                            for piece in pieces {
                                 do {
                                     switch destination {
                                     case .library:
                                         // 13i-d U5: the current wing's library.
                                         _ = try ops.importPost(
-                                            title: file.title, text: file.text, wingId: wing)
-                                    case .pool(let poolID):
-                                        _ = try ops.importBlocks(into: poolID, text: file.text)
+                                            title: piece.title, text: piece.text, wingId: wing)
+                                    case .pool(let poolID, _):
+                                        _ = try ops.importBlocks(into: poolID, text: piece.text)
                                     }
                                     count += 1
                                 } catch {
-                                    skips.append(
-                                        "\(file.name) (\(Self.describeImportError(error)))")
+                                    if let file = piece.file {
+                                        skips.append("\(file) (\(PlainImportCopy.skipped(by: error)))")
+                                    } else {
+                                        refused.append(error)
+                                    }
                                 }
                             }
                         }
-                        return (count, skips)
+                        return (count, skips, refused, stack.entryIDs(newerThan: before).last)
                     }
                 imported = outcome.imported
+                undoEntry = outcome.entry
                 skipped.append(contentsOf: outcome.skipped)
-                lastError = nil
+                // Dropped text that is all the gesture brought says its refusal
+                // as the whole line; beside anything else it is one of the
+                // skipped.
+                let refusals = Set(outcome.refused.map(PlainImportCopy.refusal(for:)))
+                if imported == 0, skipped.isEmpty, refusals.count == 1 {
+                    refusal = refusals.first
+                } else {
+                    skipped.append(contentsOf: outcome.refused.map {
+                        "\(PlainImportCopy.droppedText) (\(PlainImportCopy.skipped(by: $0)))"
+                    })
+                }
             } catch {
-                lastError = String(describing: error)
+                refusal = OpsRefusalCopy.macPlainWords(for: error)
             }
         }
-        report(imported: imported, skipped: skipped, into: destination)
-    }
-
-    /// Dropped text (a dragged selection, not a file).
-    func importText(_ text: String, into destination: Destination) async {
-        if await run(text: text, title: nil, into: destination) {
-            report(imported: 1, skipped: [], into: destination)
-        }
+        let report = Self.report(imported: imported, skipped: skipped, into: destination)
+        // J29: nothing arrived, so nothing landed — whatever the skips say.
+        let nothingLanded = imported == 0
+        lastError = refusal
+        lastReport = report
+        lastReportIsRefusal = nothingLanded
+        if let refusal { return Outcome(words: refusal, refusing: true) }
+        return report.map { Outcome(words: $0, refusing: nothingLanded, undoEntry: undoEntry) }
     }
 
     /// The drop entry point: file URLs and plain text, the declared types.
     /// Returns whether anything was accepted; the loads complete async and
     /// the report lands on this observable. **All provider loads are
-    /// COLLECTED FIRST, then imported as one batch** (review round 2,
-    /// MINOR — a Finder drag delivers one provider per file, and the
-    /// round-1 per-provider tasks made an N-file drop N gestures: N undo
-    /// entries, N overwritten reports; the compound and the aggregated
-    /// report only exist per `importFiles` CALL, so the door must call it
-    /// once).
-    func handleDrop(_ providers: [NSItemProvider], into destination: Destination) -> Bool {
+    /// COLLECTED FIRST, then imported as one batch**: a drag delivers one
+    /// provider per file or piece of text, and the compound and the one report
+    /// exist per `importGesture` CALL, so the door calls it once, with all of
+    /// them.
+    ///
+    /// `saying` hears the gesture's outcome ONCE, when everything it gave to
+    /// read has landed or been refused. A drop taken whose items gave nothing
+    /// to read refuses rather than say nothing.
+    func handleDrop(
+        _ providers: [NSItemProvider], into destination: Destination,
+        saying: (@MainActor (Outcome) -> Void)? = nil
+    ) -> Bool {
         var urlProviders: [NSItemProvider] = []
         var textProviders: [NSItemProvider] = []
         for provider in providers {
@@ -149,14 +207,17 @@ final class ImportModel {
                     urls.append(url)
                 }
             }
-            if !urls.isEmpty {
-                await importFiles(urls, into: destination)
-            }
+            var words: [String] = []
             for provider in textProviders {
-                if let text = await Self.loadPlainText(provider) {
-                    await importText(text, into: destination)
+                switch await Self.loadPlainText(provider) {
+                case .file(let url): urls.append(url)
+                case .words(let text): words.append(text)
+                case nil: break
                 }
             }
+            let said = await importGesture(files: urls, words: words, into: destination)
+            saying?(said ?? Outcome(
+                words: PlainImportCopy.nothingToImport, refusing: true))
         }
         return true
     }
@@ -201,73 +262,85 @@ final class ImportModel {
         }
     }
 
-    nonisolated private static func loadPlainText(_ provider: NSItemProvider) async -> String? {
+    /// What an item of plain text turns out to be.
+    private enum PlainTextItem: Sendable {
+        case words(String)
+        case file(URL)
+    }
+
+    /// TK(macOS 27.0.1; pin: SidebarImportDropTests.aTextFileDroppedOnTheColumnBecomesANote — pins the consequence)
+    /// **A text FILE arrives here too.** A target that takes plain text beside
+    /// file URLs is handed a `.md` or a `.txt` as its content type, with no
+    /// `public.file-url`, and the item it loads is the file's URL (measured:
+    /// `notes/plans/vx-1361/probes/dropped-file-provider.swift.txt`). It goes
+    /// down the file road, for its name, its extension's check and its one
+    /// batch.
+    nonisolated private static func loadPlainText(_ provider: NSItemProvider) async -> PlainTextItem? {
         await withCheckedContinuation { continuation in
             provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) { item, _ in
-                let text: String? = switch item {
-                case let data as Data: String(data: data, encoding: .utf8)
-                case let string as String: string
-                case let string as NSString: string as String
+                let loaded: PlainTextItem? = switch item {
+                case let data as Data: String(data: data, encoding: .utf8).map(PlainTextItem.words)
+                case let string as String: .words(string)
+                case let string as NSString: .words(string as String)
+                case let url as URL where url.isFileURL: .file(url)
                 default: nil
                 }
-                continuation.resume(returning: text)
+                continuation.resume(returning: loaded)
             }
         }
     }
 
     // MARK: - Internals
 
-    private func run(text: String, title: String?, into destination: Destination) async -> Bool {
-        do {
-            switch destination {
-            case .library:
-                let wing = session.wing.currentID  // 13i-d U5
-                _ = try await session.runner.run { ops in
-                    try ops.importPost(title: title, text: text, wingId: wing)
-                }
-            case .pool(let poolID):
-                _ = try await session.runner.run { ops in
-                    try ops.importBlocks(into: poolID, text: text)
-                }
-            }
-            lastError = nil
-            return true
-        } catch {
-            lastError = Self.describeImportError(error)
-            return false
-        }
-    }
-
-    /// Speaking refusal copy (round 2 — fire-and-speak wants words, not
-    /// enum cases): the two refusals a drop can actually hit get prose;
-    /// anything else falls back to the raw description (diagnosable).
-    nonisolated private static func describeImportError(_ error: any Error) -> String {
-        switch error {
-        case OperationError.emptyImport:
-            return "nothing to import"
-        case OperationError.lockedPost:
-            return "the destination is sealed — unseal it first"
-        default:
-            return String(describing: error)
-        }
-    }
-
-    private func report(imported: Int, skipped: [String], into destination: Destination) {
+    private static func report(imported: Int, skipped: [String], into destination: Destination) -> String? {
         var parts: [String] = []
         if imported > 0 {
             switch destination {
             case .library:
                 parts.append("Imported \(imported) note\(imported == 1 ? "" : "s").")
-            case .pool:
-                parts.append("Added to the pool.")
+            case .pool(_, let name):
+                parts.append(SnippetsCopy.added(to: name ?? SnippetsCopy.pageTitle))
             }
         }
         if !skipped.isEmpty {
             parts.append("Skipped: \(skipped.joined(separator: ", ")).")
         }
-        lastReport = parts.isEmpty ? nil : parts.joined(separator: " ")
-        // J29: nothing arrived, so nothing landed — whatever the skips say.
-        lastReportIsRefusal = imported == 0
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+}
+
+/// **Why a drop did not land, in words** — the drop's own refusals first, then
+/// the Mac's words for any other failure (`OpsRefusalCopy.macPlainWords`), never
+/// the error's own text. The one thing a drop names that can go while it is in
+/// the air is a snippets group, so a missing container is called a group.
+nonisolated enum PlainImportCopy {
+    static let nothingToImport = "nothing to import"
+    /// A piece of dropped text among the skipped, where a file has its name.
+    static let droppedText = "dropped text"
+    static let sealed = "the destination is sealed — unseal it first"
+
+    /// Dropped words that did not land: the whole line.
+    static func refusal(for error: Error) -> String {
+        switch error {
+        case OperationError.emptyImport: nothingToImport
+        case OperationError.lockedPost: sealed
+        case OperationError.containerNotFound:
+            "That group isn't there any more \u{2014} nothing changed."
+        default: OpsRefusalCopy.macPlainWords(for: error)
+        }
+    }
+
+    /// One piece's reason, inside "Skipped: a.md (…)." — a sentence of the
+    /// table's gives up its full stop there.
+    static func skipped(by error: Error) -> String {
+        switch error {
+        case OperationError.emptyImport: return nothingToImport
+        case OperationError.lockedPost: return sealed
+        case OperationError.containerNotFound: return "its group isn't there any more"
+        default:
+            let words = OpsRefusalCopy.macPlainWords(for: error, plain: "couldn't be imported")
+            return words.hasSuffix(".") ? String(words.dropLast()) : words
+        }
     }
 }
 

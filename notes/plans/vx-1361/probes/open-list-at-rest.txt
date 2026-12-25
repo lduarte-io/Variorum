@@ -1,0 +1,228 @@
+VX-1361, the ladder's round 1, throwaway probes kept as text: which view AppKit asks about a drag over the sidebar's Open list
+and its AI section, at rest and with a row in flight, and whether the list's drops may stand only while its own drag is in flight.
+
+Three print-only programs, linked to the app library of a built tree (built from c73df1045). Each window is made deferred and never
+ordered in; no drag begins, no event is posted, the pasteboards are private and the ids synthetic. They print, and exit. build.sh is
+the one in bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b". Drive.swift is VariorumTests/SwiftUIDropDrive.swift.
+
+What they answered (2026-12-24, 18:20 to 18:26, macOS 27.0.1):
+- open: the real SidebarView with three open notes. Eleven targets at rest: the column's, and three a row (its two halves, its own
+  drop) and the end zone's. For a file, for words and for the row's own token AppKit names the row's half, or the end zone, at rest
+  as in flight: a view that takes no hits is asked all the same. The half, the row's own drop and the end zone answer 0 to a file
+  and to words, and the outline stays dark; the column, asked itself at the same points, answers copy and lights.
+- ai: the same column with the real MCPTrailSection under it, three rows. AppKit names each of its six halves for a file held over
+  it; each answers 0, and the outline stays dark.
+- gate: the structs of OpenListDrag.swift, each drop made to stand only while the list's own drag is in flight, in a column of the
+  sidebar's shape. At rest one target (the column's), and it takes a file and words over a row and over the end zone; in flight
+  fourteen, the half in front, the token taken and its slot named. Eight whole drops landed, four of them with the drag's end told
+  BEFORE the drop's action ran, when the half was already out of the window. No row's view was made again (four births for four
+  rows, before and after).
+"windows on screen: 0" after each.
+
+=== open/Main.swift
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import UniformTypeIdentifiers
+import VariorumCore
+@testable import Variorum
+
+@MainActor private struct Host: View {
+    let session: AppSession; let workspace: WorkspaceModel; let stars: StarsModel; let theme: ThemeStore
+    var body: some View {
+        SidebarView(
+            session: session, model: LibraryViewModel(session: session), pool: PoolViewModel(session: session),
+            workspace: workspace, stars: stars,
+            selection: Binding(get: { workspace.selections[workspace.focusedPane] }, set: { if let p = $0 { workspace.select(p) } }),
+            noteBox: nil, bottom: AnyView(Color.clear.frame(height: 64)))
+        .frame(width: 230).environment(theme)
+    }
+}
+
+@main struct P { @MainActor static func main() async throws {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let db = try AppDatabase.inMemory()
+    try await withDependencies {
+        $0.database = db
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let notes = try (1...3).map { try session.operations.createPost(title: "note \($0)").id }
+        let workspace = WorkspaceModel()
+        for n in notes { workspace.visit(.post(n)) }
+        workspace.select(.library)
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 230, height: 700), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: Host(session: session, workspace: workspace, stars: StarsModel(session: session), theme: ThemeStore(session: session)))
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        await SwiftUIDropDrive.turn(1.0)
+        let key = SidebarGeometry.bodyKey(for: workspace)
+        let bar = window.frame.height - hosting.bounds.height
+        print("window \(window.frame.height) host \(hosting.bounds.height) bar \(bar)")
+        guard let list = SidebarGeometry.sectionDraws[key]?[.open], let scroll = list.scroll, let zone = SidebarGeometry.openListEndZones[key],
+              let drag = SidebarGeometry.openListDrags[key], let halves = SidebarGeometry.openListFirstRowHalves[key] else { print("no list"); exit(1) }
+        print("list \(scroll) zone \(zone) halves \(halves)")
+        let pitch = halves.upper.height * 2
+        // global (y down from the window's top? or host?) — print both readings
+        func frame(_ v: NSView) -> String { let f = v.convert(v.bounds, to: nil); return "[y \(Int(window.frame.height - f.maxY))…\(Int(window.frame.height - f.minY)) h \(f.height) x \(Int(f.minX))…\(Int(f.maxX))]" }
+        print("every target:"); for v in SwiftUIDropDrive.targets(in: hosting) { print("  ", frame(v), type(of: v), "hidden", v.isHiddenOrHasHiddenAncestor) }
+        let global: (CGPoint) -> NSPoint = { p in NSPoint(x: p.x, y: window.frame.height - p.y) }
+        func front(_ i: DrivenDraggingInfo) -> NSView? { window.perform(NSSelectorFromString("_findDragTargetFrom:"), with: i)?.takeUnretainedValue() as? NSView }
+        let token = SidebarView.OpenNoteDragToken(noteID: notes[0], listID: drag.listID)
+        let payload = try JSONEncoder().encode(token)
+        let boards: [(String, NSPasteboard)] = [
+            ("token", SwiftUIDropDrive.board("p") { $0.setData(payload, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier)) }),
+            ("file", SwiftUIDropDrive.board("p") { $0.writeObjects([URL(fileURLWithPath: "/tmp/a-page.md") as NSURL]) }),
+            ("words", SwiftUIDropDrive.board("p") { $0.setString("A line.", forType: .string) })]
+        let rowMid = CGPoint(x: scroll.midX, y: scroll.minY + 1.5 * pitch)
+        for flying in [false, true] {
+            if flying { drag.began(notes[0]) } else { drag.ended() }
+            await SwiftUIDropDrive.turn(0.4)
+            print("== in flight \(flying): \(SwiftUIDropDrive.targets(in: hosting).count) targets")
+            for (place, point) in [("row 2 upper", CGPoint(x: rowMid.x, y: rowMid.y - pitch/4)), ("row 2 lower", CGPoint(x: rowMid.x, y: rowMid.y + pitch/4)), ("row 2 middle", rowMid), ("margin beside row 2", CGPoint(x: 4, y: rowMid.y + 3)), ("end zone", CGPoint(x: zone.midX, y: zone.midY)), ("an area row", CGPoint(x: 110, y: scroll.minY - 120))] {
+                for (what, board) in boards {
+                    let at = global(point)
+                    let i = DrivenDraggingInfo(board, in: window, at: at)
+                    let f = front(i)
+                    let under = SwiftUIDropDrive.targets(in: hosting, at: at)
+                    print("  \(what) over \(place): AppKit names \(f.map(frame) ?? "nil"); index \(f.flatMap { v in under.firstIndex { $0 === v } } ?? -1) of \(under.count)")
+                    for v in under {
+                        let op = await SwiftUIDropDrive.hold(i, over: v)
+                        print("       \(frame(v)) answers \(op.rawValue) outline \(SidebarGeometry.importOutlines[key] != nil) line \(SidebarGeometry.openListLines[key] != nil)")
+                        await SwiftUIDropDrive.leave(i, v)
+                    }
+                }
+            }
+        }
+        print("windows on screen: \(NSApp.windows.filter(\.isVisible).count)")
+    }
+    exit(0)
+} }
+
+=== gate/Main.swift
+import AppKit
+import Combine
+import SwiftUI
+import UniformTypeIdentifiers
+import VariorumCore
+@testable import Variorum
+
+@MainActor var births = 0
+struct Birth: View { @State private var id = UUID(); var body: some View { Color.clear.onAppear { births += 1 } } }
+@MainActor final class Lit: ObservableObject { @Published var on = false; var took = 0 }
+
+struct Column: View {
+    let state: OpenListDragState; let ws: WorkspaceModel; @ObservedObject var lit: Lit
+    var body: some View {
+        let shown = ws.openNotes.shown
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("areas").frame(height: 100)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(shown, id: \.self) { id in
+                                    HStack { Text(id); Spacer(); Button("x") {}.buttonStyle(.plain) }
+                                        .background(Birth())
+                                        .padding(.horizontal, 8).frame(height: 30).frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                        .overlay { OpenListRowHalves(state: state, noteID: id, rows: shown, workspace: ws, reach: 12) }
+                                        .onTapGesture {}
+                                        .modifier(ChipDragSource(payload: { state.began(id); return SidebarView.OpenNoteDragToken(noteID: id, listID: state.listID) }) { Text(id) })
+                                        .onDragSessionUpdated { state.dragSessionUpdated($0.phase) }
+                                        .modifier(OpenListRowDrop(state: state, noteID: id, rows: shown, workspace: ws))
+                                        .contextMenu { Button("Close") {} }
+                                        .id(id)
+                                }
+                            }.padding(.horizontal, 12)
+                        }
+                        .frame(maxHeight: 400).fixedSize(horizontal: false, vertical: true)
+                        Color.clear.frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle())
+                            .modifier(OpenListEndZoneDrop(state: state, rows: shown, workspace: ws))
+                    }
+                }
+            }
+            Text("foot").frame(height: 40)
+        }
+        .frame(width: 230, height: 500)
+        .onDrop(of: PlainImportDrop.types, delegate: PlainImportDrop(lit: Binding(get: { lit.on }, set: { lit.on = $0 })) { p in lit.took += p.count; return true })
+    }
+}
+
+@main struct P { @MainActor static func main() async throws {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let state = OpenListDragState(), ws = WorkspaceModel(), lit = Lit()
+    for id in ["a", "b", "c", "d"] { ws.visit(.post(id)) }
+    print("shown", ws.openNotes.shown)
+    let host = NSHostingView(rootView: Column(state: state, ws: ws, lit: lit))
+    let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 230, height: 500), styleMask: [.borderless], backing: .buffered, defer: true)
+    win.isReleasedWhenClosed = false; win.contentView = host
+    host.layoutSubtreeIfNeeded(); await SwiftUIDropDrive.turn(0.5)
+    func name(_ v: NSView) -> String { let f = v.convert(v.bounds, to: nil); return "[y \(Int(500 - f.maxY))…\(Int(500 - f.minY)) x \(Int(f.minX))…\(Int(f.maxX))]" }
+    func front(_ i: DrivenDraggingInfo) -> NSView? { win.perform(NSSelectorFromString("_findDragTargetFrom:"), with: i)?.takeUnretainedValue() as? NSView }
+    func at(_ y: CGFloat) -> NSPoint { NSPoint(x: 115, y: 500 - y) }
+    let tok = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
+    let bytes = try JSONEncoder().encode(tok)
+    let pb = SwiftUIDropDrive.board("g") { $0.setData(bytes, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier)) }
+    let file = SwiftUIDropDrive.board("g") { $0.writeObjects([URL(fileURLWithPath: "/tmp/a-page.md") as NSURL]) }
+    let words = SwiftUIDropDrive.board("g") { $0.setString("hello", forType: .string) }
+    // rows a 100…130, b 130…160, c 160…190, d 190…220; end zone 220…260
+    print("births", births)
+    for flying in [false, true, false] {
+        if flying { state.began("a") } else { state.ended() }
+        await SwiftUIDropDrive.turn(0.3)
+        print("== in flight \(flying); targets \(SwiftUIDropDrive.targets(in: host).count); births \(births)")
+        for (place, y) in [("b upper", 137.0), ("b lower", 152.0), ("end zone", 240.0), ("areas", 50.0)] {
+            for (what, board) in [("token", pb), ("file", file), ("words", words)] {
+                let i = DrivenDraggingInfo(board, in: win, at: at(y)); let f = front(i)
+                let under = SwiftUIDropDrive.targets(in: host, at: at(y))
+                let op = f == nil ? [] : await SwiftUIDropDrive.hold(i, over: f!)
+                print("  \(what) over \(place): \(f.map(name) ?? "nil") first \(f === under.first) of \(under.count) answers \(op.rawValue) target \(String(describing: state.target)) lit \(lit.on)")
+                if let f { await SwiftUIDropDrive.leave(i, f) }
+            }
+        }
+    }
+    func whole(_ label: String, y: CGFloat, dragged: String, endFirst: Bool) async throws {
+        let b = try JSONEncoder().encode(SidebarView.OpenNoteDragToken(noteID: dragged, listID: state.listID))
+        let board = SwiftUIDropDrive.board("g") { $0.setData(b, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier)) }
+        let was = ws.openNotes.shown
+        state.began(dragged); await SwiftUIDropDrive.turn(0.2)
+        let i = DrivenDraggingInfo(board, in: win, at: at(y)); let f = front(i)!
+        let op = await SwiftUIDropDrive.hold(i, over: f)
+        let took = f.prepareForDragOperation(i) && f.performDragOperation(i)
+        f.concludeDragOperation(i)
+        if endFirst { state.dragSessionUpdated(.ended(.copy)); host.layoutSubtreeIfNeeded(); CATransaction.flush(); print("   before the action: \(SwiftUIDropDrive.targets(in: host).count) targets, the half in a window \(f.window != nil)") }
+        var waited = 0.0
+        while ws.openNotes.shown == was, waited < 2 { await SwiftUIDropDrive.turn(0.05); waited += 0.05 }
+        print("== whole drop \(label), session end first \(endFirst): op \(op.rawValue) took \(took) \(was) → \(ws.openNotes.shown) after \(waited) s; dragging \(String(describing: state.dragging)) targets \(SwiftUIDropDrive.targets(in: host).count)")
+        state.ended(); await SwiftUIDropDrive.turn(0.2)
+    }
+    for end in [false, true] {
+        for _ in 0..<3 { try await whole("a row onto the third row's lower half", y: 182, dragged: ws.openNotes.shown[0], endFirst: end) }
+        try await whole("first row into the end zone", y: 240, dragged: ws.openNotes.shown[0], endFirst: end)
+    }
+    let i = DrivenDraggingInfo(file, in: win, at: at(145)); let f = front(i)!
+    _ = await SwiftUIDropDrive.hold(i, over: f); print("file on row b dropped:", await SwiftUIDropDrive.drop(i, on: f), "column took", lit.took, "lit", lit.on)
+    print("births", births, "windows on screen", NSApp.windows.filter(\.isVisible).count)
+    exit(0)
+} }
+
+=== gate/OpenListDrag.swift
+The tree's own file with `import VariorumCore` and `@testable import Variorum` added, and each of its three dropDestinations put
+inside this, on a clear view of its own (behind the row and the end zone, over each half):
+struct Gate<D: View>: View {
+    let state: OpenListDragState; var rows: [String]?; let workspace: WorkspaceModel
+    @ViewBuilder let drop: () -> D
+    var body: some View { if state.dragInFlight(among: rows ?? workspace.openNotes.shown) { drop() } }
+}
+
+=== ai/Main.swift
+open/Main.swift with a FooterSection of the real MCPTrailSection, over an MCPDoor(serverAllowed: false) handed three write
+receipts (MCPTrailTests' rig), and a file held at the middle of every target under the list.

@@ -16,20 +16,22 @@
 //  row at all.
 //
 //  **U2d — the orchestrator's P-U2d-1: F2, the book navigator's road on MAIN's
-//  own per-row API.** No synthetic road reaches a drop in the sidebar, on main
-//  either (the U2c main-build control), so the drop stays on the API her hands
-//  have used, and gains what she asked for:
+//  own per-row API.** The drop stays on the API her hands have used (a slow
+//  driven drag lands there too), and gains what she asked for:
 //
 //  · EACH ROW IS ITS OWN DROP (`OpenListRowDrop`) — a classic Transferable
 //    `dropDestination(for:action:isTargeted:)`, main's own call — and the
 //    TARGETED row names the slot BEFORE it: the line at its top, the landing
 //    there (main's landing). An END ZONE under the rows names the last slot
 //    (`OpenListEndZoneDrop`, the same kind of drop; PROVISIONAL P-U2d-2: it
-//    takes the column's bottom padding too, so it is never absent).
+//    takes the column's bottom padding too, so it is never absent). The drops
+//    stand only while a row of the list is in flight (`OpenListDropInFlight`):
+//    behind the list is the column's import.
 //  · THE OPERATION is main's: the drop accepts by type and the system's copy
 //    applies (the source's default) — no move configuration. The dragged row's
 //    own place (its own row, and the row right after it) draws no line, and a
-//    release there moves nothing, so the image slides back.
+//    release there moves nothing. How the image leaves is AppKit's: it has its
+//    answer before the drop's action runs.
 //  · THE LINE — 2 pt in the ring token, the book navigator's precedent — drawn
 //    as an OVERLAY over the list (above the edge fade, taking no hits), placed
 //    from the targeted row, the list's scroll window, the rows and the pitch,
@@ -40,9 +42,9 @@
 //  · THE SETTLE — the move lands inside an animation on the column's one beat.
 //  · A drop acts only on the list its drag began in (the token carries the
 //    list's id — P-U2-3).
-//  · The source's half (U2b's trace proved it, U2c kept it): the payload is
-//    evaluated when the drag BEGINS, on the main thread, and arms the list's
-//    drag; the drag SESSION's end — wherever the release fell — clears it.
+//  · The source's half: the row's drag SESSION says that it is in flight, at
+//    every word, and its end — wherever the release fell — clears it. Never
+//    the closure that makes the payload, which may not run (`NoteDragToken`).
 //
 //  What a drop does to the scrolling section's FOLLOW state (U1d): nothing
 //  (P-U2-1). A drop is neither one of her acts (it changes no current row) nor
@@ -98,8 +100,11 @@ final class OpenListDragState {
     /// The list's window as last read, whatever is in flight.
     @ObservationIgnored private var latest = SidebarLayout.ScrollWindow.unmeasured
 
-    /// A drag began on `noteID`'s row (`draggable`'s payload runs then — U2b's
-    /// trace proved it: on the main thread, at the drag's start).
+    /// This list's own drop ended its drag, and the drag's session has not told
+    /// its end yet.
+    @ObservationIgnored private var landed = false
+
+    /// `noteID`'s row is dragged (`dragSessionUpdated` hears it).
     ///
     /// Cleared by the drag SESSION's end wherever the release fell
     /// (`dragSessionUpdated`), and by a drop on this list (`ended()`, in
@@ -129,17 +134,34 @@ final class OpenListDragState {
         }
     }
 
-    /// The row's drag SESSION moved on (the source's `onDragSessionUpdated`) —
-    /// its END, wherever the release fell, ends the drag; a session still in
-    /// flight changes nothing.
-    func dragSessionUpdated(_ phase: DragSession.Phase) {
-        guard case .ended = phase else { return }
-        ended()
+    /// TK(macOS 27.0; pin: none)
+    /// `noteID`'s drag SESSION moved on (the source's `onDragSessionUpdated`).
+    /// As it begins, and all through the hold, it says that the row is in
+    /// flight; its END, wherever the release fell, ends that row's drag and no
+    /// other's. A word that comes after this list's own drop starts nothing: it
+    /// would leave the list's drops standing over rows at rest. Nor does a word
+    /// of the hold take the place of another row in flight: a session can have
+    /// words left after its release, and the next row's drag may have begun.
+    func dragSessionUpdated(_ phase: DragSession.Phase, of noteID: String) {
+        switch phase {
+        case .initial:
+            landed = false
+            if dragging != noteID { began(noteID) }
+        case .active:
+            if !landed, dragging == nil { began(noteID) }
+        case .ended:
+            if dragging == noteID { ended() }
+            landed = false
+        default: break
+        }
     }
 
     /// The drag is over — dropped here, or its session ended.
     func ended() {
-        if dragging != nil { dragging = nil }
+        if dragging != nil {
+            dragging = nil
+            landed = true
+        }
         if target != nil { target = nil }
     }
 
@@ -149,7 +171,8 @@ final class OpenListDragState {
     /// delivered after its source row is removed mid-drag (closed in another
     /// window, a sync apply), `dragging` would stay latched — and the halves
     /// with it, eating every row's clicks (R-G's mechanism). A gone row
-    /// stands them down; the row's own drop under them still lands a drop.
+    /// stands them down, and with them every drop of the list's
+    /// (`OpenListDropInFlight`): there is no row left to land.
     func dragInFlight(among rows: [String]) -> Bool {
         dragging.map(rows.contains) ?? false
     }
@@ -174,11 +197,11 @@ enum OpenListDropDoor {
     /// half, the row itself, or the end zone), never by the hover state, against
     /// the rows as they stand: the slot before or after that row, or the last
     /// slot. `land` decides
-    /// on the payload's word (a drop never depends on the drag having been seen
-    /// to begin, nor on the order of the source session's end against the
-    /// drop). The drop ends the drag either way. Returns whether anything moved
-    /// — false (the image slides back) for no payload, a row no longer listed,
-    /// another list's drag, or the dragged row's own place.
+    /// on the payload's word, never on the row this state says is in flight, nor
+    /// on the order of the source session's end against the drop. The drop ends
+    /// the drag either way. Returns whether anything moved
+    /// — false for no payload, a row no longer listed, another list's drag, or
+    /// the dragged row's own place.
     ///
     /// **VX-589:** `displayed` — the rows the list DRAWS (the strip less its
     /// starred notes while "Hide starred notes from Open" is on; nil = the
@@ -238,6 +261,28 @@ enum OpenListDropDoor {
     #endif
 }
 
+/// TK(macOS 27.0.1; pin: none)
+/// **A drop of the list's stands only while the list's own drag is in flight**
+/// (`dragInFlight(among:)`) — a row's halves, the row's own drop under them, the
+/// end zone. AppKit asks only the front drop target under the pointer, and it
+/// asks one that takes no hits: a drop standing at rest refuses a file or words
+/// from another app, and the column's import behind it is never asked
+/// (`notes/plans/vx-1361/probes/open-list-at-rest.txt`).
+///
+/// A drop's action still runs when the drag's end is told first and has taken
+/// its target down.
+private struct OpenListDropInFlight<Drop: View>: View {
+    let state: OpenListDragState
+    /// The rows the list draws (nil = the strip).
+    let rows: [String]?
+    let workspace: WorkspaceModel
+    @ViewBuilder let drop: () -> Drop
+
+    var body: some View {
+        if state.dragInFlight(among: rows ?? workspace.openNotes.shown) { drop() }
+    }
+}
+
 /// **An Open row's own drop** (U2d, P-U2d-1) — main's per-row Transferable
 /// drop: `isTargeted` marks the row as the drag's target (the line at its top),
 /// and the action lands the decoded token in the slot before THIS row, through
@@ -247,7 +292,8 @@ enum OpenListDropDoor {
 /// this modifier, so nearer the pointer) take every drop of this list's own
 /// drag; this drop stays UNDER them as the row's floor — should a half ever not
 /// be offered the drag, the row still takes it exactly as it did before VX-424
-/// (the slot before it), never a dead row.
+/// (the slot before it), never a dead row. It stands BEHIND the row, so that
+/// its coming and going never re-makes the row the drag began on.
 struct OpenListRowDrop: ViewModifier {
     let state: OpenListDragState
     /// The row's note — its name as a target and at the landing.
@@ -257,12 +303,17 @@ struct OpenListRowDrop: ViewModifier {
     let workspace: WorkspaceModel
 
     func body(content: Content) -> some View {
-        content
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: .before(noteID), displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(.before(noteID), targeted)
+        content.background {
+            OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                        OpenListDropDoor.perform(tokens, onto: .before(noteID), displayed: rows, state: state, workspace: workspace)
+                    } isTargeted: { targeted in
+                        state.targeted(.before(noteID), targeted)
+                    }
             }
+        }
     }
 }
 
@@ -275,13 +326,14 @@ struct OpenListRowDrop: ViewModifier {
 /// the row and reach the list's side margins (`reach`), which were dead room.
 ///
 /// **Live only while THIS list's own drag is in flight** —
-/// `state.dragInFlight(among:)`: a drag began here (`state.dragging`, set when
-/// the drag begins, cleared at its session's end or its drop) AND its row is
+/// `state.dragInFlight(among:)`: a drag began here (`state.dragging`, set by
+/// the drag's session, cleared at its end or its drop) AND its row is
 /// still drawn (the VX-439 ladder's m-7 — a row gone mid-drag stands the halves
 /// down even if its session's end never arrives): at rest the halves take no
 /// hits, so every door of the row — the click, the ✕, the right-click, the
-/// title's hover scroll, the drag itself — is exactly as it was; and a drag
-/// that began elsewhere (another window's list, a file) never meets them.
+/// title's hover scroll, the drag itself — is exactly as it was; and their
+/// drops do not stand (`OpenListDropInFlight`), so a drag that began elsewhere
+/// (another window's list, a file) never meets them.
 struct OpenListRowHalves: View {
     let state: OpenListDragState
     let noteID: String
@@ -325,10 +377,16 @@ struct OpenListRowHalves: View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: target, displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(target, targeted)
+            .overlay {
+                OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                            OpenListDropDoor.perform(tokens, onto: target, displayed: rows, state: state, workspace: workspace)
+                        } isTargeted: { targeted in
+                            state.targeted(target, targeted)
+                        }
+                }
             }
     }
 }
@@ -342,12 +400,17 @@ struct OpenListEndZoneDrop: ViewModifier {
     let workspace: WorkspaceModel
 
     func body(content: Content) -> some View {
-        content
-            .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
-                OpenListDropDoor.perform(tokens, onto: .end, displayed: rows, state: state, workspace: workspace)
-            } isTargeted: { targeted in
-                state.targeted(.end, targeted)
+        content.background {
+            OpenListDropInFlight(state: state, rows: rows, workspace: workspace) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .dropDestination(for: SidebarView.OpenNoteDragToken.self) { tokens, _ in
+                        OpenListDropDoor.perform(tokens, onto: .end, displayed: rows, state: state, workspace: workspace)
+                    } isTargeted: { targeted in
+                        state.targeted(.end, targeted)
+                    }
             }
+        }
     }
 }
 

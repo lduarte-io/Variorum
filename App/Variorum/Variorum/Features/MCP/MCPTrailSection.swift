@@ -227,27 +227,28 @@ private struct MCPTrailRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // VX-874 — the slot line where a drop would act (the 2-pt ring line,
         // centred on the row's edge so the two halves of one boundary draw one
-        // line), then the two drop halves, live only while this section's own
-        // drag is in flight (at rest they take no hits — every door above is
-        // the row's exactly as before).
+        // line), then the two drop halves, which STAND only while this
+        // section's own drag is in flight: at rest every door above is the
+        // row's, and the column's import is asked for a file or words, which a
+        // half in front of it would refuse (`OpenListDropInFlight`'s reason).
         .overlay(alignment: .top) { slotLine(.top) }
         .overlay(alignment: .bottom) { slotLine(.bottom) }
-        .overlay { halves }
+        .overlay { if drag.inFlight(in: trail) { halves } }
         // The system drag with the row's own image (the Open list's title chip
-        // stays its own — SurfaceContracts; VX-70 is Parked); the payload, made
-        // when the drag begins, arms the section's drag.
+        // stays its own — SurfaceContracts; VX-70 is Parked); the drag's session
+        // says that this row is in flight.
         .draggable(beginDrag())
-        .onDragSessionUpdated { session in drag.dragSessionUpdated(session.phase) }
+        .onDragSessionUpdated { session in drag.dragSessionUpdated(session.phase, of: entry.id) }
         .contextMenu {
             Button(CapabilityRegistry.capability(.mcpDismissTrailEntry).verb) { door.dismissTrailEntry(entry.id) }
             Button(CapabilityRegistry.capability(.mcpClearTrail).verb) { door.clearTrail() }
         }
     }
 
-    /// The payload — evaluated when the drag BEGINS (the Open list's trace).
+    /// The payload. It says nothing of what is in flight: SwiftUI may keep it
+    /// for the row's next drag (`NoteDragToken`).
     private func beginDrag() -> MCPTrailDragToken {
-        drag.began(entry.id)
-        return MCPTrailDragToken(entryID: entry.id.uuidString, listID: drag.listID)
+        MCPTrailDragToken(entryID: entry.id.uuidString, listID: drag.listID)
     }
 
     @ViewBuilder
@@ -269,7 +270,6 @@ private struct MCPTrailRow: View {
             half(.before(entry.id))
             half(.after(entry.id))
         }
-        .allowsHitTesting(drag.inFlight(in: trail))
         .accessibilityHidden(true)
     }
 
@@ -312,6 +312,9 @@ final class MCPTrailDragState {
     private(set) var dragging: UUID?
     /// The half the drag targets now; nil while it is over none.
     private(set) var target: MCPTrail.Slot?
+    /// This section's own drop ended its drag, and the drag's session has not
+    /// told its end yet.
+    @ObservationIgnored private var landed = false
 
     func began(_ id: UUID) {
         dragging = id
@@ -328,14 +331,30 @@ final class MCPTrailDragState {
         }
     }
 
-    /// The drag SESSION's end, wherever the release fell, ends the drag.
-    func dragSessionUpdated(_ phase: DragSession.Phase) {
-        guard case .ended = phase else { return }
-        ended()
+    /// TK(macOS 27.0; pin: none)
+    /// The drag SESSION of row `id` moved on, heard as the Open list hears its
+    /// own (`OpenListDragState.dragSessionUpdated`, whose doc has the reasons):
+    /// its words say the row is in flight, its end, wherever the release fell,
+    /// ends that row's drag, and a word after the drop starts nothing.
+    func dragSessionUpdated(_ phase: DragSession.Phase, of id: UUID) {
+        switch phase {
+        case .initial:
+            landed = false
+            if dragging != id { began(id) }
+        case .active:
+            if !landed, dragging == nil { began(id) }
+        case .ended:
+            if dragging == id { ended() }
+            landed = false
+        default: break
+        }
     }
 
     func ended() {
-        if dragging != nil { dragging = nil }
+        if dragging != nil {
+            dragging = nil
+            landed = true
+        }
         if target != nil { target = nil }
     }
 
@@ -366,7 +385,7 @@ enum MCPTrailDropDoor {
 
     /// The release on `slot`: acts only on THIS section's drag (its list id)
     /// and only where the drop would act; the drag ends either way. Returns
-    /// whether anything moved (false: the image slides back).
+    /// whether anything moved; how the dragged image leaves is AppKit's.
     @discardableResult
     static func perform(
         _ tokens: [MCPTrailDragToken], onto slot: MCPTrail.Slot, drag: MCPTrailDragState, door: MCPDoor,

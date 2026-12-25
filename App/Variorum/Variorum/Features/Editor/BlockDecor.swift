@@ -636,6 +636,9 @@ final class BlockDecorOverlayController {
     private let onOpenComments: ((String) -> Void)?
     /// The drop door: (fromEntry, toBoundary). nil = no handles at all.
     private let onMoveBlock: ((Int, Int) -> Void)?
+    /// Whether the note takes a new order at all: a sealed one refuses every
+    /// drop, in words, so no bar stands on it.
+    private let takesMoves: () -> Bool
 
     private var seamViews: [SeamLineView] = []
     private var calloutViews: [DecorRectView] = []
@@ -655,7 +658,8 @@ final class BlockDecorOverlayController {
             onOpenComments: { [weak model] blockID in model?.openComments(blockID: blockID) },
             onMoveBlock: { [weak model] from, to in
                 Task { await model?.moveBlock(fromEntry: from, toBoundary: to) }
-            })
+            },
+            takesMoves: { [weak model] in model?.header?.locked != true })
         model.decorSink = { [weak self] state in self?.render(state) }
         // 18l-c U8 (a): the mode switch's arrival flash draws in THIS layer —
         // a decoration below the text like every other (never a rendering
@@ -675,11 +679,13 @@ final class BlockDecorOverlayController {
     init(
         textView: NSTextView,
         onOpenComments: ((String) -> Void)?,
-        onMoveBlock: ((Int, Int) -> Void)?
+        onMoveBlock: ((Int, Int) -> Void)?,
+        takesMoves: @escaping () -> Bool = { true }
     ) {
         self.textView = textView
         self.onOpenComments = onOpenComments
         self.onMoveBlock = onMoveBlock
+        self.takesMoves = takesMoves
         // 13b 4D (S4-19): hover tracking exists only where a DOOR does —
         // the read tier (nil doors) never tracks or reveals. 13e E7 had
         // widened this to "a drop door OR a comments door" for the margin's
@@ -1025,8 +1031,11 @@ final class BlockDecorOverlayController {
         // - seams OFF + the hover setting ON (default): the HOVERED
         //   block's handle reveals, in the stronger muted ink (the S4-1
         //   faint-invisibility finding); setting OFF = the fully clean
-        //   surface. A drag in flight keeps its handle alive regardless —
-        //   removing the view mid-drag would sever the event stream.
+        //   surface. A drag in flight keeps its block's handle here, while
+        //   that block is among the frames.
+        // Nothing else keeps a handle that is in hand, and one taken down never
+        // hears its release: with seams ON the pool drops its LAST views when
+        // fewer blocks show, and the one in hand may be one of them.
         let frames: [BlockDecor.Frame]
         if onMoveBlock == nil {
             frames = []
@@ -1185,11 +1194,25 @@ final class BlockDecorOverlayController {
         dragEntryIndex = entryIndex
     }
 
-    private func dragMoved(to point: CGPoint) {
-        guard dragEntryIndex != nil, let textView,
+    /// Where a release at `point` would land the dragged block — nil where it
+    /// would move nothing: its own slot, from the middle of the block above to
+    /// the middle of the block below (`ReorderDropRule`). The bar and the drop
+    /// both ask this, so no bar stands where the drop changes nothing.
+    private func landing(at point: CGPoint) -> (index: Int, barY: CGFloat)? {
+        guard let dragEntryIndex,
               let boundary = BlockDecor.dropBoundary(
-                at: point.y, frames: state.frames, entryCount: state.entryCount)
-        else { return }
+                at: point.y, frames: state.frames, entryCount: state.entryCount),
+              ReorderDropRule.moves(
+                from: dragEntryIndex, toBoundary: boundary.index, of: state.entryCount)
+        else { return nil }
+        return boundary
+    }
+
+    private func dragMoved(to point: CGPoint) {
+        guard let textView, takesMoves(), let boundary = landing(at: point) else {
+            removeInsertionBar()
+            return
+        }
         let bar = insertionBar ?? {
             let bar = DecorRectView()
             insertionBar = bar
@@ -1204,14 +1227,16 @@ final class BlockDecorOverlayController {
     }
 
     private func dragEnded(at point: CGPoint) {
+        removeInsertionBar()
+        guard let from = dragEntryIndex else { return }
+        let boundary = landing(at: point)
+        dragEntryIndex = nil
+        if let boundary { onMoveBlock?(from, boundary.index) }
+    }
+
+    private func removeInsertionBar() {
         insertionBar?.removeFromSuperview()
         insertionBar = nil
-        guard let from = dragEntryIndex else { return }
-        dragEntryIndex = nil
-        guard let boundary = BlockDecor.dropBoundary(
-            at: point.y, frames: state.frames, entryCount: state.entryCount)
-        else { return }
-        onMoveBlock?(from, boundary.index)
     }
 }
 

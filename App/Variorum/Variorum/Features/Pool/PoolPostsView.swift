@@ -542,7 +542,7 @@ struct PoolPostsView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { onOpen(.post(item.postID)) }
-        .draggable(item.postID)
+        .draggable(NoteDragToken(noteID: item.postID)).saysNoteInFlight(item.postID)
         #if DEBUG
         .modifier(PoolTuckRowRecord(postID: item.postID, tucked: tucked))
         #endif

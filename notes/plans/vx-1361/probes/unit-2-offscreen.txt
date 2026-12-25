@@ -1,0 +1,147 @@
+VX-1361, unit 2 of walk 2's finding, a throwaway probe kept as text: the pins' own bodies, read off screen before the fix, on the fix
+and on the mended fix, and the suites' other bodies.
+
+It orders no window in, posts no event and starts no drag; its stores are in memory and its pasteboards private. It is not a test run.
+The pins' text is taken from the test files with every expectation turned into a counted line. The built library was the tree of
+2942d00bc, which has none of unit 2, so the changed product pieces (the Open list's drag file, the AI section's drag state and door, the
+Bookcase model's one extension) are compiled into the program itself, where they stand in front of the library's. build.sh is the one in
+bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b" and its warnings kept in a file.
+
+  python3 gen.py states old 1350081cc 1350081cc     the pins' commit
+  python3 gen.py states fix 6b2ed4195 work          the fix, with the pins' late words (3c319da88)
+  python3 gen.py states mend work work              the mended fix
+  python3 gen.py built whole - work                 everything from the built library, the mounted bodies too
+  build.sh <name>, then probe-<name> [part of a test's name ...]
+
+What it answered (2026-12-25, macOS 27.0.1):
+- 03:28, old: 87 tests of ten suites; the six new pins RED by 23 issues (4, 3, 4, 3, 7, 2), the other 81 green; 1,932 asked.
+- 03:28, fix: the six and two neighbours; both aDropEndsItsOwnDragAndNeverTheNext RED by 1 issue, "late words do not end …", the rest green.
+- 03:29, mend: 87 of 87, 1,933 asked, 0 issues.
+- 03:39, whole, on the library built from f59e7d79b: 104 tests of twelve suites, 114 readings with their cases, 2,315 asked, 0 issues.
+  Two bodies post clicks and are left out: atRestTheHalvesTakeNoClickSoTheRowsDoorsAct, aDragWhoseRowWentAwayLeavesTheRowsDoorsActing.
+- 03:39, old again with the late words (states oldw 1350081cc work): the same 23 issues, the two pins at 3 each.
+"windows on screen 0" at the end of each. No preference file was left.
+
+=== gen.py
+# gen.py states|built <out> <product commit|-> <tests commit|work>
+#   states: the changed product pieces of <product commit> are compiled into the program (the built library lacks them);
+#           no body that mounts the real column
+#   built:  everything from the built library, the mounted bodies too (no window is ordered in)
+# The pins' text is taken from the test files, every expectation turned into a counted line.
+import re,sys,os,subprocess
+R='<repo>/'
+T='App/Variorum/VariorumTests/'; P='App/Variorum/Variorum/'
+D='<scratch>/'
+mode,out,prod,tests=sys.argv[1:5]
+O=D+out+'/'; os.makedirs(O,exist_ok=True)
+def at(commit,path):
+    if commit=='work': return open(R+path).read()
+    return subprocess.run(['git','-C',R,'show',commit+':'+path],check=True,capture_output=True,text=True).stdout
+# the tree the source walks and the source pins read
+def tree(commit):
+    if commit in('work','-'): return R+T
+    e=D+'tree-'+commit+'/'
+    if not os.path.isdir(e):
+        os.makedirs(e)
+        a=subprocess.run(['git','-C',R,'archive',commit,'App/Variorum/Variorum','App/Variorum/Shared','App/Variorum/VariorumTests'],check=True,capture_output=True).stdout
+        subprocess.run(['tar','-x','-C',e],input=a,check=True)
+    return e+T
+SRC=tree(prod if mode=='states' else 'work')
+NEEDS_EVENTS={'atRestTheHalvesTakeNoClickSoTheRowsDoorsAct','aDragWhoseRowWentAwayLeavesTheRowsDoorsActing'}
+calls=[]
+def suite_calls(s,only=None):
+    for m in re.finditer(r'^(?:private )?(?:struct|enum) (\w+Tests)\b[^\n]*\{\n(.*?)^\}\n',s,re.S|re.M):
+        name,body=m.groups()
+        if only and name not in only: continue
+        for t in re.finditer(r'^    @Test(?:\(arguments: (.*?)\))?\s+func (\w+)\((.*?)\)([^\n{]*)\{',body,re.M):
+            args,fn,params,eff=t.groups()
+            if fn in NEEDS_EVENTS: calls.append((name,fn,None,None,'skip')); continue
+            if args:
+                if re.match(r'^\w+\.allCases$',args): args=name+'.'+args
+                first=params.split(':')[0].split()
+                label='' if first[0]=='_' else first[0]+': '
+                calls.append((name,fn,args,label,eff))
+            else: calls.append((name,fn,None,None,eff))
+def strip_suites(s):
+    o=[];i=0
+    for m in re.finditer(r'^@Suite\(',s,re.M):
+        d=1;j=m.end();q=False
+        while d:
+            c=s[j]
+            if c=='"' and s[j-1]!='\\': q=not q
+            if not q: d+= (c=='(')-(c==')')
+            j+=1
+        o.append(s[i:m.start()]); i=j+1
+    return ''.join(o)+s[i:]
+def plain(s,name):
+    s=s.replace('import Testing\n','')
+    s=strip_suites(s)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M).replace('    @Test func','    func')
+    s=s.replace(', CustomTestStringConvertible','')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(').replace('Issue.record(','note(')
+    s=s.replace('#filePath','"'+SRC+name+'"')
+    s=re.sub(r'^ *window\.(?:orderFront|orderOut|makeKeyAndOrderFront)\(nil\)\n','',s,flags=re.M)
+    s=re.sub(r'^ *window\.orderFrontRegardless\(\)\n','',s,flags=re.M).replace('window.orderOut(nil); ','')
+    s=s.replace('defer: false)','defer: true)')
+    code='\n'.join('' if l.strip().startswith('//') else l.split('  // ')[0] for l in s.split('\n'))
+    left=re.findall(r'.*(?:orderFront|orderOut|makeKey|#expect|#require|@Test|@Suite|import Testing).*',code)
+    assert not left,left
+    return s
+def put(n,s): open(O+n,'w').write(s)
+def cut(s,a,b=None):
+    i=s.index(a); return s[i:s.index(b,i)] if b else s[i:s.index('\n}\n',i)+3]
+for f in os.listdir(O):
+    if f.endswith('.swift'): os.remove(O+f)
+
+# (a) the Open list
+s=at(tests,T+'OpenListDragTests.swift')
+if mode=='states': s=s[:s.index('// MARK: - The mounted pins')]
+suite_calls(s); put('Open.swift',plain(s,'OpenListDragTests.swift'))
+# (b) the AI section
+s=at(tests,T+'MCPTrailTests.swift'); suite_calls(s); put('Trail.swift',plain(s,'MCPTrailTests.swift'))
+# (c) the Bookcase
+s=at(tests,T+'BookcaseDragFaceTests.swift'); suite_calls(s); put('Shelf.swift',plain(s,'BookcaseDragFaceTests.swift'))
+# the source walks
+s=at(tests,T+'DragPayloadTests.swift'); s=s[:s.index('    /// The pasteboard a drag of `payload` offers')]+'}\n'
+suite_calls(s); put('Walk.swift',plain(s,'DragPayloadTests.swift'))
+if mode=='built':
+    s=at(tests,T+'SidebarImportDropTests.swift'); suite_calls(s); put('Column.swift',plain(s,'SidebarImportDropTests.swift'))
+    put('Drive.swift',at(tests,T+'SwiftUIDropDrive.swift'))
+else:
+    s=at(prod,P+'Features/Library/OpenListDrag.swift')
+    put('ProductOpen.swift',s.replace('import SwiftUI\n','import SwiftUI\n@testable import Variorum\nimport VariorumCore\n',1))
+    s=at(prod,P+'Features/MCP/MCPTrailSection.swift')
+    put('ProductTrail.swift','import SwiftUI\nimport VariorumCore\nimport VariorumMCP\n@testable import Variorum\n'
+        +'@MainActor\n@Observable\n'+cut(s,'final class MCPTrailDragState {')+'\n@MainActor\n'+cut(s,'enum MCPTrailDropDoor {'))
+    s=at(prod,P+'Features/Shelf/BookcaseStrip.swift')
+    put('ProductShelf.swift','import SwiftUI\n@testable import Variorum\n'+cut(s,'extension ShelfViewModel {'))
+seed=at(tests,T+'EditorTestSupport.swift')
+put('Seed.swift',cut(seed,'struct SeededGenerator'))
+put('Common.swift','''import AppKit
+import Foundation
+struct Missing: Error { let what: String }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var asked = 0
+func note(_ s: String, line: Int = #line) { bad += 1; print("   NO  \\(line) " + s.prefix(400)) }
+func check(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) { asked += 1; if !ok { note(s(), line: line) } }
+func need(_ ok: Bool, _ s: @autoclosure () -> String = "", line: Int = #line) throws { asked += 1; if !ok { throw Missing(what: "\\(line) " + s()) } }
+func need<T>(_ value: T?, _ s: @autoclosure () -> String = "", line: Int = #line) throws -> T { asked += 1; guard let value else { throw Missing(what: "\\(line) " + s()) }; return value }
+let wanted = Set(CommandLine.arguments.dropFirst())
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    if !wanted.isEmpty, !wanted.contains(where: { name.contains($0) }) { return }
+    let (was, had) = (bad, asked)
+    do { try await body() } catch { note("stopped: \\(String(describing: error).prefix(300))") }
+    print((bad == was ? "ok   " : "RED \\(bad - was) ") + name + " (\\(asked - had) asked)")
+}
+''')
+lines=[]
+for n,f,a,l,e in calls:
+    if e=='skip': lines.append(f'    print("skip {n}.{f}")\n'); continue
+    k=('try ' if 'throws' in e else '')+('await ' if 'async' in e else '')
+    if a: lines.append(f'    for p in {a} {{ await run("{n}.{f}(\\(p))") {{ {k}{n}().{f}({l}p) }} }}\n')
+    else: lines.append(f'    await run("{n}.{f}") {{ {k}{n}().{f}() }}\n')
+put('Main.swift','import AppKit\n@main struct P { @MainActor static func main() async {\n    setvbuf(stdout, nil, _IOLBF, 0)\n'
+  '    NSApplication.shared.setActivationPolicy(.prohibited)\n'+''.join(lines)
+  +'    print("== '+out+': \\(bad) not as asked, \\(asked) asked, windows on screen \\(NSApp.windows.filter(\\.isVisible).count)")\n    exit(0)\n} }\n')
+from collections import Counter
+print(out,dict(Counter(c[0] for c in calls)),len(calls))

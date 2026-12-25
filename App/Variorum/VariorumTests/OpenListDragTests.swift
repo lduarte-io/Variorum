@@ -14,10 +14,10 @@
 //  row at all.
 //
 //  **U2d — the orchestrator's P-U2d-1: F2, the book navigator's road on MAIN's
-//  own per-row API.** No synthetic road reaches a drop in the sidebar, on main
-//  too (the U2c main-build control), so the drop stays on the API her hands
-//  have used — each Open row a classic `dropDestination(for:action:isTargeted:)`
-//  — and gains what she asked for: the TARGETED row draws the 2-pt line at its
+//  own per-row API.** The drop stays on the API her hands have used (a slow
+//  driven drag lands there too) — each Open row a classic
+//  `dropDestination(for:action:isTargeted:)` —
+//  and gains what she asked for: the TARGETED row draws the 2-pt line at its
 //  top and the drop lands before it (main's own landing) with the settle; the
 //  end zone takes the last slot; the dragged row's own place (its own row and
 //  the row right after it) draws no line and moves nothing. The half-row
@@ -42,7 +42,7 @@
 //  clears the drag (R-Z), the action lands before the targeted row with the
 //  settle (R-X); and P-U2d-2's end zone, which takes the column's bottom padding
 //  so it is never absent — R-Q. Delivery itself — that AppKit offers a real drag
-//  to the rows — has no headless pin and no synthetic road: her hand proves it.
+//  to the rows — has no headless pin: a hand shows it, or a slow driven drag.
 //
 //  **VX-424 (the VX-439 run, A-439-15) — the HALF ROW, back on main's road.** Her
 //  report: the drag "lifts a card … and the drop does nothing", down AND up. The
@@ -72,10 +72,12 @@
 //
 
 import AppKit
+import CoreTransferable
 import Dependencies
 import Foundation
 import SwiftUI
 import Testing
+import UniformTypeIdentifiers
 import VariorumCore
 @testable import Variorum
 
@@ -128,7 +130,7 @@ struct OpenListDropRuleTests {
     /// **VX-424 — DOWN BY ONE — RED ON OLD (R-H).** Her "nothing reorders":
     /// row a released on the LOWER half of the row right below it (b) lands
     /// just below b — the one move the old rule could never make (b named a's
-    /// own lower gap, so the chip slid back) — for every row of every list.
+    /// own lower gap, so nothing moved) — for every row of every list.
     @Test func aDownByOneDropLands() {
         #expect(dropping("a", onto: .after(1), in: rows) == ["b", "a", "c", "d"], "a below b")
         #expect(dropping("c", onto: .after(3), in: rows) == ["a", "b", "d", "c"], "c below d — the last slot")
@@ -175,7 +177,7 @@ struct OpenListDropRuleTests {
     /// when it is already last — nothing moves.
     ///
     /// **VX-424 — edited in place** (was `everyDropLandsBeforeTheTargetedRow`).
-    @Test func everyDropLandsOnTheSideOfTheRowItsHalfNames() {
+    @Test func everyDropLandsOnTheSideOfTheRowItsHalfNames() throws {
         for count in 1...6 {
             let ids = (0..<count).map { "r\($0)" }
             for (from, dragged) in ids.enumerated() {
@@ -185,7 +187,9 @@ struct OpenListDropRuleTests {
                     if row == from || row == from + 1 {
                         #expect(above == ids, "\(dragged) onto \(target)'s upper half (its own place, \(count) rows): nothing moves")
                     } else {
-                        #expect(above.firstIndex(of: dragged)! == above.firstIndex(of: target)! - 1,
+                        let (landed, onto) = (try #require(above.firstIndex(of: dragged)),
+                                              try #require(above.firstIndex(of: target)))
+                        #expect(landed == onto - 1,
                                 "\(dragged) onto \(target)'s upper half (\(count) rows) lands right before it: \(above)")
                     }
                     let below = dropping(dragged, onto: .after(row), in: ids)
@@ -193,7 +197,9 @@ struct OpenListDropRuleTests {
                     if row == from || row == from - 1 {
                         #expect(below == ids, "\(dragged) onto \(target)'s lower half (its own place, \(count) rows): nothing moves")
                     } else {
-                        #expect(below.firstIndex(of: dragged)! == below.firstIndex(of: target)! + 1,
+                        let (landed, onto) = (try #require(below.firstIndex(of: dragged)),
+                                              try #require(below.firstIndex(of: target)))
+                        #expect(landed == onto + 1,
                                 "\(dragged) onto \(target)'s lower half (\(count) rows) lands right after it: \(below)")
                     }
                 }
@@ -503,8 +509,7 @@ struct OpenListDropDoorTests {
 
     /// §12's false-offer rule at the door: on the dragged row's own place —
     /// its own row, and the row right after it — no line is drawn and the
-    /// release moves nothing (the image slides back). RED ON OLD (R-X), the
-    /// row-after half.
+    /// release moves nothing. RED ON OLD (R-X), the row-after half.
     ///
     /// **U2d (P-U2d-1) — edited in place:** the own place is two targets now.
     /// **VX-424 — edited in place:** …and four halves: b's own two, c's upper,
@@ -615,8 +620,8 @@ struct OpenListDropDoorTests {
         #expect(workspace.openNotes.ids == ["b", "c", "d", "a"])
     }
 
-    /// A release with no payload, or on the dragged row's own place, refuses
-    /// (the image slides back) — and either way the drag is over.
+    /// A release with no payload, or on the dragged row's own place, refuses —
+    /// and either way the drag is over.
     ///
     /// **U2d (P-U2d-1) — edited in place:** the releases name their rows.
     @Test func aReleaseThatOffersNothingRefuses() {
@@ -749,9 +754,9 @@ struct OpenListDropDoorTests {
         state.began("a")
         state.targeted(.before("c"), true)
         #expect(state.lineTop(rows: ids, rowHeight: 30) == 59, "a's drag with c targeted")
-        state.dragSessionUpdated(.active)
+        state.dragSessionUpdated(.active, of: "a")
         #expect(state.dragging == "a", "a session in flight keeps its drag")
-        state.dragSessionUpdated(.ended(.cancel))
+        state.dragSessionUpdated(.ended(.cancel), of: "a")
         #expect(state.dragging == nil && state.target == nil, "the session ended: the drag is over")
         // A foreign drag (another window's list) targeting a row after the
         // cancel: no line.
@@ -760,8 +765,65 @@ struct OpenListDropDoorTests {
         state.targeted(.before("d"), false)
         // A landed drop's session end clears it too.
         state.began("b")
-        state.dragSessionUpdated(.ended(.copy))
+        state.dragSessionUpdated(.ended(.copy), of: "b")
         #expect(state.dragging == nil)
+    }
+
+    /// **RED ON OLD** (only the closure that makes the payload said a row was
+    /// in flight, and SwiftUI may not run it again for a row's next drag
+    /// (`NoteDragToken`): then none of the list's drops stood, so there was no
+    /// line and nowhere to land). A row's drag ends; the same row's session
+    /// speaks again and no payload is made. By either of its words the drops
+    /// stand and the line shows where the drop would land, a later word moves
+    /// neither, and the end takes both down.
+    @Test func aRowDraggedAgainIsInFlightByItsSessionAlone() {
+        let ids = ["a", "b", "c", "d"]
+        let state = OpenListDragState()
+        state.read(reading())
+        state.began("a")
+        state.dragSessionUpdated(.ended(.cancel), of: "a")
+        for word in [DragSession.Phase.initial, .active] {
+            #expect(!state.dragInFlight(among: ids), "before \(word): no row is in flight")
+            state.dragSessionUpdated(word, of: "a")
+            #expect(state.dragInFlight(among: ids), "\(word): a is dragged again, and the drops stand")
+            state.targeted(.before("c"), true)
+            state.dragSessionUpdated(.active, of: "a")
+            #expect(state.lineTop(rows: ids, rowHeight: 30) == 59, "\(word): the line at c's top")
+            state.dragSessionUpdated(.ended(.cancel), of: "a")
+            #expect(state.dragging == nil && state.target == nil, "\(word): the drag is over")
+        }
+    }
+
+    /// **RED ON OLD, but for the word after the drop** (the old state heard no
+    /// word but the end, and took any row's end for its own drag's). A drop ends
+    /// its drag before the session has said its last word: a word after it
+    /// starts nothing, or the drops would stand over a list at rest. The next
+    /// drag of the same row is heard, whichever of the two ended the last one
+    /// first; and another row's is, though the last one's session has words left:
+    /// they neither take its place nor end it.
+    @Test func aDropEndsItsOwnDragAndNeverTheNext() {
+        let ids = ["a", "b", "c", "d"]
+        let workspace = workspace(ids)
+        let state = OpenListDragState()
+        let token = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
+        state.began("a")
+        #expect(OpenListDropDoor.perform([token], onto: .before("c"), state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.active, of: "a")
+        #expect(state.dragging == nil, "a word after the drop starts nothing")
+        state.dragSessionUpdated(.ended(.copy), of: "a")
+
+        state.dragSessionUpdated(.active, of: "a")
+        #expect(state.dragging == "a", "the next drag of the same row is heard")
+        state.dragSessionUpdated(.ended(.copy), of: "a")     // the end told first…
+        #expect(OpenListDropDoor.perform([token], onto: .end, state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.active, of: "a")           // …and the row dragged once more
+        #expect(state.dragging == "a", "the drop came after the end: the next drag is heard the same")
+
+        #expect(OpenListDropDoor.perform([token], onto: .before("b"), state: state, workspace: workspace, animation: nil))
+        state.dragSessionUpdated(.initial, of: "b")          // b's drag begins before a's session has ended…
+        state.dragSessionUpdated(.active, of: "a")           // …and a's says two words more
+        state.dragSessionUpdated(.ended(.copy), of: "a")
+        #expect(state.dragging == "b", "a's late words do not end b's drag")
     }
 
     /// The source's session end and the drop's action may arrive in either
@@ -777,7 +839,7 @@ struct OpenListDropDoorTests {
         state.read(reading())
         state.began("a")
         state.targeted(.before("c"), true)               // the line at c's top
-        state.dragSessionUpdated(.ended(.copy))       // the source's end FIRST
+        state.dragSessionUpdated(.ended(.copy), of: "a")  // the source's end FIRST
         let token = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
         #expect(OpenListDropDoor.perform([token], onto: .before("c"), state: state, workspace: workspace,
                                          animation: nil))  // …then the drop on c
@@ -884,8 +946,8 @@ struct OpenListDragFaceTests {
     /// Transferable `dropDestination(for:action:isTargeted:)` named by its
     /// note, the end zone a drop of the same kind, each landing through the
     /// door with its settle (no animation argument — the door's default). The
-    /// source keeps its half: the payload's evaluation arms the drag and the
-    /// drag session's end clears it. And none of what P-U2d-1 dropped remains
+    /// source keeps its half: the drag's session says which row is in flight, and
+    /// its end clears it. And none of what P-U2d-1 dropped remains
     /// on the list — the macOS 26 session form, the move configuration, a
     /// legacy drop, U2b's instrument.
     @Test func eachRowIsATargetedDropOnMainsRoadAndNoSessionFormRemains() throws {
@@ -903,9 +965,9 @@ struct OpenListDragFaceTests {
 
         #expect(row.contains(".modifier(OpenListRowDrop(state: openListDrag, noteID: noteID"),
                 "each Open row is its own drop, named by its note")
-        #expect(row.contains("openListDrag.began(noteID)"), "the payload's evaluation arms the drag")
-        #expect(row.contains(".onDragSessionUpdated {") && row.contains("openListDrag.dragSessionUpdated("),
-                "the source's drag session reaches the list's state (its end clears the drag)")
+        #expect(row.contains(".onDragSessionUpdated {")
+                && row.contains("openListDrag.dragSessionUpdated(session.phase, of: noteID)"),
+                "the source's drag session reaches the list's state, with the row's own note")
         #expect(endZone.contains(".modifier(OpenListEndZoneDrop("), "the end zone is a per-zone drop")
         // VX-424 — edited in place: the row's own drop names `.before(noteID)`
         // (the same slot `.row(noteID)` named — it stays as the row's floor
@@ -960,7 +1022,9 @@ struct OpenListDragFaceTests {
         #expect(helper.contains("reach: Self.scrollingSectionMargin"), "the halves reach the list's side margins")
         #expect(halves.contains("half(.before(noteID))") && halves.contains("half(.after(noteID))"),
                 "an upper half before the row, a lower half after it")
-        #expect(halves.range(of: "half(.before(noteID))")!.lowerBound < halves.range(of: "half(.after(noteID))")!.lowerBound,
+        let (upper, lower) = (try #require(halves.range(of: "half(.before(noteID))")),
+                              try #require(halves.range(of: "half(.after(noteID))")))
+        #expect(upper.lowerBound < lower.lowerBound,
                 "the upper half first")
         #expect(halves.contains("VStack(spacing: 0) {"), "the two halves stack with no gap between them")
         #expect(halves.contains(".dropDestination(for: SidebarView.OpenNoteDragToken.self) {")
@@ -1041,11 +1105,7 @@ private final class DragColumn {
     /// oracle's) and its window frame (AppKit's) name the same rectangle.)
     func click(at point: CGPoint) async {
         window.makeKeyAndOrderFront(nil)
-        guard let scroll = listScrollView(), let global = list?.scroll else { return }
-        let anchor = scroll.convert(scroll.bounds, to: nil)  // window space, y up
-        let inWindow = NSPoint(
-            x: anchor.minX + (point.x - global.minX),
-            y: anchor.maxY - (point.y - global.minY))
+        guard let inWindow = windowPoint(point) else { return }
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             if let event = NSEvent.mouseEvent(
                 with: type, location: inWindow, modifierFlags: [],
@@ -1057,6 +1117,14 @@ private final class DragColumn {
             pump(0.03)
         }
         await settle(minimum: 0.2)
+    }
+
+    /// A point in SwiftUI's global space, in the window's: anchored on the
+    /// list's own AppKit scroll view (`click(at:)` says why).
+    func windowPoint(_ point: CGPoint) -> NSPoint? {
+        guard let scroll = listScrollView(), let global = list?.scroll else { return nil }
+        let anchor = scroll.convert(scroll.bounds, to: nil)  // window space, y up
+        return NSPoint(x: anchor.minX + (point.x - global.minX), y: anchor.maxY - (point.y - global.minY))
     }
 
     /// The pitch the list draws at NOW (its content over its rows).
@@ -1294,6 +1362,82 @@ struct OpenListDragMountTests {
             #expect((column.list?.window?.offset ?? -1) < 0.5,
                     "still at its top: \(String(describing: column.list?.window))")
             #expect(column.workspace.openNotes.shown.last == column.notes[3])
+        }
+    }
+
+    /// **A guard: a row dropped on another row's half lands, from AppKit's own
+    /// destination steps to the list's new order** (`SwiftUIDropDrive`, which
+    /// says what that does not show: that the system offers a real drag to the
+    /// row). The FRONT target under the pointer is the half — the one AppKit
+    /// names — it takes the row's token, the line lights in its gap, and the
+    /// release moves the row there.
+    @Test func aRowReleasedOnAnotherRowsHalfLandsThroughAppKitsSteps() async throws {
+        try await withColumn(height: 900, openNotes: 4, startOn: nil) { column in
+            let drag = try #require(column.drag)
+            let list = try #require(column.list?.scroll)
+            let token = SidebarView.OpenNoteDragToken(noteID: column.notes[0], listID: drag.listID)
+            let payload = try await token.exported(as: SidebarView.OpenNoteDragToken.contentType)
+            let board = SwiftUIDropDrive.board("open-row") {
+                $0.setData(payload, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier))
+            }
+            defer { board.releaseGlobally() }
+            // The third row's lower half: the gap after it.
+            let place = try #require(column.windowPoint(
+                CGPoint(x: list.midX, y: list.minY + 2.75 * column.pitch)))
+            drag.began(column.notes[0])
+            await column.settle()
+
+            let target = try #require(SwiftUIDropDrive.targets(in: column.hosting, at: place).first)
+            #expect(abs(target.bounds.height - column.pitch / 2) <= 1,
+                    "the front target is the row's half: \(target.bounds.size) at pitch \(column.pitch)")
+            let info = DrivenDraggingInfo(board, in: column.window, at: place)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "it takes the row")
+            #expect(drag.target == .after(column.notes[2]), "\(String(describing: drag.target))")
+            #expect(column.line != nil, "the line is lit where the drop will land")
+
+            #expect(await SwiftUIDropDrive.drop(info, on: target))
+            let wanted = [1, 2, 0, 3].map { column.notes[$0] }
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { column.workspace.openNotes.shown == wanted }
+            #expect(column.workspace.openNotes.shown == wanted, "the row landed after the third")
+        }
+    }
+
+    /// **A guard: the drop lands though the drag's end is told first.** The
+    /// list's drops stand only while its own drag is in flight, and SwiftUI runs
+    /// a drop's action after AppKit has its answer, so the source's end may
+    /// take the target down before the action runs. It runs all the same, on a
+    /// row's half and in the end zone.
+    @Test(arguments: ["a row's lower half", "the end zone"])
+    func aDropWhoseDragEndsBeforeItsActionStillLands(_ place: String) async throws {
+        try await withColumn(height: 900, openNotes: 4, startOn: nil) { column in
+            let drag = try #require(column.drag)
+            let list = try #require(column.list?.scroll)
+            let zone = try #require(column.endZone)
+            let onAHalf = place == "a row's lower half"
+            let token = SidebarView.OpenNoteDragToken(noteID: column.notes[0], listID: drag.listID)
+            let payload = try await token.exported(as: SidebarView.OpenNoteDragToken.contentType)
+            let board = SwiftUIDropDrive.board("open-row-end-first") {
+                $0.setData(payload, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier))
+            }
+            defer { board.releaseGlobally() }
+            let point = try #require(column.windowPoint(
+                onAHalf ? CGPoint(x: list.midX, y: list.minY + 2.75 * column.pitch)
+                    : CGPoint(x: zone.midX, y: zone.midY)))
+            drag.began(column.notes[0])
+            await column.settle()
+
+            let target = try #require(SwiftUIDropDrive.targets(in: column.hosting, at: point).first)
+            let info = DrivenDraggingInfo(board, in: column.window, at: point)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "\(place) takes the row")
+            try #require(target.prepareForDragOperation(info) && target.performDragOperation(info))
+            target.concludeDragOperation(info)
+            drag.dragSessionUpdated(.ended(.copy), of: column.notes[0])
+            column.hosting.layoutSubtreeIfNeeded()
+            #expect(drag.dragging == nil, "the drag is over")
+
+            let wanted = (onAHalf ? [1, 2, 0, 3] : [1, 2, 3, 0]).map { column.notes[$0] }
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { column.workspace.openNotes.shown == wanted }
+            #expect(column.workspace.openNotes.shown == wanted, "the row landed from \(place)")
         }
     }
 

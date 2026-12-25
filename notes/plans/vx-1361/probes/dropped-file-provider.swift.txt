@@ -1,0 +1,150 @@
+// VX-1361 batch 2, a throwaway probe kept as text (swiftc -parse-as-library -swift-version 5; the window is never ordered in; private pasteboards; the argument is a folder of throwaway files).
+// What a file dropped on `onDrop(of: [.fileURL, .plainText])` is to the app: a text file arrives as its content type and loads as an NSURL; any other file arrives as a file URL. With `[.fileURL]` alone every file arrives as a file URL.
+import AppKit
+import SwiftUI
+import CoreTransferable
+import UniformTypeIdentifiers
+
+struct RowTok: Codable, Transferable { let noteID: String
+  static let contentType = UTType(exportedAs: "io.lduarte.variorum.open-note-row")
+  static var transferRepresentation: some TransferRepresentation { CodableRepresentation(contentType: contentType) } }
+
+@MainActor @Observable final class Log { var lines: [String] = []; var columnTargeted = false; var rowTargeted: String?; var foot: String?
+  func say(_ s: String) { lines.append(s) } }
+
+final class Info: NSObject, NSDraggingInfo {
+    let pb: NSPasteboard; weak var win: NSWindow?; var at: NSPoint
+    static var missing: Set<String> = []
+    @objc var _lastDragDestinationOperation: UInt = 0
+    @objc func _setLastDragDestinationOperation(_ op: UInt) { _lastDragDestinationOperation = op }
+    init(_ pb: NSPasteboard, _ win: NSWindow?, _ at: NSPoint) { self.pb = pb; self.win = win; self.at = at }
+    override func responds(to s: Selector!) -> Bool {
+        let r = super.responds(to: s)
+        if !r { Info.missing.insert("ask:" + NSStringFromSelector(s)) }
+        return r }
+    override class func resolveInstanceMethod(_ sel: Selector!) -> Bool {
+        missing.insert("call:" + NSStringFromSelector(sel)); return super.resolveInstanceMethod(sel) }
+    var draggingDestinationWindow: NSWindow? { win }
+    var draggingSourceOperationMask: NSDragOperation { [.copy, .generic] }
+    var draggingLocation: NSPoint { at }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingPasteboard: NSPasteboard { pb }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    var numberOfValidItemsForDrop: Int { get { 1 } set {} }
+    var draggingFormation: NSDraggingFormation { get { .default } set {} }
+    var animatesToDestination: Bool { get { false } set {} }
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func resetSpringLoading() {}
+}
+
+struct Column: View {
+    let log: Log
+    let rows = ["a", "b", "c", "d"]
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    Text("areas").frame(height: 100)
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(rows, id: \.self) { row in
+                                Text(row).frame(maxWidth: .infinity).frame(height: 30)
+                                    .contentShape(Rectangle())
+                                    .overlay {
+                                        VStack(spacing: 0) {
+                                            half(row + ".upper"); half(row + ".lower")
+                                        }
+                                    }
+                                    .dropDestination(for: RowTok.self) { t, _ in log.say("row \(row) drop \(t.map(\.noteID))"); return true } isTargeted: { log.say("row \(row) targeted \($0)") }
+                            }
+                        }
+                    }.frame(height: 120)
+                }
+            }
+            Text("foot").frame(height: 40)
+        }
+        .frame(width: 230, height: 400)
+        .overlay(alignment: .bottom) { if let f = log.foot { Text(f).font(.caption).padding(4) } }
+        .onDrop(of: CommandLine.arguments.count > 2 ? [.fileURL] : [.fileURL, .plainText], isTargeted: Binding(get: { log.columnTargeted }, set: { log.columnTargeted = $0; log.say("column targeted \($0)") })) { p in
+            log.say("column drop \(p.count) \(p.map(\.registeredTypeIdentifiers))")
+            Task { @MainActor in
+                for x in p {
+                    if x.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                        let u: String = await withCheckedContinuation { c in x.loadItem(forTypeIdentifier: UTType.fileURL.identifier) { i, e in c.resume(returning: "\(type(of: i)) \((i as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }?.path ?? (i as? URL)?.path ?? "none") \(String(describing: e))") } }
+                        log.say("file \(u)")
+                    } else if x.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+                        let u: String = await withCheckedContinuation { c in x.loadItem(forTypeIdentifier: UTType.plainText.identifier) { i, e in
+                            let kind = i.map { "\(type(of: $0 as Any)) isURL \($0 is URL) \(($0 as? URL)?.path ?? "")" } ?? "nil item"
+                            let t: String? = switch i { case let d as Data: String(data: d, encoding: .utf8); case let s as String: s; case let s as NSString: s as String; default: nil }
+                            c.resume(returning: "\(t.debugDescription) item: \(kind) error: \(String(describing: e))") } }
+                        let inPlace: String = await withCheckedContinuation { c in _ = x.loadInPlaceFileRepresentation(forTypeIdentifier: x.registeredTypeIdentifiers[0]) { u, open, e in c.resume(returning: "\(u?.path ?? "nil") inPlace \(open) \(String(describing: e))") } }
+                        log.say("inPlace \(inPlace) canLoadURL \(x.canLoadObject(ofClass: NSURL.self)) suggested \(x.suggestedName ?? "nil")")
+                        log.say("words \(u)")
+                    }
+                }
+            }
+            return true }
+    }
+    func half(_ n: String) -> some View {
+        Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+            .dropDestination(for: RowTok.self) { t, _ in log.say("half \(n) drop \(t.map(\.noteID))"); return true } isTargeted: { log.say("half \(n) targeted \($0)") }
+    }
+}
+
+@MainActor func board<T: Transferable>(_ p: T) async throws -> NSPasteboard {
+    let b = NSPasteboard(name: .init("vx1361-\(UUID().uuidString)")); b.clearContents()
+    for t in T.exportedContentTypes() { b.setData(try await p.exported(as: t), forType: .init(t.identifier)) }
+    return b
+}
+@main struct P { @MainActor static func main() async throws {
+    let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
+    let log = Log()
+    let host = NSHostingView(rootView: Column(log: log))
+    host.frame = NSRect(x: 0, y: 0, width: 230, height: 400)
+    let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+    win.isReleasedWhenClosed = false
+    win.contentView = host
+    func pump(_ s: TimeInterval = 0.1) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+    host.layoutSubtreeIfNeeded(); pump(0.3)
+    print("host registered:", host.registeredDraggedTypes.map(\.rawValue))
+    func tree(_ v: NSView, _ d: Int) { if !v.registeredDraggedTypes.isEmpty { print(String(repeating: " ", count: d), type(of: v), v.registeredDraggedTypes.map(\.rawValue)) }; for s in v.subviews { tree(s, d+1) } }
+    tree(host, 0)
+
+    func dump(_ v: NSView, _ d: Int) { let f = v.convert(v.bounds, to: nil); print(String(repeating: "  ", count: d) + "\(type(of: v)) \(Int(f.minX)),\(Int(f.minY)),\(Int(f.width)),\(Int(f.height)) hidden=\(v.isHidden) reg=\(v.registeredDraggedTypes.count) flipped=\(v.isFlipped)"); for s in v.subviews { dump(s, d+1) } }
+    dump(win.contentView!.superview ?? win.contentView!, 0)
+    let file = NSPasteboard(name: .init("vx1361-file-\(UUID().uuidString)")); file.clearContents()
+    file.writeObjects([URL(fileURLWithPath: "/tmp/x.md") as NSURL])
+    let words = NSPasteboard(name: .init("vx1361-w-\(UUID().uuidString)")); words.clearContents(); words.setString("hello", forType: .string)
+    let cases: [(String, NSPasteboard)] = [("file", file), ("words", words), ("open row token", try await board(RowTok(noteID: "x")))]
+    // every registered view whose bounds hold the point, frontmost first
+    func dests(_ v: NSView, _ p: NSPoint) -> [NSView] {
+        var out: [NSView] = []
+        let local = v.convert(p, from: nil)
+        if v.isHidden || !v.bounds.contains(local) && v.clipsToBounds { return [] }
+        for s in v.subviews.reversed() { out += dests(s, p) }
+        if !v.registeredDraggedTypes.isEmpty && v.bounds.contains(local) { out.append(v) }
+        return out
+    }
+    @MainActor func pic() -> NSBitmapImageRep { let r = host.bitmapImageRepForCachingDisplay(in: host.bounds)!; host.cacheDisplay(in: host.bounds, to: r); return r }
+    @MainActor func diff(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Int { let n = a.bytesPerRow * a.pixelsHigh; return zip(UnsafeBufferPointer(start: a.bitmapData!, count: n), UnsafeBufferPointer(start: b.bitmapData!, count: n)).count { $0 != $1 } }
+    let base = CommandLine.arguments[1]
+    for f in ["note.md", "plain.txt", "Photo.png", "folder", "gone.md"] {
+      for how in ["NSURL object"] {
+        let pb = NSPasteboard(name: .init("vx1361-\(UUID().uuidString)")); pb.clearContents()
+        let url = URL(fileURLWithPath: base + "/" + f)
+        if how == "NSURL object" { pb.writeObjects([url as NSURL]) } else { pb.setData(url.dataRepresentation, forType: .fileURL) }
+        log.lines = []; pump(0.1)
+        let v = dests(host, NSPoint(x: 115, y: 350)).last!
+        let info = Info(pb, win, NSPoint(x: 115, y: 350))
+        let e = v.draggingEntered(info); pump(0.1); _ = v.draggingUpdated(info)
+        let ok = v.prepareForDragOperation(info) && v.performDragOperation(info); v.concludeDragOperation(info)
+        for _ in 0..<30 { pump(0.02); try? await Task.sleep(for: .milliseconds(10)) }
+        print("\(f) [\(how)] board \(pb.types!.map(\.rawValue)) entered \(e.rawValue) ok \(ok)\n     \(log.lines.filter { !$0.contains("targeted") })")
+      }
+    }
+    print("missing:", Info.missing.sorted())
+} }

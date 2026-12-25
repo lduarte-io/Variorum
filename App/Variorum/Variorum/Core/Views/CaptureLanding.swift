@@ -42,3 +42,15 @@ nonisolated enum CaptureLanding {
         }
     }
 }
+
+/// **A capture of nothing but tokens, said once for the two capture doors.**
+/// There is no note for the tag or the title to go on, and what she typed is
+/// still hers, so the door keeps it and this line says why nothing was filed.
+nonisolated enum CaptureWithoutWordsCopy {
+    static func refusal(for capture: CaptureMicrosyntax.Capture) -> String {
+        var held: [String] = capture.title == nil ? [] : ["a title"]
+        if !capture.tagPaths.isEmpty { held.append(capture.tagPaths.count == 1 ? "a tag" : "tags") }
+        return "Nothing was filed \u{2014} that's only \(held.joined(separator: " and ")), "
+            + "and a note needs some words."
+    }
+}
