@@ -3,6 +3,107 @@
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
 20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18).**
 
+**READY FOR AN EIGHTH LEAD AT THE SEAM "THE CONTROL READ, RECORDED AND TOLD TO HER; ROUND 1'S FINDINGS ON FILE, NOT
+YET RULED ON", drafted 2026-12-25 at 00:50 with its open slots marked PENDING. This block is the newest word in
+this file. The seventh lead stays in the seat until the eighth has taken over. A slot still marked PENDING at a
+takeover means the seam is not reached: do not take over, tell the wave's coordinator.**
+
+*What happened since 00:18.*
+- **The control of ledger row 20:** briefed (§10.18), proposed (§10.19, `d13939cd5`), ruled (§10.18's closing
+  block, thirteen rulings). The field outside the app is Contacts' search field, Settings' if Contacts proves unfit;
+  beside it the box, the Library's search and a bare field of our own outside the shell's views (control B, about
+  fifteen lines inside the probe's `#if DEBUG`). The times come from the simulator's own log on disk, read with
+  `/usr/bin/log show` after the release and laid against the app's own probe in the turn itself. What counts as a
+  difference (17 ms, one picture at sixty a second, always told beside the whole wait) and what would show the
+  control unfair were written down, and sent to the stage holder, before anything ran.
+  - **Written and built:** `e781300f1` the code, `756bbb4a9` built on both trees (the UI test scheme only, so no
+    hosted test may be run from those two folders). The app's code library `58764783b3277c27` on the fix and
+    `f0469acfd85e4169` on today's tree; the UI test bundle `537d7fbe1e05c90b` in both. Checked by this seat.
+  - **The untimed turn** (to see the measuring code run at all; nothing in it is timed): PENDING.
+  - **The timed turn:** PENDING.
+  - **Its readings, and the architect's rulings under them:** PENDING (§10.19, "The control's readings").
+  - **Told to her** in plain words on her questions page, with which moments were read, that they are the
+    system's own and not what an eye sees, and that her phone's video decides: PENDING.
+- **The ladder for stage 2, round 1.** The wave's coordinator allowed it to read in the gap between the control's
+  two turns, on three conditions that stand (§14.3's head). Its base commit: PENDING. A fresh Opus reviewer,
+  `notes/REVIEW_PROMPT.md` verbatim: PENDING. Its findings, kept whole: PENDING
+  (`notes/plans/fixes/vm-296-review-round-3.md`). **No finding is ruled on, and none was read by this seat for a
+  ruling.**
+- The run ticket's sub-issues, listed from the board itself on 2026-12-25: VM-77 and VM-79, both In Progress.
+
+*What is left, in order.*
+1. **Rule on round 1's findings** (§14.3): a written disposition for each, against the spec; findings and
+   dispositions on the branch before any fix session sees them; a fresh implementer per fix round, a red-on-old
+   pin per bug-class finding; a round that finds a new blocker or major earns the next, a fresh reviewer each,
+   the cap five. **Every commit after the round's base that no later round reads** (the instrument mended after
+   the untimed turn, the control's readings, a comment, a final round's fixes) gets one implementer's sanity pass
+   and the lead's own line-by-line check, and the record says which.
+2. **The final comment pass** by an implementer (the block "READY FOR A SIXTH LEAD", item 4).
+3. **Main merged in** while no builder is live.
+4. **The phone's gate** under a stage turn: the hosted phone suites, and by name the rise suite, the whole tap
+   suite, the Open and the launch suites (ledger row 19). The control's class is an instrument: it is compiled by
+   the gate's build and is not one of the gate's tests. `notes/KnownFlakes.md` holds no phone test today.
+5. **The phone's Release compile,** asked of the stage holder first.
+6. **The close** (the block "READY FOR A FOURTH LEAD", item 7, and "At close" below): P-296-F1 to F3 into
+   `notes/QUESTIONS.md` at the merge; ledger rows 8a to 8e, 4a and 18 as tickets; VM-77 back to its umbrella; the
+   contract line for how the box opens, which has no home today. The red runs' logs live in this worktree's
+   `App/Variorum/DerivedData/vm-296-s-evidence/`, and `notes/KnownFlakes.md` says a kept log must live in the main
+   checkout's ignored folder, since a worktree is removed at its merge: these reds are the pin's wanted reds on
+   today's tree, not failures with a ticket, so say at the close which, if any, is kept and where.
+7. **The ready line** to the wave's coordinator and the stage holder, naming one whole commit; never while a test
+   of the unit's own is red.
+
+*What an eighth lead reads, by piece.* FOR A LATER READER first. Before any piece: the record's §1, §2, §7 (its
+bullet for the seventh lead's takeover and the one after it), §8, §9's last two rows, §11, §12. For the rulings on
+round 1: §14 whole; the findings' file; §10.9's rulings; §10.10's "The build" (what exists, every input that can
+move the box, the three PROVISIONAL calls); the fix's own diff (`git show bf9438f34 -- App`); §10.18's rulings and
+§10.19's "The control's readings" with the rulings under them; `notes/REVIEW_PROMPT.md`; `notes/KnownFlakes.md`;
+`notes/MobileSoul.md`'s principle sections before a fix is briefed. It can leave: §3, §4, §5, §6, §10.1 to §10.8,
+§10.11 to §10.17, §13, the two earlier review files but where a finding repeats one, the trace file until the
+close.
+
+*What of the two contract sections this run touches, bullet by bullet.* They are owed in full by the rules as they
+stand before a ladder finding is ruled on or the close's contract line is written; this seat read both in full on
+2026-12-25 and ruled on nothing with them. So that the owed reading is at least pointed:
+- **"The app".** (a) "The phone's sizes, inks and grounds": her text size scales her words' roles, and the box
+  types in the note's body; its closing passage, "The screen's edges", is the shell's band and the strips painted
+  beyond it, which is Q-8's band (PROVISIONAL there, P-47-43 and P-47-44). (b) "The phone's bottom bar": the shell
+  draws one bar over the band's foot; a hidden page never holds the keyboard (ledger row 8b's rule); "Whatever
+  keyboard stands over a root or a pushed list — the capture box's, the Library search's, … — the bar rides on its
+  top". (c) "Messages carry a kind…": the phone's one message line floats clear of the keyboard and the bar; the
+  fix does not touch it. (d) "The phone's timing readout": its moments, the tap on the capture box and the
+  keyboard up among them; the fix leaves `AppTiming.boxFocused` where it was. (e) The sentence "The capture box
+  keeps its own undo, and a filing ends it" is the Mac's box. **No bullet says when the phone's box opens or how
+  it rides,** so no contract line is made false by the fix, and the close chooses a home for one.
+- **"The Bookcase and books".** (a) "The Bookcase": one sentence, "The phone's shelf sorts by the same a–z rule,
+  starred first, with no order door yet". (b) "The wing switcher", the passage "On the phone": quick notes are
+  born in the wing the app stands in; every root's top line; scrolled, the Bookcase keeps the same line. Nothing
+  else in the section is the phone's shelf or its box.
+
+*Tools: which to load, and which not.* Messages to other sessions need `SendMessage` alone. For the board, ONE
+tool is enough until the close: `mcp__linear-server__RetrieveEntities`, called as
+`entities: [{"type":"Issue","id":"VM-296"}]`,
+`selectByType: {"Issue":{"title":true,"status":true,"subIssues":{"select":{"identifier":true,"title":true,"status":true}}}}`
+(the field is `subIssues`; `children` is refused). Do not load the search or the list tools: this seat loaded
+three and their schemas cost about 15,000 tokens. At the close the ticket tools are loaded then, by name, and
+only those.
+
+*Machinery lessons from this seat.*
+- **Read the token count from the session's own log before deciding what fits,** never by feel: this seat's
+  guess was 100,000 under. (The last `usage` entry of the session's transcript file: the input, cache-read,
+  cache-creation and output tokens added.)
+- **Every time written comes from `date`.** Three of this seat's messages were stamped a few minutes ahead.
+- **No edit to the record or this file while a builder is live in the worktree:** its replacement rule tells it
+  to stop when the tree moves under it. Rulings, terms and blocks are written when it has stopped.
+- **The reading owed before the ladder was done here and used for no ruling** (about 55,000 tokens: the two
+  contract sections, the review prompt, the flakes list, §10.5, §10.9's rulings, §10.10's "The build", §14, the
+  fix's diff). A seat that will not rule on findings should not read it.
+
+*The seventh lead's context, by its own log:* about 235,000 after the read-in and the takeover (00:18); about
+399,000 at 00:43, after the control's proposal and its rulings, the stage's and the coordinator's messages, three
+board tools' schemas and the ladder's owed reading. At the control's builder's close: PENDING. At the reviewer's
+close: PENDING. At the hand-over: PENDING.
+
 **A SEVENTH LEAD HOLDS THE SEAT since 2026-12-25 00:18** (the block "READY FOR A SEVENTH LEAD" below it stands
 but for what this block replaces). It checked the state for itself (the record's §9, its last row) and the sixth
 lead's seat was closed at 00:18.

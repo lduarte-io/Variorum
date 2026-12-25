@@ -544,6 +544,14 @@ or Unit M gives one; written onto VM-77, which stays open.
   after that run's release. Its REQUEST by 2:30 names the minutes without the boot, the repeats on each tree and
   their order (alternating), the load it needs, what counts as a difference and what would show the control field
   unfair, both written before the run. READY by 3:00.
+- **The stage holder's later word (2026-12-25, about 00:43), for the control's two turns.** The untimed turn, 12
+  minutes: at about 1:35 if READY is with it by 1:30, else at 2:30. The timed turn, 20 minutes without the boot:
+  behind another run's four runs, inside the same quiet part; the stage holder sends a line to boot during the
+  last of those, which is a go for the boot only, and the claim comes after that run's release with a GO, given
+  only at three load readings under 3. The reader may run, niced, right after this run's release. A fresh runner,
+  if one is needed, is started before 2:55 and reads in before 3:10 or after the sixteenth minute of the quiet
+  part, never in its first sixteen minutes, even if it only reads. Contacts on this run's device holds only the
+  simulator's sample people and no account; if a turn shows otherwise it stops and the stage holder is told.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -593,6 +601,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | The mend of Unit F's two tests | PROPOSED (`cd70ece13`), RULED (§10.12's closing block, `60f39c470`), WRITTEN in test code only and BUILT on both trees (`3c616b219`), RUN 2026-12-24, 22:56:06 to 23:10, by a fresh runner (§10.14): eleven tests on each tree, each as predicted (§10.13, "The mend's readings" and the rulings under them). TESTED: the pin red on today's tree and green on the fix again; both mended tests green on both trees. READ: the caret before her words was the test's own tap, not the app's (ledger row 17 closed, no ticket). Nothing here is walked. Owed, in order: the second small pass in test code (the words test taps by a finger's coordinate on a word; the reading's class off the branch); `notes/MobileSoul.md`'s principle sections; the ladder for stage 2; the final comment pass; main merged in; the phone's gate with the whole tap suite; the phone's Release compile; her answers to Q-7 and ledger row 13 before any ready line; the close |
 | The orchestrator's seat, the sixth lead | TOOK OVER 2026-12-24 23:32, at the seam "the mend's turn run and read", having checked for itself: the worktree clean and level with origin at `fdb7b9d55`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the fifth lead's seat was closed at 23:32. It read in by the sections the handoff names, FOR A LATER READER first, and the app's own preflight (about 332 thousand tokens by its own log at the takeover). Her answers to Q-7 and ledger row 13 came the same minute (§12, R-296-3 and R-296-4), so neither holds a ready-to-merge line. Q-6 and Q-8 are unanswered and hold nothing. The second small pass: briefed (§10.15), proposed, ruled, written and built (`8338601eb`), its turn RUN 2026-12-25, 00:02:37 to 00:13:16, and READ (§10.16, "The second pass's readings" and the rulings under them): two tests on each tree, each as predicted. TESTED; nothing walked. Her report of 2026-12-24 on the keyboard's lag is ledger row 20. This seat stood past its context guideline and hands over here. Owed, in order: the control of row 20 before the ladder closes; the ladder for stage 2; the final comment pass; main merged in; the phone's gate with the tap, Open and launch suites; the phone's Release compile; the close |
 | The orchestrator's seat, the seventh lead | TOOK OVER 2026-12-25 00:18, at the seam "the second pass's turn run and read", having checked for itself: the worktree clean and level with origin at `7edd1d7f7`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the sixth lead's seat was closed at 00:18. It read in by the sections the handoff names, FOR A LATER READER first, and the app's own preflight with the master plan and the board in part (her ruling of 2026-12-24), about 235 thousand tokens by its own log. The two contract sections are read before the ladder, the first piece that touches those surfaces. The stage holder's terms as sent at this takeover are §7's bullet of that name. The phone study confirmed the same hour that the sitting's list holds the field in another app, on video. Q-6 and Q-8 are unanswered and hold nothing. Next: the control of ledger row 20, briefed in §10.18, a fresh implementer, its proposal first |
+| The control of ledger row 20 | BRIEFED (§10.18), PROPOSED (§10.19, `d13939cd5`), RULED (§10.18's closing block, thirteen rulings), WRITTEN (`e781300f1`) and BUILT on both trees 2026-12-25 (`756bbb4a9`; the UI test scheme, 00:45:58 to 00:46:46, two times `** TEST BUILD SUCCEEDED **`). The orchestrator checked the tip, the clean tree and the hashes itself: the app's code library `58764783b3277c27` on the fix and `f0469acfd85e4169` on today's tree, the UI test bundle `537d7fbe1e05c90b` in both. Built; not tested, not walked; no test has run and nothing was booted. A field outside the app (Contacts' search), the box, the Library's search and a bare field of our own, read from the simulator's own log and laid against the probe in the turn. Owed, in order: the untimed turn (READY sent 00:50); round 1 of the ladder for stage 2, reading in the gap between the two turns (§14.3); the timed turn inside the stage holder's quiet part; its readings ruled on and told to her |
 
 ## 10. Briefs
 
@@ -4140,6 +4149,17 @@ proposal crosses none of this brief's limits, by its own account and by the file
 11. **The build's place and terms** are §7's bullet for the seventh lead's takeover: two `build-for-testing` runs of
     the UI test scheme, one a tree, none from 2:55 until the quiet part is lifted. The builder starts when it is
     resumed with this block's commit.
+12. **What the log's moments are, and how that is said to her** (a condition set by the wave's coordinator before
+    the run). The log gives the system's own moments: the keyboard asked for, announced, starting to move and
+    standing. They are not what an eye sees. Whatever the turn shows, her page says which moments were read in
+    both apps, that they are the system's, and that what her eye sees is measured on her phone's video at her
+    sitting. Her report is about what she sees and feels: the control can show whether the system's moments differ
+    between the box and a field outside the app, and it cannot by itself say that she is right or wrong.
+13. **Who runs the timed turn** (ruling 10, decided at "built": the builder stood at about 474 thousand tokens). The
+    builder runs the untimed turn and mends what it shows. The timed turn is a fresh runner's, from "#### The timed
+    turn, in order", if one can be started while no other agent of this run is live and can read in before the
+    stage holder's quiet part begins; if the clock does not allow that, the builder runs it, since the commands
+    are written and the reader does the reckoning.
 
 ### 10.19 Row 20 — the control: the implementer's closeout
 
