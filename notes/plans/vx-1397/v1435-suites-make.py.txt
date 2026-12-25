@@ -1,0 +1,81 @@
+# Makes and checks V1435's leg 2: the test TYPES to run on the fix. Run from the repo root:
+#   python3 -I notes/plans/vx-1397/v1435-suites-make.py.txt [write]
+# A type is in when its own code (comments and strings blanked) names one of the TARGETS below: the side column, the
+# types of the two product files this batch changed, or a view that mounts the column; or names a helper of the test
+# target whose code does. Only types declared at FILE scope that hold tests are named: a nested or misnamed type runs
+# nothing and says nothing. The parser is u1a-suites-check.py.txt's.
+import re,glob,os,sys,collections
+root=os.getcwd()+'/'; T=root+'App/Variorum/VariorumTests/'
+src=open(root+'notes/plans/vx-1397/u1a-suites-check.py.txt').read()
+exec(src[src.index('def blank(s):'):src.index("D=re.compile")])
+TARGETS={'SideColumn','SideColumnLayout','SideColumnRow','SeamGrip','SeamGeometry',           # the changed files
+         'PostDetailView','ReadModeView','NotePagesView','NoteIndexColumn',                  # the note's side panel; Read
+         'BookView','PagedReadView','BookNavigatorLayout','BookIndexView','BookIndexColumn', # a book's two columns
+         'PoolDetailView','RootView'}                                                        # a snippet group; the shell
+word=re.compile(r'\b[A-Za-z_]\w*\b')
+decl=re.compile(r'[{}]|\b(?:struct|class|enum|actor|extension)\s+(?!func\b|var\b|let\b)[A-Za-z_]\w*|@Test\b|\bfunc\s+test\w*\s*\(')
+where={}; names=collections.defaultdict(set); tests=collections.Counter(); inner=collections.defaultdict(set); suite={}; bad=[]
+for p in sorted(glob.glob(T+'**/*.swift',recursive=True)):
+    raw=open(p,errors='replace').read(); s=blank(raw); f=os.path.basename(p)
+    depth=0; stack=[]; pend=None; at=0
+    for m in decl.finditer(s):
+        t=m.group(0)
+        if stack: names[stack[0][0]]|=set(word.findall(s[at:m.start()]))
+        at=m.start()
+        if t=='{':
+            depth+=1
+            if pend: stack.append((pend,depth)); pend=None
+        elif t=='}':
+            if stack and stack[-1][1]==depth: stack.pop()
+            depth-=1
+        elif t[0]=='@' or t.startswith('func'):
+            if stack and (t[0]=='@' or 'XCTestCase' in s): tests[stack[0][0]]+=1
+        else:
+            k,n=t.split(None,1); pend=n
+            if depth==0 and k!='extension':
+                where.setdefault(n,f)
+                q=re.findall(r'@Suite\(\s*"((?:[^"\\]|\\.)*)"',raw[max(0,m.start()-400):m.start()])
+                suite[n]=q[-1] if q else n
+            elif depth: inner[stack[0][0] if stack else ''].add(n)
+    if depth: bad.append(f)
+helpers={n for n in where if not tests[n]}|{n for n in names if n not in where and not tests[n]}
+hot=set(TARGETS)
+while True:
+    more={h for h in helpers if h not in hot and names[h]&hot}
+    if not more: break
+    hot|=more
+chosen=sorted(n for n in where if tests[n] and names[n]&hot)
+walk=[n for n in where if where[n]=='TutorialWalkTests.swift' and tests[n]]
+asked=['SideColumnRestsTests','PagedReadBesideANoteTests','SplitPaneLivenessTests','SideColumnTests','OutlineRoomTests',
+ 'DebugOracleTwoWindowTests','TrayPanelMoveTests','NoteVersionsPaneTests','DebugOracleSingletonWindowTests','BookMastheadFitsItsColumnTests',
+ 'BookMastheadRowHeightTests','BookListPanelRuleTests','BookListPanelStateTests','BookListPanelMountedTests','BookListPanelWidthTests',
+ 'BookNavigatorFloorTests']
+# batch 0's own suites: red on the app as it ships until U1b and U3, or measuring only
+RED={'SplitPaneOverdrawTests','SplitBookTests','SplitFocusStabilityTests','SplitModeStabilityTests','SplitFocusMeasurements','SplitSwitchMeasurements'}
+every=sorted((set(chosen)|set(walk)|set(asked))-RED)
+print('files whose braces did not balance:',bad); print('helpers that lead to a target:',len(hot-TARGETS))
+print('asked for by name but not a file-scope type with tests:',[n for n in asked if n not in where or not tests[n]])
+print('left out as red until U1b and U3, or measuring only:',sorted(RED&(set(chosen)|RED)),'| absent:',[n for n in RED if n not in where])
+print('types',len(every),'| @Test in them',sum(tests[n] for n in every),'| the walk types',len(walk))
+timed=[];on=False
+for l in open(root+'notes/plans/vx-1397/u1a-suites.txt'):
+    if l.startswith('# (a) measured time'): on=True; continue
+    if l.startswith('# (b)'): on=False
+    if on and l.strip() and l[0]!='#': timed.append(l.strip())
+# types batch U1a's list did not hold, swept for this one: a bound on a measured time, a span between samples, or a
+# cost or an arrival in the name
+timed+=['ModesSherlockMeasureTests','LanePlusFlashTests','BookOutlineCostTests','BookMintArrivalTests']
+timed=[n for n in every if n in timed]
+print('judge a time by the clock:',len(timed),timed)
+took=collections.defaultdict(float)
+# the last whole Mac run on this machine, in four parts, and batch U1a's three
+for log in glob.glob('/Users/*/dev/variorum-vx-1169/App/Variorum/DerivedData/vx1169-gate/whole/part-[1234]/console.log')+glob.glob(root+'notes/plans/vx-1397-screens/runs/u1a/part-[123]/console.log'):
+    for m in re.finditer(r'Suite (?:"((?:[^"\\]|\\.)*)"|(\w+)) (?:passed|failed) after ([\d.]+) seconds',open(log,errors='replace').read()):
+        took[m.group(1) or m.group(2)]=max(took[m.group(1) or m.group(2)],float(m.group(3)))
+known=[n for n in every if suite[n] in took]
+print('seconds, from earlier runs:',round(sum(took[suite[n]] for n in known)),'over',len(known),'types; no reading for',[n for n in every if n not in known])
+if sys.argv[1:]==['write']:
+    with open(root+'notes/plans/vx-1397/v1435-suites.txt','w') as o:
+        o.write('# VX-1397, batch V1435: leg 2, the suites to run on the fix, one test TYPE to a line (made and checked by\n'
+                '# v1435-suites-make.py.txt, which says the rule). %d types, %d @Test.\n#\n# Judge a time by the clock (a quiet Mac): %d\n'%(len(every),sum(tests[n] for n in every),len(timed)))
+        o.write('\n'.join(timed)+'\n\n# The rest: %d\n'%(len(every)-len(timed))+'\n'.join(n for n in every if n not in timed)+'\n')

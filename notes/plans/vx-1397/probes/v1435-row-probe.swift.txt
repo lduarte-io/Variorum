@@ -1,0 +1,209 @@
+// VX-1435's second off-screen probe: the app's own SideColumnLayout and SideColumnRow, cut out of SideColumn.swift by
+// the script that wrote this file, under the modifiers SideColumn gives its parts. In a window that is never shown.
+import AppKit
+import SwiftUI
+
+nonisolated enum SideColumnLayout {
+    /// What the host's content keeps beside the panel, whatever is dragged.
+    static let contentMinimum: CGFloat = 320
+    static let maximum: CGFloat = 640
+
+    /// The ceiling a host may LOWER (18d batch 3): the note's panels want
+    /// the 640 above; the book's navigator wants ~360, because a chapter
+    /// list dragged half the window wide is not a chapter list. The default
+    /// is the shared ceiling, so every caller written before this reads
+    /// exactly as it did.
+    static func width(
+        remembered: Double, ideal: CGFloat, minimum: CGFloat, total: CGFloat,
+        maximum: CGFloat = SideColumnLayout.maximum
+    ) -> CGFloat {
+        let wanted = remembered > 0 ? CGFloat(remembered) : ideal
+        // No room named (the row is asked how wide it would like to be): what
+        // was asked for — inside the host's own floor and ceiling. Only the
+        // ROOM is unknown, and a column whose remembered width is wider than
+        // its host allows is never that width.
+        guard total > 0 else { return min(max(wanted, minimum), maximum) }
+        let room = max(minimum, total - contentMinimum)
+        return min(max(wanted, minimum), min(maximum, room))
+    }
+
+    /// Ladder R1-7 — what a DRAG remembers: the width the pointer asks for
+    /// (the room right of it), clamped by the rule above — and never a
+    /// proposal at or below zero. A pointer past the window's trailing
+    /// edge used to write a proposal ≤ 0, which `width` read as "nothing
+    /// remembered" and answered the IDEAL, so a panel being dragged narrow
+    /// snapped to 420 the moment the pointer crossed the edge; a drag is
+    /// never "nothing remembered" — past the edge it means the minimum.
+    static func draggedWidth(
+        pointerX: CGFloat, total: CGFloat, ideal: CGFloat, minimum: CGFloat,
+        maximum: CGFloat = SideColumnLayout.maximum
+    ) -> CGFloat {
+        width(remembered: Double(max(minimum, total - pointerX)),
+              ideal: ideal, minimum: minimum, total: total, maximum: maximum)
+    }
+
+    /// **THE MIRROR (18d batch 3, her U-13).** A LEADING-edge panel's drag:
+    /// the pointer's x IS the panel's width — the room LEFT of it — where
+    /// the trailing column takes the room right of it. Everything else is
+    /// the same rule, R1-7's floor included: a pointer dragged past the
+    /// window's LEADING edge proposes ≤ 0, which `width` would read as
+    /// "nothing remembered" and answer with the IDEAL, so a column being
+    /// dragged narrow would snap WIDE the moment the pointer crossed the
+    /// edge — the exact defect R1-7 fixed on the other side, and the reason
+    /// the mirror lives in this brain rather than at a call site.
+    ///
+    /// The pin holds the two halves against each other
+    /// (`OutlineRoomTests.theLeadingDragMirrorsTheTrailingOneAboutTheColumn`):
+    /// for every pointer x, leading(x) == trailing(total − x).
+    static func draggedWidthFromLeading(
+        pointerX: CGFloat, total: CGFloat, ideal: CGFloat, minimum: CGFloat,
+        maximum: CGFloat = SideColumnLayout.maximum
+    ) -> CGFloat {
+        width(remembered: Double(max(minimum, pointerX)),
+              ideal: ideal, minimum: minimum, total: total, maximum: maximum)
+    }
+}
+
+/// The panel, its line and the host's content, laid out in one pass.
+///
+/// **The panel's width comes from the width this row is OFFERED, and it is
+/// decided in here.** A width measured off the row and read back is fed by the
+/// row's own overflow: content too wide for its share widens the row, and a
+/// wider row widens the panel. Beside content that is only as wide as a cut
+/// label lets it be, every new panel then gives the content another width and
+/// no pass is the last: the main thread never comes back (VX-1435;
+/// `SideColumnRestsTests`). So nothing that is drawn reads a measured width.
+///
+/// The row is as wide as its parts, so content that will not fit still makes it
+/// wider than it was offered.
+private struct SideColumnRow: Layout {
+    let edge: HorizontalEdge
+    let remembered: Double
+    let ideal: CGFloat
+    let minimum: CGFloat
+    let maximum: CGFloat
+
+    enum Part { case content, line, panel }
+    struct PartKey: LayoutValueKey { static let defaultValue = Part.content }
+
+    private func part(_ part: Part, _ subviews: Subviews) -> LayoutSubview? {
+        subviews.first { $0[PartKey.self] == part }
+    }
+
+    /// What the panel and its line take of `offered`, and what is left for the
+    /// content. No offer (nil) is a question about the ideal: the panel at the
+    /// width it was asked for, the content at its own.
+    private func shares(
+        of offered: CGFloat?, _ subviews: Subviews
+    ) -> (panel: CGFloat, line: CGFloat, content: CGFloat?) {
+        let line = part(.line, subviews)?.sizeThatFits(.unspecified).width ?? 0
+        let panel = part(.panel, subviews) == nil ? 0 : SideColumnLayout.width(
+            remembered: remembered, ideal: ideal, minimum: minimum,
+            // Offered nothing at all, the panel is at its least.
+            total: offered.map { max($0, 1) } ?? 0, maximum: maximum)
+        return (panel, line, offered.map { max(0, $0 - panel - line) })
+    }
+
+    func sizeThatFits(
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGSize {
+        let shares = shares(of: proposal.width, subviews)
+        let content = part(.content, subviews)?.sizeThatFits(
+            ProposedViewSize(width: shares.content, height: proposal.height)) ?? .zero
+        let panel = part(.panel, subviews)?.sizeThatFits(
+            ProposedViewSize(width: shares.panel, height: proposal.height)) ?? .zero
+        return CGSize(
+            width: shares.panel + shares.line + content.width,
+            height: max(content.height, panel.height))
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        let shares = shares(of: proposal.width, subviews)
+        let content = max(0, bounds.width - shares.panel - shares.line)
+        func place(_ part: Part, at x: CGFloat, _ width: CGFloat?) {
+            self.part(part, subviews)?.place(
+                at: CGPoint(x: bounds.minX + x, y: bounds.midY), anchor: .leading,
+                proposal: ProposedViewSize(width: width, height: proposal.height))
+        }
+        switch edge {
+        case .leading:
+            place(.panel, at: 0, shares.panel)
+            place(.line, at: shares.panel, shares.line)
+            place(.content, at: shares.panel + shares.line, shares.content)
+        case .trailing:
+            place(.content, at: 0, shares.content)
+            place(.line, at: content, shares.line)
+            place(.panel, at: content + shares.line, shares.panel)
+        }
+    }
+}
+
+
+struct Places: PreferenceKey {
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
+}
+@MainActor @Observable final class State_ { var shown = true; var remembered = 0.0 }
+@MainActor var places: [String: CGRect] = [:]
+
+extension View {
+    func spot(_ name: String) -> some View {
+        background(GeometryReader { Color.clear.preference(key: Places.self, value: [name: $0.frame(in: .named("row"))]) })
+    }
+}
+
+struct Mini: View {
+    let state: State_
+    let edge: HorizontalEdge
+    let least: CGFloat
+    var body: some View {
+        SideColumnRow(edge: edge, remembered: state.remembered, ideal: edge == .leading ? 340 : 420,
+                      minimum: edge == .leading ? 240 : 280, maximum: 640) {
+            if edge == .leading, state.shown { panel; line }
+            Color.clear.frame(minWidth: least, maxWidth: .infinity).spot("content").frame(maxWidth: .infinity)
+            if edge == .trailing, state.shown { line; panel }
+        }
+        .coordinateSpace(name: "row")
+        .spot("row")
+        .onPreferenceChange(Places.self) { new in MainActor.assumeIsolated { places = new } }
+    }
+    private var panel: some View {
+        VStack { Text("panel"); Spacer() }.frame(minWidth: 0, maxWidth: .infinity).spot("panel")
+            .layoutValue(key: SideColumnRow.PartKey.self, value: .panel)
+            .transition(.move(edge: edge == .leading ? .leading : .trailing).combined(with: .opacity))
+    }
+    private var line: some View {
+        Rectangle().frame(width: 1).spot("line").zIndex(1).layoutValue(key: SideColumnRow.PartKey.self, value: .line)
+    }
+}
+
+@main @MainActor enum Probe {
+    static func main() {
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        func say(_ what: String) {
+            let one = { (n: String) in places[n].map { String(format: "%@ %.1f+%.1f h%.0f", n, $0.minX, $0.width, $0.height) } ?? "\(n) -" }
+            print(what, "|", ["row", "panel", "line", "content"].map(one).joined(separator: " · "))
+        }
+        for edge in [HorizontalEdge.leading, .trailing] {
+            for (pane, least) in [(1100, 100), (519, 100), (519, 284), (700, 100), (155, 284)] as [(CGFloat, CGFloat)] {
+                let state = State_()
+                let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1300, height: 400), styleMask: [.borderless], backing: .buffered, defer: false)
+                let hosting = NSHostingView(rootView: Mini(state: state, edge: edge, least: least).frame(width: pane))
+                hosting.frame = CGRect(x: 0, y: 0, width: 1300, height: 400)
+                window.contentView = hosting
+                func turn(_ n: Int = 4) { for _ in 0..<n { hosting.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.02)) } }
+                turn(); say("\(edge) pane \(pane) content at least \(least)")
+                if pane == 1100 {
+                    state.remembered = 500; turn(); say("   dragged to 500")
+                    withAnimation(.linear(duration: 0.4)) { state.shown = false }
+                    turn(3); say("   closing, part way"); turn(30); say("   closed")
+                    withAnimation(.linear(duration: 0.4)) { state.shown = true }
+                    turn(40); say("   open again")
+                }
+            }
+        }
+        exit(0)
+    }
+}
