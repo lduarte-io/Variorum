@@ -335,6 +335,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | When | About |
 |---|---|
 | After the read-in, 2026-12-25 07:34 | 240,000 |
+| The take-over recorded, the stage holder's terms taken in, the fourth implementer turn started (07:39) | 255,000 |
 
 ## Where things are
 
