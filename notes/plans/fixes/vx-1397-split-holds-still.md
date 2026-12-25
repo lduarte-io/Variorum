@@ -1152,7 +1152,7 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 **LIVE STATUS**
 
-**The second and third turns are at the end of this record** ("Second turn", "Third turn"): part 2 runs from its products, not from `clean`, and there is a ninth revert.
+**The second and third turns are at the end of this record** ("Second turn", "Third turn"), and the third's LIVE STATUS is the current one: what runs next runs from ITS products (`clean-3` and its reverts), and the products in the table below are deleted. In the second turn's words: part 2 runs from its products, not from `clean`, and there is a ninth revert.
 
 *Built, tested, walked and verified are four different things here. Everything below is BUILT: it compiles (`** TEST BUILD SUCCEEDED **`). Nothing of it has run, nothing is walked, and row 10 is measured by nobody yet, so nothing is built for it.*
 
@@ -1345,28 +1345,28 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Nothing of this turn has run: no test, no app. No revert is in the tree. No fix is written before its mechanism stands below.*
+**READY-3 (2026-12-25, 04:38).** *Everything here is BUILT and nothing of it has RUN: no test, no app, no walk. What is said of a run is a prediction. No revert is in the tree; `DerivedData/vx1397` holds the committed tree's build.*
 
-| Piece | State |
-|---|---|
-| Required reading | DONE (04:12) |
-| 1. A click on a word (`PanePressTests.swift:58`) | TRACED (log and probe): the PIN's fault, the caret does land. Mend WRITTEN (the text is taken as a `String`; its message says where the caret is, and no longer prints two whole notes), NOT COMPILED |
-| 4. The tour's ring (`PaneHeaderSignTests.swift:151`) | TRACED (probe over the app's own file): the APP's fault. Mend WRITTEN (`TourSpotlight.swift`), NOT COMPILED in the app; the same three lines hold in the probe. Its pin: the red one, unedited |
-| 3. A Lenses board born waiting (`WaitingGuardTests.swift:108`) | TRACED by reading, no probe: the PIN's fault (below). Mend WRITTEN (its Lenses case is out, four cases stay), NOT COMPILED |
-| 2. Compare, the two reds (`SplitFocusStabilityTests.swift:288`, `SplitWaitingPlaceTests.swift:37`) | TRACED in a rig that gives the app's own numbers (below): the app's. RULED: road (b), on six conditions (the look file, section 26, item 4); VX-1469 carries the app's half. The stepped pins and the two known-issue cases: WRITTEN (below), NOT COMPILED |
-| 2. Compare, the other pane's strip at the narrowest width (part 6) | TRACED by a layout probe that agrees with the log (below); in the app's own window it is read, not seen. The cause is Compare's floor: U3's, NOTHING BUILT (section 26, item 5). The walk's seventh picture reads it |
-| 6. The small comments | DONE (`36fa07f87`), shown comment-only (below) |
-| 6. The replacement pin's failing message | WRITTEN: it prints the caret it found, NOT COMPILED |
-| 7. The products | THE FIRST HALF IS BEING BUILT (table below). A revert may be in the tree: `git diff` says; undone with `git checkout -- App/Variorum/Variorum` |
+| Piece | The fault was | State |
+|---|---|---|
+| 1. A click on a word (`PanePressTests`) | the PIN's: it compared the page with itself | TRACED (log and probe). BUILT: the text is taken as a copy; its message says where the caret is |
+| 4. The tour's ring (`PaneHeaderSignTests`) | the APP's: a quick change of pane and back lost the ring's frame | TRACED (probe over the app's own file). BUILT: `TourSpotlight.swift`, the turn's one change to the app. The pin is unedited |
+| 3. A Lenses board born waiting (`WaitingGuardTests`) | the PIN's: no Lenses board takes a ring on arriving | TRACED by reading. BUILT: that case is out, four stay |
+| 2. Compare, the two reds | the APP's, and not the change of pane's: VX-1469 | TRACED in a rig that gives the app's own numbers. BUILT by road (b): both pins scroll in steps, the jump stays in view under a known-issue mark |
+| 2. Compare beside a narrow pane (part 6) | the APP's: Compare's floor, U3's | TRACED by a probe. Nothing built |
+| 6. The comments; the replacement pin's message | | DONE, comment-only shown; the message BUILT |
+| 7. The products | | THE FIRST HALF EXISTS (below). The second half (`find-gate`, `place-write`, `place-takes`, `place-read`, `place-blocks`, `rules-1`, `rules-2`) is NOT built, by the orchestrator's word: a later turn, after the first has run and been deleted |
 
-**The tree compiles** (`34b51f47e`, `** TEST BUILD SUCCEEDED **`, 04:32:11, no warning in a changed file). Where a line above says NOT COMPILED, it is compiled now; nothing has RUN.
+**Next:** the runs of `u1b-run.zsh.txt`'s head, a then b (each line dry-run against a stub: every part finds its types and its products). `ShellLandingMountTests` is unedited and its test not deleted: that waits for `red-park-unspent`.
 
 | Products (the first half; each a clone of `Build/Products` alone) | Tree | The app's code · the tests |
 |---|---|---|
 | `clean-3` | the fixed tree, `34b51f47e`, 04:32:21 | `3d07f764b7a52921` · `053882d94c5ebe1a` |
 | `park-unspent-2` | the same with the `park-unspent` edit, 04:33:17, undone | `31768b2b04a80ff9` · `436533152e35ce0e` |
 | `flip-off-3` | the same with the `flip-off` edit, 04:34:52, undone | `0487e8216271be6b` · `df6059ca8c937751` |
-| `ring-forgotten` | the same with its edit | STARTING |
+| `ring-forgotten` | the same with its edit, 04:36:25, undone | `d8ecd0a4cb49f8ec` · `7889a690c37baafb` |
+
+Beside them stands `clean-2`, which only the orchestrator deletes; the old `park-unspent` and `flip-off-2` are deleted, each after its twin was hashed here.
 
 *The turn was cut once, about 04:26 (the account was switched), and went on from this record: nothing in the tree was lost, and the probe that had just run is written down below.*
 
@@ -1490,13 +1490,13 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 
 | Run | Expected |
 |---|---|
-| Part 1 | GREEN, "with 2 known issues": the two jump cases, each naming VX-1469. `aSurfaceBornWaitingStandsWhereSheWasInItsNote` has four cases, not five |
+| Part 1 | GREEN: 76 tests in 17 suites (72 of the list and the road's 4), "with 2 known issues", the two jump cases, each naming VX-1469. `aSurfaceBornWaitingStandsWhereSheWasInItsNote` has four cases, not five |
 | Part 3 | GREEN, as from `clean-2` |
 | Part 4 | GREEN, as from `clean-2`; `TourSpotlightTests` is the existing suite nearest the app's one change |
 | Part 5 | GREEN but for `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`, red as before: the old pin is still unedited |
 | Part 6 | RED as from `clean-2`, the Compare strip included: nothing is built for it |
 | `park-unspent-2` | `aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock` red on "the landing is spent", and on its last `#expect`, which now names the caret it found: the start of the sixth block |
-| `flip-off-3` | as the first turn's table has `flip-off`. The stepped pin red for Read, Lenses, Compare and Blocks at both sizes and green for Write and Takes; a stepped case of those four that stays green is hollow. Both jump cases red BY NAME, not excused: today's code brings Compare back at the top of its note, which the mark does not admit. `aStepOfTheTour…` stays green (its rig hands the verdict itself) |
+| `flip-off-3` | as the first turn's table has `flip-off`. The stepped pin red for Read, Lenses, Compare and Blocks at both sizes and green for Write and Takes; a stepped case of those four that stays green is hollow. Both jump cases red BY NAME, not excused: today's code brings Compare back at the top of its note, which the mark does not admit (each then also says that the known issue was not recorded). `aStepOfTheTour…` stays green (its rig hands the verdict itself) |
 | The seven of the second half | as the first turn's table, but `place-takes` turns the takes case red alone |
 
 **Red 2 as built (the look file, section 26, item 4).** One road for every mode and both sizes, `SplitShell.scroll(_:by:_:)`: steps of half the page's height with a display pass after each. `aPaneComesBackInItsModeOnItsPage` (batch 0's, the one edit there is a word for) and `aBoardSheScrolledWhileItWaitedOpensThere` scroll by it; what each asks, its tolerance and how far it scrolls are as they were.
