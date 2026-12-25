@@ -1276,7 +1276,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1c | m2: a paragraph deleted, put back, its note deleted by the other device, this device uploads first; then one Put back of the note | DONE: RED for the block and the take, as expected; held, 4 known issues naming VX-1437; the Put back GREEN, plain: `LostReplyParagraphTests/aParagraphPutBackWhileItsNoteWasDeletedElsewhere` |
 | 2 | The held pins for P-1334-1 name VX-1440 (two strings, no assertion; the counts stay 48 and 4) | DONE: the counts are 48 and 4 |
 | 3 | The doc comments: `isOwnDeleteMeetingAPutBack`; what says VX-1407 cures a second delete | DONE, comments only, both in `Sync/Merge.swift` |
-| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
+| 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | ANNOUNCED (17:22), in flight: `Sync/Merge.swift` and `LostReplyParagraphTests.swift` may stand changed and uncommitted |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
 
@@ -1314,3 +1314,9 @@ No value differs from what was written before the run.
 - Every changed line under `Sources` is a `///` line (checked by a filter over the diff). `refusalMustWait`'s doc already names m2's road and is untouched.
 
 **The run on both** (17:20, rebuilt, no `--skip-build`, the same filter): "Test run with 53 tests in 7 suites passed after 2.986 seconds with 92 known issues." The same 92 by test.
+
+##### The control
+
+**ANNOUNCED (17:22), from the committed state `e7ef095d5`.** One throwaway build, never committed: in `Sources/VariorumCore/Sync/Merge.swift`, `isOwnUpload` answers no when `VX1334_REVERT=own` is in the environment (today's road on `main`) and is the committed code when it is unset; in `Tests/VariorumCoreTests/LostReplyParagraphTests.swift`, printed readings and nothing else (where A's words are after m1; the stamps, the surfaces and the Put back of m2). Restored with `git restore --staged --worktree` on the two files, then `git diff` empty, then a run WITHOUT `--skip-build`. (If a later session finds either file changed and uncommitted, this is what it is.)
+
+Due under `own`: M1's asks red there too; m1's ask met ("Known issue was not recorded"); m2's asks, green by the brief, red by this batch's reading (above). Every lost-reply pin's proof of road ("B knew its own upload") red, as in batches 3 and 4.
