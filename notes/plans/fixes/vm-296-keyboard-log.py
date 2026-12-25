@@ -49,7 +49,8 @@ STRETCHES = [("touch to asks", None, "asks"), ("asks to announced", "asks", "ann
 BOX_ON_FILE = 173.5        # touch to starts, seven later taps of the second turn, today's tree
 # How much later than the log says our keyboard moves beside the other app's, on the glass: half its way behind it 66 ms after
 # the log's "starts" in our fields, 55 in Contacts and 52 in Settings, in the untimed turn's recording (`clip`; later taps and
-# returns). Printed beside a gap; it changes no outcome.
+# returns). Few rises, with the recorder on; that it holds without the recorder is suspected and not known. It is for the start
+# of the move alone: at the standing the clip shows no steady lean.
 LEAN = {"contacts": 11.0, "settings": 14.0}
 LOAD_SPOILS = 8.0
 WITNESSES = ("SpringBoard", "kbd", "InputUI", "backboardd")
@@ -335,22 +336,26 @@ def turn(args):
         outcome(every, runs, trees, field, limit, 6 if args.short else 9, good, span, failed, spoiled, args)
 
 
-def judge(ours, theirs, by_run, limit, least):
-    """One tree and one moment: the box against the other app, by item 5 as ruled."""
+def judge(ours, theirs, by_run, limit, least, lean=0.0):
+    """One tree and one moment: the box against the other app, by item 5 as ruled. `lean` carries the log's gap to the glass
+    (ruling 14): where the two fall on different sides of the limit the outcome is "at the edge", a clean reading of its own."""
     if len(ours) < least or len(theirs) < least:
         return None, f"NOT SETTLED: {len(ours)} and {len(theirs)} taps left, of at least {least}"
     gap = middle(ours) - middle(theirs)
     boxes = [middle(a) for a, _ in by_run if a]
     if len(boxes) > 1 and max(boxes) - min(boxes) > limit:
         return gap, f"NOT SETTLED: the box's runs are {max(boxes) - min(boxes):.1f} ms apart"
+    side = lambda x: 0 if abs(x) < limit else 1 if x > 0 else -1
+    crosses = side(gap) != side(gap + lean)
+    edge = f"AT THE EDGE OF ONE PICTURE: {gap:+.1f} ms by the log, {gap + lean:+.1f} on the glass"
     if abs(gap) < limit:
-        return gap, "NO DIFFERENCE THIS TURN CAN SEE: within one picture"
+        return gap, edge if crosses else "NO DIFFERENCE THIS TURN CAN SEE: within one picture"
     slower = gap > 0
     a, b = (ours, theirs) if slower else (theirs, ours)
     apart = quarters(a)[0] > quarters(b)[1]
     agree = all(x and y and (middle(x) > middle(y)) == slower for x, y in by_run)
     if apart and agree:
-        return gap, "THE BOX IS SLOWER" if slower else "THE BOX IS QUICKER"
+        return gap, edge if crosses else "THE BOX IS SLOWER" if slower else "THE BOX IS QUICKER"
     return gap, "NOT SETTLED: " + " and ".join(
         ([] if apart else ["the quarters are not apart"]) + ([] if agree else ["the runs do not agree"]))
 
@@ -368,12 +373,14 @@ def outcome(every, runs, trees, field, limit, least, good, span, failed, spoiled
             names = [r["name"] for r in runs if r["tree"] == tree]
             ours, theirs = (span(good(tree, f, "later"), None, moment) for f in ("box", field))
             by_run = [tuple(span(good(tree, f, "later", n), None, moment) for f in ("box", field)) for n in names]
-            gap, verdict = judge(ours, theirs, by_run, limit, least)
+            lean = LEAN[field] if moment == "starts" and not args.pictures else 0.0
+            gap, verdict = judge(ours, theirs, by_run, limit, least, lean)
             whole = span(good(tree, "box", "later"), None, "starts")
             size = "" if gap is None else f"|{gap:+.1f} ms, {100 * gap / middle(whole):+.0f} in a hundred of the box's wait from the touch to the move ({middle(whole):.1f})"
             print(f"outcome|touch to {moment}|{tree}|the box {show(ours)}|{field} {show(theirs)}{size}|{verdict}")
-            if gap is not None and moment == "starts":
-                print(f"outcome|touch to starts|{tree}|on the glass, by the untimed turn's pictures, about {gap + LEAN[field]:+.0f} ms")
+            if gap is not None and lean:
+                print(f"outcome|touch to starts|{tree}|carried to the glass|{gap + lean:+.1f} ms: the log's gap and {lean:.0f}, by which the untimed turn's"
+                      " clip shows our keyboard later beside this app's (few rises, the recorder on; without it SUSPECTED)")
             for n, (a, b) in zip(names, by_run):
                 print(f"outcome|touch to {moment}|{tree}|{n} by itself|the box {show(a)}|{field} {show(b)}")
             if gap is not None:

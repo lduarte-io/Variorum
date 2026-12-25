@@ -4187,6 +4187,10 @@ proposal crosses none of this brief's limits, by its own account and by the file
 **Not done:** the timed turn has not run, so nothing here says yet whether the box is slower than another app. The proposal was by reading: the code, the simulator's runtime
 on disk, and what this run's own simulator had already written down in its earlier turns (its log, and two of the clips).
 
+**For whoever reads this after the turn.** (1) The numbers are the system's own moments on a simulator, in a Debug build of ours beside a finished app of Apple's; not what an eye sees, and never her phone's. (2) Between our own fields the log can be read as it stands. Beside another app it is kind to us at the start of the move, by about
+11 ms, read on ten rises with the recorder on. (3) With the recorder on, the wait between the announcement and the move is longer (8 to 45 ms for ours, against 6.5 without it), so a recorded turn's times are laid beside an unrecorded one's by nobody. (4) The reader can be run again on the kept logs at any time; the logs go when the ticket
+closes, and with them the only way to check a tap.
+
 #### LIVE STATUS (row 20's control, implementer; opened 2026-12-25)
 
 | Piece | State |
@@ -4194,8 +4198,8 @@ on disk, and what this run's own simulator had already written down in its earli
 | K1 · The control, proposed (items 1 to 9, and what needs a ruling) | DONE (`d13939cd5`), and ruled: §10.18's closing block, eleven rulings (`e5a6470dc`). Items 4, 5 and 7 below are as ruled |
 | K2 · The measuring code: the UI test class, the bare field, the reader | BUILT on both trees (`e781300f1`), not tested. The reader is TRIED on what is on file. Under "The build" |
 | K3 · The phone's UI test scheme built on both trees, the old `Products-reverted` replaced | BUILT 2026-12-25, 00:45:58 to 00:46:46: twice `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees; the UI test bundle is the same in both |
-| K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** Under "The untimed turn's readings". A ruling is wanted on one point there, the log and the glass |
-| K5 · The timed turn | WRITTEN for a reader with only this record, its minutes and its form corrected after K4: Contacts, three rounds, about 22.5 minutes of 25. Waits for that ruling and the stage |
+| K4 · The untimed turn | RUN 2026-12-25, the claim from 01:01 and released at 01:11:46: one run, GREEN. **Contacts writes the five lines, each once a tap.** Under "The untimed turn's readings". Its one open point, the log and the glass, is ruled (§10.18, 14) and in the reader |
+| K5 · The timed turn | WRITTEN for a reader with only this record, its minutes and its form corrected after K4: Contacts, three rounds, about 22.5 minutes of 25. Waits for the stage |
 | K6 · The readings | NOT STARTED |
 
 No revert is in flight. (One was, until 00:46:31 on 2026-12-25, for the first build.)
@@ -4322,15 +4326,17 @@ Read on later taps, for each tree by itself, **the box against Contacts**, twice
 | Outcome | The gap | The ranges |
 |---|---|---|
 | **The box is slower** | 17 ms or more | The box's lower quarter lies above Contacts' upper quarter, and the box's median is above Contacts' in both runs of that tree |
-| **No difference this turn can see: within one picture** | Under 17 ms either way, its number told | Whatever they do |
+| **No difference this turn can see: within one picture** | Under 17 ms either way, its number told, and under 17 carried to the glass too | Whatever they do |
+| **At the edge of one picture** (§10.18's rulings, 14) | The log's gap and the same gap carried to the glass, 11 ms more, fall on different sides of 17: by the log the box is 6 to 17 ms slower, or 17 to 28 quicker | As their row asks: none under 17; at 17 and over, the quarters apart and both runs agreeing. A clean reading, told with both numbers. It is not "not settled" |
 | **Not settled** | 17 ms or more, and the quarters are not apart or that tree's two runs do not agree | And always: fewer than 9 of the 12 taps left on either field (6 of 8 in the short form); the box's two runs on one tree more than 17 ms apart; or a check of item 6 that spoils the turn |
 
+- *Only the start of the move is carried to the glass.* At the standing the untimed clip shows no steady lean between the two apps (the box's own three rises lie 21 ms apart there, Contacts' four within 8), so that second reading stays the log's alone, its fourth outcome does not exist, and it is told as such.
 - *The size is always told beside the whole* (§10.18's rulings, 5): the gap in ms, and as a share of the box's own wait from the touch to the keyboard starting to move.
 - *Why 17.* It is one picture at sixty a second, so less than that cannot show on the glass at that rate, and it is four times the uncertainty of item 3.
 - *The box quicker by the first row turned about* is told as such, with the second outcome's sentence and its own numbers.
 - *Today's tree and the fix* are "the same" when their two gaps are within 17 ms of each other. If Contacts' own medians on the two trees are further apart than that, the stretch itself moved, and only the gaps are compared.
 - *The bare field and the Library's search* are laid beside the box and beside Contacts by the same rule, with six taps, and say where a gap lies, never whether there is one.
-- *These are numbers for what this turn can see.* They are not a claim about what a hand can feel. By the pictures' road every 17 here is 34.
+- *These are numbers for what this turn can see.* They are not a claim about what a hand can feel. By the pictures' road every 17 here is 34, and nothing is carried: the pictures are the glass.
 
 **6. What would show the control unfair, or the turn spoiled**
 
@@ -4371,7 +4377,7 @@ time of its own (§10.18's rulings, 3). It may not say what a cure would gain on
 
 *If there is no difference,* it may say that this simulator does not show the lag she feels. It may not say that the lag is not there, nor whose the wait is.
 
-*What would go to her,* the letters filled in from the run:
+*What would go to her,* the letters filled in from the run, and with any of them that the moments are the system's and not what an eye sees (§10.18's rulings, 12):
 
 - **The box is slower.** "On the simulator the quick note box is slower than another app. In Contacts the keyboard starts to come up N ms after the tap, and in the quick note box M ms after it, so ours starts about D ms later, about X in a
   hundred of that wait, on today's app and on the fix [alike / but not alike: …]. That is the direction you described; whether it is the size you feel, your phone on video decides. What I told you about iOS raising its keyboard stays taken back.
@@ -4379,6 +4385,9 @@ time of its own (§10.18's rulings, 3). It may not say what a cure would gain on
 - **No difference this turn can see.** "On the simulator I can't reproduce the lag you feel: after a tap the keyboard starts to come up as soon in the quick note box as in Contacts' search field, to within one sixtieth of a second (M and N ms).
   Contacts opens its search on that same tap, which is work our box doesn't do, so a small extra of ours could be hidden behind it. That does not mean you are wrong. Your phone is not this Mac, holds your whole library and runs the released
   app, and none of that was tested. The video at your sitting, the same tap in another app beside it, is what will show it."
+- **At the edge of one picture.** "On the simulator the quick note box and Contacts' search field are very close, and I can't tell you which side of the line they fall on. By the system's own moments our keyboard starts to come up D ms later than Contacts' (M and N ms after
+  the tap). In a recording made just before, ours also moved about 11 ms later on the screen than those moments say, which would make it about G ms: a little more than one sixtieth of a second, where the first number is a little less. The turn was clean; another one like it would say the same. What
+  settles it is pictures of the real thing, so your phone's video decides, the same tap in another app beside it. What I told you about iOS raising its keyboard stays taken back."
 - **Not settled.** "I made the same tap in the quick note box and in Contacts' search field on the simulator, and the readings don't settle it: [why, in one line]. So I still can't tell you whether the box is slower than other apps, and I take back
   what I told you about iOS raising its keyboard. The video at your sitting is what will show it."
 
@@ -4523,7 +4532,7 @@ grep -n 'VM296-KEY|fix-0|[a-z]*|elements' $E/k-untimed/console.log        # each
 **Contacts writes the five lines, each once a tap, four taps of four. So does Settings. The timed turn can run by the log, with Contacts.** Nothing in this turn was timed: the simulator was being recorded, it had just booted, and there are one or two taps a field. **Every
 time below is UNTIMED and is no reading of anything.**
 
-**One thing is not as the proposal said, and wants a ruling before the timed turn** (below, "The log and the glass"): beside another app's, our keyboard moves on the glass about 11 ms later than the log says.
+**One thing is not as the proposal said, and is ruled on** (below, "The log and the glass"): beside another app's, our keyboard moves on the glass about 11 ms later than the log says.
 
 **The turn.** The claim from 01:01, its end 01:13:19. One run, not repeated, no prompt, no sheet. The device was shut down and the claim released at **01:11:46**. Contacts showed only the simulator's six sample people, and no account.
 
@@ -4561,8 +4570,8 @@ No tap of the sixteen was spoiled. The reader's check 9 says the box stood 27 ms
 - It is measured with the recorder on, in one clip. That it is the same without the recorder is SUSPECTED; it cannot be seen without one.
 - *The proposal's item 2 said that "starts to move" is what the glass shows, by our own app's rises.* That holds inside our app and is not enough between two apps.
 
-**A ruling is wanted, before the timed turn, on how the lean is told.** The reader prints it beside each gap already ("on the glass, … about +N ms") and it changes no outcome. What I recommend: the outcome stays the log's by the rule as ruled; and where the log's gap is under 17 ms and the glass's is 17 or more, the outcome is **"not settled:
-at the edge of one picture"** and not "no difference". It is one line in the reader, and no build.
+**Ruled, before the timed turn** (§10.18's rulings, 14): the outcome's first reading stays the log's; the reader prints beside each gap the same gap carried to the glass; and where the two fall on different sides of 17 ms the outcome is a fourth one, "at the edge of one picture". The reader does it, and was tried again
+on the pretended turn and on made-up gaps: +3 and +5.9 ms, within one picture; +6, +12 and +16.9, at the edge; +17 and +40, the box is slower; -10, within; -20, at the edge; -30, quicker; and "not settled" for quarters not apart, runs that do not agree, too few taps, and the box's two runs apart.
 
 **The minutes, by the clock**
 
@@ -4576,7 +4585,7 @@ at the edge of one picture"** and not "no difference". It is one line in the rea
 *What that makes of the timed turn.* From the taps' own times: 42 seconds from a run's start to its first tap, 60 more to the first round, **71 a round,** about 12 at the end. **A run of three rounds is 5.4 minutes, not 4.7;** four with their gaps and the shutdown are **about 22.5 minutes of the 25.** The fourth starts at about 16.5, with 8.5 left:
 the six-minute floor holds. With two rounds, 4.3 a run and 18 in all. If the tool's sixty seconds came at the end of every run (it did not come once in Contacts), the fourth run would start under the floor and be left out.
 
-**Seen on the way, and measured by nothing here** (the clip's pictures, later taps, untimed). It may bear on what she feels.
+**Seen on the way, and measured by nothing here** (§10.18's rulings, 15: a thing seen, not a finding and not a cause; no sentence says it is what she feels). From the clip's pictures, eight taps: the first picture after the touch in which at least forty dots of the screen differ from the one before it by more than 6 in 255.
 - **Contacts' and Settings' fields answer the finger at once:** the field lightens a shade within 15 to 33 ms of the touch, faintly. Nothing of ours changes until the caret shows, 110 to 128 ms after it, in the box, the search and the bare field alike. Contacts' own caret comes later than ours, at 171 to 193.
 - In Contacts the page and the keyboard start together; in ours the band in the bar's colour comes first, at about 190 ms (§8, Q-8).
 
@@ -4648,7 +4657,7 @@ nice -n 15 python3 $R/vm-296-keyboard-log.py turn --log $E/k-timed-log/diagnosti
 - **Nothing else** is opened on the simulator, no clip is recorded, and no command walks the disk while a run is under way.
 - **The stage holder's own load record** for the stretch is asked for by the architect afterwards. A reading of 8 or more inside a run spoils that run (item 6, check 6): add it as a line to that run's load file (`load averages: 8.10`), say so, and read again.
 
-**What to write,** under "#### The control's readings" at the end of this section: the runs' own result lines and `hosted-run`'s verdicts; the later taps' table for both trees; the outcome lines as the reader prints them, for the start and for the standing; where a gap lies; the checks, each with what it said; every spoiled tap with its
+**What to write,** under "#### The control's readings" at the end of this section: the runs' own result lines and `hosted-run`'s verdicts; the later taps' table for both trees; the outcome lines as the reader prints them, for the start and for the standing, and for the start the line "carried to the glass" beside each, whatever the outcome (at the edge of one picture, both numbers and where the 11 ms comes from, as the reader says it); where a gap lies; the checks, each with what it said; every spoiled tap with its
 reason; the taps set apart, in a table of their own; the log copy's size and place. No time is ever written as her phone's, and no sentence calls the wait the system's or the keyboard's own.
 
 ### 10.20 Row 20 — the timed turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
