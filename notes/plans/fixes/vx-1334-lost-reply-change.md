@@ -1442,7 +1442,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 |---|---|---|
 | R | Required reading | DONE |
 | 1 | M1's pin: a tag's delete undone after its upload's reply was lost, asked (a) the tag and both wearings live, (b) the act whole; both roads; and the reply heard | DONE: with the reply lost RED on both roads and both devices, (a) and (b), as expected; held, 20 known issues naming VX-1440 and P-1334-4. With the reply heard GREEN, plain. `LostReplyStructuralActTests/aTagsDeleteUndoneAfterItsUploadWentUnheard` |
-| 2 | m1's pin: the provisional fold pointer after a stall | WRITTEN, not run (PENDING): `LostReplyStandingRuleTests/aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` |
+| 2 | m1's pin: the provisional fold pointer after a stall | DONE: RED on both roads and both devices, as expected; held, 4 known issues naming VX-1440. Where her tag and the wearing end is below, plain and green. `LostReplyStandingRuleTests/aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` |
 | 3 | The three comments | NOT STARTED |
 | 4 | The control for what the record says of `main` (a throwaway switch, announced here first) | NOT STARTED |
 | 5 | The runs | NOT STARTED |
@@ -1466,3 +1466,6 @@ The 116 are batch 5's 92, by test and to the count, and 24 new. No value differs
 |---|---|---|
 | M1, `aTagsDeleteUndoneAfterItsUploadWentUnheard`, the reply LOST | RED on both roads and both devices. 2 kept (the two readings that never died). At rest the tag and both wearings are dead and neither note wears anything; the gathering whose own rule named the tag is back in the Trash; the lane and the tagging-list entry are back, naming the dead tag | 20, held (VX-1440, P-1334-4): the tag and its wearings 12, the lane and the entry 8 |
 | The same, the reply HEARD | GREEN on both roads: 0 kept, and all six parts of the act stand on both devices. Plain | 0 |
+| m1, `aStallLeavesThePutBackTagRetiredIntoTheOtherDevices` | RED on both roads and both devices. The stalled download retires her tag into A's and keeps nothing; the next upload, or the next download, keeps 2 over B's own deletes (the tag, the wearing), and both go up | 4, held (VX-1440) |
+
+**Where her tag and the wearing she put back end (m1), on both devices and by both roads, plain and green:** her tag is dead on the retirement's stamp, not on her delete's, with its fold pointer at A's tag; the wearing is live under A's tag, so the note still wears "ideas". Nothing is queued and nothing sent is unheard.

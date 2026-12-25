@@ -668,6 +668,66 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// The same with a STALL between A's tag and B's own delete, made by a row
+    /// that names a parent still in flight. B's download lands A's tag, retires
+    /// B's provisionally into it and stops there: B's own delete, seen dead in
+    /// that download, has not landed. When it is met in a later transaction, by
+    /// the refused upload or by the next download, nothing says the retirement
+    /// was provisional. The local row reads as dead, so her delete is not one
+    /// meeting a put-back (`isOwnDeleteMeetingAPutBack`), and the retirement is
+    /// kept as any change made since is, and goes up.
+    ///
+    /// The retired row's pointer is HELD for VX-1440, the accepted corner's
+    /// record: her tag ends retired into A's on both devices, on the
+    /// retirement's stamp, and the wearing she put back ends live under A's
+    /// tag, so the note still wears the name.
+    @Test(arguments: [NextSync.download, .upload])
+    func aStallLeavesThePutBackTagRetiredIntoTheOtherDevices(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let undo = UndoStack()
+        let note = try world.b.with { ops, _ in try ops.createPost(title: "n", profile: .generic).id }
+        try await world.settle()
+        let (hers, wearing) = try world.b.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas").id
+            return (RowRef(table: "tag", id: tag),
+                    RowRef(table: "post_tag", id: try ops.applyTag(tag, toPost: note).id))
+        }
+        _ = try await world.b.push()
+        let theirs = try world.a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await world.a.push()
+        await world.server.holdNextPush()
+        let parent = try world.a.with { ops, _ in try ops.createTag(name: "days").id }
+        _ = try await world.a.push()
+        try world.a.with { ops, _ in _ = try ops.createTag(parent: parent, name: "z") }
+        _ = try await world.a.push()
+        try world.b.with { _, _ in _ = try Operations(undoStack: undo).deleteTag(hers.id, removing: .empty) }
+        try await world.upload(landing: [hers, wearing])
+        let deleted = try #require(try world.b.db.deletedAt("tag", hers.id))
+        #expect(try world.b.with { ops, _ in try undo.undoReporting(with: ops)?.changed } == true)
+        #expect(try liveWearings(world.b, note: note) == [hers.id], "put back, on the note")
+
+        let first = try await world.b.pull()
+        #expect(first.stalled && first.ownUploadsKept == 0, "the child of the held parent stalls it short of her delete")
+        #expect(try foldPointer(world.b, hers.id) == theirs, "provisionally retired into A's")
+        #expect(try world.b.outboxContains("tag", hers.id), "still queued from the put-back")
+        if next == .download { await world.server.commitHeldPushes() }
+        #expect(try await world.sync(next, meeting: hers) == 2, "kept over her own delete: the tag and its wearing")
+        if next == .upload { await world.server.commitHeldPushes() }
+        try await world.settle()
+        for client in world.both {
+            let (pointer, stamp) = (try foldPointer(client, hers.id), try client.db.deletedAt("tag", hers.id))
+            withKnownIssue("VX-1440: after a stall the provisional retirement of a tag she put back goes up") {
+                #expect(pointer == nil, "\(client.name): her tag carries no fold pointer")
+            }
+            #expect(stamp != nil && stamp != deleted, "\(client.name): her tag is retired, not on her delete's stamp")
+            #expect(try client.db.deletedAt("tag", theirs) == nil, "\(client.name): A's tag stands")
+            #expect(try client.db.deletedAt(wearing.table, wearing.id) == nil, "\(client.name): the wearing she put back")
+            #expect(try liveWearings(client, note: note) == [theirs], "\(client.name): under A's tag")
+            #expect(try client.outboxCount() == 0, "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+    }
+
     // MARK: Text
 
     /// Another device typed over B's landed words and B typed on: two devices'
