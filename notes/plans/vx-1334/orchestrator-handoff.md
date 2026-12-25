@@ -35,7 +35,22 @@ Taken over at this seam, with the checks of "Verify, do not trust" run and passe
 
 **How the count is read:** the last usage line of the session's own transcript under `~/.claude/projects/` (its four token fields summed).
 
-**The third lead's count:** 276,908 after the read-in, at the takeover (01:02).
+**The third lead's count:** 276,908 after the read-in, at the takeover (01:02); 375,351 at 01:11, after the takeover's writing and the closeout's drafts. The takeover's own writing cost about 100,000: a later lead keeps its reasoning short and its tool output trimmed from the first step.
+
+### The third seam — what a later lead finds done, and where it starts (written 2026-12-25 01:13)
+
+**Done by the third lead, all notes, the code untouched (`git diff dd3342380 HEAD -- Sources App Tests Tools` is empty):**
+
+- The record's first section, section 5's evidence 4 and section 8 brought level; "THE THIRD LEAD" (the stage coordinator's terms); "CLOSEOUT, piece 2": every found-outside item ticketed or dismissed in writing, her three rulings read against what shipped, the mobile parity line, VX-1436's state weighed.
+- The author handoff DRAFTED: `notes/handoffs/vx-1334-handoff.md`, with PENDING slots for the gate's lines, the ticket list, the sweep ticket's number and the canon-size line.
+- **Not in the repo, in the worktree's gitignored `App/Variorum/DerivedData/vx-1334-evidence/closeout-drafts.md`:** the text for `notes/AppSpecRecord.md`, `notes/QUESTIONS.md` (the next free number on latest main), the master plan's closeout paragraph (the outgoing one appended to `notes/PhaseCloseoutArchive.md` first, the effort's row retired) and `notes/plans/run-finals-ledger.md`, each with slots for the gate's lines. Applied in ONE notes-only commit after the gate. If that file is gone, the record's "CLOSEOUT, piece 2" and FOR A LATER READER hold every fact it used.
+- Her questions page is true as of 01:05; the memory note names this seat's state.
+
+**Three acts on the board are owed at the closeout and not done** (load only the Linear tools they need): mint the wider comment sweep's ticket (Debt · Confirmed · Castle & sync · Low; one line and the commits `5575e7b55`..`712e4a52b`; "CLOSEOUT, piece 2" lists what it carries); a comment on VX-1443 carrying the `lens` case; a comment on VX-1436 with the unasked half (its row in "CLOSEOUT, piece 2") and its move to "Needs Lillian". Then check each filed ticket's priority and labels on the board before the handoff's list is written (as recorded here: VX-1407 High, VX-1436 High, VX-1440 High, VX-1437 Medium).
+
+**The ready line, as agreed with the coordinator of the window's efforts (01:07):** it names the notes tip as the one whole commit, says which commit the gate ran on, and quotes `git diff --stat <the gate's commit>..<the ready commit>` showing only files under `notes/`. Before it, grep the tests for any that read the ledger files the last commit changes, and run those from a fresh build if one does.
+
+**Where a later lead starts:** "What is left, in order" in the second seam above, at the first item this block does not mark done. Still to read before their step: `Tools/hosted-run-parts --help` and `Tools/active-host --help` (before the gate; `Tools/hosted-run --help` is what the phone look uses); the stopping-point rules as this file has them under "This effort's stopping point".
 
 ## The seam
 
