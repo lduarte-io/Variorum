@@ -53,6 +53,9 @@ struct CommitBar: View {
     /// 13n-b U2 (R-13nb-4): the open note's Private row's state.
     @State private var privacy: NotePrivacyState?
     @State private var wingAsk: WingsModel.MoveAsk?
+    /// This window's road to Export Working Copy…'s sheet; nil in a harness
+    /// mount, where the row is not drawn (P-2).
+    @Environment(\.workingCopyDoor) private var workingCopyDoor
     /// N15: the bar's measured width — the one-row/two-row switch.
     @State private var barWidth: CGFloat = 0
     #if DEBUG
@@ -165,6 +168,8 @@ struct CommitBar: View {
             .copyForAI,
             // VX-125 (the VX-439 run): Export Note… — the same text, as a file.
             .exportNote,
+            // Export Working Copy…, right after it.
+            .exportWorkingCopy,
             // VX-587 (the VX-805 run; R-805-3): Shift date a day earlier — under
             // the date door, drawn on a dated note (`EntryDateShift.doorShows`).
             .shiftEntryDateEarlier,
@@ -906,6 +911,12 @@ struct CommitBar: View {
                     let session = model.session
                     let postID = model.postID
                     Task { await NoteExport.export(postID: postID, session: session) }
+                }
+                // The whole note as one file, behind its sheet.
+                if let workingCopyDoor {
+                    Button(CapabilityRegistry.capability(.exportWorkingCopy).menuTitle()) {
+                        workingCopyDoor.open(model.postID)
+                    }
                 }
                 // 13n-b U2 (R-13nb-4): "Private — never shared with AI", and
                 // the note's quiet lines (a Private book holding it; the

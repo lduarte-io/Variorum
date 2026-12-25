@@ -435,6 +435,17 @@ struct ShellActions {
         Task { @MainActor in await NoteExport.export(postID: postID, session: session) }
     }
 
+    /// **File ▸ Export Working Copy… and ⌘K's row**: the note on screen, asked
+    /// of this window, which shows the sheet (`workingCopyExport`). With no note
+    /// in reach the registry's honest note speaks (P-2).
+    func exportWorkingCopy() {
+        guard let postID = noteOnScreen else {
+            status.refuse(CapabilityRegistry.capability(.exportWorkingCopy).unavailableNote)
+            return
+        }
+        WorkingCopyDoor(router: shell).open(postID)
+    }
+
     /// **⌘K's "Shift date a day earlier"** (VX-587 — R-805-3; and the menu
     /// bar's key, once her chord is ruled): the MOUNTED detail's note — the
     /// note the router's `noteHasEntryDate` fact speaks for — one day earlier
@@ -996,6 +1007,8 @@ struct ShellActions {
         .copyForAI,
         // VX-125 (the VX-439 run): Export Note…, typeable — the same note.
         .exportNote,
+        // …and the whole note, for another library.
+        .exportWorkingCopy,
         // VX-587 (the VX-805 run; R-805-3): Shift date a day earlier — LISTED
         // only while the mounted note has a date (`paletteEntries`, P-2).
         .shiftEntryDateEarlier,
@@ -1152,6 +1165,7 @@ struct ShellActions {
         case .compareWithLatestVersion: return { compareWithLatestVersion() }
         case .copyForAI: return { copyForAI() }
         case .exportNote: return { exportNote() }
+        case .exportWorkingCopy: return { exportWorkingCopy() }
         case .shiftEntryDateEarlier: return { shiftEntryDateEarlier() }
         case .duplicateNoteWithTags: return { duplicateNote(tags: .applied) }
         case .duplicateNoteWithoutTags: return { duplicateNote(tags: .none) }

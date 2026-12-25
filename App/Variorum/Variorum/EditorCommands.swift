@@ -106,6 +106,8 @@ struct EditorCommands: Commands {
         .importFiles, .exportLibrary, .exportCaretBlock,
         // VX-125 (the VX-439 run): Export Note… (⌥⌘S), beside the library's.
         .exportNote,
+        // The whole note, for another library, right after it.
+        .exportWorkingCopy,
         .structuralUndo, .structuralRedo,
         // 13n-b U4: the offer door's keyboard road, beside its veto.
         .showLastAIChange,
@@ -668,6 +670,9 @@ struct EditorCommands: Commands {
             Button(verb(.exportNote)) { actions?.exportNote() }
                 .keyboardShortcut("s", modifiers: [.command, .option])
                 .disabled(!enabled(.exportNote))
+            // The whole note as one file: the key window shows the sheet.
+            Button(verb(.exportWorkingCopy)) { actions?.exportWorkingCopy() }
+                .disabled(!enabled(.exportWorkingCopy))
             // Round-1 MINOR-3: the ONE enablement idiom (the registry) —
             // attachment-level; a caret outside any block speaks in
             // ShellActions instead of silently returning.

@@ -2508,6 +2508,18 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: "\u{2325}\u{2318}S", takesAccess: .native,
             unavailableNote: "Export Note writes the note you have open to a file \u{2014} open one first.",
             availability: noteScoped),
+        // EXPORT WORKING COPY: the whole note as one file (`WorkingCopyExport`),
+        // Export Note's neighbour in every group that draws it, under the same
+        // availability rule. The door opens the sheet and the file follows its
+        // Export…. No key: an invented chord would owe a collision sweep nobody
+        // asked for (PROVISIONAL with its words,
+        // `notes/plans/vx-24/sitting-2-the-screens.html` §7).
+        Capability(
+            id: .exportWorkingCopy, verb: WorkingCopyExportCopy.verb, scope: .post,
+            doors: [.menuBar, .palette, .bottomBar],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: WorkingCopyExportCopy.unavailableNote,
+            availability: noteScoped),
         // SHIFT DATE A DAY EARLIER (VX-587, R-805-3): a dated note's
         // `entry_date` one day back, the receipt naming the new date
         // (`EntryDateShift`, the ONE act). Doors: both `note ▾` menus

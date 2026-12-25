@@ -224,6 +224,45 @@ struct WorkingCopyExportTests {
         }
     }
 
+    // MARK: - The door (P-1)
+
+    /// Declared once, with the doors that are drawn and no key, under Export
+    /// Note's own availability rule.
+    @Test func theDoorIsDeclaredOnceAndDrawnWhereItIsDeclared() {
+        let door = CapabilityRegistry.capability(.exportWorkingCopy)
+        let note = CapabilityRegistry.capability(.exportNote)
+        #expect(door.verb == "Export Working Copy\u{2026}")
+        #expect(door.scope == .post && door.shortcutLabel == nil)
+        #expect(door.doors == [.menuBar, .palette, .bottomBar])
+        // Right after Export Note… wherever the two are listed.
+        for listed in [
+            CapabilityRegistry.all.map(\.id), EditorCommands.menuRendered, ShellActions.paletteActs,
+            CommitBar.renderedCapabilities, TakesBottomBar.renderedCapabilities,
+        ] {
+            let at = listed.firstIndex(of: .exportNote).map { listed[$0 + 1] }
+            #expect(at == .exportWorkingCopy)
+        }
+        for context in [
+            CapabilityContext(mode: .write), CapabilityContext(mode: .takes), CapabilityContext(mode: .read),
+            CapabilityContext(mode: nil, writeEditorAttached: true), CapabilityContext(mode: nil),
+        ] {
+            #expect(door.availability(context) == note.availability(context))
+        }
+        #expect(door.availability(CapabilityContext(mode: nil)) == .unavailable)
+    }
+
+    /// File's and ⌘K's act with no note in reach says so, and asks nothing of
+    /// the window.
+    @Test func withNoNoteInReachTheDoorSpeaks() async throws {
+        try await withCopySession { session in
+            let window = ShellRouter()
+            ShellActions(session: session, shell: window).exportWorkingCopy()
+            #expect(window.workingCopyRequest == nil)
+            #expect(session.status.spoken?.text == WorkingCopyExportCopy.unavailableNote)
+            #expect(session.status.spoken?.kind == .refusal)
+        }
+    }
+
     // MARK: - The words
 
     @Test func theDrawnLinesAreWhatTheSheetSays() {

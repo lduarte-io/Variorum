@@ -41,6 +41,9 @@ struct TakesBottomBar: View {
     /// 13n-b U2 (R-13nb-4): the open note's Private row's state.
     @State private var privacy: NotePrivacyState?
     @State private var wingAsk: WingsModel.MoveAsk?
+    /// This window's road to Export Working Copy…'s sheet; nil in a harness
+    /// mount, where the row is not drawn (P-2).
+    @Environment(\.workingCopyDoor) private var workingCopyDoor
     @Environment(\.openWindow) private var openWindow
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
@@ -84,6 +87,8 @@ struct TakesBottomBar: View {
             .copyForAI,
             // VX-125 (the VX-439 run): Export Note… — Write's bar's twin (R6-2).
             .exportNote,
+            // Export Working Copy…, right after it.
+            .exportWorkingCopy,
             // VX-587 (the VX-805 run): Shift date a day earlier — Write's bar's
             // twin (R6-2), drawn on a dated note.
             .shiftEntryDateEarlier,
@@ -513,6 +518,12 @@ struct TakesBottomBar: View {
                 let session = model.session
                 let postID = model.postID
                 Task { await NoteExport.export(postID: postID, session: session) }
+            }
+            // Write's bar's Export Working Copy… row, here too.
+            if let workingCopyDoor {
+                Button(CapabilityRegistry.capability(.exportWorkingCopy).menuTitle()) {
+                    workingCopyDoor.open(model.postID)
+                }
             }
             // 13n-b U2 (R-13nb-4): Write's bar's Private row, here too.
             NotePrivacyMenuItems(session: model.session, postID: model.postID, state: privacy)
