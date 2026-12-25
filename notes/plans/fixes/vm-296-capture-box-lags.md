@@ -3668,22 +3668,22 @@ commit, comment or record names a session, a tab or a private folder.
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done, by the brief:** nothing is written in code and nothing is built. No test has run, no simulator was booted and nothing was
-launched. The proposal is by reading: the test code, the probe's, the mend's printed lines and one of its kept pictures.
+**Not done, by the brief:** the test is written and built on both trees; **no test has run, no simulator was booted and nothing was
+launched.** So the caret at 52 points in, and every "GREEN" and "RED" below, is what is expected and not what was read. The proposal is by
+reading: the test code, the probe's, the mend's printed lines and one of its kept pictures.
 
 #### LIVE STATUS (the second pass, implementer; opened 2026-12-24)
 
 | Piece | State |
 |---|---|
 | W1 · The pass, proposed | DONE (`92b99c0ec`), and ruled: §10.15's closing block, six rulings (`340a1cf61`), both of the proposal's questions accepted |
-| W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | WRITTEN (`bef4d775b`); not compiled, not run (PENDING) |
+| W2 · The words test: the press by a point, the letter at the finger, "xKept." and its comment gone, the header's sentence | BUILT on both trees (`bef4d775b`); not run (PENDING, W6) |
 | W3 · `MobileCaptureBoxCaretUITests.swift` off the branch | DONE (`8ad5fc1c4`, whose message is wrong: it says it names the revert; it holds this deletion and these rows, and no revert was applied then): one deleted file. Nothing but this record and the handoff names it, by a search of the test targets, the app, `Tools/` and the Xcode project |
-| W4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | NOT STARTED: next, by §7's bullet for the sixth lead's takeover |
-| W5 · The turn's commands, "#### The stage turn, in order" | NOT STARTED |
-| W6 · The stage turn, by a fresh runner | NOT STARTED |
+| W4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | BUILT 2026-12-24, 23:43:07 to 23:43:58, by §7's bullet for the sixth lead's takeover: four times `** TEST BUILD SUCCEEDED **`. The app's library differs between the trees and is the two on file; the UI test bundle is the same in both; two tests a tree. Under "The build" |
+| W5 · The turn's commands, "#### The stage turn, in order" | WRITTEN: about 11 minutes of a 20-minute claim, `p-old-rise` and `p-new-rise` |
+| W6 · The stage turn, by a fresh runner (§10.17) | NOT STARTED: waits on the claim |
 
-**A REVERT IS IN FLIGHT** for the first two builds: two lines of `App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift`, by
-`notes/plans/fixes/vm-296-unit-f-revert.patch`. The fix is committed, so `git checkout --` on that one file brings it back.
+No revert is in flight. (One was, until 23:43:38 on 2026-12-24, for the first two builds.)
 
 #### The second pass, proposed
 
@@ -3710,6 +3710,131 @@ notice that it has the caret). The test's first tap, into the empty box, stays t
 sentence about the box's middle, and the reading's file. The header's sentence becomes "Her words stand through it, and the caret stays where
 the finger put it." **Two rulings are wanted.** (1) The point: 52, recommended, or the reading's 44, which has its outcome on file. (2) The
 PREMISE that the box opened: recommended; without it the test is as the brief has it.
+
+#### The build (stops 2 and 3: built, not tested, not walked)
+
+**What was written** (`bef4d775b` and `8ad5fc1c4`, test code only; no line of the app, no existing suite). As proposed and ruled:
+
+- **The words test** types "one two three.", folds the box, presses it 52 points in and 11 down, holds that the box opened (the PREMISE), that
+  her words are as they were, and that the next letter gives "one twox three.". The heights on that press are printed and not judged; the
+  folding's heights are printed too, since the PREMISE reads the last of them. That is one new line a tree, `words-back|heights|tap=1`.
+- **The shared case:** `tapAndRead` takes `at finger: CGVector? = nil`, with one sentence in its comment. No other call changes.
+- **The header** has the ruled sentence, and names this section beside §10.9 and §10.10.
+- **The reading's file** is off the branch.
+
+**One slip, in git and not in the tree:** a commit went up under the wrong message (`8ad5fc1c4`; row W3 says what it holds). History is not
+rewritten, so the next commit's message and row W3 put it right. The revert was named in its own commit (`8201e9ef5`), pushed before it was applied.
+
+**The four builds**, one at a time, one other build on the machine at each start, 44 GB free. Each `** TEST BUILD SUCCEEDED **`, exit 0, no warning
+in the two test files. The logs are `DerivedData/vm-296-s/pass2-<scheme>-<reverted|fix>.log`.
+
+| Tree | `TK2SpikeUITests` | `VariorumMobile` |
+|---|---|---|
+| Today's (the revert applied) | 23:43:07 to 23:43:25 | 23:43:25 to 23:43:33 |
+| The fix (restored from its commit) | 23:43:38 to 23:43:51 | 23:43:51 to 23:43:58 |
+
+**The products**
+
+| First 16 of the SHA-256 | The fix (`Build/Products`) | Today's tree (`Products-reverted`) |
+|---|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `9501451cef914b9c` | `6325aeb37d7a81d0` |
+| `VariorumMobileUITests` | `ef1194e503c61aaa` | `ef1194e503c61aaa` |
+| `VariorumMobileTests` | `c5da7ae075769b8d` | `f8256ae8a7eca146` |
+| `VariorumMobile` (the 40 KB stub) | `f1d196c114420e93` | `27c114cdfd2f08f7` |
+
+- **The app's code library differs between the trees,** and both are the two on file (§10.13). The fix's calls `boxMotion` once, today's never.
+- **The UI test bundle is the same in both,** to the byte. It holds "one twox three." and neither "xKept." nor the reading's class.
+- **The two hosted bundles have changed places** against §10.13's table: the same two hashes, 332 bytes apart, each now in the other folder. Why is
+  not known; this turn does not run them.
+- **The run files:** in all three of `Products-reverted`, and in the three of `Build/Products`, "Build/Products" 0 times and "/Users/" 0 times; every
+  product by `__TESTROOT__`. The quiet one says `keepNever` in both folders.
+- **The tests, from the built bundles:** `MobileCaptureBoxRiseUITests` has two in each folder, `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` and
+  `testHerWordsAndTheCaretStandThroughARise`.
+- **`Products-reverted`** was removed and made again at 23:43:38 (§7's four conditions). Earlier logs name its path as the command they ran and nothing reads from
+  it; no evidence folder was touched, the red runs' among them.
+
+**Not run since the shared case changed:** the tap, the Open and the launch suites, which are built on it. They make the element's tap as before; the whole tap suite is
+the gate's (ledger row 19).
+
+#### The stage turn, in order
+
+For the runner of §10.17. From `App/Variorum/` in this worktree. The claim is `vm-296-capture`, **20 minutes**, held already when you are resumed: you
+never claim. Nothing is timed, so no quiet window. **Everything is built; you build nothing, and no line of code changes in the turn.**
+
+**A, before the claim (reading only).** The tree clean and at the tip you were given; then:
+
+```sh
+D=Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib
+U=Debug-iphonesimulator/VariorumMobileUITests-Runner.app/PlugIns/VariorumMobileUITests.xctest/VariorumMobileUITests
+shasum -a 256 DerivedData/vm-296-s/{Build/Products,Products-reverted}/$D | cut -c1-16      # 9501451cef914b9c, then 6325aeb37d7a81d0
+shasum -a 256 DerivedData/vm-296-s/{Build/Products,Products-reverted}/$U | cut -c1-16      # ef1194e503c61aaa twice
+xcrun simctl list devices | grep D52829FC               # (Shutdown)
+ls DerivedData/vm-296-s-evidence | grep '^p-'           # nothing: hosted-run refuses a used folder
+```
+
+**B, under the claim.** Each step's shell begins with this block.
+
+```sh
+UDID=D52829FC-D5E7-41A9-BD01-44930EF9F03C;  DEST="platform=iOS Simulator,id=$UDID"
+NEW=DerivedData/vm-296-s/Build/Products;  OLD=DerivedData/vm-296-s/Products-reverted
+XQ=TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence
+rise() {   # <evidence> <products>
+  ../../Tools/hosted-run --targeted --evidence $E/$1 --expect-at-least 2 \
+    -- xcodebuild test-without-building -xctestrun "$2/$XQ" -destination "$DEST" -only-testing:VariorumMobileUITests/MobileCaptureBoxRiseUITests; }
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (5.6 min)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd     # an error here means it was not running
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — TODAY'S TREE (2.3 min): RED is the wanted answer, one of two
+rise p-old-rise $OLD
+
+# 3 — THE FIX (2.3 min): GREEN
+rise p-new-rise $NEW
+
+# 4 — down (0.3 min), then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+```
+
+**The minutes:** 5.6 + 2.3 + 2.3 + 0.3 = **10.5, about 11 with the gaps, of 20.** The rest is for one fresh boot with its settle and one retry (7.9).
+
+**What each test should say**
+
+| Test | Today's tree | The fix |
+|---|---|---|
+| **The pin,** `testTheBoxOnlyGrowsTowardTheHeightItSettlesAt` | **RED:** "THE RISE", four taps "handed 542, above the 248 it settles at"; and "THE WAY BACK" | **GREEN** |
+| **The words test,** `testHerWordsAndTheCaretStandThroughARise` | GREEN: "one twox three." | GREEN: the same |
+| Heights, the words test's press (`words`, tap 2) | 542, 248, 248, 248 | 84, 84, 84, 84, 248 |
+| Heights, its folding (`words-back`, tap 1; new, by the timelines on file) | 542, 84, 84, 84 | 248, 84, 84, 84, 84 |
+
+So `p-old-rise` is RED (1) with 1 of 2 passed, and `p-new-rise` GREEN (0). How many 84s come before the opening may differ by one; the settled numbers may not.
+
+**Halts:** §10.17's. For the words test, its own line tells them apart:
+- *"PREMISE: the box opened after the press"*: the box did not open, and the run says nothing of the caret.
+- *Another place than "one twox three.", the same on both trees:* where a finger at that point lands, not a fault of the box (§10.15, ruling 1). As read; no line changes.
+- *A place that differs between the trees,* or "xone two three." or "one two three.x" on one of them: what the test is for. First in the report.
+
+**C, after the release (no stage needed).** The block of B again, then:
+
+```sh
+for t in old new; do echo "== $t"
+  grep -hE 'Executed [0-9]+ test' $E/p-$t-rise/console.log | tail -1;  grep -h '^VERDICT' $E/p-$t-rise/result.txt
+  grep -hE '^Test Case .*(passed|failed) \(' $E/p-$t-rise/console.log
+  grep -hE 'THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE|is not equal to' $E/p-$t-rise/console.log
+  grep -h '|heights|' $E/p-$t-rise/console.log
+done
+grep -h 'VM296-TAP|' $E/p-old-rise/console.log $E/p-new-rise/console.log > ../../notes/plans/fixes/vm-296-second-pass-readings.txt
+```
+
+- (Tried on the last turn's two folders: each command finds its lines.) **A passing words test does not print its value:** green is the reading "one twox three.". A red one
+  prints what it read, in the "is not equal to" line.
+- **What to write:** §10.17 says it. The printed lines go in with it, in the file the last command makes.
 
 ### 10.17 Unit F — the second pass's stage turn's runner (a fresh session; it runs and records; it builds nothing and changes no line of code)
 
