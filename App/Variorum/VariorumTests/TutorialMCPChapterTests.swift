@@ -461,6 +461,32 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("Read: it can read and search what you shared, and propose notes to a book, where "
                                   + "they wait at its \(ArrivalsCopy.word) for you to add or dismiss."))
             #expect(MCPToolFacts.rung(of: "propose_notes_to_book") == .read, "proposing is a read-rung act")
+            // What Read reads beside the text, in one sentence, each clause's truth
+            // read from the tool that answers it (the answers themselves are the wire
+            // suites': `MCPListingStarsServerTests`, `MCPReadLocksServerTests`,
+            // `MCPReadReferencesServerTests`, `MCPReadDeletedCommentsServerTests`,
+            // `MCPListTagsServerTests`, `MCPListArrivalsServerTests`).
+            #expect(text.contains("It can also see what is starred, locked or sealed, read a note's deleted comments "
+                                  + "and the names and links of its references (never a file itself), and list the "
+                                  + "tags on your shared notes and which of those notes wait at a book's "
+                                  + "\(ArrivalsCopy.word)."))
+            for name in ["read_note", "list_notes", "list_books", "list_tags", "list_arrivals"] {
+                #expect(MCPToolFacts.rung(of: name) == .read, "\(name) is a read-rung tool")
+            }
+            for name in ["list_notes", "list_books"] {
+                #expect(try tool(name).description.contains("starred: true"), "\(name) says what is starred")
+            }
+            let readNote = try tool("read_note").description
+            #expect(readNote.contains("locked: true while it is locked"), "a locked take")
+            #expect(readNote.contains("sealed: true while it is sealed"), "a sealed note")
+            #expect(readNote.contains("with_deleted_comments: true"), "a note's deleted comments")
+            #expect(readNote.contains("with_references: true") && readNote.contains("a file is named, never sent"),
+                    "its references by name and link, never a file itself")
+            #expect(try tool("list_tags").description.contains("The tags worn by the notes you can read"),
+                    "the tags on shared notes")
+            #expect(try tool("list_arrivals").description.contains("the waiting notes you can read (sharing the book "
+                                                                      + "alone does not share a note that only waits "
+                                                                      + "there)"), "which shared notes wait at a book")
             #expect(text.contains("Suggest: it can add new takes and comments beside your text, one at a time or "
                                   + "many at once, and save a lens"))
             for name in ["add_take", "add_takes", "add_comment", "add_comments", "save_lens"] {

@@ -371,19 +371,15 @@ extension Queries {
 
     /// **One deleted take of THIS note**, for the tray's leaving section.
     ///
-    /// Her third-sitting ruling: *"the tray of a note should have an honest
-    /// trash section with everything being deleted, so it's never a surprise
-    /// — and takes can be shown in that per note trash, albeit maybe not
-    /// shown by default, so you can always see a list of what will be
-    /// deleted."* Takes left the GLOBAL Trash by her D1 ruling (a take alone
-    /// is too small to make sense of); this is the note-scoped AUDIT lens
-    /// that replaces nothing and hides nothing.
+    /// The tray says everything that is being deleted, so a deletion is never a
+    /// surprise. The GLOBAL Trash lists no takes (a take alone is too small to
+    /// make sense of); this is the note-scoped AUDIT lens, which replaces
+    /// nothing and hides nothing.
     ///
     /// It carries its BLOCK's identity because a take row that does not name
-    /// its block is the uselessness her A3 ruling named — `name` and the
-    /// block's default text are both here so the face can run them through
-    /// `tocHandle`, the one block-naming rule, rather than inventing a
-    /// second one.
+    /// its block says nothing useful — `name` and the block's default text are
+    /// both here so the face can run them through `tocHandle`, the one
+    /// block-naming rule, rather than inventing a second one.
     public struct TrayTake: Equatable, Sendable, Identifiable {
         /// The variant row — the id `restoreVariant` and `requestPurge` take.
         public let variantID: String
@@ -399,12 +395,16 @@ extension Queries {
         /// The block's DEFAULT take's text — `tocHandle`'s second link, so a
         /// nameless block still names itself by its first sentence.
         public let blockText: String?
+        /// The take's guard, as it stood when it went: a locked take refuses to be
+        /// deleted, but the undo that takes back a client's added take asks no lock,
+        /// and put back, the take is locked still.
+        public let locked: Bool
 
         public var id: String { variantID }
 
         public init(
             variantID: String, blockID: String, deletedAt: String, label: String? = nil,
-            text: String = "", blockName: String? = nil, blockText: String? = nil
+            text: String = "", blockName: String? = nil, blockText: String? = nil, locked: Bool = false
         ) {
             self.variantID = variantID
             self.blockID = blockID
@@ -413,6 +413,7 @@ extension Queries {
             self.text = text
             self.blockName = blockName
             self.blockText = blockText
+            self.locked = locked
         }
     }
 
@@ -480,7 +481,7 @@ extension Queries {
             )
             SELECT v.id AS variant_id, v.block_id AS block_id,
                    v.deleted_at AS deleted_at, v.label AS label,
-                   v.working_text AS text,
+                   v.working_text AS text, v.locked AS locked,
                    b.name AS block_name, dv.working_text AS block_text
             FROM home
             JOIN variant v ON v.block_id = home.block_id
@@ -506,7 +507,7 @@ extension Queries {
                 variantID: $0["variant_id"], blockID: $0["block_id"],
                 deletedAt: $0["deleted_at"], label: $0["label"],
                 text: $0["text"] ?? "", blockName: $0["block_name"],
-                blockText: $0["block_text"])
+                blockText: $0["block_text"], locked: $0["locked"])
         }
     }
 
