@@ -12,24 +12,25 @@ public struct SyncTable: Equatable, Sendable {
     public let name: String
     /// The PK column: `id` everywhere except `setting.key`.
     public let primaryKey: String
-    /// Local-only columns excluded from sync payloads:
+    /// Local-only columns excluded from sync payloads. Today exactly one:
     /// `reference.file_bookmark` (security-scoped bookmarks are per-machine;
     /// AppSpec §7). Apply preserves an excluded column's local value.
     public let excludedColumns: Set<String>
-    /// Columns that travel and are stored on the mirror IN THE CLEAR: ids,
-    /// FKs, enums/status/kinds, timestamps, positions, counters — disclosed
-    /// structure, never prose. **Every column must be classified
-    /// explicitly**: the completeness walk (`SyncSchemaTests`) introspects
-    /// the live schema and fails the build
+    /// Columns that travel and are stored on the mirror IN THE CLEAR
+    /// (Phase 14b E2EE classification): ids, FKs, enums/status/kinds,
+    /// timestamps, positions, counters — disclosed structure, never prose.
+    /// **Every column must be classified explicitly**: the completeness walk
+    /// (`SyncSchemaTests`) introspects the live schema and fails the build
     /// on any column that is not exactly one of plain / encrypted /
-    /// excluded, so a migration cannot silently leak a new text
+    /// excluded — the postmortem-#4 serializer-drift lesson applied to
+    /// encryption, so a future migration cannot silently leak a new text
     /// column. (`sync_version` rides separately as the CAS base and is
     /// machinery, not a classified payload column.)
     public let plainColumns: Set<String>
-    /// User-authored text columns: sealed by the payload seam on the way out,
-    /// opened on the way in — the mirror stores only `e1:` AEAD ciphertext
-    /// for these. The engine inland (merge, repairs, CAS) sees plaintext
-    /// only.
+    /// User-authored text columns (Phase 14b, THE DESIGN's disclosure
+    /// list): sealed by the payload seam on the way out, opened on the way
+    /// in — the mirror stores only `e1:` AEAD ciphertext for these. The
+    /// engine inland (merge, repairs, CAS) sees plaintext only.
     public let encryptedColumns: Set<String>
     /// Whether the table carries `deleted_at`. `setting` is upsert-only and
     /// never tombstones; `commit_point` has no tombstone column by design
@@ -74,8 +75,8 @@ public enum SyncSchema {
                 "last_major_revision_at", "churn_accumulator",
                 "baseline_length", "word_target", "wing_id", "created_at",
                 "updated_at", "archived_at",
-                // The per-NOTE PRIVATE mark (v1_25, marker 13; R-13nb-4), the
-                // AI fence's own-row leg. PLAIN — a bare
+                // 13n-b (v1_25, marker 12→13 — R-13nb-4): the per-NOTE
+                // PRIVATE mark, the AI fence's own-row leg. PLAIN — a bare
                 // timestamp, the archived_at class (disclosed structure:
                 // that a note is marked, never which or what it says).
                 "ai_private_at",
@@ -114,7 +115,7 @@ public enum SyncSchema {
                 // copy's colour is the tag.path rule's
                 // (notes/plans/vx-1186/design.md §5).
                 "color",
-                // v1_40, marker 16: the FOLD POINTER — the id
+                // v1_40, the same marker-16 event: the FOLD POINTER — the id
                 // of the tag a sync fold retired this row into, NULL on a
                 // live or deleted row. PLAIN — an id; it tells the server
                 // that two of the account's tags once stood at one wing and
@@ -134,15 +135,16 @@ public enum SyncSchema {
                 "id", "container_id", "block_id", "position",
                 "chosen_variant_id", "created_at", "updated_at", "deleted_at",
             ]),
-        // v1_18, marker 10: wings and shelves precede reading
-        // (reading.shelf_id and reading.wing_id point at them; FK-friendly
-        // order). The virtual Home wing ('') never syncs because it never
-        // exists as a row. Wing/shelf NAMES are hers (encrypted); the shelf
-        // GLYPH is her chosen grapheme (encrypted — content-adjacent, and a
-        // one-char plain column would leak a distinctive marker per shelf);
-        // role / positions / ids are structure (plain). An apply that meets
-        // an ABSENT column (a mirror row from before it) reads it as its
-        // default ('' wing, 'member' status) — pinned.
+        // 13i-a (v1_18, the marker-10 bundle — the sitting record §11):
+        // wings and shelves precede reading (reading.shelf_id and
+        // reading.wing_id point at them; FK-friendly order). The virtual
+        // Home wing ('') never syncs because it never exists as a row.
+        // Wing/shelf NAMES are hers (encrypted); the shelf GLYPH is her
+        // chosen grapheme (encrypted — content-adjacent, and a one-char
+        // plain column would leak a distinctive marker per shelf); role /
+        // positions / ids are structure (plain). An apply that meets an
+        // ABSENT new column (a mirror row from before the window) reads it
+        // as its default ('' wing, 'member' status) — pinned.
         SyncTable(
             "wing",
             plain: [
@@ -162,41 +164,46 @@ public enum SyncSchema {
             plain: [
                 "id", "owner_id", "kind", "profile", "sort_field", "sort_dir",
                 "grouping_tag_id", "max_posts", "word_target", "locked",
-                // v1_18, marker 10: ids, flags, stamps, positions; disclosed
-                // structure, never prose (the query_spec RULE is encrypted
-                // though its format is ids and operators).
+                // 13i-a: the bundle's reading columns — ids, flags, stamps,
+                // positions; disclosed structure, never prose (the
+                // query_spec RULE stays encrypted as before — its v2 format
+                // is ids and operators, sealed all the same).
                 "wing_id", "shelf_id", "shelf_position", "starred", "owned",
                 "sealed_at", "hide_owned", "intake_seating", "auto_tag_id",
-                // The CHOSEN multi-tag outflow (v1_20, marker 11; R-13ic-1),
-                // a JSON array of tag ids. PLAIN (ids, content-free);
-                // `auto_tag_id`, which nothing reads, stays classified
-                // because it stays a column.
+                // 13i-c (v1_20, marker 10→11 — R-13ic-1): the CHOSEN
+                // multi-tag outflow, a JSON array of tag ids. PLAIN like
+                // the single-tag column it retires (ids, content-free —
+                // PROVISIONAL P-13ic-8); `auto_tag_id` stays classified
+                // because it stays a column, retired-as-read.
                 "auto_tag_ids",
-                // BOOK ARCHIVE on the row (v1_21, marker 12; R-13ie-1). PLAIN
-                // — a bare timestamp, the container.archived_at
+                // 13i-e (v1_21, marker 11→12 — R-13ie-1): BOOK ARCHIVE on
+                // the row. PLAIN — a bare timestamp, the container.archived_at
                 // class (disclosed structure: that a book is put away, never
                 // which one or what it holds).
                 "archived_at",
-                // The per-BOOK PRIVATE mark (v1_25, marker 13; R-13nb-4) — a
-                // live private book fences every live
+                // 13n-b (v1_25, marker 12→13 — R-13nb-4): the per-BOOK
+                // PRIVATE mark — a live private book fences every live
                 // member (privacy wins ties). PLAIN — a bare timestamp,
                 // the same disclosure class as archived_at.
                 "ai_private_at",
                 "created_at", "updated_at", "deleted_at",
             ],
-            // A GATHERING's LANES (v1_39, marker 16; R-1036-5) — canonical
-            // JSON, an array in lane order of {"name"?, "rule": <RuleTerm>}.
-            // ENCRYPTED: a lane's name is her words (the arrival_provenance
-            // class), and the rules ride inside the same sealed value (the
-            // query_spec class). Disclosed: that a gathering carries lanes (a
-            // non-NULL ciphertext), and the ciphertext's LENGTH — which, like
-            // every encrypted column's unpadded value, tracks the size of
-            // what it seals (roughly how many lanes and how long their names
-            // and rules) — never a lane's words or what a rule asks.
+            // VX-1085 (v1_39, marker 15→16 — the design record's L-2 under
+            // her R-1036-5): a GATHERING's LANES — canonical JSON, an array
+            // in lane order of {"name"?, "rule": <RuleTerm>}. ENCRYPTED: a
+            // lane's name is her words (the arrival_provenance class), and
+            // the rules ride inside the same sealed value (the query_spec
+            // class). Disclosed: that a gathering carries lanes (a non-NULL
+            // ciphertext), and the ciphertext's LENGTH — which, like every
+            // encrypted column's unpadded value, tracks the size of what it
+            // seals (roughly how many lanes and how long their names and
+            // rules) — never a lane's words or what a rule asks.
             // CAS metadata, server-wins on the WHOLE value (two
-            // devices' offline lane edits never merge lane by lane).
+            // devices' offline lane edits never merge lane by lane). Born
+            // after the rotation era retired (17), so no server-side
+            // ciphertext registry exists to join.
             encrypted: ["name", "query_spec", "lanes"]),
-        // Sections precede reading_post — the membership's
+        // Phase 13 (A1): sections precede reading_post — the membership's
         // section_id FK points here, and apply order is FK-friendly.
         SyncTable(
             "reading_section",
@@ -210,20 +217,23 @@ public enum SyncSchema {
             plain: [
                 "id", "reading_id", "post_id", "position", "section_id",
                 "status", "created_at", "deleted_at",
-                // The membership PIN (v1_37, marker 15; VX-808). PLAIN — a
-                // bare timestamp, the archived_at / ai_private_at class
-                // (disclosed structure: that a membership is pinned, never
-                // which words).
+                // VX-808 (v1_37, marker 14→15 — the run record §5): the
+                // membership PIN. PLAIN — a bare timestamp, the
+                // archived_at / ai_private_at class (disclosed structure:
+                // that a membership is pinned, never which words).
                 "pinned_at",
             ],
-            // WHY an arrival waits (v1_37, marker 15; VX-821) — canonical
-            // JSON (`Models/ArrivalProvenance`). ENCRYPTED: an AI-authored
-            // reason is PROSE, and the kind and client ride
+            // VX-808 (v1_37): WHY an arrival waits — canonical JSON
+            // {kind, client?, reason?}. ENCRYPTED: an AI-authored reason is
+            // PROSE (her VX-821 ruling: "an AI-authored reason is prose →
+            // inside the encrypted payload"), and the kind and client ride
             // inside the same sealed value. Disclosed: that a why-it-waits
             // stands (a non-NULL ciphertext), and the ciphertext's LENGTH —
             // which, like every encrypted column's unpadded value, tracks
             // the size of what it seals (roughly how long the reason runs) —
-            // never its words.
+            // never its words. The FIRST encrypted column on
+            // this table — born after the rotation era retired (17), so no
+            // server-side ciphertext registry exists to join.
             encrypted: ["arrival_provenance"]),
         SyncTable(
             "post_tag",
@@ -239,12 +249,13 @@ public enum SyncSchema {
             ],
             encrypted: ["name", "url", "view_state"],
             excludedColumns: ["file_bookmark"]),
-        // Canvas positions — metadata CAS, pure-duplicate repair on the
+        // Phase 11, Step A1 (the one lockstep event, SyncSpec §12):
+        // canvas positions — metadata CAS, pure-duplicate repair on the
         // live-unique (container_id, block_id) — and saved lenses (sparse
         // selection profiles; lens_choice repairs as a pure duplicate on
         // the live-unique (lens_id, block_id); a lens itself has no
         // natural key — duplicate names are legal, no repair class).
-        // Canvas x/y stay PLAIN (spatial metadata, no prose).
+        // Canvas x/y stay PLAIN (THE DESIGN: spatial metadata, no prose).
         SyncTable(
             "canvas_layout",
             plain: [
@@ -264,9 +275,10 @@ public enum SyncSchema {
                 "id", "lens_id", "block_id", "variant_id", "created_at",
                 "updated_at", "deleted_at",
             ]),
-        // Block comments — working notes; metadata CAS, NO uniqueness, no
-        // repair class (text races converge server-version-wins, deliberately
-        // not S5 — that doctrine is scoped to variant.working_text). Its
+        // Phase 13, Step A1 (the one lockstep event, SyncSpec §12): block
+        // comments — working notes; metadata CAS, NO uniqueness, no repair
+        // class (text races converge server-version-wins, deliberately not
+        // S5 — that doctrine is scoped to variant.working_text). Its
         // sibling `reading_section` sits above, before reading_post (FK
         // order); same no-natural-key, no-repair posture, and the
         // membership's dangling section_id reads as unsectioned (the
@@ -278,14 +290,16 @@ public enum SyncSchema {
                 "deleted_at",
             ],
             encrypted: ["text"]),
-        // `setting` values stay PLAIN (enum semantics, no prose — AppSpec
-        // §7).
+        // `setting` values stay PLAIN (THE DESIGN's disclosure list: enum
+        // semantics, no prose).
         SyncTable(
             "setting", primaryKey: "key", plain: ["key", "value"],
             hasTombstone: false),
-        // The purge intent (marker 7) — "this is going, everywhere". EVERY
-        // column PLAIN by design: ids, an enum table name, and timestamps —
-        // no user words exist in the row, so there is
+        // Phase 13j batch 6b (the ONE lockstep event, marker 6→7): the
+        // purge intent — "this is going, everywhere". EVERY column PLAIN
+        // by design: ids, an enum table name, and timestamps — no user
+        // words exist in the row, so the E2EE disclosure envelope gains
+        // exactly one named line ("purge_intent: ids/enums only") and
         // nothing to seal. Live-unique (table_name, row_id) repairs as a
         // pure duplicate (smaller id wins — Repairs.swift; the act is
         // idempotent by nature). No FKs, so registry position is free;
@@ -300,13 +314,14 @@ public enum SyncSchema {
 
     /// Local-only machinery that must never appear in a payload or a mirror.
     /// The registry/completeness walks (`SyncSchemaTests`) pin that this set
-    /// and the other never-synced families are exactly the schema minus the
-    /// synced registry.
+    /// is exactly the schema minus the synced registry. (The retired Fragments
+    /// bridge's `bridge_state`/`bridge_day` left this list when
+    /// `v1_16_drop_bridge_tables` dropped them, 2026-09-04.)
     public static let localOnlyTables: Set<String> = [
         "sync_outbox", "sync_state", "sync_row_seq", "_sync_applying",
-        "sync_pull_stage",  // v1_32: a pull's downloaded-not-yet-applied windows (`SyncPullStageSchema`)
+        "sync_pull_stage",  // VX-494 (D2): v1_32, a first catch-up's downloaded-not-yet-applied windows
         "sync_sent",  // v1_41: the digests of rows sent and not yet heard back about (`SyncSentSchema`)
-        "protection_record",  // v1_31: the library's protection facts (`ProtectionRecordSchema`)
+        "protection_record",  // VX-306 U1a: v1_31 (v1_30 at U1a; renumbered at the fold of VX-348 — its v1_30 was on main first), the library's protection facts (P-VX306-K6)
     ]
 
     /// DERIVED machinery — equally local-only under SYNC (never in a payload
@@ -314,7 +329,10 @@ public enum SyncSchema {
     /// above and pins the two disjoint) but KEPT by the plaintext export:
     /// the search index is derivable from the rows the export carries, and
     /// the no-lock-in file should open with WORKING full-text search and
-    /// satisfied capture triggers (`StorePlaintextExport`).
+    /// satisfied capture triggers rather than growing the outbox's recorded
+    /// broken-trigger consequence a second instance (13o §FORK RULINGS,
+    /// 2026-10-06 — the derived-set ruling; the architect's seam-2 commit).
+    /// `StorePlaintextExport` drops `localOnlyTables` ALONE.
     public static let derivedTables: Set<String> = SearchIndex.tables
 
     private static let byName: [String: SyncTable] = Dictionary(
@@ -334,8 +352,9 @@ public enum SyncSchema {
     nonisolated(unsafe) private static var notNullDefaultedCatalog: [String: Set<String>] = [:]
 
     /// The actual columns of a registered table. Callers validate payload
-    /// column names against this before interpolating them into SQL: payloads
-    /// cross the network.
+    /// column names against this before interpolating them into SQL —
+    /// payloads cross the network, and Phase 14's auth hardening has not
+    /// closed that trust boundary yet.
     static func liveColumns(of tableName: String, _ db: Database) throws -> Set<String> {
         catalogLock.lock()
         if let cached = columnCatalog[tableName] {
@@ -354,14 +373,14 @@ public enum SyncSchema {
     }
 
     /// The columns the LOCAL schema declares NOT NULL **with a default** —
-    /// the set an arriving EXPLICIT NULL must normalize against. A mirror row
-    /// pushed BEFORE a lockstep event that
+    /// the set an arriving EXPLICIT NULL must normalize against (13i-a
+    /// ladder R1 B-2). A mirror row pushed BEFORE a lockstep event that
     /// added such a column holds NULL there, and `to_jsonb` serves it as a
     /// PRESENT null — the client's additive-column tolerance must therefore
     /// cover null-as-absent, not absence alone, or the first old row aborts
     /// the apply transaction (`SQLITE_CONSTRAINT_NOTNULL`) and the pull
-    /// refuses forever. Schema-introspected, so every additive
-    /// NOT-NULL-defaulted column has the tolerance.
+    /// refuses forever. Schema-introspected so every FUTURE additive
+    /// NOT-NULL-defaulted column inherits the tolerance for free.
     static func notNullDefaultedColumns(of tableName: String, _ db: Database) throws -> Set<String> {
         catalogLock.lock()
         if let cached = notNullDefaultedCatalog[tableName] {
@@ -452,22 +471,22 @@ public enum SyncValue: Equatable, Sendable, Codable {
     }
 }
 
-/// The server-refusal markers. The RPCs RAISE with these
+/// Phase 14c — the server-refusal markers. The 09 RPCs RAISE with these
 /// tokens leading the message; the transport classifies a refusal body by
 /// marker into the matching typed `SyncError`, and the DDL pin
 /// (`AuthRLSDDLTests`) holds the SQL and these constants together so
 /// neither side can drift. Tokens, not sentences: the human wording may
 /// evolve server-side, the marker may not.
 public enum SyncServerRefusalMarker {
-    /// The vault-key-id fence: the caller's presented
+    /// The vault-key-id fence (THE DESIGN item 2): the caller's presented
     /// corpus key id does not match the account's current `key_vault`
-    /// row (or no vault row exists). Surfaces as
-    /// `SyncError.encryptionKeysReplaced`.
+    /// row (or no vault row exists). Surfaces as the CF-16 replaced
+    /// state.
     public static let staleKeyFence = "VARIORUM_STALE_KEY_FENCE"
-    /// The tier gate: no active hosted_sync
+    /// The tier gate (THE DESIGN item 5): no active hosted_sync
     /// entitlement on the account.
     public static let notEntitled = "VARIORUM_NO_ENTITLEMENT"
-    /// THE KEY PROOF: the presented `key_proof`
+    /// pre-13x (decision 12 — THE KEY PROOF): the presented `key_proof`
     /// does not hash to the account's `key_vault.key_proof_hash` (or is
     /// absent / malformed) — a session without the master key gets
     /// nothing from the mirror. Surfaces as `SyncError.keyProofRefused`.
@@ -476,34 +495,35 @@ public enum SyncServerRefusalMarker {
     /// Artifact 17 removed every rotation arm, so the deployed body never
     /// raises it; `KeyVaultClient` still classifies it.
     public static let rotationInProgress = "VARIORUM_ROTATION_IN_PROGRESS"
-    /// `key_vault_update` found no vault row for the caller.
+    /// pre-13x: `key_vault_update` found no vault row for the caller.
     public static let vaultAbsent = "VARIORUM_VAULT_ABSENT"
-    /// `key_vault_update`'s revision CAS matched zero rows — the vault moved
-    /// under the caller.
+    /// pre-13x: `key_vault_update`'s revision CAS matched zero rows — the
+    /// vault moved under the caller (ladder R1-2, now inside the RPC).
     public static let vaultRevisionConflict = "VARIORUM_VAULT_REVISION_CONFLICT"
     /// The pre-17 `key_vault_update`'s completion-guard refusal (clearing
     /// a previous corpus key while a ciphertext row sat below the rotation
     /// seq). Artifact 17 removed every rotation arm, so the deployed body
     /// never raises it; `KeyVaultClient` still classifies it.
     public static let rotationRowsRemain = "VARIORUM_ROTATION_ROWS_REMAIN"
-    /// The account holds no Vault-held per-request proof secret yet — raised
-    /// BEFORE any nonce is consumed, so the signer's enroll road retries
-    /// under a live challenge.
+    /// 13y UNIT B (the ruled memo §3): the account holds no Vault-held
+    /// per-request proof secret yet — raised BEFORE any nonce is consumed,
+    /// so the signer's enroll road retries under a live challenge.
     public static let keyProofEnroll = "VARIORUM_KEY_PROOF_ENROLL"
-    /// `key_proof_enroll` found the account's secret already
+    /// 13y UNIT B: `key_proof_enroll` found the account's secret already
     /// landed — the racing loser's outcome, treated as success (its kp2
-    /// is the same value).
+    /// is the same value; memo §7 edge 1).
     public static let keyProofAlreadyEnrolled = "VARIORUM_KEY_PROOF_ALREADY_ENROLLED"
-    /// The presented challenge is unknown, already consumed,
+    /// 13y UNIT B: the presented challenge is unknown, already consumed,
     /// or expired (the 5-minute server-clock TTL) — the signer fetches
     /// fresh and retries ONCE, then surfaces the §12 grammar.
     public static let keyProofStaleChallenge = "VARIORUM_KEY_PROOF_STALE_CHALLENGE"
-    /// The abuse guard refused the push — the per-call cap or the daily
-    /// window (QUESTIONS #144(b)). Carries `retry_after_seconds=<n>` in the
-    /// message.
+    /// 13y UNIT B (the memo §4; QUESTIONS #144(b)): the minimal abuse
+    /// guard refused the push — the per-call cap or the daily window.
+    /// Carries `retry_after_seconds=<n>` in the message.
     public static let writeQuota = "VARIORUM_WRITE_QUOTA"
-    /// A destructive RPC (`account_data_truncate`) demands a session
-    /// re-authenticated by password within 10 minutes (QUESTIONS #144(c)).
+    /// 13y UNIT B (the memo §5; QUESTIONS #144(c)): a destructive RPC
+    /// (`account_data_truncate` / `sync_purge_execute`) demands a session
+    /// re-authenticated by password within 10 minutes.
     public static let reauthRequired = "VARIORUM_REAUTH_REQUIRED"
 }
 
@@ -517,8 +537,8 @@ public enum SyncError: Error, Equatable, Sendable {
     case missingPrimaryKey(table: String)
     /// A payload carried a column the local schema doesn't have. Column
     /// names are interpolated into SQL, so this is the injection guard for
-    /// the server-to-client trust boundary — and it gives
-    /// cross-schema-version payloads a defined
+    /// the server-to-client trust boundary (Phase 5 review; auth hardening
+    /// is Phase 14) — and it gives cross-schema-version payloads a defined
     /// failure instead of silent SQL drift.
     case unknownColumn(table: String, column: String)
     /// SyncSpec §12: the mirror's deployed schema marker disagrees with
@@ -527,12 +547,12 @@ public enum SyncError: Error, Equatable, Sendable {
     /// every client). Stalling is safe by design; guessing is the one
     /// forbidden move.
     case schemaLockstepMismatch(client: Int, server: Int)
-    /// The device's encryption keys are absent or locked (not
+    /// Phase 14b: the device's encryption keys are absent or locked (not
     /// enrolled, or the Keychain item is unavailable). The round refuses
     /// BEFORE any network contact — outbox intact, cursor unmoved — in the
-    /// §12 refusal grammar. There is NO plaintext mode.
+    /// §12 refusal grammar. Post-14b there is NO plaintext mode.
     case encryptionKeysUnavailable
-    /// VX-314: the signed-in account is not the
+    /// VX-314 (Castle rebuild phase 4): the signed-in account is not the
     /// library's bound account (the protection record's — "the record names
     /// the account; signing in or out never changes it"). New writing
     /// belongs to the library's account, so the round refuses BEFORE any
@@ -541,69 +561,73 @@ public enum SyncError: Error, Equatable, Sendable {
     /// library to this one (the Move door, one of the account's secrets
     /// typed).
     case accountMismatch(bound: String, signedIn: String)
-    /// A value arrived WITHOUT the `e1:` ciphertext format in an
-    /// encrypted-classified column. Every client seals, so firing signals a
-    /// real fault, and the round refuses with
+    /// Phase 14b policy: a value arrived WITHOUT the `e1:` ciphertext
+    /// format in an encrypted-classified column. Wipe-and-repush (R-2)
+    /// guarantees this never fires in practice — firing signals a real
+    /// fault (a pre-14b writer, or corruption), so the round refuses with
     /// the row named rather than passing unverified bytes through.
     case unencryptedValueInEncryptedColumn(table: String, rowID: String, column: String)
-    /// Sealing or opening a payload value failed (wrong key,
+    /// Phase 14b: sealing or opening a payload value failed (wrong key,
     /// tampered/truncated ciphertext, a foreign format version, a non-text
     /// value in an encrypted-classified column). Nothing unauthenticated
     /// is ever applied; the round refuses with the row named.
     case payloadCryptoFailure(table: String, rowID: String, column: String, detail: String)
-    /// The server's vault-key-id fence refused the round — this device's held
-    /// corpus key id no longer matches the account's current `key_vault` row
-    /// (the account was re-keyed elsewhere, or the vault is mid-replacement).
-    /// The whole round refuses — outbox intact, cursor unmoved — and the app
-    /// says the keys were replaced; re-enrollment with
+    /// Phase 14c (THE DESIGN item 2): the server's vault-key-id fence
+    /// refused the round — this device's held corpus key id no longer
+    /// matches the account's current `key_vault` row (the account was
+    /// re-keyed elsewhere, or the vault is mid-replacement). The whole
+    /// round refuses — outbox intact, cursor unmoved — and the app
+    /// surfaces the CF-16 keys-were-replaced state; re-enrollment with
     /// the current passphrase is the road back.
     case encryptionKeysReplaced
-    /// The server's entitlement gate refused the round — hosted sync is not
-    /// active on this account. Outbox intact, cursor unmoved; local writing
-    /// is untouched (the signed-out-reads-as-normal principle: sync is the
-    /// tier, the app is not).
+    /// Phase 14c (THE DESIGN item 5): the server's entitlement gate
+    /// refused the round — hosted sync is not active on this account.
+    /// Outbox intact, cursor unmoved; local writing is untouched (the
+    /// signed-out-reads-as-normal principle: sync is the tier, the app
+    /// is not).
     case syncNotEntitled
-    /// The SAY-SO-FIRST returner: this device's
+    /// Phase 13j (round 10 — the SAY-SO-FIRST returner): this device's
     /// purge-ledger scan point sits BELOW the ledger's coverage floor —
     /// it was away long enough that purge records it needs have been
     /// pruned, so it cannot be reconciled row-by-row. The janitor refuses
     /// (outbox intact, cursor unmoved — the §12 refusal grammar) and the
-    /// road forward is `PurgeJanitor.reonboardFromAccount(using:)`: unsynced
-    /// writes pushed first, then `resyncReinitialize`. Unreachable in
-    /// production, where no ledger pruning exists and the floor stays 0;
-    /// proven against the fake server's settable floor.
+    /// road forward is `SyncEngine.reonboardFromAccount()`: unsynced
+    /// writes pushed first, then the existing `resyncReinitialize`.
+    /// Unreachable in production until ledger pruning exists (the floor
+    /// stays 0); proven against the fake server's settable floor.
     case deviceLeftBehindReloadRequired(floor: Int64, scanPoint: Int64)
-    /// THE KEY PROOF: the server refused this
+    /// pre-13x (decision 12 — THE KEY PROOF): the server refused this
     /// device's proof of the master key — the account's keys were
     /// replaced elsewhere (a key change this device has not followed), or
     /// the device holds no master at all. The whole round refuses —
     /// outbox intact, cursor unmoved (the §12 refusal grammar); the road
     /// back is the FOLLOW: enter the passphrase once to pick up the new
-    /// keys.
+    /// keys (the design's §7; the surface's banner is the copy file's).
     case keyProofRefused
     /// `SyncEngine.pullToHead` could not read the changefeed to head: a
     /// pull kept STALLING at a straggler (a row whose referents another
     /// device still owes). The outbox and the cursor are untouched, and the
     /// next round self-heals when the owing device drains.
     case pullStalled(cursor: Int64)
-    /// The account has not enrolled its per-request
+    /// 13y UNIT B (memo §3): the account has not enrolled its per-request
     /// proof secret. The `SyncChallengeSigner` handles it TRANSPARENTLY
     /// (the one enroll road, then a retry); surfacing means enrollment
     /// itself keeps refusing — the round fails visibly, outbox intact.
     case keyProofEnrollRequired
-    /// The enroll road found the secret already landed — a racing device won;
-    /// the signer treats it as success and it never reaches a round's status.
+    /// 13y UNIT B: the enroll road found the secret already landed — a
+    /// racing device won; the signer treats it as success (memo §7 edge 1)
+    /// and it never reaches a round's status.
     case keyProofAlreadyEnrolled
-    /// The challenge was unknown, consumed, or expired TWICE
+    /// 13y UNIT B: the challenge was unknown, consumed, or expired TWICE
     /// (the signer already fetched fresh and retried once) — the round
     /// refuses in the §12 grammar and the next trigger retries clean.
     case keyProofChallengeStale
-    /// The server's abuse guard refused the push (QUESTIONS #144(b)). Outbox
-    /// intact, cursor unmoved — nothing is lost; sync resumes when the window
-    /// passes.
+    /// 13y UNIT B (memo §4; QUESTIONS #144(b)): the server's minimal
+    /// abuse guard refused the push. Outbox intact, cursor unmoved —
+    /// nothing is lost; sync resumes when the window passes.
     case writeQuotaExceeded(retryAfterSeconds: Int?)
-    /// A destructive act needs a session re-authenticated by password within
-    /// the 10-minute window (QUESTIONS #144(c)).
+    /// 13y UNIT B (memo §5; QUESTIONS #144(c)): a destructive act needs a
+    /// session re-authenticated by password within the 10-minute window.
     case reauthRequired
 }
 
@@ -652,12 +676,16 @@ extension SyncError: CustomStringConvertible {
                 + "device still owes some of it (paused at \(cursor)). Nothing is lost; "
                 + "try again in a moment."
         case .deviceLeftBehindReloadRequired:
+            // Her round-10 wording class, verbatim-faithful: "this phone
+            // has been away a while — it will reload from your account;
+            // anything written here first gets saved up".
             return "This device has been away a while — it needs to reload from your "
                 + "account. Anything written here first gets saved up; nothing typed is "
                 + "lost. Nothing syncs until the reload runs."
         case .keyProofRefused:
-            // The engine's own status sentence; the surface's banner has its
-            // own words.
+            // The design's §7 un-followed state; the surface's banner
+            // wording is `pre-13x-copy.md`'s (batch 4 renders it) — this
+            // is the engine's own status sentence.
             return "Sync is paused until you enter your passphrase once — your keys were "
                 + "replaced on another device. Nothing is lost while paused."
         case .keyProofEnrollRequired:
@@ -671,7 +699,8 @@ extension SyncError: CustomStringConvertible {
             return "Sync couldn't complete a security check just now — it retries on the "
                 + "next sync. Nothing is lost while it waits."
         case .writeQuotaExceeded(let retryAfterSeconds):
-            // The retry-after rides when the server named one.
+            // The memo §4's wording (13s re-words); the retry-after rides
+            // when the server named one.
             let wait = retryAfterSeconds.map { seconds -> String in
                 let minutes = max(1, seconds / 60)
                 return " It resumes automatically (about \(minutes) minute\(minutes == 1 ? "" : "s"))."
@@ -777,17 +806,19 @@ public struct SyncRow: Equatable, Sendable, Codable {
             throw SyncError.missingPrimaryKey(table: table.name)
         }
         // Column names came off the wire and are interpolated below —
-        // validate every one against the introspected schema.
+        // validate every one against the introspected schema (Phase 5
+        // review MAJOR: the server-to-client injection surface).
         let allowed = try SyncSchema.liveColumns(of: table.name, db)
         for name in columns.keys where !allowed.contains(name) {
             throw SyncError.unknownColumn(table: table.name, column: name)
         }
-        // An arriving EXPLICIT NULL in a column the local schema declares NOT
-        // NULL WITH a default is a mirror row from before the column — it
-        // lands as the default (dropped from
+        // 13i-a (ladder R1 B-2): an arriving EXPLICIT NULL in a column the
+        // local schema declares NOT NULL WITH a default is a pre-event
+        // mirror row's "never set" — it lands as the default (dropped from
         // the write set: an INSERT takes the DDL default; an UPDATE keeps
         // the local value, which for such a row IS the default). Without
-        // this, one such row aborts a fresh device's whole first pull.
+        // this, the first pre-window `container` row aborts a fresh
+        // device's whole first pull.
         var columns = self.columns
         let defaulted = try SyncSchema.notNullDefaultedColumns(of: table.name, db)
         for (name, value) in columns where value == .null && defaulted.contains(name) {

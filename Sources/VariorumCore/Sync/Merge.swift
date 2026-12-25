@@ -173,7 +173,8 @@ extension SyncEngine {
     /// when local intent survived (a tombstone overlay) — or when an inline
     /// repair altered the landing (a collision tombstone, an orphan stamp,
     /// the Journal keeper's re-point), so the repair's explicit enqueue is
-    /// honored and the next push carries it (SyncSpec §7).
+    /// honored and the next push carries it (SyncSpec §7; the ladder's F1
+    /// found the pre-repair copy being compared instead).
     func merge(
         _ db: Database, local: SyncRow, server: SyncRow, serverSeq: Int64,
         touched: inout TouchedRows
@@ -233,40 +234,66 @@ extension SyncEngine {
         if table.name == "variant" {
             let cardMinted = try rescueLosingText(
                 db, local: local, server: server, touched: &touched)
-            // THE RIDE (QUESTIONS #143(a)): when the LOCAL side's dirty text
-            // loses the row and the conflict-card rescue cannot land (the
-            // block is dead — a whole-family tombstone arriving over an
-            // unpushed edit), the edit RIDES THE ROW instead of being
-            // clobbered by the server's old text. The merged row then differs
-            // from the server's, so the outbox entry SURVIVES below and the
-            // ridden text pushes: both devices converge with the edit intact
+            // RUN B B2 row 15 Part 1 (F-1's bytes; PROVISIONAL — the §6
+            // silent-cell reading, QUESTIONS #143(a)): when the LOCAL
+            // side's dirty text loses the row and the conflict-card
+            // rescue cannot land (the block is dead — a whole-family
+            // tombstone arriving over an unpushed edit), the edit RIDES
+            // THE ROW instead of being clobbered by the server's old
+            // text: the same end-state B1's P1 probe blessed for the
+            // pushed direction ("the edit rides the row INTO the
+            // Trash"), applied to the unpushed one. §6's own ratified
+            // warrant: "deleting an edit nobody chose to lose is the one
+            // forbidden outcome." The merged row then differs from the
+            // server, so the outbox entry SURVIVES below and the ridden
+            // text pushes — both devices converge with the edit intact
             // on the (still tombstoned) row, and Put back returns it.
+            // SCOPED to the arriving-TOMBSTONE shape, the traced
+            // construction — and the LOCAL side's tombstone state is
+            // deliberately NOT consulted, because the loss's real shape
+            // is (true, true): the arriving BLOCK tombstone's local
+            // cascade stamps the dirty row EARLIER IN THE SAME BATCH
+            // (cascades stay active during apply), so by the time the
+            // variant row merges, the unpushed edit sits on a
+            // locally-tombstoned row. That is F-1's B-side mechanism
+            // and the phone-first P1 order alike. What stays UNCHANGED,
+            // recorded in the run record rather than silently decided:
+            // a LIVE server row over a dirty local edit under a dead
+            // block (the untraced both-edited corner, where riding
+            // would merely swap WHOSE bytes die — one row, no card
+            // possible) keeps its shipped server-wins behavior; and in
+            // (true, true) with BOTH sides edited (both rode), riding
+            // keeps the LOCAL edit where the old code kept the first
+            // pusher's — one side's bytes lose the row either way,
+            // recorded as the same corner's other face.
             //
-            // ASKED ONLY of an arriving TOMBSTONE, and the LOCAL side's
-            // tombstone state is deliberately NOT consulted: the arriving
-            // BLOCK tombstone's local cascade stamps the dirty row EARLIER IN
-            // THE SAME BATCH (cascades stay active during apply), so by the
-            // time the variant row merges, the unpushed edit sits on a
-            // locally-tombstoned row. A LIVE server row over a dirty local
-            // edit under a dead block stays server-wins: riding there would
-            // only swap WHOSE words die. With both rows dead and BOTH edited,
-            // the ride keeps the LOCAL edit: one side's words lose the row
-            // either way.
-            //
-            // A dirty ROW is not dirty TEXT. The outbox is a dirty-ROW set
-            // (SyncSpec §3): a take's label, a lock or a fan reorder enqueues
-            // the row with `working_text` untouched, and riding that would
-            // lay a stale ancestor text over the peer's newer, final edit. A
-            // row holds no last-acknowledged pre-image, so the ride fires
-            // ONLY when `working_text` is the SOLE divergence between the
-            // rows (`textIsTheOnlyDivergence`). What that cannot tell apart:
-            // mixed dirt (a text edit and a metadata divergence on either
-            // side) refuses the ride and stays server-wins; and metadata can
-            // be equal on a row whose text was never edited here (a label set
-            // and cleared again before a round, or `resyncReinitialize`'s
-            // re-enqueues), which rides a stale ancestor text. No client-side
-            // discriminator does better without a text pre-image in the
-            // schema.
+            // LADDER R1 F-R1: dirty ROW is not dirty TEXT. The outbox
+            // is a dirty-ROW set (SyncSpec §3) — `setTakeLabel`, a lock,
+            // a fan reorder all enqueue the row with `working_text`
+            // untouched, and the first overlay rode that STALE ancestor
+            // text over a server row carrying the peer's newer, final
+            // edit (the only new bytes died — §6's forbidden class, a
+            // regression against pre-run server-wins). State-based rows
+            // hold no last-acked pre-image, so "is my text an edit" is
+            // answered by the one discriminator current state can
+            // honestly give: the ride fires ONLY when `working_text` is
+            // the SOLE divergence between the rows (every column equal
+            // but text and the volatile bookkeeping). A metadata-only-
+            // dirty row diverges in the metadata it dirtied → server-
+            // wins again; a text-only-dirty row rides exactly as ruled.
+            // Recorded corners (#143(a)'s amendment; on-ramps sharpened
+            // at ladder R2): mixed dirt (text edit + metadata divergence
+            // on either side) refuses the ride and falls back to the
+            // PRE-run server-wins — never worse than old code. Metadata
+            // equality can also arise WITHOUT a two-device coincidence:
+            // a NET-ZERO metadata round-trip on one device (set a label
+            // then clear it before a round — the coalescing outbox keeps
+            // the row dirty with intent columns equal to the server's)
+            // reaches this ride with a stale ancestor text; latently,
+            // resyncReinitialize's no-divergence re-enqueues share the
+            // shape. No better client-side discriminator exists without
+            // a text pre-image (schema — refused); recorded, not fixed
+            // (ladder R2 MINOR, disposition sustained).
             if !cardMinted, server.isTombstoned,
                let localText = local.workingText,
                let serverText = server.workingText,
@@ -285,7 +312,7 @@ extension SyncEngine {
         }
     }
 
-    /// The ride's discriminator: true when `working_text` is the ONLY
+    /// F-R1's discriminator: true when `working_text` is the ONLY
     /// divergence between the two rows. Volatile bookkeeping is excluded —
     /// `deleted_at` (tombstone semantics are the tombstone-wins rules'),
     /// `updated_at` (touch bookkeeping, bumped by both sides' acts) —
@@ -323,8 +350,8 @@ extension SyncEngine {
     /// A rescue lands only while the block is still live locally — a dead
     /// block's fan is unreachable, and inserting a live variant under a dead
     /// block would dangle (rescue skipped; coarse, not forensic). Returns
-    /// whether a card WAS minted: a losing local edit no card could hold
-    /// rides the merged row instead (`merge`).
+    /// whether a card WAS minted (row 15 Part 1's caller reads it: a
+    /// losing local edit no card could hold rides the merged row instead).
     @discardableResult
     private func rescueLosingText(
         _ db: Database, local: SyncRow, server: SyncRow, touched: inout TouchedRows

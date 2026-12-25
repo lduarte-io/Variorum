@@ -1881,3 +1881,4 @@ Nothing is thrown away: the wide pass stays in this branch's history (`5575e7b55
 | 0:35 | 2. The proof: `Tools/comment-only`, the table of kept hunks, the totals | NOT STARTED |
 | 0:35 | 3. The build, the filtered run, the suites that read source text | NOT STARTED (nothing starts after 2:45) |
 | 0:38 | 1. The Persistence files | DONE (this commit): `Migrations.swift` and `LocalMachineryRecreation.swift` whole at the older text; one hunk kept in `LibraryClassifier.swift`; in `StorePlaintextExport.swift` the named stale sentences of the type's doc only |
+| 0:38 | 1. The `Sync` files and `SyncSession.swift` | DONE (this commit): `SyncSchema`, `PurgeFamily` and `SyncSession` whole at the older text; three hunks kept in `Merge`, two in `SyncEngine`; `Repairs`, `SyncScheduler`, `SyncTransport`, `TagFold`, `ApplyProfile` and `Operations/OwnerIdentity` stand as the wide pass left them (their one hunk each is kept) |

@@ -1,10 +1,10 @@
 import Foundation
 import GRDB
 
-/// **The purge family** (`notes/plans/phase-13j-purge-memo.md` §4c: a purge
-/// is never partial): given root rows, the full set of rows that must go WITH
-/// them, expanded client-side — the server stays dumb, and family semantics
-/// are domain knowledge.
+/// **The purge family** (Phase 13j batch 6b — the memo's §4c: "purge is
+/// never partial"): given root rows, the full set of rows that must go WITH
+/// them, expanded client-side — the server stays dumb (SyncSpec §2), and
+/// family semantics are domain knowledge.
 ///
 /// The family is the FK CLOSURE under each root, which is exactly what
 /// "family-completeness leaves ZERO orphan rows" means mechanically: the
@@ -17,11 +17,11 @@ import GRDB
 /// `restoreContainer` would have revived. A block deleted EARLIER from the
 /// note (its own stamp, its own Trash row, its own clock) does NOT ride;
 /// its placement row under the purged note goes (FK), and the block keeps
-/// its own clock — so its later Put back falls back to
+/// its own clock — recorded consequence: its later Put back falls back to
 /// the fresh-at-end road, and its "from ‹note›" context nulls with the
 /// note. An ARCHIVED block (kept-forever, live) never rides a purge.
 ///
-/// **Stranded originals ride their family:** a live,
+/// **Stranded originals ride their family** (her round-8b ruling): a live,
 /// unplaced, un-archived original whose ENTIRE descendant set is inside the
 /// purge (or already absent) joins it — computed to a fixpoint, because an
 /// original joining can strand ITS OWN original in turn.
@@ -108,13 +108,15 @@ struct PurgeFamily {
             db, sql: "SELECT id FROM container_block WHERE container_id = ?", arguments: [containerID]))
         // The note's blocks. DEAD root: exact-stamp cascade victims ONLY
         // (the restoreContainer discriminator — a block with its own clock
-        // keeps it; an archived block is live and never rides). LIVE root: a
-        // purge-wins road can hand this one — the engine's `.purged` refusal
-        // handler, the janitor's in-transaction re-expand after
-        // `executePurge` racing a Put back, a ledger entry naming a
-        // since-revived row — and expanding it to its placements and side
-        // rows alone would remove the note while stranding its blocks live,
-        // unplaced and invisible. So the live arm takes
+        // keeps it; an archived block is live and never rides). LIVE root
+        // (RUN B B2 row 10 — 17d P9): the arm was liveness-conditional, so
+        // a live root expanded to placements and side rows with ZERO
+        // blocks, and the purge-wins roads that can hand this a live root
+        // — the engine's `.purged` refusal handler, the janitor's
+        // in-transaction re-expand after `executePurge` racing a Put back,
+        // a ledger entry naming a since-revived row — removed the note
+        // while stranding its blocks live, unplaced and invisible: the
+        // partial state this file's own header forbids. The live arm takes
         // LIVE blocks under LIVE placements — what `deleteContainer`'s
         // cascade would take. A block deleted earlier still keeps its own
         // clock (dead, no live placement), and an ARCHIVED block still
@@ -186,7 +188,7 @@ struct PurgeFamily {
             db, sql: "SELECT id FROM lens_choice WHERE variant_id = ?", arguments: [variantID]))
     }
 
-    /// Every placement row of a block, live and dead (VX-1110). The two
+    /// Every placement row of a block, live and dead (A2, VX-1110). The two
     /// halves are the two partial indexes that lead with `block_id`
     /// (`uq_cblock_ownership` on live rows, `idx_cblock_dead_block` on dead
     /// ones): the single query naming neither condition could use neither,
@@ -206,12 +208,12 @@ struct PurgeFamily {
     /// The live, unplaced, un-archived ancestors of the family's blocks — the
     /// stranded-original candidates — with lineage read PAST edge tombstones
     /// (the strandedOriginals doctrine: lineage is a fact about what happened;
-    /// deleting a block cascade-tombstones its edges). Driven
+    /// deleting a block cascade-tombstones its edges). A2 (VX-1110): driven
     /// FROM the ancestor set (`anc CROSS JOIN block`, SQLite's documented
     /// join-order control), so a family whose blocks have no `derived_from`
-    /// edge reads no block row at all: without statistics the planner
-    /// otherwise walks every block and only then consults the ancestor set,
-    /// once per family that holds a block (VX-1110).
+    /// edge reads no block row at all; stats-free, the planner otherwise
+    /// walked every block and only then consulted the ancestor set, once per
+    /// family that held a block.
     static func strandedOriginalCandidates(
         _ db: Database, familyBlocks: Set<String>
     ) throws -> [String] {
@@ -238,9 +240,10 @@ struct PurgeFamily {
             arguments: [jsonArray(familyBlocks)])
     }
 
-    /// A live, unplaced, un-archived original whose ENTIRE descendant set is
-    /// inside this purge (or already absent from the store) goes WITH the
-    /// family. Fixpoint — an original joining can strand its own original.
+    /// Her round-8b ruling, at purge time: a live, unplaced, un-archived
+    /// original whose ENTIRE descendant set is inside this purge (or
+    /// already absent from the store) goes WITH the family. Fixpoint —
+    /// an original joining can strand its own original.
     private static func joinStrandedOriginals(
         _ db: Database, into family: inout Expansion
     ) throws {
@@ -282,7 +285,7 @@ struct PurgeFamily {
 
     /// Physically removes the family's rows — the caller supplies the
     /// transaction (with `PRAGMA defer_foreign_keys = ON` executed inside
-    /// it) so one family is exactly one transaction.
+    /// it) so one family is exactly one transaction (memo §4b step 3).
     ///
     /// Beyond the deletes, three kinds of housekeeping:
     ///  1. **Survivor detachment**, as ordinary UPDATEs BEFORE the deletes:
@@ -294,7 +297,8 @@ struct PurgeFamily {
     ///     actions so the change ENQUEUES and PUSHES — the mirror's
     ///     surviving rows converge instead of dangling (a peer pulling a
     ///     dangling reference would stall its cursor until this device's
-    ///     push heals it).
+    ///     push heals it; the batch record carries the transient-stall
+    ///     analysis).
     ///  2. **Intent completion**: live purge_intent rows naming any family
     ///     member tombstone (the "janitor completed it" state; the row
     ///     keeps traveling so a late peer still learns).
@@ -337,13 +341,14 @@ struct PurgeFamily {
         }
         let variants = family.ids(in: "variant")
         if !variants.isEmpty {
-            // The twin of the `chosen_variant_id` arm below: a SURVIVING
-            // block whose `default_variant_id` names a purged take.
-            // Unreachable through op discipline (delete/archive reassign the
-            // default; SyncSpec §7 repairs a default that arrives dead) — but
-            // if the state ever arose on a block with a pending outbox entry,
-            // the DELETE-fired ON DELETE SET NULL would run the capture
-            // trigger under ABORT semantics (step 2b below) and wedge the
+            // 13j ladder B (B10) — the fourth detachment arm, closing the
+            // asymmetry with `chosen_variant_id` below: a SURVIVING block
+            // whose `default_variant_id` names a purged take. Unreachable
+            // through op discipline (delete/archive reassign the default;
+            // SyncSpec §7 repairs a default that arrives dead) — but if the
+            // state ever arose on a block with a pending outbox entry, the
+            // DELETE-fired ON DELETE SET NULL would run the capture trigger
+            // under ABORT semantics (the 2b class, SQLite 19) and wedge the
             // family's sweep on retry. Enqueued like its three siblings so
             // the mirror's surviving row converges.
             let dangling = try String.fetchAll(
@@ -447,9 +452,9 @@ struct PurgeFamily {
         // ON DELETE SET NULL) runs the outbox capture trigger under the FK
         // action's ABORT conflict semantics, demoting the trigger's
         // INSERT OR REPLACE and failing on the row's existing outbox entry
-        // (SQLite error 19). Explicit UPDATEs first keep every trigger on its
-        // ordinary path; the rows and their outbox entries are swept moments
-        // later.
+        // (found by this batch's own zero-orphan test — SQLite error 19).
+        // Explicit UPDATEs first keep every trigger on its ordinary path;
+        // the rows and their outbox entries are swept moments later.
         let familyBlocks = family.ids(in: "block")
         if !variants.isEmpty, !familyBlocks.isEmpty {
             try db.execute(
