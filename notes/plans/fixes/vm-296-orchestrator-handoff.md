@@ -32,8 +32,9 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
   - **Told to her** in plain words on her questions page, with which moments were read, that they are the
     system's own and not what an eye sees, and that her phone's video decides: PENDING.
 - **The ladder for stage 2, round 1.** The wave's coordinator allowed it to read in the gap between the control's
-  two turns, on three conditions that stand (§14.3's head). Its base commit: PENDING. A fresh Opus reviewer,
-  `notes/REVIEW_PROMPT.md` verbatim: PENDING. Its findings, kept whole: PENDING
+  two turns, on three conditions that stand (§14.3's head). Its base commit: `b47e36a98`. A fresh Opus reviewer,
+  `notes/REVIEW_PROMPT.md` verbatim: STARTED 2026-12-25 at 01:20, to end before 2:45 (the stage holder's quiet part
+  begins at about 2:50). Whether it ended and wrote its file: PENDING. Its findings, kept whole: PENDING
   (`notes/plans/fixes/vm-296-review-round-3.md`). **No finding is ruled on, and none was read by this seat for a
   ruling.**
 - The run ticket's sub-issues, listed from the board itself on 2026-12-25: VM-77 and VM-79, both In Progress.
@@ -125,7 +126,7 @@ only those.
 
 *The seventh lead's context, by its own log:* about 235,000 after the read-in and the takeover (00:18); about
 399,000 at 00:43, after the control's proposal and its rulings, the stage's and the coordinator's messages, three
-board tools' schemas and the ladder's owed reading. At the control's builder's close: PENDING. At the reviewer's
+board tools' schemas and the ladder's owed reading. At the control's builder's close (01:20): about 466,000; the builder itself closed at about 559,000 and is not to be resumed; the timed turn's runner stands at about 203,000, read in, and IS resumed for the turn. At the reviewer's
 close: PENDING. At the hand-over: PENDING.
 
 **A SEVENTH LEAD HOLDS THE SEAT since 2026-12-25 00:18** (the block "READY FOR A SEVENTH LEAD" below it stands

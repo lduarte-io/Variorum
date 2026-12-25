@@ -4932,3 +4932,24 @@ lines and the probe, and finding 2's substance, before ruling.
 **The ladder for stage 1 closes here:** round 2 found no new blocker and no major. Its record fixes are this
 commit's. Its two code nits are not yet made; whoever makes them, the orchestrator checks each line against its
 finding, since no later round will read them.
+
+### 14.3 Stage 2 (the fix, its tests, the control's measuring code and the records), round 1 — 2026-12-25
+
+**The round's base commit is `b47e36a98`** (the commit that lands this head adds only these lines). A fresh Opus
+reviewer runs `notes/REVIEW_PROMPT.md` verbatim on the branch at that commit against its merge base with main, the
+run's whole diff. It builds, runs and boots nothing, by the stage holder's terms. Its findings are kept whole in
+`notes/plans/fixes/vm-296-review-round-3.md`. The run ticket's sub-issues, listed from the board itself on
+2026-12-25 before the round: VM-77 and VM-79, both In Progress.
+
+**The round reads in the gap between the control's two turns,** by the wave's coordinator's word of 2026-12-25,
+since the control's readings change no line of the fix. Three conditions stand:
+1. Every commit after the base is read by round 2 or, if no round 2 is earned, by one implementer's sanity pass
+   and the orchestrator's own line-by-line check, and this section says which. Known at the base: the control's
+   timed turn has not run, so "#### The control's readings" in §10.19 and what is told to her from them come
+   after it.
+2. The ladder is not called closed, and no ready line is written, before the control's readings are in this
+   record and on her page in plain words.
+3. If the control shows the box slower than the field outside the app on the fix, that is told to her before
+   anything else, and the round's findings wait for nothing of hers.
+
+**Findings and dispositions:** PENDING. No finding is ruled on at this head.
