@@ -8,12 +8,14 @@
 #   [PRODUCTS=<folder holding Build/Products>] [QUIET=90] [CEILING=720] \
 #     zsh v1435-run.zsh.txt <label> <expect-at-least> <note> <TYPE> [TYPE …]
 #
-# The turn, from the repo root (V=$PWD/App/Variorum/DerivedData/vx1397-v1435-variants; L=notes/plans/vx-1397/v1435-suites.txt;
-# timed and rest are L's two halves):
-#   leg 1   PRODUCTS=$V/old-2 QUIET=30 CEILING=900 … old-2 15 "today's column, the mended pins" SideColumnRestsTests PagedReadBesideANoteTests SplitPaneLivenessTests
-#   leg 2a  PRODUCTS=$V/new-2 QUIET=180 CEILING=1500 … new-quiet 85 "the fix, timed types" $timed
-#   leg 2b  PRODUCTS=$V/new-2 QUIET=180 CEILING=2400 … new-rest 930 "the fix, the rest" $rest
-#   leg 3   PRODUCTS=$V/new-2 QUIET=180 CEILING=900 … new-overdraw 3 "red for U3" SplitPaneOverdrawTests SplitBookTests
+# The turns, typed from the repo root (the same shell for all of them):
+#   V=$PWD/App/Variorum/DerivedData/vx1397-v1435-variants; L=notes/plans/vx-1397/v1435-suites.txt; R=notes/plans/vx-1397/v1435-run.zsh.txt
+#   timed=($(awk '/^# Judge/{f=1} /^# The rest/{f=0} f&&/^[A-Za-z]/' $L)); rest=($(awk '/^# The rest/{f=1} f&&/^[A-Za-z]/' $L))
+#   leg 1 (RAN, 18:20)  PRODUCTS=$V/old-2 QUIET=30 CEILING=900 zsh $R old-2 15 "today's column, the mended pins" SideColumnRestsTests PagedReadBesideANoteTests SplitPaneLivenessTests
+#   leg 2a (RAN, 18:02, from new, the same app)  PRODUCTS=$V/new-2 QUIET=180 CEILING=1500 zsh $R new-2-quiet 85 "the fix, timed types" $timed
+#   leg 2b  PRODUCTS=$V/new-2 QUIET=180 CEILING=2400 zsh $R new-2-rest 930 "the fix, the rest" $rest
+#   leg 3   PRODUCTS=$V/new-2 QUIET=180 CEILING=900 zsh $R new-2-overdraw 3 "red for U3" SplitPaneOverdrawTests SplitBookTests
+#
 # The whole script is one function, called on a line that also leaves: zsh reads a script as it runs, so one edited
 # meanwhile would be read on from the wrong byte ("parse error" after the summary).
 ROOT=${0:A:h:h:h:h}
