@@ -1104,20 +1104,91 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 **LIVE STATUS**
 
-*Nothing of this batch has run. Built, tested, walked and verified are four different things here; so far only the reading is done.*
+*Built, tested, walked and verified are four different things here. Everything below is BUILT: it compiles (`** TEST BUILD SUCCEEDED **`). Nothing of it has run, nothing is walked, and row 10 is measured by nobody yet, so nothing is built for it.*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24, 22:22) |
-| Item 6, row 30: a held board takes no drop | BUILT (compiles, 22:31), its pins written: `WaitingBoardDropTests`. Not run. Red on the old code: PENDING |
-| Item 1: the flip | BUILT (compiles, 22:31), its pins are batch 0's nine. Not run. As built: the window's router turns it on (`ShellRouter`), and `WorkspaceModel`'s own default stays off, so `PaneVerdictTests.whetherPanesWaitIsEachWorkspacesOwn` stands unedited |
-| Items 2 and 3: one header, the sign | BUILT (`Workspace/PaneHeaderInk.swift`); pins written, compile: `PaneHeaderSignTests` |
-| Item 4 and row 29: a press wakes the pane before it does anything | BUILT (`Workspace/PaneFocusCatcher.swift`: either button, and the verdict delivered before the press goes on); pins written, compile: `PanePressTests` |
-| Item 5a: the two unpinned guards | Both KEPT; a pin for each written, compile: `WaitingGuardTests`. Neither has run |
-| Rows 31 and 32: the receipt, the tour's rings | BUILT; pins written, compile: in `PaneHeaderSignTests` |
-| The two measurements of item 6 (row 10; one press on a popover) | WRITTEN, compile: `SplitStandingMeasurements`. Not run. Nothing is built for row 10 |
-| The typing-cost instrument, with the five SwiftUI lines | WRITTEN, compiles: `WaitingPaneCostMeasurements`. Not run |
-| The name line's pins | to be brought to the architect only if one cannot stand |
+| Row 30, first: a held board takes no drop | BUILT, `dbda7e478`. Its pins: `WaitingBoardDropTests` (3) |
+| Item 1, the flip | BUILT, `75a26c766`: `ShellRouter` turns the workspace's input on for every window. `WorkspaceModel`'s own default stays off, so U1a's `whetherPanesWaitIsEachWorkspacesOwn` stands unedited. Its pins: batch 0's nine |
+| Items 2 and 3, one header and the sign | BUILT, `75a26c766` (`Workspace/PaneHeaderInk.swift`). Its pins: `PaneHeaderSignTests` |
+| Item 4 and row 29, a press | BUILT, `75a26c766` and `aa8f43109` (`Workspace/PaneFocusCatcher.swift`). Its pins: `PanePressTests` |
+| Item 5, the place she scrolls a waiting pane to | follows from item 1. Batch 0's pin for Write, `SplitWaitingPlaceTests` for the five boards |
+| Item 5a, the two unpinned guards | Both KEPT, each with a pin that asks about it alone: `WaitingGuardTests` |
+| Row 31 and row 32 | BUILT, `75a26c766`. Their pins: in `PaneHeaderSignTests` |
+| Row 10 and the press on a popover | the two MEASUREMENTS are written, `SplitStandingMeasurements`. PENDING |
+| The typing cost, what a change of pane lays out, the five SwiftUI lines | the instrument is written, `WaitingPaneCostMeasurements`. PENDING |
+| An existing pin that cannot stay as it is | ONE, and it is not one of the name line's: see "For the architect" |
+| Red on the old code | PENDING: eight reverts, named below before any of them starts |
+
+**The suites:** `notes/plans/vx-1397/u1b-suites.txt`, 292 types in six parts, made and checked by `u1b-suites-make.py.txt` (which says the rule). **The runner:** `u1b-run.zsh.txt`, V1435's with its watcher, dry-run against a stub; the exact commands are in its head. **The products:** `App/Variorum/DerivedData/vx1397-u1b-variants/`.
+
+| Products | Tree | The app's code · the tests (first 16 of their SHA-256) |
+|---|---|---|
+| `clean` | `aa8f43109`, built 22:47 | `66b199346bffdf1c` · `123b9e34c2ede153` |
+
+#### What is built, and the readings it rests on
+
+- **The name line** stands where a pane draws the read tier, and that is now only a split whose window is not the key one. So it is gone from EVERY pane beside the active one, a list's and a book's included: they always kept their surface, and the line appearing over them was a change of height at every change of pane (the done line's first property). The brief also says a book pane and every list are "unchanged in this batch"; read here as their surfaces, not the line above them. Pinned: `aPageThatIsNoNotesStandsStillToo`.
+- **The sign (P-1397-1).** The header is the pane's own bar and its masthead: words in full ink go to muted, lit doors in the accent go to muted. Since a list has no masthead, its bar is where it says it. What a colour MEANS keeps it: a tag's pill, the shared-with-AI and Private marks, an open field.
+- **An unnamed note, PROVISIONAL and the architect's to overrule.** Its title is its day, drawn muted in the ACTIVE pane already, so muted ink would say nothing. Options: (a) one step down when it waits, faint (built: requirement Q-3 asks that the active pane can be told, and journal notes are mostly unnamed); (b) the ruling's words to the letter, muted in both, the bar's doors the only sign; (c) full ink for the day in the active pane, which changes today's look everywhere.
+- **A press.** The monitor that wakes a pane hears the right button too, and it now DELIVERS the verdict before the event goes on. Asking was not enough for a menu: AppKit asks the view for its menu inside the dispatch of the press, before SwiftUI has told anyone. Measured off screen (`probes/u1b-verdict-probe.swift.txt`): the hosting view needs layout the moment the model changes, `window.layoutIfNeeded()` runs that update there and then, `displayIfNeeded()` does not. It is asked for on the left press as well, so a bar's menu and buttons are the active pane's by the time they open: what the table's second fact said, true by construction. The event is never consumed.
+  - One thing follows that she can see: a click on a CHECKBOX in Write's waiting page ticks it, as well as waking the pane ("does only what that click does there").
+  - A right press wakes a pane that WAITS and no other. A window that is not the key one is not made key by it, and stays exactly as it is (condition c).
+- **Write's own right-click guard stays.** The table's proposal was that it would go. No press reaches a waiting page's menu any more; a menu asked for without a press (an accessibility client's) still can. And U1a's `itsRightClickOffersNoActOnTheNote` holds it: taking it out would have meant editing that pin.
+- **A receipt** is said by the active pane's BAR: Write's and the boards'. A list's own message line is a list surface and is untouched.
+- **The tour's rings.** A control in a waiting pane answers to no step, a list's included: the ruling's words, and one rule for every pane. With the Bookcase waiting beside a note, a step that points at one of its rows falls to its next candidate, the sidebar's.
+- **The two guards of item 5a.** *Find's own gate:* an ordinary Replace types into the page, which a waiting page refuses by itself; that is why U1a's pin stayed green without the gate. **Replace All in Every Take writes the takes through an operation**, and the gate is all that stands in its way. *The place a surface born waiting reads:* the page comes back without it (Write keeps pages apart), and her caret, her ring or her row does not. It is one guard in each of four files, so the pin has a case for each mode and there is a revert for each file.
+
+**The sweep of drop targets** (row 30's shape: a target that acts without asking whether its board waits):
+
+| Where | Targets | |
+|---|---|---|
+| Compare | a cell, a column's end zone | FIXED: one function answers both (`CompareViewModel.takesDrop`), and a held board refuses |
+| Lenses | a row (two layouts), the end zone | needs nothing: its grips carry their own word, no other board's is one, and a block of another note moves nothing. Pinned |
+| Write | the page | U1a's |
+| The text of any board | its panes | not editable while held, and AppKit takes no drag over such a view. Pinned |
+| The Book Panel in a note's side column | its own rows | needs nothing: its token names its own panel, and a drag from it starts with a press in its pane |
+| Takes, Read, Blocks, Canvas, References, Snippets | none | sources only, or nothing |
+
+#### For the architect
+
+1. **One existing pin cannot stay as it is** (condition a; NOT edited): `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`. Its claim is right and its road is gone: it opens the Bookcase beside a note and waits for the note's editor to be UNMOUNTED, and the note now keeps it. It will be red on that wait. *What replaces it, written and compiling:* `SplitWaitingPlaceTests.aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock`, the same claim over the road a surface is still made again by (its window stops being the key one and is key again). *Recommended:* once the new one is green, the old one goes. *The other choice:* keep it with one line in its rig, `router.workspace.keepsWaitingSurfaces = false`, a pin of a road the app no longer takes.
+2. **No pin of the name line has to change.** `PaneHeldModeTests` asks the words and the memory, and both are still what a window that is not key shows.
+3. **The unnamed note's ink** (above): (a), (b) or (c).
+4. **Two comments in files that are not to be edited are now untrue** and wait for a word or for the closeout's sweep: `PaneVerdictTests` ("the app ships it off") and the header of `PaneSplitTests` (two detail surfaces "cannot co-mount").
+
+#### The reverts, named before any of them starts
+
+Each is one edit to the committed tree, built, its products set aside under its name, and undone with `git checkout -- App/Variorum/Variorum` before the next. A fresh session that finds such an edit in `git diff` undoes it.
+
+| Products | The edit | What must go RED |
+|---|---|---|
+| `flip-off` | `ShellRouter`: the input false | Batch 0's: in `SplitFocusStabilityTests` all seven, the column at the large size only; `aPaneComesBackInItsModeOnItsPage` for Read, Lenses, Compare and Blocks at both sizes, and not for Write or Takes; `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` in all twelve. Of this batch's: `aBoardSheScrolledWhileItWaitedOpensThere`, `aPageThatIsNoNotesStandsStillToo`, `theInkFollowsTheActivePaneAndNothingElseMoves`, and in `PanePressTests` the four that need a waiting editor or board (on their premises) |
+| `find-gate` | `gateFindReplace`: the pane's question out | `replaceAllInEveryTakeReachesNoTakeOfANoteThatWaits`, alone |
+| `place-write` · `place-takes` · `place-read` · `place-blocks` | each surface born waiting reads the active note's place again: `EditorViewModel`, `TakesChoreographer`, `ReadModeView`, `BlocksWorkbenchView` | `aSurfaceBornWaitingStandsWhereSheWasInItsNote`: write · takes and lenses · read · blocks, each alone |
+| `rules-1` | the drop's `isHeld` out; the layout after a press out (two rules, no pin asks about both) | `aGripDroppedOnAWaitingCompareBoardMovesNothing`; the two right-press pins of the shell |
+| `rules-2` | the right button out of `presses`; the header's three inks always the active pane's; a bar always speaks; an anchor always stands (four rules, no pin asks about two) | the mask in `aRightPressOpensTheMenuOfALivePage`; the three ink pins; the receipt's; the ring's |
+
+A pin that stays green under its revert is hollow for that row, and is recorded so.
+
+#### Written before the first run (2026-12-24)
+
+| Test | Predicted |
+|---|---|
+| `SplitFocusStabilityTests` (7, both sizes), `SplitModeStabilityTests` (2, twelve cases each) | GREEN. A held board had never been read for its page's place (batch 0's throwaway build held nothing), so a red there is read as the app's first |
+| `WaitingBoardDropTests`, `PanePressTests`, `WaitingGuardTests`, `SplitWaitingPlaceTests` | GREEN |
+| `PaneHeaderSignTests` | GREEN; the two that read pixels are the least proven instrument here, and a red there is checked against its picture before it is called the app's |
+| U1a's six suites, V1435's two | GREEN, unedited |
+| Parts 3, 4 and 5 | GREEN but for `ShellLandingMountTests.aRemountAfterAFocusRoundTripLandsAtTheRememberedCaret`, RED on "the split's second pane has the focus and the note's detail is unmounted" |
+| Part 6 (`SplitPaneOverdrawTests`, `SplitBookTests`) | RED as in V1435's leg 3: the same six issues, the same widths and faults. The counts of pixels drawn over the other pane WILL differ: that pane now draws a whole surface |
+| `SplitStandingMeasurements.onePressWhileAPopoverIsUp` | one press does all three: closes it, wakes the pane, puts the caret where it fell; the commit is filed |
+| `SplitStandingMeasurements.aFindBarInEachPane` | NOT PREDICTED: which word ⌘G takes in the first bar after a search in the second is what it asks |
+| `WaitingPaneCostMeasurements.aKeystrokeBesideAWaitingNote` | the key and its display alike in all three arrangements; everything the main thread does for one key a little more beside a note than alone, and the SAME beside 120 blocks and beside 1,200. **The batch STOPS** if the middle of "whole" is more than 15 % higher beside 1,200 than beside 120 in every one of the three rounds |
+| `….whatAChangeOfPaneLaysOut` | Write: no paragraph laid out again. Boards: no pass at a new width, no height published |
+| `….whichActMakesSwiftUIComplain` | with the read tier in the other pane, the five "cycling" lines at the act that turns a pane into it; none where the pane keeps its surface. That they are the sidebar lists' own actions, made to run again by the read view's late height, is a GUESS: with the sidebar hidden they should then be gone |
+
+**Not walked: every row.** What only a walk can say, in the Debug app: a real right press in the waiting pane (the menu is Write's whole one, and it belongs to the note under it); a click in the title, the find field and a tag of the waiting pane; the sign by eye in both voices, light and dark, on a named and an unnamed note; a list and a book beside a note; the three clicks a newcomer was given.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
