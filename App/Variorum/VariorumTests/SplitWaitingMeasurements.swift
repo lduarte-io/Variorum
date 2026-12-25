@@ -150,9 +150,13 @@ struct WaitingPaneCostMeasurements {
 
     /// Blocks of the note beside, nil for no split. The arrangements are taken in
     /// turn, three times over, so a drift of the machine falls on all of them.
+    /// Every row says what the other pane holds, read off the screen: the same
+    /// test measures a waiting surface and the read tier.
     @Test func aKeystrokeBesideAWaitingNote() async throws {
         let arrangements: [Int?] = [nil, 120, 1_200]
         var typed: [[Double]] = [[], [], []], drawn = typed, whole = typed, idle = typed
+        var wholeOfAll = typed, idleOfAll = typed, net = typed
+        var held: [Set<String>] = [[], [], []]
         for round in 1...Self.rounds {
             for (k, beside) in arrangements.enumerated() {
                 try await withNote(beside: beside) { shell, editor in
@@ -173,29 +177,43 @@ struct WaitingPaneCostMeasurements {
                     await shell.rest(2)
                     // Everything the main thread does for one key: the key, its
                     // display, the save that follows and every read the save
-                    // wakes. Then the same stretch with no key.
+                    // wakes. Then the same stretch with no key. The database
+                    // reads on threads of its own, so both stretches are read a
+                    // second time over every thread of the process; `more` is a
+                    // key's stretch less the one at rest that follows it.
                     var all: [Double] = [], none: [Double] = []
+                    var every: (whole: [Double], rest: [Double], more: [Double]) = ([], [], [])
                     for _ in 1...6 {
-                        let start = Self.mainThread()
+                        let start = Self.mainThread(), startOfAll = Self.everyThread()
                         editor.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
                         await shell.rest(1.5)
-                        let end = Self.mainThread()
+                        let end = Self.mainThread(), endOfAll = Self.everyThread()
                         await shell.rest(1.5)
                         all.append(Self.ms(start, end))
                         none.append(Self.ms(end, Self.mainThread()))
+                        let whole = Self.ms(startOfAll, endOfAll), rest = Self.ms(endOfAll, Self.everyThread())
+                        every.whole.append(whole)
+                        every.rest.append(rest)
+                        every.more.append(whole - rest)
                     }
                     typed[k] += each.key
                     drawn[k] += each.draw
                     whole[k] += all
                     idle[k] += none
-                    say("typing · round \(round) · \(Self.name(beside)) · key \(Self.row(each.key)) · display \(Self.row(each.draw)) · whole \(Self.row(all)) · the same stretch at rest \(Self.row(none)) · load \(Self.load())")
+                    wholeOfAll[k] += every.whole
+                    idleOfAll[k] += every.rest
+                    net[k] += every.more
+                    let holds = beside == nil ? "no other pane" : "the other pane holds \(Self.held(beside: shell) ?? "neither")"
+                    held[k].insert(holds)
+                    say("typing · round \(round) · \(Self.name(beside)) · \(holds) · key \(Self.row(each.key)) · display \(Self.row(each.draw)) · whole \(Self.row(all)) · the same stretch at rest \(Self.row(none)) · every thread, whole \(Self.row(every.whole)) · every thread, at rest \(Self.row(every.rest)) · every thread, whole less rest \(Self.row(every.more)) · load \(Self.load())")
                 }
             }
         }
         for (k, beside) in arrangements.enumerated() {
-            say("TYPING · \(Self.name(beside)) · key \(Self.row(typed[k])) · display \(Self.row(drawn[k])) · whole \(Self.row(whole[k])) · at rest \(Self.row(idle[k]))")
+            say("TYPING · \(Self.name(beside)) · \(held[k].sorted().joined(separator: ", then ")) · key \(Self.row(typed[k])) · display \(Self.row(drawn[k])) · whole \(Self.row(whole[k])) · at rest \(Self.row(idle[k])) · every thread, whole \(Self.row(wholeOfAll[k])) · every thread, at rest \(Self.row(idleOfAll[k])) · every thread, whole less rest \(Self.row(net[k]))")
         }
-        #expect(typed.allSatisfy { $0.count == Self.rounds * Self.keys } && whole.allSatisfy { $0.count == Self.rounds * 6 },
+        #expect(typed.allSatisfy { $0.count == Self.rounds * Self.keys }
+                    && (whole + wholeOfAll).allSatisfy { $0.count == Self.rounds * 6 },
                 "the instrument read every arrangement")
     }
 
@@ -295,10 +313,18 @@ struct WaitingPaneCostMeasurements {
             } else {
                 try await shell.openSplit()
                 await shell.activate(0)
-                #expect(shell.editor(in: 1) != nil && shell.editor(in: 1)?.isEditable == false, "the note beside waits")
+                #expect(Self.held(beside: shell) != nil, "the instrument read what the pane beside holds")
             }
             try await body(shell, try #require(shell.editor(in: 0)))
         }
+    }
+
+    /// What the pane beside the active one holds, off the view that draws its
+    /// note: nil where that is neither of the two (an editor that takes edits).
+    private static func held(beside shell: SplitShell) -> String? {
+        guard let view = shell.wholeNoteView(in: 1) else { return nil }
+        guard let editor = view as? EditorTextView else { return "the read tier" }
+        return editor.isEditable ? nil : "a waiting surface"
     }
 
     /// The fragments standing in the viewport, by identity.
@@ -328,6 +354,8 @@ struct WaitingPaneCostMeasurements {
     private static func wall() -> UInt64 { clock_gettime_nsec_np(CLOCK_UPTIME_RAW) }
     /// Time this thread has computed: a wait costs it nothing.
     private static func mainThread() -> UInt64 { clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
+    /// Time every thread of the process has computed, this one included.
+    private static func everyThread() -> UInt64 { clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) }
     private static func ms(_ from: UInt64, _ to: UInt64) -> Double { Double(to - from) / 1_000_000 }
 
     /// The middle, the quarter above it and the worst, in milliseconds.

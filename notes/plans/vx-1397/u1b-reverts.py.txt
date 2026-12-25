@@ -16,6 +16,8 @@ E={
                 ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock''','''            let fact = session.commandRouter.focusedBlock''')],
 'place-blocks':[('Features/TOC/BlocksWorkbenchView.swift','''            let fact = model.authority.isHeld
                 ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock''','''            let fact = session.commandRouter.focusedBlock''')],
+'park-unspent':[('RootView.swift','''                    .onAppear { router.spendLanding(for: postID) }
+''','')],
 'rules-1':[('Features/Takes/CompareBoardView.swift','guard !authority.isHeld, let raw = items.first,','guard let raw = items.first,'),
            ('Workspace/PaneFocusCatcher.swift','''        // The press goes on to a pane that already knows it is the live one.
         window.layoutIfNeeded()

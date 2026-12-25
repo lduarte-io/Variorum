@@ -1125,6 +1125,8 @@ The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceil
 
 **LIVE STATUS**
 
+**The second turn is at the end of this record** ("Second turn"): part 2 runs from its products, not from `clean`, and there is a ninth revert.
+
 *Built, tested, walked and verified are four different things here. Everything below is BUILT: it compiles (`** TEST BUILD SUCCEEDED **`). Nothing of it has run, nothing is walked, and row 10 is measured by nobody yet, so nothing is built for it.*
 
 | Piece | State |
@@ -1233,6 +1235,43 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | `….whichActMakesSwiftUIComplain` | with the read tier in the other pane, the five "cycling" lines at the act that turns a pane into it; none where the pane keeps its surface. That they are the sidebar lists' own actions, made to run again by the read view's late height, is a GUESS: with the sidebar hidden they should then be gone |
 
 **Not walked: every row.** What only a walk can say, in the Debug app: a real right press in the waiting pane (the menu is Write's whole one, and it belongs to the note under it); a click in the title, the find field and a tag of the waiting pane; the sign by eye in both voices, light and dark, on a named and an unnamed note; a list and a book beside a note; the three clicks a newcomer was given.
+
+#### Second turn (2026-12-25; tests and comments only, no line of the app; implementer: Opus)
+
+**LIVE STATUS**
+
+*Nothing of this turn has run: no test, no app. What is said of a run below is a prediction.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (00:04) |
+| 1. The instrument: the whole process's time beside the main thread's, and what the other pane holds | WRITTEN; compiling is PENDING |
+| 2. The ninth revert, `park-unspent` | NAMED below, not started |
+| 3. The two comments | not started |
+| 4. Three products: `clean-2`, `flip-off-2`, `park-unspent` | not started |
+
+**1. The instrument** (`WaitingPaneCostMeasurements.aKeystrokeBesideAWaitingNote`). Beside every reading of the main thread's time stands one of the process's, over the same two stretches: `CLOCK_PROCESS_CPUTIME_ID`, which counts every thread, the ended ones too (checked with a probe of a few lines: a second thread that computed 300 ms added 300.1 ms to it and 0.08 ms to the main thread's clock; a second of nothing added 0.01). A row now reads, in the same three numbers each: key · display · whole · the same stretch at rest · **every thread, whole · every thread, at rest · every thread, whole less rest** · load. The totals carry the same.
+
+- *One number more than the brief lists:* "whole less rest", each key's stretch less the rest that follows it. The ruling's stop is written on that number ("the process's time net of the same stretch at rest"), so the log prints it instead of leaving it to be worked out from two middles.
+- **What the other pane holds is read off the screen in every row**: "a waiting surface" (its note is in an editor that takes no edits), "the read tier" (its note is in the read tier's text view), and an issue recorded if it is neither. One test measures both apps, and each log says which it measured.
+- **A counter of database reads: there is none to print.** Every counter of reads in the Mac's DEBUG build counts one surface's own: `ShelfViewModel.oneShotReads` (the Bookcase), `BookCardPreviewReads` (a book's card openings), `ReadingFlowExtentsReads` (a book's flow), `WingsPaneGeometry.holdsReads` (Settings) and the protection doors' own. `EditorViewModel.surfaceTextReads` counts text taken out of the editor, not the database. The timing recorder's "Note re-reads per save" is marked by the phone's code alone, and is switched off on the Mac. None is asked by two notes side by side, so none is printed and none is added.
+
+**Can the suite's three tests run on today's code** (`flip-off-2`, the read tier in the other pane)? Yes, as it now stands. Read, not run:
+
+| Test | What it presumed | On today's code |
+|---|---|---|
+| `aKeystrokeBesideAWaitingNote` | ONE premise that would have failed: after the split opened it asserted that the pane beside holds an editor that takes no edits. That is false of the read tier, so the control would have printed its numbers and gone red six times over | the premise is now "what the pane beside holds could be read". Everything else asks only for the note's words in the pane, and the harness finds them in either view (batch 0 timed this very arrangement on today's code, 1,200 blocks included) |
+| `whatAChangeOfPaneLaysOut` | asserts nothing of the other pane | runs. Its counts describe one pane's KEPT views, so on today's code they are not a measure: the views are other views after every change ("0 paragraphs drawn" while Write waits, every one laid out again when it is back, differences that can be below zero for a board). The main thread's time in its rows is what can be compared |
+| `whichActMakesSwiftUIComplain` | sets the flag itself, both ways | the same on both apps: it says nothing new as a control |
+
+**2. The revert, named before it starts.** `park-unspent`: in `RootView`, the line where a note's detail appears and the landing is spent (`.onAppear { router.spendLanding(for: postID) }`) taken out; one edit, made by `u1b-reverts.py.txt`, built, its products set aside, undone with `git checkout -- App/Variorum/Variorum`. A fresh session that finds that line missing in `git diff` undoes it.
+
+*What must go RED:* `SplitWaitingPlaceTests.aSurfaceMadeAgainComesBackToHerCaretAndNotToTheDoorsBlock`, in two places:
+
+- line 72, `router.landing(for: note.id) == nil`, "the landing is spent": the park still names the sixth block after it landed.
+- then, ten seconds after the window is the key one again, the last wait gives up, on line 65 (the wait's own `#require`), "the editor again, with her caret in it": the detail made again is handed the parked block a second time and puts the caret at the start of the sixth block, and not where she left it, four characters into the first. This is the one that says what she would see. (Its message ends in "nil": the words are put together before the wait begins, when there is no editor. The caret it found is not in the log.)
+
+*What must stay green:* the suite's other two tests, all eight cases: no door in them names a block.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
