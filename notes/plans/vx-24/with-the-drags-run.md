@@ -36,3 +36,13 @@ The working copy's doors split into two units, each with evidence of its own:
 
 - **2a, the sheet and the menu door:** Export Working Copy… with its sheet; File ▸ Import… reading both new kinds through `DocumentImporter`. None of the drags run's files is edited.
 - **2b, the drops (with VX-118):** the sidebar's and Snippets' file drops routed through the one importer, the two new kinds given their place in the light rule and on the pins' allow-lists, the Bookcase's file drop reading the new kinds. Built on the drags run's merge, or on a named tip of its branch.
+
+## What its lead said on 2026-12-24 at 19:25
+
+Its third batch has its whole hosted evidence and is not closed; its walks were set for that evening. `main` is merged into its branch through `6ad788f43`. Three things changed that day in `Features/Import/ImportModel.swift`, none in `DocumentImporter.swift` or `DocumentImportCopy.swift`:
+
+1. The import's two raw-error arms say sentences (words only).
+2. A drop's files and pieces of text go in as ONE batch, with one line and one undo entry; a piece of text that could not land beside something that did is named "dropped text" in the Skipped line (provisional there).
+3. The sidebar's Open list and AI section rows no longer stand in front of the sidebar's import, so a file dropped on one reaches it.
+
+**One finding it handed to this run, taken into batch 2b (PROVISIONAL until that batch is briefed):** the Bookcase's outline lights for ANY file, a picture included, and now over the rows and headers too, where the drop can only refuse it. The rule is `BookcaseImportDrop`'s, in `DocumentImporter.swift`, which is this run's file. It is against the rule that a drop outline lights only where the drop would act. Batch 2b traces it first: whether this run's own change to what the import door offers is its cause, and what the light can know of a file before the drop, since the two new kinds are told by their bytes and never by their names.
