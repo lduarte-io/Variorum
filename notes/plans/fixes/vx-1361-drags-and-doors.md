@@ -151,6 +151,8 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 ## THE LOOK — how a batch's live evidence is gathered (binding on whoever drives)
 
+**Added 2026-12-24 18:30, from the stage holder, binding on every walk: never press Read ▸ "pages".** On today's code it freezes the app beside a second open note, and in a book whose side column has been dragged wider (measured by the neighbouring run; the fix is VX-1435, not in this run's walk apps). No row presses it, and a row that drags a book's side column wider goes nowhere near Read ▸ pages afterwards.
+
 **Added 2026-12-24 17:10, from the stage holder, binding on every walk (VX-1439): a posted click lost its release twice today, and the app then took no key and looked hung.** (1) A click is `cliclick dd:x,y w:150 du:x,y`, never a bare `c:`. (2) After EVERY click and EVERY drag the left button's state is read (`swift -e 'import CoreGraphics; print(CGEventSource.buttonState(.combinedSessionState, button: .left))'`, or the same call prebuilt in the kit) and must print `false`. (3) `true` after a CLICK: post no key; one `du:` at the point of the press; read again; twice at most, then stop. (4) `true` after a DRAG: a late release would drop the dragged thing wherever the pointer is, so NOTHING more is posted; stop, and the orchestrator sends the stage holder one line.
 
 - **No pointer or key tool is EXECUTED outside a held claim — not in a rehearsal, not behind a stub** (VX-1232's incident I-1232-1). In preparation a driver only COMPILES helpers and reads.
