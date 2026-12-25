@@ -3668,7 +3668,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 
 *(Opened by the orchestrator. The closer writes below this line.)*
 
-**NOT DONE at this line (2026-12-25 15:55):** the visit's file is not read, and the closing report is not written. The one hosted turn RAN and every run is green.
+**NOT DONE, first (at 2026-12-25 15:58):** no software keyboard has typed into this session's lines, the app has not been launched with them outside a test runner's host, and no live update of the library ran beside them. The rest of what is not whole is in the closing report below.
 
 | Step | State |
 |---|---|
@@ -3677,7 +3677,7 @@ Verified by the orchestrator, from git and the files, with nothing compiled or r
 | 2. The build, the product's names and its three hashes | BUILT 15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **", one build, no mend |
 | 3. READY | written, below |
 | 4. The one hosted turn, in two parts (R-B18) | RAN on a simulator 15:43:17 to 15:54:58, six runs green; its results below |
-| 5. The visit read, the closing report | not started |
+| 5. The visit read, the closing report | written, below |
 
 **Step 1, as written.** Where the opening line reads "not told", the recorder asks the text view again in `selectionTold`, the hook both selection callbacks already call after the app's own line, right after the selection's own line. The first time a language is told it is one line of its own, and it is not asked for again:
 
@@ -3746,6 +3746,229 @@ On `b-phone-measure` alone, 2026-12-25, 15:43:17 to 15:54:58 by the closer's own
 **The turn's one halt.** A crash window of the Mac's stood on the shared screen through part one: Problem Reporter had started at 15:43:45, the second the simulator's own PosterBoard crashed at the boot. The closer saw the process and the report, not the window, and only after the fifth run; it pressed nothing and ended part one. The stage coordinator closed the window and gave its "quiet", and part two ran with no such process. Two more reports are of the simulator's own `AppIntentsLiveEntityService` (15:48:49, 15:48:58, as the first run began). None is of this app, and none came after them.
 
 *One thing of the script.* `visitfile` uses a zsh file pattern that the tool's own shell did not take ("no matches found"); run in a plain `zsh -f` the same function copied the one file, 135 lines. The script is unchanged.
+
+#### The visit's file, read against 6.2's items 6, 9 and 12 (written 2026-12-25 15:58)
+
+`measuring-visit-1798238944.txt`, 135 lines, read whole; the numbers in front are its lines. A long line is cut at "…". It is one hosted editor over a made-up library, the idle clock in the test's hand, and no live update of the library running.
+
+**The header.** The numbers read 2 and 2, and the two new sentences are there.
+
+```
+  1 RECORD format 2 · instrument 2 · written 2026-12-25 15:49:01.834
+  9   the lines stand in the order things ended and carry the time they began, so they are read by their times · a "frame" is one display-link tick: a frame handed over, never the glass
+```
+
+**The input language: "not told" at both openings, and told at the first selection line after each.** So D-43's (b) had work to do. The listening suite's 16 recorded visits say the same, in the lines it prints: all 16 open at "not told"; the eight that report a selection have one `language` line each, and the eight that report none have none. What this shows is the simulator's text view in a test host; a phone's is still to be read.
+
+```
+ 11       0.0 open        listening on the view's own storage · calls about marked text listened to · input language not told · typing traits all iOS's own · page ""
+ 16     484.9 selection   (5,0) · the selection changed
+ 17     484.9 language    input language en-US · the text view had told none until now
+116       0.0 open        listening on the view's own storage · calls about marked text listened to · input language not told · typing traits all iOS's own · page ""
+124     489.8 selection   (1,0) · the selection changed
+125     489.9 language    input language en-US · the text view had told none until now
+```
+
+**The idle clock** set at each key in the tail (40, 47, 54) and at the marked text (60), fired over marked text and put back, and fired again once the marked text was settled:
+
+```
+ 40     689.1 idle        the clock is set: 2000 ms, for a tail of 1
+ 41     688.6 change 4    1 part: (32,0) "" -> "D" [replace, an attributed string] · first (32,1) +1 · final (32,1) +1 · asked by question 4 · inside one block · routed: the open tail, by the question's own answer · page matches · marked none …
+ 60     821.9 idle        the clock is set: 2000 ms, for a tail of 5
+ 65     821.2 marked      "gy" selected (2,0) [setMarkedText] · none -> (35,2)
+ 67     875.7 idle        THE CLOCK FIRED · marked (35,2)
+ 68     875.7 idle        put back: marked text stands
+ 69     875.7 idle        the clock is set: 2000 ms, for a tail of 5
+ 73     878.0 marked      ended [unmarkText] · (35,2) -> none
+ 74     934.9 idle        THE CLOCK FIRED · marked none
+```
+
+**The paragraph sent, the block made, and the index beside the slots,** before, at and after the making. The made block stands in the index at 943.2 and among the slots at 1037.2:
+
+```
+ 62     822.1 map         1 000001 11 | 2 000004 19 · tail 5 · slots: the same · after change 7
+ 75     935.0 making      sent, 1 paragraph, the whole tail, as after a quiet moment or as the note is left: "Doggy"
+ 76     943.0 made        the library has made 000007
+ 77     943.2 map         1 000001 11 | 2 000004 19 | 3 000007 5 · tail none · slots: 000001 000004 · NO SLOT YET: 000007 · after a making
+ 78     955.2 frame       after the making of 000007 · not compared
+ 80    1037.0 projection  a reading the editor asked for, 3 blocks · nothing to change on the page
+ 81    1037.2 map         1 000001 11 | 2 000004 19 | 3 000007 5 · tail none · slots: the same · after the library's version was taken in
+```
+
+**Takes' three answers:** no block under the caret; the silent window; opened. The status line's item is new at the first and the same one at the other two, so the silent tap has the first tap's sentence standing beside it:
+
+```
+ 37     648.0 said        a refusal: "Tap into a block first — takes live on blocks."
+ 38     648.0 takes       asked at 32 · no block there · no sheet · the status line has A NEW ITEM: "Tap into a block first — takes live on blocks."
+ 79     987.3 takes       asked at 37 · block 000007, which HAS NO SLOT YET · no sheet, and not a word · on the status line THE SAME ITEM STILL STANDS: "Tap into a block first — takes live on blocks.", said at 648.0
+ 82    1037.2 takes       asked at 37 · block 000007, its slot there · THE SHEET OPENED · cards 000008 (chosen) · on the status line THE SAME ITEM STILL STANDS: "Tap into a block first — takes live on blocks.", said at 648.0
+```
+
+**Over a block's edge:** one refused with a sentence, one taken up by the library.
+
+```
+ 85    1611.0 route       question 7: refused, and the sentence says why
+ 86    1611.0 said        a refusal: "This keystroke can\'t join these two blocks. Merge the blocks deliberately instead (⋯ → Merge with Previous), which brings every take along."
+ 87    1610.9 asked 7     (11,1) "" by the keyboard · selection (12,0) · marked none · NO · FIRST BINDING NOT HERE · took 0.17
+ 89    1665.7 route       question 8: an edit across blocks goes to the library: it edits 000001 000004, deletes none, and may join its two ends
+ 90    1665.6 asked 8     (3,12) "Z" by the keyboard · selection (3,12) · marked none · NO · FIRST BINDING NOT HERE · took 0.17
+ 91    1683.6 flight      a structural act begins
+ 92    1701.4 said        an Undo with no words
+ 93    1702.6 projection  a reading the editor asked for, 2 blocks · the page is drawn whole
+ 94    1702.7 app write 2 1 part: (0,37) "Alpha beta.\nSecond block prose.\nDoggy" -> "AlpZond block prose.\nDoggy" [set the whole text] …
+ 96    1714.0 map         1 00000C 20 | 2 000007 5 · tail none · slots: the same · after the library's version was taken in
+ 98    1736.2 flight      the structural act has landed · the page holds the library's version
+ 99    1755.2 frame       after the act of question 8, and the page is drawn whole · not compared
+```
+
+**The frames,** each with what it followed. None reads NOT YET, and none was left unseen at the leaving.
+
+| Line | The frame, at | After | Begun at | Between |
+|---|---|---|---|---|
+| 15 | 95.3 | the first drawing | 4.4 | 90.9 |
+| 23 | 521.8 | change 1 | 499.0 | 22.8 |
+| 29 | 555.2 | change 2 | 542.3 | 12.9 |
+| 36 | 606.8 | change 3 | 603.3 | 3.5 |
+| 45 | 705.2 | change 4 | 688.6 | 16.6 |
+| 52 | 738.5 | change 5 | 732.9 | 5.6 |
+| 59 | 788.5 | change 6 | 775.6 | 12.9 |
+| 66 | 832.9 | change 7, the marked text | 821.4 | 11.5 |
+| 78 | 955.2 | the making | 943.0 | 12.2 |
+| 99 | 1755.2 | the act of question 8, and its drawing | 1665.6 | 89.6 |
+| 106 | 1799.9 | change 8 | 1796.6 | 3.3 |
+| 120 | 93.7 | the reopening's first drawing | 5.3 | 88.4 |
+| 127 | 508.7 | the reopening's change 1 | 489.2 | 19.5 |
+
+```
+ 18     499.0 asked 1     (5,0) "x" by the keyboard · selection (5,0) · marked none · yes · FIRST BINDING NOT HERE · took 0.11
+ 19     499.0 change 1    1 part: (5,0) "" -> "x" [replace, an attributed string] · first (5,1) +1 · final (5,8) +1 · asked by question 1 · inside one block · routed: block 1 000001, by the question's own answer · page matches · marked none …
+ 20     499.5 map         1 000001 12 | 2 000004 19 · tail none · slots: the same · after change 1
+ 23     521.8 frame       after change 1 · the page reads as the change was to leave it
+ 24     542.3 asked 2     (5,1) "" by the keyboard · selection (6,0) · marked none · yes · FIRST BINDING NOT HERE · took 0.12
+```
+
+The two of about 90 ms hold the test's own mounting of the page, so they are no reading of how the app opens a note.
+
+**The leaving, and the reopening as a visit of its own,** the numbers begun again at 1 and the page as it was left. It is a new editor over the same note, made by the test.
+
+```
+107    1944.0 leaving     page as left "AlpZond block prose.\nDoggyk"
+108 == end of visit 1 · row a test · left · 2026-12-25 15:49:03.784 ==
+109   changes 8 · crossed a block without asking 0 (like hers 0, not like hers 0, cannot tell 0; of more than one part 0) · crossed after asking 0 · off the block map 0 · the app's own writes 2
+110   still ours 10 of 10 · missed 0 of 10 · attribute-only passes 1 · attribute calls outside the reports 2 · marked text moved by an unknown call 0
+112   stops passed: desync recovery 0, identity audit 0, other 0 · left TextKit 2: no
+113   milliseconds, median and largest: whole 0.56 and 0.99 · identity audit 0.01 and 0.02 · record 0.06 and 0.13; the record in all 1.71
+115 == visit 2 · row a test · marker ochre · armed: no probe · opened 2026-12-25 15:49:03.831 ==
+117       5.3 projection  a reading the editor asked for, 2 blocks · the page is drawn for the first time
+118       5.4 app write 1 1 part: (0,0) "" -> "AlpZond block prose.\nDoggyk" [set the whole text] …
+122     489.2 change 1    1 part: (0,0) "" -> "A" [replace, an attributed string] · first (0,1) +1 · final (0,22) +1 · asked by question 1 · inside one block · routed: block 1 00000C, by the question's own answer · page matches · marked none …
+127     508.7 frame       after change 1 · the page reads as the change was to leave it
+128     533.8 leaving     page as left "AAlpZond block prose.\nDoggyk"
+129 == end of visit 2 · row a test · left · 2026-12-25 15:49:04.374 ==
+```
+
+**D-44's three open points, settled for the simulator:**
+- *The display link ticks in the hosted app, within the script's waits:* every frame above stands before the next act's first line; the longest after a typed key is 22.8 ms of a 40 ms wait.
+- *A made block stays out of the slots until the test asks for a reading:* line 77, "NO SLOT YET: 000007" at 943.2; line 80, the reading the test asked for, at 1037.0; line 81, "slots: the same". The 94 ms are the test's own and say nothing of how long the window is in the app.
+- *The selection callbacks come as the script takes them to:* each typed key gives "the selection changed" and then "the text changed" (21 and 22, 27 and 28, and so on), and a caret moved by the test gives the first alone. A caret set where it already stands gives none: the reopening's caret at 0 has no line before the key.
+
+**Absent, odd, or able to mislead whoever reads her record**
+
+1. *No line says that the sheet was closed, or that the keyboard went or came back.* Of the closing there is only its reading of the library (line 83, "nothing to change on the page").
+2. *An apostrophe in a quoted text is written `\'`* (line 86, "can\'t"). It is the record's way of quoting, in every quoted text and since session B1b. A straight apostrophe on her page will read so, with no backslash there; iOS's curly one is written as it is (read from the code).
+3. *"slots: the same" means the same blocks in the same order as the index,* not "the same as last time".
+4. *"a reading the editor asked for" also stands on the first drawing in the app,* where it is the first value of the live updates (read from the code: the editor marks an update as a notice only once a page is loaded).
+5. *"the text changed" can stand with no change beside it:* line 72, as the marked text was settled. It is iOS's own notice, and no character moved.
+6. *"frame after the making" is a tick, not a picture:* a making moves no text on the page, so nothing visible is said to have come.
+7. *A `making` line says "as after a quiet moment or as the note is left".* Which of the two it was is told by the line before it: THE CLOCK FIRED stands there for the first, and `leaving` for the second. The second is not in this file; it is in the listening suite's printed records of this turn (919.2 `leaving`, 919.2 `making`, 927.3 `made`), whose `frame` line then reads "NONE SEEN before the visit ended, after the making of 000007", since the visit ends before a tick.
+8. *The first firing here comes 54 ms after a line that says 2000 ms,* because the test fires the clock. In her record the two should be two seconds apart.
+9. *The sentence still standing at 1037.2 was said at 648.0:* the test holds the status line for two minutes. In the app it goes after the status line's own six seconds.
+10. *The ids of `cards` are takes' ids,* not blocks'.
+11. *"the act of question 8" is given with any drawing since that question.* Read from the code: an act that is refused before it raises its latch, because another act without a fence (Insert Below) is still landing, stays owed and would be told with the next drawing, which is not its own. The refusal's `said` line stands between. Written down, not mended.
+12. *"FIRST BINDING NOT HERE" and "check of the fence NOT PASSED"* are a test runner's host, where neither is made. In her record both must read the other way.
+13. *Between the refusal (1665.7) and "a structural act begins" (1683.6) no line stands.* What the 18 ms were is not told.
+
+#### The timed suite (written 2026-12-25 15:58)
+
+`MobilePerfWalkTests`, medians in milliseconds a key, no recorder in any of it:
+
+| | this turn | session B1b's |
+|---|---|---|
+| the 100,000-word note, at its top | 6.434 | 6.512 |
+| the same note, at its end | 7.917 | 8.017 |
+| the 4,000-word note | 0.781 | 0.758 |
+| the 95th percentile: 4,000 · top · end | 1.047 · 7.526 · 7.963 | 0.909 · 7.498 · 8.204 |
+| the load before it | 3.31 (4.65 right after) | 6.99 |
+
+Both are inside the suite's bound of 12. **What it answers:** a key typed inside a block, with every hook on its road finding no recorder, read no more than at session B1b: one run each, at different loads. **What it does not:** the suite types inside a block and never in the open tail, by its own words ("no crystallization, no tail"), so none of the seven hooks in the shared file is on its road, and D-43's question of the one cast there is NOT answered by a measurement. By the code it is one cast and one read of a nil at each key in the tail. Neither does it say what recording costs, which is session B1e's, nor what the editor costs with no hook at all.
+
+#### Session B1d, the closing report (written 2026-12-25 15:58)
+
+*The words:* "ran" is ran on a simulator, in hosted tests. "Built" is compiled and never run. "Read" is read from the code. "Not checked" is none of the three.
+
+**Not whole, first**
+- *Nothing of this was typed by a software keyboard,* and the app has not been launched with it: sessions B2 to B4.
+- *The library's live updates ran beside none of it,* so in item 6 these are built and not run: "a notice of the library's" and, of `projection`'s seven answers, "put off", "read again" and "the blocks that differ". In her record the first will be frequent.
+- *Item 6, the editor's own acts.* A cancelled clock has no line of its own; a failed making shows as `making` with no `made`, and its sentence; a fence that waited for its page drops without a line; Insert Below writes no `flight` line. Built and not run: the whole-block, the in-block and the not-arrived `route`; a landing whose page does not yet hold the library's version; a direction's and an ordinary act's `said`. "Put back: a structural act is under way" cannot come on the phone, whose editor never holds the tail for one (read).
+- *Item 9, the index, the slots and the card.* On a note of more than 16 blocks the slots are counted and looked at by place, not listed; that rule ran as a pure table over 3,000 blocks and never in an editor. Built and not run: Takes asked on a block by name, and on a block that has not arrived.
+- *Item 12, the first correct frame.* A frame is called correct by the page's length and the one stretch the change replaced, never by the whole page. Attributes are not compared and the opened sheet's own frame is not looked for. After a drawing or a making nothing is compared. NOT YET ran in the pure rules alone; no run of this turn printed one. A tick is a frame handed over, never the glass.
+- *A change's own "record" time* leaves out its `map` line and its display link, which are in the visit's total. Session B1b's page comparison and crossing walk grow with the note at each change: session B1e's to measure.
+- *The shared file's hooks have no timed reading* (above).
+
+| Piece | State |
+|---|---|
+| 1, the editor's own acts | ran: the clock set, fired and put back for marked text; a paragraph sent and made; two routes (refused; across blocks); a flight begun and landed; four of `projection`'s seven answers (first drawing, nothing to change, drawn whole; and drawn whole for a repair, in the listening suite's printed records); a refusal and a wordless Undo. The rest built, as listed above |
+| 2, the index, the slots and Takes' answer | ran: a short note whole, before, at and after a making; Takes' three answers with the status line's item; an opened sheet's card by id. The long note's rule ran as a table |
+| 3, the first correct frame | ran: 13 frames in the visit's file, none NOT YET. In the listening suite's printed records also two changes told of in one frame (twice), a frame after a repair's drawing (four times) and NONE SEEN (three times). The rule of what counts as correct ran as a table of ten |
+| 4, the header's sentence and the input language | ran: both sentences, 2 and 2; "not told" at the opening and then told, by a stand-in and by the simulator itself. What a phone tells: not checked |
+| 5, the hosted tests | ran, all nine below |
+| 6, one visit's file | ran, and read above |
+
+**The tests,** each by its own line in `ours.log`:
+
+| Test | Its line |
+|---|---|
+| `theRecorderOnAndOffGiveTheSameEditor` | "passed after 9.390 seconds"; its prints "acts, on, turn 1: the same as off", "acts, on, turn 2: the same as off". It compares the index, slots, page, sentences and sheet after each act, the storage's reports, the edit trace with its counts, six counters, the stored texts, and every take's last save and every commit |
+| `inANoteOutsideTheTableNothingIsWrittenAndNoLinkIsMade` | "passed after 2.055 seconds" |
+| `aVisitOfTheEditorsOwnActsReadsBackLineForLine` | "passed after 2.640 seconds" |
+| `theInputLanguageIsReadUntilItIsFirstTold` | "passed after 1.139 seconds" |
+| `theBlocksToldGrowWithTheChange` | "with 9 test cases passed after 0.005 seconds" |
+| `aMadeBlockIsToldWithoutItsSlotAndThenWithIt` | "passed after 0.001 seconds" |
+| `onALongNoteOnlyAMovedCountIsNews` | "passed after 0.001 seconds" |
+| `theTextThatCountsAsCorrect` | "with 10 test cases passed after 0.005 seconds" |
+| `eachTickIsForWhatEndedBeforeIt` | "passed after 0.001 seconds" |
+
+The six runs' lines are in the turn's results above. One line of an existing test was changed, the header's two numbers (D-43, (a)).
+
+**The files changed since `dfd5cd803`.** Under `Measuring/`: `MeasuringActs.swift`, `MeasuringMap.swift` and `MeasuringFrame.swift` new; `MeasuringRecorder.swift`, `MeasuringEvents.swift`, `MeasuringRecord.swift` and `MeasuringHeader.swift` changed. Tests: `MeasuringEditorActsTests.swift` new; `MeasuringRecorderTests.swift` and `MeasuringTestSupport.swift` changed. Flagged lines, **none with an `#else` arm:**
+
+| File | Lines | Where |
+|---|---|---|
+| `Shared/EditorBrain/TailCrystallizer.swift` | 21 | seven calls: `armIdleMint` (set; fired), `idleMintTail` (put back, twice), `crystallizeIfNeeded` (sent), `finishMint` (made; in the index) |
+| `Features/Write/MobileEditorViewModel.swift` | 20 | `ingest`, `applyProjection`, `report(_:action:line:)`, `structuralFlightChanged`, `openTakesBrowserAtCaret`, `performCrossBlockRoute` |
+| `Features/Takes/MobileTakesBrowser.swift` | 5 | `open(blockID:)` |
+
+With the flag's lines taken out, all three are the base's files byte for byte (compared with `6408d89d6` by a script, at `09357383b`).
+
+**The D-3 check** (`git diff --name-only 6408d89d6 HEAD`): under `App/Variorum/Shared/` exactly `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`; nothing under `Shared/Protection/`, `Sources/` or `Server/`; not `AppBootstrap.swift`, not `VariorumMobile.entitlements`, not `MobileEditTrace.swift`.
+
+**The tip and the product.** The code is `6d93dc8c3`; what follows it is this record and the handoff file. The product in the build folder is the hosted scheme's: `VariorumMobile.debug.dylib` `5f3c8e4c2af03f1522a5453148cd70e34dc439c04b6e96681c71c69d25ecff57`, the tests' binary `abdc9a217c6723f462aa21b3d25a5652ab744bc09d9ddc796c1fcc78dd669f03`, the launcher `00e60b33290a56d50a8922220488733e59ec87bcb3701675a056695c256e39bd`. One build, no mend; one turn, nothing repeated.
+
+#### What the next sessions must know, from session B1d
+
+1. **A new kind of line.** An act of the editor's own is a case of `MeasuringAct`, its name and words in `MeasuringAct.line`, and a function of the recorder that appends `.act(…)` inside `counted`. Anything else is a case of `MeasuringEvent` with its words in `MeasuringWords`. Files now exist under `format` 2 and `instrument` 2, so the next change of the lines raises them to 3, and with them the two tests that pin the numbers, `theHeaderSaysWhatCanAndWhatCannotBeRead` and `aVisitOfTheEditorsOwnActsReadsBackLineForLine`.
+2. **A hook in the shared crystallizer** reaches the recorder by `MeasuringRecorder.of(host)`, with the host it is handed. `AutosaveCoordinator` was not read by this session: whether anything in it leads to the editor is session B1e's first question.
+3. **What session B1e finds for a made block:** `paragraphsSent(_:)` is given the whole plan and `paragraphsMade(_:)` the made blocks with their takes' ids and texts. The lines tell the count, the kind, the first three texts and the block ids alone. For the saves and the writer there is nothing yet but `append` and `counted`.
+4. **Where session B3's cue can hang:** `idleClockFired()`. It is called once the sleep has ended and the task is known not to be cancelled, before the editor does anything about it, and never by the leaving. After it the making can still be put back for marked text, and `idleMakingPutBack(_:)` says so.
+5. **A display link lives from a change to its first tick,** one at a time, made only by the recorder's `lookForAFrame`. `MeasuringFrameTick.made` counts them, and it stays still where nothing records.
+6. **The input language.** Expect "not told" on the opening line and a `language` line right after the first selection. No `language` line in a whole visit means the text view told none, or that no selection was reported in it, since only a selection line asks. A test sets the answer by `MeasuringTestRecord(inputLanguage:)`.
+7. **The script to build on** is `Opening.play()` in `MeasuringEditorActsTests`: its idle clock is fired by hand, and a made block stays without a slot until `refreshTakesFromStore()` is called.
+8. **How to read these lines:** the thirteen points above, first among them the apostrophe, "slots: the same", and "a reading the editor asked for" at the first drawing.
+9. **The build folder holds the hosted scheme's product.** A typed run needs the UI-test scheme built again; the app's code must then still read `5f3c8e4c…` if no source has moved.
+10. **The device, shut down,** has had this product's test host on it. What else is on it was not looked at. The listening suite's rig file was neither set aside before the turn nor copied after it; its lines are in `listening.log`.
+11. **After a boot, look for a crash window before the first run:** `pgrep -x "Problem Reporter"`. This turn's boot brought one for the simulator's own PosterBoard, seen only after five runs. And run the script's functions in a plain `zsh -f`.
+
+*This session's own estimate of its token count:* about 340,000. The harness's figure has stood well above its estimates (D-44).
 
 ## 5. Ledger
 
@@ -3818,3 +4041,4 @@ On `b-phone-measure` alone, 2026-12-25, 15:43:17 to 15:54:58 by the closer's own
 - 2026-12-25 15:16 — session B1d is BUILT, at the first attempt and with no mend (15:13:39 to 15:15:18, "** TEST BUILD SUCCEEDED **"); the product's names and its three hashes read from the product. READY for its one hosted turn in two parts (R-B18), 30 minutes, `MobilePerfWalkTests` timed. Nothing has been booted, installed or run.
 - 2026-12-25 15:16 — session B1d is BUILT: "** TEST BUILD SUCCEEDED **" at the first attempt (15:13:39 to 15:15:18), no mend. Verified by the orchestrator from git, the log and the product: the tip `1a927c13e` level with origin and clean; the D-3 check names exactly the one shared file; the product's `Info.plist` reads `io.lduarte.VariorumMeasuring`, "Measuring", 1.0; its three hashes, computed again, are the closer's (the app's code `5f3c8e4c…`, the tests' binary `abdc9a21…`, the launcher `00e60b33…`); `b-phone-measure` is shut down and nothing was booted. The harness's figure for the closer at READY: 389,407. READY goes to the stage coordinator for the one hosted turn, in two parts (R-B18), placed from about 17:00 or in a gap.
 - 2026-12-25 15:55 — session B1d's one hosted turn RAN (15:43:17 to 15:54:58), six runs green: 293 executed, none skipped, none failed. One halt: a crash window for the simulator's own PosterBoard, closed by the stage coordinator. The visit's file is copied and not yet read.
+- 2026-12-25 15:58 — session B1d: the visit's file read against items 6, 9 and 12 with its lines quoted, the timed suite's numbers beside session B1b's, the closing report and what the next sessions must know. No fault that needs a code change to go on; one wrong credit a frame's line could give is written down, not mended. The closer ends here; the orchestrator's own reading of the file closes the session.
