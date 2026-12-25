@@ -571,6 +571,14 @@ or Unit M gives one; written onto VM-77, which stays open.
   briefed and read in by 5:20; the GO with its claim line goes to the lead, who takes the claim. Until then nothing
   of this run in a simulator, and at most one small build when the count command shows 1 or 0. A record-only commit
   that moves the tip before the GO is told to the stage holder in one line.
+- **The stage holder's word for the tenth lead (2026-12-25, 05:36), after the short turn.** (1) The other run
+  (VX-1334) merges soon if its Release compile is clean; the stage holder's broadcast "main moved: <SHA>" is the word
+  to merge main in. (2) Builds after that by the count (a start at two or fewer), `nice -n 10`, 4 jobs, **and none
+  between about 6:50 and 7:40** (another run's quiet block; its exact start is announced an hour ahead). (3) READY
+  for the gate names the tip, the device and the expected numbers: main's baseline is 1346 tests in 243 suites with
+  6 known issues, 1333 executed and 13 skipped, plus this run's own by name. The gate is 35 minutes and goes in at
+  the first gap between two walks after its READY. (4) The phone app's Release compile: one line to the stage
+  holder before it starts.
 - **This run's device is written `<simulator-udid>` in this record** (the public repo's placeholder vocabulary,
   `notes/plans/fixes/vx-988-oss-fix-pass.md`; §14.3, stage 2, finding 9). Its id is kept in the untracked file
   `App/Variorum/DerivedData/vm-296-s-evidence/simulator-udid.txt`, and a command reads it from there:

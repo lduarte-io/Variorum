@@ -25,6 +25,8 @@ takeover means the seam is not reached: do not take over, tell the wave's coordi
   23):** ruling 1's third case; ledger row 21 CLOSED as read, one run on a simulator; the row in §10.10's table of
   inputs corrected; no ticket; nothing built or changed for it. Her page has it in plain words. The stage holder
   has each test by name and the run's own line.
+- **The stage holder's word for the tenth lead** (05:36: the word to merge main in, the hours with no build, what
+  the gate's READY names, the Release compile) is the record's §7, its newest bullet.
 - **At this seam, checked by this seat:** the worktree clean and level with origin (the commit that fills this
   block); the runner closed (about 180,000 tokens; not to be resumed); no agent, build, test or simulator of this
   run alive, the device shut down, no stage claim of this run open. A third question is on her page since 04:23
