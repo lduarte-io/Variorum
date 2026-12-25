@@ -1165,7 +1165,7 @@ The first is new. The second to the sixth are the import's and export's existing
 | the memo's three sentences | NOT STARTED |
 | the whole core package · the MCP target | OWED, below |
 
-**Two reverts are in flight, F and G:** `Sources/VariorumCore/Domain/Publishing.swift` (F: the list matches takes by their words, as before) and `Tests/VariorumCoreTests/Support/PublishingTicks.swift` (G: the check does not compare the frame). Restore both with `git restore --staged --worktree`. Then H, in `Publishing.swift` alone: the list without the conditions that make it nil.
+**A revert is in flight, H:** `Sources/VariorumCore/Domain/Publishing.swift` (the list without the conditions that make it nil). Restore it with `git restore --staged --worktree`. F and G are done and restored.
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
