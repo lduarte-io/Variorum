@@ -1679,7 +1679,7 @@ PROVISIONAL with their alternatives, to be listed in the record's table: ruling 
 
 ### Batch 4 record
 
-**Not done, first:** the app's half (4b, items 5 to 10) is written and neither compiled nor run ("Session 4b, the app", at the end of this record). Everything between here and there is core: nothing was compiled for the app, nothing was drawn, and no web view has shown the page. The whole core package and the MCP target were not run on this code (OWED, below).
+**Not done, first:** nothing of the app's half (4b, items 5 to 10) has run in the app or been seen on screen; it is compiled and tested in a headless rehearsal ("Session 4b's closer", at the end of this record), and its hosted suites are OWED. Everything between here and there is core: nothing was compiled for the app, nothing was drawn, and no web view has shown the page. The whole core package and the MCP target were not run on this code (OWED, below).
 
 **LIVE STATUS, session 4a (core)** (2026-12-25, 07:48 to 08:15, from `f47de0167`; **4a CLOSED**; the last source and test commit is `777934b46`; no revert is in flight)
 
@@ -1784,21 +1784,21 @@ It says which bytes the preview is given. It does not say what a web view draws 
 
 #### Session 4b, the app
 
-**Not done, first: nothing of this half has been compiled or run.** No build place opened while the session wrote, and it ended at the size the brief sets (about 450,000 tokens). Everything of items 5 to 10 and their tests is WRITTEN and pushed; no compiler, no test, no web view and no eye has seen it. A fresh closer verifies it (below).
+*As that session ended; what has been run since is in "Session 4b's closer", below, and in the table here.* **Not done, first: nothing of this half has been compiled or run.** No build place opened while the session wrote, and it ended at the size the brief sets (about 450,000 tokens). Everything of items 5 to 10 and their tests is WRITTEN and pushed; no compiler, no test, no web view and no eye has seen it. A fresh closer verifies it (below).
 
 **LIVE STATUS, session 4b (the app)** (2026-12-25, 08:27 to 08:46, from `e1e84e54d`; the writing session is CLOSED; no revert is in flight; no rehearsal folder is in the tree)
 
 | Piece | Status |
 |---|---|
-| 5. the capability, declared once, and its doors | WRITTEN (`ffe2d631e`), PENDING: `.publish`, right after `.exportWorkingCopy` in the five lists; File, ⌘K, both `note ▾` menus; no key |
-| 6. the request and the presenter | WRITTEN (`ffe2d631e`), PENDING: `ShellRouter.publishRequest`; `Core/Views/PublishPresenter.swift` (the door, `PublishPresentation.adopt`, the modifier `publishing(…)`) |
-| 7. the act and its seam | WRITTEN (`8b5d2f0ad`), PENDING: `PublishAct.swift`: `offer`, `publish`, and `Desk`, the one value a test hands in for the panels, the ask and the write |
-| 8. the preview and the sheet | WRITTEN (`8b5d2f0ad`, `ffe2d631e`), PENDING: `PublishPreview.swift` (`PublishPreviewRule`, the pure decision; `PublishPreviewPane`, the web view) and `PublishSheet.swift` |
-| 9. the model and the memory's store | WRITTEN (`8b5d2f0ad`), PENDING: `PublishModel.swift` (with `PublishPassage` and `PublishFace`, what a card and a passage say, read off one edition) and `PublishMemoryStore.swift` (JSON under `publishing.‹note›` in the defaults handed in; the app hands in `NoteMemoryDefaults.store`) |
-| 10. every word in `PublishCopy` | WRITTEN (`8b5d2f0ad`), PENDING |
-| the tests | WRITTEN, PENDING: four hosted suites, 38 tests, and `PublishTestSupport.swift`. None has run; no pin has been shown red |
+| 5. the capability, declared once, and its doors | COMPILED (the declaration, its place in the five lists and the no-note refusal are two hosted tests, PENDING): `.publish`, right after `.exportWorkingCopy` in the five lists; File, ⌘K, both `note ▾` menus; no key |
+| 6. the request and the presenter | COMPILED; the door and `adopt` TESTED headless; the modifier has never been mounted: `ShellRouter.publishRequest`; `Core/Views/PublishPresenter.swift` (the door, `PublishPresentation.adopt`, the modifier `publishing(…)`) |
+| 7. the act and its seam | TESTED headless, through its seam (hosted PENDING; no panel has opened): `PublishAct.swift`: `offer`, `publish`, and `Desk`, the one value a test hands in for the panels, the ask and the write |
+| 8. the preview and the sheet | The preview TESTED headless in a real web view, with one fault mended (`8ed5fe79c`); the sheet DRAWN off the screen in both voices, light and dark, and never in a window: `PublishPreview.swift` (`PublishPreviewRule`, the pure decision; `PublishPreviewPane`, the web view) and `PublishSheet.swift` |
+| 9. the model and the memory's store | TESTED headless (hosted PENDING): `PublishModel.swift` (with `PublishPassage` and `PublishFace`, what a card and a passage say, read off one edition) and `PublishMemoryStore.swift` (JSON under `publishing.‹note›` in the defaults handed in; the app hands in `NoteMemoryDefaults.store`) |
+| 10. every word in `PublishCopy` | TESTED headless (hosted PENDING) |
+| the tests | four hosted suites, 38 tests, and `PublishTestSupport.swift`: all COMPILED; 36 green in the rehearsal and each shown red (the closer's record, below); two need the app and have never run |
 | the carried page reaches the app (the reserved fork) | IN THE BUILT APP (the closer's record, below): the core package's bundle holds it, by its hash. That a running app reads it is hosted, PENDING |
-| the app targets compiled; the headless rehearsal | COMPILED (`9d9ccd8b6`: "** TEST BUILD SUCCEEDED **"). The rehearsal: GREEN at `8ed5fe79c` (its own line below) |
+| the app targets compiled; the headless rehearsal | COMPILED; the rehearsal GREEN at `034b0668b` (each run's own line below) |
 
 **What the closer does, in order** (under the place of `vx-24.batch4b-place` and §6b's count, before every run)
 
@@ -1807,7 +1807,7 @@ It says which bytes the preview is given. It does not say what a web view draws 
 3. *Look at first, by reading only:* that the web view's navigation answer is the delegate's own method (a near miss compiles with a warning and is never called; the live test shows it); that a greyed tick shows its reason on hover; that the rename field's ⎋ and ⏎ do not reach Cancel and Publish….
 4. The registry half (two tests of `PublishDoorTests`) and the two window lines need the app; `thePageReachesTheApp` is the compiled app's answer. All are in the hosted list.
 
-**OWED, every pin red.** None of the 38 tests has been seen red. Breaks are written for all but these: the door's two registry tests; `bothKindsOfWindowPresentTheSheet` (take the line out of `RootView.swift`, then out of `NoteWindowView.swift`, announced first); `noAppSourceCanPutAFileFromDiskInThePage` (a throwaway source under `App/`); `thePageReachesTheApp` (a byte of the page changed in the built bundle).
+**OWED, every pin red** (as that session left it; 36 of the 38 have been seen red since, below). Breaks are written for all but these: the door's two registry tests; `bothKindsOfWindowPresentTheSheet` (take the line out of `RootView.swift`, then out of `NoteWindowView.swift`, announced first); `noAppSourceCanPutAFileFromDiskInThePage` (a throwaway source under `App/`); `thePageReachesTheApp` (a byte of the page changed in the built bundle).
 
 **OWED, hosted** (`Tools/hosted-run --targeted`, on the stage holder's go, the command of §6g's first list): its 42 suites, floor 357, and these four, 38 tests: 46 suites, **a floor of 395**.
 
@@ -1839,7 +1839,7 @@ No file under `Sources/` and no existing test changed.
 
 **What Publish… does when something already stands over Write's take panel** (by its code; not seen in a run). With the ⌘K palette there, or another sheet handed over by the same road, it opens nothing and refuses: "Publish opens over this block’s takes, and something is open there already — close that first." It asks before the read and again after it. The words are the window's own message, which is drawn under the panel: whether they can be read there is for the screen turn. Two limits, both the palette's own: while a sheet of the panel's OWN is up (a label, comments, history, the tray) the panel holds this one until that has gone; and with another sheet of the WINDOW up, the ⌘K palette's own among them, the request waits for it, as P-24-B2a-12 says. The presenter cannot tell the second case from ⌘K's own pick.
 
-**What `from-the-reader.md` says of the page, against WebKit:** NOT MEASURED. The page has not been loaded in a web view.
+**What `from-the-reader.md` says of the page, against WebKit:** not measured by this session; measured by its closer, below.
 
 **PROVISIONAL**
 
@@ -1867,16 +1867,17 @@ No file under `Sources/` and no existing test changed.
 
 #### Session 4b's closer
 
-**Not done, first:** the breaks are half run (10:00 to 10:03, then a hold). Nothing hosted has run.
+**Not done, first:** nothing has run in the app's own test host and nothing was walked or launched. Two of the 38 tests need the app and have neither run nor been seen red: `theDoorIsDeclaredOnceAndDrawnRightAfterExportWorkingCopy` and `withNoNoteInReachTheDoorSpeaks`. The sheet has never stood in a window, so its panels, its keys, its hovers and its place over Write's take panel are not shown. The place of 09:11 to 09:22 on 2026-12-25 ended before a run could start (39.6 GB free, under the 40 it asked for).
 
-**REVERTS STARTING (10:14), one at a time, each a line out of a tracked file, on the committed tree:** `RootView.swift`, then `Workspace/NoteWindowView.swift`, each without its `.publishing(…)` line; restored with `git restore`. The rehearsal folder is in the tree while they run. Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
+**CLOSED. No revert is in flight,** and both that were made are restored (`git diff` empty after each); **no rehearsal folder is in the tree,** and the folder with its scripts is deleted. Read in: the brief, §6b, 4a's block, session 4b's record, the seven sources and the five test files whole, the nine list files as their diff.
 
 **The build** (`build-for-testing`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, under the place of 09:41)
 
 - The first, at `f11280be9`, 09:42 to 09:46: "** TEST BUILD FAILED **". The app compiled; one test file did not (the first mend).
 - The second, at `9d9ccd8b6`, 09:46 to 09:50: "** TEST BUILD SUCCEEDED **", with no warning in any file of this half.
+- The last, of the final tree: PENDING.
 - **The carried page is in the built app,** beside the word list: `App/Variorum/DerivedData/vx-24/Build/Products/Debug/Variorum.app/Contents/Resources/VariorumCore_VariorumCore.bundle/Contents/Resources/variorum-reader.html`, 34,290 bytes, SHA-256 `03729a5da26dd7775069ced94b13dca7e03faef16353a7cf17a0bf946b649f24`, the hash of ruling 9. The reserved fork does not arise. That a running app reads it from there is the hosted test `thePageReachesTheApp`.
-- The app of that build, never launched: `CFBundleVersion` 17668, CDHash `a857f5cc459cf06cbe1a735d36d0f26b35cbda67`.
+- The app of the final build, never launched: PENDING.
 
 **The mends**
 
@@ -1885,17 +1886,101 @@ No file under `Sources/` and no existing test changed.
 | `402702439` | the act's test keeps its stand-in for the panels on the main actor | `PublishActTests.swift:35`: "error: sending 'self' risks causing data races" |
 | `9d9ccd8b6` | a tick's press is typed as the main actor's | `PublishSheet.swift:509`: "warning: converting non-Sendable function value to '@isolated(any) @Sendable (Bool) -> Void' may introduce data races" |
 | `8ed5fe79c` | the preview counts its own pages by their whole address | `thePageDrawsThePieceAndMovesBetweenItsReadings`, red in the first rehearsal. After a press on a reading's name in the preview, the next change's page was refused and the old one stayed on show, while what Publish… saves was the new one. The address a web view hands over for a move inside `about:blank` has no `fragment`, so the move was counted as the page that was owed |
+| `b41f30c93` | `theFirstReadingTickedOpens` ticks a Lens | the break `first-does-not-open`, green on the test as it was: it ticked the note's own reading, which is the opening by default, and so could not tell |
+| `034b0668b` | a forced unwrap in `aChangeIsShownOnceItHasSettled` is a required value | the run with the changed page: the test process ended there and the tests after it were not read |
 
 **The rehearsal** (the generated folder in the core test target, `swift test -j 4`, under the same place)
 
 - The first run, 09:52 to 09:55: everything compiled at once; "✘ Test run with 159 tests in 25 suites failed after 37.003 seconds with 1 issue." The one red is the third mend's.
 - On the mend, at `8ed5fe79c`, 09:57 to 09:59: "✔ Test run with 159 tests in 25 suites passed after 15.278 seconds."
+- On every mend, at `034b0668b`, 10:12 to 10:13: "✔ Test run with 159 tests in 25 suites passed after 17.831 seconds." These are this batch's four suites (36 tests; the two that need the app were cut from the copy), the core's publishing and file suites, nine that read the app's sources, and the suite that draws the sheet, which draws nothing in this run. The same command also ran three of the MCP target's: "✔ Test run with 3 tests in 3 suites passed after 0.059 seconds."
 
-**The deliberate breaks, as far as the hold of 10:03 let them run** (one process each, over the four suites' 36 headless tests)
+*What it does not show.* The eight sources and the suites were copied into the core test target beside stand-ins for the app's session, its two routers, its theme store and its refusal table; `CommandRouter`'s part for the take panel is the app's own lines. So the registry, the menus, the window's modifier, the panels, the replace alert and the real session were not run.
 
-Red, 26: `added-unsaid` (`itOpensOnWhatIsRememberedAndPointsOutWhatWasAdded`, `theNextSheetOpensAsTheSavedOneWasLeft`); `any-window` (`overTheTakePanelItIsHandedOnOrRefusedInWords`); `anything-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `archived-words-unsaid` (`aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut`); `asks-of-one` (`whatIsAlreadyThereIsAskedAboutOnce`); `back-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `bare-one-has-no-tick` (`anUntickRememberedOnAPassagesOneTakeCanBePutBack`); `blank-always-passes` (`theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`); `blank-has-ticks` (`aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut`); `cancel-remembers` (`aCancelSavesNothingSaysNothingAndRemembersNothing`); `cancel-replaces` (`whatIsAlreadyThereIsAskedAboutOnce`); `cancel-speaks` (`aCancelSavesNothingSaysNothingAndRemembersNothing`); `damage-reads` (`whatDoesNotReadIsNothingRemembered`); `draft-unmarked` (`aCardSaysWhichReadingsReadItsTake`); `every-door-one` (`aDoorAsksItsOwnWindow`); `failed-remembers` (`anEditionThatWillNotWriteSaysWhyAndIsNotRemembered`); `first-page-stays` (`thePageDrawsThePieceAndMovesBetweenItsReadings`); `frame-parts-unsaid` (`whatIsLeftOutIsCountedAndAFrameIsNamed`); `gone-in-silence` (`aNoteThatIsGoneIsRefused`); `last-tick-goes` (`aPassagesLastTickStays`); `links-dead` (`thePageDrawsThePieceAndMovesBetweenItsReadings`); `names-all` (`whatStopsPublishingIsSaidPlainly`); `names-unread` (`anUntickRememberedOnAPassagesOneTakeCanBePutBack`, `itOpensOnEverythingThatHasWords`); `never-remembers` (`aPageThatWillNotWriteSaysBothFacts`, `theNextSheetOpensAsTheSavedOneWasLeft`); `no-ask` (`whatIsAlreadyThereIsAskedAboutOnce`); `no-page-owed` (`thePageDrawsThePieceAndMovesBetweenItsReadings`).
+**Every pin red: 36 of the 38** (10:00 to 10:13; one process each, over the four suites' headless tests, on the committed tree). The scripts held 55 breaks (the record above says 54), and one was added for the fault found. All 56 are red:
 
-Green, one: `first-does-not-open`. Its test ticked the note's own reading, which is the opening by default, so it could not tell. The test now ticks a Lens; PENDING its run, whole and broken.
+| The break | The tests that failed |
+|---|---|
+| **The act.** `other-bytes`: a byte more than the sheet showed is saved | `theFileIsTheBytesTheSheetShowed`, `whatIsAlreadyThereIsAskedAboutOnce`, `withThePageTickedBothAreSavedAndThePageHoldsTheSameBytes` |
+| `other-name`: another name is offered | `theFileIsTheBytesTheSheetShowed` |
+| `page-of-another`: the page's place gets the edition's bytes | `whatIsAlreadyThereIsAskedAboutOnce`, `withThePageTickedBothAreSavedAndThePageHoldsTheSameBytes` |
+| `receipt-of-one`: the receipt names one file of two | `withThePageTickedBothAreSavedAndThePageHoldsTheSameBytes` |
+| `no-ask`: what is there is replaced without asking | `whatIsAlreadyThereIsAskedAboutOnce` |
+| `asks-of-one`: the page's own name is not looked for | `whatIsAlreadyThereIsAskedAboutOnce` |
+| `cancel-replaces`: Cancel replaces all the same | `whatIsAlreadyThereIsAskedAboutOnce` |
+| `cancel-speaks`: a cancel is said as a refusal | `aCancelSavesNothingSaysNothingAndRemembersNothing` |
+| `cancel-remembers`: a cancel is remembered | `aCancelSavesNothingSaysNothingAndRemembersNothing` |
+| `no-reason`: a failed write gives no reason | `anEditionThatWillNotWriteSaysWhyAndIsNotRemembered` |
+| `failed-remembers`: a failed edition is remembered | `anEditionThatWillNotWriteSaysWhyAndIsNotRemembered` |
+| `one-fact`: a failed page does not say the edition was saved | `aPageThatWillNotWriteSaysBothFacts` |
+| `page-failure-forgets`: a failed page remembers nothing | `aPageThatWillNotWriteSaysBothFacts` |
+| `never-remembers`: nothing is ever remembered | `aPageThatWillNotWriteSaysBothFacts`, `theNextSheetOpensAsTheSavedOneWasLeft` |
+| `offer-no-flush`: typing still pending is left behind | `typingStillPendingIsOnTheSheet` |
+| `gone-in-silence`: a note that is gone says nothing | `aNoteThatIsGoneIsRefused` |
+| **The memory.** `one-memory-for-all`: one memory for every note | `theNextSheetOpensAsTheSavedOneWasLeft` |
+| `damage-reads`: what does not read counts as remembered | `whatDoesNotReadIsNothingRemembered` |
+| **The model.** `start-ignored`: what is remembered is passed over | `anUntickRememberedOnAPassagesOneTakeCanBePutBack`, `itOpensOnWhatIsRememberedAndPointsOutWhatWasAdded`, `theFirstReadingTickedOpens`, `theNextSheetOpensAsTheSavedOneWasLeft` |
+| `added-unsaid`: a take added since is not pointed out | `itOpensOnWhatIsRememberedAndPointsOutWhatWasAdded`, `theNextSheetOpensAsTheSavedOneWasLeft` |
+| `names-unread`: a block's name is passed over | `anUntickRememberedOnAPassagesOneTakeCanBePutBack`, `itOpensOnEverythingThatHasWords` |
+| `last-tick-goes`: a passage's last tick comes off | `aPassagesLastTickStays` |
+| `opening-not-held`: the opening reading's tick comes off | `theReadingThatOpensStaysTickedUntilAnotherOpens` |
+| `unticked-opens`: an unticked reading can open | `theReadingThatOpensStaysTickedUntilAnotherOpens` |
+| `first-does-not-open`: the first one ticked does not open | `theFirstReadingTickedOpens` |
+| `one-take-has-a-tick`: a passage's one take has a tick | `anUntickRememberedOnAPassagesOneTakeCanBePutBack`, `aPassagesOneTakeIsAlwaysInAndHasNoTick` |
+| `bare-one-has-no-tick`: a remembered untick of it cannot be put back | `anUntickRememberedOnAPassagesOneTakeCanBePutBack` |
+| `blank-has-ticks`: a passage with no words has ticks | `aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut` |
+| `publishes-unsettled`: Publish… answers before a change settles | `aChangeIsShownOnceItHasSettled` |
+| `stop-keeps-the-face`: a refusal leaves the last page up | `nothingToPublishTurnsPublishOffAndSaysWhy` |
+| **What the cards and passages say.** `draft-unmarked`: a take no reading picks is not marked so | `aCardSaysWhichReadingsReadItsTake` |
+| `picked-unsaid`: "Night picked this" is not said | `anUntickThatLeavesAGapIsSaidUnderItsPassage` |
+| `same-unsaid`: "It then reads the same" is not said | `anUntickThatLeavesAGapIsSaidUnderItsPassage` |
+| `row-unsaid`: nor in the reading's own row | `aReadingThatReadsAsAnotherSaysSoInItsOwnRow` |
+| `archived-words-unsaid`: the archived words the note shows are not named | `aPassageWithNoWordsHasNoTickAndIsSaidToBeLeftOut` |
+| **The preview.** `anything-passes`: any address passes | `theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes` |
+| `blank-always-passes`: the page's own address always passes | `theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes` |
+| `back-passes`: back, forward and a reload pass | `theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes` |
+| `reading-refused`: a move to a reading is refused | `theFirstLoadAndAMoveToAReadingPassAndNothingElseDoes`, `thePageDrawsThePieceAndMovesBetweenItsReadings` |
+| `opens-anything`: a new window opens any address | `aNewWindowIsTheBrowsersForAWebAddressAndNobodysForAnythingElse` |
+| `whole-menu`: the right-click menu is whole | `itsMenuHasNoBackNoForwardAndNoReload` |
+| `links-dead`: a link reaches nobody | `thePageDrawsThePieceAndMovesBetweenItsReadings` |
+| `no-page-owed`: the app's own page is not let in | `thePageDrawsThePieceAndMovesBetweenItsReadings` |
+| `first-page-stays`: a second edition is not shown | `thePageDrawsThePieceAndMovesBetweenItsReadings` |
+| `move-takes-a-page`: the fault `8ed5fe79c` mends | `thePageDrawsThePieceAndMovesBetweenItsReadings` |
+| **The door and who shows the sheet.** `one-token`: a second press is the same request | `aDoorAsksItsOwnWindow` |
+| `every-door-one`: two windows' doors are one | `aDoorAsksItsOwnWindow` |
+| `second-sheet`: a second sheet is let through | `theWindowShowsItAndASecondOneIsRefusedInWords` |
+| `over-the-palette`: the sheet is handed over an occupied panel | `overTheTakePanelItIsHandedOnOrRefusedInWords` |
+| `any-window`: another window's panel takes it | `overTheTakePanelItIsHandedOnOrRefusedInWords` |
+| **The words.** `says-zero`: a count of nothing is said | `theDrawnLinesAreWhatTheSheetSays`, `whatIsLeftOutIsCountedAndAFrameIsNamed` |
+| `one-for-several`: the singular for several | `theDrawnLinesAreWhatTheSheetSays`, `whatIsLeftOutIsCountedAndAFrameIsNamed` |
+| `frame-parts-unsaid`: a callout frame's parts are not named | `whatIsLeftOutIsCountedAndAFrameIsNamed` |
+| `names-all`: five names are all listed | `whatStopsPublishingIsSaidPlainly` |
+| `one-of-several`: "has" for two readings | `whatStopsPublishingIsSaidPlainly` |
+| `quotes-a-place`: the place in the file is quoted | `whatStopsPublishingIsSaidPlainly` |
+
+The three with no scripted break:
+
+| The break | What failed |
+|---|---|
+| `RootView.swift` without its `.publishing(…)` line, then `Workspace/NoteWindowView.swift` without its own; each restored by `git restore`, the diff empty | `bothKindsOfWindowPresentTheSheet`, each time |
+| a throwaway source under `App/` holding the five closed names, deleted after the run | `noAppSourceCanPutAFileFromDiskInThePage`, once for each name |
+| one byte of the page changed in the rehearsal's built bundles, put back by its hash | `thePageReachesTheApp`, and twelve more of the model's fourteen, which need an edition to say anything |
+
+**Not shown red, by name, and why.** `theDoorIsDeclaredOnceAndDrawnRightAfterExportWorkingCopy` and `withNoNoteInReachTheDoorSpeaks` name the registry, the command lists, both note bars and `ShellActions`, so they compile and run only in the app's test host. The breaks for a hosted turn, if one is spent on it: `.publish` moved above `.exportWorkingCopy` in `CommitBar.renderedCapabilities`; the `status.refuse` line taken out of `ShellActions.publish()`.
+
+**What `from-the-reader.md` says of the page, against WebKit** (its first run there; page 0.1.3, macOS 27's web view, off the screen)
+
+- *As it says:* given as text with no base address it opens straight on the piece, on the opening reading; it shows no "Download this edition" at `about:blank`; a press on a reading's name changes the piece and moves the address to `about:blank#reading=<id>`; with that move refused the piece still changes and only the address stays; a link in a take asks for a new window and leaves the page where it is; the page draws with its style, so its one style and one script pass its own policy; a second page given over a first one, moved or not, takes its place.
+- *No difference in the page was found.* One thing its web view has to know, and it is WebKit's, not the page's: the move is asked of the navigation policy as "other", not as a link pressed, and the address handed over has no `fragment` by itself, though its text has one. A host that tells the move from a load by `fragment` takes one for the other; the third mend is that.
+- *Not tried:* `popstate` and `hashchange` (nothing here fires them), a take's own controls pressed (the arrows between takes), a piece of any length, VoiceOver, a saved page opened in Safari.
+
+**The pictures** (off the screen, this Mac only): fourteen in `App/Variorum/DerivedData/vx-24-4b-look/`: the drawn poem; a remembered untick with its gap and a long take added since; and a refusal; each in both voices, light and dark; and the page alone in light and dark. Read against the drawing: five of the twelve sheets (at least one in each voice and shade) and the light page. The sheet asks for 1000 by 680 points in every room. In them the preview's box is empty, because an off-screen picture cannot take a web view's own drawing; the page's pictures are the web view's own. The long take is cut at five lines with "show all of it"; the notice, the marks, "added since you last published" and the refusal read as written.
+
+**OWED, hosted:** the command and list of session 4b's record, unchanged: 46 suites by TYPE name, the four of this batch 10, 14, 4 and 10, **a floor of 395**. The merge of `main` changed two of the app's test files and neither is in the list.
+
+**The freeze, run at `034b0668b`.** The first command, over the eight frozen files, printed nothing. The second, over the nine list files, printed 62 added lines in 16 hunks and no removed line, the same counts file by file as session 4b's table. The closer changed four files of session 4b's and no other source or test: `PublishPreview.swift`, `PublishSheet.swift`, `PublishActTests.swift`, `PublishModelTests.swift`.
+
+**No new PROVISIONAL.** No design choice came up that the brief and the rulings leave open.
 
 **The reading-only look (step 3), done before the first build.** What each line says is by its code; no line of it was run.
 
