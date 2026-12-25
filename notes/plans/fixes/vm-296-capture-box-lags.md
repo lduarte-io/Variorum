@@ -4262,7 +4262,7 @@ built to shorten the wait, so the two trees reading alike is what is expected.
 |---|---|
 | **Our Debug build against a shipped app** | **LEFT OPEN.** Our own code is slower in Debug and Contacts is Apple's finished build. The bare field, which has almost none of our code before the keyboard is announced, shows how much there is to argue about. Her phone runs a Release build |
 | A cold process | Ruled out for later taps (item 6, 3). First taps are set apart |
-| The keyboard's kind | Its height and place ruled out tap by tap. The Search key, and correction being off in a search field, are left open; the Library's search has both |
+| The keyboard's kind | Its height and place ruled out tap by tap. The Search key, and correction being off in a search field, are left open. The Library's search has correction off too, which bounds that half; no field of ours has the Search key |
 | Contacts opening its search on the tap | Left open. It can only make Contacts slower: it cannot explain a slower box, and it can hide a small one |
 | The finger | The same on every field: the test's, held down about 67 ms. A real finger is hers |
 | One app standing for "other apps" | Left open. She said other apps; this is one |
