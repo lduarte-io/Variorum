@@ -1,0 +1,229 @@
+runs|fix-1 (fix, 28 taps) · today-2 (today, 28 taps) · today-3 (today, 28 taps) · fix-4 (fix, 28 taps)|a picture's threshold 17 ms
+said|fix-1|start|rounds=3|other=contacts|first=ours|look=false
+said|fix-1|box|at rest|(32.0, 710.0, 338.0, 22.0)|Quick note
+said|fix-1|bare|at rest|(60.0, 330.0, 280.0, 34.0)|
+said|fix-1|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-1|bare|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-1|search|at rest|(32.0, 121.0, 338.0, 22.0)|
+said|fix-1|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-1|contacts|sheets|alerts=0|sheets=0|the system's alerts=0
+said|fix-1|contacts|at rest|(28.0, 808.0, 286.0, 28.0)|type 45|Search
+said|fix-1|contacts|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-1|contacts|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+said|fix-1|end|taps=28
+said|today-2|start|rounds=3|other=contacts|first=other|look=false
+said|today-2|contacts|sheets|alerts=0|sheets=0|the system's alerts=0
+said|today-2|contacts|at rest|(28.0, 808.0, 286.0, 28.0)|type 45|Search
+said|today-2|contacts|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-2|contacts|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+said|today-2|box|at rest|(32.0, 710.0, 338.0, 22.0)|Quick note
+said|today-2|bare|at rest|(60.0, 330.0, 280.0, 34.0)|
+said|today-2|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-2|bare|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-2|search|at rest|(32.0, 121.0, 338.0, 22.0)|
+said|today-2|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-2|end|taps=28
+said|today-3|start|rounds=3|other=contacts|first=ours|look=false
+said|today-3|box|at rest|(32.0, 710.0, 338.0, 22.0)|Quick note
+said|today-3|bare|at rest|(60.0, 330.0, 280.0, 34.0)|
+said|today-3|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-3|bare|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-3|search|at rest|(32.0, 121.0, 338.0, 22.0)|
+said|today-3|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-3|contacts|sheets|alerts=0|sheets=0|the system's alerts=0
+said|today-3|contacts|at rest|(28.0, 808.0, 286.0, 28.0)|type 45|Search
+said|today-3|contacts|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|today-3|contacts|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+said|today-3|end|taps=28
+said|fix-4|start|rounds=3|other=contacts|first=other|look=false
+said|fix-4|contacts|sheets|alerts=0|sheets=0|the system's alerts=0
+said|fix-4|contacts|at rest|(28.0, 808.0, 286.0, 28.0)|type 45|Search
+said|fix-4|contacts|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-4|contacts|closed by|(351.0, 493.0, 38.0, 38.0)|close|
+said|fix-4|box|at rest|(32.0, 710.0, 338.0, 22.0)|Quick note
+said|fix-4|bare|at rest|(60.0, 330.0, 280.0, 34.0)|
+said|fix-4|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-4|bare|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-4|search|at rest|(32.0, 121.0, 338.0, 22.0)|
+said|fix-4|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+said|fix-4|end|taps=28
+load|fix-1|2.55, 2.38
+load|today-2|2.38, 2.13
+load|today-3|2.13, 1.85
+load|fix-4|1.85, 3.21
+tap|fix-1|fix|1|box|launch|03:07:01.607|asks 122.1|announced 525.6|starts 553.3|stands 951.7|top 546, 328 tall|pid 20344|no keyboard before it|the probe later by announced +0.40, stands +1.47|counted
+tap|fix-1|fix|2|bare|first|03:07:09.651|asks 97.6|announced 182.9|starts 211.2|stands 599.7|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.22, stands +1.33|counted
+tap|fix-1|fix|3|search|first|03:07:21.050|asks 108.8|announced 213.1|starts 227.6|stands 616.4|top 546, 328 tall|pid 20344|rested 8.6 s|the probe later by announced +0.25, stands +0.97|counted
+tap|fix-1|fix|4|contacts|launch|03:07:43.060|asks 88.4|announced 287.4|starts 351.8|stands 711.7|top 546, 328 tall|pid 20661|rested 19.1 s|no probe|counted
+tap|fix-1|fix|5|box|back|03:07:59.327|asks 82.4|announced 169.2|starts 177.1|stands 565.3|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.27, stands +1.17|counted
+tap|fix-1|fix|6|box|later|03:08:07.277|asks 79.0|announced 164.3|starts 171.1|stands 565.1|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.26, stands +1.16|counted
+tap|fix-1|fix|7|bare|later|03:08:15.239|asks 83.9|announced 166.7|starts 173.0|stands 560.6|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.25, stands +0.77|counted
+tap|fix-1|fix|8|box|later|03:08:23.186|asks 86.8|announced 172.5|starts 179.6|stands 572.5|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.28, stands +1.09|counted
+tap|fix-1|fix|9|search|later|03:08:32.158|asks 82.6|announced 179.8|starts 187.8|stands 574.4|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.26, stands +0.94|counted
+tap|fix-1|fix|10|contacts|back|03:08:42.213|asks 77.0|announced 149.3|starts 182.9|stands 558.5|top 546, 328 tall|pid 20661|rested 5.1 s|no probe|counted
+tap|fix-1|fix|11|contacts|later|03:08:50.849|asks 75.7|announced 142.4|starts 171.3|stands 555.6|top 546, 328 tall|pid 20661|rested 5.2 s|no probe|counted
+tap|fix-1|fix|12|contacts|later|03:08:59.477|asks 81.7|announced 149.1|starts 178.4|stands 561.0|top 546, 328 tall|pid 20661|rested 5.2 s|no probe|counted
+tap|fix-1|fix|13|box|back|03:09:11.330|asks 79.5|announced 165.3|starts 173.7|stands 562.7|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.25, stands +1.38|counted
+tap|fix-1|fix|14|search|later|03:09:20.288|asks 85.2|announced 179.0|starts 186.9|stands 573.6|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.25, stands +1.46|counted
+tap|fix-1|fix|15|bare|later|03:09:29.275|asks 81.0|announced 172.6|starts 178.4|stands 567.1|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.23, stands +1.11|counted
+tap|fix-1|fix|16|box|later|03:09:37.214|asks 75.3|announced 160.0|starts 166.6|stands 561.7|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.26, stands +1.13|counted
+tap|fix-1|fix|17|box|later|03:09:45.133|asks 73.2|announced 158.6|starts 165.2|stands 559.5|top 546, 328 tall|pid 20344|rested 5.1 s|the probe later by announced +0.27, stands +1.19|counted
+tap|fix-1|fix|18|contacts|back|03:09:55.203|asks 86.9|announced 156.2|starts 189.9|stands 568.6|top 546, 328 tall|pid 20661|rested 5.1 s|no probe|counted
+tap|fix-1|fix|19|contacts|later|03:10:03.798|asks 77.1|announced 145.3|starts 175.6|stands 556.7|top 546, 328 tall|pid 20661|rested 5.1 s|no probe|counted
+tap|fix-1|fix|20|contacts|later|03:10:12.386|asks 90.0|announced 158.9|starts 188.6|stands 569.8|top 546, 328 tall|pid 20661|rested 5.2 s|no probe|counted
+tap|fix-1|fix|21|box|back|03:10:23.222|asks 87.4|announced 174.5|starts 183.1|stands 570.7|top 546, 328 tall|pid 20344|rested 5.1 s|the probe later by announced +0.25, stands +1.16|counted
+tap|fix-1|fix|22|box|later|03:10:31.183|asks 89.8|announced 175.3|starts 182.1|stands 577.2|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.25, stands +1.43|counted
+tap|fix-1|fix|23|box|later|03:10:39.136|asks 87.0|announced 169.7|starts 199.3|stands 591.7|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.28, stands +1.36|counted
+tap|fix-1|fix|24|bare|later|03:10:47.115|asks 73.9|announced 157.1|starts 163.4|stands 548.4|top 546, 328 tall|pid 20344|rested 5.2 s|the probe later by announced +0.26, stands +0.41|counted
+tap|fix-1|fix|25|search|later|03:10:56.064|asks 76.7|announced 172.8|starts 181.1|stands 568.5|top 546, 328 tall|pid 20344|rested 6.2 s|the probe later by announced +0.27, stands +0.82|counted
+tap|fix-1|fix|26|contacts|back|03:11:06.149|asks 74.1|announced 144.4|starts 177.6|stands 555.6|top 546, 328 tall|pid 20661|rested 5.1 s|no probe|counted
+tap|fix-1|fix|27|contacts|later|03:11:14.763|asks 78.7|announced 145.8|starts 174.8|stands 558.8|top 546, 328 tall|pid 20661|rested 5.2 s|no probe|counted
+tap|fix-1|fix|28|contacts|later|03:11:23.391|asks 83.8|announced 152.2|starts 180.9|stands 563.7|top 546, 328 tall|pid 20661|rested 5.2 s|no probe|counted
+tap|today-2|today|1|contacts|launch|03:11:55.277|asks 92.2|announced 292.7|starts 347.2|stands 712.0|top 546, 328 tall|pid 22441|rested 28.4 s|no probe|counted
+tap|today-2|today|2|box|launch|03:12:35.299|asks 107.0|announced 344.3|starts 364.1|stands 759.3|top 546, 328 tall|pid 22627|rested 34.4 s|the probe later by announced +0.41, stands +1.78|counted
+tap|today-2|today|3|bare|first|03:12:43.140|asks 84.8|announced 171.6|starts 177.8|stands 566.1|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.26, stands +0.72|counted
+tap|today-2|today|4|search|first|03:12:54.517|asks 95.0|announced 196.1|starts 209.8|stands 597.7|top 546, 328 tall|pid 22627|rested 8.6 s|the probe later by announced +0.24, stands +1.49|counted
+tap|today-2|today|5|contacts|back|03:13:04.674|asks 82.7|announced 155.5|starts 189.5|stands 564.0|top 546, 328 tall|pid 22441|rested 5.1 s|no probe|counted
+tap|today-2|today|6|contacts|later|03:13:13.325|asks 84.3|announced 152.0|starts 180.6|stands 563.9|top 546, 328 tall|pid 22441|rested 5.2 s|no probe|counted
+tap|today-2|today|7|contacts|later|03:13:21.954|asks 88.1|announced 156.5|starts 185.7|stands 567.6|top 546, 328 tall|pid 22441|rested 5.2 s|no probe|counted
+tap|today-2|today|8|box|back|03:13:33.842|asks 83.8|announced 172.2|starts 181.3|stands 567.4|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.23, stands +0.79|counted
+tap|today-2|today|9|box|later|03:13:41.761|asks 78.3|announced 165.7|starts 172.3|stands 563.9|top 546, 328 tall|pid 22627|rested 5.1 s|the probe later by announced +0.25, stands +0.80|counted
+tap|today-2|today|10|bare|later|03:13:49.679|asks 76.7|announced 159.0|starts 165.3|stands 553.0|top 546, 328 tall|pid 22627|rested 5.1 s|the probe later by announced +0.31, stands +0.80|counted
+tap|today-2|today|11|box|later|03:13:57.592|asks 80.7|announced 167.1|starts 174.2|stands 564.8|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.26, stands +0.57|counted
+tap|today-2|today|12|search|later|03:14:06.550|asks 91.3|announced 189.2|starts 196.9|stands 584.7|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.25, stands +1.16|counted
+tap|today-2|today|13|contacts|back|03:14:16.667|asks 90.0|announced 161.4|starts 193.7|stands 571.3|top 546, 328 tall|pid 22441|rested 5.1 s|no probe|counted
+tap|today-2|today|14|contacts|later|03:14:25.308|asks 83.7|announced 151.7|starts 180.9|stands 564.0|top 546, 328 tall|pid 22441|rested 5.2 s|no probe|counted
+tap|today-2|today|15|contacts|later|03:14:33.915|asks 77.0|announced 143.7|starts 172.0|stands 556.4|top 546, 328 tall|pid 22441|rested 5.1 s|no probe|counted
+tap|today-2|today|16|box|back|03:14:45.755|asks 87.9|announced 176.5|starts 185.5|stands 571.4|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.24, stands +0.83|counted
+tap|today-2|today|17|search|later|03:14:54.725|asks 82.2|announced 178.1|starts 186.2|stands 573.5|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.25, stands +0.75|counted
+tap|today-2|today|18|bare|later|03:15:03.693|asks 79.6|announced 172.0|starts 178.0|stands 562.9|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.22, stands +0.36|counted
+tap|today-2|today|19|box|later|03:15:11.623|asks 83.0|announced 171.3|starts 177.7|stands 568.2|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.24, stands +1.25|counted
+tap|today-2|today|20|box|later|03:15:19.547|asks 75.3|announced 160.4|starts 167.2|stands 558.2|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.27, stands +0.37|counted
+tap|today-2|today|21|contacts|back|03:15:29.637|asks 86.1|announced 157.4|starts 191.2|stands 567.5|top 546, 328 tall|pid 22441|rested 5.1 s|no probe|counted
+tap|today-2|today|22|contacts|later|03:15:38.268|asks 90.8|announced 160.2|starts 189.3|stands 570.6|top 546, 328 tall|pid 22441|rested 5.2 s|no probe|counted
+tap|today-2|today|23|contacts|later|03:15:46.909|asks 83.7|announced 152.1|starts 180.9|stands 563.5|top 546, 328 tall|pid 22441|rested 5.2 s|no probe|counted
+tap|today-2|today|24|box|back|03:15:57.710|asks 81.9|announced 169.9|starts 178.9|stands 581.4|top 546, 328 tall|pid 22627|rested 5.1 s|the probe later by announced +0.24, stands +1.14|counted
+tap|today-2|today|25|box|later|03:16:05.663|asks 76.4|announced 161.9|starts 168.7|stands 561.8|top 546, 328 tall|pid 22627|rested 5.1 s|the probe later by announced +0.27, stands +1.25|counted
+tap|today-2|today|26|box|later|03:16:13.618|asks 88.1|announced 176.9|starts 183.5|stands 573.6|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.25, stands +1.24|counted
+tap|today-2|today|27|bare|later|03:16:21.557|asks 82.2|announced 166.6|starts 172.7|stands 560.1|top 546, 328 tall|pid 22627|rested 5.2 s|the probe later by announced +0.24, stands +0.81|counted
+tap|today-2|today|28|search|later|03:16:30.546|asks 78.3|announced 175.2|starts 183.1|stands 570.7|top 546, 328 tall|pid 22627|rested 6.2 s|the probe later by announced +0.23, stands +1.14|counted
+tap|today-3|today|1|box|launch|03:17:11.645|asks 110.7|announced 350.2|starts 369.9|stands 763.3|top 546, 328 tall|pid 24591|rested 38.3 s|the probe later by announced +0.48, stands +1.21|counted
+tap|today-3|today|2|bare|first|03:17:19.479|asks 79.2|announced 163.3|starts 192.4|stands 580.5|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.24, stands +0.83|counted
+tap|today-3|today|3|search|first|03:17:30.868|asks 93.6|announced 195.3|starts 203.0|stands 591.7|top 546, 328 tall|pid 24591|rested 8.6 s|the probe later by announced +0.24, stands +0.85|counted
+tap|today-3|today|4|contacts|launch|03:17:52.614|asks 86.0|announced 253.5|starts 308.7|stands 674.2|top 546, 328 tall|pid 24922|rested 18.9 s|no probe|counted
+tap|today-3|today|5|box|back|03:18:08.878|asks 80.7|announced 168.7|starts 178.8|stands 565.3|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.26, stands +0.82|counted
+tap|today-3|today|6|box|later|03:18:16.817|asks 89.3|announced 179.7|starts 186.4|stands 575.4|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.25, stands +1.04|counted
+tap|today-3|today|7|bare|later|03:18:24.761|asks 78.4|announced 161.3|starts 167.7|stands 554.0|top 546, 328 tall|pid 24591|rested 5.1 s|the probe later by announced +0.28, stands +0.58|counted
+tap|today-3|today|8|box|later|03:18:32.692|asks 80.7|announced 168.3|starts 174.9|stands 566.9|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.24, stands +1.25|counted
+tap|today-3|today|9|search|later|03:18:41.664|asks 76.3|announced 172.8|starts 185.8|stands 573.8|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.25, stands +0.97|counted
+tap|today-3|today|10|contacts|back|03:18:51.753|asks 86.9|announced 159.5|starts 193.7|stands 568.2|top 546, 328 tall|pid 24922|rested 5.1 s|no probe|counted
+tap|today-3|today|11|contacts|later|03:19:00.407|asks 85.5|announced 153.7|starts 182.6|stands 565.4|top 546, 328 tall|pid 24922|rested 5.2 s|no probe|counted
+tap|today-3|today|12|contacts|later|03:19:09.021|asks 87.6|announced 153.7|starts 182.0|stands 550.9|top 546, 328 tall|pid 24922|rested 5.1 s|no probe|counted
+tap|today-3|today|13|box|back|03:19:20.899|asks 76.7|announced 164.5|starts 173.6|stands 576.3|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.25, stands +1.10|counted
+tap|today-3|today|14|search|later|03:19:29.898|asks 75.7|announced 171.9|starts 179.9|stands 568.2|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.24, stands +1.03|counted
+tap|today-3|today|15|bare|later|03:19:38.906|asks 82.8|announced 175.9|starts 205.1|stands 590.3|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.23, stands +0.44|counted
+tap|today-3|today|16|box|later|03:19:46.880|asks 76.5|announced 162.3|starts 169.0|stands 560.1|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.26, stands +0.52|counted
+tap|today-3|today|17|box|later|03:19:54.826|asks 80.5|announced 169.8|starts 176.4|stands 565.9|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.26, stands +1.07|counted
+tap|today-3|today|18|contacts|back|03:20:04.897|asks 76.4|announced 147.8|starts 181.4|stands 557.9|top 546, 328 tall|pid 24922|rested 5.1 s|no probe|counted
+tap|today-3|today|19|contacts|later|03:20:13.470|asks 89.1|announced 157.9|starts 187.2|stands 568.9|top 546, 328 tall|pid 24922|rested 5.2 s|no probe|counted
+tap|today-3|today|20|contacts|later|03:20:22.113|asks 79.8|announced 147.6|starts 176.4|stands 559.5|top 546, 328 tall|pid 24922|rested 5.2 s|no probe|counted
+tap|today-3|today|21|box|back|03:20:32.941|asks 84.9|announced 172.6|starts 181.8|stands 584.3|top 546, 328 tall|pid 24591|rested 5.1 s|the probe later by announced +0.26, stands +1.16|counted
+tap|today-3|today|22|box|later|03:20:40.911|asks 78.8|announced 165.7|starts 172.6|stands 563.4|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.26, stands +0.69|counted
+tap|today-3|today|23|box|later|03:20:48.836|asks 86.4|announced 170.7|starts 177.6|stands 572.6|top 546, 328 tall|pid 24591|rested 5.1 s|the probe later by announced +0.25, stands +1.24|counted
+tap|today-3|today|24|bare|later|03:20:56.797|asks 75.9|announced 158.8|starts 165.1|stands 549.9|top 546, 328 tall|pid 24591|rested 5.2 s|the probe later by announced +0.25, stands +0.43|counted
+tap|today-3|today|25|search|later|03:21:05.776|asks 81.1|announced 178.4|starts 186.4|stands 572.4|top 546, 328 tall|pid 24591|rested 6.2 s|the probe later by announced +0.25, stands +1.46|counted
+tap|today-3|today|26|contacts|back|03:21:15.878|asks 78.7|announced 148.9|starts 180.6|stands 560.7|top 546, 328 tall|pid 24922|rested 5.1 s|no probe|counted
+tap|today-3|today|27|contacts|later|03:21:24.512|asks 80.1|announced 147.6|starts 176.7|stands 560.2|top 546, 328 tall|pid 24922|rested 5.2 s|no probe|counted
+tap|today-3|today|28|contacts|later|03:21:33.144|asks 81.7|announced 149.2|starts 178.1|stands 561.6|top 546, 328 tall|pid 24922|rested 5.2 s|no probe|counted
+tap|fix-4|fix|1|contacts|launch|03:22:03.735|asks 100.5|announced 299.8|starts 353.1|stands 720.6|top 546, 328 tall|pid 26673|rested 27.1 s|no probe|counted
+tap|fix-4|fix|2|box|launch|03:22:41.661|asks 112.2|announced 326.0|starts 346.3|stands 730.6|top 546, 328 tall|pid 26910|rested 32.3 s|the probe later by announced +0.39, stands +1.44|counted
+tap|fix-4|fix|3|bare|first|03:22:49.461|asks 80.9|announced 167.2|starts 195.8|stands 583.5|top 546, 328 tall|pid 26910|rested 5.1 s|the probe later by announced +0.23, stands +1.09|counted
+tap|fix-4|fix|4|search|first|03:23:00.814|asks 80.3|announced 181.0|starts 194.2|stands 582.7|top 546, 328 tall|pid 26910|rested 8.5 s|the probe later by announced +0.25, stands +1.41|counted
+tap|fix-4|fix|5|contacts|back|03:23:10.917|asks 90.0|announced 163.9|starts 196.5|stands 571.3|top 546, 328 tall|pid 26673|rested 5.1 s|no probe|counted
+tap|fix-4|fix|6|contacts|later|03:23:19.578|asks 80.3|announced 147.7|starts 176.5|stands 560.3|top 546, 328 tall|pid 26673|rested 5.2 s|no probe|counted
+tap|fix-4|fix|7|contacts|later|03:23:28.205|asks 87.4|announced 155.9|starts 185.0|stands 566.8|top 546, 328 tall|pid 26673|rested 5.2 s|no probe|counted
+tap|fix-4|fix|8|box|back|03:23:40.059|asks 83.4|announced 170.3|starts 178.0|stands 565.9|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.25, stands +0.95|counted
+tap|fix-4|fix|9|box|later|03:23:48.005|asks 84.8|announced 170.3|starts 176.9|stands 565.2|top 546, 328 tall|pid 26910|rested 5.2 s|the probe later by announced +0.25, stands +1.04|counted
+tap|fix-4|fix|10|bare|later|03:23:55.933|asks 89.4|announced 173.0|starts 179.2|stands 568.2|top 546, 328 tall|pid 26910|rested 5.1 s|the probe later by announced +0.28, stands +1.12|counted
+tap|fix-4|fix|11|box|later|03:24:03.887|asks 86.0|announced 180.2|starts 215.0|stands 602.7|top 546, 328 tall|pid 26910|rested 5.2 s|the probe later by announced +0.31, stands +0.47|counted
+tap|fix-4|fix|12|search|later|03:24:12.893|asks 81.4|announced 185.9|starts 199.1|stands 587.9|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.26, stands +1.56|counted
+tap|fix-4|fix|13|contacts|back|03:24:22.988|asks 85.9|announced 166.3|starts 204.3|stands 583.3|top 546, 328 tall|pid 26673|rested 5.1 s|no probe|counted
+tap|fix-4|fix|14|contacts|later|03:24:31.637|asks 88.5|announced 160.1|starts 189.8|stands 567.6|top 546, 328 tall|pid 26673|rested 5.1 s|no probe|counted
+tap|fix-4|fix|15|contacts|later|03:24:40.272|asks 87.6|announced 159.0|starts 189.1|stands 566.6|top 546, 328 tall|pid 26673|rested 5.2 s|no probe|counted
+tap|fix-4|fix|16|box|back|03:24:52.151|asks 93.1|announced 184.5|starts 219.3|stands 610.0|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.26, stands +0.79|counted
+tap|fix-4|fix|17|search|later|03:25:01.175|asks 84.1|announced 226.9|starts 270.0|stands 654.5|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.37, stands +0.54|counted
+tap|fix-4|fix|18|bare|later|03:25:10.297|asks 76.0|announced 171.5|starts 177.8|stands 564.7|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.24, stands +1.07|counted
+tap|fix-4|fix|19|box|later|03:25:18.242|asks 81.3|announced 167.0|starts 173.6|stands 567.1|top 546, 328 tall|pid 26910|rested 5.2 s|the probe later by announced +0.24, stands +0.83|counted
+tap|fix-4|fix|20|box|later|03:25:26.126|asks 80.0|announced 165.3|starts 172.1|stands 563.4|top 546, 328 tall|pid 26910|rested 5.1 s|the probe later by announced +0.25, stands +0.48|counted
+tap|fix-4|fix|21|contacts|back|03:25:36.214|asks 75.9|announced 146.5|starts 180.6|stands 557.0|top 546, 328 tall|pid 26673|rested 5.1 s|no probe|counted
+tap|fix-4|fix|22|contacts|later|03:25:44.844|asks 81.8|announced 151.1|starts 181.5|stands 560.8|top 546, 328 tall|pid 26673|rested 5.2 s|no probe|counted
+tap|fix-4|fix|23|contacts|later|03:25:53.491|asks 85.2|announced 155.5|starts 185.6|stands 564.0|top 546, 328 tall|pid 26673|rested 5.2 s|no probe|counted
+tap|fix-4|fix|24|box|back|03:26:04.299|asks 95.0|announced 189.5|starts 200.0|stands 593.9|top 546, 328 tall|pid 26910|rested 5.1 s|the probe later by announced +0.26, stands +0.97|counted
+tap|fix-4|fix|25|box|later|03:26:12.278|asks 78.3|announced 163.4|starts 170.0|stands 564.1|top 546, 328 tall|pid 26910|rested 5.2 s|the probe later by announced +0.26, stands +1.21|counted
+tap|fix-4|fix|26|box|later|03:26:20.213|asks 76.4|announced 161.5|starts 168.2|stands 554.8|top 546, 328 tall|pid 26910|rested 5.2 s|the probe later by announced +0.26, stands +1.04|counted
+tap|fix-4|fix|27|bare|later|03:26:28.135|asks 87.3|announced 166.5|starts 172.6|stands 559.3|top 546, 328 tall|pid 26910|rested 5.1 s|the probe later by announced +0.23, stands +0.70|counted
+tap|fix-4|fix|28|search|later|03:26:37.127|asks 80.0|announced 177.1|starts 189.9|stands 578.7|top 546, 328 tall|pid 26910|rested 6.2 s|the probe later by announced +0.26, stands +1.17|counted
+table|later|fix|box|12 of 12|touch to asks 80.6 (73.2 to 89.8)|asks to announced 85.4 (82.7 to 94.2)|announced to starts 6.7 (6.6 to 34.9)|starts to stands 393.2 (386.5 to 395.1)|touch to starts 172.8 (165.2 to 215.0)|touch to stands 565.1 (554.8 to 602.7)
+table|later|fix|bare|6 of 6|touch to asks 82.4 (73.9 to 89.4)|asks to announced 83.4 (79.2 to 95.5)|announced to starts 6.2 (5.7 to 6.3)|starts to stands 387.2 (385.0 to 388.9)|touch to starts 175.4 (163.4 to 179.2)|touch to stands 562.6 (548.4 to 568.2)
+table|later|fix|search|6 of 6|touch to asks 82.0 (76.7 to 85.2)|asks to announced 97.1 (93.8 to 142.8)|announced to starts 10.5 (7.9 to 43.1)|starts to stands 387.1 (384.5 to 388.9)|touch to starts 188.8 (181.1 to 270.0)|touch to stands 576.5 (568.5 to 654.5)
+table|later|fix|contacts|12 of 12|touch to asks 82.8 (75.7 to 90.0)|asks to announced 68.5 (66.7 to 71.6)|announced to starts 29.5 (28.7 to 30.3)|starts to stands 381.5 (377.5 to 384.3)|touch to starts 181.2 (171.3 to 189.8)|touch to stands 562.3 (555.6 to 569.8)
+table|later|today|box|12 of 12|touch to asks 80.6 (75.3 to 89.3)|asks to announced 87.2 (84.3 to 90.4)|announced to starts 6.7 (6.4 to 7.1)|starts to stands 390.9 (389.0 to 394.9)|touch to starts 174.6 (167.2 to 186.4)|touch to stands 565.4 (558.2 to 575.4)
+table|later|today|bare|6 of 6|touch to asks 79.0 (75.9 to 82.8)|asks to announced 83.6 (82.3 to 93.0)|announced to starts 6.3 (6.1 to 29.2)|starts to stands 385.7 (384.9 to 387.7)|touch to starts 170.2 (165.1 to 205.1)|touch to stands 557.0 (549.9 to 590.3)
+table|later|today|search|6 of 6|touch to asks 79.7 (75.7 to 91.3)|asks to announced 96.7 (95.9 to 97.9)|announced to starts 8.0 (7.7 to 13.0)|starts to stands 387.7 (386.0 to 388.2)|touch to starts 186.0 (179.9 to 196.9)|touch to stands 573.0 (568.2 to 584.7)
+table|later|today|contacts|12 of 12|touch to asks 84.0 (77.0 to 90.8)|asks to announced 67.9 (66.0 to 69.5)|announced to starts 28.9 (28.3 to 29.3)|starts to stands 383.0 (368.8 to 384.4)|touch to starts 180.9 (172.0 to 189.3)|touch to stands 563.7 (550.9 to 570.6)
+table|back|fix|box|6 of 6|touch to asks 85.4 (79.5 to 95.0)|asks to announced 86.9 (85.7 to 94.5)|announced to starts 8.5 (7.8 to 34.8)|starts to stands 388.6 (387.7 to 393.9)|touch to starts 180.6 (173.7 to 219.3)|touch to stands 568.3 (562.7 to 610.0)
+table|back|fix|contacts|6 of 6|touch to asks 81.4 (74.1 to 90.0)|asks to announced 71.4 (69.4 to 80.5)|announced to starts 33.7 (32.6 to 38.0)|starts to stands 377.1 (374.8 to 379.0)|touch to starts 186.4 (177.6 to 204.3)|touch to stands 563.5 (555.6 to 583.3)
+table|back|today|box|6 of 6|touch to asks 82.9 (76.7 to 87.9)|asks to announced 88.0 (87.7 to 88.6)|announced to starts 9.1 (9.0 to 10.1)|starts to stands 394.5 (385.9 to 402.7)|touch to starts 180.1 (173.6 to 185.5)|touch to stands 573.9 (565.3 to 584.3)
+table|back|today|contacts|6 of 6|touch to asks 84.4 (76.4 to 90.0)|asks to announced 71.4 (70.2 to 72.8)|announced to starts 33.7 (31.7 to 34.2)|starts to stands 376.4 (374.5 to 380.1)|touch to starts 190.4 (180.6 to 193.7)|touch to stands 565.8 (557.9 to 571.3)
+table|first|fix|bare|2 of 2|touch to asks 89.3 (80.9 to 97.6)|asks to announced 85.8 (85.3 to 86.3)|announced to starts 28.5 (28.2 to 28.7)|starts to stands 388.1 (387.7 to 388.5)|touch to starts 203.5 (195.8 to 211.2)|touch to stands 591.6 (583.5 to 599.7)
+table|first|fix|search|2 of 2|touch to asks 94.5 (80.3 to 108.8)|asks to announced 102.5 (100.7 to 104.3)|announced to starts 13.8 (13.2 to 14.5)|starts to stands 388.7 (388.5 to 388.8)|touch to starts 210.9 (194.2 to 227.6)|touch to stands 599.5 (582.7 to 616.4)
+table|first|today|bare|2 of 2|touch to asks 82.0 (79.2 to 84.8)|asks to announced 85.4 (84.1 to 86.8)|announced to starts 17.6 (6.2 to 29.1)|starts to stands 388.3 (388.1 to 388.4)|touch to starts 185.1 (177.8 to 192.4)|touch to stands 573.3 (566.1 to 580.5)
+table|first|today|search|2 of 2|touch to asks 94.3 (93.6 to 95.0)|asks to announced 101.4 (101.1 to 101.6)|announced to starts 10.7 (7.8 to 13.7)|starts to stands 388.3 (387.9 to 388.6)|touch to starts 206.4 (203.0 to 209.8)|touch to stands 594.7 (591.7 to 597.7)
+table|launch|fix|box|2 of 2|touch to asks 117.1 (112.2 to 122.1)|asks to announced 308.7 (213.8 to 403.5)|announced to starts 24.0 (20.3 to 27.7)|starts to stands 391.3 (384.3 to 398.4)|touch to starts 449.8 (346.3 to 553.3)|touch to stands 841.1 (730.6 to 951.7)
+table|launch|fix|contacts|2 of 2|touch to asks 94.5 (88.4 to 100.5)|asks to announced 199.1 (198.9 to 199.3)|announced to starts 58.9 (53.3 to 64.5)|starts to stands 363.7 (359.8 to 367.5)|touch to starts 352.5 (351.8 to 353.1)|touch to stands 716.1 (711.7 to 720.6)
+table|launch|today|box|2 of 2|touch to asks 108.8 (107.0 to 110.7)|asks to announced 238.4 (237.3 to 239.5)|announced to starts 19.7 (19.7 to 19.8)|starts to stands 394.3 (393.5 to 395.2)|touch to starts 367.0 (364.1 to 369.9)|touch to stands 761.3 (759.3 to 763.3)
+table|launch|today|contacts|2 of 2|touch to asks 89.1 (86.0 to 92.2)|asks to announced 184.0 (167.4 to 200.5)|announced to starts 54.9 (54.5 to 55.3)|starts to stands 365.1 (364.8 to 365.4)|touch to starts 328.0 (308.7 to 347.2)|touch to stands 693.1 (674.2 to 712.0)
+check 1|the keyboard's place|box|top 546, 328 tall
+check 1|the keyboard's place|bare|top 546, 328 tall|the box's
+check 1|the keyboard's place|search|top 546, 328 tall|the box's
+check 1|the keyboard's place|contacts|top 546, 328 tall|the box's
+check 7|sheets and alerts|none
+check 8|the method against the probe|72 taps|announced 0.25 (0.22 to 0.48)|stands 1.06 (0.36 to 1.78)|0 beyond 2 and 3 ms|0 not laid|it holds
+check 9|the box beside its later taps on file (173.5)|fix|172.8, -0.7
+check 9|the box beside its later taps on file (173.5)|today|174.6, +1.1
+spoiled|0 of 112 taps
+lines|896 of the log's lines written
+outcome|touch to starts|fix|the box 172.8 (165.2 to 215.0)|contacts 181.2 (171.3 to 189.8)|-8.3 ms, -5 in a hundred of the box's wait from the touch to the move (172.8)|NO DIFFERENCE THIS TURN CAN SEE: within one picture
+outcome|touch to starts|fix|carried to the glass|+2.7 ms: the log's gap and 11, by which the untimed turn's clip shows our keyboard later beside this app's (few rises, the recorder on; without it SUSPECTED)
+outcome|touch to starts|fix|fix-1 by itself|the box 175.3 (165.2 to 199.3)|contacts 177.0 (171.3 to 188.6)
+outcome|touch to starts|fix|fix-4 by itself|the box 172.8 (168.2 to 215.0)|contacts 185.3 (176.5 to 189.8)
+outcome|touch to starts|today|the box 174.6 (167.2 to 186.4)|contacts 180.9 (172.0 to 189.3)|-6.3 ms, -4 in a hundred of the box's wait from the touch to the move (174.6)|NO DIFFERENCE THIS TURN CAN SEE: within one picture
+outcome|touch to starts|today|carried to the glass|+4.7 ms: the log's gap and 11, by which the untimed turn's clip shows our keyboard later beside this app's (few rises, the recorder on; without it SUSPECTED)
+outcome|touch to starts|today|today-2 by itself|the box 173.3 (167.2 to 183.5)|contacts 180.9 (172.0 to 189.3)
+outcome|touch to starts|today|today-3 by itself|the box 175.6 (169.0 to 186.4)|contacts 180.0 (176.4 to 187.2)
+outcome|touch to starts|the two trees|the gaps are 2.0 ms apart: the same
+outcome|touch to stands|fix|the box 565.1 (554.8 to 602.7)|contacts 562.3 (555.6 to 569.8)|+2.8 ms, +2 in a hundred of the box's wait from the touch to the move (172.8)|NO DIFFERENCE THIS TURN CAN SEE: within one picture
+outcome|touch to stands|fix|fix-1 by itself|the box 568.8 (559.5 to 591.7)|contacts 559.9 (555.6 to 569.8)
+outcome|touch to stands|fix|fix-4 by itself|the box 564.7 (554.8 to 602.7)|contacts 565.3 (560.3 to 567.6)
+outcome|touch to stands|today|the box 565.4 (558.2 to 575.4)|contacts 563.7 (550.9 to 570.6)|+1.7 ms, +1 in a hundred of the box's wait from the touch to the move (174.6)|NO DIFFERENCE THIS TURN CAN SEE: within one picture
+outcome|touch to stands|today|today-2 by itself|the box 564.4 (558.2 to 573.6)|contacts 564.0 (556.4 to 570.6)
+outcome|touch to stands|today|today-3 by itself|the box 566.4 (560.1 to 575.4)|contacts 560.9 (550.9 to 568.9)
+outcome|touch to stands|the two trees|the gaps are 1.1 ms apart: the same
+where|fix|box less search, touch to starts|-16.0 ms (12 and 6 taps)|within one picture
+where|fix|box less bare, touch to starts|-2.6 ms (12 and 6 taps)|within one picture
+where|fix|search less bare, touch to starts|+13.4 ms (6 and 6 taps)|within one picture
+where|fix|search less contacts, touch to starts|+7.7 ms (6 and 12 taps)|within one picture
+where|fix|bare less contacts, touch to starts|-5.8 ms (6 and 12 taps)|within one picture
+where|fix|touch to asks|the box 80.6, contacts 82.8, -2.2 ms
+where|fix|asks to announced|the box 85.4, contacts 68.5, +16.9 ms
+where|fix|announced to starts|the box 6.7, contacts 29.5, -22.8 ms
+where|fix|starts to stands|the box 393.2, contacts 381.5, +11.7 ms
+where|today|box less search, touch to starts|-11.5 ms (12 and 6 taps)|within one picture
+where|today|box less bare, touch to starts|+4.3 ms (12 and 6 taps)|within one picture
+where|today|search less bare, touch to starts|+15.8 ms (6 and 6 taps)|within one picture
+where|today|search less contacts, touch to starts|+5.1 ms (6 and 12 taps)|within one picture
+where|today|bare less contacts, touch to starts|-10.7 ms (6 and 12 taps)|within one picture
+where|today|touch to asks|the box 80.6, contacts 84.0, -3.4 ms
+where|today|asks to announced|the box 87.2, contacts 67.9, +19.3 ms
+where|today|announced to starts|the box 6.7, contacts 28.9, -22.2 ms
+where|today|starts to stands|the box 390.9, contacts 383.0, +7.9 ms

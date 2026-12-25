@@ -69,6 +69,7 @@ struct MobileStarredView<TabBar: View>: View {
     private var giveWay: MobileTopGiveWayTracker { heldGiveWay ?? ownGiveWay }
 
     var body: some View {
+        let _ = MobileTapProbe.ran(.starredBody)
         VStack(spacing: 0) {
             pathLine
             ScrollView {

@@ -1,0 +1,20 @@
+--- a/App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift
++++ b/App/Variorum/VariorumMobile/Features/Shell/MobileShelfView.swift
+@@ -123,7 +123,7 @@
+                 // One line until she clicks in, and then until the room under
+                 // the box has stood still (`openedIn`). The caret's going
+                 // closes it in the same pass.
+-                let openIn = quickNote.isFocused ? openedIn : nil
++                let openIn: CGFloat? = quickNote.isFocused ? region : nil
+                 let split = MobileShelfLayout.split(
+                     region: region,
+                     bookRows: model.orderedBooks.count,
+@@ -158,7 +158,7 @@
+                 // opening's and the closing's alone: the pass in which the
+                 // keyboard takes or gives back its room is the system's.
+                 // Chrome-only: nothing here wakes the text layer (P3).
+-                .animation(Self.boxMotion(reduceMotion: reduceMotion), value: openIn)
++                .animation(.easeOut(duration: 0.18), value: quickNote.isFocused)
+                 .onChange(of: ShelfRoom(hasCaret: quickNote.isFocused, height: region)) { was, now in
+                     guard was.hasCaret != now.hasCaret else { return }
+                     openedIn = nil

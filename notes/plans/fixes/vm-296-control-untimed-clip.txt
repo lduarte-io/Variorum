@@ -1,0 +1,21 @@
+clip|3056 pictures, 43 moves of the foot, 34 starts in the log
+clip|tied on by 33 of 34 starts, which lie -34 to +31 ms from a move of the foot
+clip|01:07:29.654|VariorumMobile|half its way at 879 ms from the touch, 59 after the log's start
+clip|01:07:38.007|VariorumMobile|half its way at 286 ms from the touch, 65 after the log's start
+clip|01:07:49.440|VariorumMobile|half its way at 329 ms from the touch, 65 after the log's start
+clip|01:08:12.152|Contacts|half its way at 413 ms from the touch, 36 after the log's start
+clip|01:08:41.879|Preferences|half its way at 621 ms from the touch, 34 after the log's start
+clip|01:09:01.705|VariorumMobile|half its way at 288 ms from the touch, 67 after the log's start
+clip|01:09:09.659|VariorumMobile|half its way at 276 ms from the touch, 66 after the log's start
+clip|01:09:17.700|VariorumMobile|half its way at 278 ms from the touch, 66 after the log's start
+clip|01:09:25.698|VariorumMobile|half its way at 256 ms from the touch, 64 after the log's start
+clip|01:09:34.705|VariorumMobile|half its way at 267 ms from the touch, 65 after the log's start
+clip|01:09:44.849|Contacts|half its way at 263 ms from the touch, 51 after the log's start
+clip|01:09:53.535|Contacts|half its way at 247 ms from the touch, 55 after the log's start
+clip|01:10:02.152|Contacts|half its way at 239 ms from the touch, 56 after the log's start
+clip|01:10:12.947|Preferences|half its way at 262 ms from the touch, 52 after the log's start
+clip|01:10:21.713|Preferences|half its way at 270 ms from the touch, 52 after the log's start
+clip|01:10:30.457|Preferences|half its way at 256 ms from the touch, 53 after the log's start
+clip|half its way after the log's start|VariorumMobile|8 rises|65.1 (58.5 to 66.7)
+clip|half its way after the log's start|Contacts|4 rises|53.2 (36.1 to 55.6)
+clip|half its way after the log's start|Preferences|4 rises|51.7 (34.0 to 53.3)

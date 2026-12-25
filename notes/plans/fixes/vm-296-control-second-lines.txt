@@ -1,0 +1,344 @@
+# Read 2026-12-25, 04:06 to 04:09, from the two turns' kept log copies. What each part is: vm-296-capture-box-lags.md, 10.22.
+
+## 1. The table: each of a tap's two "starts" lines
+A|the timed log's later taps|from the line to the keyboard standing, median, ms
+A|first line|fix|the box 393.18 (12)|Contacts 381.47 (12)|the box less Contacts +11.71
+A|first line|today|the box 390.90 (12)|Contacts 382.97 (12)|the box less Contacts +7.93
+A|second line|fix|the box 393.18 (12)|Contacts 381.47 (12)|the box less Contacts +11.71
+A|second line|today|the box 390.89 (12)|Contacts 382.96 (12)|the box less Contacts +7.93
+B|the untimed clip's later taps and returns|from the line to the keyboard's half way, median, ms
+B|first line|our fields 65.58 (5: 66.7, 65.6, 66.0, 64.2, 65.2)|Contacts 55.09 (3: 51.3, 55.1, 55.6)|ours less Contacts +10.49
+B|second line|our fields 65.58 (5: 66.7, 65.6, 65.9, 64.2, 65.2)|Contacts 55.08 (3: 51.3, 55.1, 55.6)|ours less Contacts +10.49
+
+## 2. Both lines of every tap, the untimed turn (its times are UNTIMED)
+tap|fix-0|fix|1|box|launch|01:07:29.654|asks 123.20|starts 820.69, 820.69 (0.00 apart, 2 ids)
+tap|fix-0|fix|2|bare|first|01:07:38.007|asks 98.87|starts 220.98, 220.98 (0.00 apart, 2 ids)
+tap|fix-0|fix|3|search|first|01:07:49.440|asks 96.19|starts 264.49, 264.52 (0.02 apart, 2 ids)
+tap|fix-0|fix|4|contacts|launch|01:08:12.152|asks 93.43, 130.62 (37.18 apart, 1 id)|starts 376.58, 376.59 (0.00 apart, 2 ids)
+tap|fix-0|fix|5|settings|launch|01:08:41.879|asks 154.51|starts 586.79, 586.79 (0.01 apart, 2 ids)
+tap|fix-0|fix|6|box|back|01:09:01.705|asks 81.41|starts 221.22, 221.22 (0.00 apart, 2 ids)
+tap|fix-0|fix|7|box|later|01:09:09.659|asks 75.77|starts 210.20, 210.21 (0.00 apart, 2 ids)
+tap|fix-0|fix|8|bare|later|01:09:17.700|asks 84.71|starts 211.93, 211.95 (0.03 apart, 2 ids)
+tap|fix-0|fix|9|box|later|01:09:25.698|asks 86.78|starts 191.48, 191.48 (0.00 apart, 2 ids)
+tap|fix-0|fix|10|search|later|01:09:34.705|asks 81.25|starts 202.22, 202.22 (0.00 apart, 2 ids)
+tap|fix-0|fix|11|contacts|back|01:09:44.849|asks 87.16, 91.48 (4.33 apart, 1 id)|starts 212.07, 212.08 (0.00 apart, 2 ids)
+tap|fix-0|fix|12|contacts|later|01:09:53.535|asks 85.99, 89.79 (3.81 apart, 1 id)|starts 192.06, 192.07 (0.00 apart, 2 ids)
+tap|fix-0|fix|13|contacts|later|01:10:02.152|asks 84.65, 88.36 (3.71 apart, 1 id)|starts 183.66, 183.67 (0.00 apart, 2 ids)
+tap|fix-0|fix|14|settings|back|01:10:12.947|asks 76.59|starts 210.24, 210.25 (0.00 apart, 2 ids)
+tap|fix-0|fix|15|settings|later|01:10:21.713|asks 95.19|starts 217.85, 217.85 (0.00 apart, 2 ids)
+tap|fix-0|fix|16|settings|later|01:10:30.457|asks 81.40|starts 202.91, 202.91 (0.00 apart, 2 ids)
+apart|starts|fix|box|later taps|2 of 2 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|box|every tap|4 of 4 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|bare|later taps|1 of 1 have more than one (lines a tap: [2]; ids a tap: [2])|0.03 (0.03 to 0.03) ms
+apart|starts|fix|bare|every tap|2 of 2 have more than one (lines a tap: [2]; ids a tap: [2])|0.01 (0.00 to 0.03) ms
+apart|starts|fix|search|later taps|1 of 1 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|search|every tap|2 of 2 have more than one (lines a tap: [2]; ids a tap: [2])|0.01 (0.00 to 0.02) ms
+apart|starts|fix|contacts|later taps|2 of 2 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|contacts|every tap|4 of 4 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|settings|later taps|2 of 2 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|settings|every tap|4 of 4 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|asks|fix|box|later taps|0 of 2 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|box|every tap|0 of 4 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|bare|later taps|0 of 1 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|bare|every tap|0 of 2 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|search|later taps|0 of 1 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|search|every tap|0 of 2 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|contacts|later taps|2 of 2 have more than one (lines a tap: [2]; ids a tap: [1])|3.76 (3.71 to 3.81) ms
+apart|asks|fix|contacts|every tap|4 of 4 have more than one (lines a tap: [2]; ids a tap: [1])|4.07 (3.71 to 37.18) ms
+apart|asks|fix|settings|later taps|0 of 2 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|settings|every tap|0 of 4 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+later taps|fix|box|touch to the first start 200.84 (191.48 to 210.20)|to the last 200.84 (191.48 to 210.21)|touch to the first ask 81.28 (75.77 to 86.78)|to the last 81.28 (75.77 to 86.78)
+later taps|fix|bare|touch to the first start 211.93 (211.93 to 211.93)|to the last 211.95 (211.95 to 211.95)|touch to the first ask 84.71 (84.71 to 84.71)|to the last 84.71 (84.71 to 84.71)
+later taps|fix|search|touch to the first start 202.22 (202.22 to 202.22)|to the last 202.22 (202.22 to 202.22)|touch to the first ask 81.25 (81.25 to 81.25)|to the last 81.25 (81.25 to 81.25)
+later taps|fix|contacts|touch to the first start 187.86 (183.66 to 192.06)|to the last 187.87 (183.67 to 192.07)|touch to the first ask 85.32 (84.65 to 85.99)|to the last 89.08 (88.36 to 89.79)
+later taps|fix|settings|touch to the first start 210.38 (202.91 to 217.85)|to the last 210.38 (202.91 to 217.85)|touch to the first ask 88.30 (81.40 to 95.19)|to the last 88.30 (81.40 to 95.19)
+
+## 3. Both lines of every tap, the timed turn
+tap|fix-1|fix|1|box|launch|03:07:01.607|asks 122.06|starts 553.32, 553.32 (0.00 apart, 2 ids)
+tap|fix-1|fix|2|bare|first|03:07:09.651|asks 97.65|starts 211.17, 211.17 (0.00 apart, 2 ids)
+tap|fix-1|fix|3|search|first|03:07:21.050|asks 108.79|starts 227.60, 227.63 (0.02 apart, 2 ids)
+tap|fix-1|fix|4|contacts|launch|03:07:43.060|asks 88.43, 126.51 (38.08 apart, 1 id)|starts 351.84, 351.85 (0.00 apart, 2 ids)
+tap|fix-1|fix|5|box|back|03:07:59.327|asks 82.37|starts 177.10, 177.10 (0.00 apart, 2 ids)
+tap|fix-1|fix|6|box|later|03:08:07.277|asks 78.95|starts 171.05, 171.06 (0.00 apart, 2 ids)
+tap|fix-1|fix|7|bare|later|03:08:15.239|asks 83.88|starts 173.04, 173.07 (0.02 apart, 2 ids)
+tap|fix-1|fix|8|box|later|03:08:23.186|asks 86.84|starts 179.58, 179.59 (0.00 apart, 2 ids)
+tap|fix-1|fix|9|search|later|03:08:32.158|asks 82.62|starts 187.78, 187.78 (0.00 apart, 2 ids)
+tap|fix-1|fix|10|contacts|back|03:08:42.213|asks 77.02, 80.46 (3.44 apart, 1 id)|starts 182.95, 182.95 (0.00 apart, 2 ids)
+tap|fix-1|fix|11|contacts|later|03:08:50.849|asks 75.69, 79.09 (3.40 apart, 1 id)|starts 171.31, 171.31 (0.00 apart, 2 ids)
+tap|fix-1|fix|12|contacts|later|03:08:59.477|asks 81.67, 85.30 (3.63 apart, 1 id)|starts 178.44, 178.44 (0.00 apart, 2 ids)
+tap|fix-1|fix|13|box|back|03:09:11.330|asks 79.53|starts 173.68, 173.68 (0.00 apart, 2 ids)
+tap|fix-1|fix|14|search|later|03:09:20.288|asks 85.18|starts 186.90, 186.90 (0.00 apart, 2 ids)
+tap|fix-1|fix|15|bare|later|03:09:29.275|asks 80.96|starts 178.36, 178.38 (0.02 apart, 2 ids)
+tap|fix-1|fix|16|box|later|03:09:37.214|asks 75.34|starts 166.56, 166.56 (0.00 apart, 2 ids)
+tap|fix-1|fix|17|box|later|03:09:45.133|asks 73.22|starts 165.23, 165.24 (0.00 apart, 2 ids)
+tap|fix-1|fix|18|contacts|back|03:09:55.203|asks 86.86, 90.13 (3.27 apart, 1 id)|starts 189.87, 189.88 (0.01 apart, 2 ids)
+tap|fix-1|fix|19|contacts|later|03:10:03.798|asks 77.13, 80.62 (3.49 apart, 1 id)|starts 175.55, 175.56 (0.00 apart, 2 ids)
+tap|fix-1|fix|20|contacts|later|03:10:12.386|asks 90.03, 93.80 (3.76 apart, 1 id)|starts 188.64, 188.65 (0.00 apart, 2 ids)
+tap|fix-1|fix|21|box|back|03:10:23.222|asks 87.40|starts 183.08, 183.08 (0.00 apart, 2 ids)
+tap|fix-1|fix|22|box|later|03:10:31.183|asks 89.75|starts 182.07, 182.08 (0.00 apart, 2 ids)
+tap|fix-1|fix|23|box|later|03:10:39.136|asks 87.03|starts 199.35, 199.37 (0.03 apart, 2 ids)
+tap|fix-1|fix|24|bare|later|03:10:47.115|asks 73.95|starts 163.38, 163.38 (0.00 apart, 2 ids)
+tap|fix-1|fix|25|search|later|03:10:56.064|asks 76.66|starts 181.13, 181.13 (0.00 apart, 2 ids)
+tap|fix-1|fix|26|contacts|back|03:11:06.149|asks 74.14, 77.55 (3.41 apart, 1 id)|starts 177.61, 177.61 (0.00 apart, 2 ids)
+tap|fix-1|fix|27|contacts|later|03:11:14.763|asks 78.74, 82.41 (3.66 apart, 1 id)|starts 174.80, 174.80 (0.00 apart, 2 ids)
+tap|fix-1|fix|28|contacts|later|03:11:23.391|asks 83.84, 87.55 (3.72 apart, 1 id)|starts 180.89, 180.89 (0.00 apart, 2 ids)
+tap|today-2|today|1|contacts|launch|03:11:55.277|asks 92.22, 110.72 (18.50 apart, 1 id)|starts 347.20, 347.21 (0.00 apart, 2 ids)
+tap|today-2|today|2|box|launch|03:12:35.299|asks 107.00|starts 364.14, 364.14 (0.00 apart, 2 ids)
+tap|today-2|today|3|bare|first|03:12:43.140|asks 84.80|starts 177.77, 177.77 (0.00 apart, 2 ids)
+tap|today-2|today|4|search|first|03:12:54.517|asks 95.00|starts 209.77, 209.79 (0.02 apart, 2 ids)
+tap|today-2|today|5|contacts|back|03:13:04.674|asks 82.72, 86.39 (3.67 apart, 1 id)|starts 189.53, 189.54 (0.00 apart, 2 ids)
+tap|today-2|today|6|contacts|later|03:13:13.325|asks 84.34, 88.07 (3.73 apart, 1 id)|starts 180.59, 180.60 (0.01 apart, 2 ids)
+tap|today-2|today|7|contacts|later|03:13:21.954|asks 88.11, 92.02 (3.91 apart, 1 id)|starts 185.66, 185.67 (0.00 apart, 2 ids)
+tap|today-2|today|8|box|back|03:13:33.842|asks 83.80|starts 181.27, 181.28 (0.00 apart, 2 ids)
+tap|today-2|today|9|box|later|03:13:41.761|asks 78.29|starts 172.31, 172.31 (0.00 apart, 2 ids)
+tap|today-2|today|10|bare|later|03:13:49.679|asks 76.65|starts 165.30, 165.33 (0.02 apart, 2 ids)
+tap|today-2|today|11|box|later|03:13:57.592|asks 80.71|starts 174.20, 174.21 (0.00 apart, 2 ids)
+tap|today-2|today|12|search|later|03:14:06.550|asks 91.33|starts 196.94, 196.94 (0.00 apart, 2 ids)
+tap|today-2|today|13|contacts|back|03:14:16.667|asks 90.03, 93.75 (3.72 apart, 1 id)|starts 193.72, 193.72 (0.00 apart, 2 ids)
+tap|today-2|today|14|contacts|later|03:14:25.308|asks 83.68, 87.44 (3.76 apart, 1 id)|starts 180.88, 180.88 (0.01 apart, 2 ids)
+tap|today-2|today|15|contacts|later|03:14:33.915|asks 77.04, 80.43 (3.39 apart, 1 id)|starts 172.01, 172.01 (0.00 apart, 2 ids)
+tap|today-2|today|16|box|back|03:14:45.755|asks 87.85|starts 185.54, 185.54 (0.00 apart, 2 ids)
+tap|today-2|today|17|search|later|03:14:54.725|asks 82.19|starts 186.19, 186.19 (0.00 apart, 2 ids)
+tap|today-2|today|18|bare|later|03:15:03.693|asks 79.56|starts 178.03, 178.06 (0.03 apart, 2 ids)
+tap|today-2|today|19|box|later|03:15:11.623|asks 83.04|starts 177.71, 177.72 (0.00 apart, 2 ids)
+tap|today-2|today|20|box|later|03:15:19.547|asks 75.27|starts 167.16, 167.16 (0.00 apart, 2 ids)
+tap|today-2|today|21|contacts|back|03:15:29.637|asks 86.09, 89.75 (3.66 apart, 1 id)|starts 191.20, 191.20 (0.00 apart, 2 ids)
+tap|today-2|today|22|contacts|later|03:15:38.268|asks 90.76, 94.85 (4.09 apart, 1 id)|starts 189.28, 189.28 (0.00 apart, 2 ids)
+tap|today-2|today|23|contacts|later|03:15:46.909|asks 83.67, 87.46 (3.79 apart, 1 id)|starts 180.90, 180.90 (0.00 apart, 2 ids)
+tap|today-2|today|24|box|back|03:15:57.710|asks 81.93|starts 178.93, 178.93 (0.00 apart, 2 ids)
+tap|today-2|today|25|box|later|03:16:05.663|asks 76.44|starts 168.67, 168.67 (0.00 apart, 2 ids)
+tap|today-2|today|26|box|later|03:16:13.618|asks 88.08|starts 183.49, 183.51 (0.02 apart, 2 ids)
+tap|today-2|today|27|bare|later|03:16:21.557|asks 82.21|starts 172.74, 172.74 (0.00 apart, 2 ids)
+tap|today-2|today|28|search|later|03:16:30.546|asks 78.26|starts 183.11, 183.11 (0.00 apart, 2 ids)
+tap|today-3|today|1|box|launch|03:17:11.645|asks 110.69|starts 369.86, 369.87 (0.00 apart, 2 ids)
+tap|today-3|today|2|bare|first|03:17:19.479|asks 79.20|starts 192.38, 192.38 (0.00 apart, 2 ids)
+tap|today-3|today|3|search|first|03:17:30.868|asks 93.63|starts 203.04, 203.07 (0.03 apart, 2 ids)
+tap|today-3|today|4|contacts|launch|03:17:52.614|asks 86.01, 102.02 (16.00 apart, 1 id)|starts 308.71, 308.72 (0.00 apart, 2 ids)
+tap|today-3|today|5|box|back|03:18:08.878|asks 80.72|starts 178.81, 178.81 (0.00 apart, 2 ids)
+tap|today-3|today|6|box|later|03:18:16.817|asks 89.34|starts 186.41, 186.42 (0.00 apart, 2 ids)
+tap|today-3|today|7|bare|later|03:18:24.761|asks 78.40|starts 167.72, 167.74 (0.02 apart, 2 ids)
+tap|today-3|today|8|box|later|03:18:32.692|asks 80.71|starts 174.90, 174.91 (0.00 apart, 2 ids)
+tap|today-3|today|9|search|later|03:18:41.664|asks 76.35|starts 185.83, 185.83 (0.00 apart, 2 ids)
+tap|today-3|today|10|contacts|back|03:18:51.753|asks 86.89, 90.59 (3.70 apart, 1 id)|starts 193.70, 193.71 (0.00 apart, 2 ids)
+tap|today-3|today|11|contacts|later|03:19:00.407|asks 85.45, 89.18 (3.73 apart, 1 id)|starts 182.55, 182.56 (0.00 apart, 2 ids)
+tap|today-3|today|12|contacts|later|03:19:09.021|asks 87.63, 90.95 (3.32 apart, 1 id)|starts 182.02, 182.02 (0.00 apart, 2 ids)
+tap|today-3|today|13|box|back|03:19:20.899|asks 76.69|starts 173.61, 173.61 (0.00 apart, 2 ids)
+tap|today-3|today|14|search|later|03:19:29.898|asks 75.67|starts 179.93, 179.93 (0.00 apart, 2 ids)
+tap|today-3|today|15|bare|later|03:19:38.906|asks 82.84|starts 205.11, 205.13 (0.02 apart, 2 ids)
+tap|today-3|today|16|box|later|03:19:46.880|asks 76.46|starts 169.02, 169.03 (0.00 apart, 2 ids)
+tap|today-3|today|17|box|later|03:19:54.826|asks 80.45|starts 176.38, 176.38 (0.00 apart, 2 ids)
+tap|today-3|today|18|contacts|back|03:20:04.897|asks 76.37, 79.84 (3.47 apart, 1 id)|starts 181.44, 181.44 (0.00 apart, 2 ids)
+tap|today-3|today|19|contacts|later|03:20:13.470|asks 89.12, 93.04 (3.92 apart, 1 id)|starts 187.20, 187.20 (0.00 apart, 2 ids)
+tap|today-3|today|20|contacts|later|03:20:22.113|asks 79.75, 83.40 (3.65 apart, 1 id)|starts 176.41, 176.41 (0.00 apart, 2 ids)
+tap|today-3|today|21|box|back|03:20:32.941|asks 84.89|starts 181.78, 181.78 (0.00 apart, 2 ids)
+tap|today-3|today|22|box|later|03:20:40.911|asks 78.79|starts 172.56, 172.57 (0.00 apart, 2 ids)
+tap|today-3|today|23|box|later|03:20:48.836|asks 86.39|starts 177.64, 177.66 (0.02 apart, 2 ids)
+tap|today-3|today|24|bare|later|03:20:56.797|asks 75.93|starts 165.05, 165.05 (0.00 apart, 2 ids)
+tap|today-3|today|25|search|later|03:21:05.776|asks 81.10|starts 186.39, 186.40 (0.00 apart, 2 ids)
+tap|today-3|today|26|contacts|back|03:21:15.878|asks 78.72, 82.16 (3.44 apart, 1 id)|starts 180.65, 180.65 (0.00 apart, 2 ids)
+tap|today-3|today|27|contacts|later|03:21:24.512|asks 80.05, 83.70 (3.64 apart, 1 id)|starts 176.66, 176.66 (0.00 apart, 2 ids)
+tap|today-3|today|28|contacts|later|03:21:33.144|asks 81.68, 85.39 (3.71 apart, 1 id)|starts 178.06, 178.07 (0.00 apart, 2 ids)
+tap|fix-4|fix|1|contacts|launch|03:22:03.735|asks 100.54, 118.77 (18.23 apart, 1 id)|starts 353.09, 353.09 (0.00 apart, 2 ids)
+tap|fix-4|fix|2|box|launch|03:22:41.661|asks 112.19|starts 346.30, 346.30 (0.00 apart, 2 ids)
+tap|fix-4|fix|3|bare|first|03:22:49.461|asks 80.89|starts 195.84, 195.84 (0.00 apart, 2 ids)
+tap|fix-4|fix|4|search|first|03:23:00.814|asks 80.30|starts 194.16, 194.19 (0.02 apart, 2 ids)
+tap|fix-4|fix|5|contacts|back|03:23:10.917|asks 90.04, 94.00 (3.96 apart, 1 id)|starts 196.47, 196.47 (0.00 apart, 2 ids)
+tap|fix-4|fix|6|contacts|later|03:23:19.578|asks 80.26, 83.98 (3.71 apart, 1 id)|starts 176.53, 176.54 (0.00 apart, 2 ids)
+tap|fix-4|fix|7|contacts|later|03:23:28.205|asks 87.37, 91.30 (3.93 apart, 1 id)|starts 184.97, 184.98 (0.00 apart, 2 ids)
+tap|fix-4|fix|8|box|back|03:23:40.059|asks 83.44|starts 178.03, 178.03 (0.00 apart, 2 ids)
+tap|fix-4|fix|9|box|later|03:23:48.005|asks 84.76|starts 176.93, 176.94 (0.00 apart, 2 ids)
+tap|fix-4|fix|10|bare|later|03:23:55.933|asks 89.35|starts 179.24, 179.26 (0.02 apart, 2 ids)
+tap|fix-4|fix|11|box|later|03:24:03.887|asks 85.98|starts 215.05, 215.05 (0.00 apart, 2 ids)
+tap|fix-4|fix|12|search|later|03:24:12.893|asks 81.42|starts 199.07, 199.07 (0.00 apart, 2 ids)
+tap|fix-4|fix|13|contacts|back|03:24:22.988|asks 85.86, 89.86 (4.01 apart, 1 id)|starts 204.31, 204.32 (0.01 apart, 2 ids)
+tap|fix-4|fix|14|contacts|later|03:24:31.637|asks 88.47, 92.70 (4.22 apart, 1 id)|starts 189.83, 189.84 (0.00 apart, 2 ids)
+tap|fix-4|fix|15|contacts|later|03:24:40.272|asks 87.62, 91.75 (4.13 apart, 1 id)|starts 189.10, 189.10 (0.00 apart, 2 ids)
+tap|fix-4|fix|16|box|back|03:24:52.151|asks 93.09|starts 219.25, 219.26 (0.00 apart, 2 ids)
+tap|fix-4|fix|17|search|later|03:25:01.175|asks 84.11|starts 270.01, 270.01 (0.00 apart, 2 ids)
+tap|fix-4|fix|18|bare|later|03:25:10.297|asks 76.01|starts 177.80, 177.83 (0.02 apart, 2 ids)
+tap|fix-4|fix|19|box|later|03:25:18.242|asks 81.29|starts 173.60, 173.60 (0.00 apart, 2 ids)
+tap|fix-4|fix|20|box|later|03:25:26.126|asks 79.95|starts 172.08, 172.08 (0.00 apart, 2 ids)
+tap|fix-4|fix|21|contacts|back|03:25:36.214|asks 75.87, 78.99 (3.12 apart, 1 id)|starts 180.64, 180.64 (0.00 apart, 2 ids)
+tap|fix-4|fix|22|contacts|later|03:25:44.844|asks 81.76, 85.53 (3.77 apart, 1 id)|starts 181.47, 181.47 (0.00 apart, 2 ids)
+tap|fix-4|fix|23|contacts|later|03:25:53.491|asks 85.19, 89.08 (3.89 apart, 1 id)|starts 185.57, 185.57 (0.00 apart, 2 ids)
+tap|fix-4|fix|24|box|back|03:26:04.299|asks 95.02|starts 199.96, 199.96 (0.00 apart, 2 ids)
+tap|fix-4|fix|25|box|later|03:26:12.278|asks 78.28|starts 170.00, 170.00 (0.00 apart, 2 ids)
+tap|fix-4|fix|26|box|later|03:26:20.213|asks 76.39|starts 168.23, 168.26 (0.03 apart, 2 ids)
+tap|fix-4|fix|27|bare|later|03:26:28.135|asks 87.30|starts 172.65, 172.65 (0.00 apart, 2 ids)
+tap|fix-4|fix|28|search|later|03:26:37.127|asks 80.01|starts 189.92, 189.92 (0.00 apart, 2 ids)
+apart|starts|fix|box|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|fix|box|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|fix|bare|later taps|6 of 6 have more than one (lines a tap: [2]; ids a tap: [2])|0.02 (0.00 to 0.02) ms
+apart|starts|fix|bare|every tap|8 of 8 have more than one (lines a tap: [2]; ids a tap: [2])|0.01 (0.00 to 0.02) ms
+apart|starts|fix|search|later taps|6 of 6 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|search|every tap|8 of 8 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.02) ms
+apart|starts|fix|contacts|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|fix|contacts|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|starts|today|box|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.02) ms
+apart|starts|today|box|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.02) ms
+apart|starts|today|bare|later taps|6 of 6 have more than one (lines a tap: [2]; ids a tap: [2])|0.02 (0.00 to 0.03) ms
+apart|starts|today|bare|every tap|8 of 8 have more than one (lines a tap: [2]; ids a tap: [2])|0.01 (0.00 to 0.03) ms
+apart|starts|today|search|later taps|6 of 6 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|today|search|every tap|8 of 8 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|today|contacts|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|starts|today|contacts|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|starts|both|box|later taps|24 of 24 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|both|box|every tap|40 of 40 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|both|bare|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.02 (0.00 to 0.03) ms
+apart|starts|both|bare|every tap|16 of 16 have more than one (lines a tap: [2]; ids a tap: [2])|0.01 (0.00 to 0.03) ms
+apart|starts|both|search|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.00) ms
+apart|starts|both|search|every tap|16 of 16 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.03) ms
+apart|starts|both|contacts|later taps|24 of 24 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|starts|both|contacts|every tap|40 of 40 have more than one (lines a tap: [2]; ids a tap: [2])|0.00 (0.00 to 0.01) ms
+apart|asks|fix|box|later taps|0 of 12 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|box|every tap|0 of 20 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|bare|later taps|0 of 6 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|bare|every tap|0 of 8 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|search|later taps|0 of 6 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|search|every tap|0 of 8 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|fix|contacts|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [1])|3.74 (3.40 to 4.22) ms
+apart|asks|fix|contacts|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [1])|3.74 (3.12 to 38.08) ms
+apart|asks|today|box|later taps|0 of 12 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|box|every tap|0 of 20 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|bare|later taps|0 of 6 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|bare|every tap|0 of 8 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|search|later taps|0 of 6 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|search|every tap|0 of 8 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|today|contacts|later taps|12 of 12 have more than one (lines a tap: [2]; ids a tap: [1])|3.73 (3.32 to 4.09) ms
+apart|asks|today|contacts|every tap|20 of 20 have more than one (lines a tap: [2]; ids a tap: [1])|3.71 (3.32 to 18.50) ms
+apart|asks|both|box|later taps|0 of 24 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|box|every tap|0 of 40 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|bare|later taps|0 of 12 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|bare|every tap|0 of 16 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|search|later taps|0 of 12 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|search|every tap|0 of 16 have more than one (lines a tap: [1]; ids a tap: [])|one line each
+apart|asks|both|contacts|later taps|24 of 24 have more than one (lines a tap: [2]; ids a tap: [1])|3.73 (3.32 to 4.22) ms
+apart|asks|both|contacts|every tap|40 of 40 have more than one (lines a tap: [2]; ids a tap: [1])|3.72 (3.12 to 38.08) ms
+later taps|fix|box|touch to the first start 172.84 (165.23 to 215.05)|to the last 172.84 (165.24 to 215.05)|touch to the first ask 80.62 (73.22 to 89.75)|to the last 80.62 (73.22 to 89.75)
+later taps|fix|bare|touch to the first start 175.42 (163.38 to 179.24)|to the last 175.45 (163.38 to 179.26)|touch to the first ask 82.42 (73.95 to 89.35)|to the last 82.42 (73.95 to 89.35)
+later taps|fix|search|touch to the first start 188.85 (181.13 to 270.01)|to the last 188.85 (181.13 to 270.01)|touch to the first ask 82.02 (76.66 to 85.18)|to the last 82.02 (76.66 to 85.18)
+later taps|fix|contacts|touch to the first start 181.18 (171.31 to 189.83)|to the last 181.18 (171.31 to 189.84)|touch to the first ask 82.80 (75.69 to 90.03)|to the last 86.54 (79.09 to 93.80)
+later taps|today|box|touch to the first start 174.55 (167.16 to 186.41)|to the last 174.56 (167.16 to 186.42)|touch to the first ask 80.58 (75.27 to 89.34)|to the last 80.58 (75.27 to 89.34)
+later taps|today|bare|touch to the first start 170.23 (165.05 to 205.11)|to the last 170.24 (165.05 to 205.13)|touch to the first ask 78.98 (75.93 to 82.84)|to the last 78.98 (75.93 to 82.84)
+later taps|today|search|touch to the first start 186.01 (179.93 to 196.94)|to the last 186.01 (179.93 to 196.94)|touch to the first ask 79.68 (75.67 to 91.33)|to the last 79.68 (75.67 to 91.33)
+later taps|today|contacts|touch to the first start 180.89 (172.01 to 189.28)|to the last 180.89 (172.01 to 189.28)|touch to the first ask 84.01 (77.04 to 90.76)|to the last 87.76 (80.43 to 94.85)
+
+## 4. The mended reader on the timed log, as it stands: all it printed but its tap lines, its tables (all "none") and what the runs said
+runs|fix-1 (fix, 28 taps) · today-2 (today, 28 taps) · today-3 (today, 28 taps) · fix-4 (fix, 28 taps)|a picture's threshold 17 ms
+check 1|the keyboard's place|box|top 546, 328 tall
+check 1|the keyboard's place|bare|top 546, 328 tall|the box's
+check 1|the keyboard's place|search|top 546, 328 tall|the box's
+check 1|the keyboard's place|contacts|top 546, 328 tall|the box's
+check 5|each line once a tap|box|touch 40 of 40|asks 40 of 40|announced 40 of 40|starts 0 of 40, MORE THAN ONCE on 40|stands 40 of 40
+check 5|each line once a tap|bare|touch 16 of 16|asks 16 of 16|announced 16 of 16|starts 0 of 16, MORE THAN ONCE on 16|stands 16 of 16
+check 5|each line once a tap|search|touch 16 of 16|asks 16 of 16|announced 16 of 16|starts 0 of 16, MORE THAN ONCE on 16|stands 16 of 16
+check 5|each line once a tap|contacts|touch 40 of 40|asks 0 of 40, MORE THAN ONCE on 40|announced 40 of 40|starts 0 of 40, MORE THAN ONCE on 40|stands 40 of 40
+check 7|sheets and alerts|none
+check 8|the method against the probe|72 taps|announced 0.25 (0.22 to 0.48)|stands 1.06 (0.36 to 1.78)|0 beyond 2 and 3 ms|0 not laid|it holds
+spoiled|112 of 112 taps
+lines|896 of the log's lines written
+outcome|touch to starts|fix|the box none|contacts none|NOT SETTLED: 0 and 0 taps left, of at least 9
+outcome|touch to starts|fix|fix-1 by itself|the box none|contacts none
+outcome|touch to starts|fix|fix-4 by itself|the box none|contacts none
+outcome|touch to starts|today|the box none|contacts none|NOT SETTLED: 0 and 0 taps left, of at least 9
+outcome|touch to starts|today|today-2 by itself|the box none|contacts none
+outcome|touch to starts|today|today-3 by itself|the box none|contacts none
+outcome|touch to stands|fix|the box none|contacts none|NOT SETTLED: 0 and 0 taps left, of at least 9
+outcome|touch to stands|fix|fix-1 by itself|the box none|contacts none
+outcome|touch to stands|fix|fix-4 by itself|the box none|contacts none
+outcome|touch to stands|today|the box none|contacts none|NOT SETTLED: 0 and 0 taps left, of at least 9
+outcome|touch to stands|today|today-2 by itself|the box none|contacts none
+outcome|touch to stands|today|today-3 by itself|the box none|contacts none
+outcome|the box on the fix less the box on today's tree|not told: no counted tap of it on one of them
+
+## 5. The reader's clip road, once on each of four recordings of our app alone, with the timed turn's log copy
+== tap.mp4 | today's tree | 71.868333 s | from 2026-12-24 04:35:08 to 2026-12-24 04:36:25
+clip|704 pictures, 5 moves of the foot, 4 starts in the log
+clip|tied on by 4 of 4 starts, which lie -13 to +6 ms from a move of the foot
+clip|04:35:45.480|VariorumMobile|half its way at 497 ms from the touch, 53 after the log's start
+clip|04:36:08.799|VariorumMobile|half its way at 241 ms from the touch, 61 after the log's start
+clip|half its way after the log's start|VariorumMobile|2 rises|57.2 (53.3 to 61.1)
+== caret-old.mp4 | today's tree | 86.021667 s | from 2026-12-24 23:04:36 to 2026-12-24 23:06:08
+clip|1301 pictures, 11 moves of the foot, 10 starts in the log
+clip|tied on by 10 of 10 starts, which lie -14 to +9 ms from a move of the foot
+clip|23:05:08.408|VariorumMobile|half its way at 420 ms from the touch, 52 after the log's start
+clip|23:05:26.911|VariorumMobile|half its way at 286 ms from the touch, 64 after the log's start
+clip|23:05:36.515|VariorumMobile|half its way at 229 ms from the touch, 61 after the log's start
+clip|23:05:44.681|VariorumMobile|half its way at 243 ms from the touch, 61 after the log's start
+clip|23:05:54.188|VariorumMobile|half its way at 276 ms from the touch, 62 after the log's start
+clip|half its way after the log's start|VariorumMobile|5 rises|61.4 (51.8 to 64.0)
+== rise-after.mp4 | fix's tree | 68.828333 s | from 2026-12-24 21:24:50 to 2026-12-24 21:26:04
+clip|688 pictures, 5 moves of the foot, 4 starts in the log
+clip|tied on by 4 of 4 starts, which lie -13 to +4 ms from a move of the foot
+clip|21:25:25.902|VariorumMobile|half its way at 485 ms from the touch, 55 after the log's start
+clip|21:25:47.301|VariorumMobile|half its way at 294 ms from the touch, 65 after the log's start
+clip|half its way after the log's start|VariorumMobile|2 rises|59.9 (54.9 to 64.8)
+== caret-new.mp4 | fix's tree | 86.508333 s | from 2026-12-24 23:08:57 to 2026-12-24 23:10:29
+clip|1351 pictures, 11 moves of the foot, 10 starts in the log
+clip|tied on by 10 of 10 starts, which lie -18 to +4 ms from a move of the foot
+clip|23:09:29.475|VariorumMobile|half its way at 439 ms from the touch, 50 after the log's start
+clip|23:09:48.104|VariorumMobile|half its way at 257 ms from the touch, 56 after the log's start
+clip|23:09:57.665|VariorumMobile|half its way at 244 ms from the touch, 56 after the log's start
+clip|23:10:05.751|VariorumMobile|half its way at 243 ms from the touch, 56 after the log's start
+clip|23:10:15.277|VariorumMobile|half its way at 226 ms from the touch, 57 after the log's start
+clip|half its way after the log's start|VariorumMobile|5 rises|55.7 (50.1 to 57.3)
+
+## 6. Two taps of the untimed turn as the log has them (the box, then Contacts): ms from the first line, name, type, the signpost's id
+VariorumMobile|0.00|reload|begin|17216892719917625070
+VariorumMobile|0.92|appBringup|begin|5048683170104492032
+VariorumMobile|17.56|reload|end|17216892719917625070
+VariorumMobile|18.29|appAutocorrect|begin|5048683170232307867
+VariorumMobile|21.29|appAutocorrect|end|5048683170232307867
+VariorumMobile|21.29|appBringup|end|5048683170104492032
+VariorumMobile|30.10|appAutocorrect|begin|5048683174246643119
+VariorumMobile|32.18|setInputViews|begin|5048683174940148864
+VariorumMobile|40.04|animationPreparing|begin|5048683174465852672
+VariorumMobile|69.74|animationAnimating|begin|5048683170597267360
+VariorumMobile|92.96|animationAnimating|end|5048683170597267360
+VariorumMobile|92.96|animationPreparing|end|5048683174465852672
+VariorumMobile|93.34|animationPreparing|begin|5048683174464312320
+VariorumMobile|96.34|animationAnimating|begin|5048683170595380304
+VariorumMobile|96.51|notificationWill.show|begin|5048683174464312320
+VariorumMobile|96.79|notificationWill.show|end|5048683174464312320
+VariorumMobile|96.79|animationAnimating|end|5048683170595380304
+VariorumMobile|96.79|animationPreparing|end|5048683174464312320
+VariorumMobile|96.79|setInputViews|end|5048683174940148864
+VariorumMobile|97.60|appAutocorrect|end|5048683174246643119
+VariorumMobile|134.43|animationStarted|begin|5048683170595380304
+VariorumMobile|134.43|animationStarted|end|5048683170595380304
+VariorumMobile|134.44|animationStarted|begin|5048683170597267360
+VariorumMobile|134.44|animationStarted|end|5048683170597267360
+VariorumMobile|536.88|animationDone|begin|5048683170595380304
+VariorumMobile|537.34|notificationDid.show|begin|5048683174464312320
+VariorumMobile|538.98|notificationDid.show|end|5048683174464312320
+VariorumMobile|539.04|animationDone|end|5048683170595380304
+VariorumMobile|540.02|animationDone|begin|5048683170597267360
+VariorumMobile|545.05|animationDone|end|5048683170597267360
+Contacts|0.00|reload|begin|17216892719917625070
+Contacts|1.04|reload|end|17216892719917625070
+Contacts|3.81|reload|begin|17216892719917625070
+Contacts|5.10|appBringup|begin|12224474716340436992
+Contacts|17.93|setInputViews|begin|12224474720989442624
+Contacts|25.12|animationPreparing|begin|12224474720738843648
+Contacts|53.38|animationAnimating|begin|12224474716669932016
+Contacts|70.18|animationAnimating|end|12224474716669932016
+Contacts|70.18|animationPreparing|end|12224474720738843648
+Contacts|70.45|animationPreparing|begin|12224474720737705984
+Contacts|72.88|animationAnimating|begin|12224474716541865360
+Contacts|73.02|notificationWill.show|begin|12224474720737705984
+Contacts|73.68|notificationWill.show|end|12224474720737705984
+Contacts|73.68|animationAnimating|end|12224474716541865360
+Contacts|73.68|animationPreparing|end|12224474720737705984
+Contacts|73.68|setInputViews|end|12224474720989442624
+Contacts|73.70|reload|end|17216892719917625070
+Contacts|74.46|appBringup|end|12224474716340436992
+Contacts|106.08|animationStarted|begin|12224474716541865360
+Contacts|106.08|animationStarted|end|12224474716541865360
+Contacts|106.08|animationStarted|begin|12224474716669932016
+Contacts|106.08|animationStarted|end|12224474716669932016
+Contacts|479.10|animationDone|begin|12224474716541865360
+Contacts|479.35|notificationDid.show|begin|12224474720737705984
+Contacts|481.43|notificationDid.show|end|12224474720737705984
+Contacts|481.48|animationDone|end|12224474716541865360
+Contacts|482.52|animationDone|begin|12224474716669932016
+Contacts|486.15|animationDone|end|12224474716669932016
