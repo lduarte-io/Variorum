@@ -27,6 +27,7 @@
 //  `.draggable(item.postID)` and the Bookcase's book row took
 //  `.onDrop(of: [.plainText])`: `everyDragHandsADeclaredToken`,
 //  `everyTargetThatTakesTextIsNamed`, `aBooksRowTakesANotesTokenThroughItsOneHandler`,
+//  `aNotesRowSaysItsNoteWheneverItIsDragged` (the payload's closure said it),
 //  `aNotesRowDroppedInANotesTextLeavesItsWordsAlone` (the id stood in the
 //  text) and `aNotesRowDroppedOnAnImportDoorMintsNothing` (a note, and a
 //  snippet, whose whole text was the id). `noTokenIsText` and
@@ -139,10 +140,10 @@ struct DragPayloadTests {
 
     private static let sources: [Source] = [
         // A note's rows.
-        Source(file: "LibraryCatalogView.swift", hands: "NoteDragToken.began(hit.id)",
-               typedBy: ("NoteDragToken.swift", "static func began(_ noteID: String) -> NoteDragToken")),
-        Source(file: "PoolPostsView.swift", hands: "NoteDragToken.began(item.postID)",
-               typedBy: ("NoteDragToken.swift", "static func began(_ noteID: String) -> NoteDragToken")),
+        Source(file: "LibraryCatalogView.swift", hands: "NoteDragToken(noteID: hit.id)",
+               typedBy: ("NoteDragToken.swift", "struct NoteDragToken: Codable, Transferable")),
+        Source(file: "PoolPostsView.swift", hands: "NoteDragToken(noteID: item.postID)",
+               typedBy: ("NoteDragToken.swift", "struct NoteDragToken: Codable, Transferable")),
         // The chip source, and what its three callers hand it.
         Source(file: "DragChipCanvas.swift", hands: "payload()",
                typedBy: ("DragChipCanvas.swift", "struct ChipDragSource<Payload: Transferable, Chip: View>")),
@@ -334,6 +335,25 @@ struct DragPayloadTests {
         let site = try #require(try sites(#"\bdraggable\s*\("#).first { $0.file == row.rawValue },
                                 "\(row.testDescription) is a drag source")
         return site.argument.hasPrefix("NoteDragToken") ? NoteDragToken(noteID: noteID) : noteID
+    }
+
+    /// **RED ON OLD** (the note was said by the closure that makes the payload,
+    /// which SwiftUI does not run again for a row's next drag: the board went on
+    /// judging by what it had heard before). Each row says its own note through
+    /// its drag's SESSION, and nothing else says one. That the session speaks at
+    /// every drag was measured on a driven screen
+    /// (`notes/plans/vx-1361/walk-2-note-row-light.md`), and is not shown here.
+    @Test func aNotesRowSaysItsNoteWheneverItIsDragged() throws {
+        for (row, id) in [(NoteRow.library, "hit.id"), (.pool, "item.postID")] {
+            let site = try #require(try Self.sites(#"\bdraggable\s*\("#).first { $0.file == row.rawValue })
+            #expect(site.after.hasPrefix(".saysNoteInFlight(\(id))"),
+                    "\(row.testDescription)'s drag is followed by `\(site.after.prefix(60))`")
+        }
+        let words = try Self.sites(#"\bonDragSessionUpdated\s*\{"#).filter { $0.file == "NoteDragToken.swift" }
+        #expect(words.count == 1 && words.first?.argument.contains("case .initial, .active: NoteDragToken.announce(noteID)") == true,
+                "the session's words say the note: \(words.map(\.argument))")
+        let said = try Self.sites(#"\bannounce\s*\("#).filter { $0.argument == "noteID" }
+        #expect(said.count == 1, "and nothing else says one (\(said.map(\.place)))")
     }
 
     /// The pasteboard a drag of `payload` offers: its own exported types.

@@ -18,8 +18,9 @@
 //  (`SwiftUIDropDrive`, which says what that does not show) and read as drawn
 //  (`DropPicture`): a light counts at 3 to 1 over what it replaces.
 //
-//  RED ON OLD: every test here but the three guards,
-//  `aNoteOverARowThatWouldOnlyRefuseIsDark`, `whatTheRuleReadsOfAHeldNote` and
+//  RED ON OLD: every test here but the four guards,
+//  `aNoteOverARowThatWouldOnlyRefuseIsDark`, `whatTheRuleReadsOfAHeldNote`,
+//  `theNoteSaidLastIsTheOneJudged` and
 //  `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard`.
 //
 
@@ -106,6 +107,13 @@ private struct Board {
         let type = try #require(T.exportedContentTypes().first)
         let data = try await token.exported(as: type)
         return SwiftUIDropDrive.board("bookcase") { $0.setData(data, forType: .init(type.identifier)) }
+    }
+
+    /// A note's row lifted: its drag says which note it carries, and fills a
+    /// pasteboard with its token.
+    static func lift(_ noteID: String) async throws -> NSPasteboard {
+        NoteDragToken.announce(noteID)
+        return try await pasteboard(NoteDragToken(noteID: noteID))
     }
 }
 
@@ -332,6 +340,9 @@ struct BookcaseDropLightTests {
     /// The books a note is held over, by what a drop there does.
     private struct Notes {
         var note: Container!
+        /// Another note, in "e full" alone.
+        var other: Container!
+        var garden: Tag!
         var lit: [Reading] = []
         var dark: [Reading] = []
     }
@@ -339,9 +350,11 @@ struct BookcaseDropLightTests {
     private static func dress(_ ops: Operations) throws -> Notes {
         var world = Notes()
         let garden = try ops.createTag(name: "garden")
+        world.garden = garden
         let gone = try ops.createTag(name: "gone")
         world.note = try ops.createPost(title: "floating")
         let other = try ops.createPost(title: "another")
+        world.other = other
         let home = try ops.createReading(name: "b holds it", kind: .book)
         _ = try ops.addPostToReading(world.note.id, to: home.id)
         let owned = try ops.createReading(name: "c owned", kind: .book)
@@ -369,7 +382,7 @@ struct BookcaseDropLightTests {
     @Test func aNoteHeldOverABooksRowLightsWhereItWouldAct() async throws {
         var world = Notes()
         try await withBoard { world = try Self.dress($0) } _: { board in
-            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            let pasteboard = try await Board.lift(world.note.id)
             defer { pasteboard.releaseGlobally() }
             for book in world.lit {
                 let row = try board.row(book)
@@ -389,7 +402,7 @@ struct BookcaseDropLightTests {
     @Test func aNoteOverARowThatWouldOnlyRefuseIsDark() async throws {
         var world = Notes()
         try await withBoard { world = try Self.dress($0) } _: { board in
-            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            let pasteboard = try await Board.lift(world.note.id)
             defer { pasteboard.releaseGlobally() }
             for book in world.dark {
                 let row = try board.row(book)
@@ -470,7 +483,7 @@ struct BookcaseDropLightTests {
             let lit = Set(board.model.books.filter { NoteRowDropRule.lights($0, boardWing: "", note: standing) }.map(\.reading.id))
 
             let hidden = try #require(asked.first)
-            let pasteboard = try await Board.pasteboard(NoteDragToken.began(id))
+            let pasteboard = try await Board.lift(id)
             defer { pasteboard.releaseGlobally() }
             let row = try board.row(hidden)
             let dark = try await held(
@@ -491,7 +504,7 @@ struct BookcaseDropLightTests {
     @Test func aNoteThatJoinsABookIsSaid() async throws {
         var world = Notes()
         try await withBoard { world = try Self.dress($0) } _: { board in
-            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            let pasteboard = try await Board.lift(world.note.id)
             defer { pasteboard.releaseGlobally() }
             let target = try board.target(of: world.lit[0])
             let info = board.info(pasteboard, over: target)
@@ -506,6 +519,88 @@ struct BookcaseDropLightTests {
             _ = await SwiftUIDropDrive.wait(upTo: 2) { board.session.status.spoken != nil }
             #expect(board.session.status.quietLine?.text == "Added to \u{201C}a plain\u{201D}.")
             #expect(board.session.status.quietLine?.kind == .receipt)
+        }
+    }
+
+    // MARK: The same row, dragged again
+
+    /// Whether `book`'s row lights under the note `pasteboard` carries. The
+    /// dark row still takes the drop.
+    private func lights(_ book: Reading, under pasteboard: NSPasteboard, on board: Board) async throws -> Bool {
+        let row = try board.row(book)
+        let light = try await held(
+            pasteboard, over: try board.target(of: book), on: board, in: row.insetBy(dx: -12, dy: -1),
+            contrast: Self.atAll, wait: true)
+        #expect(light.operation == .copy, "\(book.name) takes the drop, lit or dark")
+        return !light.changed.isEmpty
+    }
+
+    /// **RED ON OLD** (the note's facts were read once, as its row's payload was
+    /// first made, and SwiftUI keeps that payload for the row's next drag: the
+    /// row lit for the book its own first drop had put the note in). Nothing is
+    /// said between the two drags, so what is asked is the board's own reading.
+    @Test func aBookTheNoteWasJustDroppedInIsDarkForItsNextDrag() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let plain = world.lit[0]
+            let pasteboard = try await Board.lift(world.note.id)
+            defer { pasteboard.releaseGlobally() }
+            #expect(try await lights(plain, under: pasteboard, on: board), "\(plain.name) does not hold the note: lit")
+
+            let target = try board.target(of: plain)
+            let info = board.info(pasteboard, over: target)
+            _ = await SwiftUIDropDrive.hold(info, over: target)
+            #expect(await SwiftUIDropDrive.drop(info, on: target))
+            let joined = await SwiftUIDropDrive.wait(upTo: 3) {
+                board.model.books.first { $0.reading.id == plain.id }?.postCount == 1
+            }
+            try #require(joined, "the note joined the book, and the row counts it")
+            await SwiftUIDropDrive.turn(0.4)
+
+            #expect(try await !lights(plain, under: pasteboard, on: board), "\(plain.name) holds the note now: dark")
+        }
+    }
+
+    /// **RED ON OLD** (the same reading, made before the change). Between two
+    /// drags of one row the note is taken out of a book, and tagged so that a
+    /// gathering shows it, by doors that are not the board's: the book lights
+    /// again, and the gathering is dark.
+    @Test func aNoteChangedElsewhereIsJudgedByWhatItIsNow() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let home = try #require(world.dark.first { $0.name == "b holds it" })
+            let collects = try #require(world.lit.first { $0.name == "f collects" })
+            let pasteboard = try await Board.lift(world.note.id)
+            defer { pasteboard.releaseGlobally() }
+            #expect(try await !lights(home, under: pasteboard, on: board), "\(home.name) holds the note: dark")
+            #expect(try await lights(collects, under: pasteboard, on: board), "\(collects.name) would tag it: lit")
+
+            try board.session.operations.removePostFromReading(world.note.id, from: home.id)
+            try board.session.operations.applyTag(world.garden.id, toPost: world.note.id)
+            _ = await SwiftUIDropDrive.wait(upTo: 3) {
+                board.model.books.first { $0.reading.id == home.id }?.postCount == 0
+            }
+            await SwiftUIDropDrive.turn(0.4)
+
+            #expect(try await lights(home, under: pasteboard, on: board), "\(home.name) no longer holds it: lit")
+            #expect(try await !lights(collects, under: pasteboard, on: board), "\(collects.name) shows it already: dark")
+        }
+    }
+
+    /// The guard: one note's drag, another's, then the first one's again. Each
+    /// is judged by its own facts. That a real drag says its note every time
+    /// is `DragPayloadTests.aNotesRowSaysItsNoteWheneverItIsDragged`'s to read
+    /// and a walk's to show.
+    @Test func theNoteSaidLastIsTheOneJudged() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let home = try #require(world.dark.first { $0.name == "b holds it" })
+            for (note, lit) in [(world.note!, false), (world.other!, true), (world.note!, false)] {
+                let pasteboard = try await Board.lift(note.id)
+                defer { pasteboard.releaseGlobally() }
+                #expect(try await lights(home, under: pasteboard, on: board) == lit,
+                        "\(note.title ?? "") over \(home.name): \(lit ? "lit" : "dark")")
+            }
         }
     }
 
