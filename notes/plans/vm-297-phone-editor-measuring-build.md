@@ -7996,6 +7996,15 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 
 - 2026-12-26 08:15 — **the pins are WRITTEN, on today's code, and not compiled:** six tests in `MeasuringRecorderTests`, five that are to be red (`aKeyOverMarkedTextIsAskedForThoughTheMarkedTextGoesFirst`, `twoWordsAskedForAtOnceAreEachAPart`, `theSpaceBeforeTheWordsAskedForIsBeyondTheQuestion`, `theLetterBackspaceTakesOverMarkedTextIsBeyondTheQuestion`, `theClosingLineTellsTheTwoStartingPointsApart`) and their control (`aDeletionElsewhereIsAboutAnotherChange`). No line of the app is changed. That they are red is PENDING. Next: a word for the first build.
 
+### D-117 — the pins of round 1's mends READ and accepted; one word more, and the builder's questions (the orchestrator, 2026-12-26 08:16, at `b1fe893e7`)
+
+**Read:** the diff of the tests whole. Written, not compiled, not run. Each of the five holds the shape of its recording before its own assertion, and each is red by the code R-B199 names; the control lies outside the stretch. **Accepted.**
+
+- **R-B205 — one kind more, at the wish of the sitting's owner:** a change that no question explains and whose new text is exactly the marked range at its final report reads **NOT ASKED FOR: marked text put in**. It stands in the place of the last two wordings only, where the four kinds before them do not hold; a standing question goes on standing. *Why:* grey letters come after nearly every word, and a plain NOT ASKED FOR is to mean what neither a question nor the grey letters explain. It gets a pin of its own, red on today's code, before the first build. If the hosted call or a recording has the marked range not yet standing at the final report, that is a stop.
+- **R-B206 — the builder's three questions.** The file's format goes from 7 to 8, the instrument's number stays 5. A pass that touches the stretch and is about another change: as proposed, the stretch keeps its start and grows or shrinks, an insertion exactly at its start leaves it there, and such a pass never spends the question. A replacement of the same length done letter by letter: the rule stays as written, with a line in the table that says what comes of it; no recording has one. Clearing the standing question as the next one is ASKED is right, and so is taking the session's name out of `MeasuringRecorderTests.swift` too.
+- **From the sitting's owner, a count of its own from the ranges of every typed run of 2026-12-26:** of 30 deletes of whole words in the three held Backspaces, 27 took the named range and the one space before it and 3 exactly what was named; every letter typed was asked for; what came or went unnamed was the grey letters, those spaces, one space after `A` at the leaving of `1f · 2`, and in `1a · 3` the letter `r`. No paragraph's break among them. *The builder's model of the rules over the same recordings,* 611 changes: 465 asked as today, 11 more asked, 30 parts, 28 one character beyond, 22 the marked text taken out, 55 not asked for, none about another change. 27 and the `r` are its 28.
+- **Next:** that pin, then the first build, the pins on today's code, its product kept under a name of its own in the evidence folder; then the mends and the second build; READY.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8228,3 +8237,4 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 07:54 — D-115: an eleventh orchestrator holds the seat; round 1 of the review ladder begins, over `6408d89d6..69390ef37`.
 - 2026-12-26 08:04 — round 1's findings are entered word for word under D-115: no BLOCKER, 1 MAJOR, 5 MINOR, 1 NIT. Next: a written disposition for each.
 - 2026-12-26 08:07 — D-116: round 1 is ruled on: all seven findings confirmed, two mends narrowed (R-B199 to R-B204); finding 6 is mended with the entry. Next: one builder for the others, pins first.
+- 2026-12-26 08:16 — D-117: the pins are read and accepted; the marked text put in gets words of its own (R-B205); the builder's questions are answered (R-B206). Next: the first build, then the mends.
