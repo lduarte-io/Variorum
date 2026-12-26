@@ -942,9 +942,13 @@ final class MeasuringRecorder {
     /// Whether the button stands on this note's page.
     var hasTheButton: Bool { arming == .armed(.smallChange) && !hasEnded }
 
-    /// The button was pressed. The text view's own replace call asks the editor nothing and moves the caret as it does for
-    /// anyone, and the change is the page's, no write of the editor's own: the record tells it as it tells any other. The
-    /// call stands outside `counted`: the work it sets off is the editor's, and each hook on the way counts itself.
+    /// The button was pressed. The text view's own replace call asks the editor nothing, and the change is the page's, no
+    /// write of the editor's own: the record tells it as it tells any other. That call takes the caret to the end of what it
+    /// put in. After a change above the caret the next letters would land there, so the caret is put back, once and in this
+    /// same turn; after the change at the caret it is left alone, since setting a caret can make the keyboard read its
+    /// surroundings again. It is set after the line that has UIKit's own place, so that what each of the two moves sets off
+    /// stands on its own side of that line. Both calls stand outside `counted`: the work they set off is the editor's, and
+    /// each hook on the way counts itself.
     func changePressed() {
         guard hasTheButton, let textView else { return }
         let caret = textView.selectedRange
@@ -959,7 +963,11 @@ final class MeasuringRecorder {
             changeIsMade = true
             append(.smallChange(.isToBeMade(which, range, old: old, new: new, caret: caret)))
             textView.replace(place, withText: new)
-            append(.smallChange(.isMade(caret: textView.selectedRange, pageHoldsTheKeyboard: textView.isFirstResponder)))
+            let found = textView.selectedRange
+            append(.smallChange(.isMade(which, caret: found, pageHoldsTheKeyboard: textView.isFirstResponder)))
+            guard let held = which.selection(caret, onceChanged: range, reads: new) else { return }
+            if found != held, held.upperBound <= storage.length { textView.selectedRange = held }
+            append(.smallChange(.caretIsPutBack(to: held, found: found, caret: textView.selectedRange)))
         }
     }
 

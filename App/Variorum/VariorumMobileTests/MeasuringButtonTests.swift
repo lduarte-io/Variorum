@@ -8,7 +8,7 @@
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, D-78's piece 8).
 //
 //  Where UIKit leaves the caret after its replace call is a reading and not a rule, so the
-//  tests print it and hold the record's line against the page.
+//  tests print it from the record's line. Where the probe puts it back to is a rule.
 //
 
 import Foundation
@@ -20,8 +20,10 @@ import VariorumCore
 
 /// The words of the lines of one kind, by the name after the time.
 @MainActor
-private func toldOf(_ name: String, in own: MeasuringTestRecord) -> [String] {
-    own.lines.compactMap { line in
+private func toldOf(_ name: String, in own: MeasuringTestRecord) -> [String] { toldOf(name, in: own.lines[...]) }
+
+private nonisolated func toldOf(_ name: String, in lines: ArraySlice<String>) -> [String] {
+    lines.compactMap { line in
         let cells = line.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
         guard cells.count == 3, Double(cells[0]) != nil, cells[1] == name else { return nil }
         return cells[2].trimmingCharacters(in: .whitespaces)
@@ -56,15 +58,17 @@ private func withAChangeableNote(
 @Suite("VM-297 — the first probe's one change", .serialized)
 struct MeasuringButtonTests {
     /// The caret stands at the second block's end, as in the sitting. The page keeps the keyboard, the change is asked for by
-    /// nobody and is no write of the editor's, no key is counted, the next key lands at the caret, and the library has it.
+    /// nobody and is no write of the editor's, and no key is counted. After a change above it the caret stands where it
+    /// stood in the words, after the one at the caret where UIKit left it; the next key lands there, and the library has it.
     @Test(arguments: [MeasuringSmallChange.sameLengthAbove, .longerAbove, .atTheCaret])
     func eachChange(_ change: MeasuringSmallChange) async throws {
         let word = NSRange(location: 6, length: 5)
-        let (range, new) = switch change {
-        case .sameLengthAbove: (word, "First")
-        case .longerAbove: (word, "very first")
-        case .atTheCaret: (NSRange(location: 41, length: 0), "now ")
+        let (range, new, place) = switch change {
+        case .sameLengthAbove: (word, "First", 41)
+        case .longerAbove: (word, "very first", 46)
+        case .atTheCaret: (NSRange(location: 41, length: 0), "now ", 45)
         }
+        let isPutBack = change != .atTheCaret
         try await withAChangeableNote(change) { session, db, own, postID in
             let opening = try await Opening(session, postID: postID)
             let textView = opening.textView
@@ -82,13 +86,31 @@ struct MeasuringButtonTests {
             let after = before.replacingCharacters(in: range, with: new)
             #expect(opening.page == after)
             #expect(textView.isFirstResponder, "the page keeps the keyboard")
-            let caret = textView.selectedRange
-            print("button: \(change.rawValue), the caret (41,0) and then \(caret)")
-            #expect(toldOf("probe", in: own) == [
+            let caret = textView.selectedRange, now = MeasuringWords.told(caret)
+            #expect(caret == NSRange(location: place, length: 0))
+
+            let made = "1, the button · the change is made · the caret ", asUIKitLeftIt = ", as UIKit left it"
+            let said = toldOf("probe", in: own)
+            let uikits = said.dropFirst().first.flatMap { line in
+                line.hasPrefix(made) ? line.dropFirst(made.count).components(separatedBy: asUIKitLeftIt).first : nil
+            } ?? "not told"
+            print("button: \(change.rawValue), the caret (41,0) and then \(uikits), \(isPutBack ? "put back to" : "left at") \(now)")
+            #expect((uikits != now) == isPutBack, "the record has UIKit's own place, and not the one the probe sets")
+            var expected = [
                 "1, the button · pressed, to change \(old.debugDescription) to \(new.debugDescription) at "
                     + "\(MeasuringWords.told(range)), \(change.rawValue) · the caret (41,0)",
-                "1, the button · the change is made · the caret \(MeasuringWords.told(caret)) · the page holds the keyboard",
-            ])
+                "\(made)\(uikits)\(asUIKitLeftIt) · the page holds the keyboard\(isPutBack ? "" : " · no caret is set")",
+            ]
+            if isPutBack { expected.append("1, the button · the caret is put back to where it was in the words · the caret \(now)") }
+            #expect(said == expected)
+            if isPutBack {
+                let lines = own.lines
+                let first = try #require(lines.firstIndex { $0.contains(made) })
+                let second = try #require(lines.firstIndex { $0.contains(" · the caret is put back ") })
+                try #require(first < second)
+                let between = toldOf("selection", in: lines[first..<second])
+                #expect(!between.isEmpty && between.allSatisfy { $0.hasPrefix(now + " · ") }, "the probe's own move: \(between)")
+            }
             #expect(toldOf("asked", in: own).isEmpty && recorder.keyboardAsked == nil, "no key")
             #expect(toldOf("app", in: own) == written, "the press sets off no write of the editor's own")
             let changes = toldOf("change", in: own)
@@ -166,7 +188,7 @@ struct MeasuringButtonTests {
             #expect(screen.activate("Change"))
             #expect(textView.textStorage.string == page.replacingOccurrences(of: "Alpha first", with: "Alpha First"))
             #expect(textView.isFirstResponder == held)
-            #expect(toldOf("probe", in: own).count == 2)
+            #expect(toldOf("probe", in: own).count == 3)
 
             model.measuring?.end(why: "a test's")
             await settle(screen) { screen.element(labeled: "Change") == nil }
@@ -233,6 +255,26 @@ struct MeasuringButtonRuleTests {
             == .edit(.longerAbove, NSRange(location: 21, length: 5), old: "first", new: "very first"))
         #expect(MeasuringSmallChange.atTheCaret.find(in: page, firstBlock: nil, caret: caret)
             == .edit(.atTheCaret, caret, old: "", new: "now "))
+    }
+
+    /// An end at or before the word's start stays, one at or after its end moves by what the change adds or takes, and one
+    /// inside goes to the end of the new word.
+    @Test func whereTheCaretIsPutBackTo() {
+        func after(_ held: (Int, Int), _ new: String, _ change: MeasuringSmallChange = .longerAbove) -> NSRange? {
+            change.selection(NSRange(location: held.0, length: held.1), onceChanged: NSRange(location: 6, length: 5), reads: new)
+        }
+        let places: [(held: (Int, Int), new: String, place: (Int, Int))] = [
+            ((41, 0), "First", (41, 0)), ((41, 0), "very first", (46, 0)), ((41, 0), "one", (39, 0)),
+            ((3, 0), "very first", (3, 0)), ((6, 0), "very first", (6, 0)), ((11, 0), "very first", (16, 0)),
+            ((8, 0), "very first", (16, 0)), ((8, 0), "First", (11, 0)), ((7, 3), "very first", (16, 0)),
+            ((0, 6), "very first", (0, 6)), ((11, 4), "very first", (16, 4)), ((3, 10), "very first", (3, 15)),
+            ((3, 6), "very first", (3, 13)), ((9, 10), "very first", (16, 8)), ((6, 5), "very first", (6, 10)),
+        ]
+        for (held, new, place) in places {
+            #expect(after(held, new) == NSRange(location: place.0, length: place.1), "\(held), to \(new)")
+        }
+        #expect(after((41, 0), "First", .sameLengthAbove) == NSRange(location: 41, length: 0))
+        #expect(after((41, 0), "now ", .atTheCaret) == nil, "no caret is set there")
     }
 
     /// Every note the sitting makes for it has a change it can make.

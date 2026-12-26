@@ -8,8 +8,8 @@
 //  is compiled into the measuring build only (`MEASURING_BUILD`, the phone target's Debug
 //  configuration on the measuring branch).
 //
-//  The recorder makes the change (`MeasuringRecorder.changePressed`), since it knows the
-//  note's change, its page and whether the visit has made it.
+//  The recorder makes the change and puts the caret back (`MeasuringRecorder.changePressed`),
+//  since it knows the note's change, its page and whether the visit has made it.
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P3's row 1e and P11.)
 //
 
@@ -45,12 +45,30 @@ nonisolated extension MeasuringSmallChange {
         }
         return .edit(self, at, old: Self.word, new: new)
     }
+
+    /// Where what was selected as the button was pressed stands in the words once `changed` reads `new`. An end inside the
+    /// changed word goes to the end of the new one, since the letters it stood between are gone. nil for the change at the
+    /// caret: no caret is set after it.
+    func selection(_ held: NSRange, onceChanged changed: NSRange, reads new: String) -> NSRange? {
+        guard self != .atTheCaret else { return nil }
+        let length = (new as NSString).length
+        func moved(_ end: Int) -> Int {
+            if end <= changed.location { return end }
+            return end < changed.upperBound ? changed.location + length : end + length - changed.length
+        }
+        let start = moved(held.location)
+        return NSRange(location: start, length: moved(held.upperBound) - start)
+    }
 }
 
-/// What the record says of the button: before the change, after it, and where a press makes none.
+/// What the record says of the button: before the change, after it, once the caret is put back, and where a press makes
+/// no change.
 nonisolated enum MeasuringChangeSaid: Equatable, Sendable {
     case isToBeMade(MeasuringSmallChange, NSRange, old: String, new: String, caret: NSRange)
-    case isMade(caret: NSRange, pageHoldsTheKeyboard: Bool)
+    /// `caret`: as UIKit's own call left it.
+    case isMade(MeasuringSmallChange, caret: NSRange, pageHoldsTheKeyboard: Bool)
+    /// `to`: where it has to stand. `found`: as UIKit's own call left it. `caret`: as the text view answers in the end.
+    case caretIsPutBack(to: NSRange, found: NSRange, caret: NSRange)
     case nothing(why: String, caret: NSRange)
 
     var words: String {
@@ -58,8 +76,13 @@ nonisolated enum MeasuringChangeSaid: Equatable, Sendable {
         case .isToBeMade(let which, let range, let old, let new, let caret):
             "1, the button · pressed, to change \(old.debugDescription) to \(new.debugDescription) at "
                 + "\(MeasuringWords.told(range)), \(which.rawValue) · the caret \(MeasuringWords.told(caret))"
-        case .isMade(let caret, let holds):
-            "1, the button · the change is made · the caret \(MeasuringWords.told(caret)) · \(MeasuringWords.pageHolds(holds))"
+        case .isMade(let which, let caret, let holds):
+            "1, the button · the change is made · the caret \(MeasuringWords.told(caret)), as UIKit left it · "
+                + MeasuringWords.pageHolds(holds) + (which == .atTheCaret ? " · no caret is set" : "")
+        case .caretIsPutBack(let place, let found, let caret):
+            "1, the button · " + (caret != place ? "THE CARET COULD NOT BE PUT BACK to \(MeasuringWords.told(place))"
+                : found == place ? "the caret stands where it was in the words already, and is not set"
+                : "the caret is put back to where it was in the words") + " · the caret \(MeasuringWords.told(caret))"
         case .nothing(let why, let caret):
             "1, the button · pressed, and NOTHING IS CHANGED: \(why) · the caret \(MeasuringWords.told(caret))"
         }
