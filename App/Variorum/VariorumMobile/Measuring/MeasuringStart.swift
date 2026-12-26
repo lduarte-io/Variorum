@@ -50,6 +50,7 @@ enum MeasuringStart {
         MeasuringFence.checkItself()
         MeasuringMark.putUp()
         MeasuringRecord.shared.watchTheAppLeave()
+        MeasuringRecord.shared.readTheTable()
         let storeURL: URL
         do {
             storeURL = try AppDatabase.defaultStoreURL(variant: .dev)

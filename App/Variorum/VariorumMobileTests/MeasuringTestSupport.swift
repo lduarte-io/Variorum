@@ -3,9 +3,11 @@
 //  VariorumMobileTests
 //
 //  VM-297 — what the measuring build's suites share: the keyboard's road, the
-//  posture a phone types in, and a record of a suite's own.
+//  posture a phone types in, a record of a suite's own, and that record beside a
+//  library on the disk.
 //
 
+import Dependencies
 import Foundation
 import Testing
 import UIKit
@@ -94,4 +96,61 @@ struct MeasuringTestRecord {
 
 extension MeasuringSeededNote {
     static let forATest = MeasuringSeededNote(row: "a test", marker: "ochre")
+}
+
+// MARK: - A library, a record and a table of a test's own
+
+/// A library on the disk with a pool, as the app has one, and beside it a record with its own stored switches, its own
+/// file and its own table.
+@MainActor
+struct MeasuringWorld {
+    let session: AppSession
+    let database: AppDatabase
+    let own: MeasuringTestRecord
+
+    /// What a launch finds: another record over the same switches and the same files, its table read as the app's start
+    /// reads it.
+    func relaunched() throws -> MeasuringRecord {
+        let record = MeasuringRecord(
+            defaults: try #require(UserDefaults(suiteName: own.suite)),
+            file: MeasuringRecordFile(url: own.record.file.url))
+        record.readTheTable()
+        return record
+    }
+
+    var tableURL: URL { own.folder.appendingPathComponent("seeded-notes.json") }
+}
+
+/// Runs `body` in a world of its own, its record bound for the task; all of it is gone afterwards.
+@MainActor
+func withAMeasuringWorld<T>(_ body: @MainActor (MeasuringWorld) async throws -> T) async throws -> T {
+    MobileEditorStyle.adopt(Queries.ThemeSettings())
+    let own = try MeasuringTestRecord(on: false)
+    defer { own.discard() }
+    let folder = own.folder.appendingPathComponent("library", isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let database = try AppDatabase.onDisk(url: folder.appendingPathComponent("library.sqlite"), key: nil)
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = database
+        $0.uuid = .incrementing
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 11))
+    } operation: { @MainActor in
+        try await MeasuringRecord.$inATest.withValue(own.record) {
+            let session = AppSession(database: database)
+            session.status.dismissAfter = .seconds(120)
+            let answer = try await body(MeasuringWorld(session: session, database: database, own: own))
+            // A trace is off before its library goes.
+            await own.record.writer.ordersHaveRun()
+            return answer
+        }
+    }
 }

@@ -4796,6 +4796,8 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 
 - **R-B42, points 1 and 2: written.** `MeasuringRowsReader.ask` starts its task at `.userInitiated`; the trace's queue in `MeasuringWriter` has the same class, and its comment says that an order can stand before a save. Both read from the code, nothing run.
 
+- **Piece 3, the table on disk: written.** `MeasuringTable.swift`: the table, its file, and the three kinds of thing a note can be made for (probe, cue, small change). `MeasuringRecord` holds it (`table`), reads it once at the launch (`readTheTable`, called in `MeasuringStart.bootstrap` before a library is opened) and changes it only with the file (`keep`: the disk first, then the memory). Three states: nothing; under way; ready. **Only a ready table fills the notes that are recorded;** one under way is kept so that it can be cleaned up. A file that cannot be read is an empty table, with one line in the log. What a rehearsal adds by hand never reaches the file and outlives a change of the table. A record made without naming a table file has one beside its own record file, so no test's record can meet the app's. Tests: `MeasuringTableTests`, 5.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4903,3 +4905,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:01 — session B2a, piece 1 WRITTEN, not compiled and not run: the opening's reading is asked for once the editor has its own, with its pin and two tests beside it; which wait it is, and the proposal for (b), in the builder's record. Nothing of (b) is built. The builder's context was summarised, so pieces 2 to 10 are not begun and stand open for a fresh builder.
 - 2026-12-25 20:03 — session B2a's piece 1 read and accepted; the later readings ruled (D-57, R-B42 to R-B44). A second builder is started for pieces 2 to 10, writing first. Nothing is built or run.
 - 2026-12-25 20:08 — session B2a's second builder at work: its reading done; R-B42's points 1 and 2 written (the readings and the trace's orders at the class the library's own work runs at). Nothing compiled.
+- 2026-12-25 20:10 — session B2a, second builder: piece 3 written (the table on the disk, read at the launch and held in memory; what is recorded by it), with 5 tests. Nothing compiled.

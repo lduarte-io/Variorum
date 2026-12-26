@@ -9,9 +9,10 @@
 //  · RECORD is a stored switch of this app's own: off at install, and then as it
 //    was left, across a relaunch (D-10, B-6). It takes effect at the next opening
 //    of a note.
-//  · THE SEEDED NOTES are the ones this build made and may write about. A note that
-//    is not in the table gets no recorder and no listener, and nothing of it is
-//    written.
+//  · THE SEEDED NOTES are the ones this build made and may write about: those of the
+//    table on the disk (`MeasuringTable`), and in a rehearsal those a launch adds by
+//    hand, which stay in memory. A note that is among neither gets no recorder and no
+//    listener, and nothing of it is written.
 //  · THE RECORDER of one opening (`MeasuringRecorder`) is made here and held by that
 //    note's editor.
 //
@@ -34,9 +35,11 @@ nonisolated struct MeasuringSeededNote: Codable, Equatable, Sendable {
     let marker: String
     /// The probe it was made for, by its name; nil for none.
     var probe: String?
+    var cue: MeasuringCue?
+    var change: MeasuringSmallChange?
 }
 
-/// "Is this note seeded, and for what?" Empty until something fills it.
+/// "Is this note seeded, and for what?" Filled at the launch from the table on the disk, and by a making as it ends.
 @MainActor
 struct MeasuringSeeds {
     private(set) var notes: [String: MeasuringSeededNote] = [:]
@@ -44,6 +47,7 @@ struct MeasuringSeeds {
     subscript(postID: String) -> MeasuringSeededNote? { notes[postID] }
 
     mutating func add(_ note: MeasuringSeededNote, postID: String) { notes[postID] = note }
+    mutating func remove(postID: String) { notes[postID] = nil }
     mutating func removeAll() { notes = [:] }
 }
 
@@ -53,7 +57,9 @@ final class MeasuringRecord {
     static let shared = MeasuringRecord(
         defaults: .standard,
         file: MeasuringRecordFile(url: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("measuring-record.txt")))
+            .appendingPathComponent("measuring-record.txt")),
+        tableFile: MeasuringTableFile(url: URL.applicationSupportDirectory
+            .appendingPathComponent("Measuring/seeded-notes.json")))
 
     /// TESTS ONLY, never bound in the app: a suite's own record, seen by its task and by nothing running beside it.
     @TaskLocal static var inATest: MeasuringRecord?
@@ -71,6 +77,9 @@ final class MeasuringRecord {
     }
 
     var seeds = MeasuringSeeds()
+    /// The table as the disk has it: read at the launch, and changed only together with the file (`keep`).
+    private(set) var table = MeasuringTable()
+    private let tableFile: MeasuringTableFile
     let file: MeasuringRecordFile
     let hearing: Hearing
     let clock: @Sendable () -> UInt64
@@ -99,14 +108,18 @@ final class MeasuringRecord {
     /// Seeded notes that were opened while Record was off.
     private var unrecorded: [Unrecorded] = []
 
+    /// `tableFile`: beside the record's own file where none is named, so a record of a test's never meets the app's.
     init(
-        defaults: UserDefaults, file: MeasuringRecordFile, hearing: Hearing = Hearing(),
+        defaults: UserDefaults, file: MeasuringRecordFile, tableFile: MeasuringTableFile? = nil,
+        hearing: Hearing = Hearing(),
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
         notices: NotificationCenter = .default
     ) {
         self.defaults = defaults
         self.file = file
+        self.tableFile = tableFile ?? MeasuringTableFile(
+            url: file.url.deletingLastPathComponent().appendingPathComponent("seeded-notes.json"))
         self.hearing = hearing
         self.clock = clock
         writer = MeasuringWriter(clock: clock)
@@ -135,6 +148,35 @@ final class MeasuringRecord {
             }
             unrecorded = []
         }
+    }
+
+    // MARK: The table
+
+    /// Once, at the launch, before a note can be opened. Only a book that was made whole is recorded: of one that was being
+    /// made or taken away as the app ended, nothing is.
+    func readTheTable() {
+        switch tableFile.read() {
+        case .missing:
+            MeasuringLog.say("table: none, so no note is recorded")
+        case .unreadable:
+            MeasuringLog.say("table: THE FILE IS THERE AND CANNOT BE READ, so no note is recorded")
+        case .table(let found):
+            take(found)
+            MeasuringLog.say("table: \(found.notes.count) notes, \(found.state.rawValue)")
+        }
+    }
+
+    /// The disk first, then the memory: where the disk refuses, both are as they were.
+    func keep(_ changed: MeasuringTable) throws {
+        try tableFile.write(changed)
+        take(changed)
+    }
+
+    private func take(_ changed: MeasuringTable) {
+        for note in table.notes { seeds.remove(postID: note.id) }
+        table = changed
+        guard changed.state == .ready else { return }
+        for note in changed.notes { seeds.add(MeasuringSeededNote(note), postID: note.id) }
     }
 
     // MARK: A launch
