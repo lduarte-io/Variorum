@@ -6920,6 +6920,36 @@ Nine tests, each one note, each a launch of its own by the road the cases have, 
 6. A picture asked for just before a press is taken before it and written after it.
 7. Read beside the list, in part: the mark, the button, the cues, the keyboard, the hold, the verdict; the bar, the takes sheet and the message line for their names; the first typed turn's driver, log, record and one picture.
 
+### D-94 — the ninth writer's diff READ WHOLE and accepted as written; the last writer cut once more; the tenth's brief, a finger on the screen (the orchestrator, 2026-12-26 02:48, at `6060f2171`)
+
+**Read:** `git diff f5839c821 6060f2171 -- App/` whole (four files; the header's number, its two tests' lines, the typed driver), held against D-93's pieces, R-B136, R-B137; the ninth writer's record; and in the app's own code what the driver leans on: the mark's words and its window, the list's notes and texts, the hold's and the cues' times, the names of the takes button, the sheet's Done, the line's Dismiss and the button "Change". Each stands as the driver has it. By name: under `Shared/` the two allowed files alone, nothing protected. Both builds "** TEST BUILD SUCCEEDED **", exit 0, first try (`w10-1`, 02:43:13 to 02:43:37; `w10-2-typed`, 02:43:39 to 02:43:48; 2026-12-26). **No fault found.** Built; none of it has run. The writer's seven decisions stand.
+
+- **The times fit, by reading.** The held writer is asked for 1.5 s after the last edit and holds for 4 s, in 1c · 5 for 8; "Now" comes 2.0 s after that edit. So the takes button has about 3.5 s from "Now", in 1c · 5 about 7.5 s for the button, Back and the reopening. In 1h it is held from 1.0 s after the selection stands still, to 5.0 s; "Now" comes at 1.3 s.
+- **R-B138 — THE CUT: the tenth writer has the driver, an eleventh the scripts.** The seventh stood at 321,277 with two tests and three scripts, and the ninth at 329,058. *Tenth:* a finger on the screen's acts, the app's name, and R-B139. *Eleventh:* the script of the next hosted turn and the second typed turn's; it compiles nothing. Its brief is written as the tenth closes.
+- **R-B139 — where the mark is not in what a runner reads, the clock stands in for it,** with no line of the app's and no second turn. The mark always reads some word, so a reading without one says that it cannot be seen, and waiting for it is of no use. Then, counted from the beginning of the last key's tap: the takes button at 3.0 s, the second time at 6.5 s. In 1h: one draw, to the middle of the word, and the typing 1.8 s after the handle was let go. The driver says "BY THE CLOCK" each time. The record shows, as it does for every run, whether the press fell inside the hold.
+- **R-B140 — the order of the second typed turn:** the finger's run first, since it makes the notes anew and turns the probes on (R-B137), and since it is the first to tell whether a runner reads the mark ("Recording"); then R-B135's three cases, the put-away one first; then 1e · 1 to 3, 1d, S, 1c · 2, 1c · 4, 1c · 5, 1h; the app's name last.
+
+#### The tenth writer's pieces (11 (e) and (f) of D-78, and R-B139)
+
+1. **R-B139, a commit of its own,** in the one place that waits for the mark's word and in the rows that call it. Where a word of the mark's is read, every step and wait stays as it is.
+2. **A finger on the screen's acts,** `testAFingerOnTheScreen`, one test in one launch by the cases' road, in this order:
+   - the app's Settings, Diagnostics, "Measuring…"; the screen's rows and what stands under each, told; a picture;
+   - "Export the recording": until the system's share sheet stands, 10 s at the most; what it names, told; a picture; closed again without anything in it being chosen; the Measuring screen back;
+   - "Reset": its question told, a picture; "Start over"; until the row says how it ended;
+   - "Make the notes": what stands under the row told each time it changes; until "Ready. 29 notes.", five minutes at the most, a reading a second;
+   - the lines about the requests blocked, told word for word;
+   - "Start recording": until the book of the notes stands; the mark's word, a picture; the first titles in the book, told; six seconds, so that the record is on the disk.
+   A step that cannot be made stops the run, with everything that is on the screen. Nothing else in Settings is touched. A row below the screen's foot is scrolled to.
+3. **The app's name** (R-B57), `testTheAppsName`, one test: the launch, the bar's Library, so that the app's card shows made-up titles alone; the switcher, by a slow drag up from the screen's foot; the name on the card as the Home Screen's own process has it, a picture; Home; then the simulator's own Settings app, the row and the page of this app, the name on each, a picture; nothing in it is changed. It ends only our app and that Settings app. If the switcher or the row cannot be reached, the driver tells what is there, and the other half goes on.
+
+As before the driver tells facts and times and judges nothing.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 5199 · 5522 · 6109 · 6237 · 6240–6253 (their file list is replaced by this one) · 6303–6310 · 6577 · 6750–6758 · the ninth writer's record · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. Code: `MeasuringTypedUITests.swift` whole; `MeasuringSentences.swift` whole; `MeasuringScreen.swift` from "struct MeasuringScreen" on; by search, the labels on the way from the app's first screen to its Settings and to Diagnostics.
+
+**It may change:** `MeasuringTypedUITests.swift` and this record. Both tests stand in the one class. If a step wants a line of the app's: stop and say so, with a proposal.
+
+**It compiles last,** both schemes: `b3-build.zsh w11-1`, then `b3-build.zsh w11-2-typed TK2SpikeUITests`, by D-92's terms.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7114,3 +7144,4 @@ Nine tests, each one note, each a launch of its own by the road the cases have, 
 - 2026-12-26 02:42 — session B3, the ninth writer: the typed tests of 1c · 2, 1c · 4, 1c · 5 and 1h, with the parts the rows share, are WRITTEN: not built, not run. Next: the tests of 1e, 1d and S.
 - 2026-12-26 02:43 — session B3, the ninth writer: the typed tests of 1e · 1 to 1e · 3, 1d and S are WRITTEN, so all nine: not built, not run. Next: the two compiles, then this writer's record.
 - 2026-12-26 02:44 — session B3, the ninth writer: the header's format 7 (R-B136) and the nine typed rows are BUILT at the first try in both schemes, from `90565ead0`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the tenth writer.
+- 2026-12-26 02:48 — D-94: the ninth writer's work, the rows, is read whole and accepted (built, not run); the last writer is cut in two (R-B138); the tenth's brief, a finger on the screen, is written and it starts.
