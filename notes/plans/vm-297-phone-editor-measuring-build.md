@@ -8017,6 +8017,14 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - **Next:** that pin, then the first build, the pins on today's code, its product kept under a name of its own in the evidence folder; then the mends and the second build; READY.
 - **R-B207 — the marked text taken out with no question standing has words too (the orchestrator, on the builder's case of 7 changes in the typed recordings).** A pass that takes out exactly the marked range as it stood before that pass, with nothing coming in, reads **NOT ASKED FOR: marked text taken out**. It stands in the place of the last two wordings only, like R-B205; a standing question goes on standing, and "the marked text taken out, question n still stands" keeps its own place before it. *Why:* the reason of R-B205 holds for the going as for the coming. "As it stood before that pass" is the last reading of the marked range made before the pass's first report, since iOS has already unmarked it by then. Its pin is a test of its own, red on today's code.
 
+### D-118 — the mends of round 1 READ and accepted for their turn (the orchestrator, 2026-12-26 08:34, at `e80d09a96`)
+
+**Read:** the whole diff of the mends and of their tests since `b1fe893e7`, line by line against D-116 and D-117, with `notes/TEXTKIT2_NOTES.md` whole before it; the turn's script and its second reader of the words. Both products' libraries, identifiers and counts were read again from the files. The branch changes no protected path, and under `Shared/` the two named files alone, neither of them touched by the mends. **Accepted; built, and nothing of it run.**
+
+- **R-B208 — the builder's choices.** (1) A pass about another change that begins before the stretch and reaches into it: the stretch then begins where that pass begins, since its own beginning is gone. R-B206 is amended to that. (2) A pass that only touched the stretch, took letters beyond it and put nothing in is no part of the question, so the key after it is still "asked by question n". It is what R-B199's "where no pass took a part before it" says. (3) In the listening test a held rig that could not be made is red: right, since a check that did not run is not a pass. (4) Its status lines stand under its own heading: right.
+- **What the timing rests on.** The timed suites are not in the turn. By the code an ordinary key costs the new rules a few comparisons and no reading of the page, since the text that came in is asked for only where a question stands and is not carried out whole. That is a reading and no measurement; the header's sentence stays the one R-B159 gives for this case.
+- **What the turn cannot show:** the new words under a software keyboard. A short typed turn on this library follows it, before round 2 reads the mends: a key over grey letters, Backspace over grey letters, and Backspace held.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8250,3 +8258,4 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 08:04 — round 1's findings are entered word for word under D-115: no BLOCKER, 1 MAJOR, 5 MINOR, 1 NIT. Next: a written disposition for each.
 - 2026-12-26 08:07 — D-116: round 1 is ruled on: all seven findings confirmed, two mends narrowed (R-B199 to R-B204); finding 6 is mended with the entry. Next: one builder for the others, pins first.
 - 2026-12-26 08:16 — D-117: the pins are read and accepted; the marked text put in gets words of its own (R-B205); the builder's questions are answered (R-B206). Next: the first build, then the mends.
+- 2026-12-26 08:34 — D-118: the mends are read and accepted (R-B208); built, not run. Next: the hosted turn, the pins from the old product first.

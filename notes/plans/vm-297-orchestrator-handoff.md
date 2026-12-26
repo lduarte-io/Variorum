@@ -304,6 +304,7 @@ Each by the session's own estimate unless it says otherwise (an orchestrator's o
 - The orchestrator's sixteenth summary at 07:34:42 on 2026-12-26: 360,043 at 07:28 and 166,493 after it, with the nineteenth writer's report unread; the kickoff, this file's two sections, the record from D-110 on and `notes/CastleRules.md` were read again from the files before anything went out. 243,113 at D-113, 290,504 as the short row's record was read. The nineteenth writer: 287,232 by the harness's figure at its close, not summarised; its own estimate 170,000.
 - The eleventh orchestrator, by its session log's own figure: 171,136 at its takeover (07:53 on 2026-12-26), read in; no summary.
 - Round 1's reviewer: 301,016 by the harness's figure at its report (08:03 on 2026-12-26).
+- The eleventh orchestrator: 327,243 with round 1 ruled on (08:08); 356,101 as the mends' report came; SUMMARISED ONCE, by 08:33, before it had ruled on the mends; its kickoff, this file's two sections, the record from D-116 on and `notes/TEXTKIT2_NOTES.md` were read again from the files before anything was ruled or asked. The mends' builder: 228,119 with the pins, 251,842 at READY, by the harness's figure; summarised twice by its own account.
 
 ## Paste-ready kickoff for a successor
 
