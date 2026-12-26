@@ -54,10 +54,11 @@
 //  THE OTHER ROWS, seven more, looked at once more after the reopening like those. Takes right after Return, and
 //  Takes at rest with the keyboard watched for three seconds afterwards. A word right after Return on a list
 //  line. A text typed over a selection from the first block into the third where no mark says that the
-//  selection reached it: the handle's own place says it. Backspace under a locked paragraph, and Backspace held
-//  past the edges of two blocks, each with one letter after it. And the long note: every reading of the screen
-//  carries its whole text there, so the readings are few and each tells how long it took. The letters typed over
-//  a selection are counted: how many were asked for, and which of them the page has.
+//  selection reached it: the handle's own place says it. Backspace under a locked paragraph, with one letter
+//  after it. Backspace held until the last paragraph is gone, with a short word after it. And the long note:
+//  every reading of the screen carries its whole text there, so the readings are few and each tells how long it
+//  took. The letters typed over a selection are counted: how many were asked for, and which of them the page
+//  has.
 //
 //  A FINGER ON THE MEASURING SCREEN, one test: the recording handed to the system's share sheet and
 //  nothing chosen there, the notes reset by the question's own "Start over" and made anew, and the
@@ -907,25 +908,47 @@ final class MeasuringTypedUITests: XCTestCase {
         }
     }
 
-    /// Backspace held at the note's very end, past the edges of its blocks, and one letter where it stopped.
+    /// Backspace held at the note's very end, past the edges of its blocks, until the last paragraph is gone: once, and a
+    /// second time where letters of it are left. Then a short word and a space where it stopped, so that iOS has nothing to
+    /// correct as the note is left.
     private func backspaceHeld(in planned: String) throws {
         try theRow(planned, over: Self.noteForAHeldBackspace, fiveSecondsLaterToo: true) { made in
             let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
-            try self.needTheKeyboard(on: settled, for: "Backspace")
-            guard let key = try self.places(of: ["delete"], on: settled).first else {
-                throw self.stop("there was no key to hold")
+            var page = try self.holdBackspace(
+                on: settled, for: 12, "Backspace, held for 12 s", over: made, picture: "1-after-the-held-key")
+            let last = made.components(separatedBy: "\n").count - 1
+            let left = page.paragraphs.count > last ? page.paragraphs[last].count : 0
+            if page.text == nil {
+                self.tell("whether letters of the last paragraph are left is NOT SEEN, and Backspace is not held again")
+            } else if left == 0 {
+                self.tell("no letter of the last paragraph is left, so Backspace is not held again")
+            } else {
+                self.tell("of the last paragraph \(left) letters are left, so Backspace is held a second time")
+                page = try self.holdBackspace(
+                    on: page, for: 6, "Backspace, held A SECOND TIME, for 6 s", over: made, picture: "1-after-the-second-hold")
             }
-            let began = Date()
-            self.place(key).press(forDuration: 5)
-            let held = (began: began, ended: Date())
-            let page = try self.read()
-            self.shoot("1-after-the-held-key")
-            self.tell("Backspace, held for 5 s at \(Int(key.x)),\(Int(key.y)): begun at \(self.clock(held.began)), let go before "
-                + "\(self.clock(held.ended)); read \(self.span(held.ended, page.at)) after that; "
-                + "\(self.whatIsGone(of: made, on: page)); \(self.whatStands(on: page))")
-            try self.typeZ(on: page, after: held, picture: "2-after-the-letter")
+            let word = "so ", typed = try self.typeOut(word, on: page)
+            self.pause(until: typed.ended.addingTimeInterval(1))
+            let after = try self.read()
+            self.shoot("2-after-the-letters")
+            self.tell("\(self.counted(word, over: page.text ?? "", on: after)); \(self.whatStands(on: after))")
             return nil
         }
+    }
+
+    /// One hold of the key where that reading of the screen has it, and what the page has once it is let go.
+    private func holdBackspace(
+        on page: Page, for seconds: Double, _ what: String, over made: String, picture name: String
+    ) throws -> Page {
+        try needTheKeyboard(on: page, for: "Backspace")
+        guard let key = try places(of: ["delete"], on: page).first else { throw stop("there was no key to hold") }
+        let began = Date()
+        place(key).press(forDuration: seconds)
+        let ended = Date(), now = try read()
+        shoot(name)
+        tell("\(what) at \(Int(key.x)),\(Int(key.y)): begun at \(clock(began)), let go before \(clock(ended)); "
+            + "read \(span(ended, now.at)) after that; \(whatIsGone(of: made, on: now)); \(whatStands(on: now))")
+        return now
     }
 
     // MARK: Their parts, and the long note's

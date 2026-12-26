@@ -7629,6 +7629,14 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 
 **It reads,** of this record: 7–13 · 15–28 · 275–289 · this entry · the seventeenth writer's record. The checkpoint protocol. `b4-typed.zsh` whole. By search: the acts in `MeasuringRehearsal.swift`, `Timing` in `MobileTiming.swift`, and one written `timing.json`. **It ends with** `commands`, `products`, `zsh -n`, and its order tried with stand-ins. It launches nothing, takes no claim, and changes this record alone.
 
+### Session B4, the seventeenth writer's record (2026-12-26 06:27, at `d4553ea52`)
+
+LIVE STATUS, of D-108's pieces for this writer. Nothing here is built or tested.
+1. `held`: WRITTEN.
+2. `long`: NOT STARTED.
+3. `flicks` (`testLongNotesEnd`): NOT STARTED.
+4. The build: NOT STARTED.
+
 ## 5. Ledger
 
 | # | Item | Status |
