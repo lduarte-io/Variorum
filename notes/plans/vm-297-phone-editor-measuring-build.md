@@ -5371,6 +5371,24 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - **The callers in the tests** get a `try` and expect what they expected: `MeasuringExportTests` 63 · `MeasuringMarkTests` 106 · `MeasuringRecorderTests` 247 · `MeasuringSittingTests` 569, 605, 796 · `MeasuringTableTests` 60, 80, 102 · the property `lines` of `MeasuringTestSupport` 84, which stays one that does not throw (`(try? …) ?? ""`). In a closure one `try` at least stands outside the checks; look at each. If another caller turns up, it gets the same and is named.
 - **Record:** a heading "Session B2b, the export's mend" directly above "## 5. Ledger", below this entry, half a page at most: what is written, which test shows what, what no test shows, the count of ours by the files (107 in 17 suites is expected), your estimate of your context. One LIVE STATUS line at the file's end. One commit for the code and its tests, one for the record, each by pathspec, pushed; D-3's check before each.
 
+### Session B2b, the export's mend (R-B61) and two additions (the builder, 2026-12-25 21:45, at `dd2d74c12`)
+
+Written, not compiled and not run: no build, no test, no simulator, no launch.
+
+- **The mend** (`b8079acfe`). `MeasuringRecordFile.contents()` throws. After the pending entries are written: no file there, an empty text; else the file's bytes, an error passed on where they are not given, decoded with `String(decoding:as: UTF8.self)`. `exportFiles()` has its `try`.
+- **Addition A** (`dd2d74c12`). The totals count the U+FFFD in the written text, and where there is one the export's header has a line straight after the sums: "LETTERS THAT COULD NOT BE READ WHOLE: 1, each standing below as U+FFFD".
+- **Addition B** (`dd2d74c12`). A making that was refused, not one that was cancelled, writes one line into the recording, the header first: where it stood, the error's domain and number, the app's own sentence. Its answer is unchanged. The log has the reason for a refused making and a refused Reset; a refused Reset writes nothing into the recording.
+- **Which test shows what.**
+  - `MeasuringExportTests.aLetterCutInTheMiddleCostsNoWord` (new): with "caf" and the first byte alone of a letter of two at the file's end, the export is handed over alone, is whole UTF-8, ends with every word before the cut and U+FFFD, has A's line with the number 1, and the recording's own bytes are as they were. On the old `MeasuringRecordFile.swift` the answer is empty, and the test ends at the names of the files.
+  - `MeasuringExportTests.aRecordingThatCannotBeReadIsAnError` (new): a folder stands under the recording's name; the asking throws and no export is written. On the old file nothing is thrown.
+  - `withOneAndTwiceInARow` also expects no such line in a whole recording. `whereTheDiskRefusesTheTableNothingIsMade` also expects the header and B's line. A and B have no red product: these checks would be shown on one side only.
+- **The callers of `contents()` in the tests** are the brief's list and no other; each expects what it expected.
+- **For the red product.** With the old file alone each new `try` stands before a call that throws nothing. By reading, that is a warning and no error, and the project file sets no warnings as errors.
+- **What no test shows.** A real refusal of the disk (the folder is a stand-in); a broken letter with whole lines after it; the reason in the log; what the screen says when the asking throws (the second writer's). A kept file is handed over as its bytes stand and never decoded, so a broken letter in it is neither replaced nor counted. A U+FFFD that was in a note's own text is counted with the broken ones.
+- **The count of ours by the files:** 107 tests in 17 suites, the files for the control, the cost and the listening left out (9 tests in 4 suites).
+- **D-3's check** before each commit: under `Shared/` the two named files alone, nothing under `Sources/` or `Server/`.
+- **The builder's estimate of its context:** about 140,000 tokens, half of it the project's loaded canon.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5502,3 +5520,4 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - 2026-12-25 21:30 — session B2b's first writer: the WRITING is over, pieces 1 to 4 written and pushed, 14 tests new (ours is 105 tests in 17 suites by the files); the report with six points for a ruling is in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
 - 2026-12-25 21:31 — session B2b's first writer CLOSED at its report (D-63): pieces 1 to 4 written, nothing compiled. D-62 carries the settled words, Reset's question and the terms of the erase, which is granted for the launch turn. Next: the first writer's diff read whole and its questions ruled, then the second writer. No builder, claim, build or simulator is alive.
 - 2026-12-25 21:41 — session B2b's first writer read whole and ruled on (D-64, R-B61 to R-B63): pieces 1 to 4 accepted as written; the export's fault is mended by one small builder before the second writer starts, and shown red later by the closer on one red product. Nothing is compiled, built or run; no claim is held.
+- 2026-12-25 21:45 — session B2b, the export's mend (R-B61) and two additions WRITTEN at `dd2d74c12`: a recording with a broken letter is handed over whole but for that letter, and its export says how many there are; a recording that is there and cannot be read is an error; a refused making leaves its reason in the recording. Two new tests in `MeasuringExportTests`, two that stand extended, none compiled or run; ours by the files 107 in 17 suites. Next: the second writer.
