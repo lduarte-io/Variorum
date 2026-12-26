@@ -71,6 +71,14 @@ nonisolated enum MeasuringResetStep: CaseIterable, Sendable {
     case emptyingTheTable
 }
 
+/// What the start of recording answers.
+nonisolated enum MeasuringStartAnswer: Equatable, Sendable {
+    /// Record and the three probes' switches are on. The id is the book's, for a screen to open.
+    case recording(book: String)
+    /// Nothing was turned on, and why, for a person.
+    case refused(String)
+}
+
 /// How a Reset ended.
 nonisolated enum MeasuringResetAnswer: Equatable, Sendable {
     /// Nothing the table named stands, every switch is off, and the record so far is kept under this name, nil where there
@@ -280,6 +288,42 @@ final class MeasuringSitting {
     ) throws {
         try born(as: note.id) {
             try operations.newPostInReading(book, title: note.title, profile: .generic).id
+        }
+    }
+
+    // MARK: Starting to record
+
+    /// Turns Record and the three probes' switches on and answers with the book, once it has looked: the book stands, and
+    /// each of the table's notes in it. A note of somebody's own in the book is no hindrance; it is not recorded.
+    func startRecording() async -> MeasuringStartAnswer {
+        if let why = notReady { return .refused(why) }
+        guard let book = record.table.book else { return .refused(MeasuringSentences.notMade) }
+        let members: [String]?
+        do {
+            members = try await session.database.read { db in try Self.members(of: book, db) }
+        } catch {
+            return .refused(OpsRefusalCopy.sentence(for: error, roads: .phone))
+        }
+        // A making or a Reset may have begun while the library was asked.
+        if let why = notReady { return .refused(why) }
+        guard let members, Set(record.table.notes.map(\.id)).isSubset(of: members) else {
+            return .refused(MeasuringSentences.notWhole)
+        }
+        // The header a making brings says "Record off". The visits from here on stand under one that says "on".
+        record.oweTheHeader()
+        record.turnAll(on: true)
+        MeasuringLog.say("recording: on, with the three probes' switches")
+        return .recording(book: book)
+    }
+
+    /// Why recording cannot start, as far as the table and the two acts say; nil where they say that the notes stand.
+    private var notReady: String? {
+        if resetting != nil { return MeasuringSentences.beingReset }
+        if making != nil { return MeasuringSentences.beingMade }
+        return switch record.table.state {
+        case .nothing: MeasuringSentences.notMade
+        case .underWay: MeasuringSentences.notFinished
+        case .ready: nil
         }
     }
 

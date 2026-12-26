@@ -13,6 +13,15 @@
 #if MEASURING_BUILD
 
 nonisolated enum MeasuringSentences {
+    // MARK: The start of recording, refused
+
+    static let notMade = "The notes are not made yet. Make them first, then start recording."
+    static let beingMade = "The notes are still being made. Recording can start when they are ready."
+    static let notFinished = "The notes were not finished. Make them again, then start recording."
+    static let beingReset = "A reset is still running. Make the notes again when it is done, then start recording."
+    static let notWhole =
+        "The notes are no longer whole: the book, or a note that belongs in it, is gone. Reset makes room for new ones."
+
     // MARK: Reset
 
     static func reset(_ notesStood: Bool, keptAs record: String?) -> String {

@@ -402,6 +402,9 @@ private final class Hands {
     var at: @MainActor (MeasuringProgress) throws -> Void = { _ in }
     var reset: Task<MeasuringResetAnswer, Never>?
     var makingAskedMeanwhile: Task<MeasuringProgress, Never>?
+    var starts: [Task<MeasuringStartAnswer, Never>] = []
+
+    func askToRecord() { starts.append(Task { await sitting?.startRecording() ?? .refused("no sitting") }) }
 }
 
 @MainActor
@@ -676,5 +679,120 @@ struct MeasuringResetTests {
         #expect(file.contents() == "two\n")
         #expect(try String(contentsOf: kept, encoding: .utf8) == "one\n")
         #expect(try String(contentsOf: earlier, encoding: .utf8) == "earlier\n")
+    }
+}
+
+// MARK: - The start of recording
+
+/// What hands did to a book that was made whole.
+struct MeasuringHandsOnTheBook: Sendable, CustomTestStringConvertible {
+    let testDescription: String
+    let act: @Sendable (Operations, MeasuringTable, String) throws -> Void
+
+    static let all = [
+        Self(testDescription: "a note deleted") { quiet, table, _ in try quiet.deleteContainer(table.notes[3].id) },
+        Self(testDescription: "a note taken out of the book") { quiet, table, book in
+            try quiet.removePostFromReading(table.notes[3].id, from: book)
+        },
+        Self(testDescription: "the book deleted") { quiet, _, book in _ = try quiet.deleteReading(book) },
+    ]
+}
+
+@MainActor
+@Suite("VM-297 — the start of recording", .serialized)
+struct MeasuringStartTests {
+    private func everythingIsOff(_ record: MeasuringRecord) -> Bool {
+        !record.isOn && MeasuringProbe.allCases.allSatisfy { !record.isOn($0) }
+    }
+
+    /// A note of somebody's own in the book hinders nothing. The visits stand under a header that says "Record on", and the
+    /// switches are as they were left at the next launch.
+    @Test func theSwitchesAndTheHeader() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let sitting = aSitting(in: world, hands: Hands())
+            #expect(await sitting.make() == .ready)
+            #expect(everythingIsOff(record))
+            let made = record.table
+            let book = try #require(made.book)
+            _ = try await world.session.runner.run { _ in
+                try Operations(undoStack: nil).newPostInReading(book, title: "S").id
+            }
+
+            #expect(await sitting.startRecording() == .recording(book: book))
+            #expect(await sitting.startRecording() == .recording(book: book), "asked twice, the same")
+            for one in [record, try world.relaunched()] {
+                #expect(one.isOn && MeasuringProbe.allCases.allSatisfy { one.isOn($0) })
+            }
+            #expect(record.table == made)
+
+            let (model, surface) = await makeSurfaceEditor(world.session, postID: made.notes[1].id)
+            #expect(model.measuring != nil)
+            await model.teardown()
+            withExtendedLifetime(surface) {}
+            let lines = world.own.lines
+            let headers = lines.indices.filter { lines[$0].hasPrefix("RECORD format ") }
+            let visit = try #require(lines.firstIndex { $0.hasPrefix("== visit 1 ") })
+            try #require(headers.count == 2, "the making's and the recording's")
+            #expect(headers[1] < visit)
+            #expect(lines[headers[0]..<headers[1]].contains { $0.hasPrefix("  Record off · ") })
+            #expect(lines[headers[1]..<visit].contains { $0.hasPrefix("  Record on · ") })
+        }
+    }
+
+    /// Each refusal in its own words, and nothing turned on by any of them.
+    @Test func refusedUntilTheNotesAreReady() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            #expect(
+                await aSitting(in: world, hands: Hands()).startRecording() == .refused(MeasuringSentences.notMade))
+
+            // While they are being made, and after a making that ended early.
+            let hands = Hands()
+            let half = aSitting(in: world, hands: hands)
+            hands.at = { [unowned hands] step in
+                if step == .note(2, of: 29) { hands.askToRecord() }
+                if step == .note(12, of: 29) { throw CancellationError() }
+            }
+            #expect(await half.make() == .notMade)
+            #expect(await half.startRecording() == .refused(MeasuringSentences.notFinished))
+
+            // While they are being taken away, and after that.
+            hands.at = { [unowned hands] step in
+                if step == .resetting(.takingTheNotesAway) { hands.askToRecord() }
+            }
+            #expect(await half.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            #expect(await half.startRecording() == .refused(MeasuringSentences.notMade))
+
+            try #require(hands.starts.count == 2)
+            #expect(await hands.starts[0].value == .refused(MeasuringSentences.beingMade))
+            #expect(await hands.starts[1].value == .refused(MeasuringSentences.beingReset))
+            #expect(everythingIsOff(record))
+            let launched = try world.relaunched()
+            #expect(everythingIsOff(launched))
+        }
+    }
+
+    /// The table says "ready" and the library does not hold it any more: nothing is turned on, and a Reset makes room.
+    @Test(arguments: MeasuringHandsOnTheBook.all)
+    func refusedWhereTheNotesAreNoLongerWhole(_ hands: MeasuringHandsOnTheBook) async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let sitting = aSitting(in: world, hands: Hands())
+            #expect(await sitting.make() == .ready)
+            let made = record.table
+            let book = try #require(made.book)
+            try await world.session.runner.run { _ in try hands.act(Operations(undoStack: nil), made, book) }
+
+            #expect(await sitting.startRecording() == .refused(MeasuringSentences.notWhole))
+            #expect(everythingIsOff(record))
+            #expect(record.table == made)
+
+            #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            #expect(try await ids(notesInTheTrash, world.database) == Set(made.notes.map(\.id)))
+            #expect(await sitting.make() == .ready)
+            let next = try #require(record.table.book)
+            #expect(await sitting.startRecording() == .recording(book: next))
+        }
     }
 }
