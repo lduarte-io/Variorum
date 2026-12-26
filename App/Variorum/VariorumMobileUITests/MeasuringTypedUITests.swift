@@ -42,6 +42,15 @@
 //  recording", since an argument of a launch turns Record on and no probe. This file cannot see
 //  whether a visit was armed: the record has it in the visit's first line.
 //
+//  THE ROWS OF THE GREY LETTERS, nine more, each looked at once more five seconds after the reopening.
+//  Seven begin a word for iOS to finish: t o m o r at the first paragraph's end or on a new line at the
+//  note's, and two seconds later the letters behind the last r that nobody typed are told, or that there
+//  are none. Then one act: a tap on the letters themselves, one more key, Backspace, Takes, Back, a wait
+//  past the editor's idle moment, or Home and the app brought back by its icon. Only the tap needs the
+//  letters, and stops without them; the others go on with an ordinary word. The tap goes to where a
+//  picture has the letters drawn, and never to the keyboard's own bar, which can offer the same word. Two
+//  rows type t e h, which iOS corrects.
+//
 //  A FINGER ON THE MEASURING SCREEN, one test: the recording handed to the system's share sheet and
 //  nothing chosen there, the notes reset by the question's own "Start over" and made anew, and the
 //  recording started, which switches the probes on. So it comes before the rows, and leaves them
@@ -110,6 +119,16 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1e3() throws { try drive { try self.typedAfterTheSmallChange(in: "1e · 3") } }
     func testRow1d() throws { try drive { try self.typedAfterTheSheet(in: "1d") } }
     func testRowS() throws { try drive { try self.theStepsOfS(in: "S") } }
+
+    func testRow1a1() throws { try drive { try self.aWordBegun(in: "1a · 1", then: .tapTheLetters) } }
+    func testRow1a2() throws { try drive { try self.aWordBegun(in: "1a · 2", then: .typeX) } }
+    func testRow1a3() throws { try drive { try self.aWordBegun(in: "1a · 3", then: .backspace) } }
+    func testRow1a4() throws { try drive { try self.aWordBegun(in: "1a · 4", then: .takes) } }
+    func testRow1a5() throws { try drive { try self.aWordBegun(in: "1a · 5", then: .back) } }
+    func testRow1aPlus() throws { try drive { try self.aWordBegunAndLetAlone(in: "1a+") } }
+    func testRow1aPlusPlus() throws { try drive { try self.aWordBegunAndTheAppPutAway(in: "1a++") } }
+    func testRow1b() throws { try drive { try self.aWordForIOSToCorrect(in: "1b") } }
+    func testRow1bPlus() throws { try drive { try self.aCorrectedWordAndTwoBackspaces(in: "1b+") } }
 
     func testAFingerOnTheScreen() throws { try drive { try self.theScreensActs() } }
     func testTheAppsName() throws { try drive { try self.theAppsName() } }
@@ -444,9 +463,7 @@ final class MeasuringTypedUITests: XCTestCase {
     /// one more word there.
     private func theStepsOfS(in planned: String) throws {
         try theRow(planned) { _ in
-            let (page, lines) = try self.theThreeLines()
-            let settled = try self.tapThePage(
-                at: CGPoint(x: page.maxX - 30, y: lines[0][0].midY), "at the first paragraph's end")
+            let (page, _, settled) = try self.theCaretAtTheFirstEnd()
             try self.typeOut(" tomor ", on: settled)
             self.pause(Self.betweenTheCasesKeys)
             let taken = try self.read()
@@ -470,6 +487,275 @@ final class MeasuringTypedUITests: XCTestCase {
             try self.typeOut(" walks", on: after)
             return nil
         }
+    }
+
+    // MARK: The rows of the grey letters
+
+    private enum Act { case tapTheLetters, typeX, backspace, takes, back }
+
+    /// A word begun at the first paragraph's end, one act two seconds later, and the page two seconds after that. Back alone
+    /// comes at once, while the letters stand.
+    private func aWordBegun(in planned: String, then act: Act) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let (page, line, settled) = try self.theCaretAtTheFirstEnd()
+            let last = try self.typeOut(" " + Self.begun, on: settled)
+            let typed = Self.sittingsNote.above[0] + " " + Self.begun
+            let (stands, grey) = try self.theBegunWord(typed, after: last)
+            let moment: Date, what: String
+            switch act {
+            case .tapTheLetters:
+                guard let grey, !grey.isEmpty else { throw self.stop("there are no grey letters to tap") }
+                let (letters, how) = try self.whereTheyAreDrawn(grey, on: page, line: line)
+                (moment, what) = (Date(), "the tap on the letters")
+                self.tap(at: self.middle(letters))
+                self.tell("the letters \(self.quoted(grey)) are drawn at \(self.whole(letters)), found \(how); "
+                    + "one tap in their middle at \(self.clock(moment)), \(self.span(last.began, moment)) after the last key's "
+                    + "tap began")
+            case .typeX:
+                (moment, what) = (try self.tapKey("x", "x", on: stands, after: last).began, "the tap of x")
+            case .backspace:
+                (moment, what) = (
+                    try self.tapKey("delete", "Backspace", on: stands, after: last).began, "the tap of Backspace")
+            case .takes:
+                let pressed = try self.pressTakes(on: stands)
+                let done = try self.doneIfASheetOpened(after: pressed)
+                (moment, what) = (done ?? pressed, done == nil ? "the takes button" : "Done")
+            case .back:
+                return nil
+            }
+            self.pause(until: moment.addingTimeInterval(2))
+            let after = try self.read()
+            self.shoot("2-two-seconds-after-it")
+            self.tell("\(self.span(moment, after.at)) after \(what) \(self.whatStands(on: after))")
+            return nil
+        }
+    }
+
+    /// The word begun on a new line and never taken, past the moment at which the editor makes a block of a line at rest.
+    private func aWordBegunAndLetAlone(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let last = try self.beginAWordOnANewLine()
+            _ = try self.theBegunWord(Self.begun, after: last)
+            // Five seconds by the clock and not three: the letters are read and pictured first, and that can take three.
+            let seen = try self.waitForTheMark(
+                "Now", after: last.began, "the last key's tap began", orByTheClock: self.clockAfterTheKey(last, 5))
+            if let clock = seen.clock { self.waitForTheClock(clock, "the page is read") }
+            let page = try self.read()
+            self.shoot("2-past-the-idle-moment")
+            self.tell("\(self.span(last.began, page.at)) after the last key's tap began "
+                + "\(self.lettersNobodyTyped(behind: Self.begun, on: page)); \(self.whatStands(on: page))")
+            return nil
+        }
+    }
+
+    /// The same word, Home while the letters stand, and the app in front again three seconds later. What the runner takes the
+    /// app's state to be is not asked: it can be old. Whether the app was away is read from the record.
+    private func aWordBegunAndTheAppPutAway(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let last = try self.beginAWordOnANewLine()
+            _ = try self.theBegunWord(Self.begun, after: last)
+            let page = try self.read()
+            let home = Date()
+            XCUIDevice.shared.press(.home)
+            // Until the page stands again nothing of the app's is told, and no picture is taken.
+            self.shellIsUp = false
+            self.tell("Home: pressed at \(self.clock(home)), \(self.span(last.began, home)) after the last key's tap began, "
+                + "as the page read \(self.quoted(page.text))")
+            self.pause(until: home.addingTimeInterval(3))
+            let (asked, how) = self.askForTheAppAgain()
+            self.tell("the app was asked for again at \(self.clock(asked)), \(self.span(home, asked)) after Home, \(how)")
+            let back = try self.theNotesPageAgain(after: asked)
+            self.shoot("2-in-front-again")
+            self.tell("the note's page stands again, read \(self.span(asked, back.at)) after that; "
+                + "\(self.lettersNobodyTyped(behind: Self.begun, on: back)); \(self.whatStands(on: back))")
+            return nil
+        }
+    }
+
+    private func aWordForIOSToCorrect(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let last = try self.typeOut(" teh ", on: self.theCaretAtTheFirstEnd().settled)
+            self.pause(until: last.ended.addingTimeInterval(1))
+            let page = try self.read()
+            self.shoot("1-after-the-second-space")
+            self.tell("\(self.span(last.began, page.at)) after the last key's tap began \(self.whatStands(on: page))")
+            return nil
+        }
+    }
+
+    /// Return right after the word, and Backspace twice. The keys and Back come a second and a half apart, so that the
+    /// editor makes no block of the open line meanwhile; so Back is pressed by its place, and the one picture is written
+    /// down after it.
+    private func aCorrectedWordAndTwoBackspaces(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { made in
+            let apart = 1.5
+            let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
+            var last = try self.typeOut(" teh\n", on: settled)
+            var began = [last.began]
+            var page = try self.readBetweenTheKeys(after: last, "Return")
+            for which in ["the first Backspace", "the second Backspace"] {
+                self.pause(until: last.began.addingTimeInterval(apart))
+                last = try self.tapKey("delete", which, on: page, after: last)
+                began.append(last.began)
+                page = try self.readBetweenTheKeys(after: last, which)
+            }
+            let picture = self.picture()
+            guard let back = page.back else {
+                throw self.stop("the note's Back is not on the screen: \(self.everything(on: page))")
+            }
+            self.pause(until: last.began.addingTimeInterval(apart))
+            let left = Date()
+            self.tap(at: self.middle(back))
+            began.append(left)
+            self.tell("the first Back: pressed at \(self.clock(left)), \(self.span(last.began, left)) after the second "
+                + "Backspace's tap began, by its place; the page was last read \(self.span(page.at, left)) before it")
+            let gaps = zip(began.dropFirst(), began).map { $0.timeIntervalSince($1) }
+            self.tell("from Return to the first Backspace, to the second, to Back: "
+                + "\(gaps.map { String(format: "%.2f", $0) }.joined(separator: ", ")) s; "
+                + "the editor's clock over an open tail is 2.00 s")
+            self.keep(picture, as: "1-after-the-second-backspace")
+            try self.waitUntilItIsGone(made, after: left, "that Back")
+            return left
+        }
+    }
+
+    // MARK: Their parts
+
+    /// The word that iOS finishes in grey, as far as it is typed.
+    private static let begun = letters.joined()
+
+    private func beginAWordOnANewLine() throws -> Tap {
+        let settled = try tapThePage(at: theVeryEnd(of: writingPage().frame), "at the note's very end")
+        return try typeOut("\n" + Self.begun, on: settled)
+    }
+
+    /// Two seconds after the last key. `typed`: the paragraph up to the last letter typed. `grey`: nil where no paragraph
+    /// begins so, and empty where nothing stands behind it.
+    private func theBegunWord(_ typed: String, after last: Tap) throws -> (page: Page, grey: String?) {
+        pause(until: last.ended.addingTimeInterval(2))
+        let page = try read()
+        shoot("1-the-word-begun")
+        tell("\(span(last.began, page.at)) after the last key's tap began \(lettersNobodyTyped(behind: typed, on: page)); "
+            + whatStands(on: page))
+        return (page, whatStandsBehind(typed, on: page))
+    }
+
+    /// The first letter of a line can have been made a capital.
+    private func whatStandsBehind(_ typed: String, on page: Page) -> String? {
+        page.paragraphs.first { $0.lowercased().hasPrefix(typed.lowercased()) }.map { String($0.dropFirst(typed.count)) }
+    }
+
+    /// The page's text does not say which letters are grey: whatever stands behind the typed ones is iOS's.
+    private func lettersNobodyTyped(behind typed: String, on page: Page) -> String {
+        guard let behind = whatStandsBehind(typed, on: page) else {
+            return "NO PARAGRAPH BEGINS WITH \(quoted(typed)), so whether grey letters stand is not told"
+        }
+        return behind.isEmpty ? "NO GREY LETTERS stand behind the last r"
+            : "behind the last r stand letters nobody typed, \(quoted(behind))"
+    }
+
+    /// One key where that reading of the screen has it.
+    private func tapKey(_ name: String, _ what: String, on page: Page, after before: Tap) throws -> Tap {
+        guard page.hasTheKeyboard else {
+            // As in `typeOut`: the record goes to the disk a second after a line.
+            pause(2)
+            throw stop("NO KEYBOARD STANDS, so \(what) is not pressed: \(whatStands(on: page))")
+        }
+        let taps = tapInTurn(try places(of: [name], on: page), pausingAfterTheLast: false)
+        guard let now = taps.last else { throw stop("there was no key to press") }
+        tell("\(what): its tap began at \(clock(now.began)), \(span(before.began, now.began)) after the one before it, "
+            + "and took \(span(now.began, now.ended))")
+        return now
+    }
+
+    private func readBetweenTheKeys(after last: Tap, _ what: String) throws -> Page {
+        pause(until: last.ended.addingTimeInterval(0.3))
+        let page = try read()
+        tell("\(span(last.began, page.at)) after the tap of \(what) began \(whatStands(on: page))")
+        return page
+    }
+
+    /// The letters right of the caret on that line, by pictures of it: the first word of them. They can be too light for the
+    /// limit that finds a word's ink, so this search has a lower one, held against the paper at the line's right end. The
+    /// caret is known by its colour. It blinks, so several pictures are looked at, and where none has it the letters are
+    /// those behind the last dark one. What is found is held against how many letters there are.
+    private func whereTheyAreDrawn(
+        _ grey: String, on page: CGRect, line: CGRect
+    ) throws -> (frame: CGRect, how: String) {
+        let pictures = 6
+        var withACaret = 0
+        var behindTheDark: CGRect?
+        for n in 1...pictures {
+            let drawn = try theTopDrawn(of: page)
+            let rows = drawn.rows(from: line.minY, to: line.maxY), columns = 0..<drawn.wide
+            let paper = drawn.grey(drawn.wide - 1, (rows.lowerBound + rows.upperBound) / 2)
+            let strength = columns.map { x in rows.map { abs(drawn.grey(x, $0) - paper) }.max() ?? 0 }
+            func letters(from column: Int) -> CGRect? {
+                let words = drawn.stretches(of: min(column, drawn.wide)..<drawn.wide, closing: 2.5) { strength[$0] > 20 }
+                guard let first = words.first, let last = words.last else { return nil }
+                let each = CGFloat(last.upperBound - first.lowerBound) / drawn.scale / CGFloat(grey.count)
+                return (3...20).contains(each) ? drawn.place(first, rows) : nil
+            }
+            // A point further on, past the soft edge of what stands before them.
+            let edge = Int(drawn.scale.rounded(.up))
+            let caret = drawn.stretches(of: columns, closing: 0.5) { x in
+                rows.filter { drawn.isColoured(x, $0) }.count * 2 > rows.count
+            }.last { CGFloat($0.count) < 5 * drawn.scale }
+            if let caret {
+                withACaret += 1
+                if let found = letters(from: caret.upperBound + edge) {
+                    return (found, "right of the caret, which stands at \(Int(drawn.place(caret, rows).midX)), in picture \(n)")
+                }
+            } else if let darkest = strength.max(), let last = strength.lastIndex(where: { $0 * 10 > darkest * 7 }) {
+                behindTheDark = letters(from: last + 1 + edge) ?? behindTheDark
+            }
+            pause(0.1)
+        }
+        if withACaret == 0, let behindTheDark {
+            return (behindTheDark, "behind the last dark letter, since NO CARET is seen in \(pictures) pictures")
+        }
+        throw stop("the letters \(quoted(grey)) stand in the page's text and ARE NOT FOUND ON ITS FIRST LINE, at "
+            + "\(whole(line)), in \(pictures) pictures, \(withACaret) of them with the caret; nothing is tapped in their stead")
+    }
+
+    /// By its icon, looked for on the Home Screen's page that stands and on the two right of it. Of what the Home Screen has
+    /// the icons alone are looked at.
+    private func askForTheAppAgain() -> (at: Date, how: String) {
+        let home = XCUIApplication(bundleIdentifier: Self.homeScreen)
+        var met: [String] = []
+        for n in 0...2 {
+            if n > 0 {
+                let screen = home.frame, height = screen.height * 0.45
+                place(CGPoint(x: screen.width * 0.85, y: height), on: home).press(
+                    forDuration: 0.05, thenDragTo: place(CGPoint(x: screen.width * 0.15, y: height), on: home),
+                    withVelocity: .default, thenHoldForDuration: 0)
+                pause(1)
+            }
+            let icons = ((try? things(of: home, "the Home Screen's process")) ?? []).filter { $0.kind == .icon }
+            if let icon = icons.first(where: isOurs) {
+                let at = Date()
+                place(middle(icon.frame), on: home).tap()
+                return (at, "by its icon \(quoted(icon.label)), at \(whole(icon.frame)), pages turned: \(n)")
+            }
+            for icon in icons where !met.contains(icon.label) { met.append(icon.label) }
+        }
+        let at = Date()
+        app.activate()
+        return (at, "BY THE RUNNER and not by its icon, which is not among the Home Screen's: \(listed(met))")
+    }
+
+    /// The first reading that has the note's words. Of one that has not nothing is told, and where none comes no picture is
+    /// taken.
+    private func theNotesPageAgain(after asked: Date) throws -> Page {
+        shellIsUp = true
+        let deadline = asked.addingTimeInterval(12)
+        while Date() < deadline {
+            if let page = try? read(), page.text?.isEmpty == false { return page }
+            pause(0.1)
+        }
+        shellIsUp = false
+        throw stop("THE NOTE'S PAGE DOES NOT STAND AGAIN \(span(asked, Date())) after the app was asked for; of what stands "
+            + "there nothing is told and no picture is taken")
     }
 
     // MARK: The rows' parts
@@ -507,6 +793,14 @@ final class MeasuringTypedUITests: XCTestCase {
         let page = try read()
         tell("a tap \(place), at \(Int(point.x)),\(Int(point.y)); \(span(tapped, page.at)) later \(whatStands(on: page))")
         return page
+    }
+
+    /// The caret at the first paragraph's end. `line`: where that paragraph's first word was drawn before the tap, as high as
+    /// its whole line.
+    private func theCaretAtTheFirstEnd() throws -> (page: CGRect, line: CGRect, settled: Page) {
+        let (page, lines) = try theThreeLines()
+        let line = lines[0][0]
+        return (page, line, try tapThePage(at: CGPoint(x: page.maxX - 30, y: line.midY), "at the first paragraph's end"))
     }
 
     /// The page as it stands once it has slid in, and its lines by their words: three lines at the least, none without a word.
@@ -1034,9 +1328,6 @@ final class MeasuringTypedUITests: XCTestCase {
         }
         pause(2)
         try stopIfTheSystemAsks()
-        func isOurs(_ one: Thing) -> Bool {
-            one.name.contains(Self.identity) || one.label == "Measuring" || one.label.hasPrefix("Measuring,")
-        }
 
         var row = try seek(in: settings, "the Settings app's first list") { isOurs($0) || $0.label == "Apps" }
         if !isOurs(row) {
@@ -1082,6 +1373,10 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     private static let identity = "io.lduarte.VariorumMeasuring"
+    /// The app's row in the Settings app, and its icon on the Home Screen.
+    private func isOurs(_ one: Thing) -> Bool {
+        one.name.contains(Self.identity) || one.label == "Measuring" || one.label.hasPrefix("Measuring,")
+    }
 
     private func place(_ point: CGPoint, on other: XCUIApplication) -> XCUICoordinate {
         other.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
@@ -1217,6 +1512,10 @@ final class MeasuringTypedUITests: XCTestCase {
         return try names.map { name in
             let key = page.keys[name]
             guard name == "return" else {
+                if key == nil, name == "delete", let m = page.keys["m"] {
+                    tell("Backspace's place is TAKEN FROM THE M KEY'S, right of it")
+                    return CGPoint(x: (m.maxX + app.frame.maxX) / 2, y: m.midY)
+                }
                 guard let key else { throw stop("the \(name) key is not on the keyboard") }
                 return middle(key)
             }
@@ -1616,6 +1915,14 @@ final class MeasuringTypedUITests: XCTestCase {
         func isInked(_ x: Int, _ y: Int) -> Bool {
             let (red, green, blue) = pixel(x, y)
             return abs((red + green + blue) / 3 - ground) > 60
+        }
+        func grey(_ x: Int, _ y: Int) -> Int {
+            let (red, green, blue) = pixel(x, y)
+            return (red + green + blue) / 3
+        }
+        /// The rows between two heights of the screen.
+        func rows(from top: CGFloat, to foot: CGFloat) -> Range<Int> {
+            (Int((top - part.minY) * scale)..<Int((foot - part.minY) * scale)).clamped(to: 0..<high)
         }
         /// In a colour of its own: the letters and the paper are near grey, and the ground of a selection is a faint colour.
         func isColoured(_ x: Int, _ y: Int) -> Bool {
