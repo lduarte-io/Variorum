@@ -22,6 +22,17 @@
 //
 //  WHAT IS TAKEN AWAY (R-B45): what the table names, by its id, and nothing else. A book is
 //  never known by its name.
+//
+//  A RESET, IN ITS ORDER (R-B46), one act that asks nothing:
+//  1. a making in progress is stopped, and waited for;
+//  2. the open visits end, their recorders are taken off their editors, and what they still
+//     had to write is written; Record and the probes' switches go off; the table says "under
+//     way", so that no opening of a note is recorded any more;
+//  3. what the table names is taken away;
+//  4. the record file is kept under a number of its own;
+//  5. the table is emptied, all but the count of the markers used up.
+//  Every step finds nothing to do where it was done before, so a Reset that was refused or
+//  cut short goes on when it is asked again; a making begun instead clears up by the table.
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P6, R-B44 to R-B46.)
 //
 
@@ -45,9 +56,37 @@ nonisolated enum MeasuringProgress: Equatable, Sendable {
     /// So many paragraphs of the long note are stored.
     case longNote(paragraphs: Int, of: Int)
     case ready
-    /// The making stopped, and why, in the words the app's own doors refuse with. What it had made is taken away as the
-    /// next one begins.
+    /// The making or the Reset stopped, and why, in the words the app's own doors refuse with. What a making had made is
+    /// taken away as the next one begins, or by a Reset.
     case failed(String)
+    case resetting(MeasuringResetStep)
+}
+
+/// What a Reset is about to do.
+nonisolated enum MeasuringResetStep: CaseIterable, Sendable {
+    case stoppingTheMaking
+    case closingTheVisits
+    case takingTheNotesAway
+    case keepingTheRecord
+    case emptyingTheTable
+}
+
+/// How a Reset ended.
+nonisolated enum MeasuringResetAnswer: Equatable, Sendable {
+    /// Nothing the table named stands, every switch is off, and the record so far is kept under this name, nil where there
+    /// was none. `notesStood`: whether the table named a book as the Reset began.
+    case done(notesStood: Bool, keptAs: String?)
+    /// A step was refused, and why, in the words the app's own doors refuse with. The steps before it stand; asked again, a
+    /// Reset goes on from there.
+    case refused(String)
+
+    /// For a person.
+    var sentence: String {
+        switch self {
+        case .done(let notesStood, let record): MeasuringSentences.reset(notesStood, keptAs: record)
+        case .refused(let why): MeasuringSentences.resetStopped(why)
+        }
+    }
 }
 
 @MainActor
@@ -60,10 +99,13 @@ final class MeasuringSitting {
     private let list: MeasuringList
     /// The library's own first-write work, finished when it returns, and what it did, for the record.
     private let starterWork: @MainActor () async -> String
-    /// TESTS ONLY: asked before each step. A making ends where this throws, and writes nothing more on its way out, so the
-    /// library and the disk stand as they would had the app ended there.
+    /// TESTS ONLY: asked before each step. A making or a Reset ends where this throws, and writes nothing more on its way
+    /// out, so the library and the disk stand as they would had the app ended there.
     private let beforeStep: @MainActor (MeasuringProgress) throws -> Void
-    @ObservationIgnored private var making: Task<Void, Never>?
+    /// One act at a time: a making waits for the Reset that runs, and a Reset stops the making that does. Each answers how
+    /// it ended.
+    @ObservationIgnored private var making: Task<MeasuringProgress, Never>?
+    @ObservationIgnored private var resetting: Task<MeasuringResetAnswer, Never>?
 
     init(
         session: AppSession, record: MeasuringRecord = .current, list: MeasuringList = .sitting(),
@@ -80,22 +122,22 @@ final class MeasuringSitting {
 
     // MARK: Making
 
-    /// Makes the notes, and answers how it ended. Asked while a making runs, it waits for that one; asked when the table
-    /// says that the notes stand, it makes nothing.
+    /// Makes the notes, and answers how it ended. Asked while a making runs, it waits for that one; asked while a Reset
+    /// runs, it waits for its end and makes them then; asked when the table says that the notes stand, it makes nothing.
     @discardableResult
     func make() async -> MeasuringProgress {
+        while let resetting { _ = await resetting.value }
         guard making != nil || record.table.state != .ready else {
             progress = .ready
             return progress
         }
         let running = making ?? Task { await self.makeAll() }
         making = running
-        await running.value
-        return progress
+        return await running.value
     }
 
     /// A refusal, a cancelled task and an app that ends all leave the table as it was last written: naming all that stands.
-    private func makeAll() async {
+    private func makeAll() async -> MeasuringProgress {
         defer { making = nil }
         do {
             if record.table.state == .underWay {
@@ -119,15 +161,21 @@ final class MeasuringSitting {
             }
             table.state = .ready
             try record.keep(table)
-            progress = .ready
             MeasuringLog.say("making: \(table.notes.count) notes, ready")
+            return makingEnded(.ready)
         } catch is CancellationError {
             MeasuringLog.say("making: ended at \(progress)")
-            progress = .notMade
+            return makingEnded(.notMade)
         } catch {
             MeasuringLog.say("making: refused at \(progress)")
-            progress = .failed(OpsRefusalCopy.sentence(for: error, roads: .phone))
+            return makingEnded(.failed(OpsRefusalCopy.sentence(for: error, roads: .phone)))
         }
+    }
+
+    /// A making that a Reset stopped leaves the progress to the Reset.
+    private func makingEnded(_ how: MeasuringProgress) -> MeasuringProgress {
+        if resetting == nil { progress = how }
+        return how
     }
 
     /// Between two turns of the runner: where a cancelled making ends.
@@ -233,6 +281,63 @@ final class MeasuringSitting {
         try born(as: note.id) {
             try operations.newPostInReading(book, title: note.title, profile: .generic).id
         }
+    }
+
+    // MARK: Reset
+
+    /// Takes the sitting's notes away and closes its record, and answers how it ended. Asked while a Reset runs, it waits
+    /// for that one. No task that asks can cancel it.
+    @discardableResult
+    func reset() async -> MeasuringResetAnswer {
+        let running = resetting ?? Task { await self.resetAll() }
+        resetting = running
+        return await running.value
+    }
+
+    private func resetAll() async -> MeasuringResetAnswer {
+        defer { resetting = nil }
+        do {
+            try reachReset(.stoppingTheMaking)
+            // It ends before its next step. The library's starter work is waited out, since that is the library's own.
+            if let making {
+                making.cancel()
+                _ = await making.value
+            }
+
+            try reachReset(.closingTheVisits)
+            await record.endEveryVisit(why: "the notes were reset")
+            // Nothing is awaited from here to the table's word, so no opening comes between them.
+            record.turnAll(on: false)
+            let notesStood = record.table.book != nil
+            if notesStood {
+                var table = record.table
+                table.state = .underWay
+                try record.keep(table)
+            }
+
+            try reachReset(.takingTheNotesAway)
+            try await takeAwayWhatTheTableNames()
+
+            try reachReset(.keepingTheRecord)
+            let kept = try record.beginAnotherFile()
+
+            try reachReset(.emptyingTheTable)
+            // A library this build made nothing in gets no table, and a file that could not be read is left as it is.
+            if notesStood { try record.keep(record.table.emptied) }
+            progress = .notMade
+            MeasuringLog.say("reset: done, the record kept as \(kept ?? "nothing")")
+            return .done(notesStood: notesStood, keptAs: kept)
+        } catch {
+            MeasuringLog.say("reset: refused at \(progress)")
+            let why = OpsRefusalCopy.sentence(for: error, roads: .phone)
+            progress = .failed(why)
+            return .refused(why)
+        }
+    }
+
+    private func reachReset(_ step: MeasuringResetStep) throws {
+        progress = .resetting(step)
+        try beforeStep(.resetting(step))
     }
 
     // MARK: Taking away

@@ -98,8 +98,16 @@ final class MeasuringRecord {
 
     private struct Open {
         weak var recorder: MeasuringRecorder?
+        /// Whose editor holds the recorder.
+        weak var model: MobileEditorViewModel?
     }
     private var open: [Open] = []
+
+    private struct Reader {
+        weak var rows: MeasuringRowsReader?
+    }
+    /// What reads the rows for each visit, the ended ones too for as long as a reading of theirs is under way or to come.
+    private var readers: [Reader] = []
 
     private struct Unrecorded {
         weak var model: MobileEditorViewModel?
@@ -150,6 +158,19 @@ final class MeasuringRecord {
         }
     }
 
+    // MARK: The probes' switches
+
+    /// Each is stored beside Record's under a key of its own: off at install, and then as it was left, across a relaunch.
+    func isOn(_ probe: MeasuringProbe) -> Bool { defaults.bool(forKey: probe.switchKey) }
+
+    func turn(_ probe: MeasuringProbe, on isOn: Bool) { defaults.set(isOn, forKey: probe.switchKey) }
+
+    /// Record and the three probes' switches.
+    func turnAll(on isOn: Bool) {
+        for probe in MeasuringProbe.allCases { turn(probe, on: isOn) }
+        self.isOn = isOn
+    }
+
     // MARK: The table
 
     /// Once, at the launch, before a note can be opened. Only a book that was made whole is recorded: of one that was being
@@ -189,13 +210,17 @@ final class MeasuringRecord {
         ) { [file] _ in file.flush(waiting: true) }
     }
 
-    /// The header of this launch, once, before anything else of it: at the start when Record is on, else at the first
-    /// opening it records.
+    /// The header of this launch, before anything else of it: at the start when Record is on, else at the first opening it
+    /// records. Once, unless another is owed (`oweTheHeader`).
     func writeHeader() {
         guard !headerIsWritten else { return }
         headerIsWritten = true
         file.append(MeasuringRecordEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
     }
+
+    /// The header is written again before the next thing that is recorded: what it says of the switches, or the file it
+    /// stands in, is another by then.
+    func oweTheHeader() { headerIsWritten = false }
 
     // MARK: A visit
 
@@ -215,11 +240,13 @@ final class MeasuringRecord {
         visits += 1
         let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
         open.removeAll { $0.recorder == nil }
-        open.append(Open(recorder: recorder))
+        open.append(Open(recorder: recorder, model: model))
         // The app installs its library as the ambient one before any screen of it exists, and a suite binds its own.
         @Dependency(\.database) var database
         writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
         recorder.readTheRows(of: database)
+        readers.removeAll { $0.rows == nil }
+        readers.append(Reader(rows: recorder.rows))
         return recorder
     }
 
@@ -227,6 +254,40 @@ final class MeasuringRecord {
         let wasOpen = !open.isEmpty
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
         if wasOpen, open.isEmpty { writer.lastVisitEnded() }
+    }
+
+    /// Ends every open visit, takes its recorder off its editor, and waits until all that the visits have asked of the
+    /// library is written. A page shown meanwhile begins a visit, which is ended in its turn: on return none is open, and
+    /// nothing is still to come that would write into the file.
+    func endEveryVisit(why: String) async {
+        while !open.isEmpty || !readers.isEmpty {
+            for one in open {
+                one.recorder?.end(why: why)
+                // An editor that goes on being used would tell its recorder more, under a visit that is over.
+                if let model = one.model, model.measuring === one.recorder { model.measuring = nil }
+            }
+            open = []
+            let asked = readers.compactMap(\.rows)
+            readers = []
+            let before = Self.left.count
+            Self.left.removeAll { one in asked.contains { $0 === one.rows } }
+            if Self.left.count < before {
+                file.append(MeasuringRecordEntry(at: nil, event: .lines(
+                    ["== a note was still being left as its visits were closed: its rows after the leaving are not here =="])))
+            }
+            for rows in asked { await rows.allAnswered() }
+        }
+        // One that waited for the app's return has said so in the file, and is not asked for any more.
+        owing = []
+    }
+
+    /// The record so far is kept beside the next one, which begins with a header of its own. Answers the name it is kept
+    /// under; nil where there was no record.
+    func beginAnotherFile() throws -> String? {
+        let kept = try file.putAside()
+        oweTheHeader()
+        unrecorded = []
+        return kept?.lastPathComponent
     }
 
     // MARK: The rows after a leaving
@@ -322,7 +383,7 @@ final class MeasuringRecord {
             visit.saveAsked(number, take: take, entry, reason: reason, sharedBy: visits.map(\.number))
         }
         // Held weakly: a page that goes meanwhile closes its visit then, not when the library has answered.
-        let held = visits.map { Open(recorder: $0) }
+        let held = visits.map { Open(recorder: $0, model: nil) }
         return MeasuringLibraryAsk(on: writer, transactions: 1) { refusal, times in
             for one in held { one.recorder?.saveEnded(number, take: take, refusal: refusal, times) }
         }

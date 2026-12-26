@@ -391,3 +391,290 @@ struct MeasuringSittingTests {
         }
     }
 }
+
+// MARK: - A Reset, watched
+
+/// What a test does at a step, beside being told of it.
+@MainActor
+private final class Hands {
+    weak var sitting: MeasuringSitting?
+    var steps: [MeasuringProgress] = []
+    var at: @MainActor (MeasuringProgress) throws -> Void = { _ in }
+    var reset: Task<MeasuringResetAnswer, Never>?
+    var makingAskedMeanwhile: Task<MeasuringProgress, Never>?
+}
+
+@MainActor
+private func aSitting(in world: MeasuringWorld, record: MeasuringRecord? = nil, hands: Hands) -> MeasuringSitting {
+    let sitting = MeasuringSitting(
+        session: world.session, record: record ?? world.own.record, list: .sitting(longWords: 1_000),
+        starterWork: { "nothing to do" },
+        beforeStep: { step in
+            hands.steps.append(step)
+            try hands.at(step)
+        })
+    hands.sitting = sitting
+    return sitting
+}
+
+private let theWholeReset = MeasuringResetStep.allCases.map { MeasuringProgress.resetting($0) }
+
+/// The record files of a world, by name: the one written into and those kept.
+@MainActor
+private func recordFiles(_ world: MeasuringWorld) throws -> [String] {
+    try FileManager.default.contentsOfDirectory(atPath: world.own.folder.path).filter { $0.hasSuffix(".txt") }.sorted()
+}
+
+@MainActor
+private func lines(of name: String, _ world: MeasuringWorld) throws -> [String] {
+    try String(contentsOf: world.own.folder.appendingPathComponent(name), encoding: .utf8)
+        .split(separator: "\n").map(String.init)
+}
+
+/// What stands after a whole Reset of `made`, in this record and in what the next launch finds.
+@MainActor
+private func expectAllOfItReset(_ made: MeasuringTable, _ record: MeasuringRecord, _ world: MeasuringWorld) async throws {
+    let book = try #require(made.book)
+    #expect(try await ids(booksStanding, world.database).isEmpty)
+    #expect(try await ids(notesStanding, world.database).isEmpty)
+    #expect(try await ids(booksInTheTrash, world.database) == [book])
+    #expect(try await ids(notesInTheTrash, world.database) == Set(made.notes.map(\.id)))
+    for one in [record, try world.relaunched()] {
+        #expect(one.table == MeasuringTable(markersUsed: made.markersUsed), "the words used up are remembered")
+        #expect(one.seeds.notes.isEmpty)
+        #expect(!one.isOn && MeasuringProbe.allCases.allSatisfy { !one.isOn($0) })
+    }
+}
+
+@MainActor
+@Suite("VM-297 — Reset: the notes taken away, the record kept, the switches off", .serialized)
+struct MeasuringResetTests {
+
+    /// The visit is closed and says why; the editor that is still there is heard no more; the next recording has a file and
+    /// a header of its own, and the kept one is not touched again.
+    @Test func withANoteOnTheScreen() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let hands = Hands()
+            let sitting = aSitting(in: world, hands: hands)
+            #expect(await sitting.make() == .ready)
+            let made = record.table
+            record.turnAll(on: true)
+            #expect(record.isOn && MeasuringProbe.allCases.allSatisfy { record.isOn($0) })
+            let opening = try await Opening(world.session, postID: made.notes[1].id)
+            #expect(opening.model.measuring != nil)
+            opening.caret(3)
+            try await opening.act("a letter") { measuringKey(opening.textView, "x") }
+            await opening.model.autosave.flushNow()
+
+            hands.steps = []
+            #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            #expect(sitting.progress == .notMade)
+            #expect(hands.steps == theWholeReset)
+            try await expectAllOfItReset(made, record, world)
+            #expect(try recordFiles(world) == ["record-1.txt"])
+            let kept = try lines(of: "record-1.txt", world)
+            #expect(kept.first?.hasPrefix("RECORD format ") == true)
+            #expect(kept.contains { $0.hasPrefix("== visit 1 · row \(made.notes[1].title) · marker ") })
+            #expect(kept.contains { $0.contains("visit 1, as the note opened") })
+            #expect(kept.contains { $0.hasPrefix("== end of visit 1 ") && $0.contains(" · the notes were reset · ") })
+
+            // The editor goes on over a note that is in the Trash, and nothing of it is written.
+            #expect(opening.model.measuring == nil)
+            try await opening.act("a letter") { measuringKey(opening.textView, "y") }
+            await opening.model.autosave.flushNow()
+            await opening.leave(asTheScreenDoes: world.session)
+            #expect(record.file.contents().isEmpty)
+            #expect(try recordFiles(world) == ["record-1.txt"])
+
+            #expect(await sitting.make() == .ready)
+            #expect(Set(record.table.notes.map(\.marker)).isDisjoint(with: made.notes.map(\.marker)))
+            record.turnAll(on: true)
+            let next = try await Opening(world.session, postID: record.table.notes[1].id)
+            let rows = next.model.measuring?.rows
+            await next.leave(asTheScreenDoes: world.session)
+            await rows?.allAnswered()
+            let after = world.own.lines
+            #expect(after.first?.hasPrefix("RECORD format ") == true)
+            #expect(after.contains { $0.contains(" · marker \(record.table.notes[1].marker) · ") })
+            #expect(!after.contains { $0.contains(made.notes[1].marker) })
+            #expect(try lines(of: "record-1.txt", world) == kept)
+        }
+    }
+
+    /// The screen's own leaving is not over as the Reset comes: its last reading would stand at the head of the next file,
+    /// under no header. It is not asked for, and the kept file says so.
+    @Test func withANoteStillBeingLeft() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let sitting = aSitting(in: world, hands: Hands())
+            #expect(await sitting.make() == .ready)
+            record.turnAll(on: true)
+            let (model, surface) = await makeSurfaceEditor(world.session, postID: record.table.notes[1].id)
+            #expect(model.measuring != nil)
+            await model.teardown()
+            #expect(model.measuring == nil)
+
+            #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            MeasuringRecord.leavingIsDone(of: model)
+            withExtendedLifetime(surface) {}
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(record.file.contents().isEmpty)
+            let kept = try lines(of: "record-1.txt", world)
+            #expect(kept.contains { $0.hasPrefix("== end of visit 1 ") && $0.contains(" · left · ") })
+            #expect(kept.contains { $0.contains("its rows after the leaving are not here") })
+        }
+    }
+
+    /// The making ends at its next step and says that nothing is made; one asked for while the Reset runs waits for it and
+    /// then makes, with the next words.
+    @Test func inTheMiddleOfAMaking() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let hands = Hands()
+            let sitting = aSitting(in: world, hands: hands)
+            hands.at = { [unowned hands] step in
+                if step == .note(12, of: 29), hands.reset == nil {
+                    hands.reset = Task { await hands.sitting?.reset() ?? .refused("no sitting") }
+                }
+                if step == .resetting(.stoppingTheMaking) {
+                    hands.makingAskedMeanwhile = Task { await hands.sitting?.make() ?? .failed("no sitting") }
+                }
+            }
+            #expect(await sitting.make() == .notMade)
+            #expect(await hands.reset?.value == .done(notesStood: true, keptAs: "record-1.txt"))
+            #expect(await hands.makingAskedMeanwhile?.value == .ready)
+            #expect(sitting.progress == .ready)
+
+            let begun = try #require(hands.steps.firstIndex(of: .resetting(.stoppingTheMaking)))
+            #expect(hands.steps[..<begun].last == .note(12, of: 29))
+            #expect(Array(hands.steps[begun...].prefix(5)) == theWholeReset)
+            #expect(Array(hands.steps[(begun + 5)...].prefix(2)) == [.starterWork, .note(1, of: 29)])
+
+            #expect(record.table.notes.map(\.marker) == Array(MeasuringList.markers[29..<58]))
+            #expect(try await ids(notesStanding, world.database) == Set(record.table.notes.map(\.id)))
+            let book = try #require(record.table.book)
+            #expect(try await ids(booksStanding, world.database) == [book])
+            #expect(try await ids(booksInTheTrash, world.database).count == 1)
+            #expect((11...12).contains(try await ids(notesInTheTrash, world.database).count))
+        }
+    }
+
+    /// The app ends before a step; the next launch's Reset goes on from what the disk says.
+    @Test(arguments: MeasuringResetStep.allCases)
+    func cutShortAndAskedAgainAtTheNextLaunch(_ step: MeasuringResetStep) async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let hands = Hands()
+            let sitting = aSitting(in: world, hands: hands)
+            #expect(await sitting.make() == .ready)
+            let made = record.table
+            record.turnAll(on: true)
+            hands.at = { if $0 == .resetting(step) { throw CancellationError() } }
+            let why = OpsRefusalCopy.sentence(for: CancellationError(), roads: .phone)
+            #expect(await sitting.reset() == .refused(why))
+            #expect(sitting.progress == .failed(why))
+            // What stands in the memory is on the disk before the next launch reads it.
+            record.file.flush(waiting: true)
+
+            let launched = try world.relaunched()
+            #expect(launched.table.book == made.book && launched.table.notes == made.notes, "all of it is named still")
+            let nothingIsDone = step == .stoppingTheMaking || step == .closingTheVisits
+            #expect(launched.table.state == (nothingIsDone ? .ready : .underWay))
+            #expect(launched.isOn == nothingIsDone)
+
+            let isKept = step == .emptyingTheTable
+            #expect(
+                await aSitting(in: world, record: launched, hands: Hands()).reset()
+                    == .done(notesStood: true, keptAs: isKept ? nil : "record-1.txt"))
+            try await expectAllOfItReset(made, launched, world)
+            #expect(try recordFiles(world) == ["record-1.txt"], "kept once")
+        }
+    }
+
+    /// The library refuses: nothing has gone, the table names all of it, the record is not put aside. Asked again when the
+    /// library lets it, it goes on, and somebody's own note stays.
+    @Test func aFinishedBookWithSomebodysNoteInItStopsIt() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let sitting = aSitting(in: world, hands: Hands())
+            #expect(await sitting.make() == .ready)
+            let made = record.table
+            let book = try #require(made.book)
+            record.turnAll(on: true)
+            let theirs = try await world.session.runner.run { _ -> String in
+                let quiet = Operations(undoStack: nil)
+                let note = try quiet.newPostInReading(book, title: "S").id
+                try quiet.lockReading(book)
+                return note
+            }
+
+            let why = OpsRefusalCopy.sentence(for: OperationError.lockedReading(id: book), roads: .phone)
+            let refused = await sitting.reset()
+            #expect(refused == .refused(why))
+            #expect(refused.sentence == "\(why) The reset is not finished. Reset again to go on with it.")
+            #expect(record.table.state == .underWay && record.table.notes == made.notes && !record.isOn)
+            #expect(try await ids(notesInTheTrash, world.database).isEmpty)
+            #expect(world.own.lines.isEmpty == false && FileManager.default.fileExists(atPath: record.file.url.path))
+
+            try await world.session.runner.run { _ in try Operations(undoStack: nil).unlockReading(book) }
+            #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            #expect(try await ids(notesStanding, world.database) == [theirs])
+            #expect(try await ids(notesInTheTrash, world.database) == Set(made.notes.map(\.id)))
+        }
+    }
+
+    @Test func askedTwiceItIsOne() async throws {
+        try await withAMeasuringWorld { world in
+            let hands = Hands()
+            let sitting = aSitting(in: world, hands: hands)
+            #expect(await sitting.make() == .ready)
+            let made = world.own.record.table
+            hands.steps = []
+            async let one = sitting.reset()
+            async let other = sitting.reset()
+            let answers = await [one, other]
+            #expect(answers == Array(repeating: .done(notesStood: true, keptAs: "record-1.txt"), count: 2))
+            #expect(hands.steps == theWholeReset)
+            try await expectAllOfItReset(made, world.own.record, world)
+
+            // And once more, with nothing left: no refusal, and nothing changes.
+            #expect(await sitting.reset() == .done(notesStood: false, keptAs: nil))
+            try await expectAllOfItReset(made, world.own.record, world)
+            #expect(try recordFiles(world) == ["record-1.txt"])
+        }
+    }
+
+    @Test func whereNothingWasMadeNothingIsWritten() async throws {
+        try await withAMeasuringWorld { world in
+            let theirs = try await makePost(world.session, blocks: ["Somebody's own words."])
+            let answer = await aSitting(in: world, hands: Hands()).reset()
+            #expect(answer == .done(notesStood: false, keptAs: nil))
+            #expect(answer.sentence == "There was nothing to reset. Recording is off.")
+            #expect(MeasuringTableFile(url: world.tableURL).read() == .missing)
+            #expect(try recordFiles(world).isEmpty)
+            #expect(try await ids(notesStanding, world.database) == [theirs])
+        }
+    }
+
+    /// One past the highest number there, never a name that is taken.
+    @Test func aRecordIsKeptUnderTheNextNumber() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        let file = own.record.file
+        #expect(try file.putAside() == nil, "there is no file yet")
+        try FileManager.default.createDirectory(at: own.folder, withIntermediateDirectories: true)
+        let earlier = own.folder.appendingPathComponent("record-4.txt")
+        try Data("earlier\n".utf8).write(to: earlier)
+
+        file.append(MeasuringRecordEntry(at: nil, event: .lines(["one"])))
+        let kept = try #require(try file.putAside())
+        #expect(kept.lastPathComponent == "record-5.txt")
+        #expect(try String(contentsOf: kept, encoding: .utf8) == "one\n", "what was pending is in it")
+        #expect(!FileManager.default.fileExists(atPath: file.url.path))
+        file.append(MeasuringRecordEntry(at: nil, event: .lines(["two"])))
+        #expect(file.contents() == "two\n")
+        #expect(try String(contentsOf: kept, encoding: .utf8) == "one\n")
+        #expect(try String(contentsOf: earlier, encoding: .utf8) == "earlier\n")
+    }
+}

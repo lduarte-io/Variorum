@@ -55,6 +55,26 @@ nonisolated final class MeasuringRecordFile: Sendable {
         }
     }
 
+    /// Everything appended so far stands in the file, and the file stands aside under the next free number, whole; what is
+    /// appended from here on begins a new one. nil where there is no file. A name that is taken is never written over: the
+    /// number is one past the highest in the folder.
+    func putAside() throws -> URL? {
+        try queue.sync {
+            write()
+            let files = FileManager.default
+            guard files.fileExists(atPath: url.path) else { return nil }
+            let folder = url.deletingLastPathComponent()
+            let stem = url.deletingPathExtension().lastPathComponent + "-"
+            let taken = try files.contentsOfDirectory(atPath: folder.path).compactMap { name -> Int? in
+                guard name.hasPrefix(stem), name.hasSuffix("." + url.pathExtension) else { return nil }
+                return Int(name.dropFirst(stem.count).dropLast(url.pathExtension.count + 1))
+            }
+            let kept = folder.appendingPathComponent("\(stem)\((taken.max() ?? 0) + 1).\(url.pathExtension)")
+            try files.moveItem(at: url, to: kept)
+            return kept
+        }
+    }
+
     /// On the queue only.
     private func write() {
         let entries = pending.withLock { held in

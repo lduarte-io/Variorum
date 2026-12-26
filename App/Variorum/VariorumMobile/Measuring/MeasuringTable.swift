@@ -33,6 +33,15 @@ nonisolated enum MeasuringProbe: String, CaseIterable, Codable, Sendable {
     case keyboardBack = "probe 2"
     /// The library's one writer held for a time.
     case heldWriter = "probe 3"
+
+    /// The stored switch of this probe's own.
+    var switchKey: String {
+        switch self {
+        case .smallChange: "VariorumMeasuringSmallChange"
+        case .keyboardBack: "VariorumMeasuringKeyboardBack"
+        case .heldWriter: "VariorumMeasuringHeldWriter"
+        }
+    }
 }
 
 /// What the mark on the screen waits for before it says "now".

@@ -4883,6 +4883,28 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - **The words a person will read** (the refusals of the start, what Reset says) stand together in one place, plain and in sentence case, marked as a draft: session B2b shows them to the sitting's owner with its labels.
 - **The report that ends your writing turn:** the brief's list as far as it touches these five; every word a person will read, quoted; the flagged hunk, quoted; for each of the brief's ten pieces, which test shows it and what none shows; the suites a turn must run for ALL of session B2a's changes, each with its expected count of tests, the source-scan suites that read `VariorumMobile/` and the suites that cover the furniture and the shell among them; the red product's smallest revert, checked against the tree as it then stands; the tip and the D-3 check.
 
+### Session B2a, the fourth builder's record
+
+**Nothing here is compiled, run or booted.** This is the writing turn for pieces 7, 6, 2, 8 and 10 (D-59).
+
+- **Piece 7, Reset: written.** `MeasuringSitting.reset()`, which answers how it ended (`done`, with whether notes stood and the name the record is kept under, or `refused`, with the app's own sentence); `progress` shows each of its five steps. In `MeasuringRecord`: `endEveryVisit(why:)`, `turnAll(on:)`, `beginAnotherFile()`, `oweTheHeader()`; in `MeasuringRecordFile`: `putAside()`. 8 tests, 12 cases, a suite of their own (`MeasuringResetTests`) in `MeasuringSittingTests.swift`. Everything below is READ FROM THE CODE.
+  - *The three probe switches are in this commit,* though they are piece 6's, because Reset puts them off: each stored under a key of its own (`VariorumMeasuringSmallChange`, `…KeyboardBack`, `…HeldWriter`) beside `VariorumMeasuringRecord`. Nothing acts on them.
+  - *The order, and what stands on the disk if the app ends there:*
+
+| Step | If the app ends before it is done |
+|---|---|
+| 1. a making in progress is stopped and waited for | the table as the making last wrote it: under way |
+| 2. the visits end, their readings are waited for, the recorders are taken off their editors; then, with nothing awaited between: the four switches off, and the table "under way" | the table "ready" and the switches as they were, or the table "under way" and the switches off; the switches go first, so between the two writes the table can say "ready" with the switches off |
+| 3. what the table names is taken away (R-B45) | under way, naming all of it |
+| 4. the record file is kept as `measuring-record-1.txt`, the next as `-2`: one past the highest number there | under way; the notes in the Trash; the record not yet put aside, so a Reset does it, and a making begun instead writes on in the same file |
+| 5. the table is emptied, all but the count of used markers | under way, naming notes that are all in the Trash |
+
+  - *One act at a time.* A making asked for while a Reset runs waits for it and then makes. A Reset asked for while a making runs cancels it and waits: it ends before its next step; the starter work is waited out. A Reset asked for twice is one, with one answer. The task that asks cannot cancel it. A stopped making answers "not made" and leaves `progress` to the Reset.
+  - *What is not there is no refusal:* no table, no book, no record file. With no book in the table nothing is written to the table's file, so one that could not be read is left as it is.
+  - *A note whose leaving is not over as the Reset comes* (the screen's quiet savepoint is still to come): the visit's last reading would have been the first line of the next file, under no header. It is not asked for, and the kept file has one line that says so.
+  - *An editor that is still on the screen when its note goes to the Trash.* Its recorder is taken off first, so it is recorded no further. The editor's own live reading of the note's header then answers "gone" (`noteIsGone`): the keyboard drops and the text view stops taking keys, and nothing is said on the screen at that moment. Words typed in the last half second and not yet saved are not written by Reset: their save is refused by the library, the editor keeps them in memory and says the refusal, and they go with the page. The words stay in the kept record. A page with no live reading (only a test's) goes on taking keys whose saves are refused; that is the one the hosted test has.
+  - *Visits are numbered on* through a launch, so the next file's first visit is not number 1.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4997,3 +5019,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:18 — session B2a, third builder: piece 4 written (the list of the sitting's 29 notes as one value, from the draft, one thing in it corrected), with 6 tests. Nothing compiled.
 - 2026-12-25 20:23 — session B2a, third builder: piece 5 written (the making in its order, how far it is as a value, and R-B45's clean-up), with 9 tests, 11 cases; four things for a ruling and what Reset needs are in its record. Nothing compiled, nothing run. The writing turn ends here.
 - 2026-12-25 20:25 — session B2a: pieces 4 and 5 read whole and accepted, written only (D-59, R-B47). A fourth builder is started for pieces 7, 6, 2, 8 and 10. Nothing is built or run.
+- 2026-12-25 20:31 — session B2a's fourth builder: piece 7 written (Reset, one act in five steps; the record kept under a number of its own; the probes' three switches stored, since Reset puts them off), with 8 tests, 12 cases. Nothing compiled.
