@@ -1688,19 +1688,19 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 #### Fifth turn (2026-12-25, opened 16:53; trace first, each ruled before it is mended; tests only, no line of the app; implementer: Opus)
 
-**LIVE STATUS** (17:00)
+**LIVE STATUS** (17:05)
 
-*Read, built and run are three things here. So far everything below is READ in the code and in the evidence the runs left; nothing is mended, nothing is built, nothing has run. No revert is in the tree.*
+*Read, built and run are three things here. The traces are READ in the code and in the evidence the runs left; the mends are BUILT; nothing has run.*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (16:58) |
-| A. The mark beside the Library | TRACED: **the PIN's instrument**, as ruled; the mend is PROPOSED below and waits for its ruling (the look file, section 36) |
-| B. The Blocks row of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` | TRACED: **the PIN's**; the guard is needed and stays. The mend is PROPOSED below and waits for its ruling |
-| C. VX-1472, read only | NOT STARTED |
-| D. `clean-5` and `place-blocks-5` | NOT STARTED: after both mends |
+| A. The mark beside the Library | TRACED: **the PIN's instrument**. RULED (the look file, section 36), MENDED in `c2c879ae3`, built |
+| B. The Blocks row of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` | TRACED: **the PIN's**; the guard is needed and stays. RULED (the same section), MENDED in `3abcf2b28`, built |
+| C. VX-1472, read only | IN WORK |
+| D. `clean-5` and `place-blocks-5` | `clean-5` BUILT and set aside (17:05). `place-blocks-5`: **the revert `place-blocks` goes into the tree now**, for its one build, and is undone right after |
 
-**Next:** the two rulings; meanwhile piece C.
+**Next:** the revert's build and `git checkout -- App/Variorum/Variorum` after it; piece C; the run lines.
 
 **A, the trace: the rig puts its window under the pointer, and the app draws what the pointer lights. PIN.** (Read, not measured; the pictures were looked at again.)
 
