@@ -8181,6 +8181,17 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **R-B217 — the phone app's own whole suites carry over from `ade2ac8f…` by reading** (D-103), and do not run again: since then the app's changed files are `MeasuringCrossing.swift`, `MeasuringEvents.swift`, `MeasuringHeader.swift`, `MeasuringRecorder.swift`, `MeasuringRows.swift`, `MeasuringStandingQuestion.swift` and, with R-B211, `MeasuringFrame.swift`, all in `VariorumMobile/Measuring/`, and the measuring tests. If any other file changes, they run again.
 - **R-B218 — the red product is taken with the app library `3ceef8b2…`, which is `4ec64bad…` linked once more (2026-12-26 09:25, at `c676f35a1`).** Checked by the orchestrator beside the builder's own comparison: since `95c8c1c33` the table's test is the only file changed under `App/`, and the build's log shows no compile of an app file. Of the two libraries the compiled code (`__text`) and the symbols are byte for byte the same, and the simulator's other architecture is identical; 650 bytes differ, 539 of them in the linker's stubs, the rest the library's identifier and its signature. So the old product is today's code by content, and D-121's "has to be `4ec64bad…`" is met in what it was for. **For the mended library the rule stays strict:** the typed turn and the hosted turn run the same one, by its hash, so the driver's build comes straight after the mended one; if it links the library anew, that is a stop and a report with the same comparison.
 
+### D-123 — the mends of round 2 READ, line by line against each finding, and accepted for their turn (the orchestrator, 2026-12-26 09:34, at `96f915470`)
+
+**Read:** the diff of `App/` since the pins whole and `MeasuringStandingQuestion.swift` whole, with `notes/TEXTKIT2_NOTES.md`, D-116 to D-118 and round 2's findings read again before it; the turn's script, the second reader and the typed script, each against the one it comes from. Both app libraries and both identifiers were read again from the files. No protected path is changed, and under `Shared/` the two named files alone, neither touched by these mends. This round's mends are read by no later reviewer, so each finding's figures were worked through the code by hand:
+
+- **Finding 1 (R-B212):** question (17,1), marked (15,3); (15,3) out shares one letter with the stretch, so the third kind does not hold; the fourth does, 3 less 1 is 2 beyond, and what is left is as long as the empty text: nothing stands. An empty stretch inside or at the end of marked text shares no letter, so a key over grey letters reads as before.
+- **Findings 2 and 4 (R-B213):** question (5,3) `"the"`; (8,1) out takes no letter of it and puts nothing in: about another change, the stretch stays; the word then reads "asked by", timed from the first call. With (21,1) before (22,3) the stretch moves to 21. Question (27,0) `"x"` with (26,1) out: about another change, stands at 26. Where the question's text is empty the words are the old ones, which the space before the words and Backspace over grey letters need.
+- **Finding 3 (R-B214):** text put in at 33 before (33,11) moves it to (35,11). The exception went whole: an empty stretch is held in its place by the condition before it, since its end is its beginning.
+- **R-B215's edges** are three rows, the first edge having two outcomes; worked through by hand, each comes out as its row says. **R-B211's comments** are true now, and so is the one on the crossings.
+
+**Accepted; built, and nothing of it run.** *What the turn will not show:* the three rows of R-B215 from the old product, which was built before them; the shapes of these findings under a software keyboard, since no typed recording has one.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8421,3 +8432,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:18 — D-121: round 2 is ruled on: all four confirmed (R-B212 to R-B214); no new MAJOR, so it is the last. Next: one builder, pins first.
 - 2026-12-26 09:23 — D-122: round 2's pins are read and accepted; two edges stay and are told in the table (R-B215); the typed rows run once more on the last library (R-B216). Next: the first build, then the mends.
 - 2026-12-26 09:25 — R-B218: the red product's app library is `4ec64bad…` linked anew, the compiled code the same; taken. Next: the mends.
+- 2026-12-26 09:34 — D-123: round 2's mends are read line by line and accepted for their turn; app library `70fbc39b…`. Next: the hosted turn.
