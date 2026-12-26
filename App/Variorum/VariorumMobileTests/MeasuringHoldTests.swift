@@ -467,7 +467,7 @@ struct MeasuringHoldTests {
 struct MeasuringHoldRuleTests {
     @Test func howLongEachNoteOfTheSittingHolds() {
         let times = MeasuringHoldTimes()
-        #expect([times.afterTheLastEdit, times.ofAStillSelection] == [1_500, 1_000])
+        #expect(times.afterTheLastEdit == 1_500 && times.ofAStillSelection == 1_000)
         let lengths = MeasuringList.sitting(longWords: 1_000).notes.filter { $0.probe == .heldWriter }.map { note in
             "\(note.title): \(note.cue.map { times.length(in: $0) } ?? 0)"
         }
