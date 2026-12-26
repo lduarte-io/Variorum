@@ -4768,6 +4768,28 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - `lockVariant` first writes one quiet savepoint where the take has unsaved words, so 1f · 2's locked take will very likely begin with a commit. The operation's comment says so; not run.
 - `deleteReadingWithNotes` refuses a book that is already gone, and clears the redo list of the stack it is given.
 
+### D-57 — session B2a's first piece read and accepted; its rulings; a second builder writes the rest (the orchestrator, 2026-12-25 20:03, at `32692ae46`)
+
+**Read:** the whole diff of `32692ae46` and the builder's record above, held against `Pool.swift`. Piece 1's mend and its pin are WRITTEN; nothing is built or run. The first builder of this session is not started again: its context was summarised, and it stopped at a piece's end as its brief says.
+
+- **R-B42 — the later readings (piece 1 (b)): the proposal is taken.**
+  1. `MeasuringRowsReader` asks at `.userInitiated`, the class the reading's own work already runs at.
+  2. The trace's queue in `MeasuringWriter` goes to `.userInitiated` too, and its comment says what is true: its orders take the library's one writer for as long as setting or removing a trace takes, so one can stand before a save.
+  3. No reading waits for a version of the library that may not come.
+  4. **While this build's OWN hold keeps the writer (session B3's probe), the recorder asks the library for nothing;** one reading at the release stands for those that fell due, by the road that exists for the app put away (`standsFor`). Then the recorder's reader is never one of the five in row 1c · 5's scene. It goes into session B3's brief; nothing of it is built here.
+  5. What is left is said and not mended: a reading of ours can stand before one of the editor's by the length of one reading, or of one reader's opening.
+- **R-B43 — the words of piece 1 (a) are accepted:** the moment keeps its name and the line's last cell says that it is the library just after the opening. The second case it closed (a save of the note's earlier opening landing while the note is opened again) is accepted with its test.
+- **What the warning is worth is settled with it:** it names the pool's counting gate and does not show that anything waited (read from code and disassembly by the builder, not run). D-54's 500 ms opening stays without a cause.
+- **R-B44 — how the making is kept safe, from the builder's four leads.** *The book's id is chosen first* and stands in the table on the disk, "in progress", BEFORE the book is made with it; a half-made book is then known by its id and by nothing else, and its notes by being its members, since a note is born in its book in one transaction. So the table on the disk needs two writes for a making: the id as it begins, everything as it ends. If the operation cannot be handed an id without changing it, stop and report. *The library's cutting:* no result may depend on the library's segmentation setting; look at how the sample library's own seeder settles that (`App/Variorum/Shared/SampleLibrary/SampleLibrarySeeder.swift`, about 530 and 690, read only) and do likewise, or refuse plainly before anything is made. *1f · 2's locked take* may begin with one quiet savepoint: said in the closing report, not worked round. *Reset with the book already gone* counts as done.
+
+**The second builder writes pieces 2 to 10** of the brief above (line 4674 on), which stands as it is but for this:
+- **Piece 1 is written.** Add R-B42's points 1 and 2 to it, as your first commit. Nothing else of it is touched.
+- **The list has 29 notes,** "warm-up" first (D-56).
+- **Your reading is this, in place of the brief's list:** 7–13 · 15–28 · 137–153 · 275–289 · 519–537 · 570–591 · 720–733 · 1863–1868 · 2221–2227 · 2297–2317 · 2725–2741 · 2751–2761 · 4383–4389 · the brief, from 4674 · D-56 · the first builder's record, above · this entry. In full: `notes/OperationContracts.md`, and in `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. NOT `notes/TEXTKIT2_NOTES.md` and not the pool's code: they were piece 1's.
+- **Your code** is the brief's list without the pool, without the editor's model but for `attach` and `loadOnce`, and with the first builder's diff (`git diff e985b6ca9 32692ae46 -- App/`).
+- **The order:** 3, 4, 5, 7, 6, 2, 8, 10, each with its own tests of piece 9 in the same commit, so that each can stand alone. Your record goes under "Session B2a, the second builder's record", directly above "## 5. Ledger".
+- **The red product** is the committed tip with `MeasuringRecorder.swift` and `MeasuringRows.swift` taken back to `e985b6ca9` in the working tree, both together. If your own pieces have come to need a line of either by then, say so in your report and name the smallest revert that still turns the pin red.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4873,3 +4895,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 19:51 — a seventh orchestrator holds the seat (D-55). Session B2 is cut in two; session B2a's brief is final and its builder is started next, writing first. No claim, build or simulator of this effort is alive.
 - 2026-12-25 19:53 — session B2a's builder at work: its reading of the record and the canon done, its reading of the code under way. The warm-up note's ruling (D-56, R-B41) written in; the list is 29 notes. No code written, nothing compiled.
 - 2026-12-25 20:01 — session B2a, piece 1 WRITTEN, not compiled and not run: the opening's reading is asked for once the editor has its own, with its pin and two tests beside it; which wait it is, and the proposal for (b), in the builder's record. Nothing of (b) is built. The builder's context was summarised, so pieces 2 to 10 are not begun and stand open for a fresh builder.
+- 2026-12-25 20:03 — session B2a's piece 1 read and accepted; the later readings ruled (D-57, R-B42 to R-B44). A second builder is started for pieces 2 to 10, writing first. Nothing is built or run.

@@ -29,7 +29,7 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 19:51)
 
-- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's brief is final and its builder is started next; B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
+- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's first piece is written by its first builder, which is closed; a second builder writes pieces 2 to 10 (the record's D-57); B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
 - No stage claim is held (the last was released at 19:25:39); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
@@ -124,6 +124,7 @@ From the sixth seat:
 
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
+- Session B2a's first builder, by the harness's own figure: 249,037 at its report (20:02 on 2026-12-25), after its context had been summarised once during its reading; it wrote one piece of ten. Its own estimate was about 400,000 over both halves.
 - The seventh orchestrator at session B2a's brief, 2026-12-25 19:51: about 420,000 in all, by its own estimate; its context was summarised twice before that (after its read-in, which stood at about 215,000; and at about 19:47, after the specs owed whole).
 - The sixth orchestrator at session B1f's close, 2026-12-25 19:30: about 300,000 since its second summary (no third). Two builder sessions run.
 - Session B1f's builder, by the harness's own figure: 218,631 after its writing turn, 236,185 at READY, 253,924 after the turn, 328,718 at its closing report.
