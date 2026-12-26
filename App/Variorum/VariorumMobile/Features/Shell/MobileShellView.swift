@@ -445,6 +445,24 @@ struct MobileShellView: View {
         .task { await wings.track() }
         // VM-65: the timing layer's "home on screen" (launch and unlock).
         .onAppear { MobileTiming.homeAppeared() }
+        #if MEASURING_BUILD && targetEnvironment(simulator)
+        // VM-297: what a simulator's launch does here with no finger on the screen (`MeasuringRehearsal`). Each reads
+        // `tab` as it is called, so it lands on the page showing then.
+        .onAppear {
+            MeasuringRehearsal.shellIsUp(MeasuringRehearsal.ShellActs(
+                openSettings: { settingsPresented = true },
+                openBook: { bookID in
+                    settingsPresented = false
+                    push(.book(bookID), in: tab)
+                },
+                openNote: { noteID in push(.note(noteID, focus: false), in: tab) },
+                leaveTheTop: {
+                    let stood = !pagingAllowed
+                    pop(in: tab)
+                    return stood
+                }))
+        }
+        #endif
         // R27b's starter Journal used to be seeded from HERE, concurrently
         // with the task that composes AppServices — which is what the
         // batch-5 cold review's MAJOR was about: the seed always won that

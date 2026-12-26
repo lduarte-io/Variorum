@@ -26,6 +26,14 @@
 //    trace held and what the library stored. Two such launches, one with Record on
 //    and one with it off, are the comparison of the editor with and without the
 //    listener;
+//  · `-MeasuringDo <act>[,<act>…]` does what a finger would, in that order: `settings`,
+//    `screen` (the Measuring screen, through Settings), `make`, `start`, `wait` (eight
+//    seconds, for a picture), `open:<title>` (a note of the table's, without the
+//    keyboard), `away` (waits until the app was put away and is back), `leave` (the page
+//    on top), `export`, `reset` (without the screen's question). Each says how it ended,
+//    in lines that begin "act 3, open:" with its place in the list; after one that was
+//    refused or did not come to its end no other is done, and the last line of all
+//    begins "acts:". No act opens Protection or presses anything;
 //  · `-MeasuringLibraryStands` says that a library stands already. Where none does,
 //    the app ends before it makes one.
 //
@@ -50,6 +58,7 @@ enum MeasuringRehearsal {
     nonisolated private static let sheetArgument = "-MeasuringSheet"
     nonisolated private static let stopArgument = "-MeasuringStop"
     nonisolated private static let typedArgument = "-MeasuringTyped"
+    nonisolated private static let doArgument = "-MeasuringDo"
     nonisolated private static let standsArgument = "-MeasuringLibraryStands"
 
     private static var isFollowing = false
@@ -122,6 +131,447 @@ enum MeasuringRehearsal {
         if let asked = arguments.firstIndex(of: typedArgument), let title = arguments.dropFirst(asked + 1).first {
             await makeTheNoteToTypeInto(called: title, in: session)
         }
+        if let asked = arguments.firstIndex(of: doArgument) {
+            await doTheActs(in: arguments.dropFirst(asked + 1).first ?? "")
+        }
+    }
+
+    // MARK: The acts of a launch with no finger on the screen
+
+    /// One act of `-MeasuringDo`. The title is the note's in the table, and `open`'s alone.
+    nonisolated struct Asked: Equatable, Sendable {
+        nonisolated enum Act: String, Sendable {
+            case settings, screen, make, start, wait, open, away, leave, export, reset
+        }
+        let act: Act
+        var title: String?
+    }
+
+    /// The argument's acts in their order, and what in it is none. A title may hold anything but a comma.
+    nonisolated static func acts(in list: String) -> (acts: [Asked], strange: [String]) {
+        var found: [Asked] = []
+        var strange: [String] = []
+        for word in list.split(separator: ",", omittingEmptySubsequences: false) {
+            let parts = word.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            let title: String? = parts.count > 1 ? parts[1] : nil
+            if let act = Asked.Act(rawValue: parts[0]), (act == .open) == (title != nil), title != "" {
+                found.append(Asked(act: act, title: title))
+            } else {
+                strange.append(String(word))
+            }
+        }
+        return (acts: found, strange: strange)
+    }
+
+    /// What only the shell can do, its pages being its own. It hands these over as it comes up (`MobileShellView`), and
+    /// each reads which page is showing as it is called.
+    struct ShellActs {
+        let openSettings: @MainActor () -> Void
+        /// Settings goes, with every sheet over it, and the book is pushed.
+        let openBook: @MainActor (String) -> Void
+        /// Without the keyboard.
+        let openNote: @MainActor (String) -> Void
+        /// Takes the page on top off. False where none stands over the root.
+        let leaveTheTop: @MainActor () -> Bool
+    }
+
+    private static var shell: ShellActs?
+    /// The Settings sheet's own, handed over as it comes up (`MobileSettingsView`): asks it for the Measuring screen.
+    private static var askForTheScreen: (@MainActor () -> Void)?
+    /// What a line of the act under way begins with. No two acts of a launch share it.
+    private static var saying = ""
+
+    nonisolated private static let asksForActs = ProcessInfo.processInfo.arguments.contains(doArgument)
+
+    /// Kept in a launch that asks for acts and in no other: what is handed over holds the view's session, and a test
+    /// runner's host puts up many shells.
+    static func shellIsUp(_ acts: ShellActs) {
+        if asksForActs { shell = acts }
+    }
+
+    static func settingsIsUp(_ ask: @escaping @MainActor () -> Void) {
+        if asksForActs { askForTheScreen = ask }
+    }
+
+    /// A list with a word in it that is no act is not begun: done in part, it would pass for a turn that went wrong.
+    private static func doTheActs(in list: String) async {
+        let (asked, strange) = acts(in: list)
+        if let word = strange.first {
+            MeasuringLog.say("acts: none is called '\(word)', so nothing is done")
+            return
+        }
+        MeasuringLog.say("acts: \(asked.count) asked for")
+        guard await until(.seconds(30), { shell != nil }), let hands = shell else {
+            MeasuringLog.say("acts: the shell did not come up in 30 seconds, so nothing is done")
+            return
+        }
+        for (before, one) in asked.enumerated() {
+            saying = "act \(before + 1), \(one.act.rawValue)"
+            guard await carryOut(one, by: hands) else {
+                MeasuringLog.say("acts: stopped at \(saying); not done after it: \(asked.count - before - 1)")
+                return
+            }
+        }
+        MeasuringLog.say("acts: all \(asked.count) done")
+    }
+
+    /// False where the act was refused or did not come to its end. Its own line has said so by then.
+    private static func carryOut(_ one: Asked, by shell: ShellActs) async -> Bool {
+        switch one.act {
+        case .settings: return await openSettings(by: shell)
+        case .screen: return await openTheScreen(by: shell)
+        case .make: return await make()
+        case .start: return await start(by: shell)
+        case .wait: return await waitForAPicture()
+        case .open: return await openTheNote(called: one.title ?? "", by: shell)
+        case .away: return await waitForAnAbsence()
+        case .leave: return await leave(by: shell)
+        case .export: return export()
+        case .reset: return await reset()
+        }
+    }
+
+    private static func tell(_ words: String) { MeasuringLog.say("\(saying): \(words)") }
+
+    // MARK: The sheets
+
+    private static func openSettings(by shell: ShellActs) async -> Bool {
+        guard await settingsStands(by: shell) else { return false }
+        guard let list = sheets().first.flatMap({ longestList(in: $0.view) }) else {
+            tell("Settings stands; no list was found in it to scroll")
+            return true
+        }
+        let inset = list.adjustedContentInset
+        let foot = max(-inset.top, list.contentSize.height + inset.bottom - list.bounds.height)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: foot), animated: false)
+        let isThere = await until(.seconds(2), looks: 5) { abs(list.contentOffset.y - foot) < 1 }
+        tell(isThere ? "Settings stands, at its foot" : "Settings stands; its list did not stay at its foot")
+        return true
+    }
+
+    /// Through Settings, as a finger goes, so that a picture is of what a person sees. The system can drop a sheet that is
+    /// asked for while another is still coming up, so it is asked for once Settings stands.
+    private static func openTheScreen(by shell: ShellActs) async -> Bool {
+        guard await settingsStands(by: shell) else { return false }
+        askForTheScreen?()
+        let stands = await until(.seconds(10), looks: 5) { sheets().count > 1 && !aSheetMoves }
+        tell(stands ? "the Measuring screen stands" : "the Measuring screen did not come up in 10 seconds")
+        return stands
+    }
+
+    /// Opens Settings where no sheet stands. An earlier sheet's own asking is let go of first, so that the one waited for is
+    /// this sheet's.
+    private static func settingsStands(by shell: ShellActs) async -> Bool {
+        if sheets().isEmpty {
+            askForTheScreen = nil
+            shell.openSettings()
+        }
+        let stands = await until(.seconds(10), looks: 5) {
+            askForTheScreen != nil && !sheets().isEmpty && !aSheetMoves
+        }
+        if !stands { tell("Settings did not come up in 10 seconds") }
+        return stands
+    }
+
+    /// The app's own window, not the message line's or the mark's: those stand at higher levels and are never key.
+    private static var appWindow: UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.compactMap(\.keyWindow).first ?? scenes.flatMap(\.windows).first { $0.windowLevel == .normal }
+    }
+
+    /// What is presented over the shell, the lowest first.
+    private static func sheets() -> [UIViewController] {
+        var found: [UIViewController] = []
+        while let next = (found.last ?? appWindow?.rootViewController)?.presentedViewController { found.append(next) }
+        return found
+    }
+
+    private static var aSheetMoves: Bool {
+        let standing = sheets()
+        guard let top = standing.last else { return false }
+        return top.viewIfLoaded?.window == nil || standing.contains { $0.isBeingPresented || $0.isBeingDismissed }
+    }
+
+    /// How many sheets stand once a second has passed in which none came, went or moved, and after about five seconds in
+    /// any case.
+    private static func sheetsOnceNothingMoves() async -> Int {
+        var last = sheets().count
+        var stillLooks = 0
+        for _ in 0..<50 {
+            if stillLooks == 10 { break }
+            try? await Task.sleep(for: .milliseconds(100))
+            let now = sheets().count
+            stillLooks = now == last && !aSheetMoves ? stillLooks + 1 : 0
+            last = now
+        }
+        return last
+    }
+
+    private static func longestList(in view: UIView) -> UIScrollView? {
+        var longest = view as? UIScrollView
+        for child in view.subviews {
+            guard let found = longestList(in: child) else { continue }
+            if found.contentSize.height > longest?.contentSize.height ?? 0 { longest = found }
+        }
+        return longest
+    }
+
+    // MARK: The sitting's own acts
+
+    /// It comes a moment after the shell, once what the launch had to read of the library is read.
+    private static func theSitting() async -> MeasuringSitting? {
+        guard await until(.seconds(30), { MeasuringSittings.app.current != nil }) else {
+            tell("no sitting came in 30 seconds")
+            return nil
+        }
+        return MeasuringSittings.app.current
+    }
+
+    /// Why a making or a Reset was refused stands in the sitting's own line, by its domain and its number: the sentence
+    /// that the answer carries is for a person.
+    private static func make() async -> Bool {
+        guard let sitting = await theSitting() else { return false }
+        let stoodAlready = MeasuringRecord.shared.table.state == .ready
+        let watch = MakingWatch(of: sitting)
+        watch.look()
+        let answer = await sitting.make()
+        watch.stop()
+        let took = seconds(since: watch.began)
+        switch answer {
+        case .ready:
+            tell(stoodAlready
+                ? "ended · the notes stood already, none was made"
+                : "ended · \(MeasuringRecord.shared.table.notes.count) notes stand · \(took)")
+            return true
+        case .failed:
+            tell("refused · \(took)")
+            return false
+        default:
+            tell("ended before the notes were made · \(took)")
+            return false
+        }
+    }
+
+    /// Says each step of a making as the sitting comes to it.
+    @MainActor
+    private final class MakingWatch {
+        let began = ContinuousClock.now
+        private let sitting: MeasuringSitting
+        private var last: MeasuringProgress
+        private var isOver = false
+
+        init(of sitting: MeasuringSitting) {
+            self.sitting = sitting
+            last = sitting.progress
+        }
+
+        /// The change callback runs before the change lands, so the next look hops onto the main actor and runs after it.
+        func look() {
+            guard !isOver else { return }
+            let now = withObservationTracking {
+                sitting.progress
+            } onChange: {
+                Task { @MainActor in self.look() }
+            }
+            guard now != last else { return }
+            last = now
+            // A refusal is the answer's to say, and carries a sentence.
+            if case .failed = now { return }
+            MeasuringRehearsal.tell("at \(now) · \(MeasuringRehearsal.seconds(since: began))")
+        }
+
+        /// What was not told yet is told, and nothing after it.
+        func stop() {
+            look()
+            isOver = true
+        }
+    }
+
+    /// The sitting's act and not the screen's row, which waits for the fence's check: so the line says whether that had
+    /// passed. A sheet that is left standing over the book is a fault of the screen's, and nothing is done over it.
+    private static func start(by shell: ShellActs) async -> Bool {
+        guard let sitting = await theSitting() else { return false }
+        let fence = MeasuringFence.launchCheckPassed
+            ? "the fence's check had passed" : "THE FENCE'S CHECK HAD NOT PASSED"
+        switch await sitting.startRecording() {
+        case .refused(let why):
+            tell("refused · \(why) · \(fence)")
+            return false
+        case .recording(let book):
+            shell.openBook(book)
+            let standing = await sheetsOnceNothingMoves()
+            tell("recording, the book is opened; sheets standing \(standing) · \(fence)")
+            return standing == 0
+        }
+    }
+
+    private static func reset() async -> Bool {
+        guard let sitting = await theSitting() else { return false }
+        func words(_ kept: String?) -> String { kept.map { "kept as \($0)" } ?? "there was no record to keep" }
+        switch await sitting.reset() {
+        case .done(let notesStood, let kept):
+            tell("ended · the table named \(notesStood ? "a" : "no") book as it began · \(words(kept))")
+            return true
+        case .tableUnreadable(let kept):
+            tell("ended · the table could not be read, so no note was taken away · \(words(kept))")
+            return true
+        case .refused:
+            tell("refused")
+            return false
+        }
+    }
+
+    private static func export() -> Bool {
+        do {
+            let files = try MeasuringRecord.shared.exportFiles()
+            for file in files { tell("\(file.url.lastPathComponent) · \(file.bytes) bytes") }
+            tell("ended · files \(files.count)" + (files.isEmpty ? ", there is nothing to hand over" : ""))
+            return true
+        } catch {
+            tell("refused · \(MeasuringLog.reason(of: error))")
+            return false
+        }
+    }
+
+    // MARK: The pages
+
+    /// Ends once the note's words stand on the page and, where it is recorded, the reading of its rows that belongs to the
+    /// opening is in the record's file.
+    private static func openTheNote(called title: String, by shell: ShellActs) async -> Bool {
+        let table = MeasuringRecord.shared.table
+        guard table.state == .ready, let note = table.notes.first(where: { $0.title == title }) else {
+            tell("refused · a table that is ready names no note '\(title)'")
+            return false
+        }
+        let id = note.id
+        let before = await recordLength()
+        shell.openNote(id)
+        guard await until(.seconds(30), { editorOnTop()?.editorModel?.postID == id && editorOnTop()?.hasText == true })
+        else {
+            tell("'\(title)' did not come up in 30 seconds")
+            return false
+        }
+        guard let visit = editorOnTop()?.editorModel?.measuring?.number else {
+            tell("'\(title)' stands · not recorded")
+            return true
+        }
+        let isRead = await until(.seconds(30)) {
+            await isWritten(.opening(editorHasRead: true), of: visit, past: before)
+        }
+        let opening = isRead ? "its opening is read" : "its opening was not read in 30 seconds"
+        tell("'\(title)' stands · visit \(visit), \(opening)")
+        return isRead
+    }
+
+    /// The visit's last line in the file is the reading of its rows once the leaving's savepoint has landed.
+    private static func leave(by shell: ShellActs) async -> Bool {
+        let visit = editorOnTop()?.editorModel?.measuring?.number
+        let before = await recordLength()
+        guard shell.leaveTheTop() else {
+            tell("refused · no page stands over the root")
+            return false
+        }
+        guard let visit else {
+            // There is no line to wait for: time for the page to be gone from the screen.
+            try? await Task.sleep(for: .seconds(1))
+            tell("the page is off · no visit was open")
+            return true
+        }
+        let hasEnded = await until(.seconds(30)) { await isWritten(.left, of: visit, past: before) }
+        let lastLine = hasEnded ? "is written" : "was not written in 30 seconds"
+        tell("the page is off · visit \(visit)'s last line \(lastLine)")
+        return hasEnded
+    }
+
+    private static func editorOnTop() -> MobileEditorTextView? { appWindow.flatMap { editor(in: $0) } }
+
+    private static func editor(in view: UIView) -> MobileEditorTextView? {
+        if let page = view as? MobileEditorTextView { return page }
+        for child in view.subviews.reversed() {
+            if let found = editor(in: child) { return found }
+        }
+        return nil
+    }
+
+    /// How long the record's file is, everything appended so far in it. A visit's number begins again with each launch, so
+    /// an act looks for a visit's line only past what stood there as it began.
+    private static func recordLength() async -> Int {
+        let file = MeasuringRecord.shared.file
+        return await Task.detached { ((try? file.contents()) ?? "").utf8.count }.value
+    }
+
+    /// Whether a reading of this moment stands in the file, answered. One that waits for the app's return has a line of the
+    /// same words that says so, and is not it.
+    private static func isWritten(_ moment: MeasuringRowsMoment, of visit: Int, past before: Int) async -> Bool {
+        let file = MeasuringRecord.shared.file
+        let words = moment.words(visit: visit)
+        return await Task.detached {
+            let text = (try? file.contents()) ?? ""
+            let added = String(decoding: text.utf8.dropFirst(before), as: UTF8.self)
+            return added.split(separator: "\n").contains { $0.contains(words) && $0.contains(" · answered ") }
+        }.value
+    }
+
+    // MARK: Waiting
+
+    private static func waitForAPicture() async -> Bool {
+        tell("began, 8 seconds")
+        try? await Task.sleep(for: .seconds(8))
+        tell("ended")
+        return true
+    }
+
+    private static var leftAt: ContinuousClock.Instant?
+    private static var cameBack = false
+
+    /// The scene's two notices, as the record hears them. The line of the leaving is said inside its notice, since iOS may
+    /// stop the process soon after it. The leaving has sixty seconds to come; an absence that did not happen is this act's
+    /// answer and not a refusal, so the acts after it are done. The return is waited for without an end, because the time
+    /// of a process that iOS has stopped says nothing.
+    private static func waitForAnAbsence() async -> Bool {
+        leftAt = nil
+        cameBack = false
+        let notices = NotificationCenter.default
+        // UIKit posts both on the main thread, and with no queue an observer runs on the posting thread.
+        let ears: [any NSObjectProtocol] = [
+            notices.addObserver(forName: UIScene.didEnterBackgroundNotification, object: nil, queue: nil) { _ in
+                MainActor.assumeIsolated {
+                    leftAt = ContinuousClock.now
+                    tell("the app has left the screen")
+                }
+            },
+            notices.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: nil) { _ in
+                MainActor.assumeIsolated { if leftAt != nil { cameBack = true } }
+            },
+        ]
+        defer { for ear in ears { notices.removeObserver(ear) } }
+        tell("waiting for the app to leave the screen")
+        guard await until(.seconds(60), { leftAt != nil }), let left = leftAt else {
+            tell("it did not happen in 60 seconds")
+            return true
+        }
+        while !cameBack { try? await Task.sleep(for: .milliseconds(100)) }
+        tell("the app is back · \(seconds(since: left)) away")
+        return true
+    }
+
+    /// Looks ten times a second until `isSo` has been true for so many looks on end. False where the time ran out first.
+    private static func until(
+        _ most: Duration, looks: Int = 1, _ isSo: @MainActor () async -> Bool
+    ) async -> Bool {
+        let end = ContinuousClock.now + most
+        var onEnd = 0
+        while true {
+            onEnd = await isSo() ? onEnd + 1 : 0
+            if onEnd >= looks { return true }
+            guard ContinuousClock.now < end else { return false }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
+    private static func seconds(since began: ContinuousClock.Instant) -> String {
+        let passed: Double = (ContinuousClock.now - began) / Duration.seconds(1)
+        return String(format: "%.1f s", passed)
     }
 
     // MARK: The editor's Debug stop, fired once from one place

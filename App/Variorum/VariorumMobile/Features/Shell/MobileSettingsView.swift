@@ -259,6 +259,10 @@ struct MobileSettingsView: View {
         }
         #endif
         .onAppear { traceArmed = MobileEditTrace.isArmed }
+        #if MEASURING_BUILD && targetEnvironment(simulator)
+        // VM-297: a simulator's launch asks for the Measuring screen with no finger on its row (`MeasuringRehearsal`).
+        .onAppear { MeasuringRehearsal.settingsIsUp { measuringPresented = true } }
+        #endif
         #if DEBUG
         .fullScreenCover(isPresented: $spikePresented) { SpikeScreen() }
         .alert(MobileTutorialSeeder.replaceQuestion, isPresented: $confirmPresented) {
