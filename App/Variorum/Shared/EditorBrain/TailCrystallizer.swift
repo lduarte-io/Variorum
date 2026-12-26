@@ -391,12 +391,27 @@ final class TailCrystallizer {
         // must run even if the view goes away mid-flight — the task completes
         // in milliseconds and the view model is freed after.
         mintTask = Task { [host] in
+            #if MEASURING_BUILD
+            let making = MeasuringRecorder.of(host)?.makingAsked(paragraphs: plan.mints.count)
+            #endif
             do {
                 let minted = try await runner.run { ops in
+                    #if MEASURING_BUILD
+                    making?.runnerEntered()
+                    defer { making?.runnerLeft() }
+                    return try TailCrystallizer.mintBlocks(plan, in: post, ops: ops)
+                    #else
                     try TailCrystallizer.mintBlocks(plan, in: post, ops: ops)
+                    #endif
                 }
+                #if MEASURING_BUILD
+                making?.landed()
+                #endif
                 self.finishMint(minted, kind: kind, host: host)
             } catch {
+                #if MEASURING_BUILD
+                making?.refused(error)
+                #endif
                 self.mintInFlight = false
                 host.reportOperationError(error)
                 host.applyPendingIfClean()

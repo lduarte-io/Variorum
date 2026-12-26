@@ -22,6 +22,7 @@
 
 #if MEASURING_BUILD
 
+import Dependencies
 import UIKit
 import VariorumCore
 
@@ -72,7 +73,9 @@ final class MeasuringRecord {
     var seeds = MeasuringSeeds()
     let file: MeasuringRecordFile
     let hearing: Hearing
-    let clock: () -> UInt64
+    let clock: @Sendable () -> UInt64
+    /// The trace on the library's writer: one for all visits, since the connection takes one.
+    let writer: MeasuringWriter
     let calendar: () -> Date
     /// What a text view tells of its input language: a value here, so that a test can say when it is told.
     let inputLanguage: @MainActor (UITextView) -> String?
@@ -95,13 +98,14 @@ final class MeasuringRecord {
 
     init(
         defaults: UserDefaults, file: MeasuringRecordFile, hearing: Hearing = Hearing(),
-        clock: @escaping () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
+        clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:)
     ) {
         self.defaults = defaults
         self.file = file
         self.hearing = hearing
         self.clock = clock
+        writer = MeasuringWriter(clock: clock)
         self.calendar = calendar
         self.inputLanguage = inputLanguage
     }
@@ -162,11 +166,16 @@ final class MeasuringRecord {
         let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
         open.removeAll { $0.recorder == nil }
         open.append(Open(recorder: recorder))
+        // The app installs its library as the ambient one before any screen of it exists, and a suite binds its own.
+        @Dependency(\.database) var database
+        writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
         return recorder
     }
 
     func ended(_ recorder: MeasuringRecorder) {
+        let wasOpen = !open.isEmpty
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
+        if wasOpen, open.isEmpty { writer.lastVisitEnded() }
     }
 
     // MARK: Each save
@@ -205,8 +214,8 @@ final class MeasuringRecord {
         }
         // Held weakly: a page that goes meanwhile closes its visit then, not when the library has answered.
         let held = visits.map { Open(recorder: $0) }
-        return MeasuringLibraryAsk(clock: clock) { refusal, took in
-            for one in held { one.recorder?.saveEnded(number, take: take, refusal: refusal, took: took) }
+        return MeasuringLibraryAsk(on: writer, transactions: 1) { refusal, times in
+            for one in held { one.recorder?.saveEnded(number, take: take, refusal: refusal, times) }
         }
     }
 

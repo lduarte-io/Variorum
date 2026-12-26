@@ -231,6 +231,10 @@ final class AutosaveCoordinator {
             #endif
             do {
                 try await runner.run { ops in
+                    #if MEASURING_BUILD
+                    measured?.runnerEntered()
+                    defer { measured?.runnerLeft() }
+                    #endif
                     try ops.autosave(
                         variantID, text: entry.text, charDelta: entry.charDelta,
                         expectedText: entry.expectedText)

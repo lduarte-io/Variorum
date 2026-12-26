@@ -45,6 +45,8 @@ nonisolated enum MeasuringEvent: Sendable {
     case pause(takes: Int)
     case save(MeasuringSaveAsked)
     case saved(MeasuringSaveEnded)
+    /// The trace on the library's one writer connection, as this visit finds it.
+    case writer(MeasuringWriter.Standing)
     case leaving(page: MeasuringText)
     case visitEnded(MeasuringVisitEnded)
 }
@@ -229,6 +231,7 @@ nonisolated enum MeasuringWords {
             return [timed(entry, "pause", "the half-second clock ran out, with \(takes) \(takes == 1 ? "take" : "takes") unsaved")]
         case .save(let one): return [timed(entry, "save \(one.number)", one.words)]
         case .saved(let one): return [timed(entry, "saved \(one.number)", one.words)]
+        case .writer(let standing): return [timed(entry, "writer", told(standing))]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
         case .visitEnded(let one): return ended(one)
         }
@@ -365,6 +368,14 @@ nonisolated enum MeasuringWords {
         }
         let among = one.openVisits > 1 ? " · \(one.openVisits) recorded notes are open" : ""
         return "passed: \(which) · at \(one.place) · \(one.during) · this visit so far: \(told(one.counts))\(among)"
+    }
+
+    private static func told(_ standing: MeasuringWriter.Standing) -> String {
+        switch standing {
+        case .fromHere: "the trace on the library's writer stands from here on, and a save before this line has no trace yet"
+        case .already: "the trace on the library's writer stood before this visit opened"
+        case .notSet: "NO TRACE: the library gave no writer to set it on, and no save of this visit has the writer's times"
+        }
     }
 
     static func told(_ counts: MeasuringStop.Counts) -> String {

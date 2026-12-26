@@ -29,6 +29,7 @@ nonisolated enum MeasuringAct: Sendable {
     case idlePutBack(PutBack)
     /// Paragraphs of the tail go to the library to be made blocks; the first few of their texts.
     case sent(CrystallizationPlanner.Kind, paragraphs: Int, texts: [MeasuringText])
+    case makingAnswered(refusal: String?, MeasuringWriteTimes)
     /// The library has made them, and the editor has not yet taken them in.
     case made([MeasuringMade])
     /// An edit over a block's edge, refused by the gate, and the road that takes it up. `edges`: the takes it is about to
@@ -114,6 +115,8 @@ nonisolated extension MeasuringAct {
             let more = paragraphs > texts.count ? " and \(paragraphs - texts.count) more" : ""
             let what = "\(paragraphs) \(paragraphs == 1 ? "paragraph" : "paragraphs")"
             return ("making", "sent, \(what), \(Self.told(kind)): \(texts.map(\.quoted).joined(separator: ", "))\(more)")
+        case .makingAnswered(let refusal, let times):
+            return ("making", "\(refusal.map { "REFUSED: \($0.debugDescription)" } ?? "landed") · \(times.words)")
         case .made(let blocks):
             let first = blocks.prefix(Self.textsTold).map { "\($0.block) with its take \($0.take), \($0.text.words)" }
             let more = blocks.count > first.count ? ", and \(Self.told(blocks.dropFirst(first.count).map(\.block)))" : ""

@@ -472,6 +472,17 @@ final class MeasuringRecorder {
         }
     }
 
+    /// The making's turn of the runner is about to be asked for: one transaction for each block.
+    func makingAsked(paragraphs: Int) -> MeasuringLibraryAsk {
+        MeasuringLibraryAsk(on: record.writer, transactions: paragraphs) { [weak self] refusal, times in
+            self?.makingAnswered(refusal, times)
+        }
+    }
+
+    private func makingAnswered(_ refusal: String?, _ times: MeasuringWriteTimes) {
+        counted { append(.act(.makingAnswered(refusal: refusal, times))) }
+    }
+
     func paragraphsMade(_ minted: [CrystallizationReconciler.MintedBlock]) {
         counted {
             let isLong = isOnALongNote
@@ -690,10 +701,22 @@ final class MeasuringRecorder {
         }
     }
 
-    func saveEnded(_ number: Int, take: String, refusal: String?, took: UInt64) {
+    func saveEnded(_ number: Int, take: String, refusal: String?, _ times: MeasuringWriteTimes) {
         counted {
             append(.saved(MeasuringSaveEnded(
-                number: number, take: MeasuringAct.short(take), refusal: refusal, took: took)))
+                number: number, take: MeasuringAct.short(take), refusal: refusal, times: times)))
+        }
+    }
+
+    // MARK: 11 — the library's writer
+
+    /// Told off the main thread, on the trace's own queue. The line keeps that moment, and is written on the main actor
+    /// like every other, so that nothing comes between a stop and its place at the file's end.
+    nonisolated func writerTold(_ standing: MeasuringWriter.Standing) {
+        let at = record.clock()
+        Task { @MainActor [weak self] in
+            guard let self, !hasEnded else { return }
+            append(.writer(standing), at: at)
         }
     }
 

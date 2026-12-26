@@ -115,7 +115,7 @@ nonisolated struct MeasuringSaveEnded: Sendable {
     let take: String
     /// The app's own sentence for the refusal; nil when it landed.
     let refusal: String?
-    let took: UInt64
+    let times: MeasuringWriteTimes
 }
 
 /// One take of a cross-block edit, as it stands where the edit is taken up.
@@ -158,32 +158,48 @@ nonisolated extension MeasuringSaveAsked {
 nonisolated extension MeasuringSaveEnded {
     var words: String {
         let how = refusal.map { "REFUSED: \($0.debugDescription)" } ?? "landed"
-        return "\(how) · take \(take) · answered \(MeasuringWords.milliseconds(took)) after the asking"
+        return "\(how) · take \(take) · \(times.words)"
     }
 }
 
 // MARK: - An ask under way
 
-/// One ask of the library that the record follows, from the main actor's line before the runner's turn to its line after.
-/// Whoever made the ask holds it until the runner has answered.
+/// One ask of the library that the record follows, a save or a making: from the main actor's line before the runner's turn
+/// to its line after. Whoever made the ask holds it until the runner has answered; the runner's closure stamps it.
 @MainActor
 final class MeasuringLibraryAsk {
-    private let asked: UInt64
-    private let clock: () -> UInt64
-    private let tell: @MainActor (_ refusal: String?, _ took: UInt64) -> Void
+    private nonisolated let run: MeasuringRun
+    private let writer: MeasuringWriter
+    private let transactions: Int
+    private let tell: @MainActor (_ refusal: String?, _ times: MeasuringWriteTimes) -> Void
 
-    init(clock: @escaping () -> UInt64, tell: @escaping @MainActor (_ refusal: String?, _ took: UInt64) -> Void) {
-        asked = clock()
-        self.clock = clock
+    /// `transactions`: how many the ask is made of when it lands whole.
+    init(
+        on writer: MeasuringWriter, transactions: Int,
+        tell: @escaping @MainActor (_ refusal: String?, _ times: MeasuringWriteTimes) -> Void
+    ) {
+        self.writer = writer
+        self.transactions = transactions
         self.tell = tell
+        run = MeasuringRun(on: writer)
     }
 
-    func landed() { tell(nil, clock() - asked) }
+    /// The first line and the last inside the runner's closure.
+    nonisolated func runnerEntered() { run.enter() }
+    nonisolated func runnerLeft() { run.leave() }
+
+    func landed() {
+        let replied = writer.clock()
+        tell(nil, run.times(replied: replied, madeOf: transactions, isRefused: false))
+    }
 
     /// The refusal in the words the phone's own faces have for it. The error itself goes nowhere: neither into a line nor,
     /// a second time, into the system's log.
     func refused(_ error: any Error) {
-        tell(OpsRefusalCopy.words(for: error, roads: .phone) ?? OpsRefusalCopy.unexpectedFailure, clock() - asked)
+        let replied = writer.clock()
+        tell(
+            OpsRefusalCopy.words(for: error, roads: .phone) ?? OpsRefusalCopy.unexpectedFailure,
+            run.times(replied: replied, madeOf: transactions, isRefused: true))
     }
 }
 

@@ -4057,7 +4057,7 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 | Piece | State |
 |---|---|
 | 1. Item 10, each save | written 2026-12-25 17:00, not compiled |
-| 2. Item 11, the library's writer | not started |
+| 2. Item 11, the library's writer | written 2026-12-25 17:03, not compiled |
 | 3. Item 13, the rows read fresh | not started |
 | 4. Putting the app away | not started |
 | 5. The two readings for VM-310 | not started |
@@ -4140,3 +4140,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 16:00 — session B1d CLOSED: its one hosted turn ran 15:42:33 to 15:55:06, six runs, 293 tests, none skipped, none failed, the timed one at a load of 3.31; its closing report and its visit's file read by the orchestrator (D-45). Items 6, 9 and 12 of 6.2 hold in one hosted visit; handed on: the takes sheet's closing and the keyboard (R-B19, session B3), the words "slots: the same" (R-B20) and the open tail's timing (R-B21), both session B1e's. The app was not launched. The fifth orchestrator hands the seat over at this seam; session B1e's brief is the next seat's to make final.
 - 2026-12-25 16:44 — the sixth orchestrator holds the seat; the state at the takeover verified (D-46). Session B1e is cut in two and its brief is final (R-B22 to R-B28); session B1f, the cost on the long note, is a draft. Nothing is built, booted or running; no claim is held.
 - 2026-12-25 17:00 — session B1e's builder at work: its reading done; piece 1 written (each save: asked and ended, its reason, a made block's take, the cross-block plan's takes). Nothing compiled.
+- 2026-12-25 17:03 — session B1e's builder: piece 2 written (the writer's trace, the record's own and set and taken off on a queue of its own; five stamps for each save and each making; the rule for whose a transaction is). Nothing compiled.
