@@ -6645,6 +6645,43 @@ It writes no code. **Four stretches, a report after each, and the next only at t
 
 Its record goes under "Session B3, the first closer's record", directly above "## 5. Ledger", written after each turn; from a READY to the end of its turn nothing is committed.
 
+### Session B3, the first closer's record
+
+**Not done, first:** nothing is mended, and no red was run a second time. No app was launched but as the tests' host, nobody typed on the software keyboard, and no device but the simulator `b-phone-measure` was used. Stretches 3 and 4 are not begun.
+
+**Stretch 1, the two builds** (from `6d7dd1efb`): `w8-red`, 01:38:50 to 01:39:05, and `w8-tip`, 01:39:22 to 01:39:37, each "** TEST BUILD SUCCEEDED **", exit 0, 15 seconds, first try, no warning in our files. Between them the one old line was taken out by an exact edit, `git status` and `git diff` empty. The app's library: red `8cf17801…`, tip `01a54db4…`; the tests' bundle is the same in both, `efa12f0b…`.
+
+**Stretch 2, the hosted turn** (2026-12-26 01:41:09 to 01:57:00, `b3.zsh`, one boot, load 2.24 after the five minutes). **It is NOT GREEN: one red that was not expected.** By the result bundles 677 were executed over the nine runs, none skipped, 675 passed, 2 failed, one of them the red that was asked for.
+
+| Run | Its own last line |
+|---|---|
+| `red` | "Test run with 1 test in 1 suite failed after 1.998 seconds with 2 issues." As counted |
+| `pin` | "Test run with 1 test in 1 suite passed after 1.461 seconds." |
+| `ours` | "Test run with 209 tests in 35 suites failed after 178.531 seconds with 3 issues." 208 passed, 1 failed |
+| `listening` | "Test run with 3 tests in 1 suite passed after 134.263 seconds." |
+| `editor` | "Test run with 189 tests in 29 suites passed after 39.419 seconds." |
+| `takes` | "Test run with 30 tests in 2 suites passed after 1.552 seconds." |
+| `shell` | "Test run with 112 tests in 13 suites passed after 76.019 seconds." |
+| `beside` | "Test run with 69 tests in 10 suites passed after 44.751 seconds." Its first run on this branch |
+| `scans` | "Test run with 63 tests in 16 suites passed after 64.246 seconds." |
+
+No crash window, no crash report of this app, no STOP of the build's own; 7 editor stops, passed, all in `ours`. "Thread Performance Checker": 0 in every log.
+
+- **R-B115 is met.** `greyLettersInsideTheHoldAreNoKey` on the old line: "MeasuringVerdictTests.swift:225:13: Expectation failed: verdict.hasSuffix(" milliseconds after the release")" and "227:13: Expectation failed: !note.told.words.contains(.spare)". On the tip it passed.
+- **The three printed lines (R-B118), word for word:**
+  - "button: the same length, above the caret, the caret (41,0) and then {11, 0}"
+  - "button: longer, above the caret, the caret (41,0) and then {16, 0}"
+  - "button: at the caret, the caret (41,0) and then {45, 0}"
+
+  So in a hosted run UIKit's call takes the caret to the end of what it put in: from Bravo's end up into Alpha for the two changes above the caret. The next key landed there too, by the test's own expectation, which held.
+- **The red: `MeasuringButtonTests.eachChange`, all three cases, one issue in each, the same one:** "MeasuringButtonTests.swift:90:13: Expectation failed: toldOf("app", in: own).isEmpty", with one line in the place of none: "write 1 1 part: (0,0) "" -> "Alpha first paragraph\n- Bravo second item\nCharlie last paragraph ochre grove" [set the whole text] · first (0,76) +76 · …".
+- **Its trace, by reading: the test's own fault.** The line is the editor's first render as the note opens, not a write set off by the button: it goes from an empty page to the whole one, it is write 1 and the only one, and it still reads "Alpha first", so it stood before the press. The recorder is begun before that render on purpose (`MobileEditorViewModel.swift`, "Before the canary's first look and the first render, so both are in the record"), and `MeasuringRecorderTests` already expects " app write 1 " between the opening and the first question. So a note opened with a recorder always has that line, and the expectation could not hold on any code. What it means to ask, that the PRESS makes no write of the editor's own, is shown by the same lines: no write 2 stands in any of the three. The test's other expectations held in all three cases, those after the red one too.
+- **What a mend would be, not made:** in the test alone, the "app" lines read before the press and held equal after it. No line of the build's code would change.
+
+**What this turn does not show:** the software keyboard; where the caret stands after a finger's press of "Change" on a phone; the keyboard staying up under a finger.
+
+**The logs, each step's output beside them:** `App/Variorum/DerivedData/vm-297-evidence/b3-turn-1/`.
+
 ## 5. Ledger
 
 | # | Item | Status |
