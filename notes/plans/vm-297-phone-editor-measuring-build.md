@@ -7896,6 +7896,65 @@ Together the two changes take the question's range and the one space before it.
 - **Where a round is kept:** its findings word for word in this section, before anything is mended; then a written disposition for each; then the mends.
 
 
+#### Round 1 — the reviewer's findings, word for word (entered 2026-12-26 08:04, before any ruling; the line numbers it gives for this record are as at `83a83adc8`)
+
+Status in the reviewer's file: COMPLETE, 2026-12-26 08:03
+
+The diff touches THE EDITOR SEAM (MobileEditorTextView, MobileEditorViewModel, TailCrystallizer, AutosaveCoordinator) and sits next to PROTECTION (MeasuringStart composes ProtectionSystem). TEXTKIT2_NOTES, CastleRules and SyncSpec were read in full before the diff. No Sync/, custody or schema line changed, so no convergence test is owed. The plan contains no "Review foci" section.
+
+Nothing was built, run or booted for this review. "Recorded" below means read from the simulator records already kept under vm-297-evidence.
+
+#### Findings
+
+1. [MAJOR] · App/Variorum/VariorumMobile/Measuring/MeasuringRecorder.swift:226-228 and :333-339; words at MeasuringEvents.swift:385-388 · The record says "NOT ASKED FOR" of keys and deletions the editor WAS asked about.
+   Mechanism: the first storage pass after a question takes it (`lastAsked = nil`), and `answer(of:for:)` accepts it only if that one pass has the question's whole net change. Where iOS carries one question out in two passes, the first reads "NOT ASKED FOR: question n was about another change" and the second "NOT ASKED FOR".
+   Two shapes, both recorded:
+   (a) A key over standing grey letters. b4-typed-1/1a-2/record-of-this-run.txt:344-352: question 7 is (27,0) "x", yes; change 10 takes "row" out; change 11 is (27,0) "" -> "x", exactly question 7, and reads "NOT ASKED FOR". The typed "r" has the same in all five of 1a · 1 to 1a · 5 (change 8, about 5 ms after question 6).
+   (b) Backspace held into whole words. b4-later-1/later/record-of-this-run.txt:323-331: question 34 is (33,11), yes; changes 43 (38,6) and 44 (33,5) are together exactly that range; neither is tied to it. Same for questions 25-33 and 38 there, and 22-28 in b4-typed-1/held (there and in 25-33 the pair also takes the one space before the range).
+   Why it matters: row 6.6 "Held Backspace" asks "whether it asks first", and the record answers wrongly. The plan has already read it so (7530 "grey out and x in, two changes not asked for"; 7541; the tables at 7752 and 7832). Plan 2542 and 2734 record only a one-pass case over marked text and call the keyboard's range "not shown"; the records now show it (the caret). These changes are also timed "from the first call", not from the question.
+   Not affected: the count of crossings without asking. An allowed question's range never crosses a block, and what goes beyond the range is rightly unasked.
+   Fix: keep an allowed question until its stretch is spent or the next question comes, mapping the stretch through each pass. A pass that only takes the marked text out is iOS's own and leaves the question standing. Say "part of question n", and "reaches k characters beyond question n" where it does; keep "about another change" for a pass outside it. Only a pass wholly inside the stretch counts as asked for the crossing rule. One recorded case to cover: Backspace over grey letters names an empty range (1a-3, question 7, (27,0)) and the change is (26,1) "r", one character beyond it. Then correct the plan's readings at 7530, 7541, 7752, 7832.
+   Red-on-old pins (MeasuringRecorderTests, hosted): (i) mark "row" at the caret, ask (27,0) "x" yes, unmark to "", insert "x": the insert's line must name the question; today "NOT ASKED FOR". (ii) ask (33,11) "" yes, delete (38,6), then (33,5): both lines must name question 1; today neither does. (iii) control: a delete outside the range still reads "about another change".
+
+2. [MINOR] · App/Variorum/VariorumMobileTests/MeasuringListeningTests.swift:272 · That the three marked-text overrides change nothing is printed, never asserted. `hold` runs for the `.recorded` rig only; `.withoutTheOverrides` ends as a printed "rig:" line. The overrides are in the build with Record off too, and every other recorder-on/off comparison has them on both sides, so this rig alone carries "Record off is today's editor" (MobileEditorTextView.swift:1144-1145, plan 2522). A later change that broke it would leave the suite green. Plan 2522 did read the rig as identical in all eight sets, so nothing is wrong today. Fix: assert `firstDifference == nil` and `stillOurs == asked` for that rig, now that the choice is made. A test gap, not a bug; its control is the existing one-write-more run.
+
+3. [MINOR] · MeasuringEvents.swift:519, MeasuringRecorder.swift:284 and :320 · The closing line's "whole" median and largest mix two starting points: from the question where the change was tied to one, from the first call where not. The change line says which; the closing line does not. Finding 1 decides which changes fall on which side. Fix: two spreads, or name the mix in the line. Pin: a visit with one asked and one unasked change; the closing line must name both.
+
+4. [MINOR] · MeasuringRecorder.swift:10-22 · The file header is untrue in two places. "The three things it starts are a display link … and two waits": it also starts the hold's clock (`holdsClock`, `beginTheHoldsClock`). "A probe does more" names the first and second only; the third asks for the library's writer to be held (`askForTheHold`). Fix: name both. Comment only.
+
+5. [MINOR] · MeasuringRows.swift:448 · "TESTS ONLY" on `allAnswered()`, which the app calls in `endEveryVisit` (MeasuringRecord.swift:413), so every Reset leans on it. Someone trusting the comment could remove it. Fix: say what it is for.
+
+6. [MINOR] · notes/plans/vm-297-phone-editor-measuring-build.md · The record contradicts itself where the next reader looks first.
+   - Ledger 7908-7911: row 6 still owes R-B39; 6b "not compiled"; 7 "nothing acts on them yet"; 8 "not started". Line 12 says session B4 is closed and every row was typed once.
+   - Section 6, "what the diff is held against", is not marked where later rulings changed it: 6.1 "off at every launch" (D-10 B-6, line 728); 6.5 Seed one row at a time, launch arguments for each act, Reset "clears the record" (D-22, R-B58, R-B46). Read alone, 6.1 and 6.5 make the built code look wrong.
+   - "Where it stands" (12) is one paragraph of stacked older states, several with their own "Next", past CLAUDE.md's one-page rule.
+   Fix: update the four rows, add one pointer at each changed sentence of 6.1 and 6.5, cut line 12 to the present state.
+
+7. [NIT] · MeasuringRecorder.swift:14 is an unwrapped line in a wrapped header. Test headers name build sessions, which CLAUDE.md's comment rule keeps out of code: MeasuringEditorActsTests.swift:8, MeasuringLibraryTests.swift:7, MeasuringListeningTests.swift:7, MeasuringStopTests.swift:11.
+
+If any fix changes the app's code, R-B159's replacement wording for the header's cost sentence is due with it.
+
+#### Clean bill
+
+- Protected files: `git diff --name-only` over Shared/Protection, Sources, Server, AppBootstrap.swift, VariorumMobile.entitlements and Package.swift prints nothing.
+- Project file: only the phone target's Debug configuration changed (id, name, icon, entitlements, flag with `$(inherited)`). `MeasuringOnly.swift` stops a compile without the flag.
+- Every hunk in an existing file is behind `MEASURING_BUILD`; without the flag those files are as before.
+- No recorder where Record is off or the note was not made by the build: `measuring` is nil, nothing is written, no display link is made (pinned).
+- Recorder on and off give the same editor, library, sheet and still selection: asserted against runs before and after, with a control that a difference is seen.
+- Start: uses the existing protection doors, installs the library before `.ready`, and its copy of the file-protection step matches AppBootstrap.swift:1588-1597. The words card's contents reach no log, expectation or picture that I found.
+- Fence: every phone client sends through `URLSession.shared`; no session of its own configuration and no web view exists. The build checks the fence at launch.
+- Listener: nesting, the joining of parts, page comparison and marked-range reads traced; a missed change is counted, never hidden.
+- Crossing count: uses the editor's own block geometry and is table-tested. Finding 1 does not falsify it.
+- Debug stops: written to disk before they are passed; both layers pinned with controls.
+- Held writer: released early on leaving the screen, Reset, Record off or a changed selection; readers are answered meanwhile; no main-thread write waits behind it.
+- Verdicts: judged from stamps, written once, never "yes" where the beginning is unknown.
+- Writer trace: keeps counts and stamps, no statement text.
+- The notes' table is on disk before anything is made; making and Reset survive being cut at each step and touch only what the table names (pinned).
+- P1: comparing the whole page at each change is ordered by spec 6.2 item 7, happens only in a recorded note, and its measured cost is stated in the header.
+- The simulator-only acts are behind `targetEnvironment(simulator)`.
+
+Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparison, Cost, Listening, EditorActs, Verdict, FirstMinute, Rehearsal, KeyboardBack, TestSupport. Read in part: Sitting, Hold, Library, Cue, Sheet, Button and the typed UI driver. By test names only: Screen, Table, List, Export, Mark, Sentences.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8126,3 +8185,4 @@ Together the two changes take the question's range and the one space before it.
 - 2026-12-26 07:46 — session B4, the nineteenth writer: the turn is DONE, each step once, words 0, the device shut down. REACHED at the first try: at the paragraph's first letter the two changes took exactly what question 34 named, and the break before it stood; question 35 then named that break. The record stands above the ledger. Next: the orchestrator's reading.
 - 2026-12-26 07:47 — D-114: the short row is read and accepted: iOS took exactly the range it had named and the paragraph's break stood (R-B195 to R-B198). Next: the review ladder, by the handoff's section for its lead.
 - 2026-12-26 07:54 — D-115: an eleventh orchestrator holds the seat; round 1 of the review ladder begins, over `6408d89d6..69390ef37`.
+- 2026-12-26 08:04 — round 1's findings are entered word for word under D-115: no BLOCKER, 1 MAJOR, 5 MINOR, 1 NIT. Next: a written disposition for each.
