@@ -6803,6 +6803,47 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 
 **It compiles its own work last** (R-B112), both schemes, by `b3-build.zsh w9-1`, then `b3-build.zsh w9-2-typed TK2SpikeUITests`: up to three tries each, one at a time, compile only. It runs no test, boots nothing, and takes no claim.
 
+### Session B3, the eighth writer's record
+
+**Not done, first:** no test has run, no simulator was started, the three new cases have never been typed. Written and built, from `81232750d` (2026-12-26 02:30). Neither the script of the next hosted turn nor the second typed turn's is touched. The header's two numbers stay (format 6, instrument 5): the record gained a line and one line gained words, and by their own comment the format goes up then, but their file is not on this writer's list. A line of the header names the code, so the builds are told apart.
+
+**Written, piece by piece:**
+1. **R-B128** (`50351d874`), `eachChange` alone: the "app" lines are read before the press and have to be one, "write 1"; after the press they have to be the same.
+2. **R-B129** (`566f32879`). *The rule:* `MeasuringSmallChange.selection(_:onceChanged:reads:)` beside `find`; nil at the caret. *The act:* in `changePressed()`, after the line with UIKit's place, once, only where the place is another, `textView.selectedRange =`. *The lines:* "1, the button · the change is made · the caret (11,0), as UIKit left it · the page holds the keyboard", and in 1e · 3 " · no caret is set" after it; then, in 1 and 2, "1, the button · the caret is put back to where it was in the words · the caret (41,0)". Two further wordings, for what is not expected: "the caret stands where it was in the words already, and is not set", and "THE CARET COULD NOT BE PUT BACK to (…)".
+3. **R-B135** (`81232750d`): `testPutAwayAndEnded` ("1a++"), `testLeftByTheSwipe` ("1a · 1"), `testBackAtOnce` ("1a · 2"). The old cases and the controls keep every step and wait; the parts they share with the new ones are functions now, called in the old order.
+
+**Which test shows what:**
+- `eachChange`: the caret at 41, 46 and 45; the lines whole and in their order; UIKit's own place in the first and another than the one set; between the two lines at least one selection line, each of the place set; the next key there, and the library has it. Red on the old code by the first hosted turn's prints, (11,0) and (16,0). *It would miss* the guard that the place lies inside the text, and the two further wordings.
+- `whereTheCaretIsPutBackTo`, new: fifteen cases of the rule, each end before, at the start, inside, at the end and after, for a longer, an equal and a shorter word. *It would miss* nothing that `selection` does.
+- `theRowIsTheSameWithTheButtonAndWithoutIt`: three probe lines after a finger's press, their number alone.
+- The three cases judge nothing: red is a step that could not be made.
+
+**The three cases, after the typing as D-86 has it:**
+- *Put away:* three seconds after the last key the page read, a picture, the page read again, Home; five seconds, the app's state; `terminate()`; the same launch again and the app's word; Library, the row, the page read, and again five seconds after the row's tap; Back; 6 s. An app still in front after five seconds stops the run.
+- *The swipe:* the same up to the last reading; then from 1 pt right of the screen's left edge to 85 in 100 of its width, 250 pt below the page's top, with no hold at the end.
+- *Back at once:* Back's place read once the keys' are; the last key's tap, then Back's, no pause and nothing read between.
+- After the last two the screen is read until the note's page is gone, 3 s at the most, before its row is looked for: looking scrolls. Still there: "THE NOTE DID NOT GO", and the run stops. So their "at once" is one reading of the screen later than the old case's 1.65 s; the driver says both times.
+
+**What a script needs:**
+- *Files in the run's folder:* `driver.txt`, `2-opened-again.png`, `3-five-seconds-later.png`; before them `1-before-home.png` or `1-before-the-swipe.png`; Back at once has no first picture. A stopped run has `stopped.png`, except before the first launch's word and from Home to the second launch's word, where nothing is read or kept.
+- *The second header:* a launch with Record on begins with a line `^RECORD format `. The put-away run has two after the line where the run began: the first launch's part goes up to the second of them, the rest is the second's. Visits are counted from 1 in each, so "visit 1" stands twice; the first may have no "leaving" and no "end of visit". Two processes, so two answers of the fence.
+- *The driver's lines* (clock times as HH:MM:SS.mmm): "Home: pressed at …, as the page read …" · "five seconds after Home the app is …" · "the app was ended from outside: asked at …, … s after Home; … it is …" · "launched again at …, and its shell is up … after that" · "the swipe: begun at …, took …, as the page read …" · "the note's page was gone from the screen … after that swipe began" (or "that Back") · "the first Back: pressed at …, … s after the last key's tap began and … after it ended, by its place; the page was not read before it" · "the note's row was tapped … after that Home" (or "that swipe", "that Back") · "the last Back: pressed at …", as before.
+- *Reached, by R-B132:* the driver's time less the "opened" time in the line of visit 1; at that moment the last "marked" line has a range, and no "making" or "made" stands before it. For Home the record has moments of its own beside it, "away the app is about to leave the screen" and "away THE APP IS PUT AWAY". For Back at once nothing but the record says it.
+- *The notes:* each case wants a note that nobody typed into. "1a++" was typed into in the first typed turn, so it has to be made anew, or `TEST_RUNNER_MEASURING_NOTE` names another; else the run stops before its first key.
+
+**Counted from the files:** `MeasuringButtonTests` 4 · `MeasuringButtonRuleTests` 3, one more. So `ours` is 210 tests in 35 suites, where `b3.zsh` still expects 209. The typed file has seven tests: two controls, two old cases, three new. `ours` still prints three "button:" lines, now with UIKit's place and then "put back to" or "left at".
+
+**The builds, first try each, no error and no warning in our files:** `w9-1`, 02:28:33 to 02:29:03, "** TEST BUILD SUCCEEDED **", exit 0, 30 seconds, free 46 GB · `w9-2-typed`, 02:29:06 to 02:29:16, "** TEST BUILD SUCCEEDED **", exit 0, 10 seconds, free 46 GB. Both on 2026-12-26, from `81232750d`. What stands is `TK2SpikeUITests`'; the app's library in it begins `6bf2da24`.
+
+**What no run here shows:** her phone's keyboard; that iOS ending an app for its memory does what the runner's `terminate()` does; a finger's own swipe; whether the keyboard reads its surroundings again when the caret is set back.
+
+**Decided by this writer:**
+1. The line after the change says ", as UIKit left it", since two carets now stand in two lines.
+2. `eachChange` wants UIKit's place to be another than the one set. An iOS that left the caret in the words would turn it red, and the probe would have nothing left to put back.
+3. The page is looked for after Back at once too, not after the swipe alone.
+4. After Home the screen is neither read nor kept until the second launch's own word.
+5. Read beside the list, in few lines each, for the forms the tests and a script lean on: `MeasuringEvents`, `MeasuringHeader`, `MeasuringKeyboard`, `MeasuringRehearsal`, further lines of the recorder, `MobileMarkdownCaretTests` (a caret set is told at once), the logs and scripts of the two turns.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6991,3 +7032,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 - 2026-12-26 02:22 — session B3, the eighth writer: the mend of the test of the button (R-B128) is WRITTEN: not built, not run. Next: the caret put back after "Change" (R-B129).
 - 2026-12-26 02:25 — session B3, the eighth writer: the caret put back after "Change" (R-B129) is WRITTEN with its tests: not built, not run. Next: the three typed cases (R-B135).
 - 2026-12-26 02:28 — session B3, the eighth writer: the three typed cases (R-B135) are WRITTEN: not built, not run. Next: the two compiles, then this writer's record.
+- 2026-12-26 02:30 — session B3, the eighth writer: the button's test mended (R-B128), the caret put back (R-B129) and the three typed cases (R-B135) are BUILT at the first try in both schemes, from `81232750d`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the ninth writer.
