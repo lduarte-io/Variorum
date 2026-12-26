@@ -29,7 +29,7 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 19:51)
 
-- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's first piece is written by its first builder, its third by a second one, and both are closed; a third writes pieces 4 and 5, a fourth 7, 6, 2, 8 and 10, a closer builds and runs the turn (the record's D-57 and D-58); B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
+- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's first piece is written by its first builder, its third by a second one, pieces 4 and 5 by a third, and all three are closed; a fourth writes 7, 6, 2, 8 and 10, a closer builds and runs the turn (the record's D-57 to D-59); B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
 - No stage claim is held (the last was released at 19:25:39); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
@@ -128,6 +128,7 @@ From the sixth seat:
 
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
+- Session B2a's third builder, by the harness's own figure: 336,820 at its report (20:24 on 2026-12-25), with no summary; its own estimate about 210,000. Two pieces written.
 - Session B2a's second builder, by the harness's own figure: 146,349 at its report (20:12 on 2026-12-25), counted after a summary during its reading; its own estimate about 200,000 up to the summary and 70,000 after it.
 - Session B2a's first builder, by the harness's own figure: 249,037 at its report (20:02 on 2026-12-25), after its context had been summarised once during its reading; it wrote one piece of ten. Its own estimate was about 400,000 over both halves.
 - The seventh orchestrator at session B2a's brief, 2026-12-25 19:51: about 420,000 in all, by its own estimate; its context was summarised twice before that (after its read-in, which stood at about 215,000; and at about 19:47, after the specs owed whole).
