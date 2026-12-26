@@ -47,6 +47,7 @@ struct MeasuringTableTests {
             let table = MeasuringTable(
                 state: .ready, book: "A book", notes: [.aCopy(id: postID), .aChange(id: "another")], markersUsed: 29)
             world.own.record.isOn = true
+            world.own.record.turn(.heldWriter, on: true)
             try world.own.record.keep(table)
 
             let launched = try world.relaunched()
