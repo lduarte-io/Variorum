@@ -7451,6 +7451,41 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 
 **It reads,** of this record: 7–13 · 15–28 · 137–153 · 232–253 · 275–289 · 6704–6728 · the twelfth and the fourteenth writer's records · D-98's R-B145 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `MeasuringTypedUITests.swift` whole; `b3-typed-3.zsh` whole; `MeasuringList.swift`. **It may change:** the driver, the new script, this record. If a step wants a line of the app's: stop and say so. **It compiles last:** `b3-build.zsh w16-1-typed TK2SpikeUITests`, up to three tries, one at a time, until 17:00 on 2026-12-26; then the script's `commands` and `products`, and `zsh -n`. The app library has to stay `ade2ac8f…`. It runs no test, boots nothing, takes no claim.
 
+### Session B4, the fifteenth writer's record (2026-12-26 05:30, at `ef8fb89e6`)
+
+**Not done, first:** none of the seven rows has run, nor has the script on a device. Nothing was booted, launched or tested. Written and built. Nothing of the app changed: `git diff` since `7caf3ee1e` has the typed driver and this record.
+
+**Seven tests,** each in the note of its row and with the look five seconds after the reopening: `testRow1c1` "1c · 1" · `testRow1c3` "1c · 3" · `testRow1e4` "1e · 4" · `testRow1f1` "1f · 1" · `testRow1f2` "1f · 2" · `testRowHeldBackspace` "held Backspace" · `testRowLong` "long".
+
+**In the older tests** no step and no told word changed; lifted out and shared: 1c · 2's steps, `1h`'s double tap and one draw of its handle, one key's press, the caret by its colour, the launch up to the Library. A note's shape can now have two paragraphs, and its own word in any of them.
+
+**The long note's readings,** each with its own time told, and their sum at the end: (1) after the tap on its row, again and again until the page has words: how long it takes to stand · (2) 1.5 s later: where the page is once it has slid in, and the text before the typing · (3) six seconds after the double tap: whether the keyboard stands, and its keys · (4) after `New text`: the letters counted · (5) six seconds after the tap below: the keyboard, which a flick can send away, and the text before `Z` · (6) after `Z`: where it landed, and Back's place · (7) after Back until the page is gone · (8) at the reopening, as (1) · (9) five seconds later · (10) as (7). So eight at the least, beside those after a Back that still have the page. Pictures and no reading: the three lines, the handles, the page at rest. Nothing is read between keys. *Not to be avoided:* the test tool looks at the app at every touch, about 17 times; a key's line has that in its time.
+
+**`b4-typed.zsh`** (evidence folder, not in git; sha256 `667e7fca6418f6e4ad94a1877d46039ce6286bf538c77dd0f165f5d41826b691`), its own folder `b4-typed-1`; the claim, the device and the order are asked as before, the count of the words is untouched, and every older script is byte for byte as it was. Steps and minutes expected: `up` 1 to 2 · `settle` 5 to 6 · `install`, `keep`, `look` (its sockets once) under 1 together · `finger` 1 · `1a-1` to `1a-5`, `1a-plus`, `1b`, `1b-plus`, `1c-1`, `1c-3`, `1e-4`, `1f-1`, `1f-2`, `1a-plus-plus`, `held`: 1 to 1.5 each · `long` 2 to 4 · `down`, `scan` 1 to 2. About 35 in all. *They rest on* the third typed turn's file times (the finger's run 53 s, put-away's 62, 1h's 53, and 6 to 9 s from a run's end to the next step) and on the waits in the code; `long` on nothing measured. A run is ended at six minutes.
+
+**Decided by this writer:**
+1. *A text over 2,000 letters is told by its beginning and its length.* Only the long note has one.
+2. *1e · 4:* `E` comes without the usual 0.7 s after Return; the other letters keep it.
+3. *Where a draw ended:* on the third line if the handle says so to within 14 points; short of it, 14 further down; past it, 14 less. If no handle is seen after a draw, or four draws miss, that is told and the typing goes on: what is recorded is worth having.
+4. *1f · 2's caret:* a tap in the margin left of the first letter; if it is seen elsewhere, one on the letter's edge; then a stop. If no caret is seen, that is told and the row goes on.
+5. *What the screen says after that Backspace* is every word that was not there before it, beside the app's line of words.
+6. *1c · 3's looks* are readings, counted from Done; the first comes when the sheet is seen gone.
+7. *The long note is opened from the Library,* as every row is, so the time after Back is to the Library and not to the book; the reading before says since when at the earliest.
+8. *Its page is drawn up,* told, only where the keyboard stands over the three lines or leaves the finger no room under them; then the keys are read once more. The card has no such step.
+9. *Its flicks:* 3,000 points a second, the finger upwards. The tap goes to a word in the middle line once two pictures in a row are the same.
+10. *Its page is read five seconds after the reopening too:* the rule for every row, though its piece names the top once.
+11. *The script picks the driver's lines of a row itself* (`row-read`): `b3-read.py` ends with an error on a row it does not know, and stays as it is. It reads the headers still. Nobody but a person reads the record.
+12. *`again`* takes "S" for the rows of the first text and "1c · 2" for 1a+ and 1c · 3, each once in a turn. 1e · 4, 1f · 1, 1f · 2, held and long have no copy. `spare` is as it was and refuses all sixteen.
+13. *The finger's run is ended at 6 minutes and no more at 13,* so that every step stays under nine.
+
+**Tried without a device:** the script's order, refusals, copies and row reading, with stand-ins · the count of the letters, the paragraphs gone, the three lines on six pages drawn on this Mac (found on five; on the sixth the first paragraph fills the page, where the driver draws it up), and the handle's draws over a model of the page. **Pages and model are mine and no run's.**
+
+**The builds,** `TK2SpikeUITests`: `w16-1-typed`, 05:27:37 to 05:27:49, "** TEST BUILD SUCCEEDED **", "exit 0, 12 seconds, free 45 GB"; then decision 8 was written, and `w16-2-typed`, 05:29:22 to 05:29:31, "** TEST BUILD SUCCEEDED **", "exit 0, 9 seconds, free 45 GB". No error, no warning in our files. App library `ade2ac8f…`, unchanged; driver `7d9cf77e…`; `products` finds all the tests' names in it.
+
+**Least sure, when they first run:** long first of all: whether a reading of 630,000 letters answers, and in what time; with touches of two seconds and more the run nears its six minutes · how long its first paragraph is, and where the app puts the lines as the keyboard rises · whether iOS's menu covers the handle · whether five seconds of Backspace leave anything · whether a tap in the margin puts the caret before the letter · whether the locked paragraph's refusal is in words at all.
+
+**Whoever runs the turn has to know:** a RED waits for `past` · 1a-1 is red where no grey letters came · a note typed into stops its row at the opening · the pictures wait for "words 0" as before.
+
 ## 5. Ledger
 
 | # | Item | Status |
