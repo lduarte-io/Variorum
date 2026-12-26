@@ -238,7 +238,7 @@ Her steps are counted as budgets on success. Probes are off unless the row says 
 | **S** | T | caret at Alpha's end; ` tomor` slowly; take the grey completion with Space; caret at Charlie's end; Return; `Dog`; Takes once; Done; ` walks` without touching the page; Back; reopen | every pass of the whole task, uninterrupted; where the accepted word went; whether Bravo kept its dash; what Takes answered; whether the keyboard came back; the four paragraphs after reopening |
 | **1c** | T × 5 | one copy: caret at the end, Return, Takes at once, Done if it opened, Back, reopen. Four copies: Return, `Dog`, wait for the cue just after the editor's idle moment, Takes, Done if it opened, Back, reopen; one at rest, three with probe 3 holding the writer | stamps: the key, the first save of `Dog`, the idle moment, the request, the writer entered, committed, the block in the index, in the slots, the card |
 | **1e** | T × 3, L | probe 1 on: the button's three changes, ten letters typed after each, Back, reopen. On L: Return at the end of the list line, `Echo` at once, Back, reopen | where each next letter landed |
-| **1f** | C, P | on C: select from Alpha's start through `Ga` of Gamma, type `New text` without stopping, Back, reopen. On P: caret at the lower block's start, Backspace, `Z`, Back, reopen | the declined change, the editor's own act after it, and every key between the two with where each landed |
+| **1f** | C, P | on C: select from Alpha's start to anywhere in the word Gamma, its end included, type `New text` without stopping, Back, reopen. On P: caret at the lower block's start, Backspace, `Z`, Back, reopen | the declined change, the editor's own act after it, and every key between the two with where each landed |
 | **1a** | T × 5 | caret at Alpha's end, ` tomor` until grey shows, then one of: tap it; type `x`; Backspace; tap Takes while it shows; leave while it shows. Back where not already left; reopen | whether taking and refusing a completion leave different records; what a tool tap or a leaving does to forming text |
 | **1a+** | T | caret at Charlie's end, Return, `tomor` until grey shows, wait past the idle moment without taking it, Back, reopen | whether a standing completion holds back the making of the block; what is saved |
 | **1b** | T | caret at Alpha's end, ` teh`, Space, Back, reopen | whether a correction asks first and stays inside its block |
@@ -6392,6 +6392,20 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 
 **Counted from the files:** the `Measuring…Tests` files held 171 tests in 29 suites and hold 185 in 31. Without the control, cost and listening files, 162 in 25 becomes 176 in 27.
 
+### D-81 — the third writer's diff READ WHOLE and accepted as written: the hold; the compile comes now; what binds the verdict (the orchestrator, 2026-12-26 00:38, at `7f66a4998`)
+
+**Read:** `git diff 247f38b63 7f66a4998 -- App/` whole (9 files; code and tests), held against P4, D-12, D-78's piece 6, R-B95, R-B97 and D-80's R-B105 and R-B107; the third writer's report. By name: under `Shared/` the two allowed files alone, nothing protected, nothing under `Sources/` or `Server/`, nothing outside `Measuring/` and the tests. The app's code calls no operation: the hold enters the writer by `AppDatabase.write` and writes nothing. R-B105's mend is made. **No fault found.** Nothing is built or run.
+
+- **Suspected and NOT so:** that a Reset pressed while a hold outlives its visit would not let it go, since `endEveryVisit` turns only while a visit or a reader is there. A visit's reader is entered in `readers` as it begins, and only another beginning or that function itself takes entries out: the list is never empty while a hold stands. Read, not run.
+- **R-B109 — the writer's decisions stand:** the longer hold follows from the cue the table already has · a tail emptied before the 1.5 seconds are over asks for none and does not use the visit's one up · off the screen, or with Record off, none is asked for and a line says so · a key elsewhere on the page leaves 1c's clock running, as it leaves the editor's · where the hold and the app's being away both stood, the return is waited for.
+- **R-B110 — what binds the verdict's writer (piece 7), beside D-78:**
+  1. *Judge by `lettingGo` and not by `committed`.* The library has one writer, so whatever begins after the closure's last line began after the hold's COMMIT; `committed` is stamped once the call is back, and the making can have begun by then.
+  2. *1h's hold follows the selection.* If the selection changes after the hold was asked for and before "Now" has come, the hold is let go for that reason, by a word of its own, and may be asked for anew once the selection stands still again. A finger that rests on its handle for a second and then moves on would otherwise begin the four seconds too early and spoil the pass. After "Now" a change alters nothing.
+  3. *The cue's own line* says "a held writer, not sync, was let go", like every other line of the hold.
+  4. *1h's act* gets a stamp at `crossBlockEditTaken`, and its writing is read by the trace's `follow` and `stopFollowing`: the first transaction that wrote and began after `lettingGo`. The trace cannot say whose a transaction is, and the line says that much.
+- **R-B111 — the compile of R-B108 comes NOW,** before the verdict and not after it, on the third writer's advice: two calls with overloads and a lock that cannot be copied are the compiler's to settle, and the verdict stands on them. A small builder compiles the app and its tests once, after the stage holder's go-on, and mends what does not compile and nothing else, each mend named.
+- **For the rows on fixture C** (1f · 1, 1h, the long note), by the sitting's owner: the handle is dragged anywhere INTO the word "Gamma", its end included. No reading and no typed test expects "Ga"; the exact range is in the record. Line 241 is changed for it.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6557,3 +6571,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:21 — session B3, piece 5 (the two events) is WRITTEN: not built, not run. The second writer's two pieces are done; its record stands above the ledger. Next: the third writer, the hold (piece 6).
 - 2026-12-26 00:23 — the second writer's diff is read whole and accepted with one mend, a name declared twice (D-80). The third writer (the hold, piece 6) starts next, with that mend first.
 - 2026-12-26 00:36 — session B3, the third writer: R-B105's mend and piece 6 (the hold and its stamps) are WRITTEN: not built, not run. Its record stands above the ledger. Next: the fourth writer, the verdict, "Again" at the release and "Do the spare" (piece 7).
+- 2026-12-26 00:38 — the third writer's diff (the hold) is read whole and accepted as written (D-81). Next: one compile of what stands (R-B111), then the verdict (piece 7).

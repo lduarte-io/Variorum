@@ -88,6 +88,8 @@ Written 2026-12-25 12:35 by the third orchestrator at its hand-over; brought lev
 
 ## What is owed next, in order
 
+**Where it stands (2026-12-26 00:38): the brief is D-78, corrected by D-79 to D-81; three of its seven writers are read whole and accepted (the record's lines; the cue; the hold); next a compile of its own (R-B111), then the verdict, the two other probes, the words card's test, the typed tests and scripts, the closer. The coordinator of the efforts wants a line only for: a build's or a turn's result; a fault in the app's own code, or anything that touches the three conditions, a shared file or her phone; a change of the cut or of a turn's order that needs its word; a second summary inside one reading, or a successor wanted; the VM-310 result, the same hour; the session's close. The rest it reads here.**
+
 **NOW (2026-12-25 23:51): session B3, the first that types. The seat goes on with it by the coordinator's word of this hour, 2026-12-25 23:49; no successor.** In order, each step ruled on in the record and pushed before the next:
 
 - **a. Its brief and its cut.** Read first, in the record, by section: P4, P5 and P11's lines on B3 · D-11, D-12 · D-21, D-27, D-28, D-33 (what each hands to B3) · D-40 (the changed step of her card, `tomor`, and the one owed control) and D-41 · "What the next sessions must know, from session B1d" with R-B19, and D-45 (R-B27) · D-49 and D-51 (R-B35: how the VM-310 case is run and read) · D-53, D-54 · D-55 (the terms) · the briefs of B2a and D-62 for the rules every brief carries · D-57, D-59, D-61 · R-B54, R-B57 (D-62), R-B69 (D-67) · D-74 to D-77, and the launch closer's "What the next session has to know". Beside them, whole: `notes/TEXTKIT2_NOTES.md`; "The note" in `notes/SurfaceContracts.md`, again after a summary.
@@ -238,6 +240,7 @@ Each by the session's own estimate unless it says otherwise (an orchestrator's o
 - The tenth orchestrator with the scripts read, 22:51: 314,546, one summary in the seat; with the builds read, 23:00: 347,625, one summary; SUMMARISED A SECOND TIME at 23:12:31, at 367,546, between the hosted turn's report and its ruling; 163,123 at 23:12:43. With both hosted turns read, 23:26: 270,622, two summaries; at the launch turn's start, 23:35: 316,393, two summaries; at the closing report, 23:48: 342,292, two summaries; at session B2b's close, 23:49: 357,444, two summaries; the third summary at 23:50:15 (368,658 before it, 169,676 after).
 - The launch closer of session B2b: 299,735 at the turn's end by the harness's figure; summarised once afterwards, between its reading and its writing.
 - The first closer of session B2b: 279,812 at its last report by the harness's figure (its own estimate about 220,000), not summarised. The builder of the one-line mend: 112,720.
+- Session B3's writers, by their own logs, none summarised: the first 366,923 at its report (its own estimate 200,000); the second 289,377; the third 293,919. The tenth orchestrator: summarised a fourth time at 00:07:24, at 368,110; 237,122 at D-79, 275,538 at D-80.
 
 ## Paste-ready kickoff for a successor
 
