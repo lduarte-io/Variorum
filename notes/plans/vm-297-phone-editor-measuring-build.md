@@ -5285,7 +5285,7 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 | 1, a table file that cannot be read | WRITTEN 2026-12-25 21:25: `MeasuringRecord.tableIsUnreadable`, `MeasuringProgress.tableUnreadable`, `MeasuringResetAnswer.tableUnreadable(keptAs:)`; one test in the Reset suite |
 | 2, the words | WRITTEN 2026-12-25 21:25: `MeasuringSentences.progress(_:notes:)` over every case, `MeasuringSitting.progressSentence` for the screen; a new suite, `MeasuringSentencesTests`, 2 tests |
 | 3, the mark's word | WRITTEN 2026-12-25 21:27, the third word with it: `MeasuringMarkWord`, `MeasuringMark.read(_:)`, `MeasuringRecord.tellTheMark()`, one line in the build's start and one read-only property on the recorder; a new suite, `MeasuringMarkTests`, 5 tests, and 1 in `MeasuringSentencesTests` |
-| 4, the export as files | not begun |
+| 4, the export as files | WRITTEN 2026-12-25 21:29: `MeasuringRecord.exportFiles()`, each file with its size, `MeasuringRecordFile.kept()`, and `MeasuringSentences.noRecording`; a new suite, `MeasuringExportTests`, 4 tests, and 1 in `MeasuringSentencesTests` |
 
 ## 5. Ledger
 
@@ -5414,3 +5414,4 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - 2026-12-25 21:25 — session B2b's first writer: piece 1 written (a table file that is there and cannot be read is said by the sitting and by a Reset, and left as it is until a making writes another), with 1 test; the words the sitting's owner changed are in the writer's record. Nothing compiled, nothing run.
 - 2026-12-25 21:25 — session B2b's first writer: piece 2 written (the line of progress, a pure function over every case of the progress, so that one without words does not compile), with 2 tests, letter for letter. Nothing compiled, nothing run.
 - 2026-12-25 21:27 — session B2b's first writer: piece 3 written (the mark's word, told by the record as Record changes, at a Reset, at a launch, and from the end of a visit that could not listen until one that does begins), with 6 tests. Nothing compiled, nothing run.
+- 2026-12-25 21:29 — session B2b's first writer: piece 4 written (the export as files: the record being written, made new at each asking, then every one a Reset kept, in their order; a Reset takes a standing export away), with 5 tests. Nothing compiled, nothing run.

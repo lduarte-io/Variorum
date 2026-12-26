@@ -1,0 +1,112 @@
+//
+//  MeasuringExportTests.swift
+//  VariorumMobileTests
+//
+//  VM-297 — the export as files: the record being written and every one a Reset kept
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, D-62's R-B56).
+//
+
+import Foundation
+import Testing
+import VariorumCore
+@testable import VariorumMobile
+
+@MainActor
+@Suite("VM-297 — the export as files", .serialized)
+struct MeasuringExportTests {
+    private func say(_ line: String, in record: MeasuringRecord) {
+        record.file.append(MeasuringRecordEntry(at: nil, event: .lines([line])))
+    }
+
+    private func names(_ files: [MeasuringRecord.ExportedFile]) -> [String] { files.map(\.url.lastPathComponent) }
+
+    private func text(of file: MeasuringRecord.ExportedFile) throws -> String {
+        try String(contentsOf: file.url, encoding: .utf8)
+    }
+
+    private func textFiles(in folder: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".txt") }.sorted()
+    }
+
+    @Test func withNoneTheAnswerIsEmptyAndNothingIsWritten() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        #expect(try own.record.exportFiles().isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: own.folder.path))
+        // The same with the folder there, as the app's own is.
+        try FileManager.default.createDirectory(at: own.folder, withIntermediateDirectories: true)
+        #expect(try own.record.exportFiles().isEmpty)
+        #expect(try textFiles(in: own.folder).isEmpty)
+    }
+
+    /// The second is the whole record again with what came since, in the first one's place.
+    @Test func withOneAndTwiceInARow() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        let record = own.record
+        say("one", in: record)
+        let first = try record.exportFiles()
+        try #require(names(first) == ["measuring-export.txt"])
+        let before = try text(of: first[0])
+        #expect(before.hasPrefix("EXPORT format "))
+        #expect(before.hasSuffix("\none\n"), "what was pending is in it")
+        #expect(first[0].bytes == before.utf8.count)
+
+        say("two", in: record)
+        let second = try record.exportFiles()
+        try #require(names(second) == ["measuring-export.txt"])
+        let after = try text(of: second[0])
+        #expect(after.hasPrefix("EXPORT format "))
+        #expect(after.components(separatedBy: "EXPORT format ").count == 2, "one header")
+        #expect(after.hasSuffix("\none\ntwo\n"))
+        #expect(second[0].bytes == after.utf8.count)
+        #expect(record.file.contents() == "one\ntwo\n", "the record itself is as it was")
+        #expect(try textFiles(in: own.folder) == ["measuring-export.txt", "record.txt"])
+    }
+
+    /// A Reset takes the export that stands away and leaves the kept ones alone; they are handed over from then on, after
+    /// the export of what is recorded next.
+    @Test func afterAReset() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let sitting = MeasuringSitting(
+                session: world.session, record: record, list: .sitting(longWords: 1_000), starterWork: { "nothing to do" })
+            say("one", in: record)
+            #expect(names(try record.exportFiles()) == ["measuring-export.txt"])
+            #expect(await sitting.reset() == .done(notesStood: false, keptAs: "record-1.txt"))
+            #expect(try textFiles(in: world.own.folder) == ["record-1.txt"])
+
+            let kept = try record.exportFiles()
+            try #require(names(kept) == ["record-1.txt"], "nothing is recorded since, so there is no export")
+            #expect(try text(of: kept[0]) == "one\n")
+            #expect(kept[0].bytes == 4)
+
+            say("two", in: record)
+            let both = try record.exportFiles()
+            try #require(names(both) == ["measuring-export.txt", "record-1.txt"])
+            let export = try text(of: both[0])
+            #expect(export.hasSuffix("\ntwo\n") && !export.contains("\none\n"))
+            #expect(await sitting.reset() == .done(notesStood: false, keptAs: "record-2.txt"))
+            #expect(names(try record.exportFiles()) == ["record-1.txt", "record-2.txt"])
+        }
+    }
+
+    /// By their numbers, and no other file of the folder among them.
+    @Test func theKeptOnesInTheirOrder() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        try FileManager.default.createDirectory(at: own.folder, withIntermediateDirectories: true)
+        for name in ["record-10.txt", "record-9.txt", "record-2.txt", "record-x.txt", "other-1.txt", "record-3.log"] {
+            try Data("\(name)\n".utf8).write(to: own.folder.appendingPathComponent(name))
+        }
+        #expect(names(try own.record.exportFiles()) == ["record-2.txt", "record-9.txt", "record-10.txt"])
+        say("one", in: own.record)
+        #expect(try own.record.beginAnotherFile() == "record-11.txt")
+        let files = try own.record.exportFiles()
+        #expect(names(files) == ["record-2.txt", "record-9.txt", "record-10.txt", "record-11.txt"])
+        for file in files.dropLast() {
+            let whole = try text(of: file)
+            #expect(whole == "\(file.url.lastPathComponent)\n", "left alone")
+        }
+    }
+}

@@ -61,6 +61,11 @@ nonisolated enum MeasuringSentences {
     static let notWhole =
         "The notes are no longer whole: the book, or a note that belongs in it, is gone. Reset makes room for new ones."
 
+    // MARK: The export
+
+    /// Where there is nothing to hand over.
+    static let noRecording = "There is no recording yet."
+
     // MARK: Reset
 
     static func reset(_ notesStood: Bool, recordingIsKept: Bool) -> String {

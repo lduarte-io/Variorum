@@ -317,8 +317,10 @@ final class MeasuringRecord {
     }
 
     /// The record so far is kept beside the next one, which begins with a header of its own. Answers the name it is kept
-    /// under; nil where there was no record.
+    /// under; nil where there was no record. An export that stands is of the record so far, so it goes, and goes first:
+    /// where it cannot, nothing has moved.
     func beginAnotherFile() throws -> String? {
+        if FileManager.default.fileExists(atPath: exportURL.path) { try FileManager.default.removeItem(at: exportURL) }
         let kept = try file.putAside()
         oweTheHeader()
         unrecorded = []
@@ -446,10 +448,38 @@ final class MeasuringRecord {
 
     // MARK: An export
 
-    /// The record as one text: a header of the moment with the whole file's totals, then the file.
-    func export() -> String {
+    /// A file to hand over, and its size as it stands.
+    nonisolated struct ExportedFile: Equatable, Sendable {
+        let url: URL
+        let bytes: Int
+    }
+
+    /// Every record there is, as files: first the export of the one being written, made new at each asking, then the ones a
+    /// Reset kept, the first one first. Where nothing has been recorded since the last Reset there are the kept ones alone,
+    /// and with none kept the answer is empty.
+    func exportFiles() throws -> [ExportedFile] {
         let written = file.contents()
-        return (MeasuringHeader.exportLines(record: self, totals: Self.totals(of: written)) + ["", written])
+        var found = try file.kept()
+        if !written.isEmpty {
+            try Data(export(of: written).utf8).write(to: exportURL, options: .atomic)
+            found.insert(exportURL, at: 0)
+        }
+        return try found.map { url in
+            let size = try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber
+            return ExportedFile(url: url, bytes: size?.intValue ?? 0)
+        }
+    }
+
+    /// Beside the record's own file, in the app's Documents. Its name is none a kept record can have.
+    private var exportURL: URL {
+        file.url.deletingLastPathComponent().appendingPathComponent("measuring-export.txt")
+    }
+
+    /// The record as one text: a header of the moment with the whole file's totals, then the file.
+    func export() -> String { export(of: file.contents()) }
+
+    private func export(of written: String) -> String {
+        (MeasuringHeader.exportLines(record: self, totals: Self.totals(of: written)) + ["", written])
             .joined(separator: "\n")
     }
 

@@ -61,18 +61,34 @@ nonisolated final class MeasuringRecordFile: Sendable {
     func putAside() throws -> URL? {
         try queue.sync {
             write()
-            let files = FileManager.default
-            guard files.fileExists(atPath: url.path) else { return nil }
-            let folder = url.deletingLastPathComponent()
-            let stem = url.deletingPathExtension().lastPathComponent + "-"
-            let taken = try files.contentsOfDirectory(atPath: folder.path).compactMap { name -> Int? in
-                guard name.hasPrefix(stem), name.hasSuffix("." + url.pathExtension) else { return nil }
-                return Int(name.dropFirst(stem.count).dropLast(url.pathExtension.count + 1))
-            }
-            let kept = folder.appendingPathComponent("\(stem)\((taken.max() ?? 0) + 1).\(url.pathExtension)")
-            try files.moveItem(at: url, to: kept)
+            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+            let number = (try numbered().last?.number ?? 0) + 1
+            let kept = folder.appendingPathComponent("\(stem)\(number).\(url.pathExtension)")
+            try FileManager.default.moveItem(at: url, to: kept)
             return kept
         }
+    }
+
+    /// The files put aside, the first one first.
+    func kept() throws -> [URL] {
+        try queue.sync { try numbered().map { $0.file } }
+    }
+
+    private var folder: URL { url.deletingLastPathComponent() }
+    /// A file put aside is named by this and its number.
+    private var stem: String { url.deletingPathExtension().lastPathComponent + "-" }
+
+    /// On the queue only. By the number and not by the name, so that 10 comes after 9.
+    private func numbered() throws -> [(number: Int, file: URL)] {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        let found = names.compactMap { name -> (number: Int, file: URL)? in
+            guard name.hasPrefix(stem), name.hasSuffix("." + url.pathExtension),
+                  let number = Int(name.dropFirst(stem.count).dropLast(url.pathExtension.count + 1))
+            else { return nil }
+            return (number, folder.appendingPathComponent(name))
+        }
+        return found.sorted { $0.number < $1.number }
     }
 
     /// On the queue only.
