@@ -4503,14 +4503,14 @@ One fresh builder, small and alone: test code only, one build, ONE hosted turn o
 
 ### Session B1f, the builder's record
 
-Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's code changes, and nothing is compiled or run in the writing turn.
+Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's code changes. Nothing was compiled in the writing turn; the one build came after D-52. NOTHING HAS RUN.
 
 | Piece | Where it stands |
 |---|---|
-| 1. The two controls (R-B34): `MeasuringControlTests`, its plays made twelve, and `MeasuringOneRecordedPlayTests`, Record on in the third play alone | written 2026-12-25 18:44; NOT COMPILED |
-| 2. The keys on the long note, at the top, at the end and in an open tail | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
-| 3. The recorder's calls that no key of the legs makes, each by itself | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
-| 4. The library on the long note | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
+| 1. The two controls (R-B34): `MeasuringControlTests`, its plays made twelve, and `MeasuringOneRecordedPlayTests`, Record on in the third play alone | written 2026-12-25 18:44; BUILT 2026-12-25 18:53, NOT RUN |
+| 2. The keys on the long note, at the top, at the end and in an open tail | written 2026-12-25 18:50 in `MeasuringCostTests`; BUILT 2026-12-25 18:53, NOT RUN |
+| 3. The recorder's calls that no key of the legs makes, each by itself | written 2026-12-25 18:50 in `MeasuringCostTests`; BUILT 2026-12-25 18:53, NOT RUN |
+| 4. The library on the long note | written 2026-12-25 18:50 in `MeasuringCostTests`; BUILT 2026-12-25 18:53, NOT RUN |
 | 5. The turn's script, `b1f.zsh`, in two parts | written 2026-12-25 18:51, not run; in the evidence folder, not committed |
 
 **The legs.** One fresh editor for each play, over a copy of the timed suite's own library, made on the disk with a pool as the app has one; the note in the measuring build's table in every leg, so that Record alone decides. A play: the note opened; 24 keys inside its second block; 24 inside its last block but one, the page at the end; a Return by itself, which opens the tail; 24 keys in the tail. After each 24, the identity audit alone, 24 times. Nothing is saved, so each play finds the note as the first did. One play goes first and is told and not counted; then the three legs in every order of the three, eighteen plays, six of each leg, 144 keys for each leg and place. Every key is printed, and every play's median and 95th percentile. A leg's median over another's is printed beside how far two plays of one leg lie apart, and where it is less the line says THIS SAYS NOTHING.
@@ -4526,11 +4526,36 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 4. The third kind of saves, the trace alone: it parts the trace's cost from the recorder's. The app never has it.
 5. A test of its own for what a typed key has in the app and no key of the legs has: the two notices of a selection, and a display link for each key with its tick. In the legs 24 keys go by in one turn of the run loop and share one link. Each is timed by itself, and the call `MeasuringRecorder.of(host)?` with no recorder in five rounds of 100,000 beside the empty loop.
 6. A test of the arithmetic, so the new suite has four tests.
-7. The recording is held against the editor's own work, which is taken as the first leg's median less the audit's, since the audit is in a Debug build alone. Where recording adds more, the test fails with STOP AND REPORT, after every number is printed. No other speed is asserted.
+7. The recording is held against the editor's own work, which is taken as the first leg's median less the audit's, since the audit is in a Debug build alone. Where recording adds more, the test fails with STOP AND REPORT, after that place's numbers are printed, and the other places go on and print theirs. No other speed is asserted.
 
 **What the numbers will not say.** Nothing of a phone, and nothing of the released app: an unoptimised Debug build in a test's host on a simulator. Nothing of the keyboard or of UIKit's own work for a key: the key is a write to the text storage. Record off is this build with its hooks compiled in and not today's released app. The record's file is written about a second later on a queue of its own, mostly after the short legs are over. No key on the library and no live update of it. No budget is read against them.
 
 **The turn's script,** `b1f.zsh`. Part one: `up` (the product's hashes, the boot, five minutes, the crash window), then `first-part`, the two controls, each alone in its process; it ends at TIMED PART NEXT with the device up. Part two, on the word for it: `timed-part`, the load read before, between and after (ten or over is a halt), `MobilePerfWalkTests` with five tests expected, then `MeasuringCostTests` with four. `down` is a command of its own. The build has a script too, `b1f-build.zsh`, with its window in it.
+
+**READY for the one hosted turn, written 2026-12-25 18:54. Nothing is booted, nothing has run, no claim is held.**
+
+- **The code:** the last test code is `29386692a`; built at `e6acfeaa9`, the tree clean. This line's own commit is the tip and changes the record alone. D-3's check names under `Shared/` exactly the two files already there, and nothing of the core, the server or the entitlements. Since `bccfd6fe8`: the two test files and this record.
+- **The build:** "** TEST BUILD SUCCEEDED **" at the first attempt, no mend, 18:52:48 to 18:53:30, 42 seconds, exit 0; no warning names a Measuring file. The six tests' names stand in the built bundle.
+- **The product:** `io.lduarte.VariorumMeasuring`. **The app library is still `7011c66f…0330ff`,** the one session B1e's closing turn ran.
+
+| File | SHA-256 |
+|---|---|
+| the app's code, `VariorumMobile.debug.dylib` | `7011c66faf9bb1a1d5ce33eccf1768543f50c5c6e31ea2375a809f43e00330ff` |
+| the launcher, `VariorumMobile` | `687cbe227714db9b0cfb4792d0b4247e056b4760052ecff0836d41cc10b15a1a` |
+| the tests, `VariorumMobileTests` | `a2447f8fa409b32b2b956cb45d6517ad88b2b9df5d1241738159f71eaebd7ab9` |
+
+No file of the app was compiled in this build, but every binary was linked again, 30 links with the packages' own among them; why is not known. The app library came out byte for byte as it was. The launcher's hash moved from B1e's `9a5740b0…1f9592`: it was linked again, and signed again round the new tests' bundle, which its seal lists. Which of the two moved it was not looked into.
+
+| In order | Suite | Expected | About |
+|---|---|---|---|
+| part one, 1 | `MeasuringControlTests`, first after the boot, alone | 1 test in 1 suite | 45 s |
+| part one, 2 | `MeasuringOneRecordedPlayTests`, alone | 1 test in 1 suite | 45 s |
+| timed, 3 | `MobilePerfWalkTests`, unchanged | 5 tests in 1 suite | 25 s |
+| timed, 4 | `MeasuringCostTests` | 4 tests in 1 suite | 80 s |
+
+**Minutes:** part one 8 to 9, of them five the wait after the boot; the timed part 3, with 5 allowed; the shutdown a command of its own. The turn is asked for as 20.
+
+**What halts the turn,** the device left as it is and nothing run again before the orchestrator has it: the device not shut down at the start, or not booted at a later part; an app that draws devices running; a proxy set; a boot that fails; a crash window, before or after a run; the build's own STOP line, other than an editor stop it passed; a run in which nothing was executed; a load of ten or over before a timed suite. A failed test does not halt the script by itself: it is read and reported, and one that says STOP AND REPORT is a finding and is never mended. An app library that is not the one above is told by `product` as a note, and is read before the boot.
 
 
 ### D-52 — session B1f's writing turn read and accepted; its builder builds (the orchestrator, 2026-12-25 18:52, at `de331d560`)
@@ -4640,3 +4665,4 @@ Read whole by the orchestrator: both test files and both scripts. No line of the
 - 2026-12-25 18:50 — session B1f's builder: pieces 2, 3 and 4 written, one new test file, `MeasuringCostTests.swift`, four tests. Nothing compiled.
 - 2026-12-25 18:51 — session B1f's builder: piece 5, the turn's script in two parts, written and read by the shell's own check of its grammar, not run; the record section written. Nothing compiled, nothing booted. NEXT, on the orchestrator's word: the one build.
 - 2026-12-25 18:52 — session B1f's writing turn read and accepted (D-52, R-B37); its builder is sent on to its one build. Nothing compiled or run yet.
+- 2026-12-25 18:54 — session B1f is BUILT at the first attempt, no mend (18:52:48 to 18:53:30, 42 seconds, "** TEST BUILD SUCCEEDED **"); the app library's hash unchanged, `7011c66f…0330ff`. READY for its one turn, 20 minutes, in two parts: the two controls, 1 in 1 each; then, timed, the walk, 5 in 1, and the new suite, 4 in 1. Nothing booted, nothing run, no claim held.
