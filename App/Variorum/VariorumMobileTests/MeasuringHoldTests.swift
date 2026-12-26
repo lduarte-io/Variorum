@@ -40,16 +40,23 @@ private func comesTrue(sourceLocation: SourceLocation = #_sourceLocation, _ cond
     }
 }
 
+/// What the mark on the screen was told.
+@MainActor
+final class MeasuringToldWords {
+    var words: [MeasuringMarkWord] = []
+}
+
 /// Its three blocks are "Alpha one", "Beta two" and "Gamma three ochre". It is open, its opening's reading is answered,
 /// and the trace stands.
 @MainActor
-private struct NoteForAHold {
+struct NoteForAHold {
     let world: MeasuringWorld
     let seeded: MeasuringSeededNote
     let opening: Opening
     let recorder: MeasuringRecorder
     let waits: MeasuringWaits
     let notices: NotificationCenter
+    let told: MeasuringToldWords
 
     var record: MeasuringRecord { world.own.record }
     var hold: MeasuringHold { record.hold }
@@ -65,6 +72,10 @@ private struct NoteForAHold {
     func named(_ name: String) -> [String] { timed(name).map(\.words) }
     /// How often the note's rows were read.
     var readings: Int { named("rows").count(where: { $0.contains(" rows fetched ") }) }
+
+    func until(sourceLocation: SourceLocation = #_sourceLocation, _ condition: @MainActor () -> Bool) async {
+        await comesTrue(sourceLocation: sourceLocation, condition)
+    }
 
     /// Each key at the note's end, where no block stands once a Return was typed.
     func typeKeys(_ keys: [String], in other: Opening? = nil) async throws {
@@ -96,14 +107,15 @@ private struct NoteForAHold {
 private let untilToldSo = 60_000
 
 @MainActor
-private func withANote(
+func withANote(
     cue: MeasuringCue = .idleClockThenRelease, probe: MeasuringProbe? = .heldWriter, switchIsOn: Bool = true,
     heldFor milliseconds: Int = untilToldSo, _ body: @MainActor (NoteForAHold) async throws -> Void
 ) async throws {
-    let waits = MeasuringWaits(), notices = NotificationCenter()
+    let waits = MeasuringWaits(), notices = NotificationCenter(), told = MeasuringToldWords()
     let own = try MeasuringTestRecord(
         sleep: { try await waits.sleep($0) },
-        holdTimes: MeasuringHoldTimes(length: milliseconds, longerLength: milliseconds), notices: notices)
+        holdTimes: MeasuringHoldTimes(length: milliseconds, longerLength: milliseconds), notices: notices,
+        mark: { told.words.append($0) })
     own.record.turn(.heldWriter, on: switchIsOn)
     try await withAMeasuringWorld(on: own) { world in
         let postID = try await makePost(world.session, blocks: ["Alpha one", "Beta two", "Gamma three ochre"])
@@ -116,7 +128,8 @@ private func withANote(
         // However the test ends, the library is not left held.
         defer { own.record.hold.letGo(because: .itsTimeWasUp) }
         try await body(NoteForAHold(
-            world: world, seeded: seeded, opening: opening, recorder: recorder, waits: waits, notices: notices))
+            world: world, seeded: seeded, opening: opening, recorder: recorder, waits: waits, notices: notices,
+            told: told))
     }
 }
 

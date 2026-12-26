@@ -6434,6 +6434,12 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
   4. *"Do the spare"* is kept in memory alone. A Reset and a relaunch take it away, and with Record off "Measuring build" stands before it.
   5. *1h with nothing typed* asked for nothing and is not spoiled: the same note is opened again.
 
+### Session B3, the fourth writer's record
+
+Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:46.
+
+**Piece 7, part A: the verdict, "Again" and 1h's hold.** WRITTEN 2026-12-26 00:55. *Next:* part B, "Do the spare", then this record's details.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6602,3 +6608,4 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
 - 2026-12-26 00:38 — the third writer's diff (the hold) is read whole and accepted as written (D-81). Next: one compile of what stands (R-B111), then the verdict (piece 7).
 - 2026-12-26 00:44 — session B3: the code of the first three writers is BUILT with the app's tests at the fourth try, from `9ee3a7fa6`: three mends, all in the tests, none in the app's code. Not run. Next: the fourth writer, the verdict (piece 7).
 - 2026-12-26 00:45 — the compile's three mends are read and accepted (D-82); each writer from here compiles its own piece last (R-B112). Next: the fourth writer, the verdict (piece 7).
+- 2026-12-26 00:55 — session B3, the fourth writer: piece 7, part A (the verdict, its line, "Again" at the release, 1h's hold that follows its selection) is WRITTEN with its tests: not built, not run. Next: part B, "Do the spare".

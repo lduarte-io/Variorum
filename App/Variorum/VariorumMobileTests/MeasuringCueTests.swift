@@ -100,7 +100,7 @@ struct MeasuringCueTests {
             #expect(told.words.count == 5)
 
             #expect(named("cue", in: own.lines) == [
-                "\"Now\" · the editor's idle clock ran out", "\"Again\" · the held writer was let go",
+                "\"Now\" · the editor's idle clock ran out", "\"Again\" · a held writer, not sync, was let go",
             ])
             let frames = named("frame", in: own.lines).filter { $0.contains("the mark's ") }
             #expect(frames.count == 2, "the frame that carried each; \(frames)")

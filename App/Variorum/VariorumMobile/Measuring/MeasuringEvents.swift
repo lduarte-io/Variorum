@@ -65,6 +65,8 @@ nonisolated enum MeasuringEvent: Sendable {
     case rowsWait(visit: Int, MeasuringRowsMoment, MeasuringQuiet)
     /// The library's one writer, held by this build itself.
     case hold(MeasuringHoldSaid)
+    /// Whether what was to wait behind a visit's hold did.
+    case verdict(MeasuringVerdict)
     case leaving(page: MeasuringText)
     case finishing(MeasuringFinishing)
     case visitEnded(MeasuringVisitEnded)
@@ -301,6 +303,7 @@ nonisolated enum MeasuringWords {
         case .rowsWait(let visit, let moment, let quiet):
             return [timed(entry, "rows", "\(moment.words(visit: visit)) · \(quiet.words)")]
         case .hold(let said): return [timed(entry, "hold", said.words)]
+        case .verdict(let one): return [timed(entry, "verdict", one.words)]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
         case .finishing(let one): return [timed(entry, "finish", one.words)]
         case .visitEnded(let one): return ended(one)

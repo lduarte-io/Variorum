@@ -36,7 +36,7 @@ final class MeasuringRecorder {
     private let storage: NSTextStorage
     private let record: MeasuringRecord
     private let clock: () -> UInt64
-    private let opened: UInt64
+    let opened: UInt64
 
     private let ear: MeasuringEar
     /// The class the storage took; nil when it took none, and the page's true difference is all there is.
@@ -491,6 +491,7 @@ final class MeasuringRecorder {
         guard waitsFor == .stillSelection, selection != watched else { return }
         watched = selection
         callOffTheWait()
+        letTheHoldFollowTheSelection()
         guard !cuesAsked.contains(.now), let index = model?.index,
               MeasuringStillSelection.isMade(by: selection, in: index)
         else { return }
@@ -529,16 +530,19 @@ final class MeasuringRecorder {
 
     /// The library this visit's rows are read from, and whose writer is held.
     private var database: AppDatabase?
+    /// Once in a visit; a selection that changes before its cue takes it back (`letTheHoldFollowTheSelection`).
     private var hasAskedForTheHold = false
     /// The time since the last edit of the open tail.
     private var holdsClock: Task<Void, Never>?
     /// Another visit's hold stood as this one opened, and its release is still to be told.
     private var isInsideAHold = false
-    /// When the last change that was not the editor's own reached the page, on the record's clock. Whether one landed
-    /// after the writer was held is read from it and from the hold's own stamps (`MeasuringHold.of(visit:)`).
-    private(set) var lastKeyLanded: UInt64?
+    /// When the last change that was not the editor's own reached the page, on the record's clock. The verdict reads from it
+    /// whether one landed after the writer was held.
+    private(set) var lastKeyLanded: UInt64? { didSet { heldVisit?.lastKeyLanded = lastKeyLanded } }
+    /// What the verdict is read from; nil but where the note was made for the hold and its switch was on as the visit began.
+    var heldVisit: MeasuringHeldVisit?
 
-    /// Once in a visit, and only where the note was made for it and its switch was on as the visit began.
+    /// Only where the note was made for it and its switch was on as the visit began.
     private var owesTheHold: Bool { arming == .armed(.heldWriter) && !hasAskedForTheHold }
 
     /// In a note that waits for the idle clock, begun again each time the editor sets that clock. A key elsewhere on the
@@ -567,9 +571,19 @@ final class MeasuringRecorder {
         counted {
             guard owesTheHold, let database, let waitsFor else { return }
             hasAskedForTheHold = true
+            heldVisit?.followTheWriter()
             record.holdTheWriter(
                 of: database, for: number, opened: opened, milliseconds: record.hold.times.length(in: waitsFor))
         }
+    }
+
+    /// A selection that changes before its cue has come is another one, for which the writer is asked anew once it stands
+    /// still: held for the one before, it would be let go too early. The cue ends this, and so does the edit itself, which
+    /// waits behind that very hold from its asking on.
+    private func letTheHoldFollowTheSelection() {
+        guard hasAskedForTheHold, !cuesAsked.contains(.now), heldVisit?.asked == nil else { return }
+        hasAskedForTheHold = false
+        if record.hold.standing?.visit == number { record.hold.letGo(because: .theSelectionChanged) }
     }
 
     func opensInside(_ held: MeasuringHeld) {
@@ -627,9 +641,15 @@ final class MeasuringRecorder {
 
     /// The making's turn of the runner is about to be asked for: one transaction for each block.
     func makingAsked(paragraphs: Int) -> MeasuringLibraryAsk {
-        MeasuringLibraryAsk(on: record.writer, transactions: paragraphs) { [weak self] refusal, times in
+        // The one the verdict is about is heard to its end whatever becomes of the visit: the editor makes what was asked
+        // for even where its page has gone.
+        let judged = heldVisit.flatMap { $0.awaitsAMaking ? $0 : nil }
+        let ask = MeasuringLibraryAsk(on: record.writer, transactions: paragraphs) { [weak self] refusal, times in
             self?.makingAnswered(refusal, times)
+            judged?.makingHasLanded(times.writer)
         }
+        judged?.makingIsAskedFor(at: ask.asked)
+        return ask
     }
 
     private func makingAnswered(_ refusal: String?, _ times: MeasuringWriteTimes) {
@@ -662,6 +682,7 @@ final class MeasuringRecorder {
 
     /// The gate has refused an edit over a block's edge, inside its question, and this is what takes it up.
     func crossBlockEditTaken(_ route: EditorEditRoute.Route) {
+        let taken = clock()
         counted {
             let question = asking.last?.question.number ?? summary.questions
             append(.act(.route(question: question, route, edges: edges(of: route))))
@@ -669,9 +690,11 @@ final class MeasuringRecorder {
             case .deleteWholeBlocks(let blocks):
                 rows?.touch(blocks)
                 owed.actStarted(byQuestion: question)
+                heldVisit?.editIsAskedFor(at: taken)
             case .editAcrossBlocks(let plan):
                 rows?.touch(plan.deletedBlockIDs + [plan.leading?.blockID, plan.trailing?.blockID].compactMap { $0 })
                 owed.actStarted(byQuestion: question)
+                heldVisit?.editIsAskedFor(at: taken)
             // The edit made inside one block is asked and reported as a change of its own.
             case .editInBlock, .refuseAwaitingSync, .refuse, .refuseFindReplace, .carveEmptyBlock, .mergeTextedSeam: break
             }
@@ -710,6 +733,8 @@ final class MeasuringRecorder {
                 read(.act)
             }
         }
+        // The door has answered by its first edge down, whether or not the page holds what it wrote.
+        if flightPhase == .flying { heldVisit?.editHasLanded() }
     }
 
     /// The library's version of the note has come, and the editor has decided what to do with it.
@@ -1124,6 +1149,7 @@ final class MeasuringRecorder {
         summary.ownInAll = ownInAll
         summary.refusedRequests = MeasuringFence.refusedRequests
         summary.fenceChecked = MeasuringFence.launchCheckPassed
+        heldVisit?.visitIsOver()
         append(.visitEnded(summary))
         record.ended(self)
         record.file.flush(waiting: record.isAway)

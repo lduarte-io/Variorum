@@ -39,7 +39,7 @@ nonisolated enum MeasuringCueMoment: Equatable, Sendable {
         case .selectionStoodStill(let selection):
             "the selection \(MeasuringWords.told(selection)), from the first block into the third, stood still for "
                 + String(format: "%.1f seconds", Double(MeasuringStillSelection.milliseconds) / 1000)
-        case .writerLetGo: "the held writer was let go"
+        case .writerLetGo: "a held writer, not sync, was let go"
         }
         return "\(MeasuringSentences.mark(word).debugDescription) · \(why)"
     }

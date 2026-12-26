@@ -13,7 +13,8 @@
 //  each of its lines says so.
 //
 //  It lets go early as the app leaves the screen, so that the library is never held
-//  through a suspension, at a Reset and as Record goes off.
+//  through a suspension, at a Reset, as Record goes off, and where the selection it was
+//  asked for changes before its cue.
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P4.)
 //
 
@@ -47,6 +48,7 @@ nonisolated struct MeasuringHeld: Equatable, Sendable {
         case theAppLeavesTheScreen
         case theNotesAreReset
         case recordWentOff
+        case theSelectionChanged
 
         var words: String {
             switch self {
@@ -54,6 +56,7 @@ nonisolated struct MeasuringHeld: Equatable, Sendable {
             case .theAppLeavesTheScreen: "let go early: the app was leaving the screen"
             case .theNotesAreReset: "let go early: the notes were being reset"
             case .recordWentOff: "let go early: Record went off"
+            case .theSelectionChanged: "let go early: the selection changed before its cue"
             }
         }
     }
@@ -84,7 +87,7 @@ final class MeasuringHold {
     private let clock: @Sendable () -> UInt64
     private var underWay: MeasuringHoldUnderWay?
     private var call: Task<Void, Never>?
-    /// By visit: each asks for one at the most.
+    /// By visit, the last one it asked for: a selection that changes asks anew.
     private var over: [Int: MeasuringHeld] = [:]
 
     init(times: MeasuringHoldTimes, clock: @escaping @Sendable () -> UInt64) {
@@ -95,7 +98,7 @@ final class MeasuringHold {
     /// The one under way, from its asking until the main thread has heard that the call came back.
     var standing: MeasuringHeld? { underWay?.held }
 
-    /// The hold this visit asked for, under way or over; nil where it asked for none.
+    /// The last hold this visit asked for, under way or over; nil where it asked for none.
     func of(visit: Int) -> MeasuringHeld? {
         if let standing, standing.visit == visit { return standing }
         return over[visit]

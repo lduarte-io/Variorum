@@ -348,6 +348,13 @@ final class MeasuringRecord {
         writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
         recorder.readTheRows(of: database)
         if let standing = hold.standing { recorder.opensInside(standing) }
+        if recorder.arming == .armed(.heldWriter) {
+            let held = MeasuringHeldVisit(visits, of: note, opened: recorder.opened, on: writer) { [weak self] in
+                self?.judge($0)
+            }
+            heldVisits.append(held)
+            recorder.heldVisit = held
+        }
         readers.removeAll { $0.rows == nil }
         readers.append(Reader(rows: recorder.rows))
         return recorder
@@ -389,6 +396,8 @@ final class MeasuringRecord {
         }
         // One that waited for the app's return has said so in the file, and is not asked for any more.
         owing = []
+        // What a visit asked for and has not landed by now is not waited for, and its landing writes nothing later.
+        for one in heldVisits { close(one) }
     }
 
     /// The record so far is kept beside the next one, which begins with a header of its own. Answers the name it is kept
@@ -468,8 +477,31 @@ final class MeasuringRecord {
     /// The writer is free again, or it could not be entered. Its visit can be over by now, and another one open.
     private func holdIsOver(_ held: MeasuringHeld) {
         file.append(MeasuringRecordEntry(at: (held.returned ?? held.asked) - held.opened, event: .hold(.isOver(held))))
-        for visit in open.compactMap(\.recorder) { visit.anotherHoldIsOver(held) }
+        for visit in open.compactMap(\.recorder) {
+            visit.anotherHoldIsOver(held)
+            // Which notes wait for a release is the table's to say (`MeasuringCue.waits`).
+            if visit.number == held.visit, held.lettingGo != nil { visit.cue(.writerLetGo) }
+        }
+        for one in heldVisits where one.number == held.visit { judge(one) }
         goOnAsking(after: .heldWriter)
+        writeIfAway()
+    }
+
+    /// The visits with the third probe armed whose verdict is still to come, over or not.
+    private var heldVisits: [MeasuringHeldVisit] = []
+
+    /// Asked as the hold is over, as what was to wait lands and as the visit ends: whichever comes last writes it.
+    private func judge(_ one: MeasuringHeldVisit) {
+        guard one.isDue(itsHoldStands: hold.standing?.visit == one.number) else { return }
+        close(one)
+    }
+
+    /// Writes the verdict, once.
+    private func close(_ one: MeasuringHeldVisit) {
+        guard let at = heldVisits.firstIndex(where: { $0 === one }) else { return }
+        heldVisits.remove(at: at)
+        let verdict = one.verdict(against: hold.of(visit: one.number))
+        file.append(MeasuringRecordEntry(at: clock() - one.opened, event: .verdict(verdict)))
         writeIfAway()
     }
 

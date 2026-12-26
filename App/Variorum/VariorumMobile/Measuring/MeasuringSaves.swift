@@ -194,6 +194,9 @@ final class MeasuringLibraryAsk {
         run = MeasuringRun(on: writer)
     }
 
+    /// On the record's clock.
+    nonisolated var asked: UInt64 { run.asked }
+
     /// The first line and the last inside the runner's closure.
     nonisolated func runnerEntered() { run.enter() }
     nonisolated func runnerLeft() { run.leave() }
