@@ -5910,6 +5910,7 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - **Read, and nothing else of this record:** 7–13 · 15–28 · 137–153 · this entry; in `notes/SessionResiliencyProtocol.md` the checkpoint protocol; `theSizeOfWhatIsHandedOver` in `MeasuringSentencesTests.swift` and `size(bytes:)` in `MeasuringSentences.swift`.
 - **Write:** R-B81, one line of one test. No other file of the app or its tests. Nothing is built, booted or run.
 - One commit for the test. For the record one line under this brief ("The mend as made: …", with its commit and the time) and one LIVE STATUS line, in a second commit; both pushed. The count of ours by the files stays 130 in 19.
+- **The mend as made:** `5a967a30a`, 2026-12-25 23:15. In `theSizeOfWhatIsHandedOver`, `(999, "999 bytes")` is now `(512, "512 bytes")`; no other line of the app or its tests changed. WRITTEN, not built and not run. Ours by the files: 130 tests in 19 suites.
 
 #### Then the closer
 
@@ -6062,3 +6063,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - 2026-12-25 23:00 — session B2b's closer: the code of session B2b COMPILES, at `cfdf01f06`, at the second try, with one word added in a test; the red product is built and stands in `b2b-red`; the tip is built again and stands in the build folder; the follower's trial went as expected and no script changed; the counts are 25 in 3, 130 in 19, 75 in 12, 63 in 16. Nothing is tested, installed or launched. READY for the hosted turn; nothing is committed until it is over.
 - 2026-12-25 23:01 — session B2b is BUILT (D-71): the tip at its second try, with one word added in a test; the red product at its one try. Not tested, not launched. Next: the hosted turn, at the stage coordinator's go.
 - 2026-12-25 23:14 — session B2b's hosted turn read (D-72): NOT GREEN. The six reds of the red product as named; the shell's 75 and the scans' 63 passed; ours 130 with one unexpected red, traced to the test ("999 bytes" where the system's form says "1 kB"), its mend one line of that test (R-B81). Then one build, and ours whole again. Not launched.
+- 2026-12-25 23:15 — session B2b's mend after the hosted turn (R-B81) is WRITTEN, not built and not run (`5a967a30a`): one line of one test, `(512, "512 bytes")` in the place of `(999, "999 bytes")`; ours is 130 tests in 19 suites by the files. Next: the closer, with one build of the tip, then ours whole again.
