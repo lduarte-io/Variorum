@@ -193,6 +193,195 @@ struct MeasuringCueTests {
     }
 }
 
+// MARK: - The two moments, as the editor's own hooks tell them
+
+/// A sleep that nothing calls off: it is over when the test says so.
+@MainActor
+private final class DeafSleep {
+    var wakes: CheckedContinuation<Void, Never>?
+    func sleep() async { await withCheckedContinuation { wakes = $0 } }
+}
+
+@MainActor
+@Suite("VM-297 — the two moments that are the mark's cue", .serialized)
+struct MeasuringCueMomentTests {
+    /// In the note of three blocks: from inside the first into the third.
+    private let across = NSRange(location: 6, length: 18)
+
+    /// The first firing of the visit, whatever becomes of the making: this one finds marked text, and no block is made. The
+    /// second makes one and is no cue.
+    @Test func theIdleClocksFirstFiring() async throws {
+        try await withANoteOpen(cue: .idleClock) { opening, _, own, told in
+            let textView = opening.textView, model = opening.model
+            opening.caret(textView.textStorage.length)
+            for key in ["\n", "D", "o"] {
+                #expect(measuringKey(textView, key))
+                try await aWhile()
+            }
+            textView.setMarkedText("g", selectedRange: NSRange(location: 1, length: 0))
+            try await aWhile()
+            #expect(told.words == [.recording])
+
+            let timesSet = opening.clock.timesSet
+            opening.clock.fire()
+            await settleEditor(until: { opening.clock.timesSet > timesSet && told.words.count == 2 })
+            #expect(told.words == [.recording, .now])
+            #expect(model.index.entries.count == 3, "no block is made under marked text")
+
+            textView.unmarkText()
+            #expect(measuringKey(textView, "s"))
+            await settleEditor(until: { told.words.count == 3 })
+            opening.clock.fire()
+            await settleEditor(until: { model.index.entries.count == 4 && !model.mintInFlight })
+            #expect(model.index.entries.count == 4)
+            try await aWhile()
+            #expect(told.words == [.recording, .now, .recording])
+            #expect(named("cue", in: own.lines) == ["\"Now\" · the editor's idle clock ran out"])
+            await opening.leave()
+        }
+    }
+
+    /// The time is asked for once for a selection, begins again at any change of it, and is called off where the selection
+    /// no longer reaches the third block. Once the word has come, no other is waited for.
+    @Test func aSelectionThatStandsStill() async throws {
+        let waits = MeasuringWaits()
+        try await withANoteOpen(cue: .stillSelection, sleep: { try await waits.sleep($0) }) { opening, recorder, own, told in
+            let textView = opening.textView
+            textView.selectedRange = across
+            await settleEditor(until: { waits.asked.count == 1 })
+            recorder.selectionTold("the same one, told again")
+            try await aWhile()
+            #expect(waits.asked == [.milliseconds(1_300)])
+            #expect(waits.calledOff == 0)
+
+            textView.selectedRange = NSRange(location: 6, length: 19)
+            await settleEditor(until: { waits.asked.count == 2 && waits.calledOff == 1 })
+            #expect(waits.asked.count == 2 && waits.calledOff == 1)
+            textView.selectedRange = NSRange(location: 6, length: 8)
+            await settleEditor(until: { waits.calledOff == 2 })
+            try await aWhile()
+            #expect(waits.asked.count == 2 && waits.calledOff == 2)
+
+            textView.selectedRange = across
+            await settleEditor(until: { waits.asked.count == 3 })
+            #expect(told.words == [.recording])
+            waits.timeIsUp()
+            await settleEditor(until: { told.words.count == 2 })
+            #expect(told.words == [.recording, .now])
+            #expect(named("cue", in: own.lines) == [
+                "\"Now\" · the selection (6,18), from the first block into the third, stood still for 1.3 seconds",
+            ])
+
+            textView.selectedRange = NSRange(location: 5, length: 19)
+            try await aWhile()
+            #expect(waits.asked.count == 3, "once in a visit")
+            #expect(told.words == [.recording, .now], "a change of the selection leaves the word")
+            await opening.leave()
+        }
+    }
+
+    /// A key that comes before the time is up, and the leaving.
+    @Test func theTimeIsCalledOffByAKeyAndByTheLeaving() async throws {
+        let waits = MeasuringWaits()
+        try await withANoteOpen(cue: .stillSelection, sleep: { try await waits.sleep($0) }) { opening, recorder, _, told in
+            opening.textView.selectedRange = across
+            await settleEditor(until: { waits.asked.count == 1 })
+            // The question alone: the selection stands as it stood, as it does while the library makes the edit.
+            recorder.asks(across, "Z", firstBindingReached: true)
+            recorder.answered(false)
+            await settleEditor(until: { waits.calledOff == 1 })
+            recorder.selectionTold("the same one, told again")
+            try await aWhile()
+            #expect(waits.calledOff == 1 && waits.asked.count == 1, "it does not begin again by itself")
+
+            opening.textView.selectedRange = NSRange(location: 5, length: 19)
+            await settleEditor(until: { waits.asked.count == 2 })
+            await opening.leave()
+            await settleEditor(until: { waits.calledOff == 2 })
+            #expect(waits.calledOff == 2 && waits.asked.count == 2)
+            #expect(told.words == [.recording])
+        }
+    }
+
+    /// The time is up in the very turn in which the selection changes, so the sleep is over before it could be called off.
+    @Test func aSelectionThatChangesAsItsTimeIsUp() async throws {
+        let deaf = DeafSleep()
+        try await withANoteOpen(cue: .stillSelection, sleep: { _ in await deaf.sleep() }) { opening, _, own, told in
+            opening.textView.selectedRange = across
+            await settleEditor(until: { deaf.wakes != nil })
+            let wakes = try #require(deaf.wakes)
+            opening.caret(3)
+            wakes.resume()
+            try await aWhile()
+            #expect(told.words == [.recording])
+            #expect(named("cue", in: own.lines).isEmpty)
+            await opening.leave()
+        }
+    }
+
+    /// The same text and the same selection in a note that waits for nothing, or for the idle clock.
+    @Test func inAnotherNoteASelectionIsNotWaitedFor() async throws {
+        for cue in [MeasuringCue?.none, .idleClock] {
+            let waits = MeasuringWaits()
+            try await withANoteOpen(cue: cue, sleep: { try await waits.sleep($0) }) { opening, _, own, told in
+                opening.textView.selectedRange = across
+                try await aWhile()
+                #expect(named("selection", in: own.lines).contains { $0.hasPrefix("(6,18) · ") }, "it was told")
+                #expect(waits.asked.isEmpty)
+                #expect(told.words == [.recording])
+                await opening.leave()
+            }
+        }
+    }
+
+    /// Row 1h's act at rest, with the recorder on and off: the selection, the edit the library makes of it, the page, the
+    /// saves and the storage's reports.
+    @Test func theRecorderOnAndOffGiveTheSameEditor() async throws {
+        try await expectTheRecorderChangesNothing("the still selection") {
+            try await typedOverTheSelection(nil)
+        } on: { turn in
+            let own = try MeasuringTestRecord(sleep: { _ in try await Task.sleep(for: .milliseconds(10)) })
+            defer { own.discard() }
+            let reading = try await MeasuringRecord.$inATest.withValue(own.record) { try await typedOverTheSelection(own) }
+            #expect(named("cue", in: own.lines).count == 1, "turn \(turn): the word came before the letter")
+            return reading
+        }
+    }
+
+    private func typedOverTheSelection(_ own: MeasuringTestRecord?) async throws -> EditorReading {
+        try await withEditorWorld { session, db in
+            session.status.dismissAfter = .seconds(120)
+            let postID = try await makePost(session, blocks: ["Alpha one", "Beta two", "Gamma three ochre"])
+            own?.record.seeds.add(
+                MeasuringSeededNote(row: "a test", marker: "ochre", cue: .stillSelection), postID: postID)
+            let opening = try await Opening(session, postID: postID)
+            #expect((opening.model.measuring != nil) == (own != nil))
+            let follower = try #require(ReportFollower(opening.textView.textStorage))
+
+            opening.textView.selectedRange = across
+            try await Task.sleep(for: .milliseconds(100))
+            opening.note("the selection has stood still")
+            let typed = try await opening.act("a letter over it") { measuringKey(opening.textView, "Z") }
+            #expect(!typed, "the library makes the edit")
+            await opening.model.pendingGestureTask?.value
+            await settleEditor(until: { !opening.page.contains("Beta") })
+            #expect(!opening.page.contains("Beta"))
+            opening.note("the library made the edit")
+            try await Task.sleep(for: .milliseconds(40))
+            await opening.leave()
+
+            let texts = try await storedBlockTexts(db, postID: postID)
+            let saves = try await savedRows(db)
+            var reading = EditorReading()
+            reading.parts = [
+                ("states", opening.states), ("reports", follower.reports),
+                ("stored texts", texts.map(\.debugDescription)), ("saves", saves),
+            ]
+            return reading
+        }
+    }
+}
+
 // MARK: - The rules by themselves
 
 @Suite("VM-297 — the mark's cues: which note waits for what, and the frame")
@@ -205,6 +394,37 @@ struct MeasuringCueRuleTests {
         #expect(titles(.idleClockRanOut)
             == ["1a+", "1c · 2", "1c · 3", "1c · 4", "1c · 5", "1c · 4 spare", "1c · 5 spare"])
         #expect(titles(.writerLetGo) == ["1c · 4", "1c · 4 spare"])
+        #expect(titles(.selectionStoodStill(NSRange(location: 6, length: 18))) == ["1h", "1h spare"])
+    }
+
+    private static func index(_ lengths: [Int], tail: Int? = nil) -> BlockRangeIndex {
+        BlockRangeIndex(
+            entries: lengths.enumerated().map { number, length in
+                BlockRangeIndex.Entry(blockID: "block-\(number)", variantID: "take-\(number)", length: length, editable: true)
+            },
+            tailLength: tail)
+    }
+
+    /// Three blocks of 9, 8 and 17: they stand at 0, 10 and 19, and the page ends at 36.
+    @Test func theSelectionFromTheFirstBlockIntoTheThird() {
+        let index = Self.index([9, 8, 17])
+        let selections: [(location: Int, length: Int, isMade: Bool)] = [
+            (6, 18, true), (0, 36, true),
+            (8, 12, true),  // a character of each
+            (9, 11, false), (8, 11, false),  // from the edge before the second, and up to the third's start
+            (6, 0, false), (6, 8, false), (12, 10, false), (20, 5, false),
+        ]
+        for one in selections {
+            let selection = NSRange(location: one.location, length: one.length)
+            #expect(MeasuringStillSelection.isMade(by: selection, in: index) == one.isMade, "\(selection)")
+        }
+    }
+
+    @Test func aNoteOfAnotherShape() {
+        let selection = NSRange(location: 6, length: 18)
+        #expect(!MeasuringStillSelection.isMade(by: selection, in: Self.index([9, 26])))
+        #expect(!MeasuringStillSelection.isMade(by: selection, in: Self.index([9, 8], tail: 17)), "the tail is no block")
+        #expect(!MeasuringStillSelection.isMade(by: selection, in: Self.index([9, 4, 5, 6])), "past the third")
     }
 
     /// The mark is not the page: the next frame is the cue's also while the page waits for a drawing.

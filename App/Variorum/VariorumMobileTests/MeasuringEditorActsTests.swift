@@ -286,25 +286,29 @@ final class Opening {
 }
 
 /// Opens a made-up note, plays the script and leaves it; with `reopened`, opens it once more, types one letter and leaves.
-/// With `own`, all of it is on that record, and the note is in its table if `seeded`.
+/// With `own`, all of it is on that record, and the note is in its table if `seeded`, with `cue` as what it waits for.
 @MainActor
 func played(
-    _ own: MeasuringTestRecord? = nil, seeded: Bool = true, reopened: Bool = false
+    _ own: MeasuringTestRecord? = nil, seeded: Bool = true, reopened: Bool = false, cue: MeasuringCue? = nil
 ) async throws -> EditorReading {
-    guard let own else { return try await playedOnce(nil, seeded: seeded, reopened: reopened) }
+    guard let own else { return try await playedOnce(nil, seeded: seeded, reopened: reopened, cue: cue) }
     return try await MeasuringRecord.$inATest.withValue(own.record) {
-        try await playedOnce(own, seeded: seeded, reopened: reopened)
+        try await playedOnce(own, seeded: seeded, reopened: reopened, cue: cue)
     }
 }
 
 @MainActor
-private func playedOnce(_ own: MeasuringTestRecord?, seeded: Bool, reopened: Bool) async throws -> EditorReading {
+private func playedOnce(
+    _ own: MeasuringTestRecord?, seeded: Bool, reopened: Bool, cue: MeasuringCue?
+) async throws -> EditorReading {
     try await MobileEditTrace.$testRecorder.withValue(MobileEditTrace.Recorder(armed: true)) {
         try await withEditorWorld { session, db in
             // The sentence of the first ask still stands at the second, however slow the machine.
             session.status.dismissAfter = .seconds(120)
             let postID = try await makePost(session, blocks: ["Alpha beta.", "Second block prose."])
-            if seeded { own?.record.seeds.add(.forATest, postID: postID) }
+            var note = MeasuringSeededNote.forATest
+            note.cue = cue
+            if seeded { own?.record.seeds.add(note, postID: postID) }
 
             let opening = try await Opening(session, postID: postID)
             #expect((opening.model.measuring != nil) == (own != nil && seeded))
@@ -367,15 +371,17 @@ func savedRows(_ db: AppDatabase) async throws -> [String] {
 @Suite("VM-297 — the editor's own acts, written and read back", .serialized)
 struct MeasuringEditorActsTests {
     /// With the recorder on, the block index, the slots, the page, the sentences, the saves, the stored texts, the
-    /// storage's reports and the edit trace are what they are with it off (`MeasuringComparison.swift`).
+    /// storage's reports and the edit trace are what they are with it off (`MeasuringComparison.swift`). The note waits for
+    /// the idle clock, so the mark's cue is part of what is compared: the clock runs out twice in the script.
     @Test func theRecorderOnAndOffGiveTheSameEditor() async throws {
         try await expectTheRecorderChangesNothing("acts") {
             try await played()
         } on: { turn in
             let own = try MeasuringTestRecord()
             defer { own.discard() }
-            let reading = try await played(own)
+            let reading = try await played(own, cue: .idleClock)
             let written = own.lines
+            #expect(written.filter { $0.contains("\"Now\" · the editor's idle clock ran out") }.count == 1, "turn \(turn)")
             #expect(written.contains { $0.contains("THE CLOCK FIRED") }, "turn \(turn): the recorder was there")
             #expect(written.contains { $0.contains(" · missed 0 of ") }, "turn \(turn): nothing passed the listener by")
             return reading

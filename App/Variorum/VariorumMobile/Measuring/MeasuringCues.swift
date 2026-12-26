@@ -21,11 +21,13 @@ import Foundation
 nonisolated enum MeasuringCueMoment: Equatable, Sendable {
     /// The clock over the open tail, whatever then becomes of the making.
     case idleClockRanOut
+    /// The selection, as it stood.
+    case selectionStoodStill(NSRange)
     case writerLetGo
 
     var word: MeasuringMarkWord {
         switch self {
-        case .idleClockRanOut: .now
+        case .idleClockRanOut, .selectionStoodStill: .now
         case .writerLetGo: .again
         }
     }
@@ -34,6 +36,9 @@ nonisolated enum MeasuringCueMoment: Equatable, Sendable {
     var words: String {
         let why = switch self {
         case .idleClockRanOut: "the editor's idle clock ran out"
+        case .selectionStoodStill(let selection):
+            "the selection \(MeasuringWords.told(selection)), from the first block into the third, stood still for "
+                + String(format: "%.1f seconds", Double(MeasuringStillSelection.milliseconds) / 1000)
         case .writerLetGo: "the held writer was let go"
         }
         return "\(MeasuringSentences.mark(word).debugDescription) · \(why)"
@@ -44,8 +49,24 @@ nonisolated extension MeasuringCue {
     func waits(for moment: MeasuringCueMoment) -> Bool {
         switch moment {
         case .idleClockRanOut: self == .idleClock || self == .idleClockThenRelease
+        case .selectionStoodStill: self == .stillSelection
         case .writerLetGo: self == .idleClockThenRelease
         }
+    }
+}
+
+/// The selection a note waits for whose cue is a selection that stands still, and how long it is to stand.
+nonisolated enum MeasuringStillSelection {
+    static let milliseconds = 1_300
+
+    /// It begins in the note's first block and ends in its third, with a character of each at the least. By the editor's
+    /// own block index: what stands between two blocks is in neither, so a selection that ends where the third begins has
+    /// nothing of it.
+    static func isMade(by selection: NSRange, in index: BlockRangeIndex) -> Bool {
+        guard index.entries.count > 2 else { return false }
+        let first = index.range(ofEntryAt: 0), third = index.range(ofEntryAt: 2)
+        return NSLocationInRange(selection.location, first)
+            && selection.upperBound > third.location && selection.upperBound <= third.upperBound
     }
 }
 

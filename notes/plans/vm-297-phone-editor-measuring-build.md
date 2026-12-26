@@ -6325,6 +6325,18 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - *Tests:* `MeasuringCueTests.swift` (six hosted, two of the rules, two of the plates) and one in `MeasuringMarkTests`. `MeasuringTestRecord` takes a mark.
 - *What no test shows:* a cue on a mark that stands (a test runner's host puts none up), so neither the look of the two plates nor that nothing of the page moves as one shows.
 
+**Piece 5, the two events.**
+- *The idle clock:* `idleClockFired()` tells of its moment after its own line. The first firing of the visit is the cue, whatever becomes of the making; the later ones are none.
+- *The still selection:* `selectionTold` hands each selection to `watch`, which does nothing in a note that waits for none. The time is 1.3 seconds through `MeasuringRecord.sleep`, one task; it begins again at any change, and the same selection told again changes nothing. The line has the range: "cue · "Now" · the selection (6,18), from the first block into the third, stood still for 1.3 seconds".
+- *From the first block into the third* is `MeasuringStillSelection.isMade(by:in:)`, over the editor's own block index: at least a character of each. What stands between two blocks is in neither, so a selection that ends where the third begins is not one yet.
+- *Called off by a key, Takes and the leaving too,* not only by a change: in the held pass the selection stands on while the library's edit waits, and a "Now" after her key would ask for it a second time. It does not begin again until the selection is another.
+- *For the hold's writer:* `watch` in `MeasuringRecorder` is where a second length goes. One task does both: it sleeps to the first, acts, and sleeps on to the second; whatever calls it off calls off both. `MeasuringStillSelection` is the place for the length. What stands ready beside it: `arming`, `cue(.writerLetGo)`, `isBeingLeft`, `cueIsOver()`, which is the one place that hears a key, Takes and the leaving, and `MeasuringRecord.sleep` for a hold's own time.
+- *For "Do the spare":* it is said after a visit is over, so it is no cue. `MeasuringRecord.wordOfTheMark` has the order and is the one function to give it a place; its plate can be the first one, since nothing is timed at that moment.
+- *Tests:* six hosted in `MeasuringCueMomentTests` (one plays row 1h's act with the recorder on and off), two more of the rule, and today's `theRecorderOnAndOffGiveTheSameEditor` now plays its script in a note that waits for the idle clock.
+- *What no test shows:* a selection made with a finger and its two handles, and whether iOS tells of it once more while a finger rests on a handle; and the length of the 1.3 seconds itself, which is held by its number and not by a clock.
+
+**No test of today's is expected to turn red** by either piece.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6487,3 +6499,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:05 — session B3, piece 3 (three changes of words) is WRITTEN: not built, not run. The first writer's three pieces are done; its record stands above the ledger. Next: the second writer, the cue (pieces 4 and 5).
 - 2026-12-26 00:09 — the first writer's diff is read whole and accepted as written (D-79); the order of the first typing turn is settled; seven writers. The second writer (the cue, pieces 4 and 5) starts next.
 - 2026-12-26 00:18 — session B3, the second writer: R-B101's line and piece 4 (the mark's cue words) are WRITTEN: not built, not run. Nothing calls the cue yet but its tests. Next: piece 5, the two events.
+- 2026-12-26 00:21 — session B3, piece 5 (the two events) is WRITTEN: not built, not run. The second writer's two pieces are done; its record stands above the ledger. Next: the third writer, the hold (piece 6).

@@ -13,10 +13,10 @@
 //  audit already reads it, and never the selection from inside the storage's own
 //  processing, where that read could set TextKit to work in the middle of a change. What
 //  the mark on the screen is to say it asks of the record, which tells the mark on the
-//  main thread's next turn. The two things it starts are a display link for the first
+//  main thread's next turn. The three things it starts are a display link for the first
 //  frame after a change or a cue (`MeasuringFrameTick`), which is gone after one tick,
-//  and a wait of two seconds after the takes sheet closes, which goes with the visit at
-//  the latest.
+//  and two waits, which go with the visit at the latest: one after the takes sheet
+//  closes, and one while a selection its note waits for stands still.
 //
 //  A CHANGE is one editing pass of the storage that changed characters: the
 //  replacements heard in it, its first and its final report, and the page after it.
@@ -439,6 +439,7 @@ final class MeasuringRecorder {
             _ = readMark()
             append(.selection(selection, by: by))
             tellTheLanguage()
+            watch(selection)
         }
     }
 
@@ -482,8 +483,38 @@ final class MeasuringRecorder {
         }
     }
 
-    /// At a key, at Takes and as the note is left. Never at a caret's move.
-    private func cueIsOver() { record.takeDownTheCue(of: number) }
+    /// The last selection told, in a note that waits for one to stand still, and what waits for this one's time.
+    private var watched: NSRange?
+    private var wait: Task<Void, Never>?
+
+    /// Told every selection. The time begins again at any change; the same selection told again changes nothing.
+    private func watch(_ selection: NSRange) {
+        guard waitsFor == .stillSelection, selection != watched else { return }
+        watched = selection
+        callOffTheWait()
+        guard !cuesAsked.contains(.now), let index = model?.index,
+              MeasuringStillSelection.isMade(by: selection, in: index)
+        else { return }
+        let sleep = record.sleep
+        wait = Task { [weak self] in
+            do { try await sleep(.milliseconds(MeasuringStillSelection.milliseconds)) } catch { return }
+            // A sleep that is over cannot be called off any more, and the selection can change before this line is reached.
+            guard !Task.isCancelled else { return }
+            self?.cue(.selectionStoodStill(selection))
+        }
+    }
+
+    private func callOffTheWait() {
+        wait?.cancel()
+        wait = nil
+    }
+
+    /// At a key, at Takes and as the note is left. A caret's move leaves the word. A time that still runs is called off
+    /// too: what the cue was to ask for has been done without it, and a word now would ask for it again.
+    private func cueIsOver() {
+        callOffTheWait()
+        record.takeDownTheCue(of: number)
+    }
 
     // MARK: 6 — the editor's own acts
 
@@ -505,6 +536,7 @@ final class MeasuringRecorder {
     /// waits, or is put off.
     func idleClockFired() {
         counted { append(.act(.idleFired(marked: readMark()))) }
+        cue(.idleClockRanOut)
     }
 
     func idleMakingPutBack(_ why: MeasuringAct.PutBack) {
