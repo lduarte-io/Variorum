@@ -195,17 +195,45 @@ final class MeasuringRecord {
     /// The last visit that began with its listener on, and the last that ended without one, by their numbers.
     private var lastThatListened = 0
     private var lastThatDidNot = 0
+    /// The cue that stands, or is to stand from the main thread's next turn, and the visit whose it is: a leaving can end
+    /// after the next note is open.
+    private var cue: (word: MeasuringMarkWord, visit: Int)?
     /// What the mark was last told; nil before the first time.
     private var toldTheMark: MeasuringMarkWord?
 
     /// Tells the mark what it is to read, where that is another word than it was last told: asked as Record changes, as a
-    /// visit begins that listens, as one ends that did not, and once at the launch, which may find Record on.
+    /// visit begins that listens, as one ends that did not, after a cue has come or gone, and once at the launch, which may
+    /// find Record on. A cue's word stands over "Recording" alone.
     func tellTheMark() {
-        let word: MeasuringMarkWord =
-            if !isOn { .build } else if lastThatDidNot > lastThatListened { .notListening } else { .recording }
+        let word = wordOfTheMark
         guard word != toldTheMark else { return }
         toldTheMark = word
         mark(word)
+    }
+
+    private var wordOfTheMark: MeasuringMarkWord {
+        if !isOn { return .build }
+        if lastThatDidNot > lastThatListened { return .notListening }
+        return cue?.word ?? .recording
+    }
+
+    /// A visit's cue. The mark is told on the main thread's NEXT turn, so that the hook this comes from only asks and the
+    /// editor's own work of the same moment is done first. `told`: what the mark then reads, which is another word where
+    /// one stands before a cue's, or where the cue is over already.
+    func show(_ word: MeasuringMarkWord, for visit: Int, told: @escaping @MainActor (MeasuringMarkWord) -> Void) {
+        cue = (word, visit)
+        Task {
+            tellTheMark()
+            told(wordOfTheMark)
+        }
+    }
+
+    /// The visit's cue is over, if one stands. Asked at every key, where it is one comparison; what is written is written
+    /// on the next turn here too.
+    func takeDownTheCue(of visit: Int) {
+        guard cue?.visit == visit else { return }
+        cue = nil
+        Task { tellTheMark() }
     }
 
     // MARK: The probes' switches

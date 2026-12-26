@@ -106,6 +106,8 @@ nonisolated enum MeasuringSentences {
         case .build: "Measuring build"
         case .recording: "Recording"
         case .notListening: "Not listening"
+        case .now: "Now"
+        case .again: "Again"
         }
     }
 

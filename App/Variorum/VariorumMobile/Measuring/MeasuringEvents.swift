@@ -47,6 +47,10 @@ nonisolated enum MeasuringEvent: Sendable {
     case saved(MeasuringSaveEnded)
     /// The trace on the library's one writer connection, as this visit finds it.
     case writer(MeasuringWriter.Standing)
+    /// A moment the note waits for has come, and the mark is to say its word.
+    case cue(MeasuringCueMoment)
+    /// By the time the mark was told, it had another word to read.
+    case cueNotShown(MeasuringMarkWord, theMarkReads: MeasuringMarkWord)
     /// iOS told of the keyboard; `pageHoldsIt` is nil where the page had gone.
     case keyboard(MeasuringKeyboardNotice, pageHoldsIt: Bool?)
     /// The page's own editing begins, or ends.
@@ -278,6 +282,10 @@ nonisolated enum MeasuringWords {
         case .save(let one): return [timed(entry, "save \(one.number)", one.words)]
         case .saved(let one): return [timed(entry, "saved \(one.number)", one.words)]
         case .writer(let standing): return [timed(entry, "writer", told(standing))]
+        case .cue(let moment): return [timed(entry, "cue", moment.words)]
+        case .cueNotShown(let word, let reads):
+            return [timed(entry, "cue", "\(MeasuringSentences.mark(word).debugDescription) NOT SHOWN: the mark reads "
+                + MeasuringSentences.mark(reads).debugDescription)]
         case .keyboard(let notice, let holds):
             return [timed(entry, "keyboard", "\(notice.words) · \(pageHolds(holds))")]
         case .pageEditing(let begins):

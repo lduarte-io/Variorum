@@ -11,10 +11,12 @@
 //  posts, writes to the storage, sets a selection or touches observed state, so none
 //  can reorder what the editor does. It reads the storage only where the editor's own
 //  audit already reads it, and never the selection from inside the storage's own
-//  processing, where that read could set TextKit to work in the middle of a change. The
-//  two things it starts are a display link for the first frame after a change
-//  (`MeasuringFrameTick`), which is gone after one tick, and a wait of two seconds
-//  after the takes sheet closes, which goes with the visit at the latest.
+//  processing, where that read could set TextKit to work in the middle of a change. What
+//  the mark on the screen is to say it asks of the record, which tells the mark on the
+//  main thread's next turn. The two things it starts are a display link for the first
+//  frame after a change or a cue (`MeasuringFrameTick`), which is gone after one tick,
+//  and a wait of two seconds after the takes sheet closes, which goes with the visit at
+//  the latest.
 //
 //  A CHANGE is one editing pass of the storage that changed characters: the
 //  replacements heard in it, its first and its final report, and the page after it.
@@ -43,6 +45,8 @@ final class MeasuringRecorder {
     /// Whether the note's probe is armed for this visit, as it was when the visit began: a switch turned later is the next
     /// visit's.
     let arming: MeasuringArming
+    /// What the note waits for before the mark says a word; nil for most.
+    private let waitsFor: MeasuringCue?
 
     private var summary = MeasuringVisitEnded()
     private var hasEnded = false
@@ -59,6 +63,7 @@ final class MeasuringRecorder {
         clock = record.clock
         opened = record.clock()
         arming = record.arming(of: note)
+        waitsFor = note.cue
         ear = MeasuringEar(
             page: storage.mutableString, namesAttributes: !record.hearing.marks, now: record.clock)
         let listens = MeasuringListening.listen(on: storage, ear, attributes: record.hearing.attributeWrites)
@@ -132,6 +137,7 @@ final class MeasuringRecorder {
                     number: summary.questions, range: range, text: MeasuringText(text), byTheApp: appIsAsking > 0,
                     selection: known.selection, marked: readMark(), firstBindingReached: firstBindingReached),
                 at: at, ownBefore: ownBefore, replacement: text))
+            if appIsAsking == 0 { cueIsOver() }
         }
     }
 
@@ -447,6 +453,38 @@ final class MeasuringRecorder {
         append(.inputLanguage(language))
     }
 
+    // MARK: The mark's cue
+
+    /// The words this visit has asked for: each is asked for once, whether or not it could be shown.
+    private var cuesAsked: Set<MeasuringMarkWord> = []
+    /// From the leaving on, unless the page was shown again since.
+    private var isBeingLeft: Bool { arrivalOfTheLeaving == model?.arrivalCount }
+
+    /// A moment that a note can wait for has come. The one door to the mark's two words; which notes wait for which moment
+    /// is the table's to say, so whoever hears one tells of it in every note.
+    func cue(_ moment: MeasuringCueMoment) {
+        counted {
+            guard !hasEnded, !isBeingLeft, waitsFor?.waits(for: moment) == true, cuesAsked.insert(moment.word).inserted
+            else { return }
+            append(.cue(moment))
+            record.show(moment.word, for: number) { [weak self] in self?.markWasTold(moment.word, reads: $0) }
+        }
+    }
+
+    private func markWasTold(_ word: MeasuringMarkWord, reads: MeasuringMarkWord) {
+        counted {
+            guard !hasEnded else { return }
+            guard reads == word else {
+                append(.cueNotShown(word, theMarkReads: reads))
+                return
+            }
+            lookForAFrame(owed.cueShown(word))
+        }
+    }
+
+    /// At a key, at Takes and as the note is left. Never at a caret's move.
+    private func cueIsOver() { record.takeDownTheCue(of: number) }
+
     // MARK: 6 — the editor's own acts
 
     /// The recorder of the note a crystallizer works for. The shared crystallizer keeps no recorder and asks its host for
@@ -650,6 +688,7 @@ final class MeasuringRecorder {
     /// Takes is asked for: at the caret, or on a block by name. `standing` is what the status line shows as it is asked.
     func takesAsked(atCaret caret: Int? = nil, on block: String? = nil, standing: StatusCenter.Item?) {
         counted {
+            cueIsOver()
             if tap == nil {
                 tap = TakesTap(
                     takes: MeasuringTakes(caret: caret), at: clock(), itemBefore: standing?.id,
@@ -928,6 +967,7 @@ final class MeasuringRecorder {
     /// The note is being left: what its open tail holds is still to be made and saved.
     func leaving() {
         arrivalOfTheLeaving = model?.arrivalCount
+        cueIsOver()
         counted { append(.leaving(page: MeasuringText(storage.mutableString))) }
         record.file.flush(waiting: false)
     }
@@ -960,6 +1000,7 @@ final class MeasuringRecorder {
         keyboardEar?.stop()
         keyboardEar = nil
         for closing in waiting.keys.sorted() { lookAfterTheSheet(closing, visitEndedFirst: true) }
+        cueIsOver()
         counted {
             if let unseen = owed.unseen { append(.act(.frame(unseen))) }
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)

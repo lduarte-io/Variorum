@@ -64,12 +64,16 @@ nonisolated struct MeasuringFrame: Equatable, Sendable {
     var made: [String] = []
     /// How the page was drawn since the last tick.
     var drawings: [String] = []
+    /// What the mark on the screen was told to say.
+    var cues: [MeasuringMarkWord] = []
     /// The text was held against what it was to read.
     var isCompared = false
     /// The visit ended before a frame was seen for these.
     var isUnseen = false
 
-    var isEmpty: Bool { changes.isEmpty && notYet.isEmpty && acts.isEmpty && made.isEmpty && drawings.isEmpty }
+    var isEmpty: Bool {
+        changes.isEmpty && notYet.isEmpty && acts.isEmpty && made.isEmpty && drawings.isEmpty && cues.isEmpty
+    }
 
     var words: String {
         func numbered(_ word: String, _ numbers: [Int]) -> String? {
@@ -79,6 +83,7 @@ nonisolated struct MeasuringFrame: Equatable, Sendable {
         var after = [numbered("change", changes + notYet), numbered("the act of question", acts)].compactMap { $0 }
         if !made.isEmpty { after.append("the making of \(MeasuringAct.told(made))") }
         after += drawings
+        after += cues.map { "the mark's \(MeasuringSentences.mark($0).debugDescription)" }
         var cells = [(isUnseen ? "NONE SEEN before the visit ended, after " : "after ") + after.joined(separator: ", and ")]
         if isUnseen { return cells[0] }
         if !notYet.isEmpty {
@@ -102,6 +107,7 @@ nonisolated struct MeasuringOwed: Equatable, Sendable {
     private var acts: [Int] = []
     private var made: [String] = []
     private var drawings: [String] = []
+    private var cues: [MeasuringMarkWord] = []
 
     /// `toRead` nil: the editor has set out to repair the page from the library.
     mutating func changeEnded(_ number: Int, toRead: MeasuringExpected?) -> Bool {
@@ -138,9 +144,15 @@ nonisolated struct MeasuringOwed: Equatable, Sendable {
         return true
     }
 
+    /// The mark has been told a cue's word. It is not on the page, so the tick owes it whatever the page reads.
+    mutating func cueShown(_ word: MeasuringMarkWord) -> Bool {
+        cues.append(word)
+        return true
+    }
+
     /// A tick has come, over this page. nil when it was the first after nothing.
     mutating func tick(over page: NSString) -> MeasuringFrame? {
-        var frame = MeasuringFrame(made: made, drawings: drawings)
+        var frame = MeasuringFrame(made: made, drawings: drawings, cues: cues)
         if !waitsForADrawing {
             if let expected {
                 frame.isCompared = true
@@ -163,12 +175,14 @@ nonisolated struct MeasuringOwed: Equatable, Sendable {
         }
         made = []
         drawings = []
+        cues = []
         return frame.isEmpty ? nil : frame
     }
 
     /// What no frame was seen for, as the visit ends.
     var unseen: MeasuringFrame? {
-        let frame = MeasuringFrame(changes: changes, acts: acts, made: made, drawings: drawings, isUnseen: true)
+        let frame = MeasuringFrame(
+            changes: changes, acts: acts, made: made, drawings: drawings, cues: cues, isUnseen: true)
         return frame.isEmpty ? nil : frame
     }
 }

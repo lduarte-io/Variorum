@@ -106,14 +106,14 @@ struct MeasuringTestRecord {
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now,
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
-        notices: NotificationCenter = .default
+        notices: NotificationCenter = .default, mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }
     ) throws {
         suite = "measuring-\(UUID().uuidString)"
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(suite, isDirectory: true)
         record = MeasuringRecord(
             defaults: try #require(UserDefaults(suiteName: suite)),
             file: MeasuringRecordFile(url: folder.appendingPathComponent("record.txt")), hearing: hearing,
-            clock: clock, inputLanguage: inputLanguage, sleep: sleep, notices: notices)
+            clock: clock, inputLanguage: inputLanguage, sleep: sleep, notices: notices, mark: mark)
         if on { record.isOn = true }
     }
 

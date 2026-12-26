@@ -6309,6 +6309,22 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - **The turn's record says what the keyboard showed before the first key,** its one-time introduction or not. Both readings may lean on it.
 - **The VM-310 case has Record ON in both runs,** since the marked range at the leaving explains the result. For each run the report names one of four endings: **(a)** the paragraph is there with the letters typed, `tomor`: nothing lost · **(b)** it is gone: the fault, with a real software keyboard on a simulator · **(c)** it is there as `tomorrow`, though nobody took the suggestion: a guess saved as hers, another fault and as much wanted · **(d)** it is missing at once and there five seconds later: late, not lost. **And in each: whether the grey letters were on the page as Back was pressed.** If they were not, the run did not reach its case: it says so, is run once more if the turn allows, and never counts as (a).
 
+### Session B3, the second writer's record
+
+Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:18.
+
+**First, R-B101's one line:** in `MeasuringTableTests.aRelaunchRecordsTheNotesOfTheTable` probe 3's switch is turned on beside Record, before the relaunch.
+
+**Piece 4, the mark's cue words (P5, R-B94, R-B104).**
+- *The mark:* `MeasuringMarkWord` has `now` and `again`. Each has a plate of its own (`MeasuringCuePlate`, UIKit's own label on the accent), made and laid out with the window and hidden. A cue is writes of `isHidden`; under it the first plate keeps "Recording", so going back is no SwiftUI update either.
+- *The record alone tells the mark:* `MeasuringRecord.show(_:for:told:)` and `takeDownTheCue(of:)`, both on the main thread's next turn. The order is one function (`wordOfTheMark`): "Measuring build", "Not listening", the cue, "Recording". A cue belongs to its visit by number, because a leaving can end after the next note is open.
+- *The one door is `MeasuringRecorder.cue(_:)`,* told of a MOMENT and not of a word (`MeasuringCueMoment`, in the new file `MeasuringCues.swift`). Which notes wait for which moment is a pure rule over the table's own `MeasuringCue`, so whoever hears a moment tells of it in every note, and no switch is asked. **For the hold's writer: `cue(.writerLetGo)` at a release is the whole of "Again"**; the rule keeps it to 1c · 4 and its spare.
+- *Once in a visit,* counted as it is asked for, whether or not it could be shown. From the leaving on nothing is asked for: a writer let go for the leaving says nothing.
+- *It goes* at a question while the app is not itself asking (one comparison at each key), at Takes, at the leaving and at the visit's end.
+- *In the recording:* "cue · "Now" · the editor's idle clock ran out" at the moment itself; then the frame that carried it, "frame · after the mark's "Now" · not compared"; or, where another word stood or the cue was over by the next turn, "cue · "Now" NOT SHOWN: the mark reads "Recording"".
+- *Tests:* `MeasuringCueTests.swift` (six hosted, two of the rules, two of the plates) and one in `MeasuringMarkTests`. `MeasuringTestRecord` takes a mark.
+- *What no test shows:* a cue on a mark that stands (a test runner's host puts none up), so neither the look of the two plates nor that nothing of the page moves as one shows.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6470,3 +6486,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:04 — session B3, piece 2 (the takes sheet's closing and the keyboard) is WRITTEN: not built, not run. Next: piece 3, the three changes of words.
 - 2026-12-26 00:05 — session B3, piece 3 (three changes of words) is WRITTEN: not built, not run. The first writer's three pieces are done; its record stands above the ledger. Next: the second writer, the cue (pieces 4 and 5).
 - 2026-12-26 00:09 — the first writer's diff is read whole and accepted as written (D-79); the order of the first typing turn is settled; seven writers. The second writer (the cue, pieces 4 and 5) starts next.
+- 2026-12-26 00:18 — session B3, the second writer: R-B101's line and piece 4 (the mark's cue words) are WRITTEN: not built, not run. Nothing calls the cue yet but its tests. Next: piece 5, the two events.

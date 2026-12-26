@@ -135,6 +135,37 @@ struct MeasuringMarkTests {
         }
     }
 
+    /// A cue's word stands over "Recording" and over no other, and a visit takes its own cue down alone.
+    @Test func aCueStandsBehindNotListeningAndIsItsVisitsOwn() async throws {
+        try await withAMeasuringWorld { world in
+            let told = Told(), read = Told()
+            let record = try world.relaunched { told.words.append($0) }
+            let postID = try await makePost(world.session, blocks: ["Alpha beta."])
+            record.seeds.add(.forATest, postID: postID)
+            record.isOn = true
+            told.words = []
+
+            try await visit(postID, isDeaf: true, by: record, in: world) {}
+            record.show(.now, for: 2) { read.words.append($0) }
+            await settleEditor(until: { !read.words.isEmpty })
+            #expect(read.words == [.notListening])
+            #expect(told.words == [.notListening])
+            record.takeDownTheCue(of: 2)
+
+            try await visit(postID, by: record, in: world) {}
+            #expect(told.words == [.notListening, .recording])
+            record.show(.now, for: 3) { read.words.append($0) }
+            await settleEditor(until: { read.words.count == 2 })
+            #expect(read.words.last == .now)
+            record.takeDownTheCue(of: 2)
+            try await Task.sleep(for: .milliseconds(40))
+            #expect(told.words == [.notListening, .recording, .now], "another visit's end leaves it")
+            record.takeDownTheCue(of: 3)
+            await settleEditor(until: { told.words.count == 4 })
+            #expect(told.words == [.notListening, .recording, .now, .recording])
+        }
+    }
+
     /// Being told is no trouble where no mark stands: the word waits for one.
     @Test func inATestRunnersHostNoMarkStands() {
         #expect(MeasuringMark.standing == nil)
