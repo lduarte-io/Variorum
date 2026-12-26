@@ -704,3 +704,12 @@ By section 31's last paragraph, written before any of these runs, two things are
 5. **What the mended Blocks row asks is new:** no run has yet read the workbench born waiting. Green says the guard works in the app; RED from `clean-5` is the app's until traced, U1b's tests are then not accepted, and there is no further turn in this wave.
 
 **One condition added before any run, and why.** Section 35's rule does not run part 6 again. But the mend changes the rig that part 4's pin and part 6's share, and a rig that had stopped seeing would leave part 4 green. So part 6 runs once more from `clean-5` (label `part-6-five`, about 6.5 minutes), as the proof that the mended rig still sees a surface drawn over its neighbour: the same two tests red in the same six cases as `part-6-final`, with the same surfaces named in each. Pixel counts are compared and any difference is written down; a case that has turned green, or a surface that is no longer named, means part 4's green proves nothing, and U1b's tests are not accepted on it. The rest of section 35's rule stands word for word.
+
+**Written before the fifth turn's runs (17:12; nothing of the turn has run).** The turn ended READY-5; its predictions are the record's "Fifth turn" table, pushed at `454c1d2fe`, and are taken as written. How they are read:
+
+- `guards-five` GREEN, 6 tests in 3 suites. Its Blocks case red on `focusedBlockID == mine` at the end is the app's until traced; red on its premise line is the pin's. Either way U1b's tests are not accepted.
+- `red-place-blocks-5` RED by the Blocks case of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` alone, by one issue. Green again: the pin is still hollow, and U1b's tests are not accepted.
+- `part-6-five` RED in the same two tests and six cases as `part-6-final`, the same surfaces named, no line of the instrument. A case gone green or a surface no longer named: part 4's green proves nothing.
+- `part-4-five` GREEN, 781 tests in 129 suites, 6 skipped, every strip line "5 of 5 surfaces", no line of the instrument.
+- A case that says "THE INSTRUMENT, not the app" is no reading of the app: a pointer was moved over the window. It is red by name; whether that run may be made once more is asked of the coordinating session, not decided here.
+- Each run counts only if it closed "verdict: held the front".
