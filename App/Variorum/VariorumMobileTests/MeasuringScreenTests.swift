@@ -400,7 +400,7 @@ struct MeasuringScreenTests {
         }
     }
 
-    // MARK: No library
+    // MARK: No library, and the door
 
     @Test func withNoLibraryOpenEachRowSaysSo() async throws {
         try await withAMeasuringWorld { world in
@@ -413,6 +413,29 @@ struct MeasuringScreenTests {
             #expect(book == nil && model.underStartRecording == notOpen)
             await model.startOver()
             #expect(model.underReset == notOpen)
+        }
+    }
+
+    /// At the foot of Diagnostics, a whole row like the ones above it. The screen it opens is the app's own, and in a test
+    /// runner's host no library of the app's is open.
+    @Test func theRowInSettingsOpensIt() async throws {
+        try await withAMeasuringWorld { world in
+            let defaults = try #require(UserDefaults(suiteName: world.own.suite))
+            let router = MobileShellRouter(
+                appearance: MobileAppearanceController(defaults: defaults, windows: { [] }))
+            let settings = MobileSettingsView(session: world.session, router: router, services: nil)
+            try await withHostedSurface(settings, size: CGSize(width: 402, height: 852)) { surface in
+                await surface.settle(30)
+                let above = try #require(surface.element(labeled: "Open the timing readout")?.accessibilityFrame)
+                let row = try #require(
+                    surface.element(labeled: "Measuring…")?.accessibilityFrame, "labels were \(surface.visibleLabels)")
+                #expect(row.height >= 43.5 && row.width >= 402 - 1, "\(row)")
+                #expect(row.minY >= above.maxY - 1, "\(row) under \(above)")
+                #expect(surface.activate("Measuring…"))
+                await surface.settle(40)
+                #expect(surface.visibleLabels.contains("Make the notes"), "labels were \(surface.visibleLabels)")
+                #expect(surface.visibleLabels.contains("The library is not open yet."))
+            }
         }
     }
 }

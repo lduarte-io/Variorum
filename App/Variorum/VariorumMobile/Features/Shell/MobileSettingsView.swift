@@ -52,6 +52,9 @@ struct MobileSettingsView: View {
     /// The timing readout's sheet (VM-65; always recording on the phone — no
     /// arming; the door only reads).
     @State private var timingPresented = false
+    #if MEASURING_BUILD
+    @State private var measuringPresented = false
+    #endif
     #if DEBUG
     @State private var spikePresented = false
     /// The tutorial doors' state: one door in flight at a time (the
@@ -249,6 +252,12 @@ struct MobileSettingsView: View {
         .sheet(isPresented: $timingPresented) {
             MobileTimingView(tokens: tokens)
         }
+        #if MEASURING_BUILD
+        .sheet(isPresented: $measuringPresented) {
+            // The pocket guide's road: it closes Settings, this sheet with it, and pushes the book.
+            MeasuringScreen(tokens: tokens) { bookID in onOpenTutorialBook?(bookID) }
+        }
+        #endif
         .onAppear { traceArmed = MobileEditTrace.isArmed }
         #if DEBUG
         .fullScreenCover(isPresented: $spikePresented) { SpikeScreen() }
@@ -504,6 +513,12 @@ struct MobileSettingsView: View {
                 tokens.chromeLabel(MobileTimingCopy.door), tokens: tokens, inset: PhoneMetrics.gutter
             ) { timingPresented = true }
             .accessibilityLabel("Open the timing readout")
+            #if MEASURING_BUILD
+            PhoneMenuRow(
+                tokens.chromeLabel(MeasuringSentences.door), tokens: tokens, inset: PhoneMetrics.gutter
+            ) { measuringPresented = true }
+            .accessibilityLabel(MeasuringSentences.door)
+            #endif
         }
     }
 
