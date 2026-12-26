@@ -4726,6 +4726,16 @@ D-53 has the results, and its numbers were held against the logs here: every one
 
 **The closing report says,** each item marked as built, ran on a simulator, read from the code, or not checked: each of the ten pieces by its number; each test with its result line; the red run's own line beside the green one's; how long the whole making and its long note took in the turn (a simulator's figure, not a timed run); every file changed; the D-3 check; the tip and the products' hashes; what session B2b must know (the calls a screen makes, the values it shows, what each act answers when it refuses, the launch arguments it could offer); the session's own estimate of its token count; and, as its longest part, **what is NOT shown.**
 
+### D-56 — the warm-up note (the orchestrator, 2026-12-25 19:53)
+
+"R-B41. The sitting's owner answered on 2026-12-25: the book opens with a warm-up note, ahead of S. Its title is "warm-up"; one short paragraph of its own made-up words with a marker word of its own; no probe, no cue. It is a seeded note like the others: recorded, in the table, with the closing lines every visit has. The person at the sitting types a space and `tomor` at its end, then Space, then Back, and does not open it again. It is read for one thing: that the recording works on that phone before anything counts (the listener put on and still ours, nothing missed, the first binding reached), and it is where iOS's own card about its predictions may fall. The rest of the order is D-27's with D-28's answers; 1a++ is an ordinary copy of T, its row at the note's end."
+
+### Session B2a, the builder's record
+
+**Nothing here is compiled, run or booted yet.** This is the writing turn; what is written stands in LIVE STATUS, piece by piece, and in the report below once it ends.
+
+- **The count of notes, from D-27, D-28 and D-56:** 29. warm-up 1; S 1; 1a 5; 1a+ 1; 1b 1; 1b+ 1; 1c 5 and 2 spares; 1e 4; 1f 2; 1a++ 1; held Backspace 1; 1d 1; 1h 1 and its spare; long 1.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4829,3 +4839,4 @@ D-53 has the results, and its numbers were held against the logs here: every one
 - 2026-12-25 19:28 — session B1f's closing report written, after D-53, whose numbers all agree with the logs. New in it: a warning of Xcode's own that a thread waited for the library's reader pool, once, about where the 500.1 ms opening with Record on began, and once in each of session B1e's two turns; what it did to the opening is not shown. Nothing was built or run for this.
 - 2026-12-25 19:29 — session B1f CLOSED (D-54). Its finding checked: with Record on, the recorder's reading can stand in front of the editor's own as a note opens; the mend is ruled (R-B39) and is session B2's first piece. No builder, claim, build or simulator of this effort is alive.
 - 2026-12-25 19:51 — a seventh orchestrator holds the seat (D-55). Session B2 is cut in two; session B2a's brief is final and its builder is started next, writing first. No claim, build or simulator of this effort is alive.
+- 2026-12-25 19:53 — session B2a's builder at work: its reading of the record and the canon done, its reading of the code under way. The warm-up note's ruling (D-56, R-B41) written in; the list is 29 notes. No code written, nothing compiled.
