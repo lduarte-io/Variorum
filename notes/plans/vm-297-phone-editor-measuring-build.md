@@ -4790,6 +4790,12 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - **The order:** 3, 4, 5, 7, 6, 2, 8, 10, each with its own tests of piece 9 in the same commit, so that each can stand alone. Your record goes under "Session B2a, the second builder's record", directly above "## 5. Ledger".
 - **The red product** is the committed tip with `MeasuringRecorder.swift` and `MeasuringRows.swift` taken back to `e985b6ca9` in the working tree, both together. If your own pieces have come to need a line of either by then, say so in your report and name the smallest revert that still turns the pin red.
 
+### Session B2a, the second builder's record
+
+**Nothing here is compiled, run or booted yet.** This is the writing turn: pieces 3, 4, 5, 7, 6, 2, 8 and 10, in that order, each with its own tests in its commit. What stands is in LIVE STATUS, piece by piece, and in the report below once the turn ends.
+
+- **R-B42, points 1 and 2: written.** `MeasuringRowsReader.ask` starts its task at `.userInitiated`; the trace's queue in `MeasuringWriter` has the same class, and its comment says that an order can stand before a save. Both read from the code, nothing run.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4896,3 +4902,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 19:53 — session B2a's builder at work: its reading of the record and the canon done, its reading of the code under way. The warm-up note's ruling (D-56, R-B41) written in; the list is 29 notes. No code written, nothing compiled.
 - 2026-12-25 20:01 — session B2a, piece 1 WRITTEN, not compiled and not run: the opening's reading is asked for once the editor has its own, with its pin and two tests beside it; which wait it is, and the proposal for (b), in the builder's record. Nothing of (b) is built. The builder's context was summarised, so pieces 2 to 10 are not begun and stand open for a fresh builder.
 - 2026-12-25 20:03 — session B2a's piece 1 read and accepted; the later readings ruled (D-57, R-B42 to R-B44). A second builder is started for pieces 2 to 10, writing first. Nothing is built or run.
+- 2026-12-25 20:08 — session B2a's second builder at work: its reading done; R-B42's points 1 and 2 written (the readings and the trace's orders at the class the library's own work runs at). Nothing compiled.

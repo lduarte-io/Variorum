@@ -229,8 +229,10 @@ nonisolated final class MeasuringWriter: Sendable {
     let clock: @Sendable () -> UInt64
     private let trace = Mutex(Trace())
     private let orders = Mutex(Orders())
-    /// The one queue on which the trace is set and taken off. It waits for the writer's turn; nothing else waits for it.
-    private let queue = DispatchQueue(label: "io.lduarte.VariorumMeasuring.writer", qos: .utility)
+    /// The one queue on which the trace is set and taken off. An order waits for the writer's turn and then holds the
+    /// library's one writer for as long as setting or removing the trace takes, so one can stand before a save. Its class is
+    /// the one the database library gives its own queues: a lower one would hold the writer for longer than the work takes.
+    private let queue = DispatchQueue(label: "io.lduarte.VariorumMeasuring.writer", qos: .userInitiated)
 
     init(clock: @escaping @Sendable () -> UInt64) { self.clock = clock }
 

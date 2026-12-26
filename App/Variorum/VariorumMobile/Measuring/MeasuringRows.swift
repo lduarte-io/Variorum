@@ -366,7 +366,9 @@ final class MeasuringRowsReader {
         let asked = clock()
         defer { spent += clock() - asked }
         guard !isAway else { return wait(moment) }
-        underWay = Task.detached(priority: .utility) { [previous = underWay, database, note, clock] in
+        // At the class the reading's own work runs at in the pool. A lower one would hold the pool's reader for as long as
+        // this task waits for a thread between two steps, on a phone that is busy with the note.
+        underWay = Task.detached(priority: .userInitiated) { [previous = underWay, database, note, clock] in
             await previous?.value
             guard let begun = await self.begins(moment) else { return }
             let read = try? await database.read { db -> (reading: MeasuringRowsReading, before: MeasuringRowsReading.Before) in
