@@ -6626,6 +6626,25 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 - **How the case is read:** reached only if the driver shows letters nobody typed three seconds after the last key AND as Back was pressed, no two taps lie 2.00 seconds or more apart, and the record's first visit has no making before its leaving, with marked text standing there. The ending is then named by the orchestrator from the driver's lines and the record's rows, never by the script.
 - **The next step is a closer** for the hosted turn and the first typed turn. The scripts are read whole by the orchestrator, and ruled on, before its READY is passed on.
 
+### D-88 — the three scripts READ WHOLE and accepted, one line changed; the first closer's brief (the orchestrator, 2026-12-26 01:37, at `0db8c32db`)
+
+**Read:** `b3.zsh`, `b3-count.py` and `b3-typed.zsh` whole, with `b2b-names.zsh`, `b3-build.zsh` and the head of `scan.py`, held against D-86's pieces 2 and 3, R-B115, R-B118, R-B123 and R-B124. Checked beside them: the red product's line is the one that `f842f9147` took out · a clock put back over marked text writes "idle" and not "making" (`MeasuringActs.swift` 111–123), so a case that was reached is not read as missed · grey letters leave a "marked" line that ends in a range (session B1c's record) · a run of one test by its name with "()" has executed before on this branch (session B2a's red) · the scan is given what the last launch turn gave it. **No fault found.** Neither has run on a device.
+
+- **The one line, by the orchestrator:** in `b3-typed.zsh`, `control-off` now comes after `look` and not after `install` (R-B124), and the head's order says so.
+- **R-B126 — a red test in the hosted turn does not end the turn.** The runs that follow do not depend on it, and one turn that names every red is worth more than two that name one each. What does end it, with `down` next: `red` not red as counted, a STOP of the build's own, a crash or its window, a run ended by the clock, a run that executed nothing. Nothing is mended or run a second time before the orchestrator has ruled (D-34).
+- **R-B127 — the typed turn is asked for only after the hosted turn is ruled on.** A red that touches the recorder, the rows or the rehearsal comes before any typing.
+
+#### The first closer's brief
+
+It writes no code. **Four stretches, a report after each, and the next only at the orchestrator's word;** between them it has nothing uncommitted and nothing running.
+
+1. **The two hosted builds.** The red product: the one line put back in the working tree as `b3.zsh`'s head says, `b3-build.zsh w8-red`, its Build/Products copied whole to `b3-red/` and the copy's hashes read; then the line taken out again, and `git status` and `git diff` shown empty BEFORE anything else is built. Then the tip's, `b3-build.zsh w8-tip`. Then `b3.zsh products`. *Report, READY for the hosted turn:* the tip · both products' hashes · each run with its suites and counts · the one red expected, by name.
+2. **The hosted turn,** by `b3.zsh`, a step to a command, in its order, by R-B126. *Report:* each run's own last line; every red by name with its lines in the log, and a trace by reading; the three "button:" lines word for word (R-B118); the device down.
+3. **The typed build,** `b3-build.zsh w8-typed TK2SpikeUITests`, then `b3-typed.zsh products` and `commands`. *Report, READY for the typed turn:* each launch whole with its environment · the app's bundle identifier and the runner's, each read from the product · what the app opens and writes, by the code · the lines that keep it from any sign-in and any server · what the runner types and into which note · that nothing pastes, by the driver's code · that every launch is over the library that stands.
+4. **The first typed turn,** by `b3-typed.zsh`, a step to a command: `up`, `settle`, `install`, `look`, `control-off`, `make`, `make-wait`, `case-at-once`, `case-five`, `control-on`, `compare`, `down`, `scan`. A run that did not reach its case is told at once, before `control-on`, and waits for the orchestrator's word on `again`. No picture is opened before `scan` has passed. *Report:* the driver's lines and the record's part for both cases, word for word; whether each reached its case, by D-87's three facts, and why if not; no ending is named by the closer; what the keyboard showed before the first key; the three comparisons' own lines; the files' folder.
+
+Its record goes under "Session B3, the first closer's record", directly above "## 5. Ledger", written after each turn; from a READY to the end of its turn nothing is committed.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6806,3 +6825,4 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 - 2026-12-26 01:30 — session B3, the seventh writer: the case (VM-310), two typed tests, and the app's word for them, are WRITTEN: not built, not run. Next: the scripts of the hosted turn and of the first typed turn, then the two compiles.
 - 2026-12-26 01:34 — session B3, the seventh writer: the case (VM-310) and the app's word for it are BUILT at the first try in both schemes, from `382011d90`; `b3.zsh` and `b3-typed.zsh` are written and tried without a device. Nothing has run. Next: the reading of this diff, then the closer's builds and the hosted turn.
 - 2026-12-26 01:35 — the seventh writer's code (the case VM-310, two typed tests) is read whole and accepted as written; a launch with no test runner goes before the first control (D-87). Its scripts are still to be read. Next: a closer for the hosted turn and the first typed turn.
+- 2026-12-26 01:37 — the scripts of the hosted turn and of the first typed turn are read whole and accepted, one line changed; the first closer's brief is D-88. The closer starts.
