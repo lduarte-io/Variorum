@@ -6511,6 +6511,14 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 
 **Counted from the files:** the mend one test more; `MeasuringButtonTests.swift` six in two suites; `MeasuringKeyboardBackTests.swift` two in one. The `Measuring…Tests` files held 207 tests in 35 suites and hold 216 in 38.
 
+### D-84 — the fifth writer's diff READ WHOLE and accepted as written: the mend, the button, the keyboard given back (the orchestrator, 2026-12-26 01:14, at `6690a3c13`)
+
+**Read:** `git diff 2047feb7a 6690a3c13 -- App/` whole (12 files; code and tests), held against D-78's pieces 8 and 9, P3's rows 1d, 1e and S, R-B93, R-B97, R-B103 and R-B114; `notes/TEXTKIT2_NOTES.md` whole before it; the fifth writer's record; the build's log (`w5-1`, from `555e29489`, "** TEST BUILD SUCCEEDED **"). By name: under `Shared/` the two allowed files alone, nothing protected, nothing under `Sources/` or `Server/`; `MobileWriteView.swift` by four added lines inside the flag, none removed. No operation is called. **No fault found.** Built; no test has run.
+
+- **R-B117 — the writer's decisions stand:** a press that changes nothing leaves the visit its one change · a reopened note has a press of its own · the button's size does not follow the phone's text size, so it never moves over a door · probe 2 does nothing while the note is being left, and acts at a closing because the block went, which the closing's line names · the caret in the line two seconds later stands only where the probe acted, so S keeps its lines letter for letter.
+- **R-B118 — where the caret stands after "Change" is UIKit's doing and not known yet.** The probe sets none, by D-27: a change through the text view's own call is what the row asks about. If that call takes the caret up into Alpha with it, the ten letters of 1e · 1 and 1e · 2 land there and not at Bravo's end, and the row reads something else than it was made for. `eachChange` prints it: the closer's hosted turn gives the three printed lines to the orchestrator BEFORE the second typed turn, and the sitting's owner says then whether the row stays, or the probe puts the caret back where it stood (a mend of its own).
+- **For the typed turns:** a finger on "Change" with the keyboard up has to leave it up, and in 1d the keyboard and its bar have to be seen again after Done; neither is shown by a hosted test.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6684,3 +6692,4 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 - 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
 - 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
 - 2026-12-26 01:13 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 (`555e29489`) are BUILT with the app's tests at the first try, from `555e29489`; nothing mended. Not run. Next: the reading of this diff, then the sixth writer.
+- 2026-12-26 01:14 — the fifth writer's diff (R-B114's mend, the button, the keyboard given back) is read whole and accepted as written (D-84). Next: the words card's way out, hosted (piece 10).
