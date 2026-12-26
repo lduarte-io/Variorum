@@ -7193,6 +7193,24 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 
 **It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · the eleventh writer's record · the fourth closer's record · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `MeasuringTypedUITests.swift`: the two functions with their helpers, and lines 1–60; `b3-typed-2.zsh` whole. **It may change:** the typed driver, the new script, this record.
 
+### Session B3, the twelfth writer's record
+
+**Not done, first:** neither mend has run on a simulator, nor has the new script; nothing was booted, launched or tested, and no red product was built. Written and built. 2026-12-26 04:10. Nothing of the app changed: `git diff` since `97c434c00` has the typed driver and this record.
+
+**Changed in the typed driver:**
+- *R-B144* (`013b70902`): `theCasePutAwayAndEnded` stops no more at the runner's state; it is told and the run goes on. Red on the code before: `b3-typed-2/put-away`.
+- *R-B145* (`c97c0c336`): `drawASelectionIntoTheThirdLine` draws to the middle of the word, 57, then 71, 85 and 43 points under the line's middle; without the mark one draw, the first. Red on the code before: `b3-typed-2/1h`.
+
+**What it tells now:** "five seconds after Home the runner has the app as …; whether it was put away, the record says" · "the handle, draw 1: from x,y where it is seen, one of 2, to 48,371, 57 under the third line's middle, in the middle of its first word; let go before …" (the place by the last turn's words; the lines are measured anew in each run).
+
+**`b3-typed-3.zsh`** (in the evidence folder, not in git; sha256 `b747192e…`), a copy of `b3-typed-2.zsh`, which is byte for byte as it ran (`bb4a91c7…`): `commands`, `products` · `up` · `settle` · `install` · `keep` · `look`, which asks for the app's sockets two seconds after its shell is up and before the app is ended · `finger` · `put-away` · `1h` · `down` · `scan`; `past`, `again`, `spare` and `acts` as they were, their tables cut to these runs. Turns 1 and 2 are refused; the hosted turn stays `b3-turn-2`.
+- *Added after the brief, at the wish of the sitting's owner:* three pictures from outside during the first draw of `1h` and of its spare, `while-drawing-1.png` to `-3.png`, each with its times in the step's output. The line it waits for is the press "for 0.3 seconds, then drag": the Library's scroll is a press with a drag too, for 0.1. *Tried with a stand-in for `xcrun`* over the second turn's `1h.log` played line by line: found; not found in `1c-2.log`, which has a scroll alone; a picture that hangs or fails, and a step that is gone, leave nothing running and the run's own status as it was.
+- *Tried without a device:* the order, `past`, `again`, `spare` and what they refuse, with stand-ins; `look`'s question with three local processes: no socket goes on, one that listens goes on, one with another end halts.
+
+**The build,** `w13-1-typed`, `TK2SpikeUITests`, first try, 2026-12-26 04:09:24 to 04:09:33: "** TEST BUILD SUCCEEDED **", "exit 0, 9 seconds, free 46 GB", no error, no warning in our files; it compiled `MeasuringTypedUITests.swift` alone. `products`: app library `ade2ac8f…`, "the one the hosted turn ran green"; driver `ee9bfdfe…`.
+
+**A closer has to know:** the typed product stands and need not be built again · put-away's record has to have two headers, and whether the app was away stands in it as "THE APP IS PUT AWAY" · of `while-drawing` only the times say whether a picture fell into the draw, held against the driver's "let go before": whether the test tool hands its log on at once has not been seen · these pictures wait for `scan` like the others.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7401,3 +7419,4 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 - 2026-12-26 03:32 — session B3, the third closer: one build of the hosted scheme and the second hosted turn are DONE and green (210, 3 and 63 tests passed, none failed), the device shut down; not launched as an app. Its record stands above the ledger. Next: the fourth closer, the typed build and the second typed turn.
 - 2026-12-26 04:02 — session B3, the fourth closer: one build of the typed scheme and the second typed turn are DONE, 14 runs, 13 done and one red (`put-away`, the driver's stop after Home); `1h` did not reach its case, no spare was done; words 0 over the turn, the device shut down. Its record stands above the ledger. Next: the orchestrator's reading of the turn.
 - 2026-12-26 04:03 — D-98: the second typed turn is read: twelve runs reached their case, put-away red and 1h not reached, both by the driver's own fault. Next: the twelfth writer mends the driver, then a short third typed turn (R-B149).
+- 2026-12-26 04:10 — session B3, the twelfth writer: both mends of the typed driver are written and built (R-B144, R-B145), and `b3-typed-3.zsh` is written and tried without a device; none of it has run. Its record stands above the ledger. Next: the third typed turn.
