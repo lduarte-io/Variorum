@@ -5879,6 +5879,13 @@ All three read `io.lduarte.VariorumMeasuring`, named "Measuring".
 
 A line that is not the build's own was kept with its time and without its text, and was printed nowhere. Then `b2b.zsh products` ended in `products: read`, and `b2b-launch.zsh commands new` and `commands stands` printed the launches as the fourth writer's record has them, letter for letter in their arguments. The list's line of the device was read rightly by all three, and the device is `Shutdown`. **No script was changed:** the five hashes are the fourth writer's. `plutil`'s output, `simctl`'s answer to a launch and the test runner's lines are still untried against a run.
 
+### D-71 — session B2b compiles; its one mend accepted; the hosted turn may be asked for (the orchestrator, 2026-12-25 23:01, at `5fc41d412`)
+
+- **Read whole:** `git diff bf6abc2a6 5fc41d412 -- App/`: one word in one test (`@MainActor` on a local function), which changes nothing that the test expects. ACCEPTED. D-3 holds; under `Shared/` the two named files alone.
+- **Read by the orchestrator beside the report:** four builds in the logs, one failed and three succeeded; both products' identifiers (`io.lduarte.VariorumMeasuring`) and hashes, equal to the closer's table; the five scripts' hashes, unchanged; the tree clean; the device shut down. That the two products of the tip are the same code is the closer's reading of the files; the turn runs `tip-3`, and what it shows is of that one.
+- **BUILT, and nothing more:** no test has run and nothing is launched.
+- **The hosted turn** is asked for with the counts of the fourth writer's record. From here to its end nothing is committed on this branch.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6023,3 +6030,4 @@ A line that is not the build's own was kept with its time and without its text, 
 - 2026-12-25 22:51 — session B2b: the scripts read whole and accepted as written (D-70, R-B76 to R-B80): the WRITING of session B2b is over, by four writers and two builders of a mend; ours is 130 tests in 19 suites by the files. Nothing is compiled, built or run; no claim is held. Next: the closer, its first build at the stage coordinator's word.
 - 2026-12-25 22:53 — session B2b's closer: its record is opened; the first stretch is the builds, the trial of the scripts with no device up, and READY for the hosted turn. Nothing is built yet.
 - 2026-12-25 23:00 — session B2b's closer: the code of session B2b COMPILES, at `cfdf01f06`, at the second try, with one word added in a test; the red product is built and stands in `b2b-red`; the tip is built again and stands in the build folder; the follower's trial went as expected and no script changed; the counts are 25 in 3, 130 in 19, 75 in 12, 63 in 16. Nothing is tested, installed or launched. READY for the hosted turn; nothing is committed until it is over.
+- 2026-12-25 23:01 — session B2b is BUILT (D-71): the tip at its second try, with one word added in a test; the red product at its one try. Not tested, not launched. Next: the hosted turn, at the stage coordinator's go.
