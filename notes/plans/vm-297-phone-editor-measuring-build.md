@@ -6990,3 +6990,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 - 2026-12-26 02:21 — D-92: the study counts the case's ending as iOS's ordinary behaviour; three more typed cases ruled in; the last writer cut in three; the eighth writer's brief is written and it starts.
 - 2026-12-26 02:22 — session B3, the eighth writer: the mend of the test of the button (R-B128) is WRITTEN: not built, not run. Next: the caret put back after "Change" (R-B129).
 - 2026-12-26 02:25 — session B3, the eighth writer: the caret put back after "Change" (R-B129) is WRITTEN with its tests: not built, not run. Next: the three typed cases (R-B135).
+- 2026-12-26 02:28 — session B3, the eighth writer: the three typed cases (R-B135) are WRITTEN: not built, not run. Next: the two compiles, then this writer's record.

@@ -22,6 +22,13 @@
 //  that. Whether a run reached the case, and how it ended, is read from the record and
 //  from the times told here; no test says it.
 //
+//  THREE MORE WAYS OUT OF IT, the same words typed the same way. Put away with Home while
+//  the grey letters stand, ended from outside five seconds later, and the note opened in a
+//  second launch: the record then has two headers in one run. Left by the swipe from the
+//  screen's left edge. Left by Back as soon after the last key as this file can: Back's
+//  place is read with the keys' and nothing is read before the press, so of that run only
+//  the record says whether it reached the case.
+//
 //  WHAT A LAUNCH MADE HERE MAY NEVER SHOW is a new library's words card, since the
 //  runner may be recording the screen. So the app is launched over a library that a
 //  launch without a runner has opened, with the argument that ends it where none
@@ -63,6 +70,9 @@ final class MeasuringTypedUITests: XCTestCase {
     func testTypedWithRecordOff() throws { try drive { try self.theComparison(recordOn: false) } }
     func testTheCaseReopenedAtOnce() throws { try drive { try self.theCase(in: "1a++", onTheLibrary: 0) } }
     func testTheCaseAfterFiveSeconds() throws { try drive { try self.theCase(in: "1b", onTheLibrary: 5) } }
+    func testPutAwayAndEnded() throws { try drive { try self.theCasePutAwayAndEnded(in: "1a++") } }
+    func testLeftByTheSwipe() throws { try drive { try self.theCaseLeftByTheSwipe(in: "1a · 1") } }
+    func testBackAtOnce() throws { try drive { try self.theCaseWithBackAtOnce(in: "1a · 2") } }
 
     private func theComparison(recordOn: Bool) throws {
         try launch(recordOn: recordOn)
@@ -199,9 +209,90 @@ final class MeasuringTypedUITests: XCTestCase {
     private static let letters = ["t", "o", "m", "o", "r"]
 
     private func theCase(in planned: String, onTheLibrary seconds: Double) throws {
-        let title = ProcessInfo.processInfo.environment["MEASURING_NOTE"].flatMap { $0.isEmpty ? nil : $0 } ?? planned
+        let (title, made) = try openToType(in: planned, "on the Library for \(Int(seconds)) s before it is opened again")
+        try typeTheTail(under: made)
+        let left = try leave("the first Back")
+        let again = try openAgain(title, after: left, onTheLibrary: seconds)
+        try tellOfIt(again, over: made, fiveSecondsLaterToo: seconds == 0)
+        try leaveForTheLastTime()
+    }
+
+    /// The ending is the runner's own, from outside, while the app is in the background.
+    private func theCasePutAwayAndEnded(in planned: String) throws {
+        let (title, made) = try openToType(in: planned, "put away, ended five seconds later, and opened in another launch")
+        try typeTheTail(under: made, picture: "1-before-home")
+        let page = try read()
+        let home = Date()
+        XCUIDevice.shared.press(.home)
+        tell("Home: pressed at \(clock(home)), as the page read \(quoted(page.text))")
+        // From here to the second launch's own word the screen is neither read nor kept.
+        shellIsUp = false
+        pause(until: home.addingTimeInterval(5))
+        let state = app.state
+        tell("five seconds after Home the app is \(named(state))")
+        guard state != .runningForeground else { throw stop("Home did not put the app away") }
+
+        let ending = Date()
+        app.terminate()
+        tell("the app was ended from outside: asked at \(clock(ending)), \(span(home, ending)) after Home; "
+            + "\(span(ending, Date())) later it is \(named(app.state))")
+        let launched = Date()
+        try launchOverTheSittingsNotes()
+        tell("launched again at \(clock(launched)), and its shell is up \(span(launched, Date())) after that")
+        try press(button("Library"), "the bar's Library")
+        pause(1.5)
+        let again = try openAgain(title, after: home, "that Home", onTheLibrary: 0)
+        try tellOfIt(again, over: made, fiveSecondsLaterToo: true)
+        try leaveForTheLastTime()
+    }
+
+    private func theCaseLeftByTheSwipe(in planned: String) throws {
+        let (title, made) = try openToType(in: planned, "left by the swipe from the screen's left edge")
+        try typeTheTail(under: made, picture: "1-before-the-swipe")
+        let height = writingPage().frame.minY + Self.underTheText
+        let across = app.frame.width * 0.85
+        let page = try read()
+        let began = Date()
+        place(CGPoint(x: 1, y: height)).press(
+            forDuration: 0.05, thenDragTo: place(CGPoint(x: across, y: height)), withVelocity: .default, thenHoldForDuration: 0)
+        tell("the swipe: begun at \(clock(began)), took \(span(began, Date())), as the page read \(quoted(page.text))")
+        try waitUntilItIsGone(made, after: began, "that swipe")
+        let again = try openAgain(title, after: began, "that swipe", onTheLibrary: 0)
+        try tellOfIt(again, over: made, fiveSecondsLaterToo: true)
+        try leaveForTheLastTime()
+    }
+
+    private func theCaseWithBackAtOnce(in planned: String) throws {
+        let (title, made) = try openToType(in: planned, "left by Back at once after the last key")
+        let places = try keysOnceTheCaretStands(under: made)
+        let door = onscreen(app.navigationBars.buttons, wait: 3)
+        guard door.exists, door.isHittable else { throw stop("the note's Back cannot be pressed") }
+        let back = CGPoint(x: door.frame.midX, y: door.frame.midY)
+
+        let taps = tapInTurn(places, pausingAfterTheLast: false)
+        let pressed = Date()
+        tap(at: back)
+        tellOf(taps)
+        let last = taps.last ?? (pressed, pressed)
+        tell("the first Back: pressed at \(clock(pressed)), \(span(last.began, pressed)) after the last key's tap began and "
+            + "\(span(last.ended, pressed)) after it ended, by its place; the page was not read before it")
+        try waitUntilItIsGone(made, after: pressed, "that Back")
+        let again = try openAgain(title, after: pressed, onTheLibrary: 0)
+        try tellOfIt(again, over: made, fiveSecondsLaterToo: true)
+        try leaveForTheLastTime()
+    }
+
+    // MARK: Its parts
+
+    private func launchOverTheSittingsNotes() throws {
         try launch(recordOn: true, [], until: "its shell is up and the sitting's notes stand")
-        tell("the app is ready; the note is \(quoted(title)); on the Library for \(Int(seconds)) s before it is opened again")
+    }
+
+    /// The app launched and the note open, held against the list's three paragraphs. Answers its title and its words.
+    private func openToType(in planned: String, _ whatFollows: String) throws -> (title: String, made: String) {
+        let title = ProcessInfo.processInfo.environment["MEASURING_NOTE"].flatMap { $0.isEmpty ? nil : $0 } ?? planned
+        try launchOverTheSittingsNotes()
+        tell("the app is ready; the note is \(quoted(title)); \(whatFollows)")
         try press(button("Library"), "the bar's Library")
         pause(1.5)
         try find(title).tap()
@@ -211,29 +302,30 @@ final class MeasuringTypedUITests: XCTestCase {
               paragraphs[2].hasPrefix(Self.sittingsNote.last), paragraphs[2].hasSuffix(Self.sittingsNote.end)
         else { throw stop("the page opened does not read as the list has it: \(quoted(made))") }
         tell("the note is open and reads as the list has it: \(quoted(made))")
-
-        try typeTheTail(under: made)
-        let left = try leave("the first Back")
-        let again = try openAgain(title, after: left, onTheLibrary: seconds)
-        tell("opened again, \(told(again.page.text, over: made))")
-        shoot("2-opened-again")
-        if seconds == 0 {
-            pause(until: again.at.addingTimeInterval(5))
-            let later = try read()
-            tell("five seconds after the reopening, \(told(later.text, over: made)); "
-                + "the same as at the reopening: \(later.text == again.page.text ? "yes" : "NO")")
-            shoot("3-five-seconds-later")
-        }
-        _ = try leave("the last Back")
-        // The rows are read once the leaving's work is done, and the record goes to the disk a second after its first line.
-        pause(6)
+        return (title, made)
     }
 
     /// Where the keys stand is read once. Nothing is read again until three seconds after the last of them.
-    private func typeTheTail(under made: String) throws {
-        let page = onscreen(app.textViews.matching(NSPredicate(format: "label !=[c] 'Quick note'")), wait: 4).frame
+    private func typeTheTail(under made: String, picture: String = "1-before-the-back") throws {
+        let taps = tapInTurn(try keysOnceTheCaretStands(under: made), pausingAfterTheLast: true)
+        tellOf(taps)
+        pause(until: (taps.last?.ended ?? Date()).addingTimeInterval(3))
+        tell("three seconds after the last key, \(told(try read().text, over: made))")
+        shoot(picture)
+    }
+
+    /// A place this far below the page's top lies under the words of a note of the sitting's, and above the keyboard.
+    private static let underTheText: CGFloat = 250
+
+    private func writingPage() -> XCUIElement {
+        onscreen(app.textViews.matching(NSPredicate(format: "label !=[c] 'Quick note'")), wait: 4)
+    }
+
+    /// The caret at the note's very end, the keyboard up, and where the case's six keys stand on it.
+    private func keysOnceTheCaretStands(under made: String) throws -> [CGPoint] {
+        let page = writingPage().frame
         // The end of the last line is what lies nearest to a place under the text and at the right.
-        tap(at: CGPoint(x: page.maxX - 30, y: page.minY + 250))
+        tap(at: CGPoint(x: page.maxX - 30, y: page.minY + Self.underTheText))
         try waitForTheKeyboard()
         pause(6)
         let before = try read()
@@ -246,14 +338,23 @@ final class MeasuringTypedUITests: XCTestCase {
             guard let key = before.keys[letter] else { throw stop("the \(letter) key is not on the keyboard") }
             places.append(CGPoint(x: key.midX, y: key.midY))
         }
+        return places
+    }
 
-        var taps: [(began: Date, ended: Date)] = []
-        for place in places {
+    private typealias Tap = (began: Date, ended: Date)
+
+    private func tapInTurn(_ places: [CGPoint], pausingAfterTheLast: Bool) -> [Tap] {
+        var taps: [Tap] = []
+        for (n, place) in places.enumerated() {
             let began = Date()
             tap(at: place)
             taps.append((began, Date()))
-            pause(Self.betweenTheCasesKeys)
+            if pausingAfterTheLast || n < places.count - 1 { pause(Self.betweenTheCasesKeys) }
         }
+        return taps
+    }
+
+    private func tellOf(_ taps: [Tap]) {
         for (n, name) in (["return"] + Self.letters).enumerated() {
             let since = n == 0 ? "the first" : "\(span(taps[n - 1].began, taps[n].began)) after the one before it"
             tell("key \(name): its tap began at \(clock(taps[n].began)), \(since), and took \(span(taps[n].began, taps[n].ended))")
@@ -261,10 +362,37 @@ final class MeasuringTypedUITests: XCTestCase {
         let gaps = zip(taps.dropFirst(), taps).map { $0.began.timeIntervalSince($1.began) }
         tell("the longest time between two taps: \(String(format: "%.2f", gaps.max() ?? 0)) s; "
             + "the editor's clock over an open tail is 2.00 s")
+    }
 
-        pause(until: (taps.last?.ended ?? Date()).addingTimeInterval(3))
-        tell("three seconds after the last key, \(told(try read().text, over: made))")
-        shoot("1-before-the-back")
+    private func tellOfIt(_ again: (page: Page, at: Date), over made: String, fiveSecondsLaterToo: Bool) throws {
+        tell("opened again, \(told(again.page.text, over: made))")
+        shoot("2-opened-again")
+        guard fiveSecondsLaterToo else { return }
+        pause(until: again.at.addingTimeInterval(5))
+        let later = try read()
+        tell("five seconds after the reopening, \(told(later.text, over: made)); "
+            + "the same as at the reopening: \(later.text == again.page.text ? "yes" : "NO")")
+        shoot("3-five-seconds-later")
+    }
+
+    private func leaveForTheLastTime() throws {
+        _ = try leave("the last Back")
+        // The rows are read once the leaving's work is done, and the record goes to the disk a second after its first line.
+        pause(6)
+    }
+
+    /// For the ways out that can fail with nothing said. Looking for the note's row scrolls what is on the screen, which has
+    /// to be the Library by then and not the note.
+    private func waitUntilItIsGone(_ made: String, after left: Date, _ way: String) throws {
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            if try read().text?.hasPrefix(made) != true {
+                tell("the note's page was gone from the screen \(span(left, Date())) after \(way) began")
+                return
+            }
+            pause(0.1)
+        }
+        throw stop("THE NOTE DID NOT GO with \(way): its page still stands")
     }
 
     /// What a page reads below the words the note was made with, beside the six keys. The value does not say which letters
@@ -292,13 +420,15 @@ final class MeasuringTypedUITests: XCTestCase {
         return pressed
     }
 
-    private func openAgain(_ title: String, after left: Date, onTheLibrary seconds: Double) throws -> (page: Page, at: Date) {
+    private func openAgain(
+        _ title: String, after left: Date, _ way: String = "that Back", onTheLibrary seconds: Double
+    ) throws -> (page: Page, at: Date) {
         if seconds > 0 { pause(until: left.addingTimeInterval(seconds)) }
         let row = try find(title)
         let at = Date()
         row.tap()
         let page = try pageOnceItStands()
-        tell("the note's row was tapped \(span(left, at)) after that Back; the page was read \(span(left, Date())) after it")
+        tell("the note's row was tapped \(span(left, at)) after \(way); the page was read \(span(left, Date())) after it")
         return (page, at)
     }
 
@@ -474,8 +604,20 @@ final class MeasuringTypedUITests: XCTestCase {
         element.tap()
     }
 
-    private func tap(at point: CGPoint) {
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    private func place(_ point: CGPoint) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+    }
+    private func tap(at point: CGPoint) { place(point).tap() }
+
+    private func named(_ state: XCUIApplication.State) -> String {
+        switch state {
+        case .notRunning: "not running"
+        case .runningBackgroundSuspended: "in the background and suspended"
+        case .runningBackground: "in the background and running"
+        case .runningForeground: "IN FRONT"
+        case .unknown: "in a state that is not known"
+        @unknown default: "in a state without a name here"
+        }
     }
 
     private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
