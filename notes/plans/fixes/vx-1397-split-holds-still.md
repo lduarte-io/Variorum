@@ -1806,24 +1806,26 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 ##### The first half (the fixtures, steps 1 to 9, and the ★ steps again at the large size; 2026-12-25; walked by a fresh walker who changes nothing in the app)
 
-**LIVE STATUS** (17:47)
+**LIVE STATUS** (18:26): WALKED, 17:53 to 18:21. Every step of this half was driven at both sizes the brief asks for. *Step 9's second part DID NOT HOLD, and by the brief's own rule it counts against acceptance (F1). Step 7's title did not hold (F2). Changes of pane held still everywhere but once after a change of the window's size (F3).* Nothing was mended; no step was skipped; "pages" was not pressed.
 
-*NOTHING IS WALKED YET. This entry says what is ready and how each step will be driven and read. A row is filled only from what the app did.*
+At the launch: hash `d1e984888efc7eb1`; the library's folder is number **265908281**, read again after the quit and the same; **no second copy written**; **the seeded books did not come up** ("No books yet"); the wing is Home; Study, dark. The window opened at 1270 × 840 (229, 155). The large window was 1728 × 1084 (0, 33). The five files arrived as five Pool notes in one act ("Imported 5 notes to the Pool").
 
-| Step | State |
-|---|---|
-| Preparing (nothing on the screen) | DONE: below |
-| The fixtures | their text is ready; not in the app yet |
-| 1. The three clicks ★ | NOT WALKED |
-| 2. Write beside Write, six changes of pane ★ | NOT WALKED |
-| 3. Takes, Read, Lenses, Compare, Blocks beside Write ★ | NOT WALKED |
-| 4. A waiting pane scrolled, then clicked | NOT WALKED |
-| 5. A click on a word in the waiting pane ★ | NOT WALKED |
-| 6. The checkbox | NOT WALKED |
-| 7. The title, the find field, a tag | NOT WALKED |
-| 8. The right press (still S6) | NOT WALKED |
-| 9. Find, and the VX-1472 step | NOT WALKED |
-| Left as found | NOT YET |
+"Only the inks" below means: of the two panes' pixels, the two names' letters and each bar's back arrow changed ink in place (4308 px of the named note's header; 3173 px of the unnamed note's, 5438 px of the takes note's), and nothing else in either pane, in either header's shapes, or in either foot. The sidebar's own highlight moves to the other note's row in the Open list.
+
+| Step | Laptop size | Large size |
+|---|---|---|
+| 1. The three clicks ★ | **HELD.** Each click: only the inks, the caret, and the block's grip under the pointer. Headers 141 pt before and after; both first lines and the other pane's caret as they were. Only the active note's caret blinks | **DID NOT HOLD for the first click in each pane after the window was made large** (F3: that page's words moved 17 pt, then 32 pt). Walked again with both pages settled: **HELD**, the inks and carets alone |
+| 2. Write beside Write, six changes ★ | **HELD.** Six changes: headers 141 pt, first lines (A13 at 28 pt, B21 at 12 pt), both selections and all four parts' frames the same. Pages: nothing, but at the first change the right note's selection turned from blue to grey, and stayed grey when that pane was active again (F4). One ⌘Z in each pane took back that pane's own word, the other text untouched | **HELD**, the same numbers of ink; from the third change on, against the last time the same pane was active: `EQUAL: 0 of 7492608 pixels differ` three times, and once the sidebar alone. The left page's ground stepped by 1 of 255 once, at the first change, which no eye sees |
+| 3. Takes, Read, Lenses, Compare, Blocks beside Write ★ | **HELD, all five.** Four changes each, each board wheeled into its page first: only the inks; both pages and feet `nothing`; the Write pane's selection and first line as left. *Blocks at the even split draws about 60 pt over the Write page, and its right edge is cut by the window:* as already recorded, and it held still like that | **HELD, all five**, the same; Blocks fits |
+| 4. A waiting pane wheeled, then clicked | **HELD.** Wheeled from B21 to B39 while the left note kept the keyboard; clicked: active, B39 still 18 pt below the edge; the inks and the caret alone | not asked |
+| 5. A click on a word in the waiting pane ★ | **HELD.** On "desert" (B44): the caret inside the word, the letter landed there ("deszert"), one ⌘Z took it back; nothing moved | **HELD**, on "lamp" (B39) |
+| 6. The checkbox | **HELD.** One click: `- [ ]` became `- [x]`, the pane active, its caret where it was; one ⌘Z took the tick back | not asked |
+| 7. The title, the find field, a tag | **The title DID NOT HOLD (F2):** the pane wakes and the name opens, but the keyboard does not go into it. **The find field HELD:** the pane active, the keyboard in the field with its word "the" standing, the page's words still. **The tag HELD:** its words wake the pane and do nothing else | not asked |
+| 8. The right press (still S6) | **HELD.** The pane active, the word under the press selected in the active blue, 42 rows in the menu, the same 42 as a right press at the same place with the pane already active. Esc closed it and changed nothing | not asked |
+| 9. Find, and the VX-1472 step | **First part HELD:** "9 of 12", two steps to "11 of 12"; after a change of pane and back the bar, "lantern", the selected match and "11 of 12" as left; the count also stands while the pane waits. **Second part DID NOT HOLD (F1)** | not asked |
+| Left as found | Home's Bookcase, the app quit by its own menu; the preferences equal to the export (1524 keys, 0 differ), the window's frame among them; the clipboard empty; the button up; the five notes IN the library, their words as imported | |
+
+The button read "down" straight after 13 of 0 presses; each was released once at its own point and read up after. No system prompt, no crash, no notice about a different library, no What's New. No card was pressed.
 
 **How the app is opened, in both halves (ruled by the stage holder, 2026-12-25; checked in the code by the orchestrator, and read again here).** With exactly this, and no other argument:
 
@@ -1848,12 +1850,42 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 **What cannot be driven as the brief is written**
 
-- *The library will probably come up WITHOUT the seeded books.* The app marks in its preferences, per kind of store and not per library, that it has seeded once, and those marks stand (`SampleLibrarySeeded`, `StarredGatheringSeeded`, `SampleLibraryWelcome`; the walk kit's README has the same fact). No step of this half needs the books. The second half's step 16 may: the tour drives its own landings. Read at the launch and written here.
+- *The library came up WITHOUT the seeded books* (as expected before the launch). The app marks in its preferences, per kind of store and not per library, that it has seeded once, and those marks stand (`SampleLibrarySeeded`, `StarredGatheringSeeded`, `SampleLibraryWelcome`; the walk kit's README has the same fact). No step of this half needs the books. The second half's step 16 may: the tour drives its own landings.
 - *The voice is not named for this half.* A fresh library opens in Study, and the stored appearance is dark: this half is walked so, and changes neither.
 
 **Found**
 
-Nothing yet.
+*F1. Closing Find leaves the keyboard in the WAITING note, and a ⌘Z there uses up that note's undo without changing its words. Inside U1b's own work; by the brief's rule this build is worse here than the released app, and it counts against acceptance.*
+
+- *Done, as step 9 is worded:* one word typed in each note ("oak " at the left, "elm " at the right), the right pane active, ⌘F, "lantern", Esc.
+- *After Esc, before any key:* no caret blinks in either note. The header says the right note is active; the app names the LEFT note's page as the element with the keyboard, and Edit ▸ Undo is offered.
+- *The two letters:* they landed in neither note.
+- *⌘Z:* neither text changed. Edit ▸ Undo turned from black to grey: a step was spent, and it was the left note's.
+- *Then the left note made active, and one ⌘Z there:* nothing. "oak " could no longer be taken back. *The right note kept its own step:* made active, one ⌘Z took "elm " back.
+- *When the waiting note had an older step under its word* (the first run: a deleted "k"): after the same ⌘Z, the next ⌘Z in that note did not take "oak " back but put the older "k" back, four letters off its place: "A19 there was a saddle" became "A19 there wkas a saddle". A letter in the wrong word, in a note she was not in. Taken out by hand.
+- *Walked four times, the same each time:* Esc in the right pane, twice (once with the undo stacks empty but for the two words); Esc in the LEFT pane with the right one waiting (the right note's "ash " could then not be taken back); and Find's own Done button (the letters landed nowhere; ⌘Z not pressed there).
+- *With one pane alone it is right:* after Esc the caret is in the page, the letters land there, ⌘Z takes them back.
+
+*F2. A press on a note's name opens the name but does not put the keyboard in it. NOT only in a split, so perhaps outside U1b; whether the released app does it is not known from this walk.*
+
+- *In the waiting pane* (twice) *and in the active right pane* (three times, once on the unnamed note's day): the pane is the active one, the name becomes a field with its line under it, and the keyboard stays in, or goes to, the LEFT note's page. A letter lands nowhere. Esc does not close the field. A second click, into the open field, puts the keyboard there; then Esc closes it and the name is as it was.
+- *In the left pane, already active:* the keyboard stays in its own page, and the letter landed IN THE NOTE'S TEXT ("there was ak saddle").
+- *With one pane alone:* the same, the letter in the note's text.
+- *What the split adds:* in that state one ⌘Z spent the waiting note's step, as in F1.
+- Once, with the name already open, a press from the waiting state did put the keyboard in it.
+
+*F3. After the window changes size, each pane's page moves once, at that pane's next waking. Inside "it holds still"; whether it is U1b's own work is for a trace.*
+
+- *Seen first* at the large size's step 1: the first click in each note moved that page's words down, 17 pt at the right and 32 pt at the left (about a row); so a click aimed at a word by the app's own geometry fell on another line.
+- *Then driven on purpose,* with presses on the panes' bars alone, both pages settled before each change of size: large to laptop, the left page moved 24 pt and the right 16 pt, each when its pane was next made active; laptop to large, 32 pt and 28.5 pt. A second waking moved nothing. The pane that was active during the change of size moved too, at its next waking.
+- In four of the six movements the app's own numbers for the first line did not change while the drawn words did: the page was drawn out of step with them until the pane woke.
+- The size was set in one step through the accessibility tree, not by dragging an edge. *The second half's step 11 drags it and should look for this.*
+
+*F4. After a press on a pane's bar, the woken pane's selection stays grey. Inside U1b, small.* The keyboard is in the page (a letter typed replaced the selected word, ⌘Z brought it back, and then the selection was blue), but until something is typed the selection keeps the waiting pane's grey. A caret without a selection blinks as it should. A press on the page itself is right.
+
+*Outside U1b's work, seen and left alone.* (a) Blocks wider than an even laptop pane: known. (b) The new-note button's "in Home" beside the sidebar's top slides without stop at the sidebar's stored width; it is the one thing in the window that moves at rest, and it is why whole-window comparisons differ by about 800 pixels there. (c) A note left by asking for another in its pane, and asked for again, came back 16 pt off its place once, and to the point another time. (d) Edit ▸ Undo is grey for a note that has been away from its pane.
+
+*For the second half's walker.* The folder's number is 265908281. The five notes are in the Pool; the Open list starts empty, because the preferences are back as they were. The Open list's keys work as ⌘⇧ and the row's number; View ▸ Open Beside brings the note opened last. The menu's rows for the open notes are not readable without opening it. The scripts in the ignored folder are as they were at the end of this half; `t9.py`'s `strike` takes a word out by hand.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
