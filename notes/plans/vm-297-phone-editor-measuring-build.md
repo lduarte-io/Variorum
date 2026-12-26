@@ -9,10 +9,10 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-26 10:03).** Units A and B are BUILT and SHOWN on a simulator (unit A: D-14, D-16 to D-19; unit B, sessions B1a to B4: D-20 to D-114). By its evidence: built; tested in hosted turns, the phone app's own suites once whole with no red (D-103); launched on a simulator; timed (recording adds 0.540 to 0.783 ms to a key's median on the 100,000-word note, D-103); typed on a simulator's software keyboard, every row of 6.6 at least once (D-100, D-111, D-114). NOT walked by a person; nothing is on a phone; no signed device build exists. The review ladder is CLOSED after two rounds, eleven findings, all mended (D-115 to D-125); the one MAJOR was in the words by which a change is tied to its question, not in the changes recorded.
+- **Where it stands (2026-12-26 10:03).** Units A and B are BUILT and SHOWN on a simulator (unit A: D-14, D-16 to D-19; unit B, sessions B1a to B4: D-20 to D-114). By its evidence: built; tested in hosted turns, the phone app's own suites once whole with no red (D-103); launched on a simulator; timed (recording adds 0.540 to 0.783 ms to a key's median on the 100,000-word note, D-103); typed on a simulator's software keyboard, every row of 6.6 at least once (D-100, D-111, D-114). NOT walked by a person; nothing is on a phone; one signed device build exists, read from its product and installed nowhere (D-126). The review ladder is CLOSED after two rounds, eleven findings, all mended (D-115 to D-125); the one MAJOR was in the words by which a change is tied to its question, not in the changes recorded.
 - **What it found in today's app,** none of it mended here: VM-310 (D-48, D-79, R-B151), VM-311 (R-B174, R-B184), VX-1493 (R-B182), and what a held Backspace takes beyond the words it named (R-B185, R-B196).
-- **What stays limited:** the listener's typed comparison has one run only of a device's first typing, with the listener on (D-40); every time is a simulator's on a Mac; signing and the keychain groups are for the signed device build to show.
-- **What is left:** the signed device build installed nowhere, "prepared", the one-page plan, the pause (D-26; the handoff file's section for this stretch). Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
+- **What stays limited:** the listener's typed comparison has one run only of a device's first typing, with the listener on (D-40); every time is a simulator's on a Mac; what a phone's keychain allows is for a phone to show.
+- **What is left:** every row and the suites once more on the last library, as a comparison (R-B223), "prepared", the one-page plan, the pause (D-26; the handoff file's section for this stretch). Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -8233,6 +8233,37 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **What the ladder's end rests on:** hosted tests on this very library (221, 3 and 63, D-124) and three typed rows on it. *Carried over by reading:* the phone app's own whole suites (R-B217), the timing (R-B159), every other typed row and the launches of the earlier libraries. *Never shown:* round 2's shapes under a software keyboard; a phone; a person's hand.
 - **Next, the signed device build** (ledger row 11), from this code, installed nowhere, by the orchestrator, no builder being alive: into the build folder that exists, whose device products get a subfolder of their own; the stage coordinator is asked with the exact command.
 
+### D-126 — THE SIGNED DEVICE BUILD, made and read, INSTALLED NOWHERE; and every row once more on the last library, as a comparison (the orchestrator, 2026-12-26 10:05, at `e463b9bdd`)
+
+**The build,** at the stage coordinator's word, one try, by the orchestrator, from `App/Variorum/`: `nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`. 2026-12-26 10:04:20 to 10:05:08, "** BUILD SUCCEEDED **", exit 0. No system prompt; no provisioning flag; no word of an install, an archive or an export in its log. The simulator's products beside it read the same before and after (`70fbc39b…`, the driver `eebba953…`).
+
+- **R-B222 — ledger row 11 is DONE. Read from the product, which was not started:**
+
+| What | Read |
+|---|---|
+| Identity | `io.lduarte.VariorumMeasuring`, name "Measuring", version 1.0 (1), for iOS 26.0 and later, `iphoneos`, arm64, 80 MB |
+| Signature | the team's Apple Development identity; `codesign --verify --strict --deep`: passed |
+| Signed entitlements | the app's own identifier, the team, `get-task-allow`, and ONE keychain group, the app's own; the shared group is absent |
+| Profile | "iOS Team Provisioning Profile: *", ends 2027-07-09, one device; by its own id the same profile, with the same device, as the build that is on her phone since 2026-12-24 |
+| The rehearsal file | its symbols and its four texts 0 in both program files, while `MeasuringFence` reads 216 and `measuring-self-check` 1 |
+| Hashes | app library `1f7ae249a8c9e8188ff1dac73cde9de51599183bdbe2b1cd14fd93143406ac96`, launcher `aaec1fdcaf5d1bbdcf279a3202026a9fbd57f1b0b251ceddbceaeaac05a8dc20` |
+
+  What D-2 left open is shown: automatic signing picks the wildcard for the new identifier with nothing registered and nothing fetched. *Not shown:* that it installs, that it starts on a phone, what a phone's keychain then allows. It stays in `Build/Products/Debug-iphoneos`; its log and this reading lie in the evidence folder, `signed-build-1`. **If a line of the app changes after this, this build is void and is made again.**
+
+- **R-B223 — before "prepared", what R-B217 and D-125 carried over by reading is RUN ONCE on `70fbc39b…`, as a comparison and not as new work** (asked for by the coordination of this effort, and agreed): the build she sits down with comes from this code, and most of its typed evidence stands for `ade2ac8f…`. In this order, as far as the stage has room on 2026-12-26: every typed row; the phone's own suites with the build's; the timing, in a quiet stretch. The three rows of D-125 stand for this library already and are not typed again.
+- **R-B224 — what counts as a difference.** iOS does not do the same thing twice (whether grey letters come, what autocorrection puts in, how a held key pairs its words), so the script sorts and does not only compare: (a) times, ids, file numbers, counts of frames: set aside; (b) the format number, the header's sentence on cost, and the words R-B199 to R-B214 corrected, each held against the second reader of the rules: expected; (c) iOS asked or did something else than the first time: told row by row, no fault by itself, and read by the orchestrator; (d) anything else, such as a page that no longer matches, another routing, a save, a verdict or a reading of the library that differs, a line missing or new: A FINDING. It is told at once and nothing is mended.
+
+#### The comparison's brief (one fresh builder: two scripts, then the turns at the orchestrator's word)
+
+**It reads:** of this record 7 to 32, section 6 (the specification with its rows) and section 8, R-B217, D-125 and this entry; `notes/SessionResiliencyProtocol.md`, the checkpoint protocol; `notes/TEXTKIT2_NOTES.md` and `notes/CastleRules.md` whole; then the scripts it takes its steps from: `b3-typed-2.zsh`, `b3-typed-3.zsh`, `b4-typed.zsh`, `b4-long.zsh`, `b4-hosted.zsh`, `mends-2-typed.zsh`, `mends-words-2.py`, with the closers' records of those turns looked up by D-91, D-98, D-100, D-107, D-111 and D-103. **It changes** no line of the app, of a test or of the driver, and no older script: new files in the evidence folder, and this record.
+
+1. **The table first:** every row of 6.6 with the turn, the folder and the library its earlier record comes from, the driver's test that types it, whether the steps of that test have changed since, and its minutes. A row whose earlier record cannot be found, or whose test is another one now, is named and not guessed.
+2. **The comparison,** `rows-compare.py`: the earlier record and the new one of a row, their questions, changes, routings, saves, stops, verdicts, library readings and closing lines set side by side and sorted into R-B224's four classes. It is tried first on pairs that exist: a row typed twice on one library, and the three rows of D-119 and D-125 against their earlier ones. A made-up fault in a copy of a record has to come out as (d).
+3. **The turns' scripts,** from the ones that ran, their checks whole: the typed rows, cut into turns of 25 minutes at the most, the long note's by itself; then the suites as `b4-hosted.zsh` has them, with its timed part as a step apart.
+4. **The builds:** the driver stands built. The hosted scheme is built again only when the typed rows are done, and the app library has to stay `70fbc39b…`; another one is a stop.
+
+**Stops:** the table and the comparison's trials, before any READY; then a READY for each turn. No boot, launch, test or build before the orchestrator's word; nobody runs `Tools/stage status`; no copy of a built product.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8248,7 +8279,7 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | 8 | Each row run once on a simulator, its record exported and read | done 2026-12-26 (sessions B3 and B4, CLOSED: D-100, D-111, D-114) |
 | 9 | Cold review | round 1, 2026-12-26: 1 MAJOR, 5 MINOR, 1 NIT, all mended and shown (D-115 to D-120); round 2, the same day and the last: 2 MINOR, 2 NIT, no new MAJOR, all mended and shown in tests (D-120 to D-125). CLOSED |
 | 10 | The profile check against her phone (D-2) | done 2026-12-24 by a file read on the Pro ("D-2, settled"): the installed wildcard profile is the one her phone's build carries; nothing to register; no question owed to her |
-| 11 | The signed device build, installed nowhere, its entitlements read | not started |
+| 11 | The signed device build, installed nowhere, its entitlements read | done 2026-12-26 (D-126): signed with the installed wildcard profile, one keychain group, its own; made again if a line of the app changes |
 
 ## LIVE STATUS
 
@@ -8476,3 +8507,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:34 — D-123: round 2's mends are read line by line and accepted for their turn; app library `70fbc39b…`. Next: the hosted turn.
 - 2026-12-26 09:49 — D-124: the hosted turn of round 2's mends is read: red as named on the old code, everything green on the new. Next: the three typed rows on the same library.
 - 2026-12-26 10:03 — D-125: the typed turn is read, three rows reached; the review ladder is CLOSED after two rounds. Next: the signed device build, asked for by itself.
+- 2026-12-26 10:05 — D-126: the signed device build is made and read, installed nowhere (row 11 done). Before "prepared" every row and the suites run once more on `70fbc39b…` as a comparison (R-B223, R-B224); its builder starts, writing first.
