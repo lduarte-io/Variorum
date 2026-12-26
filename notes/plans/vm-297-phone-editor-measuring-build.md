@@ -4976,19 +4976,19 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 
 ### Session B2a, the closer's record
 
-**What was not done stands first: nothing is run or booted yet; the code is compiled, and that is all that is shown of it.** Opened 2026-12-25 20:50, at `3a2f2325d`. The brief is D-60's; no new piece is written here.
+**What was not done stands first: this code was never launched as an app. It ran in a test's host on one simulator, in one turn; no phone, no software keyboard, no screen of its own, nothing timed. The whole list is "What is NOT shown", at the end of this section.** Opened 2026-12-25 20:50, at `3a2f2325d`. The brief is D-60's; no new piece is written here.
 
 LIVE STATUS
 
 | Step | State |
 |---|---|
-| the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: written and parsed; the turn's script not yet used |
+| the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: both used, for four builds and one turn |
 | build 1, the committed tip, up to four tries | DONE at the second try, at `3c20255d0`; one mend |
 | build 2, the red product (two files taken back in the working tree) | DONE: it compiled as it stood; copied to `b2a-red`; both files are put back |
 | build 3, the committed tip again, the turn's product | DONE: the same three hashes as build 1's product |
-| READY | GIVEN with this record's commit; after it nothing is committed until the turn is over |
-| the hosted turn | WAITS for the claim's line |
-| the closing report | NOT STARTED |
+| READY | DONE: given at `6adf7720e`; nothing was committed until the turn was over |
+| the hosted turn | DONE: 20:58:33 to 21:07:20; the one red that was expected, 206 passed, no halt, nothing repeated |
+| the closing report | DONE: below, 2026-12-25 21:10 |
 
 No file is taken back in the working tree: the two of the red product were, from 20:54 to 20:55, and both are as committed again (`git status` clean, 2026-12-25 20:55).
 
@@ -5015,6 +5015,145 @@ No file is taken back in the working tree: the two of the red product were, from
 | ours | green, `vm297-measure/Build/Products` | 91 tests in 14 suites |
 | the furniture and the shell | green | 52 in 5 |
 | the source scans | green | 63 in 16 |
+
+#### Session B2a's closing report (written 2026-12-25 21:10)
+
+Each item says which it is: BUILT · RAN (in a test's host on the simulator, iOS 27.0) · READ (from the code) · NOT CHECKED.
+
+**The turn.** One, on `b-phone-measure`: 20:58:33 to 21:07:20, the shutdown included, of 25 minutes held. The device was up at 20:58:40, had settled at 21:03:45 at a load of 3.22, and is shut down. No halt, no crash window, nothing run twice. After each run the app on the device was the product meant for it. Two crash reports belong to its time, both of the simulator's own services: one of `AppIntentsLiveEntityService` (written 21:04:07, under a name with the day before's date) and one of `dtdeviceinfod` (21:07:21, ended by the system as it was slow to stop at the shutdown). None is of this app. "Thread Performance Checker" stands in none of the four logs.
+
+| Run | Product | Its own result line | Executed, by the result bundles |
+|---|---|---|---|
+| the pin alone | red | "✘ Test run with 1 test in 1 suite failed after 0.304 seconds with 1 issue." | 1, failed: the red that was expected |
+| ours | green | "✔ Test run with 91 tests in 14 suites passed after 71.857 seconds." | 91, all passed, none skipped |
+| the furniture and the shell | green | "✔ Test run with 52 tests in 5 suites passed after 23.474 seconds." | 52, all passed, none skipped |
+| the source scans | green | "✔ Test run with 63 tests in 16 suites passed after 64.092 seconds." | 63, all passed, none skipped |
+
+**The pin, on both products** (`theOpeningIsReadOnlyAfterTheEditorsOwnFirstReading`):
+- red: "✘ … recorded an issue at MeasuringLibraryTests.swift:514:17: Expectation failed: named("rows", in: own.lines).isEmpty", with "the record read the library before the editor had"; "failed after 0.303 seconds with 1 issue";
+- green: "✔ Test theOpeningIsReadOnlyAfterTheEditorsOwnFirstReading() passed after 0.060 seconds." In its record the editor's first version stands at 5.9 ms and the instrument's reading at 6.2 ms, "asked for once the editor had its own first reading".
+
+**The ten pieces**
+
+| Piece | What stands |
+|---|---|
+| 1. the instrument stands behind the editor | RAN: red without it, green with it; the other tests of its suite green |
+| 2. the header | RAN: `theHeaderSaysWhatCanAndWhatCannotBeRead`; the sentence stands in the file for reading |
+| 3. the table | RAN: the five tests of its suite |
+| 4. the list | RAN: its six tests, and all 29 notes read back out of a library |
+| 5. the making | RAN: whole once with the real long note; ended early in three places and begun again; in a library of a test's own |
+| 6. the start of recording | RAN: its three tests |
+| 7. Reset | RAN: its eight tests, cut short before each of the five steps |
+| 8. the app's entry | the hunk is BUILT and no more; what it calls RAN in `MeasuringSittingsTests` |
+| 9. the tests | RAN: 206 with the runs beside ours |
+| 10. the two files | RAN: both written, both brought out |
+
+**Each test of this session's own suites, with the seconds its line gives; every line says "passed":**
+- *made and taken away, 9:* `aWholeMaking` 3.647 · `endedEarlyAndBegunAgain`, 3 cases, 2.291 · `whatHandsMovedInAndOutOfAHalfMadeBook` 0.690 · `theBookAloneWasDeleted` 0.662 · `aFinishedBookWithSomebodysNoteInItIsLeftWhole` 0.673 · `aSecondMakingHasOtherMarkers` 0.593 · `theLibrarysOwnSegmentationChangesNothing` 0.576 · `askedTwiceItMakesOnce` 0.290 · `whereTheDiskRefusesTheTableNothingIsMade` 0.045
+- *Reset, 8:* `withANoteOnTheScreen` 1.788 · `withANoteStillBeingLeft` 0.569 · `inTheMiddleOfAMaking` 0.423 · `cutShortAndAskedAgainAtTheNextLaunch`, 5 cases, 1.655 · `aFinishedBookWithSomebodysNoteInItStopsIt` 0.333 · `askedTwiceItIsOne` 0.327 · `whereNothingWasMadeNothingIsWritten` 0.042 · `aRecordIsKeptUnderTheNextNumber` 0.001
+- *the start of recording, 3:* `theSwitchesAndTheHeader` 0.303 · `refusedUntilTheNotesAreReady` 0.136 · `refusedWhereTheNotesAreNoLongerWhole`, 3 cases, 1.791
+- *the sitting a screen finds, 2:* `oneSittingForOneSession` 0.041 · `theStarterWorkIsToldByItsKindAlone` 0.001
+- *the list, 6:* `everyTitleInItsOrder` 0.001 · `everyFixturesParagraphs` 0.001 · `theLongNote` 0.125 · `whichNoteIsForWhat` 0.001 · `oneMarkerEachAndNoneTwice` 0.089 · `aLaterMakingTakesTheNextMarkers` 0.001
+- *the table, 5:* `aRelaunchRecordsTheNotesOfTheTable` 0.052 · `ofABookUnderWayNothingIsRecorded` 0.047 · `aMissingAndABrokenTableRecordNothing` 0.062 · `aNoteAddedByHandStaysInMemory` 0.031 · `aTableTheDiskRefusesIsNotTakenInMemoryEither` 0.037
+- *the eight suites from before, 58:* the library's side 18 in 29.240 · its rules 8 in 0.021 · the editor's own acts 3 in 19.936 · their rules 5 in 0.015 · one visit 7 in 4.951 · which editor gets a recorder 6 in 0.192 · crossings and texts 6 in 0.011 · the stop 5 in 0.145
+
+In `ours.log` and `scans.log` fewer lines begin with a passed test than there are tests, because what a test prints can share its line; every test that started has its passed line. The seven STOP lines in `ours.log` stand in tests that make a stop on purpose, the same seven as in the turns before. In the comparison of the editor's own acts with the recorder on and off, the first of three rounds is "NOT COMPARABLE": the two runs WITHOUT a recorder differ from each other by the wider report of D-53, as in session B1e's second turn. The other two rounds, and both of the library's side, read "the same as the run before it and the one after it".
+
+**The two files for reading,** in `App/Variorum/DerivedData/vm-297-evidence/b2a-turn-1/`:
+
+*`measuring-notes-1798257914.txt`,* 426 lines, each of the 29 notes as the library stored it. Four of them:
+
+```
+the table: ready · 29 notes · markers used 29
+== 3 · "1a · 1" · 3 blocks · 3 takes · 12 words ==
+  1 · "Alpha first paragraph"
+  2 · "- Bravo second item"
+  3 · "Charlie last paragraph copper grove"
+== 23 · "1f · 2" · 2 blocks · 2 takes · 8 words ==
+  1 · LOCKED · "Alpha locked paragraph"
+  2 · "Beta open paragraph bridge grove"
+== 25 · "held Backspace" · 3 blocks · 3 takes · 30 words ==
+  1 · "First one cabin grove"
+  2 · "Second two"
+  3 · "Third three goes on for a while, past an old wall and a low gate, until it comes down to the water at last"
+== 29 · "long" · 1703 blocks · 1703 takes · 100033 words ==
+  1 · "Shelf morning shelf gray light thin stone open coffee through morning pencil a paper wrote almost. Found winter early light left carried waited toward quiet. Still book page voice summer light gray heavy garden. cellar grove"
+  2 · "Alpha one"
+  3 · "Beta two"
+  4 · "Gamma three"
+```
+
+*`measuring-reset-1798257922.txt`,* 142 lines, the record's folder at three moments:
+
+| | before the Reset | after it | after the next notes and one visit |
+|---|---|---|---|
+| the four switches | all on | all off | all on |
+| the record | `record.txt`, 33 lines, visit 1 open | `record-1.txt`, 45 lines, the visit closed, "the notes were reset" | `record-1.txt`, the same 45 lines; a new `record.txt`, 37 lines, a header and visit 2 of its own |
+| the table | "ready", 29 notes, markers used 29 | "nothing", no notes, markers used 29 | "ready", 29 other notes, markers used 58 |
+
+Both headers there say "Record off" above a visit that was recorded. That is this test's doing: it turns the switches on by hand. In the app the start of recording owes a header of its own (R-B47), and `theSwitchesAndTheHeader` shows it.
+
+**How long the making takes: a simulator's figure, not a timed run.** About 3.5 seconds for the whole of it, reckoned from the log's own stamps (between 3.47 and 3.65), the opening of the test's library included; 0.7 of that is the making's own 35 short pauses. **The log does not tell the long note's share.** A making in the next test, with a long note of 177 paragraphs, was done in under 0.6 seconds, so most of the time is the long note; that is reckoned from two runs, not measured. It is a Debug build, and the test's library is on the disk without the app's encryption.
+
+**Every mend: one,** `3c20255d0`, in `MeasuringSittingTests.swift`: two values read before the checks that hold them (above, build 1). No line of the app's code. The one warning in this branch's own files stays, as ruled.
+
+**Every file session B2a changed,** from `fdd6d5ac6`: 20, by 2,443 lines added and 28 taken away.
+- `App/Variorum/VariorumMobile/Measuring/`, new: `MeasuringList` · `MeasuringSentences` · `MeasuringSitting` · `MeasuringSittings` · `MeasuringTable`; changed: `MeasuringHeader` · `MeasuringRecord` · `MeasuringRecordFile` · `MeasuringRecorder` · `MeasuringRows` · `MeasuringStart` · `MeasuringWriter`.
+- `App/Variorum/VariorumMobile/VariorumMobileApp.swift`, one hunk of five lines.
+- `App/Variorum/VariorumMobileTests/`, new: `MeasuringListTests` · `MeasuringSittingTests` · `MeasuringTableTests`; changed: `MeasuringEditorActsTests` · `MeasuringLibraryTests` · `MeasuringRecorderTests` · `MeasuringTestSupport`.
+- D-3's check is clean at the tip: no protected path, and under `App/Variorum/Shared/` the two named editor files alone, neither of them touched in this session. Nothing under `Sources/` or `Server/`.
+
+**The tip and the products.** The turn ran at `6adf7720e82d0d9f068a1c7b2ffe8fb56e22bd4b`; the green product was built at `9add7fb86684ff56784262f2167d4ec68bd1fbbe`, from which only this record differs. Both products' hashes stand above, under builds 1 and 2. The green one is left in `vm297-measure` and installed on the shut-down device.
+
+**What session B2b must know**
+- *The sitting:* `MeasuringSittings.app.current`, watchable, nil until a library is open. A lock and an unlock give another one, so a screen reads it afresh and never keeps it. READ.
+- *What it watches:* `progress`, one of `notMade` · `clearing` · `starterWork` · `note(n, of: 29)` · `longNote(paragraphs:of:)` · `ready` · `failed(sentence)` · `resetting(step)` with five steps. The order in which a making tells them RAN. They have no words yet.
+- *Three calls, each awaited, each safe to ask twice:*
+
+| Call | Answers | When it refuses |
+|---|---|---|
+| `make()` | `.ready` | `.failed` with the app's own sentence; `.notMade` where it was stopped. What it had made is named by the table, and the next making or a Reset takes it away |
+| `startRecording()` | `.recording(book:)`, the id of the book to open | `.refused` with one of five sentences, or the app's own where the library cannot be read. Nothing is turned on |
+| `reset()` | `.done(notesStood:keptAs:)`; `sentence` says it to a person | `.refused` with the app's own sentence and "Reset again to go on with it". The steps before it stand |
+
+- *A failure's words are in the answer and in `progress` both.* A Reset that was refused leaves `progress` at `failed`, and so does a making: a screen that shows the progress alone cannot tell which of the two it was. READ.
+- *Launch arguments.* The sitting has none of its own. The three calls take nothing, so they would fit beside those of `MeasuringRehearsal.swift`, which is in a simulator's build only. **A trap:** Record and the three switches are stored settings, so an argument such as `-VariorumMeasuringRecord YES` stands over the stored answer for that whole launch. In such a launch a Reset writes "off" and Record still reads as on. A launch that shows a Reset must not carry it. READ.
+- ***The first leaving of a seeded note writes a quiet savepoint for EVERY take of it that has none,*** not only for the one typed in. Seen in the second file for reading: in visit 2 the last reading has "commits 1, quiet 1" on all three blocks, and nothing was typed in it. It is the phone app's own rule (`Queries.leavingSavepointCandidates`: an unlocked take whose words are not its last savepoint's) and is not mended. For whoever reads a sitting: those savepoints are no sign of an edit. **For the long note it would be 1,703 savepoints in one transaction on the library's one writer, as it is left for the first time: READ, NOT RUN.** Session B4, which times that note, has to know it before it leaves it once: a save, an opening or the third probe that wants the writer just then waits behind it. A second leaving finds only what was typed since.
+- From D-60, still open for that session: a table file that is there and cannot be read must not be answered with "There was nothing to reset"; the five draft sentences and the labels go to the sitting's owner.
+
+**What is NOT shown**
+
+*Because nothing was launched as an app:*
+- **The hunk at the app's entry.** BUILT; no test runs it. That `current` is there when a screen first asks, on a first launch or behind the lock screen, is READ.
+- **The furniture's own `run()` as the starter work.** In every test of a making a stand-in answers "nothing to do". So it is not shown that a making waits for the starter Journal and the sample library, that it stands well beside them, or which words the record gets for them.
+- **A launch that reads the table.** The tests read the files again with a new record in the same process. An app that starts, reads its table at its own start and records the notes of an earlier launch was never seen.
+- **The end of a process.** No process was killed. The tests stop a making and a Reset BETWEEN two steps, by an error. An end inside a step is READ: above all between the four switches and the table's word in Reset's second step, inside a lot of the long note, or in the middle of a file's writing.
+- **A lock in the middle** of a making, of a Reset or of a start of recording, with the library closed under it, and the unlock after it. The test gives a second session over the same open library.
+- **The app put away or suspended** during a making or a Reset.
+- **Anything a person sees:** the book on its shelf, the 29 notes in their order, a note opened from the book, the progress as it moves, any sentence on a screen. There is no Measuring screen yet, and no picture was taken.
+- **The app's own library.** The tests' libraries are new ones on the disk without encryption, with a clock and ids of the test's own.
+
+*Of the instrument:*
+- **That anything ever waited behind it.** The pin shows that the record asks for nothing before the editor has its first reading. How long an opening was held without the mend, or whether it ever was in a sitting, is NOT CHECKED.
+- **Which of the two mends makes the pin green.** The red product has both files as they were before either (R-B39 and R-B42). That the reading's place in the queue is R-B39's and the class it asks at is R-B42's is READ; no test shows R-B42's part.
+- **The other tests of that mend on the red product.** Only the pin ran there; whether they would fail without it is NOT CHECKED.
+- **What recording costs now.** The header's figures are session B1f's, from before this mend. `MeasuringCostTests` was not run again, and nothing was ever measured on a phone.
+- **The probes.** The three switches are stored, turned on and turned off, and NOTHING acts on them; the header goes on saying "probes: none in this build", also while they are on.
+
+*Of the making and of Reset:*
+- **Their time,** on a phone or in the app's own library; and what a person meets who uses the app while the long note is being stored.
+- **A disk that refuses later than at the first step:** at the word "ready", at Reset's table, at the renaming of the record file. Shown is only the refusal before anything is made.
+- **More than one editor open** as a Reset comes. The test has one.
+- **The real screen as its note goes to the Trash:** that the keyboard drops and the text view stops taking keys is READ. The hosted editor has no live reading of its note and goes on taking keys.
+- **Typing not yet saved as a Reset comes** is not kept in the library (R-B48): READ. The test saves first.
+- **The words of a note that was changed before recording starts** are not looked at (R-B48): READ.
+- **A fifth making.** The list has 116 markers, enough for four makings, and then begins again: the rule is shown by the list's own test, no library was filled that often. From then on a marker no longer tells a note from one of the first making; the visit's time does.
+- **The first leaving of the long note** (above), and any visit to the long note made by this session's code.
+
+*Of the app around it:*
+- **The editor's own suites, the Takes suites, the listening suite and the two controls were not run,** nor the phone's whole suite, nor any suite of the Mac. This session changed no file of the editor and one hunk at the app's entry, so nothing there should differ: READ.
+- **One simulator, one iOS (27.0), one language, no software keyboard.** Keys came from the test's own calls. No phone and no device build: what only a signed build can show is still owed.
+- **That nothing reached a server** was not watched in this turn. No line of this session makes a connection, and the hosted app starts as in the turns before: READ.
 
 ## 5. Ledger
 
