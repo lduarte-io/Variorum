@@ -1686,6 +1686,55 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 *The mend, as proposed here; ruled in the look file's section 30 and built as ruled in `cbf885689`.* (a) `SplitFocusStabilityTests.swift`, `SplitModeStabilityTests.Page.init`: the topmost pane is chosen among those nothing hides, `!view.isHiddenOrHasHiddenAncestor` in its guard. It waits for nothing. This is batch 0's file, so it needs the word. (b) The two marks then come off, because the page stands and a mark that records nothing fails: the two jump tests stay as plain pins of the same act under names that say what they now ask, and `firstBlock` and `stands(aFewRowsBefore:)`, which only the marks used, go. The stepped scroll may stay as it is.
 
+#### Fifth turn (2026-12-25, opened 16:53; trace first, each ruled before it is mended; tests only, no line of the app; implementer: Opus)
+
+**LIVE STATUS** (17:00)
+
+*Read, built and run are three things here. So far everything below is READ in the code and in the evidence the runs left; nothing is mended, nothing is built, nothing has run. No revert is in the tree.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (16:58) |
+| A. The mark beside the Library | TRACED: **the PIN's instrument**, as ruled; the mend is PROPOSED below and waits for its ruling (the look file, section 36) |
+| B. The Blocks row of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` | TRACED: **the PIN's**; the guard is needed and stays. The mend is PROPOSED below and waits for its ruling |
+| C. VX-1472, read only | NOT STARTED |
+| D. `clean-5` and `place-blocks-5` | NOT STARTED: after both mends |
+
+**Next:** the two rulings; meanwhile piece C.
+
+**A, the trace: the rig puts its window under the pointer, and the app draws what the pointer lights. PIN.** (Read, not measured; the pictures were looked at again.)
+
+- *The rig.* `SplitWorld.mount` (`SplitShellHarness.swift`) puts every window at the screen's bottom left, wherever the pointer is. `Rig.otherPanesStrip` (`SplitPaneOverdrawTests.swift`) draws the whole window with `cacheDisplay` and cuts the 200 pt out of it, the full height of the pane: header, page and bottom bar.
+- *The grip.* `BlockDecorController`'s tracking area (`BlockDecor.swift`, its `init`) hands every move, entry and exit to `noteHover(atY:)`. That finds the block among the frames of the LAST render and draws its grip. It is told of the pointer by those three events alone.
+- *Why the grip was missing in the first state and stood in the other four* (open in the look file, section 35). On a calm page there are no frames until the pointer is in the page (`EditorViewModel.refreshDecorations`, `needsFrames`), and none until the note is loaded. The page beside the Library came up UNDER the resting pointer, so whatever entry it was told of came before the note had frames, and it lit nothing; a pointer at rest sends no second one. The first state is read at an even split, then with the Library at its narrowest: the pointer (1000 in the window) is in the note in both, and nothing new is said. Then the Library is given its widest: the note begins at 1115, the pointer is out of it, and the page hears the exit. The next state's even split brings the page back under the pointer: an entry, this time with a loaded note, and the grip lights. It is lit at every even and narrowest reading from then on. That is the reading of the run: the first state differs at BOTH shares, and the four later ones agree at both.
+- *The grip is not the only thing.* The bottom bar of the note lies in the strip too, and its words wear a ground under the pointer (`VoicedButtonStyle`, `VoicedMenu`: `tokens.wash`). Off the run's own picture: that ground is 37, 55, 47 and the bar's is 0, 0, 0, and the strip counts a pixel from 24 in one channel. So a pointer resting on `block ▾` or on the `?` (each lies within 200 pt of the divider, one on each side) can turn the same pin red.
+
+*What follows for `hoverHandles`:* turning it off closes the grip and leaves the bar. It would also have the test write the Debug app's own preference, and ask its question of an appearance that is not the shipped one. NOT proposed.
+
+**A, the mend proposed: the rig's window stands where the pointer is not.** A pointer outside a window is in none of its tracking areas, whatever the app draws under one, now or later; nothing about AppKit's order of events is assumed. Four suites of this target already place a window so (`frameAwayFromThePointer`, in `LibraryInfiniteScrollTests` and three others).
+
+1. `SplitShellHarness.swift`: `SplitWorld.mount` takes the window's place, `.zero` unless told, so every other suite's window stands where it stood. Beside it a pure function gives the place for a window of a size and a pointer at a point: `.zero` when the window standing there does not hold the pointer; else moved sideways, its near edge 8 pt past the pointer, on the side with more of the screen. At least half the screen's width of it stays on the screen, so it is a visible window of the same display, as today's large one is (2560 pt on a 1728-pt screen).
+2. `SplitPaneOverdrawTests.swift`, the rig only: `faults` mounts its window there, before the window is ever on screen. One printed line per case says where the window and the pointer are.
+3. The same file, `otherPanesStrip`: a pointer that has COME IN since is said by name ("the instrument: a pointer is over the window") and never read as something drawn over. The mend answers for a pointer that rests; one that is moved into the window during the run makes the run no reading, and the log then says so.
+4. One small test in `SplitLibraryOverdrawTests` of the pure function alone: for both window sizes and every point of a grid over the screen, the window it places does not hold the point. It reads no pointer and moves none. Without it the next run cannot show the mend, because the pointer is parked. It makes part 4 **781 tests in 129 suites**; without it, 780.
+
+*The bounds:* no line of the app; no tolerance; no pointer moved; no claim of a pin changed (surfaces, shares, the strip, its count and its floor of 24 stay as they are). With the pointer parked in the menu bar the three laptop cases stand exactly where the accepted runs had them; the large case, whose window reaches past the menu bar, moves sideways.
+
+*The other pins that compare pictures of a waiting page:*
+
+- **`SplitPaneOverdrawTests.nothingAPaneHoldsDrawsOutsideItsPane`: the same opening, the same mend.** It is the same function (`faults`) over all the surfaces. `SplitBookTests` compares widths, no pictures: no opening.
+- **`PaneHeaderSignTests`: not this opening, and nothing is proposed.** `theInkFollowsTheActivePaneAndNothingElseMoves` reads the header by its nearness to two inks and by what differs from the ground by more than 40; the header's hover ground differs from it by 29 at most (37, 55, 47 on 17, 26, 22), and no header face changes its ink. `aLitDoorOfTheBarIsLitOnlyInTheActivePane` reads doors that have no hover face. `aReceiptIsSaidByTheActivePanesBarAlone` compares two pictures of the bottom bars with a floor of 24, so a hover face COULD count there; but nothing in the waiting bar moves between its two pictures, so a pointer at rest is told nothing new and lights the same in both. Only one moved in between them could turn it red. `aStepOfTheTourLightsTheActivePanesControlAlone` takes no picture. (The figures are off the run's own pictures; both voices wear the same grounds there. The run is a dark one, and in the light nothing was measured.)
+
+**B, the trace: the pin reads what the workbench BEFORE the one it asks about wrote. PIN; the guard is needed.** (Read, not measured.)
+
+- *The record.* `BlocksWorkbenchOracle` keeps one focused row per session (`BlocksWorkbenchView.swift`, `worlds`). It is written in one place, `.onChange(of: focusedBlockID)`, so only when a workbench's row CHANGES; and a workbench that leaves withdraws its panel's record (`onDisappear`, `withdrawPanel`) but not its row's.
+- *The test's steps.* The workbench she used in A lands on her row: the record says `mine`. The window stops being the key one: that workbench goes. The window is key again: a second workbench is born waiting. Without the guard it asks for the registered note's place, which is B's, so it takes no row; its row was nil and stays nil, nothing changes, and nothing is written. The record still says `mine`, from the first. The `#expect` passes on it.
+- *The second claim* (`focusedBlock`) is the router's: registering A again restores this run's memory of A (`CommandRouter.registerDetail`, `sessionFact`), whatever the workbench shows. It passes by itself, in every mode.
+- *Her row does not come back by another road.* `focusedBlockID` has four writes: closing the panel and a row that is gone (both nil), a click, and the seed, which runs once per workbench (`seeded`). Waking only SAYS the row it has (`followsPaneLiveness`). And waking makes no third workbench: live and waiting are one branch of the shell's (`mountsSurface`, `RootView.paneDetail`) under identities that do not change. So without the guard she comes back to a list with no row lit and no panel.
+- *With the guard* the seed asks `placeThisRun(in: A)`, her row in this run; the pane's verdict has reached the model by then (`followsPaneLiveness` on appearing, the rows only after a read of the store). So the mended pin is predicted green on the tree and red under `place-blocks`. That green is a new question to the app: no run has yet asked it.
+
+**B, the mend proposed.** In `WaitingGuardTests.swift`, while the window is not the key one and no workbench stands: `BlocksWorkbenchOracle.reader(session.debugProbeScope).reset()`, the record's own door for a pin ("A pin resets before its mount"). What is read at the end is then written by the workbench born waiting, or by nobody. The claim, its words and the other three modes stay as they are; the test count stays. Under `place-blocks` the Blocks case is red by one issue, alone.
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
