@@ -458,8 +458,6 @@ final class MeasuringRecorder {
 
     /// The words this visit has asked for: each is asked for once, whether or not it could be shown.
     private var cuesAsked: Set<MeasuringMarkWord> = []
-    /// From the leaving on, unless the page was shown again since.
-    private var isBeingLeft: Bool { arrivalOfTheLeaving == model?.arrivalCount }
 
     /// A moment that a note can wait for has come. The one door to the mark's two words; which notes wait for which moment
     /// is the table's to say, so whoever hears one tells of it in every note.
