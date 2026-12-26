@@ -8272,9 +8272,9 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 |---|---|
 | 1. The table of the rows | DONE 2026-12-26 10:33: 28 rows to type once the app's name is left out (R-B226), 3 that stand; no row without an earlier record |
 | 2. `rows-compare.py`, its trials and the made-up faults | DONE 2026-12-26 10:33, by reading files alone; its limits are named below. With R-B227's line since 2026-12-26 10:39, every trial, pair and record run again: the same, but for that line |
-| 3. The turns' scripts | The typed turn's, `rows-typed.zsh`: WRITTEN 2026-12-26 10:53, and run as it stood. The hosted turn's: NOT STARTED, its brief is D-129's |
+| 3. The turns' scripts | The typed turn's, `rows-typed.zsh`: WRITTEN 2026-12-26 10:53, and run as it stood. The hosted turn's, `rows-hosted.zsh`, and its reader, `rows-hosted-read.py`: WRITTEN 2026-12-26 11:51, tried on the logs that exist and with stand-ins, never on a device |
 | 4. The typed turn | RAN 2026-12-26 10:55 to 11:37 on a simulator, 28 of 28 rows reached, none red; compared after its scan and accepted (R-B232) |
-| 5. The hosted turn | NOT STARTED: its script, the build, then READY; it runs at the orchestrator's word |
+| 5. The hosted turn | BUILT 2026-12-26 11:49, the app library `70fbc39b…` as before; the turn NOT STARTED, READY asked for, at the orchestrator's word |
 
 **1. The rows.** Every record named is `<folder>/<row>/record-of-this-run.txt` in the evidence folder, and every one but `1a·2`, `1a·3` and *held from later* was written by the app library `ade2ac8f…`. The driver's commit of each turn was compared with today's (`fdc57f656`, which is the file at the tip) member by member, for everything a test reaches (`rows-driver-changed.py`): **no row's steps have changed.** What has changed are words, helpers taken out of longer functions, a picture kept after the keys and not between them, and, for the long note alone, steps that a short note passes by. Minutes are those of the earlier run, from its own stamps.
 
@@ -8337,6 +8337,13 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - *1h:* the library's notice was handled 47 ms after the held writer was let go in the earlier run, and 91 ms after it now; the act's own part took 91 ms both times. The page drawn once over both writes is in no earlier typed record of that edit. No frame shows the half-done page in either run.
 - *long:* the driver's own lines tell why two letters were refused then and three now. Its tap on `w` took 0.93 s in the earlier run and 0.49 s in this one, so the space was typed 30 ms after the act had landed there, and 438 ms before it here. *Why that one tap took twice as long is not known.* The two missed draws of the handle are in the earlier run too, at the same points.
 - *The pieces of triggers* (R-B227) differ in 11 rows, by one trace each: 57 for 23 or the other way round in seven, 59 for 23 in 1a·1, 24 for 58 in 1d, and 70 for 34 or the other way round in two.
+
+**5. The hosted turn's script and its build** (written 2026-12-26 11:51). Nothing of it has run on a device; no boot, no launch, no test.
+
+- *`rows-hosted.zsh`* (`6c3f8211…`) is `b4-hosted.zsh` line for line but for: its folder, `rows-hosted-1`; the app library it asks for, `70fbc39b…`; the claim's minutes read before every step, 30 for `up`, 7 for `settle`, 2 for `keep`, 9 for each run, which is the longest a run can take with its reading; one line that says which library is on the device, whose check was there already; no waiting for a word after `cost` or `phone-3`. The runs' command, the lists of suites, the count of the words, the scans and the halts are the same lines. It has no `scan`: the app is not launched, and each run's log is counted before it is shown.
+- *`rows-hosted-read.py`* (`34798e5a…`) comes after `down`: `beside` holds a run to its earlier one test by test, by how each ended and with how many known issues; `times` holds `cost` to R-B235.
+- *Tried:* `try` over the 13 hosted logs of three earlier turns, the older script reading each the same; the whole order with stand-ins for the tools, and nine faults, each refused or halted as written: too few minutes, the claim another's, the claim's end missing, a step out of order, the build's own STOP, a refused request, the table changed, another library on the device, and a load of twelve. The reader on eleven made-up logs.
+- *Built:* `rows-1`, scheme `VariorumMobile`, first try, 2026-12-26 11:49:05 to 11:49:23, "** TEST BUILD SUCCEEDED **", exit 0. App library `70fbc39b…`, hosted tests `aaaa29df…`, launcher `47533e4f…`: all three as in the product of D-124's turn. The driver `eebba953…` as before; of the signed product's 123 files and folders the names, sizes and times are unchanged.
 
 ### D-127 — the comparison's table and script READ and accepted; the rows go in one turn (the orchestrator, 2026-12-26 10:35, at `1f8a378be`)
 
