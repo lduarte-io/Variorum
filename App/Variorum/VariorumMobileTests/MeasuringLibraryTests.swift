@@ -228,26 +228,20 @@ struct MeasuringLibraryTests {
     }
 
     /// With the saves followed, the writer traced and the rows read, the block index, the slots, the page, the sentences,
-    /// the storage's reports, the edit trace, the saves and every stored row are what they are with Record off.
+    /// the storage's reports, the edit trace, the saves and every stored row are what they are with Record off
+    /// (`MeasuringComparison.swift`).
     @Test func theRecorderOnAndOffGiveTheSameLibrary() async throws {
-        var off: [EditorReading] = [], on: [EditorReading] = []
-        for turn in 1...2 {
-            off.append(try await played(nil))
+        try await expectTheRecorderChangesNothing("library") {
+            try await played(nil)
+        } on: { turn in
             let own = try MeasuringTestRecord()
             defer { own.discard() }
-            on.append(try await MeasuringRecord.$inATest.withValue(own.record) { try await played(own) })
+            let reading = try await MeasuringRecord.$inATest.withValue(own.record) { try await played(own) }
             let written = own.lines
             #expect(named("save", in: written).count > 2, "turn \(turn): the saves were followed")
             #expect(named("saved", in: written).contains { stamps(in: $0).count == 4 }, "turn \(turn): the writer was traced")
             #expect(named("rows", in: written).contains { $0.contains(" rows fetched ") }, "turn \(turn): the rows were read")
-        }
-        let first = off[0]
-        for part in first.parts { for line in part.lines { print("library, off: \(part.name): \(line)") } }
-        #expect(off[1].firstDifference(from: first) == nil, "two runs with it off agree, or nothing can be compared")
-        for (turn, one) in on.enumerated() {
-            let difference = one.firstDifference(from: first)
-            print("library, on, turn \(turn + 1): \(difference ?? "the same as off")")
-            #expect(difference == nil, "the recorder changes something the editor or the library does")
+            return reading
         }
     }
 
@@ -917,5 +911,37 @@ struct MeasuringLibraryRuleTests {
             == "what was typed is about to be landed · the open tail is empty · marked none")
         #expect(MeasuringFinishing(marked: NSRange(location: 3, length: 2), tail: 1, holdsSomethingToMake: false).words
             .hasSuffix("the open tail holds 1 character, nothing to make · marked (3,2)"))
+    }
+
+    /// When two runs with the recorder off let the one between them be compared.
+    @Test func whichDifferenceIsAWidthAlone() {
+        func reading(_ length: Int, trace: [String], states: String = "the same") -> EditorReading {
+            var one = EditorReading()
+            one.parts = [
+                ("states", [states]),
+                ("reports", ["first (5,1) change 1, characters", "final (5,\(length)) change 1, characters"]),
+                ("trace", ["#1 GATE  at 5 len 0  repl 1 → armed"] + trace),
+            ]
+            return one
+        }
+        let narrow = ["#2 EDIT  at 5 len 1  Δ+1  after 1 gate", "  widened           0   (past the change)"]
+        let wide = [
+            "#2 EDIT  at 5 len 8  Δ+1  after 1 gate  ⚠ widened — changed at 5 len 1",
+            "  widened           1   (past the change)",
+        ]
+        let first = reading(1, trace: narrow)
+        #expect(reading(1, trace: narrow).difference(from: first) == .none)
+        #expect(reading(8, trace: wide).difference(from: first)
+            == .width("reports, line 2: final (5,8) change 1, characters, where the first run has final (5,1) change 1, characters"))
+        // Anything beside the width is a difference, and so is a trace that differs where no report does.
+        for other in [
+            reading(8, trace: wide, states: "another"), reading(1, trace: wide), reading(8, trace: Array(wide.prefix(1))),
+            reading(8, trace: [wide[0] + " · rescued", wide[1]]), reading(8, trace: [narrow[0] + "s", wide[1]]),
+        ] {
+            guard case .real = other.difference(from: first) else {
+                Issue.record("taken for a width alone: \(other.parts)")
+                continue
+            }
+        }
     }
 }

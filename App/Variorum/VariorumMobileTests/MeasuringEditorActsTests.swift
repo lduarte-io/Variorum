@@ -367,27 +367,18 @@ func savedRows(_ db: AppDatabase) async throws -> [String] {
 @Suite("VM-297 — the editor's own acts, written and read back", .serialized)
 struct MeasuringEditorActsTests {
     /// With the recorder on, the block index, the slots, the page, the sentences, the saves, the stored texts, the
-    /// storage's reports and the edit trace are what they are with it off. Turn about, twice each, and the two runs with it
-    /// off have to agree first.
+    /// storage's reports and the edit trace are what they are with it off (`MeasuringComparison.swift`).
     @Test func theRecorderOnAndOffGiveTheSameEditor() async throws {
-        var off: [EditorReading] = [], on: [EditorReading] = []
-        for turn in 1...2 {
-            off.append(try await played())
+        try await expectTheRecorderChangesNothing("acts") {
+            try await played()
+        } on: { turn in
             let own = try MeasuringTestRecord()
             defer { own.discard() }
-            on.append(try await played(own))
+            let reading = try await played(own)
             let written = own.lines
             #expect(written.contains { $0.contains("THE CLOCK FIRED") }, "turn \(turn): the recorder was there")
             #expect(written.contains { $0.contains(" · missed 0 of ") }, "turn \(turn): nothing passed the listener by")
-        }
-        let first = off[0]
-        for part in first.parts { for line in part.lines { print("acts, off: \(part.name): \(line)") } }
-        let own = off[1].firstDifference(from: first)
-        #expect(own == nil, "two runs with it off agree, or nothing can be compared with them")
-        for (turn, one) in on.enumerated() {
-            let difference = one.firstDifference(from: first)
-            print("acts, on, turn \(turn + 1): \(difference ?? "the same as off")")
-            #expect(difference == nil, "the recorder changes something the editor does")
+            return reading
         }
     }
 
