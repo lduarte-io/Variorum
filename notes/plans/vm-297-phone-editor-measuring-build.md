@@ -6874,6 +6874,52 @@ Nine tests, each one note, each a launch of its own by the road the cases have, 
 
 **It compiles last,** both schemes: `b3-build.zsh w10-1`, then `b3-build.zsh w10-2-typed TK2SpikeUITests`, by D-92's terms.
 
+### Session B3, the ninth writer's record
+
+**Not done, first:** no test has run, no simulator was started; not one of the nine rows has been typed or touched by a runner. Written and built, from `90565ead0` (2026-12-26 02:44). No line of the app's changed beside the header's number. No script is written: the making of the notes and the finger's "Start recording" (R-B137), the spares and the reading of the record are the tenth writer's.
+
+**Written:**
+1. **R-B136** (`2e2703825`): `format` 7; `instrument` stays 5; the two tests' lines with it.
+2. **The nine rows** (`61b9c83f7`, `90565ead0`), all in `MeasuringTypedUITests.swift`, in the one class. *Around each:* a launch, the note by its title, the page held against the list; the steps; Back; opened again at once; the page read; Back; six seconds.
+   - `testRow1c2`, `testRow1c4`, `testRow1c5`: a tap at the very end, 6 s, Return and `Dog` by places read once; "Now" waited for; its picture; the takes button at the place in the reading that saw the word. *1c · 2:* Done if a sheet opened. *1c · 4:* "Again", its picture, the takes button once more, Done if a sheet opened. *1c · 5:* Back by its place at once, nothing read between; the note's page gone; opened again; read then and five seconds after.
+   - `testRow1h`: a double tap on `Alpha`, 6 s; the handle from where a picture shows it, 0.3 s of press, 100 pt a second, to the middle of `Gamma`; "Now", 4 s at the most; without it again to 70, 85 and 100 in 100 of the word, so four draws in all; then `New text`.
+   - `testRow1e1`, `testRow1e2`, `testRow1e3`: a tap at the second paragraph's end, 6 s, a picture; "Change" once; one second; what stands; `abcdefghij`.
+   - `testRow1d`: a tap on `first`, 6 s; the takes button; Done; two seconds; what stands, a picture; `word`.
+   - `testRowS`: a tap at the first paragraph's end, 6 s; Space, `tomor`, Space in one go; the page read; a tap at the very end; Return and `Dog`; the takes button once, by its place, 0.7 s after the `g`; the sheet and its Done, or the words of the line; what stands, a picture; a space and `walks`, after a tap at the page's end where no keyboard stands.
+3. **After 1c · 4, 1c · 5 and 1h** the mark is read once, after the last Back's six seconds: by then the hold is over and the verdict written, and opening the same note again does not take the word away.
+
+**The seven that stand** keep every step and wait. Three of their parts take what they do as an argument now (the names of the keys, the note's words), called with what they had. The one reading they share gathers more, and a key goes before a button of the same name: iOS's words over the keys can be a single letter, `a` or `I`.
+
+**Least certain on a real simulator, and what the driver says then:**
+1. **The mark in what a runner reads.** Its window takes no touch and is never key; nothing here shows that a snapshot of the app has it. Every reading a row tells ends with the mark's word. If it is not there the first one says "NO WORD OF THE MARK'S IS IN WHAT THE RUNNER READS, and in the strip where it stands is …". Then 1c · 2, 1c · 4, 1c · 5 and 1h wait in vain (ten seconds a word, in 1h four draws) and do not count; their pictures show what the mark did read. **So 1e, 1d or S goes first in the turn, and its first "a tap …" line is looked at before a held note is spent.** *If it is so, my proposal:* one line of the app's, the name of each cue posted as the shell's word is, or the cue's plate told by its colour in a picture.
+2. **The handle.** Found by its colour, not by its name; where none is seen the driver says "BY RECKONING". Each draw: from, to, which, let go when; each miss: "THE MARK DID NOT READ "Now" …" and `the-handle-draw-N-missed.png`. Whether iOS puts the end inside the word or at its edge is not known.
+3. **The takes button's place in the snapshot** (a bar's button called Takes, over the keyboard). Not there: the run stops with every word that is on the screen.
+4. **Grey letters after `Dog`.** If iOS offers some, the clock runs out over marked text, "Now" comes and no block is asked for; and what the keyboard asks as the note is left can spoil a held pass. The page's text stands in the line that tells of "Now".
+5. **The line of words,** known by the Dismiss beside it, and the sheet by its Done's own name. Neither in two seconds: "no sheet stands …; NOR DOES A LINE OF WORDS; on the screen: …". The door has one silent return, so that can be the truth.
+
+**What a script needs:**
+- *Which:* one test at a time, `-only-testing:VariorumMobileUITests/MeasuringTypedUITests/testRow…`; a spare is the row's own test with `TEST_RUNNER_MEASURING_NOTE="1c · 4 spare"` (`"1c · 5 spare"`, `"1h spare"`), in a folder of its own. The notes made anew and "Start recording" pressed before, in the same turn.
+- *Files:* `driver.txt` always, `stopped.png` where a run stopped. Pictures: 1c · 2 `1-now` · 1c · 4 `1-now`, `2-again` · 1c · 5 `1-now` · 1h `1-the-selection` · 1e `1-the-button` · 1d `1-two-seconds-after-done` · S `1-after-takes` · with the word asked for, `3-do-the-spare` · a word that did not come, `now-did-not-come` or `again-did-not-come`. `1-now` and `2-again` are taken before the press after them, whether the word came or not.
+- *The driver's lines:* "a tap at …: … later" and what stands then · "key …: its tap began at …" and "the longest time between two taps" · "the mark reads "Now", seen … after the last key's tap began, at reading …" (in 1h "after the handle was let go", for "Again" "after the takes button was pressed") · "the takes button: pressed at …, … after the reading its place is from" ("the takes button, the second time") · "a sheet stands, seen … after the takes button", "Done: pressed at …; the sheet was gone, seen … after it" · "the button Change, at …: pressed at …; … later" · "the handle, draw …" · "NO KEYBOARD STANDS …" · "the first Back: pressed at …" · "opened again, the page reads …" · "five seconds after the reopening …; the same as at the reopening: …" · "the last Back: pressed at …" · "the note is left: the mark asks for the spare: yes" or "no".
+- *What stands* is one form everywhere: the page's text; the mark's word; the keyboard and its bar; then, where there is one, an open sheet, a line of words with its words, iOS's menu.
+- *A run counts only if* the driver ends in "done", and the record's first visit is armed as its note asks: 1c · 4, 1c · 5 and 1h probe 3, 1e probe 1, 1d probe 2, 1c · 2 and S none ("made for …, its switch is off" is a run without "Start recording"). Then: *1c:* the keys under 1.50 s apart in the held notes, since the writer is asked for that long after the last edit, and a "cue" line "Now" before the takes line. *1c · 4, 1c · 5, 1h:* a "verdict" line for visit 1 without "this pass does not count". *1c · 4:* the second takes line after "Again". *1c · 5:* visit 2 opens while the one of visit 1 stands ("the one of visit 1 stands as this note opens"). *1h:* the first key inside the hold. *1e:* the "probe" lines that the change is made and, in 1 and 2, that the caret is put back. *1d:* a "sheet" closing by Done, the "probe" line that the page took the keyboard, and "two seconds later". *S:* `tomorrow` in the line after the second space, and the takes line.
+- *The spare:* where the driver says yes, or the verdict says that the pass does not count.
+
+**Counted from the files:** the typed file has 16 tests, 7 that stood and 9 new, and all 16 names are in the built runner. No hosted test is new: `ours` stays at 210 tests in 35 suites.
+
+**The builds, first try each, no error and no warning in our files,** 2026-12-26, from `90565ead0`: `w10-1`, 02:43:13 to 02:43:37, "** TEST BUILD SUCCEEDED **", exit 0, 24 seconds, free 46 GB · `w10-2-typed`, 02:43:39 to 02:43:48, "** TEST BUILD SUCCEEDED **", exit 0, 9 seconds, free 46 GB. What stands is `TK2SpikeUITests`'; its app's code, as the record's header names it, begins `DAC8449A`.
+
+**Tried without a simulator:** the rule that finds words and lines in a picture, over two pictures of the first typed turn: each line and each word apart, the caret's colour told from the letters and from the grey ones. No picture of a handle was there to try.
+
+**Decided by this writer:**
+1. The four draws of 1h: one, and three further ones.
+2. Each keyboard that has just risen gets the cases' six seconds; one second after "Change", since a keyboard takes less than that to go down; two seconds for a sheet, which opens in the press itself; two seconds after S's Done, as in 1d.
+3. The word of 1d is `word`, typed at the edge of `first` where the tap leaves the caret.
+4. Without a keyboard 1e and 1d stop, two seconds later, so that the record is on the disk. S has its tap.
+5. In 1c · 4, a sheet standing since the first press is told and closed, and the button is not pressed through it.
+6. A picture asked for just before a press is taken before it and written after it.
+7. Read beside the list, in part: the mark, the button, the cues, the keyboard, the hold, the verdict; the bar, the takes sheet and the message line for their names; the first typed turn's driver, log, record and one picture.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7067,3 +7113,4 @@ Nine tests, each one note, each a launch of its own by the road the cases have, 
 - 2026-12-26 02:32 — session B3, the ninth writer: the header's format is 7, and the two tests that hold its first words expect it (R-B136): WRITTEN, not built, not run. Next: the typed tests of 1c and 1h.
 - 2026-12-26 02:42 — session B3, the ninth writer: the typed tests of 1c · 2, 1c · 4, 1c · 5 and 1h, with the parts the rows share, are WRITTEN: not built, not run. Next: the tests of 1e, 1d and S.
 - 2026-12-26 02:43 — session B3, the ninth writer: the typed tests of 1e · 1 to 1e · 3, 1d and S are WRITTEN, so all nine: not built, not run. Next: the two compiles, then this writer's record.
+- 2026-12-26 02:44 — session B3, the ninth writer: the header's format 7 (R-B136) and the nine typed rows are BUILT at the first try in both schemes, from `90565ead0`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the tenth writer.
