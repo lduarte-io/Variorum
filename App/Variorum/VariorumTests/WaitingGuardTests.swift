@@ -92,6 +92,16 @@ struct WaitingGuardTests {
             await shell.wait("no editor in a window that is not key") {
                 SplitShell.views(EditorTextView.self, in: hosting).filter { $0.window != nil }.isEmpty
             }
+            #if DEBUG
+            if mode == .blocks {
+                // The record keeps the row a workbench that has left wrote, and
+                // another writes only when its own row changes: what is read at the
+                // end has to be the word of the one born waiting.
+                let record = BlocksWorkbenchOracle.reader(session.debugProbeScope)
+                #expect(record.focusedBlockID == mine, "the premise: the workbench she used lit her row")
+                record.reset()
+            }
+            #endif
             registry.noteKey(key)
             await shell.wait("the editor in B again") { shell.editor(in: 1) != nil }
             await shell.rest(1.6)
