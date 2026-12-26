@@ -305,6 +305,7 @@ Each by the session's own estimate unless it says otherwise (an orchestrator's o
 - The eleventh orchestrator, by its session log's own figure: 171,136 at its takeover (07:53 on 2026-12-26), read in; no summary.
 - Round 1's reviewer: 301,016 by the harness's figure at its report (08:03 on 2026-12-26).
 - The eleventh orchestrator: 327,243 with round 1 ruled on (08:08); 356,101 as the mends' report came; SUMMARISED ONCE, by 08:33, before it had ruled on the mends; its kickoff, this file's two sections, the record from D-116 on and `notes/TEXTKIT2_NOTES.md` were read again from the files before anything was ruled or asked. The mends' builder: 228,119 with the pins, 251,842 at READY, by the harness's figure; summarised twice by its own account.
+- The eleventh orchestrator at round 1's close, 09:08: 322,046, one summary. The mends' builder at its close, after the hosted and the typed turn: 322,169 by the harness's figure, summarised three times by its own account; its largest context about 366,000.
 
 ## Paste-ready kickoff for a successor
 

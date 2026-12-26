@@ -8073,6 +8073,15 @@ Three typed rows on `b-phone-measure`, once each, in one turn, on the app librar
 - **It reads first, whole:** `notes/CastleRules.md`, since the app is launched; D-55's terms; D-112 to D-114.
 - **Its READY says also:** each launch command whole with its environment, the bundle identifier, what the app opens and writes, and the lines of code by which it signs in nowhere and reaches no server.
 
+### D-120 — the typed turn of round 1's mends READ; round 1 is closed; round 2, its bounds (the orchestrator, 2026-12-26 09:08, at `0b9f4a19b`)
+
+**Read by the orchestrator from the three recordings themselves:** the questions, the changes and the closing lines; the scan over the whole turn, 0; the device shut down, the stage given back at 09:06:39. The app library was `4ec64bad…` throughout.
+
+- **R-B210 — finding 1's mend is SHOWN under a software keyboard,** once each: x over grey letters (question 7: the letters out, "question 7 still stands", then the x "asked by question 7"); Backspace over them (the `r`, "reaches 1 character beyond"); the held key's pairs of words ("part of", and "1 character beyond" with the space before them). 73 changes in the three records, none a plain NOT ASKED FOR. Four wordings came up in no typed run and stand on hosted tests and the table: marked text taken out with no question standing, "about another change", more than one character beyond, and the plain one.
+- **R-B211 — two comments that the mends left behind are to be put right with the app's next change,** and make no app library of their own: `MeasuringRecorder.swift`, over `expected(after:)`, and `MeasuringFrame.swift`, over `init?(leftIn:at:)`. Both say "nobody asked about" where the code means every change that is not timed from its question. If no later round changes the app, they are changed after the last one, and `Tools/comment-only` is asked whether the code is the same.
+- **Round 1 is CLOSED:** seven findings, seven confirmed, seven mended (R-B199 to R-B204), with R-B205 and R-B207 beside them. It found a new MAJOR, so there is a round 2.
+- **Round 2 reads the mends of round 1:** `git diff 69390ef37 0b9f4a19b`, 14 files, of which `App/` is 12 (731 lines added, 63 removed); the whole diff before it, `git diff 6408d89d6 0b9f4a19b`, as it needs. The ends stay fixed for the round. One fresh cold reviewer, `notes/REVIEW_PROMPT.md` word for word, told what round 1's was and, beside it, where the findings and their dispositions stand: D-115 to D-120.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8308,3 +8317,4 @@ Three typed rows on `b-phone-measure`, once each, in one turn, on the app librar
 - 2026-12-26 08:16 — D-117: the pins are read and accepted; the marked text put in gets words of its own (R-B205); the builder's questions are answered (R-B206). Next: the first build, then the mends.
 - 2026-12-26 08:34 — D-118: the mends are read and accepted (R-B208); built, not run. Next: the hosted turn, the pins from the old product first.
 - 2026-12-26 08:48 — D-119: the hosted turn of the mends is read: 7 pins red on the old code, all green on the new, 221 + 3 + 63 passed (R-B209). Next: a short typed turn on the new library, then round 2.
+- 2026-12-26 09:08 — D-120: the typed turn is read, three rows reached and as the rules have them (R-B210); round 1 is closed. Round 2 is started on its mends, `69390ef37..0b9f4a19b`.
