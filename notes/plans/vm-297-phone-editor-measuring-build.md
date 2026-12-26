@@ -6173,6 +6173,17 @@ All in the light look, on a simulated iPhone 17 Pro (`iPhone18,1`), a screen of 
 - **For session B3, beside R-B57 and R-B69:** the first typing on this new device goes Record OFF first and then ON (R-B54); line 283 of `b2b-launch.zsh` is corrected before the script is used again (R-B89); quiet savepoints at a first leaving are the app's own rule and not typing.
 - **Session B2b is CLOSED: BUILT, TESTED and LAUNCHED on a simulator; not walked.** Nothing of it is alive: no builder, build, claim or simulator.
 
+### D-77 — the sitting's owner on the words; the seat goes on to session B3 (the orchestrator, 2026-12-25 23:51, at `e7f139a46`)
+
+- **R-B91 is answered** by the sitting's owner, who has looked at all seven pictures. Session B3 makes these three, in the first piece that opens the screen's file:
+  1. "Stay in the app until this says Ready." stands on a line of its own under the progress, from before the press until "Ready. 29 notes." takes its place.
+  2. Under "Export the recording", only while what it would hand over is all from before a Reset: "This is from before the Reset." It goes when a new recording begins, though the export still carries the kept one.
+  3. "Aid 2: keyboard back after Takes", so that it stands on one line.
+- **"There is no recording yet." beside "Ready." in `three-ready` is no fault of the screen's:** the launch's act calls the sitting and not the screen. By a press the row is asked afresh, made or refused, and shows a size (`aMakingLeavesARecordingToHandOver`, TESTED in a host; not seen in a launched app).
+- **R-B90, as the sitting's owner weighs it:** a hosted test of the road from the words card's end to a library that works comes before a reading. If only the reading is possible, the one-page plan of the sitting says so in plain words.
+- Her card says where the takes button is: the middle one of the three round buttons above the keyboard. If session B3 changes that row or puts the replace button there, a picture of it goes to the sitting's owner.
+- **This orchestrator goes on with session B3:** its brief and its cut, its writers one at a time, its closer and its turns.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6328,3 +6339,4 @@ All in the light look, on a simulated iPhone 17 Pro (`iPhone18,1`), a screen of 
 - 2026-12-25 23:44 — session B2b is LAUNCHED on a simulator (D-75): the scan's number is 0; steps one to seven done; step eight halted at a check of the script's that was wrong, its facts read from the device's files and met. The pictures and the copied record are not read yet. Not walked: no finger has pressed anything.
 - 2026-12-25 23:47 — session B2b's launch closer: the turn read and written down. LAUNCHED on a simulator: the making, the relaunch, the start of recording with two notes opened and left, one absence, Settings, the export, the Reset; the scan's number 0, the seven pictures and the record file read after it. Not shown, first of all: a finger on the screen, the way through the words card, typing, the share sheet, the rows at a return. Nothing is mended. The device is shut down.
 - 2026-12-25 23:49 — session B2b is CLOSED (D-76): built, tested and launched on a simulator; not walked. Step eight halted by its script and its facts were read afterwards. Next: session B3, the first that types, with R-B54, R-B57, R-B69, R-B89 and R-B90 in its brief.
+- 2026-12-25 23:51 — R-B91 answered, three small changes of words for session B3 (D-77). Session B3's brief is being prepared; nothing is alive.
