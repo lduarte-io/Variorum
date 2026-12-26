@@ -7815,6 +7815,14 @@ Together the two changes take the question's range and the one space before it.
 - **Decided here, since the pieces left it open:** the letters are handed on in `later` too, so that `commands` shows them; an empty `MEASURING_LETTERS_FIRST` counts as not set; `again later` goes once, and only straight after a making of fresh notes; `again fresh` may go twice, for a first making that was red; there is no `past`; `later` is RED where the reader cannot follow the recording to its end.
 - **Least sure of:** whether the held key changes from letters to words by their number, as R-B190 reckons, or by the time held; and whether iOS sets grey letters behind `so`, which the first Backspace might meet. The "before the hold" line and the reader's count of the single letters will tell both.
 
+### D-113 — the nineteenth writer's test and script READ WHOLE and accepted as written (the orchestrator, 2026-12-26 07:36, at `71f72bc22`)
+
+**Read:** the driver's diff whole; `b4-later.zsh` whole (459 lines, sha256 `6d8af925…`, evidence folder, not in git) against `b4-long.zsh`, function by function; the writer's record. `commands` and `products` run once more by the orchestrator, neither of which starts anything. Written and built; nothing of it has run. **No fault found.**
+
+- **R-B192 — accepted.** The older test's steps are moved into `holdUntilTheLastParagraphIsGone` and not altered, by reading; no run has shown it since. The checks of the claim, the device, the product, the library, the headers and the words are `b4-long.zsh`'s own. The reader was tried again by the orchestrator: over the first hold's recording it tells questions 22 to 34 as R-B185 has them and NOT REACHED; over a made-up one it tells `Third three` and `Second two` as reached, and the note's first word not. The writer's seven decisions stand.
+- **R-B193 — the one repeat** is `again fresh` and then `again later '<letters>'`, at the orchestrator's word, the letters chosen from the first try's own count of single letters, so that an even number of words is left in the third paragraph. After it the row is closed, reached or not.
+- **R-B194 — what one run can and cannot say.** Reached, it shows what iOS did in that one hold with a pair of words at a paragraph's first letter, and what the editor made of it. It does not show that iOS always does so, nor what a phone does. Whether the held key turns from letters to words by their number or by the time is not known, and R-B190's reckoning rests on the number.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8041,3 +8049,4 @@ Together the two changes take the question's range and the one space before it.
 - 2026-12-26 07:24 — D-111: the turn over the long note is read and accepted; all rows have reached their case; R-B50 is answered; two typed letters are lost in the long note by the app's own fence (R-B181 to R-B188). SESSION B4 IS CLOSED. Next: the review ladder over the whole diff.
 - 2026-12-26 07:27 — D-112: one short row more, the held Backspace begun three letters later, so that a pair of words begins at a paragraph's first letter (R-B189 to R-B191). Next: the nineteenth writer, with its turn.
 - 2026-12-26 07:34 — session B4, the nineteenth writer: the held Backspace from three letters later is WRITTEN and BUILT (`w19-1-typed`, the first try, the app library unchanged), and `b4-later.zsh` is written and tried without a device; nothing has run. Its record stands above the ledger. Next: the orchestrator's reading, then the turn.
+- 2026-12-26 07:36 — D-113: the nineteenth writer's test and script read whole and accepted (R-B192 to R-B194). Next: its turn.
