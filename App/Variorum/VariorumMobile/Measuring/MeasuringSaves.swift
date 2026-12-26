@@ -76,19 +76,29 @@ nonisolated struct MeasuringTold: Equatable, Sendable {
 nonisolated enum MeasuringSaveReason: Equatable, Sendable {
     case pause
     case leaving
+    case putAway
+    /// Both stand, and the coordinator does not say which of the two asked.
+    case leavingWhilePutAway
     case door
 
     /// `batch`: which of its coordinator's batches the save is in. `pause`: the batch the pause last asked for, nil when
     /// it never ran out. A batch the pause asked for is the pause's, whatever else was then under way.
-    static func of(batch: Int, pause: Int?, isLeaving: Bool) -> MeasuringSaveReason {
+    static func of(batch: Int, pause: Int?, isLeaving: Bool, isAway: Bool) -> MeasuringSaveReason {
         if batch == pause { return .pause }
-        return isLeaving ? .leaving : .door
+        switch (isLeaving, isAway) {
+        case (true, true): return .leavingWhilePutAway
+        case (true, false): return .leaving
+        case (false, true): return .putAway
+        case (false, false): return .door
+        }
     }
 
     var words: String {
         switch self {
         case .pause: "the pause"
         case .leaving: "the note is being left"
+        case .putAway: "the app is put away"
+        case .leavingWhilePutAway: "the note is being left and the app is put away"
         case .door: "a door or another caller"
         }
     }

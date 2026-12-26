@@ -80,6 +80,9 @@ final class MeasuringRecord {
     /// What a text view tells of its input language: a value here, so that a test can say when it is told.
     let inputLanguage: @MainActor (UITextView) -> String?
     private let defaults: UserDefaults
+    /// Where the scene's notices are heard: the app's own center, or a test's.
+    private let notices: NotificationCenter
+    private var awayEar: MeasuringAwayEar?
     private var visits = 0
     private var headerIsWritten = false
     private var background: (any NSObjectProtocol)?
@@ -99,7 +102,8 @@ final class MeasuringRecord {
     init(
         defaults: UserDefaults, file: MeasuringRecordFile, hearing: Hearing = Hearing(),
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
-        inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:)
+        inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
+        notices: NotificationCenter = .default
     ) {
         self.defaults = defaults
         self.file = file
@@ -108,6 +112,7 @@ final class MeasuringRecord {
         writer = MeasuringWriter(clock: clock)
         self.calendar = calendar
         self.inputLanguage = inputLanguage
+        self.notices = notices
     }
 
     /// The language of the input mode iOS gives the view; nil when it gives none.
@@ -162,6 +167,9 @@ final class MeasuringRecord {
             return nil
         }
         writeHeader()
+        if awayEar == nil {
+            awayEar = MeasuringAwayEar(on: notices) { [weak self] move, scene in self?.appMoved(move, scene) }
+        }
         visits += 1
         let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
         open.removeAll { $0.recorder == nil }
@@ -200,8 +208,41 @@ final class MeasuringRecord {
         left.remove(at: at).rows.read(.left)
     }
 
+    // MARK: The app put away
+
     /// Whether the app is put away, from iOS's word that it is to its word that it is coming back.
     private(set) var isAway = false
+
+    /// Readers with a reading that waits for the app's return, their visits ended or not.
+    private var owing: [MeasuringRowsReader] = []
+
+    func owes(_ rows: MeasuringRowsReader) {
+        if !owing.contains(where: { $0 === rows }) { owing.append(rows) }
+    }
+
+    func writeIfAway() { if isAway { file.flush(waiting: true) } }
+
+    /// A notice of the scene's; `scene` is nil where the notice is the whole app's.
+    private func appMoved(_ move: MeasuringAppMove, _ scene: UIScene?) {
+        let visits = open.compactMap(\.recorder)
+        let concerned = visits.filter { visit in scene.map { visit.isShown(in: $0) } ?? true }
+        // With no note open there is no page to ask whose scene it is, and the phone has one.
+        guard visits.isEmpty || !concerned.isEmpty else { return }
+        for visit in concerned { visit.appMoved(move) }
+        switch move {
+        case .putAway:
+            isAway = true
+            writer.holdOrders()
+        case .comingBack:
+            isAway = false
+            writer.releaseOrders()
+            let due = owing
+            owing = []
+            for rows in due { rows.appCameBack() }
+        case .leavingTheScreen, .back, .filesGoOutOfReach: break
+        }
+        if !concerned.isEmpty { file.flush(waiting: isAway) }
+    }
 
     // MARK: Each save
 
@@ -233,7 +274,7 @@ final class MeasuringRecord {
         let number = saves
         let reason = MeasuringSaveReason.of(
             batch: coordinator.flushCount, pause: visits.compactMap(\.pauseBatch).max(),
-            isLeaving: visits.contains { $0.isBeingLeft })
+            isLeaving: visits.contains { $0.isBeingLeft }, isAway: isAway)
         for visit in visits {
             visit.saveAsked(number, take: take, entry, reason: reason, sharedBy: visits.map(\.number))
         }

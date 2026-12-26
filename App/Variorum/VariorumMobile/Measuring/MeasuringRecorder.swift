@@ -749,11 +749,7 @@ final class MeasuringRecorder {
     func readTheRows(of database: AppDatabase) {
         guard let model else { return }
         let rows = MeasuringRowsReader(
-            visit: summary.number, note: model.postID, database: database, clock: record.clock,
-            isAway: { [weak record] in record?.isAway ?? false },
-            tell: { [file = record.file, opened] event, at in
-                file.append(MeasuringRecordEntry(at: at - opened, event: event))
-            })
+            visit: summary.number, opened: opened, note: model.postID, database: database, record: record)
         self.rows = rows
         let coordinator = model.autosave
         settled = (coordinator, coordinator.observe(onSettled: { [weak self] in self?.savesSettled() }))
@@ -761,10 +757,22 @@ final class MeasuringRecorder {
     }
 
     private func savesSettled() {
+        // The app's own time ends soon after its last save: what the save has written here goes to the disk now.
+        defer { record.writeIfAway() }
         guard hasLanded, let settled else { return }
         hasLanded = false
         rows?.read(.saved(unsaved: settled.coordinator.pending.count))
     }
+
+    // MARK: The app put away
+
+    /// Whether this note's page stands in that scene. A page in no window has none of its own and takes any.
+    func isShown(in scene: UIScene) -> Bool {
+        guard let its = textView?.window?.windowScene else { return true }
+        return its === scene
+    }
+
+    func appMoved(_ move: MeasuringAppMove) { append(.away(move)) }
 
     // MARK: 12 — the first correct frame
 
@@ -856,7 +864,7 @@ final class MeasuringRecorder {
         summary.fenceChecked = MeasuringFence.launchCheckPassed
         append(.visitEnded(summary))
         record.ended(self)
-        record.file.flush(waiting: false)
+        record.file.flush(waiting: record.isAway)
     }
 }
 

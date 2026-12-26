@@ -295,11 +295,13 @@ nonisolated extension MeasuringRowsReading.Gone {
 final class MeasuringRowsReader {
     private let visit: Int
     private let note: String
+    /// When the visit opened: its lines are timed from there, the one after its end too.
+    private let opened: UInt64
     private let database: AppDatabase
     private let clock: @Sendable () -> UInt64
-    private let tell: @MainActor (_ event: MeasuringEvent, _ at: UInt64) -> Void
-    /// Whether the app is put away: then nothing is begun.
-    private let isAway: @MainActor () -> Bool
+    /// It says whether the app is away, and keeps a reader that waits for the return.
+    private weak var record: MeasuringRecord?
+    private let file: MeasuringRecordFile
 
     private var before = MeasuringRowsReading.Before()
     private var touched: [String] = []
@@ -309,16 +311,21 @@ final class MeasuringRowsReader {
     /// The main thread's part of the readings.
     private(set) var spent: UInt64 = 0
 
-    init(
-        visit: Int, note: String, database: AppDatabase, clock: @escaping @Sendable () -> UInt64,
-        isAway: @escaping @MainActor () -> Bool, tell: @escaping @MainActor (_ event: MeasuringEvent, _ at: UInt64) -> Void
-    ) {
+    init(visit: Int, opened: UInt64, note: String, database: AppDatabase, record: MeasuringRecord) {
         self.visit = visit
+        self.opened = opened
         self.note = note
         self.database = database
-        self.clock = clock
-        self.isAway = isAway
-        self.tell = tell
+        self.record = record
+        clock = record.clock
+        file = record.file
+    }
+
+    private var isAway: Bool { record?.isAway ?? false }
+
+    private func tell(_ event: MeasuringEvent, _ at: UInt64) {
+        file.append(MeasuringRecordEntry(at: at - opened, event: event))
+        record?.writeIfAway()
     }
 
     /// Blocks the visit saves, makes, or hands to an act.
@@ -340,7 +347,7 @@ final class MeasuringRowsReader {
     private func ask(_ moment: MeasuringRowsMoment, standsFor: Int) {
         let asked = clock()
         defer { spent += clock() - asked }
-        guard !isAway() else { return wait(moment) }
+        guard !isAway else { return wait(moment) }
         underWay = Task.detached(priority: .utility) { [previous = underWay, database, note, clock] in
             await previous?.value
             guard let begun = await self.begins(moment) else { return }
@@ -356,7 +363,7 @@ final class MeasuringRowsReader {
 
     /// The reading's turn has come; nil where the app was put away while it waited for the one before it.
     private func begins(_ moment: MeasuringRowsMoment) -> (touched: [String], before: MeasuringRowsReading.Before)? {
-        guard !isAway() else {
+        guard !isAway else {
             wait(moment)
             return nil
         }
@@ -376,10 +383,9 @@ final class MeasuringRowsReader {
 
     private func wait(_ moment: MeasuringRowsMoment) {
         waiting.append(moment)
+        record?.owes(self)
         tell(.rowsWait(visit: visit, moment), clock())
     }
-
-    var isWaiting: Bool { !waiting.isEmpty }
 
     /// TESTS ONLY: every reading asked for so far is written.
     func allAnswered() async { await underWay?.value }

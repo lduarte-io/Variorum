@@ -47,6 +47,8 @@ nonisolated enum MeasuringEvent: Sendable {
     case saved(MeasuringSaveEnded)
     /// The trace on the library's one writer connection, as this visit finds it.
     case writer(MeasuringWriter.Standing)
+    /// The app is leaving the screen, put away, coming back or back.
+    case away(MeasuringAppMove)
     /// The note's rows, read fresh from the library.
     case rows(MeasuringRowsRead)
     /// A reading of the rows that fell due while the app was away.
@@ -236,6 +238,7 @@ nonisolated enum MeasuringWords {
         case .save(let one): return [timed(entry, "save \(one.number)", one.words)]
         case .saved(let one): return [timed(entry, "saved \(one.number)", one.words)]
         case .writer(let standing): return [timed(entry, "writer", told(standing))]
+        case .away(let move): return [timed(entry, "away", move.words)]
         case .rows(let one):
             let lines = one.lines
             return [timed(entry, "rows", lines[0])] + lines.dropFirst()
