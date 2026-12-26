@@ -339,7 +339,7 @@ struct MeasuringRecorderTests {
             written, after: "(27,0) \"x\"",
             are: ["(27,0) \"\" -> \"row\"", "(27,3) \"row\" -> \"\"", "(27,0) \"\" -> \"x\""])
         #expect(try lines(written, named: "asked").first?[2] == "marked (27,3)")
-        #expect(changes[0].contains("NOT ASKED FOR"))
+        #expect(changes[0].contains("NOT ASKED FOR: marked text put in"))
         #expect(changes[1].contains("NOT ASKED FOR: the marked text taken out, question 1 still stands"))
         #expect(changes[2].contains("asked by question 1"))
         #expect(changes[2].last?.contains(" from the first call, ") == true, "from the question it would stand before change 2")
@@ -392,7 +392,28 @@ struct MeasuringRecorderTests {
         #expect(changes[2].contains("reaches 1 character beyond what question 1 asked"))
     }
 
-    /// THE CONTROL of the four above: the first question of the two words, and a deletion that lies elsewhere.
+    /// Grey letters come behind a key as a change of their own, which no question named: the marked range says what they
+    /// are. The same letters put in without a mark are explained by nothing.
+    @Test func markedTextPutInIsToldAsWhatItIs() async throws {
+        for isMarked in [true, false] {
+            let written = try await visit(blocks: ["Alpha first paragraph tomo", "- Bravo second item"]) { textView, _, _ in
+                textView.selectedRange = NSRange(location: 26, length: 0)
+                #expect(measuringKey(textView, "r"))
+                if isMarked {
+                    textView.setMarkedText("row", selectedRange: NSRange(location: 0, length: 0))
+                } else {
+                    systemPathEdit(textView.textStorage, range: NSRange(location: 27, length: 0), replacement: "row")
+                }
+            }
+            let changes = try passes(
+                written, after: "(26,0) \"r\"", are: ["(26,0) \"\" -> \"r\"", "(27,0) \"\" -> \"row\""])
+            #expect(changes[0].contains("asked by question 1"))
+            #expect(changes[1].contains("marked \(isMarked ? "(27,3)" : "none")"), "the mark at the two reports")
+            #expect(changes[1].contains(isMarked ? "NOT ASKED FOR: marked text put in" : "NOT ASKED FOR"))
+        }
+    }
+
+    /// THE CONTROL: the question of the two words, and a deletion that lies elsewhere.
     @Test func aDeletionElsewhereIsAboutAnotherChange() async throws {
         let written = try await visit(blocks: ["First one cabin grove", "Second two", "Third three"]) { textView, _, _ in
             textView.selectedRange = NSRange(location: 33, length: 0)
