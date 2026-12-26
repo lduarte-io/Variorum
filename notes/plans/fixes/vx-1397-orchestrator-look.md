@@ -750,7 +750,7 @@ Walked 17:53 to 18:21 from `clean-5` on a library of its own, by a fresh walker 
 
 **F3 also stands open against it:** after the window changes size, each pane's words move once, 16 to 32 pt, when that pane is next made active, and in four of six cases the page was drawn out of step with the app's own numbers until then. That is a movement at a change of pane, inside "hold still", and not traced. **F4** (a woken pane's selection stays grey after a press on its bar, until she types) is the batch's too, and small.
 
-**F2 is not this batch's, by reading:** the name's field opens without the keyboard. It happens with one pane alone; this branch changed only the ink in that code, and the line that asks for the keyboard is `main`'s. Not walked on a build of `main`. A ticket of its own.
+**F2 is not this batch's, by reading:** the name's field opens without the keyboard. It happens with one pane alone; this branch changed only the ink in that code, and the line that asks for the keyboard is `main`'s. Not walked on a build of `main`. A ticket of its own: VX-1489.
 
 **The ruling.** U1b is not accepted, and by the bound no further implementer turn starts in this wave. Its tests stay accepted (section 37): they hold what they ask, and none of them asked this. The flip stays on in the branch as it stands, unaccepted; nothing is reverted; nothing of it is called done.
 
