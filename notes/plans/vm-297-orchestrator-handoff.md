@@ -1,6 +1,6 @@
 # VM-297 — the orchestrator's handoff (kept current by whoever holds the seat)
 
-First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35; kept by the fourth from 2026-12-25 12:51 and brought level by it for a fifth at 2026-12-25 14:13; kept by the fifth from 2026-12-25 14:34 and brought level by it for a sixth at 2026-12-25 16:00; kept by the sixth from 2026-12-25 16:40 and brought level by it for a seventh at 2026-12-25 19:30; kept by the seventh from 2026-12-25 19:45; kept by the eighth from 2026-12-25 20:47 and brought level by it for a ninth at 2026-12-25 21:31. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
+First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35; kept by the fourth from 2026-12-25 12:51 and brought level by it for a fifth at 2026-12-25 14:13; kept by the fifth from 2026-12-25 14:34 and brought level by it for a sixth at 2026-12-25 16:00; kept by the sixth from 2026-12-25 16:40 and brought level by it for a seventh at 2026-12-25 19:30; kept by the seventh from 2026-12-25 19:45; kept by the eighth from 2026-12-25 20:47 and brought level by it for a ninth at 2026-12-25 21:31; kept by the ninth from 2026-12-25 21:38. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
 
 ## The role, as it stands
 
@@ -30,7 +30,7 @@ Written 2026-12-25 20:40 by the seventh orchestrator. The piece: start the close
 
 ## For the lead who takes session B2b through its writers, its closer and its two turns
 
-Written 2026-12-25 21:20 by the eighth orchestrator. The brief is final: the record's D-62. The piece: start each writer from it, one at a time; read its diff whole and rule before the next; then the closer, its builds, the hosted turn and the launch. **It stands here: the first writer is CLOSED and nothing of it is ruled on. Begin with D-63: read `git diff e8701575a 44d11b4c4 -- App/` whole, rule on the export's fault and the six questions, then start the second writer.** **This list is the whole reading for it,** the numbers being the record's own (writers and the closer write below D-62, so they hold).
+Written 2026-12-25 21:20 by the eighth orchestrator. The brief is final: the record's D-62. The piece: start each writer from it, one at a time; read its diff whole and rule before the next; then the closer, its builds, the hosted turn and the launch. **It stands here (2026-12-25 21:41): the first writer's work is read whole and ruled on (D-64). The export's mend (R-B61, its brief in D-64) is a small builder's of its own and comes first; when its diff is read, the second writer starts, and R-B63 goes into its start message.** **This list is the whole reading for it,** the numbers being the record's own (writers and the closer write below D-62, so they hold).
 
 1. **The record:** 7–13 · 15–28 · 137–153 · 275–289 · 4665–4671 (D-55) · 5108–5172 (what session B2b must know, what is not shown, D-61) · **D-62, whole (from 5174), and below it "Session B2b, the first writer's record" and D-63** · the records after them, as they come. For the launch: 1770–1779 (D-15) · 1816–1840 (D-19) · 2221–2227 (D-27) · 3068 (R-B10) · 3561–3578 (D-40, D-41). For a red: 2751–2761 (D-34).
 2. **The code:** to judge the first writer, `Measuring/MeasuringRecord.swift`, `MeasuringSitting.swift`, `MeasuringSentences.swift`, `MeasuringMark.swift`; the second, `MeasuringSittings.swift` and the Diagnostics group of `MobileSettingsView.swift`; the third, `MeasuringRehearsal.swift`, `MeasuringStart.swift` and the shell's `push`, `pop` and `settingsSheet`. Then each diff, whole.
@@ -62,7 +62,7 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 21:20)
 
-- Sessions B1a to B1f and **session B2a are CLOSED** and none of their builders is started again. B2a (the mend of the instrument, the sitting's 29 notes, their table, the making, the start of recording, Reset) is built and shown in one hosted turn on a simulator (D-61); it was never launched as an app. **Session B2b** (the Measuring screen, the first launch) is briefed and cut (D-62: three writers, then a closer); its first writer is closed at its report (D-63), and the second has not been started. No reviewer has been started.
+- Sessions B1a to B1f and **session B2a are CLOSED** and none of their builders is started again. B2a (the mend of the instrument, the sitting's 29 notes, their table, the making, the start of recording, Reset) is built and shown in one hosted turn on a simulator (D-61); it was never launched as an app. **Session B2b** (the Measuring screen, the first launch) is briefed and cut (D-62: three writers, then a closer); its first writer is closed and ruled on (D-63, D-64), the export's mend goes to a small builder of its own before the second writer, and the second has not been started. No reviewer has been started.
 - No stage claim of this effort is held; nothing of it builds, tests or runs; `b-phone-measure` is shut down. **The product in the build folder is the code's own** (session B2a's green one; "The product", below).
 
 ## State at the cutover, to verify and not to trust
@@ -211,6 +211,7 @@ Each by the session's own estimate unless it says otherwise (an orchestrator's o
 - The eighth orchestrator with session B2b's brief final, 21:20: about 265,000 by the harness's figure since its second summary. Two summaries in the seat: the first at 21:12, after D-61 was written; the second between the brief's draft (21:18) and its final form, while the last of the specs was read. The kickoff and this file's sections were read again after each, and D-62 was held against them before it was called final.
 - Session B2b's first writer at its report, by the harness's own figure: 296,459; not summarised; its own estimate about 200,000. It took four small pieces with a page of reading, and two messages with changed words while it wrote.
 - The eighth orchestrator at its hand-over, 21:31: 296441, two summaries in the seat.
+- The ninth orchestrator, by its session log's own figure: 165,881 at its takeover (21:37), before the record was read; 275,186 after its read-in, the first writer's diff and the ruling on it (21:41). No summary.
 
 ## Paste-ready kickoff for a successor
 
