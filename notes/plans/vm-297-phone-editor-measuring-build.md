@@ -6259,6 +6259,18 @@ Read for it: 6.2 to 6.6, P3 to P5, P11, D-5, D-7, D-11, D-12, D-21, D-22, D-25 t
 - **The typed turns,** two claims of their own. *The first:* R-B99's order, then nothing more; the case's result goes to the orchestrator the same hour. *The second:* 11 (e) and (b) to (f). Pictures of the row with the button and of "Now", "Again" and "Do the spare" for the sitting's owner. Nothing timed; R-B49 and R-B50 are session B4's.
 - **What closes the session,** read from the record files by the orchestrator: one held visit that says "behind the hold: yes" and one at rest with the same cue; the three changes; the keyboard back in 1d and today's answer in S; S with every switch on and no probe acting.
 
+### Session B3, the first writer's record
+
+Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:00.
+
+**Piece 1, the header and the armed line (R-B93, R-B98).**
+- *The numbers:* `format` 6, `instrument` 5, and the two tests that pin them (`MeasuringRecorderTests`, `MeasuringEditorActsTests`).
+- *The header* names the three switches: "Record on · the probes' switches: probe 1 on, probe 2 off, probe 3 off", in a launch's and in an export's.
+- *One header is owed* where the value a switch reads has changed (`MeasuringRecord.turn`), and one for the four together: `turnAll` turns Record last, because over a note that stands open Record writes the header at once.
+- *The visit's answer* is `MeasuringArming` (armed; made for it, its switch off; made for none), asked of the record once as the visit begins and kept as `MeasuringRecorder.arming`. The later writers ask that and no switch. The first line says "armed: probe 3", "made for probe 3, its switch is off", or "armed: no probe" as before.
+- *Tests:* `theProbesSwitchesOweOneHeaderAndItNamesThem`, `turnedOnOverAnOpenNoteTheHeaderHasAllFourOn`, `theFirstLineSaysWhetherTheNotesProbeIsArmed`.
+- *One test of today's turns red and is left:* `MeasuringTableTests.aRelaunchRecordsTheNotesOfTheTable` expects a line that begins "== visit 1 · row 1c · 4 spare · marker ochre · armed: probe 3 · opened ". Its probe's switch is off, so the line now says "made for probe 3, its switch is off".
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6416,3 +6428,4 @@ Read for it: 6.2 to 6.6, P3 to P5, P11, D-5, D-7, D-11, D-12, D-21, D-22, D-25 t
 - 2026-12-25 23:49 — session B2b is CLOSED (D-76): built, tested and launched on a simulator; not walked. Step eight halted by its script and its facts were read afterwards. Next: session B3, the first that types, with R-B54, R-B57, R-B69, R-B89 and R-B90 in its brief.
 - 2026-12-25 23:51 — R-B91 answered, three small changes of words for session B3 (D-77). Session B3's brief is being prepared; nothing is alive.
 - 2026-12-25 23:54 — session B3's brief is final but for the order of its first typing turn (D-78, R-B99): five writers, then a closer. The first writer starts next.
+- 2026-12-26 00:00 — session B3, piece 1 (the header and the armed line) is WRITTEN: not built, not run. `format` 6, `instrument` 5. One test of today's is expected to turn red and is named in the first writer's record. Next: piece 2, the takes sheet's closing and the keyboard.

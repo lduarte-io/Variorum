@@ -16,8 +16,8 @@ import UIKit
 @MainActor
 enum MeasuringHeader {
     /// The shape of the file, and what the build can read; each goes up by one when it changes.
-    static let format = 5
-    static let instrument = 4
+    static let format = 6
+    static let instrument = 5
 
     /// What recording itself costs: every time in the file was taken with it in.
     static let cost = "recording adds about 0.6 to 0.8 ms to a key on the 100,000-word note (6.4 to 7.5 ms without it), and "
@@ -58,7 +58,9 @@ enum MeasuringHeader {
             model(), "iOS \(ProcessInfo.processInfo.operatingSystemVersionString)",
             "language \(Locale.preferredLanguages.first ?? "?")",
             "keyboards turned on: \(keyboards.isEmpty ? "not told" : keyboards.joined(separator: ", "))"))
-        lines.append(line("Record \(record.isOn ? "on" : "off")", "probes: none in this build"))
+        let switches = MeasuringProbe.allCases.map { "\($0.rawValue) \(record.switchIsOn($0) ? "on" : "off")" }
+        lines.append(line(
+            "Record \(record.isOn ? "on" : "off")", "the probes' switches: \(switches.joined(separator: ", "))"))
         lines.append(line(
             trial.hears
                 ? "the listener can be put on (tried on a text stack of the build's own)"

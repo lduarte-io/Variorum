@@ -61,6 +61,7 @@ nonisolated enum MeasuringEvent: Sendable {
 nonisolated struct MeasuringVisitOpened: Sendable {
     let number: Int
     let note: MeasuringSeededNote
+    let arming: MeasuringArming
     let opened: Date
     /// nil when the storage took the listener; else why the visit records the page's true difference alone.
     let notListening: String?
@@ -434,7 +435,7 @@ nonisolated enum MeasuringWords {
 
     private static func opened(_ one: MeasuringVisitOpened) -> [String] {
         var title = "== visit \(one.number) · row \(one.note.row) · marker \(one.note.marker)"
-        title += " · armed: \(one.note.probe ?? "no probe") · opened \(moment(one.opened)) =="
+        title += " · \(one.arming.words) · opened \(moment(one.opened)) =="
         let listening = one.notListening.map { "NOT LISTENING, so the page's true difference alone is recorded: \($0)" }
         let cells = [
             listening ?? "listening on the view's own storage",

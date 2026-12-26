@@ -39,6 +39,9 @@ final class MeasuringRecorder {
     /// The class the storage took; nil when it took none, and the page's true difference is all there is.
     private let listeningClass: AnyClass?
     var isListening: Bool { listeningClass != nil }
+    /// Whether the note's probe is armed for this visit, as it was when the visit began: a switch turned later is the next
+    /// visit's.
+    let arming: MeasuringArming
 
     private var summary = MeasuringVisitEnded()
     private var hasEnded = false
@@ -54,6 +57,7 @@ final class MeasuringRecorder {
         storage = textView.textStorage
         clock = record.clock
         opened = record.clock()
+        arming = record.arming(of: note)
         ear = MeasuringEar(
             page: storage.mutableString, namesAttributes: !record.hearing.marks, now: record.clock)
         let listens = MeasuringListening.listen(on: storage, ear, attributes: record.hearing.attributeWrites)
@@ -64,7 +68,7 @@ final class MeasuringRecorder {
         let language = record.inputLanguage(textView)
         languageIsOwed = language == nil
         append(.visitOpened(MeasuringVisitOpened(
-            number: visit, note: note, opened: record.calendar(),
+            number: visit, note: note, arming: arming, opened: record.calendar(),
             notListening: listens ? nil : "the class of its storage took no listener",
             marksAreListenedTo: record.hearing.marks,
             inputLanguage: language,

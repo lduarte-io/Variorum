@@ -39,6 +39,22 @@ nonisolated struct MeasuringSeededNote: Codable, Equatable, Sendable {
     var change: MeasuringSmallChange?
 }
 
+/// Whether a visit's note has its probe armed: Record is on, the probe's own switch is on, and the note was made for it.
+nonisolated enum MeasuringArming: Equatable, Sendable {
+    case armed(MeasuringProbe)
+    /// Made for it, and its switch is off.
+    case switchIsOff(MeasuringProbe)
+    case madeForNone
+
+    var words: String {
+        switch self {
+        case .armed(let probe): "armed: \(probe.rawValue)"
+        case .switchIsOff(let probe): "made for \(probe.rawValue), its switch is off"
+        case .madeForNone: "armed: no probe"
+        }
+    }
+}
+
 /// "Is this note seeded, and for what?" Filled at the launch from the table on the disk, and by a making as it ends.
 @MainActor
 struct MeasuringSeeds {
@@ -193,9 +209,22 @@ final class MeasuringRecord {
     /// Each is stored beside Record's under a key of its own: off at install, and then as it was left, across a relaunch.
     func switchIsOn(_ probe: MeasuringProbe) -> Bool { defaults.bool(forKey: probe.switchKey) }
 
-    func turn(_ probe: MeasuringProbe, on isOn: Bool) { defaults.set(isOn, forKey: probe.switchKey) }
+    /// The header names each switch, so one is owed by the rule `isOn` has: where the answer that is read has changed.
+    func turn(_ probe: MeasuringProbe, on isOn: Bool) {
+        let was = switchIsOn(probe)
+        defaults.set(isOn, forKey: probe.switchKey)
+        if switchIsOn(probe) != was { oweTheHeader() }
+    }
 
-    /// Record and the three probes' switches.
+    /// Asked once for a visit, as it begins, which is only while Record is on. Whatever a probe does goes by the visit's
+    /// answer (`MeasuringRecorder.arming`): nothing that acts asks a switch.
+    func arming(of note: MeasuringSeededNote) -> MeasuringArming {
+        guard let probe = note.probe.flatMap(MeasuringProbe.init(rawValue:)) else { return .madeForNone }
+        return switchIsOn(probe) ? .armed(probe) : .switchIsOff(probe)
+    }
+
+    /// Record and the three probes' switches. Record comes last: where a note stands open it writes the header at once, and
+    /// that header is to name all four as this act leaves them.
     func turnAll(on isOn: Bool) {
         for probe in MeasuringProbe.allCases { turn(probe, on: isOn) }
         self.isOn = isOn
@@ -250,8 +279,8 @@ final class MeasuringRecord {
         file.append(MeasuringRecordEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
     }
 
-    /// The header is written again before the next thing that is recorded: Record, which it says is on or off, has changed,
-    /// or the file it stands in is another by then. The probes' switches owe none: it does not name them.
+    /// The header is written again before the next thing that is recorded: a switch it names has changed, or the file it
+    /// stands in is another by then. However many change before that, one header is owed.
     private func oweTheHeader() { headerIsWritten = false }
 
     // MARK: A visit

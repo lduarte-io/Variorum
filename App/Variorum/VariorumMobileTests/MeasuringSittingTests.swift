@@ -858,6 +858,64 @@ struct MeasuringStartTests {
         }
     }
 
+    /// A probe's switch by the rule Record's has, and the four together: one header is owed for however many changed, and
+    /// it names each.
+    @Test func theProbesSwitchesOweOneHeaderAndItNamesThem() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        let record = own.record
+        /// Asked for twice, as two openings would, and answers the headers that then stand in the file.
+        func afterTwoAskings() throws -> [String] {
+            record.writeHeader()
+            record.writeHeader()
+            return try headers(of: record)
+        }
+        #expect(try afterTwoAskings().count == 1)
+
+        record.turn(.keyboardBack, on: true)
+        let two = try afterTwoAskings()
+        try #require(two.count == 2, "a switch turned owes one")
+        #expect(two[0].contains("\n  Record off · the probes' switches: probe 1 off, probe 2 off, probe 3 off\n"))
+        #expect(two[1].contains("\n  Record off · the probes' switches: probe 1 off, probe 2 on, probe 3 off\n"))
+
+        record.turn(.keyboardBack, on: true)
+        #expect(try afterTwoAskings().count == 2, "the same answer owes none")
+
+        record.turnAll(on: true)
+        let three = try afterTwoAskings()
+        try #require(three.count == 3, "the four together owe one")
+        #expect(three[2].contains("\n  Record on · the probes' switches: probe 1 on, probe 2 on, probe 3 on\n"))
+        record.turnAll(on: true)
+        #expect(try afterTwoAskings().count == 3)
+        record.turnAll(on: false)
+        #expect(try afterTwoAskings().count == 4)
+    }
+
+    /// Record turned on over a note that stands open writes the header at once: with the four turned on by one act that
+    /// header has them all on, and no second one follows it.
+    @Test func turnedOnOverAnOpenNoteTheHeaderHasAllFourOn() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            let postID = try await makePost(world.session, blocks: ["Alpha beta."])
+            record.seeds.add(.forATest, postID: postID)
+            let (model, surface) = await makeSurfaceEditor(world.session, postID: postID)
+            let window = try measuringHost(surface)
+            try #require(model.measuring == nil, "opened while Record was off")
+
+            record.turnAll(on: true)
+            record.writeHeader()
+            let written = try headers(of: record)
+            #expect(written.count == 1)
+            #expect(written.first?.contains("\n  Record on · the probes' switches: probe 1 on, probe 2 on, probe 3 on\n") == true)
+            #expect(written.first?.contains(" · opened before Record was on: ") == true, "it was written at once")
+
+            await model.teardown()
+            _ = surface.textView.resignFirstResponder()
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+    }
+
     /// A note of somebody's own in the book hinders nothing. The visits stand under a header that says "Record on", and the
     /// switches are as they were left at the next launch.
     @Test func theSwitchesAndTheHeader() async throws {

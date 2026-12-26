@@ -122,11 +122,46 @@ struct MeasuringRecordTests {
         #expect(lines.contains { $0.hasPrefix("  not listening · ") })
     }
 
+    /// The three answers, each told in the visit's first line and taken once: the switches turned about while the note
+    /// stands open change nothing of the visit.
+    @Test func theFirstLineSaysWhetherTheNotesProbeIsArmed() async throws {
+        let answers: [(probe: MeasuringProbe?, on: Set<MeasuringProbe>, arming: MeasuringArming, words: String)] = [
+            (.heldWriter, [.heldWriter], .armed(.heldWriter), "armed: probe 3"),
+            (
+                .heldWriter, [.smallChange, .keyboardBack], .switchIsOff(.heldWriter),
+                "made for probe 3, its switch is off"
+            ),
+            (nil, Set(MeasuringProbe.allCases), .madeForNone, "armed: no probe"),
+        ]
+        for one in answers {
+            let own = try MeasuringTestRecord()
+            defer { own.discard() }
+            try await MeasuringRecord.$inATest.withValue(own.record) {
+                try await withEditorWorld { session, _ in
+                    let postID = try await makePost(session, blocks: ["Alpha beta."])
+                    own.record.seeds.add(
+                        MeasuringSeededNote(row: "a test", marker: "ochre", probe: one.probe?.rawValue), postID: postID)
+                    for probe in one.on { own.record.turn(probe, on: true) }
+                    let (model, surface) = await makeSurfaceEditor(session, postID: postID)
+                    for probe in MeasuringProbe.allCases { own.record.turn(probe, on: !one.on.contains(probe)) }
+                    #expect(model.measuring?.arming == one.arming)
+                    await model.teardown()
+                    withExtendedLifetime(surface) {}
+                }
+            }
+            let titles = own.lines.filter { $0.hasPrefix("== visit ") }
+            #expect(titles.count == 1)
+            #expect(
+                titles.first?.hasPrefix("== visit 1 · row a test · marker ochre · \(one.words) · opened ") == true,
+                "\(titles)")
+        }
+    }
+
     @Test func theHeaderSaysWhatCanAndWhatCannotBeRead() throws {
         let own = try MeasuringTestRecord()
         defer { own.discard() }
         let header = MeasuringHeader.lines(record: own.record).joined(separator: "\n")
-        #expect(header.hasPrefix("RECORD format 5 · instrument 4 · written "))
+        #expect(header.hasPrefix("RECORD format 6 · instrument 5 · written "))
         #expect(header.contains("Debug, instrumented · code "))
         #expect(!header.contains("code unknown"))
         #expect(header.contains("the listener can be put on"))
