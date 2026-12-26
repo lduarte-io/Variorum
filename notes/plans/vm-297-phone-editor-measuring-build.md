@@ -8170,7 +8170,19 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:31 — **the hosted turn's script is WRITTEN** (`mends-2-turn.zsh`), its changed readings tried on made-up and earlier logs with stand-ins for the run, and its step that starts nothing was run over both products. The table's suite from the red product, held to by the names of the five rows and their twelve issues; then from the mended one the build's own 36 suites (221 tests), the listening run (3) and the scans (16 suites, 63 tests). Its command lines are the last hosted turn's, word for word; what they are given differs: the folder, the red product, and for the red step the table's suite whole in place of eight tests of the recorder's.
 - 2026-12-26 09:31 — **the typed turn's script is WRITTEN** (`mends-2-typed.zsh`), its launches printed and held against the last typed turn's: only the folder differs. The driver's scheme is not built; that comes straight after the hosted turn.
 - 2026-12-26 09:33 — the two lines above on the 593 and on the commands are corrected; section 8, D-121 and D-122 were read again after the scripts were written, not before, and nothing in the scripts had to change for it.
-- Next: the hosted turn. PENDING: a word for it.
+- 2026-12-26 09:50 — **the hosted turn RAN, and is read and accepted (D-124):** on `b-phone-measure` alone, 2026-12-26 09:35:39 to 09:48:28, at `72aec40f3`, one boot, no run repeated, nothing built. By each run's own line:
+
+  | Run | From | Its line |
+  |---|---|---|
+  | the table's suite | the red product, `3ceef8b2…` | 2 tests in 1 suite failed after 0.033 seconds with 12 issues: the five rows, 2, 1, 3, 3 and 3; the 33 other rows and the suite's other test green |
+  | the build's own suites | the mended one, `70fbc39b…` | 221 tests in 36 suites passed after 190.202 seconds, all 41 rows of the table among them |
+  | the listening run | the mended one | 3 tests in 1 suite passed after 134.538 seconds; change 6 of rig (e) "reaches 2 characters beyond what question 1 asked" in both recorded rigs; 66 of 66 changes read as the rules have it |
+  | the scans | the mended one | 63 tests in 16 suites passed after 64.910 seconds |
+
+  In all four: recovery words 0, refused requests 0, no crash report of the app, no crash window. The device's own `AppIntentsLiveEntityService` left two reports (09:41:04 and 09:41:12), as in earlier turns.
+- *Not shown there:* the three rows of R-B215 on the old product, which was built before them; they are no pins. Any of these findings' shapes under a software keyboard. The app's own whole suites, carried over by reading (R-B217). The three timed suites, and what recording costs on this library.
+- 2026-12-26 09:50 — **the driver's scheme is BUILT** (`w25-typed`, at `11ce5ff14`, first try, 09:49:22 to 09:49:34, no error, no warning in files of ours), straight after the mended build. The app library stands, `70fbc39b…`: not linked again and no app file compiled. The driver is `eebba953…`, the one of this morning's typed turn.
+- Next: the typed turn of R-B216. PENDING: a word for it.
 
 ### D-122 — the pins of round 2's mends READ and accepted; two edges left as they are; what the last library is shown by (the orchestrator, 2026-12-26 09:23, at `5280a55d3`)
 
