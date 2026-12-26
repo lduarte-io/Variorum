@@ -42,6 +42,12 @@
 //  recording", since an argument of a launch turns Record on and no probe. This file cannot see
 //  whether a visit was armed: the record has it in the visit's first line.
 //
+//  A FINGER ON THE MEASURING SCREEN, one test: the recording handed to the system's share sheet and
+//  nothing chosen there, the notes reset by the question's own "Start over" and made anew, and the
+//  recording started, which switches the probes on. So it comes before the rows, and leaves them
+//  fresh notes. In Settings it presses "Measuring…" and nothing else: Settings has doors of other
+//  kinds, and of a page that is not this run's nothing is told and no picture is taken.
+//
 //  WHAT A LAUNCH MADE HERE MAY NEVER SHOW is a new library's words card, since the
 //  runner may be recording the screen. So the app is launched over a library that a
 //  launch without a runner has opened, with the argument that ends it where none
@@ -99,6 +105,8 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1d() throws { try drive { try self.typedAfterTheSheet(in: "1d") } }
     func testRowS() throws { try drive { try self.theStepsOfS(in: "S") } }
 
+    func testAFingerOnTheScreen() throws { try drive { try self.theScreensActs() } }
+
     private func theComparison(recordOn: Bool) throws {
         try launch(recordOn: recordOn)
         try typeTheScript()
@@ -144,12 +152,13 @@ final class MeasuringTypedUITests: XCTestCase {
         tell("the note is open, word for word")
     }
 
-    /// The app's own word is waited for with nothing asked of the screen.
-    private func launch(recordOn: Bool, _ more: [String], until said: String) throws {
+    /// The app's own word is waited for with nothing asked of the screen. Without an answer for Record it is as the app has
+    /// it stored.
+    private func launch(recordOn: Bool?, _ more: [String], until said: String) throws {
         MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         // An argument with no value stands last: the system reads what follows a dashed word as its value.
-        app.launchArguments = ["-VariorumMeasuringRecord", recordOn ? "YES" : "NO", "-VariorumMobileEditTraceArmed", "YES"]
-            + more + ["-MeasuringLibraryStands"]
+        app.launchArguments = (recordOn.map { ["-VariorumMeasuringRecord", $0 ? "YES" : "NO"] } ?? [])
+            + ["-VariorumMobileEditTraceArmed", "YES"] + more + ["-MeasuringLibraryStands"]
         let ready = XCTDarwinNotificationExpectation(notificationName: "io.lduarte.VariorumMeasuring.typed.ready")
         app.launch()
         guard XCTWaiter().wait(for: [ready], timeout: 90) == .completed else {
@@ -670,6 +679,282 @@ final class MeasuringTypedUITests: XCTestCase {
         return seen
     }
 
+    // MARK: A finger on the Measuring screen
+
+    /// The app's words by which its rows are found and its acts waited for (`MeasuringSentences`, which this process cannot
+    /// reach).
+    private enum Words {
+        static let door = "Measuring…"
+        static let make = "Make the notes", start = "Start recording", export = "Export the recording", reset = "Reset"
+        static let startOver = "Start over", resetting = "Resetting."
+        static let ready = "Ready. 29 notes.", notMade = "The notes could not be made."
+        static let blocked = "Server requests blocked"
+    }
+
+    /// The launch says nothing of Record: its argument would stand over what Reset and "Start recording" do to the switch,
+    /// and so over the switch's face and the mark's word.
+    private func theScreensActs() throws {
+        try launch(recordOn: nil, [], until: "its shell is up and the sitting's notes stand")
+        tell("the app is ready, with Record as it is stored; \(theMark(on: try read()))")
+        try openTheMeasuringScreen()
+        try handOverAndCloseAgain()
+        try resetByItsQuestion()
+        try makeTheNotes()
+        try startRecording()
+    }
+
+    private func openTheMeasuringScreen() throws {
+        let gear = button("Settings")
+        guard gear.exists, gear.isHittable else { throw missed("the gear, called Settings, cannot be pressed") }
+        gear.tap()
+        guard try waitUntil(atMost: 5, { $0.settings != nil }).came else { throw missed("Settings did not open") }
+        let (door, page) = try bring(Words.door)
+        let isUnder = page.settings?.things.contains {
+            $0.kind == .staticText && $0.label == "Diagnostics" && $0.frame.minY < door.frame.minY
+        }
+        tell("Settings stands, and its row \(quoted(door.label)) at \(whole(door.frame)); "
+            + "the heading Diagnostics is on the screen above it: \(isUnder == true ? "yes" : "NO")")
+
+        let pressed = Date()
+        tap(at: middle(door.frame))
+        // Its opening reads the whole recording.
+        let opened = try waitUntil(atMost: 15) { $0.measuring?.row(Words.make) != nil }
+        guard opened.came else {
+            throw missed("the Measuring screen does not stand \(span(pressed, opened.page.at)) after its row was pressed")
+        }
+        tell("the Measuring screen stands, seen \(span(pressed, opened.page.at)) after its row was pressed; "
+            + theMark(on: opened.page))
+        pause(1)
+        let stands = try read()
+        tell("on it, from its head: \(rowsAndLines(on: stands))")
+        shoot("1-the-screen")
+        guard stands.measuring?.row(Words.reset) == nil else { return }
+        let foot = try bring(Words.reset).page
+        tell("and with its foot on the screen: \(rowsAndLines(on: foot))")
+        shoot("1-the-screens-foot")
+    }
+
+    /// The share sheet is opened, looked at and closed. How iOS names what is in it is not known here: it counts as standing
+    /// by any of its names, and also where the Measuring screen is no longer in what the runner reads.
+    private func handOverAndCloseAgain() throws {
+        let (row, before) = try bring(Words.export)
+        tell("the row \(quoted(row.label)) says \(quoted(row.value)); "
+            + "under it: \(listed(before.measuring?.lines(under: Words.export) ?? []))")
+        let pressed = Date()
+        tap(at: middle(row.frame))
+        let opened = try waitUntil(atMost: 10) { $0.hasAShareSheet || $0.measuring == nil }
+        // What it offers comes after the sheet itself.
+        pause(2)
+        let page = try read()
+        guard opened.came, page.hasAShareSheet || page.measuring == nil else {
+            throw missed("NO SHARE SHEET STANDS \(span(pressed, page.at)) after the press on the row, which was made at "
+                + "\(clock(pressed)); under it: \(listed(page.measuring?.lines(under: Words.export) ?? []))")
+        }
+        tell("the share sheet: asked for at \(clock(pressed)), seen \(span(pressed, opened.page.at)) later"
+            + (page.hasAShareSheet ? "" : ", WITH NONE OF THE NAMES IT IS KNOWN BY: the Measuring screen is covered")
+            + "; it has \(everything(on: page)); its buttons by their names: \(buttonsByName(on: page))")
+        shoot("2-the-share-sheet")
+        try stopIfTheSystemAsks()
+
+        var closing = Date()
+        if let out = page.wayOut {
+            tap(at: middle(out.frame))
+            tell("nothing in it is chosen; its button \(quoted(out.label)) (\(out.name)) was pressed at \(clock(closing))")
+        } else {
+            drawTheShareSheetDown(page)
+            tell("nothing in it is chosen; NO BUTTON CLOSES IT, so it was drawn down, from \(clock(closing)) on")
+        }
+        var after = try waitUntil(atMost: 4) { !$0.hasAShareSheet && $0.measuring != nil }
+        if !after.came, page.wayOut != nil {
+            tell("IT STILL STANDS \(span(closing, after.page.at)) after that, and is drawn down")
+            closing = Date()
+            drawTheShareSheetDown(after.page)
+            after = try waitUntil(atMost: 4) { !$0.hasAShareSheet && $0.measuring != nil }
+        }
+        guard after.came else { throw missed("THE SHARE SHEET DID NOT GO") }
+        tell("the Measuring screen is back, seen \(span(closing, after.page.at)) after that")
+        pause(1)
+    }
+
+    /// By its top edge, down past the screen's foot. In what it offers a drag chooses nothing.
+    private func drawTheShareSheetDown(_ page: Page) {
+        let top = page.things.filter { $0.isAShareSheets }.map(\.frame.minY).min() ?? app.frame.height / 2
+        let from = CGPoint(x: app.frame.midX, y: max(top, 100) + 14)
+        place(from).press(
+            forDuration: 0.05, thenDragTo: place(CGPoint(x: from.x, y: app.frame.maxY - 10)), withVelocity: .fast,
+            thenHoldForDuration: 0)
+    }
+
+    private func resetByItsQuestion() throws {
+        tap(at: middle(try bring(Words.reset).row.frame))
+        guard try waitUntil(atMost: 5, { $0.button(Words.startOver) != nil }).came else {
+            throw missed("Reset did not ask its question")
+        }
+        pause(1)
+        let page = try read()
+        let question = page.things.last { $0.kind == .alert }?.way.last
+        let words = page.things.filter { one in question.map(one.way.contains) ?? true }.map(\.label)
+        tell("Reset asks\(question == nil ? ", in what the runner does not read as an alert" : ""): "
+            + listed(words.reduce(into: [String]()) { if !$1.isEmpty, !$0.contains($1) { $0.append($1) } }))
+        shoot("3-the-question")
+        guard let yes = page.button(Words.startOver) else { throw missed("the button Start over is gone") }
+
+        let pressed = Date()
+        tap(at: middle(yes.frame))
+        tell("Start over: pressed at \(clock(pressed))")
+        var said: [String] = []
+        while true {
+            let page = try read()
+            let now = page.measuring?.lines(under: Words.reset) ?? []
+            if !now.isEmpty, now != said {
+                tell("\(span(pressed, page.at)) after Start over, under Reset: \(listed(now)); \(theMark(on: page))")
+                said = now
+            }
+            if !now.isEmpty, !now.contains(Words.resetting) { break }
+            guard page.at.timeIntervalSince(pressed) < 60 else {
+                throw missed("Reset did not say how it ended in \(span(pressed, page.at))")
+            }
+            // It is the last row: what comes under it can stand below the screen's foot.
+            if now.isEmpty, page.measuring != nil { drawTheList(up: true) } else { pause(0.3) }
+        }
+        tell("the Measuring screen after it: \(rowsAndLines(on: try read()))")
+    }
+
+    private func makeTheNotes() throws {
+        let (row, before) = try bring(Words.make, lookingUp: true)
+        var said = before.measuring?.lines(under: Words.make) ?? []
+        tell("before the press, under \(quoted(Words.make)): \(listed(said))")
+        // The answer of an earlier making would be taken for this one's.
+        var hasMoved = !said.contains(Words.ready)
+        let pressed = Date()
+        tap(at: middle(row.frame))
+        tell("\(Words.make): pressed at \(clock(pressed))")
+        var unread = 0
+        while true {
+            let began = Date()
+            // The app can be too busy for one reading.
+            if let page = try? read() {
+                let now = page.measuring?.lines(under: Words.make) ?? []
+                if now != said {
+                    tell("\(span(pressed, page.at)) after the press: \(listed(now))")
+                    said = now
+                    hasMoved = true
+                }
+                if hasMoved, now.contains(Words.ready) { break }
+                if now.contains(where: { $0.hasPrefix(Words.notMade) }) { throw missed("THE NOTES WERE NOT MADE") }
+            } else {
+                unread += 1
+            }
+            guard began.timeIntervalSince(pressed) < 300 else {
+                throw missed("THE NOTES ARE NOT READY \(span(pressed, Date())) after the press")
+            }
+            pause(until: began.addingTimeInterval(1))
+        }
+        tell("the notes are ready; readings that failed meanwhile: \(unread)")
+
+        // The count is read anew once the making has answered.
+        pause(1)
+        let lines = try bring(Words.reset).page.measuring?.lines(under: Words.export) ?? []
+        tell("about the requests, word for word: \(listed(lines))"
+            + (lines.contains { $0.hasPrefix(Words.blocked) } ? "" : "; NO LINE SAYS HOW MANY WERE BLOCKED"))
+    }
+
+    private func startRecording() throws {
+        let row = try bring(Words.start, lookingUp: true).row
+        let pressed = Date()
+        tap(at: middle(row.frame))
+        tell("\(Words.start): pressed at \(clock(pressed))")
+        let opened = try waitUntil(atMost: 20) { $0.titlesInTheBook != nil }
+        guard opened.came else {
+            let said = opened.page.measuring?.lines(under: Words.start) ?? []
+            throw missed("THE BOOK OF THE NOTES DOES NOT STAND \(span(pressed, opened.page.at)) after the press; under the "
+                + "row: \(listed(said))")
+        }
+        pause(1)
+        let page = try read()
+        tell("the book of the notes stands, seen \(span(pressed, opened.page.at)) after the press; \(theMark(on: page)); "
+            + "the first titles in it: \(listed(Array((page.titlesInTheBook ?? []).prefix(8))))")
+        shoot("4-the-book")
+        // The record goes to the disk a second after its first line.
+        pause(6)
+    }
+
+    // MARK: The parts of it
+
+    private func waitUntil(atMost seconds: Double, _ stands: (Page) -> Bool) throws -> (page: Page, came: Bool) {
+        let deadline = Date().addingTimeInterval(seconds)
+        while true {
+            let page = try read()
+            if stands(page) { return (page, true) }
+            guard page.at < deadline else { return (page, false) }
+            pause(0.2)
+        }
+    }
+
+    /// A row of the sheet on top, by its whole name, once it stands clear of the sheet's head and of the screen's foot.
+    /// `lookingUp`: which way the list is drawn while the row is not on the screen.
+    private func bring(_ name: String, lookingUp: Bool = false) throws -> (row: Thing, page: Page) {
+        let foot = app.frame.maxY - 45
+        for _ in 0..<12 {
+            let page = try read()
+            guard let sheet = page.measuring ?? page.settings else {
+                throw missed("neither Settings nor the Measuring screen stands, where the row \(quoted(name)) is looked for")
+            }
+            let row = sheet.row(name)
+            if let row, row.frame.midY > sheet.head.maxY + 30, row.frame.midY < foot { return (row, page) }
+            drawTheList(up: row.map { $0.frame.midY >= foot } ?? !lookingUp)
+        }
+        throw missed("the row \(quoted(name)) did not come to where a finger reaches it")
+    }
+
+    /// The list of the sheet on top, a third of the screen at a time. The drag begins in the margin, beside every switch
+    /// and every choice.
+    private func drawTheList(up: Bool) {
+        let height = app.frame.height, margin: CGFloat = 10
+        place(CGPoint(x: margin, y: height * (up ? 0.7 : 0.4))).press(
+            forDuration: 0.05, thenDragTo: place(CGPoint(x: margin, y: height * (up ? 0.4 : 0.7))),
+            withVelocity: .default, thenHoldForDuration: 0.1)
+        pause(0.5)
+    }
+
+    /// The Measuring screen from its head down: a row by its name and what stands at its end, a switch by its state, and
+    /// every other line word for word, the headings among them.
+    private func rowsAndLines(on page: Page) -> String {
+        guard let sheet = page.measuring else { return "THE MEASURING SCREEN IS NOT IN WHAT THE RUNNER READS" }
+        let told = (sheet.rows + sheet.lines).sorted { $0.frame.midY < $1.frame.midY }.map { one in
+            switch one.kind {
+            case .button: "row \(quoted(one.label))" + (one.value.isEmpty ? "" : " (\(one.value))")
+            case .switch: "switch \(quoted(one.label)) (\(one.value == "1" ? "on" : one.value == "0" ? "off" : one.value))"
+            default: quoted(one.label)
+            }
+        }
+        return told.isEmpty ? "nothing" : told.joined(separator: ", ")
+    }
+
+    private func buttonsByName(on page: Page) -> String {
+        listed(page.things.filter { $0.kind == .button }.prefix(20).map { "\($0.label) (\($0.name))" })
+    }
+
+    /// A question of iOS's own is answered by nobody. The runner would answer it by itself at its next touch.
+    private func stopIfTheSystemAsks() throws {
+        let question = XCUIApplication(bundleIdentifier: Self.homeScreen).alerts.firstMatch
+        guard question.exists else { return }
+        throw stop("A QUESTION OF THE SYSTEM'S STANDS, and nobody answers it: \(quoted(question.label))")
+    }
+
+    private static let homeScreen = "com.apple.springboard"
+
+    /// A step of this run that could not be made. What is on the screen is told where it is a page of this run's; of any
+    /// other nothing is told, and no picture is taken.
+    private func missed(_ what: String) -> MeasuringTypedStop {
+        guard let page = try? read() else { return stop("\(what); the screen could not be read") }
+        guard page.isOfThisRun else {
+            shellIsUp = false
+            return stop("\(what); ANOTHER PAGE STANDS, of which nothing is told and no picture is taken")
+        }
+        return stop("\(what); \(theMark(on: page)); on the screen: \(everything(on: page))")
+    }
+
     // MARK: What a row tells of the screen
 
     private func theMark(on page: Page) -> String {
@@ -956,7 +1241,48 @@ final class MeasuringTypedUITests: XCTestCase {
         let kind: XCUIElement.ElementType
         let label: String
         let name: String
+        let value: String
         let frame: CGRect
+        /// The numbers of what it stands in, from the outermost to itself, as one reading met them.
+        let way: [Int]
+
+        /// iOS's names for the share sheet have this word in them, whichever process draws it.
+        var isAShareSheets: Bool { name.lowercased().contains("activity") }
+    }
+
+    private func thing(_ one: any XCUIElementSnapshot, _ way: [Int]) -> Thing {
+        Thing(
+            kind: one.elementType, label: one.label, name: one.identifier, value: one.value as? String ?? "",
+            frame: one.frame, way: way)
+    }
+
+    /// What stands under the name at the head of a sheet of the app's.
+    private struct Sheet {
+        let head: CGRect
+        let rows: [Thing]
+        /// The words that are in no row, from the top.
+        let lines: [Thing]
+
+        init(head: CGRect, _ things: [Thing]) {
+            let below = things.filter { $0.frame.midY > head.maxY && !$0.label.isEmpty }
+            let rows = below.filter { $0.kind == .button || $0.kind == .switch }
+            self.head = head
+            self.rows = rows
+            lines = below.filter { line in
+                line.kind == .staticText
+                    && !rows.contains { $0.frame.contains(CGPoint(x: line.frame.midX, y: line.frame.midY)) }
+            }.sorted { $0.frame.midY < $1.frame.midY }
+        }
+
+        func row(_ name: String) -> Thing? {
+            rows.first { $0.kind == .button && $0.label.lowercased() == name.lowercased() }
+        }
+        /// Down to the row after it.
+        func lines(under name: String) -> [String] {
+            guard let row = row(name)?.frame else { return [] }
+            let next = rows.map(\.frame.minY).filter { $0 >= row.maxY - 1 }.min() ?? .infinity
+            return lines.filter { $0.frame.midY > row.maxY - 1 && $0.frame.midY < next }.map(\.label)
+        }
     }
 
     private struct Page {
@@ -1001,6 +1327,47 @@ final class MeasuringTypedUITests: XCTestCase {
         }
         /// iOS's menu over a selection.
         var menu: [String] { things.filter { $0.kind == .menuItem }.map(\.label) }
+
+        /// Settings, and the Measuring screen over it, by the name at the sheet's head: a path that ends in its own word.
+        var settings: Sheet? { sheet("settings") }
+        var measuring: Sheet? { sheet("measuring") }
+        /// The page under a sheet can be among the things too. So a sheet is the nearest thing around its head that has a row
+        /// in it.
+        private func sheet(_ last: String) -> Sheet? {
+            let head = things.last { one in
+                let label = one.label.lowercased()
+                return one.kind == .staticText && label.contains("settings") && label.hasSuffix(last)
+            }
+            guard let head else { return nil }
+            for around in head.way.reversed().dropFirst() {
+                let sheet = Sheet(head: head.frame, things.filter { $0.way.contains(around) })
+                if !sheet.rows.isEmpty { return sheet }
+            }
+            return Sheet(head: head.frame, [])
+        }
+
+        func button(_ label: String) -> Thing? {
+            things.last { $0.kind == .button && $0.label.lowercased() == label.lowercased() }
+        }
+        /// The share sheet's own way out. Neither word nor name is on the Measuring screen.
+        var wayOut: Thing? {
+            button("Close") ?? things.last { $0.kind == .button && $0.name.lowercased().contains("close") } ?? button("Cancel")
+        }
+        var hasAShareSheet: Bool { wayOut != nil || things.contains(where: \.isAShareSheets) }
+
+        private static let bar = ["Starred", "Bookcase", "Library"]
+        /// The rows of the book of the notes, once its page stands with no sheet over it.
+        var titlesInTheBook: [String]? {
+            guard settings == nil, measuring == nil, back != nil,
+                  let name = things.first(where: { $0.kind == .staticText && $0.label.lowercased() == "measuring" })?.frame
+            else { return nil }
+            let rows = things.filter { $0.kind == .button && $0.frame.minY >= name.maxY && !Self.bar.contains($0.label) }
+            return rows.isEmpty ? nil : rows.sorted { $0.frame.minY < $1.frame.minY }.map(\.label)
+        }
+        /// Settings' other doors lead to pages with neither the app's bar nor one of these over them.
+        var isOfThisRun: Bool {
+            settings != nil || measuring != nil || hasAShareSheet || Self.bar.allSatisfy { button($0) != nil }
+        }
     }
 
     /// The note's text, marked text included, and where the keys stand, from one snapshot of the app.
@@ -1010,17 +1377,19 @@ final class MeasuringTypedUITests: XCTestCase {
         var page = Page()
         // The words over the keys can be buttons, and one of them a single letter: a key goes before a button of its name.
         var buttons: [String: CGRect] = [:]
-        var waiting: [(any XCUIElementSnapshot, Bool)] = [(root, false)]
-        while let (one, below) = waiting.popLast() {
+        var waiting: [(any XCUIElementSnapshot, Bool, [Int])] = [(root, false, [])]
+        var met = 0
+        while let (one, below, around) = waiting.popLast() {
             let inKeyboard = below || one.elementType == .keyboard
-            waiting.append(contentsOf: one.children.reversed().map { ($0, inKeyboard) })
+            met += 1
+            let way = around + [met]
+            waiting.append(contentsOf: one.children.reversed().map { ($0, inKeyboard, way) })
             let frame = one.frame
             guard !frame.isEmpty, root.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else { continue }
             if one.elementType == .textView, one.label.lowercased() != "quick note" { page.text = one.value as? String }
             guard inKeyboard else {
                 if !one.label.isEmpty || !one.identifier.isEmpty {
-                    page.things.append(
-                        Thing(kind: one.elementType, label: one.label, name: one.identifier, frame: frame))
+                    page.things.append(thing(one, way))
                 }
                 continue
             }
