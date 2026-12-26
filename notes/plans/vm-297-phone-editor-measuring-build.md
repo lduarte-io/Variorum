@@ -4533,6 +4533,15 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 **The turn's script,** `b1f.zsh`. Part one: `up` (the product's hashes, the boot, five minutes, the crash window), then `first-part`, the two controls, each alone in its process; it ends at TIMED PART NEXT with the device up. Part two, on the word for it: `timed-part`, the load read before, between and after (ten or over is a halt), `MobilePerfWalkTests` with five tests expected, then `MeasuringCostTests` with four. `down` is a command of its own. The build has a script too, `b1f-build.zsh`, with its window in it.
 
 
+### D-52 — session B1f's writing turn read and accepted; its builder builds (the orchestrator, 2026-12-25 18:52, at `de331d560`)
+
+Read whole by the orchestrator: both test files and both scripts. No line of the app's code is touched; D-3's check is clean. Nothing is compiled yet.
+
+- **R-B37 — the differences from the brief, accepted as written.** The key asks the gate through the text view's delegate, or the record's question would be left out of the number; the library is a copy on the disk with a pool; one uncounted play and one uncounted opening; the trace alone as a third kind of save; the calls a typed key has beside what the legs type, timed by themselves.
+- **"The editor's own work" is the first leg's median less the identity audit's.** The audit is a Debug build's witness (D-12, P9), so it does not help recording to look small. Where recording adds more than that, the test fails and says STOP AND REPORT: such a red is a finding and is not mended.
+- **The first leg is what "Record off" means in this build:** only a recorder puts a listener on, and with Record off none is made. The second leg does not occur in the app; it parts the listener's cost from the recorder's.
+- **Not in these numbers, beside the builder's own list:** 24 keys of a leg share one display link, so a typed key's cost is the leg's number AND the calls timed by themselves; both are given, and no sum is called a measurement.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4630,3 +4639,4 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 - 2026-12-25 18:44 — session B1f's builder at work: its reading done; piece 1 written (the two controls, two suites of one test each, twelve plays). Nothing compiled.
 - 2026-12-25 18:50 — session B1f's builder: pieces 2, 3 and 4 written, one new test file, `MeasuringCostTests.swift`, four tests. Nothing compiled.
 - 2026-12-25 18:51 — session B1f's builder: piece 5, the turn's script in two parts, written and read by the shell's own check of its grammar, not run; the record section written. Nothing compiled, nothing booted. NEXT, on the orchestrator's word: the one build.
+- 2026-12-25 18:52 — session B1f's writing turn read and accepted (D-52, R-B37); its builder is sent on to its one build. Nothing compiled or run yet.
