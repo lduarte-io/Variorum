@@ -7486,6 +7486,24 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 
 **Whoever runs the turn has to know:** a RED waits for `past` · 1a-1 is red where no grey letters came · a note typed into stops its row at the opening · the pictures wait for "words 0" as before.
 
+### D-105 — the fifteenth writer's diff and script READ WHOLE: accepted but for one fault, the pauses between the letters typed over a selection; the sixth closer's pieces, that mend and the typed turn (the orchestrator, 2026-12-26 05:33, at `0ba4b37e2`)
+
+**Read:** `git diff 7caf3ee1e 0ba4b37e2 -- App/` whole (the typed driver alone); `b4-typed.zsh` (`667e7fca…`) line by line against `b3-typed-3.zsh`; the writer's record. By name: under `Shared/` the two allowed files alone, nothing protected. `w16-2-typed`, 2026-12-26 05:29:22 to 05:29:31, "** TEST BUILD SUCCEEDED **", exit 0; the app library is `ade2ac8f…`, unchanged. Written and built; none of the seven rows has run.
+
+- **R-B162 — THE ONE FAULT: `New text` is typed with a pause after every letter, in 1f · 1 and in the long note.** Both go through `typeOut`, and `tapInTurn` waits `betweenTheCasesKeys` (0.7 s) after each key. In `1h`, typed by the same road, the keys came 1.14 to 1.28 s apart (its driver's lines, 2026-12-26 04:20). The card says "without stopping", and D-104's piece "with no pause". What the row asks is what becomes of the letters that come while the first one's act still lands, since the fence refuses those; with more than a second between them each act can have landed, and the row would read as a good pass without having reached its case. *The mend:* no pause between the keys in those two texts, and in no other: a parameter that every older call leaves at what it is. The older tests keep their steps and words. The tap itself takes about 0.45 s, so the letters then come about half a second apart, still slower than a person's: the reading of the turn says so and claims nothing for faster typing.
+- **R-B163 — `long` may run ten minutes, not six.** Nobody has seen how long a reading of 630,000 letters takes; a run cut off at six minutes would say nothing about the note, and its note would be typed into. So that one step can pass nine minutes: it goes to the background and is waited for by its last line, as the finger's step was in the third typed turn. The script's head says it.
+- **R-B164 — the writer's thirteen decisions stand,** 8 and 13 with R-B163 beside them. Decision 3 (typed over what is selected, even where the handle was not seen or the draws missed) stands because it is told: such a run did not reach its case, and is not counted as a pass.
+- **Not shown by any run yet:** whether a reading of the long note answers at all.
+
+#### The sixth closer's pieces (one mend in the typed driver, one line of the script; then the typed turn)
+
+1. **It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 1770–1779 · 2751–2761 · the fifteenth writer's record · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/CastleRules.md` whole. `b4-typed.zsh` whole. Of `MeasuringTypedUITests.swift` its head, `typeOut`, `tapInTurn`, `tellOf`, `typedOverASelectionWithNoMark` and `theStepsOnTheLongNote`, and by search every call of the first two.
+2. **The mend,** R-B162, and R-B163 in the script. Then `b3-build.zsh w17-1-typed TK2SpikeUITests`, up to three tries, one at a time, until 17:00 on 2026-12-26; the app library has to stay `ade2ac8f…`. Then `commands`, `products`, `zsh -n`. Committed, pushed; its diff and the script's told whole; then it waits.
+3. **READY** in three lines, once the orchestrator has read the mend. Nothing is committed from there until the claim is given back.
+4. **At the orchestrator's go,** each step its own command, once, its output kept in the turn's folder: `up` · `settle` · `install` · `keep` · `look` · `finger` · the sixteen rows in the script's order. A STOP or a HALT: at once, and nothing more. A RED: its lines, and it waits for a word; one word is given here: `past 1a-1`, where that row stopped with "there are no grey letters to tap". `again` only at the orchestrator's word.
+5. **After `long` it waits, before `down`,** and tells for each row from the driver's lines, in one line: did it reach its case, and what stands at the reopening and five seconds later. Then, at the word: `down`, `scan`. No picture is opened before `scan` has said 0, nor a run's log before its own count has.
+6. **When the claim is given back** it reads the sixteen records by hand, each against what the script's head says it is held against, and writes its record, at most two pages: a row to a line or two, with the record's own lines and times; the letters asked for and landed in 1f · 1 and the long note, and the paragraph the selection ended in; the long note's times; every red whole; what no run showed. No cause is named without the line that shows it, and nothing is mended.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7703,3 +7721,4 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 - 2026-12-26 04:35 — D-102: the hosted turn's script is read whole and accepted. Next: the fifth closer runs it (R-B158).
 - 2026-12-26 05:03 — D-103: session B4's hosted turn is read: no red, the phone's own suites whole; the header's sentence on cost stands (R-B159). Next: the fourteenth writer, the rows of the grey letters.
 - 2026-12-26 05:12 — D-104: the fourteenth writer's nine rows are read and accepted (R-B160, R-B161). Next: the fifteenth writer, seven rows and the typed turn's script.
+- 2026-12-26 05:33 — D-105: the fifteenth writer's seven rows and the typed turn's script are read; one fault, the pauses between letters typed over a selection (R-B162), and the long note's run may take ten minutes (R-B163). Next: the sixth closer, that mend and the typed turn.
