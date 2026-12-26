@@ -7053,6 +7053,22 @@ As before the driver tells facts and times and judges nothing.
 
 **It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 2751–2761 · 4665–4668 · 6254–6260 · R-B128 to R-B130 (6685–6703) · the eighth writer's record · the eleventh's · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `b3.zsh` whole. In place of what "For the closer" lists beside these, nothing: it mends nothing, launches nothing and rules on nothing.
 
+### D-97 — session B3's second hosted turn READ: green; the button's mends are shown; the fourth closer's brief, the typed turn (the orchestrator, 2026-12-26 03:32, at `e6ac670b6`)
+
+**The turn** ran on `b-phone-measure` alone, 2026-12-26 03:18:52 to 03:31:15, one boot, nothing repeated; the device was shut down before the claim was given back, 03:31:52. **The runs' own lines, read in the logs by the orchestrator:** "Test run with 210 tests in 35 suites passed after 183.936 seconds" · "Test run with 3 tests in 1 suite passed after 134.923 seconds" · "Test run with 63 tests in 16 suites passed after 64.960 seconds". No test failed; no STOP of the build's own beside the seven editor stops that tests fire on purpose. On the device after each run stood the product's own app library, `ade2ac8f…`, the same that the typed product had before it. **Tested; not launched as an app, not walked.**
+
+- **R-B143 — R-B130's reading is now shown:** `eachChange` passed with its three cases on the mended test, so the red of the first hosted turn was the test's own fault. `ade2ac8f…` is the app library that the second typed turn has to run.
+- **R-B129 is shown too:** the caret stood at 41 before the press; UIKit left it at 11 and at 16; it was put back to 41 and to 46. After the change at the caret it stands at 45, where UIKit left it, and none is set.
+
+#### The fourth closer's piece (one build, the second typed turn)
+
+1. **The build:** `b3-build.zsh w12-2-typed TK2SpikeUITests`, compile only, until 17:00 on 2026-12-26, up to three tries. Then `b3-typed-2.zsh commands` and `products`, their output whole. READY: the tip, the hashes of the app library and of the driver, both identifiers, the free disk. It waits there; nothing is committed until the turn is over.
+2. **At the orchestrator's go:** the steps in the script's order, each once, each its own command, outputs kept in `steps-told/` in the turn's folder. **It stops for a word at three places:** after `finger`, its lines whole (does the runner read the mark, did the share sheet stand and go, are the notes ready); after `1h`, for the spares; and at any RED, HALT or STOP. Elsewhere it goes on: a point that says NO or NOT THERE is told with the next report and stops nothing. With fewer than six minutes left no run is begun: `down`, `scan`, report.
+3. **Told for each run,** from the reader and never from memory: its FACTS line; each point that says NO or NOT THERE; for the three cases the page's text at each moment and the lines before and after the press. The closer names no ending and draws no conclusion.
+4. **After `scan` has said 0,** these pictures and no others: finger, all; put-away `1-before-home` and `3-five-seconds-later`; 1e-1 `1-the-button`; 1c-2 `1-now`; 1c-4 `2-again`; 1h `1-the-selection`; 1d and S, their one; any `3-do-the-spare`; name, all; a `stopped` of a red run. What each shows in one line.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 1770–1779 · 2751–2761 · 4665–4668 · 6254–6260 · 6303–6310 · 6704–6772 · R-B135 (6779–6783) · R-B137 (6869) · R-B139, R-B140 (6929, 6930) · R-B141 (6999) · the records of the ninth, the tenth and the eleventh writer · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/CastleRules.md` whole, since this turn goes through the app's Settings. `b3-typed-2.zsh` whole, `b3-read.py`'s head.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7257,3 +7273,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 03:09 — session B3, the eleventh writer: the script of the second hosted turn (`b3.zsh`: products, up, settle, ours, listening, scans, down) and the count's new question, which suite of ours is in no list, are WRITTEN; its reading step was tried on the product that stands, which has no hosted tests in it, and it stops there as it should. Nothing has run on a device. Next: the second typed turn's script.
 - 2026-12-26 03:15 — session B3, the eleventh writer: the scripts of the two turns (`b3.zsh`, `b3-typed-2.zsh`, `b3-read.py`) are WRITTEN; every reading part was tried over the first typed turn's files and over cut copies, and the whole order with stand-ins. Nothing has run on a device. Its record stands above the ledger. Next: the reading of the scripts, then the builds and the second hosted turn.
 - 2026-12-26 03:16 — D-96: the eleventh writer's scripts are read whole and accepted (tried without a device); session B3's writers are done. Next: the third closer, one build and the second hosted turn (R-B142).
+- 2026-12-26 03:32 — D-97: session B3's second hosted turn is green (210, 3 and 63 tests passed); the two mends of the button are shown. Next: the fourth closer, one build and the second typed turn.
