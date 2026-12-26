@@ -33,7 +33,10 @@
 //  the keyboard and by touch. Each note is opened by its title, left by Back, opened again and left
 //  for good. Nothing is read from the screen between the keys of a word. Where a row waits for the
 //  mark to read "Now" or "Again", the screen is read for that alone, ten seconds at the most; a word
-//  that does not come is told, and the steps go on. Three of the rows end with whether the mark asks
+//  that does not come is told, and the steps go on. The mark always reads some word, so where no
+//  reading of the run has had one the runner cannot see it: then the clock stands in for it, the next
+//  step coming at a time counted from the last key or from the handle let go, and the line of that
+//  step says "BY THE CLOCK". Three of the rows end with whether the mark asks
 //  for the row's spare: the same test types into it, with the spare's title in MEASURING_NOTE. A row
 //  needs the notes made anew, and most need the probes switched on by the app's own "Start
 //  recording", since an argument of a launch turns Record on and no probe. This file cannot see
@@ -70,6 +73,8 @@ final class MeasuringTypedUITests: XCTestCase {
     private var told: [String] = []
     private var shellIsUp = false
     private var firstKeyAt: Date?
+    /// Whether any reading of the screen in this run has had a word of the mark's.
+    private var theMarkWasRead = false
 
     /// The words the app makes the note of (`MeasuringRehearsal.typedParagraphs`).
     private static let paragraphs = ["The boat leaves", "A blue door stands open", "Rain fell on the roof"]
@@ -312,9 +317,9 @@ final class MeasuringTypedUITests: XCTestCase {
     /// Return and `Dog` at the note's end, and Takes once the mark reads "Now".
     private func theTailAtRest(in planned: String) throws {
         try theRow(planned) { _ in
-            let seen = try self.typeDogAndWaitForNow()
+            let seen = try self.typeDogAndWaitForNow().seen
             let now = self.picture()
-            let pressed = try self.pressTakes(on: seen)
+            let pressed = try self.pressTakes(on: seen.page, orByTheClock: seen.clock)
             self.keep(now, as: "1-now")
             _ = try self.doneIfASheetOpened(after: pressed)
             return nil
@@ -324,14 +329,16 @@ final class MeasuringTypedUITests: XCTestCase {
     /// The same, and Takes once more as the writer is let go.
     private func takesAskedTwice(in planned: String) throws {
         try theRow(planned, hasASpare: true) { _ in
-            var seen = try self.typeDogAndWaitForNow()
+            let (atRest, last) = try self.typeDogAndWaitForNow()
             let now = self.picture()
-            let first = try self.pressTakes(on: seen)
+            let first = try self.pressTakes(on: atRest.page, orByTheClock: atRest.clock)
             self.keep(now, as: "1-now")
-            seen = try self.waitForTheMark("Again", after: first, "the takes button was pressed").page
+            let seen = try self.waitForTheMark(
+                "Again", after: first, "the takes button was pressed", orByTheClock: self.clockAfterTheKey(last, 6.5))
             let again = self.picture()
-            if seen.done == nil {
-                let second = try self.pressTakes(on: seen, "the takes button, the second time")
+            if seen.page.done == nil {
+                let second = try self.pressTakes(
+                    on: seen.page, "the takes button, the second time", orByTheClock: seen.clock)
                 self.keep(again, as: "2-again")
                 _ = try self.doneIfASheetOpened(after: second)
             } else {
@@ -346,12 +353,12 @@ final class MeasuringTypedUITests: XCTestCase {
     /// The same up to the first press, then Back at once: its place is read with the mark's word, and nothing after that.
     private func takesAskedAndLeftAtOnce(in planned: String) throws {
         try theRow(planned, fiveSecondsLaterToo: true, hasASpare: true) { made in
-            let seen = try self.typeDogAndWaitForNow()
-            guard let back = seen.back else {
-                throw self.stop("the note's Back is not on the screen: \(self.everything(on: seen))")
+            let seen = try self.typeDogAndWaitForNow().seen
+            guard let back = seen.page.back else {
+                throw self.stop("the note's Back is not on the screen: \(self.everything(on: seen.page))")
             }
             let now = self.picture()
-            let pressed = try self.pressTakes(on: seen)
+            let pressed = try self.pressTakes(on: seen.page, orByTheClock: seen.clock)
             let left = Date()
             self.tap(at: self.middle(back))
             self.tell("the first Back: pressed at \(self.clock(left)), \(self.span(pressed, left)) after the takes button, "
@@ -367,7 +374,8 @@ final class MeasuringTypedUITests: XCTestCase {
         try theRow(planned, over: Self.sittingsNoteOfPlainLines, hasASpare: true) { _ in
             let seen = try self.drawASelectionIntoTheThirdLine()
             let selection = self.picture()
-            try self.typeOut("New text", on: seen)
+            if let clock = seen.clock { self.waitForTheClock(clock, "the typing begins") }
+            try self.typeOut("New text", on: seen.page)
             self.keep(selection, as: "1-the-selection")
             return nil
         }
@@ -470,7 +478,8 @@ final class MeasuringTypedUITests: XCTestCase {
         guard hasASpare else { return }
         let page = try read()
         let isAskedFor = page.mark == Page.spare
-        tell("the note is left: the mark asks for the spare: \(isAskedFor ? "yes" : "no"); \(theMark(on: page))")
+        let answer = isAskedFor ? "yes" : page.mark == nil ? "NOT TO BE SEEN, so the record's verdict alone says it" : "no"
+        tell("the note is left: the mark asks for the spare: \(answer); \(theMark(on: page))")
         if isAskedFor { shoot("3-do-the-spare") }
     }
 
@@ -496,10 +505,38 @@ final class MeasuringTypedUITests: XCTestCase {
         return (page, lines)
     }
 
-    private func typeDogAndWaitForNow() throws -> Page {
+    private func typeDogAndWaitForNow() throws -> (seen: Seen, last: Tap) {
         let settled = try tapThePage(at: theVeryEnd(of: writingPage().frame), "at the note's very end")
         let last = try typeOut("\nDog", on: settled)
-        return try waitForTheMark("Now", after: last.began, "the last key's tap began").page
+        let seen = try waitForTheMark(
+            "Now", after: last.began, "the last key's tap began", orByTheClock: clockAfterTheKey(last, 3))
+        return (seen, last)
+    }
+
+    /// When a step is made that the mark cannot give the word for. The editor's clock makes the block 2.0 s after the last
+    /// key; the held writer is held from 1.5 s after it and for four seconds, in the note that is left at once for eight.
+    /// So 3.0 s lies inside the hold with the block made, and 6.5 s after the writer was let go.
+    private struct Clock {
+        let from: Date
+        let seconds: Double
+        let what: String
+        var at: Date { from.addingTimeInterval(seconds) }
+    }
+
+    private func clockAfterTheKey(_ last: Tap, _ seconds: Double) -> Clock {
+        Clock(from: last.began, seconds: seconds, what: "the last key's tap began")
+    }
+
+    /// `clock`: set where the mark cannot be read, and then the next step waits for it.
+    private struct Seen {
+        let page: Page
+        let came: Bool
+        var clock: Clock?
+    }
+
+    private func waitForTheClock(_ clock: Clock, _ step: String) {
+        pause(until: clock.at)
+        tell("BY THE CLOCK: \(step) \(span(clock.from, Date())) after \(clock.what), at \(self.clock(Date()))")
     }
 
     /// Each key where that reading of the screen has it, and nothing read until after the last. Answers the last key's tap.
@@ -518,38 +555,55 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     /// Until the mark reads that word. The screen is read for nothing else meanwhile, and the last reading is answered,
-    /// since the places of the next step are in it.
+    /// since the places of the next step are in it. Where the runner cannot see the mark no word is waited for: the screen
+    /// is read once more, shortly before the clock's own time.
     private func waitForTheMark(
-        _ word: String, atMost seconds: Double = 10, after moment: Date, _ what: String,
+        _ word: String, atMost seconds: Double = 10, after moment: Date, _ what: String, orByTheClock clock: Clock,
         pictureIfNot: String? = nil
-    ) throws -> (page: Page, came: Bool) {
+    ) throws -> Seen {
         let deadline = Date().addingTimeInterval(seconds)
         var readings = 0
         while true {
             let page = try read()
             readings += 1
+            if !theMarkWasRead {
+                // A reading and a picture take less than this.
+                pause(until: clock.at.addingTimeInterval(-0.8))
+                let last = try read()
+                if !theMarkWasRead {
+                    tell("BY THE CLOCK, since no reading of this run has a word of the mark's: \(quoted(word)) is not waited "
+                        + "for, and the next step comes \(String(format: "%.1f", clock.seconds)) s after \(clock.what); "
+                        + "\(span(clock.from, last.at)) after it \(whatStands(on: last))")
+                    return Seen(page: last, came: false, clock: clock)
+                }
+                continue
+            }
             if page.mark == word {
                 tell("the mark reads \(quoted(word)), seen \(span(moment, page.at)) after \(what), at reading \(readings); "
                     + whatStands(on: page))
-                return (page, true)
+                return Seen(page: page, came: true)
             }
             guard page.at < deadline else {
                 tell("THE MARK DID NOT READ \(quoted(word)) in the \(span(moment, page.at)) after \(what), at none of "
                     + "\(readings) readings; \(whatStands(on: page)); on the screen: \(everything(on: page))")
                 shoot(pictureIfNot ?? "\(word.lowercased())-did-not-come")
-                return (page, false)
+                return Seen(page: page, came: false)
             }
             pause(0.05)
         }
     }
 
-    private func pressTakes(on page: Page, _ which: String = "the takes button") throws -> Date {
+    private func pressTakes(
+        on page: Page, _ which: String = "the takes button", orByTheClock clock: Clock? = nil
+    ) throws -> Date {
         guard let button = page.takes else {
             throw stop("\(which) is not on the screen: \(whatStands(on: page)); on the screen: \(everything(on: page))")
         }
+        if let clock { pause(until: clock.at) }
         let pressed = Date()
         tap(at: middle(button))
-        tell("\(which): pressed at \(clock(pressed)), \(span(page.at, pressed)) after the reading its place is from")
+        tell("\(which): pressed at \(self.clock(pressed)), \(span(page.at, pressed)) after the reading its place is from"
+            + (clock.map { ", BY THE CLOCK \(span($0.from, pressed)) after \($0.what)" } ?? ""))
         return pressed
     }
 
@@ -583,14 +637,15 @@ final class MeasuringTypedUITests: XCTestCase {
     /// The word `Alpha` by a double tap, then its right-hand handle drawn down into the third line's first word. What is
     /// selected is not in what this process can read: the mark's "Now" comes only where a selection from the first block
     /// into the third stands still, so that word is waited for, and without it the handle is drawn further into the word.
-    private func drawASelectionIntoTheThirdLine() throws -> Page {
+    /// Where the mark cannot be read there is one draw, to the middle of the word, and the typing waits for the clock.
+    private func drawASelectionIntoTheThirdLine() throws -> Seen {
         let (page, lines) = try theThreeLines()
         let first = lines[0][0], third = lines[2][0]
         place(middle(first)).doubleTap()
         try waitForTheKeyboard()
         pause(6)
-        var seen = try read()
-        tell("six seconds after the double tap on the first word \(whatStands(on: seen))")
+        var seen = Seen(page: try read(), came: false)
+        tell("six seconds after the double tap on the first word \(whatStands(on: seen.page))")
 
         // The knob of a selection's end hangs under its line; a finger that takes it stays that far below the text it is on.
         let hang: CGFloat = 17
@@ -606,10 +661,11 @@ final class MeasuringTypedUITests: XCTestCase {
             tell("the handle, draw \(n + 1): from \(Int(from.x)),\(Int(from.y)) "
                 + (knob == nil ? "BY RECKONING, since no handle is seen" : "where it is seen, one of \(knobs.count)")
                 + ", to \(Int(stands.x)),\(Int(stands.y)), \(Int(far * 100)) in 100 of the word; let go before \(clock(letGo))")
-            let answer = try waitForTheMark(
-                "Now", atMost: 4, after: letGo, "the handle was let go", pictureIfNot: "the-handle-draw-\(n + 1)-missed")
-            seen = answer.page
-            if answer.came { break }
+            seen = try waitForTheMark(
+                "Now", atMost: 4, after: letGo, "the handle was let go",
+                orByTheClock: Clock(from: letGo, seconds: 1.8, what: "the handle was let go"),
+                pictureIfNot: "the-handle-draw-\(n + 1)-missed")
+            if seen.came || seen.clock != nil { break }
         }
         return seen
     }
@@ -979,6 +1035,7 @@ final class MeasuringTypedUITests: XCTestCase {
         }
         page.keys.merge(buttons) { key, _ in key }
         page.at = Date()
+        if page.mark != nil { theMarkWasRead = true }
         return page
     }
 
