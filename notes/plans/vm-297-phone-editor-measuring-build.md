@@ -5595,6 +5595,87 @@ Written 2026-12-25 22:18, at `f35fbfdf4`. **WRITTEN, not built and not tested:**
 - **For the pictures of the launch.** The act `make` calls the sitting and not the screen's model, so in step 3 the export row goes on reading as it did when the screen opened, also at Ready. That is the act's and not the screen's; the report says so beside the picture. Step 7's picture has the size.
 - **Next: the writer of the acts,** from its brief in D-67.
 
+### Session B2b, the third writer's record
+
+Written 2026-12-25 22:28, at `c1fed9628`. **WRITTEN, not built and not tested:** nothing is compiled, run or launched. Piece 7 as D-67's brief has it: `-MeasuringDo` in `MeasuringRehearsal.swift`, one hunk in `MobileShellView.swift`, one in `MobileSettingsView.swift`, and two tests of the reading of the list (`MeasuringRehearsalTests.swift`).
+
+**The lines.** In the file that the launch command writes, each stands after `measuring: `; in the system's log it stands without that. ‹ › marks what varies, and everything else is letter for letter. Every line of an act begins `act ‹n›, ‹name›: `, ‹n› being its place in the list counted from 1, so the two `leave` of step 5 are `act 6, leave: ` and `act 8, leave: `. Nothing else in the app begins a line with `act ` or `acts: `. ‹s› is seconds with one decimal: `12.3 s`.
+
+Before and after the acts:
+
+| Line | When |
+|---|---|
+| `acts: ‹count› asked for` | the list is read; it comes after `root: shell` |
+| `acts: all ‹count› done` | **the end of the launch's acts, all of them done** |
+| `acts: stopped at act ‹n›, ‹name›; not done after it: ‹count›` | **the end of the launch's acts, one of them refused or not come to its end** |
+| `acts: none is called '‹word›', so nothing is done` | a word in the list is no act; the end |
+| `acts: the shell did not come up in 30 seconds, so nothing is done` | the end |
+
+Each act's lines, the prefix left out. **Bold: the line that says that the act has ended.** "Goes on" is what the next act waits for; after "stops" comes `acts: stopped at …`.
+
+| Act | Line | |
+|---|---|---|
+| `settings` | **`Settings stands, at its foot`** | goes on |
+| | **`Settings stands; its list did not stay at its foot`** · **`Settings stands; no list was found in it to scroll`** | goes on; the picture may not have the Diagnostics group |
+| | **`Settings did not come up in 10 seconds`** | stops |
+| `screen` | **`the Measuring screen stands`** | goes on |
+| | **`Settings did not come up in 10 seconds`** · **`the Measuring screen did not come up in 10 seconds`** | stops |
+| `make` | `at ‹step› · ‹s›`, one at each change; ‹step› is `clearing`, `starterWork`, `note(‹n›, of: 29)`, `longNote(paragraphs: ‹n›, of: ‹n›)` or `ready` | about 70 lines |
+| | **`ended · ‹count› notes stand · ‹s›`** | goes on |
+| | **`ended · the notes stood already, none was made`** | goes on |
+| | **`refused · ‹s›`**; why stands just before it, in the sitting's `making: refused at …` | stops |
+| | **`ended before the notes were made · ‹s›`** | stops |
+| `start` | **`recording, the book is opened; sheets standing 0 · ‹fence›`** | goes on |
+| | **`recording, the book is opened; sheets standing ‹1 or more› · ‹fence›`** | stops |
+| | **`refused · ‹the answer's sentence› · ‹fence›`** | stops |
+| | ‹fence› is `the fence's check had passed` or `THE FENCE'S CHECK HAD NOT PASSED` | |
+| `wait` | `began, 8 seconds` | a picture is taken from here |
+| | **`ended`** | goes on |
+| `open` | **`'‹title›' stands · visit ‹n›, its opening is read`** | goes on |
+| | **`'‹title›' stands · not recorded`** | goes on |
+| | **`'‹title›' stands · visit ‹n›, its opening was not read in 30 seconds`** · **`'‹title›' did not come up in 30 seconds`** · **`refused · a table that is ready names no note '‹title›'`** | stops |
+| `away` | `waiting for the app to leave the screen` | the other app is launched from here, within 60 seconds |
+| | `the app has left the screen` | |
+| | **`the app is back · ‹s› away`** | goes on |
+| | **`it did not happen in 60 seconds`** | goes on |
+| `leave` | **`the page is off · visit ‹n›'s last line is written`** | goes on |
+| | **`the page is off · no visit was open`** | goes on |
+| | **`the page is off · visit ‹n›'s last line was not written in 30 seconds`** · **`refused · no page stands over the root`** | stops |
+| `export` | `‹file's name› · ‹bytes› bytes`, one for each file | |
+| | **`ended · files ‹count›`** | goes on |
+| | **`ended · files 0, there is nothing to hand over`** | goes on |
+| | **`refused · ‹domain› ‹number›`** | stops |
+| `reset` | **`ended · the table named a book as it began · ‹kept›`** · **`ended · the table named no book as it began · ‹kept›`** | goes on |
+| | **`ended · the table could not be read, so no note was taken away · ‹kept›`** | goes on |
+| | **`refused`**; why stands just before it, in the sitting's `reset: refused at …` | stops |
+| | ‹kept› is `kept as ‹file's name›` or `there was no record to keep` | |
+| `make`, `start`, `reset` | **`no sitting came in 30 seconds`** | stops |
+
+So step 5 reads, where all is well: `acts: 8 asked for` · `act 1, screen: the Measuring screen stands` · `act 2, start: recording, the book is opened; sheets standing 0 · the fence's check had passed` · `act 3, wait: began, 8 seconds` · `act 3, wait: ended` · `act 4, open: 'warm-up' stands · visit 1, its opening is read` · `act 5, away: waiting for the app to leave the screen` · `act 5, away: the app has left the screen` · `act 5, away: the app is back · 10.4 s away` · `act 6, leave: the page is off · visit 1's last line is written` · `act 7, open: 'S' stands · visit 2, its opening is read` · `act 8, leave: the page is off · visit 2's last line is written` · `acts: all 8 done`.
+
+**For the scripts.** The picture of the opened warm-up note belongs after `act 4, open: …` has ended; the act after it is `away`, which waits, so there is time. After `ended` and `stands` nothing is held back for a picture but by `wait`. `make`, `reset` and `start` also bring the sitting's own lines, and opening the Measuring screen can bring `export: refused · …` without an act: none of these begins with `act `.
+
+**How it is made.**
+- The shell hands over its four acts as it comes up, Settings its one. Both are kept only in a launch with `-MeasuringDo`: a test's host puts up many shells, and what is handed over holds a session.
+- **Which page is showing is read at the act.** Each of the shell's closures names `tab` inside itself and takes no value of it beforehand. `tab` is a `@State`: its storage is the view's and not the value's, so a closure made earlier reads what stands at the call. It is the reading the shell's own doors rest on when they push after a wait, and a test of today's holds that (`aNoteMadeAfterSheLeftThePageSaysWhereItLanded`: the page is changed while the note is being made, and `push` sees it). Read from the code; no act changes the page, so no launch shows it.
+- A sheet stands once it has been there for half a second with none coming or going. `screen` asks for the second sheet only then, and only of the Settings that came up for it.
+- `open` and `leave` read the record's own file for the visit's line, past what stood there as the act began, off the main thread; the rows' reading has to be there and answered. No line of the recorder changed, so D-67's red product is as it was cut; by reading, this file compiles on it too, with a warning or two where `contents()` threw nothing yet.
+
+**Decided where the brief is silent, for a ruling:**
+1. The prefix `act ‹n›, ‹name›: `. A bare `start: ` begins a line of the launch's own already ("start: the database and the owner identity are installed…"), and `reset: ` and `export: ` lines of the sitting's and the screen's. The brief's words for `start` stand in the line as they were.
+2. `away` that did not happen goes on, as D-62 says of it; D-67's rule that no later act is done is read as being about the others.
+3. `start` with a sheet standing stops the acts (R-B68: it stops the turn).
+4. A list with a word in it that is no act is not begun at all.
+5. A making's and a Reset's refusal leave out the answer's sentence: the log keeps the domain and the number, which the sitting's line has. `start`'s has the sentence, as the brief asks: it is one of the screen's own or the refusal table's.
+6. Nothing to export, and a Reset over a table that cannot be read, count as ended.
+7. `away` has no limit on the return: a process that iOS has stopped keeps no time. The script's own limit ends it.
+
+**What no launch will show:** the acts on a page other than the shelf's; every refusal and every running out of time above; that the book's page is really there (`start` says that the shell was asked for it and how many sheets stand: the picture in `wait` shows the page). **Of the Reset,** the table of the launch asks for "the answer's own count of the notes that stood"; the answer has only whether the table named a book, and that is what the line says.
+
+**For the closer.** In step 7 the size on the screen is that of the file written as the screen opened; the act writes it again. The two can differ by some bytes, since the record gets this launch's header once the fence's check is back.
+
+**Tests of today's that would turn red: none found,** by reading the source scans that name the two files (each looks for a line that still stands) and those that walk the phone's folder. **Unsure without a compiler:** the shell's `body` is one long expression, and one more modifier could be the one that the type checker calls too much; then the closure moves into a function of its own, which is a second hunk. **Ours by the files:** 130 tests in 19 suites (128 in 18 before), the files for the control, the cost and the listening left out.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5733,3 +5814,4 @@ Written 2026-12-25 22:18, at `f35fbfdf4`. **WRITTEN, not built and not tested:**
 - 2026-12-25 22:14 — a tenth orchestrator holds the seat since 22:09; session B2b's second writer read whole and ruled on (D-67, R-B65 to R-B70): accepted as written but for one small mend (the header where Record is turned on by hand; the export row as a making ends). The third writer is cut in two, the acts and the scripts, both briefed. Nothing is compiled, built or run; no claim is held. Next: the mend's builder.
 - 2026-12-25 22:18 — session B2b's mend of the screen is WRITTEN, not built and not tested (`f35fbfdf4`): a changed Record switch owes the header, the files are asked for once more as a making ends, and Start waits for the block's own check under the new sentence; three tests new (ours is 128 in 18 suites by the files). Next: the orchestrator's reading, then the writer of the acts.
 - 2026-12-25 22:19 — session B2b: the screen's mend read whole and accepted as written (D-68, R-B71); ours is 128 tests in 18 suites by the files. Next: the writer of the acts. Nothing is compiled, built or run; no claim is held.
+- 2026-12-25 22:28 — session B2b's third writer: piece 7, the acts of a launch with no finger on the screen, is WRITTEN, not built and not tested (`71b75d973`, `c1fed9628`); its record above the ledger has every line of the log letter for letter, seven decisions for a ruling, and what no launch will show; two tests new (ours is 130 in 19 suites by the files). Next: the orchestrator's reading, then the writer of the scripts.
