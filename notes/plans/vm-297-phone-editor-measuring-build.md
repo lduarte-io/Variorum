@@ -7015,6 +7015,28 @@ As before the driver tells facts and times and judges nothing.
 
 **It may change:** the two scripts, `b3-count.py`, new files of its own beside them; this record. Nothing of the app or its tests.
 
+### Session B3, the eleventh writer's record
+
+**Not done, first:** neither script has run on a device; nothing was built, booted or launched. `b3.zsh products` has not passed: the product that stands is the typed scheme's, without hosted tests. Written 2026-12-26 03:15. The scripts are in the evidence folder, not in git: `b3.zsh` (139 lines), `b3-typed-2.zsh` (314), its reader `b3-read.py` (187); `b3-count.py` has one more question, which suites of ours are in no list (none). The first hosted turn's script is kept as `b3-turn-1.zsh`.
+
+**`b3.zsh`,** in order: `products` (counts 210 in 35 · 3 in 1 · 63 in 16; what changed since `6d7dd1efb`, seven files, all in `Measuring/` and the tests; the app library's hash) · `up` · `settle`, 5 min · `ours`, `listening`, `scans`, each ended after 8 min 50 s · `down`. TURN is 2 of itself; 1 is refused.
+
+**`b3-typed-2.zsh`,** in order: `commands`, `products` (it wants the app library that the second hosted turn ran green) · `up` · `settle`, 5 min · `install` · `keep` · `look`, 2 min at the most · `finger`, 16 min at the most, said in its first line · `put-away`, `swipe`, `back-at-once`, `1e-1`, `1e-2`, `1e-3`, `1d`, `S`, `1c-2`, `1c-4`, `1c-5`, `1h`, `name`, each under 9 min · `down` · `scan`. At the orchestrator's word: `again <run>`, `spare <row>`, `acts` (8 min at the most), `past <run>`. A run ends in "<run>: DONE", "RED" or "HALT", with status 0, 2 or 1; STOP is 9.
+
+**Tried:**
+- *The reader over the first typed turn's files:* `case-at-once` and `case-five` "reached by R-B132: yes", the press at 20480 and 20531 ms, as D-91 has them; the headers' question answers no (the probes were off); the finger's, the rows' and the name's parts, on a run that is none of theirs, say NOT THERE for each line that is missing.
+- *Cut copies:* without the press and the "marked" lines, and without the record: "reached: NOT TOLD", the lines named, status 2.
+- *The word count* over one run's stretch of the shut-down device's log: 0, 33886 entries, 0.8 s.
+- *The whole order* with stand-ins for `xcrun` and `xcodebuild`, a home of its own, and record lines made by hand from the forms in the code: 14 runs, a spare, a red finger and `acts`, a STOP out of order, a count of 1 that halts. It found one fault, mended: this Mac's `cmp` did not compare a file's beginning, so a run's part of the record was not cut out. **These lines are mine and no run's: they show the reader's roads, not that the app writes so.**
+
+**Not to be tried here, and what is said then:** the word count on the running device ("words NOT COUNTED, its pictures wait for scan", no halt) · whether Reset keeps the record byte for byte as it puts it aside ("NOT THERE: the record as it stood before this run", the whole record is kept) · the lines "cue", "hold", "probe", "verdict" and the finger's and the name's as a run writes them ("NOT THERE").
+
+**The turns in minutes,** by the first turns' times: hosted about 12 (settle 5, `ours` 3, `listening` 2.5, `scans` 1). Typed about 25 to 30: 6 before the first run, a minute or a little more for a run, the finger's and the name's not measured.
+
+**A closer has to know:** build the hosted scheme, its turn, then TK2SpikeUITests, then `b3-typed-2.zsh products`. `finger` goes to the background and is waited for by its last line. A point that says NO or NOT THERE is no halt: the lines go to the orchestrator before the next run, the first "a tap ..." line of 1e above all.
+
+**Decided by this writer:** 1. A red run does not end the turn: the next waits for `past`, `again` or `acts`. 2. The three probes are asked of every later run's header but the name's; one that does not say so halts. 3. `again` types a case into "1a · 3" to "1a · 5" and 1c · 2 into "1c · 3"; the other rows go into their own note, where the driver stops if it was typed into. 4. The hosted run goes by project and scheme, so that it carries `-configuration Debug`. 5. Read beside the list, in part: `b2b-names.zsh`, `b2b-follow.py`, and the forms of the record's and the log's lines in `Measuring/`.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7217,3 +7239,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 03:01 — session B3, the tenth writer: the clock in the mark's place (R-B139), the finger on the Measuring screen's acts and the app's name are BUILT in both schemes, the typed one at its second try, from `ae06b59d7`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the eleventh writer.
 - 2026-12-26 03:03 — D-95: the tenth writer's work, a finger on the screen and the app's name, is read whole and accepted (built, not run); the eleventh's brief, the two turns' scripts, is written and it starts.
 - 2026-12-26 03:09 — session B3, the eleventh writer: the script of the second hosted turn (`b3.zsh`: products, up, settle, ours, listening, scans, down) and the count's new question, which suite of ours is in no list, are WRITTEN; its reading step was tried on the product that stands, which has no hosted tests in it, and it stops there as it should. Nothing has run on a device. Next: the second typed turn's script.
+- 2026-12-26 03:15 — session B3, the eleventh writer: the scripts of the two turns (`b3.zsh`, `b3-typed-2.zsh`, `b3-read.py`) are WRITTEN; every reading part was tried over the first typed turn's files and over cut copies, and the whole order with stand-ins. Nothing has run on a device. Its record stands above the ledger. Next: the reading of the scripts, then the builds and the second hosted turn.
