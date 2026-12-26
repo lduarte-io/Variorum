@@ -446,8 +446,10 @@ struct MeasuringSittingTests {
             #expect(answers == [.ready, .ready])
             #expect(watched.booksAtTheStarterWork == [0])
             #expect(watched.steps.filter { $0 == .note(1, of: 29) }.count == 1)
-            #expect(try await ids(booksStanding, world.database).count == 1)
-            #expect(try await ids(notesStanding, world.database).count == 29)
+            let books = try await ids(booksStanding, world.database)
+            let standing = try await ids(notesStanding, world.database)
+            #expect(books.count == 1)
+            #expect(standing.count == 29)
         }
     }
 
