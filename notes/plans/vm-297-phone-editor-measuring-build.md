@@ -6406,6 +6406,22 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - **R-B111 — the compile of R-B108 comes NOW,** before the verdict and not after it, on the third writer's advice: two calls with overloads and a lock that cannot be copied are the compiler's to settle, and the verdict stands on them. A small builder compiles the app and its tests once, after the stage holder's go-on, and mends what does not compile and nothing else, each mend named.
 - **For the rows on fixture C** (1f · 1, 1h, the long note), by the sitting's owner: the handle is dragged anywhere INTO the word "Gamma", its end included. No reading and no typed test expects "Ga"; the exact range is in the record. Line 241 is changed for it.
 
+### Session B3, the compile of the first three writers
+
+BUILT, and that is all: the phone app and its tests compile and link for the simulator. No test ran, no simulator was booted, nothing was launched; the UI-test scheme was not built. Four tries, 2026-12-26 00:39 to 00:43, each from a pushed commit; written down 2026-12-26 00:44.
+
+| Try | Built from | The script's lines | Refused | The mend |
+|---|---|---|---|---|
+| 1 | `b53c9ac38` | 00:39:09 to 00:39:36, TEST BUILD FAILED, exit 65, 27 seconds, 48 GB free | `MeasuringHoldTests.swift` 124, 219, 220 and `MeasuringSittingTests.swift` 186, 286: two types of the test module named `MeasuringEarlyEnd` | the hold's is `MeasuringHoldEnd` (`7ad3b96f4`) |
+| 2 | `7ad3b96f4` | 00:40:05 to 00:40:41, TEST BUILD FAILED, exit 65, 36 seconds, 48 GB free | `MeasuringSittingTests.swift` 914, 915: a window's `isHidden` and `rootViewController` without `import UIKit` | the import (`9f908e7d0`) |
+| 3 | `9f908e7d0` | 00:41:05 to 00:41:56, TEST BUILD FAILED, exit 65, 51 seconds, 48 GB free | `MeasuringHoldTests.swift` 470: `==` between two list literals is ambiguous | the two waits are compared one by one with their numbers, in the same `#expect` (`9ee3a7fa6`) |
+| 4 | `9ee3a7fa6` | 00:42:26 to 00:43:59, TEST BUILD SUCCEEDED, exit 0, 94 seconds, 48 GB free | nothing | |
+
+- **Every error stood in the tests; the app's own code was refused nowhere.** So R-B111's two questions are answered as far as a compiler answers them: the calls with overloads and the lock that cannot be copied compile as the third writer wrote them. No file under `Measuring/` was changed.
+- **All three are slips;** none says that a writer took another's code for something it is not. No test's meaning, no word a person reads and no expected value was changed, and no test was added or taken out.
+- **Warnings left, both older than this session:** `MobileEditorViewModel.swift` 693 (the unused answer of `becomeFirstResponder()`, today's line, outside what this piece may change) and `MeasuringTableTests.swift` 34 (a `try` over nothing that throws, there since session B2a). No warning is new in a file of this branch.
+- **D-3's check** is clean before each commit: under `Shared/` the two named files alone.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6572,3 +6588,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:23 — the second writer's diff is read whole and accepted with one mend, a name declared twice (D-80). The third writer (the hold, piece 6) starts next, with that mend first.
 - 2026-12-26 00:36 — session B3, the third writer: R-B105's mend and piece 6 (the hold and its stamps) are WRITTEN: not built, not run. Its record stands above the ledger. Next: the fourth writer, the verdict, "Again" at the release and "Do the spare" (piece 7).
 - 2026-12-26 00:38 — the third writer's diff (the hold) is read whole and accepted as written (D-81). Next: one compile of what stands (R-B111), then the verdict (piece 7).
+- 2026-12-26 00:44 — session B3: the code of the first three writers is BUILT with the app's tests at the fourth try, from `9ee3a7fa6`: three mends, all in the tests, none in the app's code. Not run. Next: the fourth writer, the verdict (piece 7).
