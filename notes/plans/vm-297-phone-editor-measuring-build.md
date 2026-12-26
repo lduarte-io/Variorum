@@ -7629,13 +7629,29 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 
 **It reads,** of this record: 7–13 · 15–28 · 275–289 · this entry · the seventeenth writer's record. The checkpoint protocol. `b4-typed.zsh` whole. By search: the acts in `MeasuringRehearsal.swift`, `Timing` in `MobileTiming.swift`, and one written `timing.json`. **It ends with** `commands`, `products`, `zsh -n`, and its order tried with stand-ins. It launches nothing, takes no claim, and changes this record alone.
 
-### Session B4, the seventeenth writer's record (2026-12-26 06:27, at `d4553ea52`)
+### Session B4, the seventeenth writer's record (2026-12-26 06:32, at `b8ac201b6`)
 
-LIVE STATUS, of D-108's pieces for this writer. Nothing here is built or tested.
-1. `held`: WRITTEN.
-2. `long`: WRITTEN. The reckoning from the start handle and the count of the letters tried by a throwaway script over the earlier turn's picture and lines, which is no run.
-3. `flicks` (`testLongNotesEnd`): WRITTEN. Its finders of the scroll bar and of the note's first lines tried by a throwaway script over the earlier turn's pictures, which is no run.
-4. The build: NOT STARTED.
+**Not done:** none of it has run. Written and built; not tested, no device booted, no test started. No line of the app's was needed or changed. Whether a finger of the test tool can take hold of iOS's scroll bar, and whether its tap on the status bar brings a page back, nobody has seen.
+
+**The three changes,** all in `MeasuringTypedUITests.swift`:
+- **`held`** (`testRowHeldBackspace`): 12 seconds; a second hold of 6 where letters of the third paragraph are left; then `so` and a space with the usual pause. `typeZ` is as it was, for 1f · 2.
+- **`long`** (`testRowLong`): after each draw both handles are taken from one picture and the three lines set anew from the start's (18.7 points over its line's middle, measured in the picture R-B173 names); the page is drawn up by 0.3; a space, `so`, a space in place of `Z`; every line about the note's text says what a reading holds.
+- **`flicks`** (`testLongNotesEnd`, the note `long` or the one `MEASURING_NOTE` names): D-108's steps, and one flick more at the end (decision 5).
+
+**What the driver tells, word for word** (N, X, Y: numbers):
+- `held`: `Backspace, held for 12 s at X,Y: begun at` · `no letter of the last paragraph is left, so Backspace is not held again` · `of the last paragraph N letters are left, so Backspace is held a second time` · `Backspace, held A SECOND TIME, for 6 s at X,Y: begun at` · `whether letters of the last paragraph are left is NOT SEEN` · `letters asked for: 3, "so "; behind N letters`. Pictures `1-after-the-held-key`, `1-after-the-second-hold`, `2-after-the-letters`.
+- `long`: `after draw N the lines stand N points from where they were pictured` · `the page came along by N points during the draw` · `draw N left the handle's round end at` (with `which is THE THIRD`) · `THE SELECTION'S TWO HANDLES ARE NOT BOTH SEEN after draw N` · `letters asked for: 8, "New text"` · `letters asked for: 4, " so "; WHETHER THEY STAND IS NOT SEEN` (to be expected: they go in far behind the 512th letter) · `512 letters of the note's in it, its first and no more` · `it reads as before that Back, in the note's first 512 letters, which are all that a reading holds: yes` · `readings with the note's text in them: N`. Pictures as before, but `5-after-the-letters`; new, `the-handle-draw-N-not-judged`.
+- `flicks`: `hard flicks down the note: N, in S s from the first one's beginning; they ended since` followed by `the pictures after the last two show the same N lines at the same places`, `FORTY WERE MADE` or `FOUR MINUTES WERE OVER` · `the scroll bar stands from Y to Y, its foot N points over the page's foot` or `NO SCROLL BAR IS SEEN` · `THE WAY BACK TO THE TOP: by the status bar` or `by opening the note anew` · `a finger on the scroll bar at X,Y` · `the bar went down by N points and the finger by N` · `THE SCROLL BAR WAS NOT HELD` · `where the scroll bar left the page` · `after a flick more the page shows the same lines at the same places as where the scroll bar left it: yes` or `NO`. Pictures `1-the-page-opened` to `7-after-a-flick-more`.
+
+**How long,** by reckoning from the earlier turn's lines, from the app's launch to the test's end: `held` 60 to 75 s; `long` 70 to 80 s; `flicks` 3.5 to 4.5 minutes with all forty flicks (3.3 s each there), about 6 at the most.
+
+**Decisions the brief left open:** (1) Where the two handles are not both seen the drawing ends and the typing goes over what is selected: one alone could be either, and a further draw would have nothing to aim at. (2) Where the page came along by 14 points or more, the finger's distance under the line is not changed for the next draw: the miss says nothing about it. (3) Two readings cut at 512 letters end at different places of the note once letters came or went, so they are counted down to the last words both have. (4) The first picture after the status bar's tap comes at 4 s, since the page can stand still before it moves; the top is known by five lines from the fourth on, at any height, and how far they moved is told. (5) One flick more after the scroll bar: forty flicks may not reach the end, and then nothing else tells whether it shows. (6) Up to three flicks to make the bar show, where one does not. (7) `readTheWholeText` is now `readTheLongNote`.
+
+**Tried without a device, which is no run:** throwaway scripts over the earlier turn's pictures and lines. The reckoning over `2-the-selection.png`: lines at 282, 319, 357, the page come down by 79, the end 77 over the third, so on the first. The count over that turn's two readings: `New text` stands where `Alp` stood, none missing, none unasked for. The scroll bar's finder: 171 to 206 in `4-where-the-page-rests.png`, none in the other five.
+
+**The build:** `w18-2-typed`, `** TEST BUILD SUCCEEDED **`, `exit 0, 9 seconds, free 45 GB`, no error, no warning in our files (`w18-1-typed` before decision 5: the same, 12 seconds). The app library `ade2ac8f0c901c695f9d4df96fc9da176838e05f5f3abac1a8955b8fb244f0bc`, unchanged; the driver `c4d8400b9261fce21749bea2a08cf6cea1467400e71f6440e03edb06ac3a0aec`.
+
+**Least sure of:** whether the scroll bar still stands when the finger comes to it (it stood in a picture about half a second after a flick); a finger that misses it presses the page's margin for 0.6 s and may bring the keyboard up, nothing more. And whether forty flicks reach the end: after two of them the bar had hardly left the top.
 
 ## 5. Ledger
 
