@@ -115,7 +115,7 @@ nonisolated enum MeasuringCrossing {
     /// The running count of one visit. The app's own writes are not in it.
     struct Count: Equatable, Sendable {
         private(set) var changes = 0
-        /// Crossings nobody asked about, and their three kinds.
+        /// Crossings that no question named whole, and their three kinds.
         private(set) var crossed = 0
         private(set) var hers = 0
         private(set) var notHers = 0

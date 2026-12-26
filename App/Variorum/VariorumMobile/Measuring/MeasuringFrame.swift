@@ -38,7 +38,7 @@ nonisolated struct MeasuringExpected: Equatable, Sendable {
         self.text = text
     }
 
-    /// Of a change nobody asked about: what it left. No other intention of it is known.
+    /// Of a change that is not timed from a question: what it left. No other intention is known of it as a whole.
     init?(leftIn page: NSString, at stretch: NSRange) {
         guard stretch.location >= 0, stretch.upperBound <= page.length else { return nil }
         length = page.length

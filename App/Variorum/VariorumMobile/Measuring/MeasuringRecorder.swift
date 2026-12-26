@@ -1150,8 +1150,8 @@ final class MeasuringRecorder {
         }
     }
 
-    /// What the page is to read after a change: what its question asked for, or, for one nobody asked about, what it left.
-    /// nil where the editor has set out to repair the page.
+    /// What the page is to read after a change: what its question asked for where the change is timed from that question,
+    /// and what it left for every other. nil where the editor has set out to repair the page.
     private func expected(after one: Answering) -> MeasuringExpected? {
         guard (model?.desyncRecoveryCount ?? 0) == one.repairsBefore else { return nil }
         if one.change.wholeIsFromTheQuestion, let asked = one.standingBefore?.asked {
