@@ -8155,6 +8155,13 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 **Stops:** the pins, before any build; READY; after the turn. No build, boot or test unasked; nobody runs `Tools/stage status`.
 
+### The mends of round 2, the builder's record (opened 2026-12-26 09:22, at `90a365cb9`)
+
+**LIVE STATUS** (one line per piece)
+
+- 2026-12-26 09:22 — **the pins are WRITTEN, on today's code, and not compiled:** four new rows of `MeasuringStandingQuestionTests`' table and one row with new words, 38 rows now, still one test. By a throwaway model of the rules, which is no run: on today's conditions these five rows are red, with 12 issues, and the 33 others green; under D-121's three conditions all 38 are green. No line of the app is changed. RED BY A RUN: PENDING.
+- Next: the pins read; then the build of the pins on today's code, the three mends, the second build, the turn's script. NOT STARTED.
+
 ## 5. Ledger
 
 | # | Item | Status |

@@ -5,7 +5,7 @@
 //  VM-297 — what a change had to do with the question before it: the rules, as tables.
 //  How the recorder asks them, and the words on a change's line, are
 //  `MeasuringRecorderTests`' (`notes/plans/vm-297-phone-editor-measuring-build.md`,
-//  D-116 and D-117).
+//  D-116, D-117 and D-121).
 //
 
 import Foundation
@@ -73,6 +73,12 @@ struct MeasuringStandingQuestionTests {
                 Step(old: at(27, 3), marked: (at(27, 3), nil), asked: .byQuestion(7), isFromTheQuestion: true),
             ]),
         Row(
+            name: "marked text with the letter the question named in it",
+            question: Question(range: at(17, 1), marked: at(15, 3)),
+            steps: [
+                Step(old: at(15, 3), marked: (at(15, 3), nil), asked: .beyondQuestion(7, characters: 2)),
+            ]),
+        Row(
             name: "marked text above the stretch, which moves with it",
             question: Question(range: at(30, 2), marked: at(20, 3)),
             steps: [
@@ -116,7 +122,7 @@ struct MeasuringStandingQuestionTests {
             name: "a letter beyond it first, which is no part of it",
             question: Question(range: at(27), text: "x"),
             steps: [
-                Step(old: at(26, 1), asked: .beyondQuestion(7, characters: 1), stands: at(26)),
+                Step(old: at(26, 1), asked: .aboutAnother(7), stands: at(26)),
                 Step(old: at(26), new: "x", asked: .byQuestion(7)),
             ]),
         Row(
@@ -203,6 +209,27 @@ struct MeasuringStandingQuestionTests {
             steps: [
                 Step(old: at(27), new: "row", marked: (nil, at(27, 3)), asked: .markedTextIn, stands: at(27)),
                 Step(old: at(27), new: "x", asked: .byQuestion(7)),
+            ]),
+        Row(
+            name: "other text exactly at the beginning of words that are to go",
+            question: Question(range: at(33, 11)),
+            steps: [
+                Step(old: at(33), new: "QQ", asked: .aboutAnother(7), stands: at(35, 11)),
+                Step(old: at(35, 11), asked: .byQuestion(7)),
+            ]),
+        Row(
+            name: "the letter behind a word that gives way to one as long",
+            question: Question(range: at(5, 3), text: "the"),
+            steps: [
+                Step(old: at(8, 1), asked: .aboutAnother(7), stands: at(5, 3)),
+                Step(old: at(5, 3), new: "the", asked: .byQuestion(7)),
+            ]),
+        Row(
+            name: "the letter before a word that gives way to one as long",
+            question: Question(range: at(22, 3), text: "the"),
+            steps: [
+                Step(old: at(21, 1), asked: .aboutAnother(7), stands: at(21, 3)),
+                Step(old: at(21, 3), new: "the", asked: .byQuestion(7)),
             ]),
         Row(
             name: "marked text that goes after a part of it went",
