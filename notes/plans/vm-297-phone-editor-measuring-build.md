@@ -6422,6 +6422,18 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
 - **Warnings left, both older than this session:** `MobileEditorViewModel.swift` 693 (the unused answer of `becomeFirstResponder()`, today's line, outside what this piece may change) and `MeasuringTableTests.swift` 34 (a `try` over nothing that throws, there since session B2a). No warning is new in a file of this branch.
 - **D-3's check** is clean before each commit: under `Shared/` the two named files alone.
 
+### D-82 — the first three writers' code is BUILT; from here each writer compiles its own piece; what piece 7 leaves open (the orchestrator, 2026-12-26 00:45, at `b9b7c5956`)
+
+**Read:** `git diff b53c9ac38 b9b7c5956 -- App/` whole (two test files, five lines), the four tries' own lines and the last log's "** TEST BUILD SUCCEEDED **", from `9ee3a7fa6`; what came after it is this record alone. By name: under `Shared/` the two allowed files, nothing protected. **The three mends are accepted:** a name of its own for one of two test types of one name, a missing import, two numbers compared one by one. None changes what a test asks. Built, and no more: no test has run.
+
+- **R-B112 — each writer that follows compiles its own piece, last of all** (this replaces "compiles nothing" in D-78 for them). Its code and tests are committed and pushed first; then it reports "written" and waits; the orchestrator asks the stage holder and passes the word on; then `b3-build.zsh`, three tries at the most, each from a pushed commit, its own slips mended in between and each named. A slip is a few lines for the one who wrote it, and cost a fresh builder a read-in of its own. A writer above 330,000 does not build: a small builder does, as here.
+- **R-B113 — piece 7, where D-78 and D-81 leave room:**
+  1. *Judged in 1c is the visit's first making.* A note left before its hold was entered is spoiled by the same rule and needs none of its own: the leaving asks for the making at once, while the writer is not held.
+  2. *A hold let go early* changes nothing in the rule: the stamps alone decide, and the line has them.
+  3. *The verdict can come after the visit is over* (1c · 5 is left inside its hold): its line names its visit and counts from that one's opening, as the hold's do. A Reset waits for it or does without it, but no line of the old notes comes into the next file.
+  4. *"Do the spare"* is kept in memory alone. A Reset and a relaunch take it away, and with Record off "Measuring build" stands before it.
+  5. *1h with nothing typed* asked for nothing and is not spoiled: the same note is opened again.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6589,3 +6601,4 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
 - 2026-12-26 00:36 — session B3, the third writer: R-B105's mend and piece 6 (the hold and its stamps) are WRITTEN: not built, not run. Its record stands above the ledger. Next: the fourth writer, the verdict, "Again" at the release and "Do the spare" (piece 7).
 - 2026-12-26 00:38 — the third writer's diff (the hold) is read whole and accepted as written (D-81). Next: one compile of what stands (R-B111), then the verdict (piece 7).
 - 2026-12-26 00:44 — session B3: the code of the first three writers is BUILT with the app's tests at the fourth try, from `9ee3a7fa6`: three mends, all in the tests, none in the app's code. Not run. Next: the fourth writer, the verdict (piece 7).
+- 2026-12-26 00:45 — the compile's three mends are read and accepted (D-82); each writer from here compiles its own piece last (R-B112). Next: the fourth writer, the verdict (piece 7).
