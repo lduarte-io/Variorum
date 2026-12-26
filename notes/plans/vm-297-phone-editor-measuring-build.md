@@ -8009,6 +8009,7 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 08:18 — **R-B207's pin is WRITTEN, not compiled:** `markedTextTakenOutIsToldAsWhatItIs`; its second half holds that the same letters, once accepted, read a plain NOT ASKED FOR when they are taken out. Eight pins now, seven to be red and one the control.
 - 2026-12-26 08:23 — **the pins on today's code are BUILT** (`w20-pins`, at `f602594c8`, first try, 08:18:39 to 08:19:00, no error and no warning in files of ours). The app library is today's, `ade2ac8f0c901c695f9d4df96fc9da176838e05f5f3abac1a8955b8fb244f0bc`; the hosted tests are `6b01861bf980955cd9a654be99fd96519af8525b294a99a1ff2707c37192e060`. The product is copied whole into the evidence folder as `mends-red`: every one of its 176 files reads the same before and after. Not installed, not run.
 - 2026-12-26 08:23 — **mend 1 is WRITTEN, not compiled** (R-B199, R-B205, R-B207): the pure value `MeasuringStandingQuestion`, the recorder that keeps it, the words of each kind, the crossing's sentence, format 8. Its table is `MeasuringStandingQuestionTests`, 34 rows; one hosted test more, `theAppsOwnWriteTakesNothingFromAQuestion`.
+- 2026-12-26 08:23 — **mend 2 is WRITTEN, not compiled** (R-B201): the closing line has two spreads, "whole from the question … , from the first call …".
 
 ## 5. Ledger
 

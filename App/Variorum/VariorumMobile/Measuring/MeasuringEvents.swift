@@ -271,7 +271,9 @@ nonisolated struct MeasuringVisitEnded: Sendable {
     var writesOutside: Int?
     var marksUnknown = 0
     var stops = MeasuringStop.Counts()
-    var whole = MeasuringSpread()
+    /// The whole time of the changes timed from their question, and of those timed from the first call heard of them.
+    var fromTheQuestion = MeasuringSpread()
+    var fromTheFirstCall = MeasuringSpread()
     var audit = MeasuringSpread()
     var own = MeasuringSpread()
     var ownInAll: UInt64 = 0
@@ -543,7 +545,8 @@ nonisolated enum MeasuringWords {
             "stops passed: \(told(one.stops))",
             "left TextKit 2: \(one.stops.fallbacks == 0 ? "no" : "YES")"))
         lines.append(line(
-            "milliseconds, median and largest: whole \(spread(one.whole))",
+            "milliseconds, median and largest: whole from the question \(spread(one.fromTheQuestion)), "
+                + "from the first call \(spread(one.fromTheFirstCall))",
             "identity audit \(spread(one.audit))",
             "record \(spread(one.own)); the record in all \(milliseconds(one.ownInAll))"))
         lines.append(line(

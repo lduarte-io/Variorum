@@ -330,7 +330,11 @@ final class MeasuringRecorder {
         } else {
             summary.crossings.add(change.crossing)
             change.number = summary.crossings.changes
-            summary.whole.add(change.whole)
+            if change.wholeIsFromTheQuestion {
+                summary.fromTheQuestion.add(change.whole)
+            } else {
+                summary.fromTheFirstCall.add(change.whole)
+            }
             summary.own.add(change.own)
             if let audit = change.audit { summary.audit.add(audit) }
         }
