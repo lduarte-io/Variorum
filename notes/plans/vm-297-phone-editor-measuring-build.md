@@ -5886,6 +5886,36 @@ A line that is not the build's own was kept with its time and without its text, 
 - **BUILT, and nothing more:** no test has run and nothing is launched.
 - **The hosted turn** is asked for with the counts of the fourth writer's record. From here to its end nothing is committed on this branch.
 
+### D-72 — the hosted turn of session B2b read; NOT GREEN; its one unexpected red traced to the test; the mend ruled (the orchestrator, 2026-12-25 23:14, at `0201799a1`)
+
+The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the device shut down before the claim's release at 23:12:20. The runs' own lines, read by the orchestrator from the turn's logs:
+
+| Run | Its own line |
+|---|---|
+| the red product | "✘ Test run with 25 tests in 3 suites failed after 19.961 seconds with 17 issues." |
+| ours, on the tip | "✘ Test run with 130 tests in 19 suites failed after 85.568 seconds with 1 issue." |
+| the shell's | "✔ Test run with 75 tests in 12 suites passed after 66.835 seconds." |
+| the scans | "✔ Test run with 63 tests in 16 suites passed after 63.992 seconds." |
+
+- **The six reds on the red product are the ones named in D-68, and no other;** each of the 17 issues was read, and each stands at an expectation that D-66 and the mend's table name for it. So the export's mend and the screen's three are SHOWN: red without them, green with them.
+- **The unexpected red: `theSizeOfWhatIsHandedOver`,** `MeasuringSentencesTests.swift` 85: the test expects "999 bytes", the app says "1 kB". **The test is wrong and the app is right.** R-B63's point 1 rules the size "in the system's own form", `.byteCount(style: .file)` in `en_US`, and the function is that call and nothing else. The same call, run by the orchestrator on this Mac: 512 gives "512 bytes", 950 gives "950 bytes", 999 gives "1 kB", 48,300 gives "48 kB", 1,234,567 gives "1.2 MB". The system rounds 999 up to the next unit; the older `ByteCountFormatter` says "999 bytes", and the test's letters were written, without a compiler, as if this form did too. No person meets it: a recording's header alone is longer.
+- **R-B81 — the mend, in that test alone:** `(999, "999 bytes")` becomes `(512, "512 bytes")`. It still pins the form below a thousand bytes, away from the rounding, which is the system's and not ours to pin. No line of the app changes.
+- **R-B82 — what runs again:** ours, whole, 130 tests in 19 suites, so that one line of one run says it. The shell's and the scans' runs stand if the app's library keeps its hash, or if it does not and the closer shows the same code as it did for `tip-3`. The red product and its run stand. If the app's code has changed, nothing runs before the orchestrator is told.
+- **R-B83 — no `measuring-export.txt` was left in the app's Documents,** against D-67's word. That word was wrong, and so was the second writer's note it came from. `withAMeasuringWorld` binds the test's own record for the whole test, and that record has no file, so opening the screen writes nothing. The app's own recording there is 26,022 bytes long: opened over that one, the screen would have left an export or a line of refusal, and neither is there. This is the reading that fits, not a proof: a screen that never asked for its files when opened through Settings would look the same. **So step 7 of the launch decides it: its picture has to show a size under "Export the recording". "There is no recording yet." there is a fault, and comes to the orchestrator.**
+- **R-B84 — the system's report "disk writes", which names the app and is not a crash:** "2147.49 MB of file backed memory dirtied over 428 seconds", action taken none, 23:01:52 to 23:08:59. Its span begins with the device's boot, five minutes before the app's first run, and it is kept for the simulator device as a whole, so the number is not the app's alone. Of the 35 steps sampled in its last 58 seconds, 24 stand in `MeasuringSitting.make()`, 17 of them in the end of a transaction of `newBlock`: the tests make the notes again and again, and each block is a transaction of its own. How much ONE making writes is not measured. For the launch: the closer writes down the sizes of the library's files before and after step 3, and any such report by name; it halts nothing. What a making writes in all goes into session B4's list, with its time.
+- **Two crash reports of the simulator's own `AppIntentsLiveEntityService`** (its parent `launchd_sim`), 23:07:08 and 23:07:19, during the red product's run. None of our app.
+
+#### The mend's brief (one small builder)
+
+- **Read, and nothing else of this record:** 7–13 · 15–28 · 137–153 · this entry; in `notes/SessionResiliencyProtocol.md` the checkpoint protocol; `theSizeOfWhatIsHandedOver` in `MeasuringSentencesTests.swift` and `size(bytes:)` in `MeasuringSentences.swift`.
+- **Write:** R-B81, one line of one test. No other file of the app or its tests. Nothing is built, booted or run.
+- One commit for the test. For the record one line under this brief ("The mend as made: …", with its commit and the time) and one LIVE STATUS line, in a second commit; both pushed. The count of ours by the files stays 130 in 19.
+
+#### Then the closer
+
+- Its record of the hosted turn, from the turn's own files; one build of the tip (the stage coordinator has granted up to two tries on the terms of the first set); the hashes held against `tip-3`'s; READY for one short hosted turn: `up`, `settle`, `ours`, `down`, in a folder of its own.
+- After that turn, READY for the launch, with R-B83 and R-B84 beside D-70.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6031,3 +6061,4 @@ A line that is not the build's own was kept with its time and without its text, 
 - 2026-12-25 22:53 — session B2b's closer: its record is opened; the first stretch is the builds, the trial of the scripts with no device up, and READY for the hosted turn. Nothing is built yet.
 - 2026-12-25 23:00 — session B2b's closer: the code of session B2b COMPILES, at `cfdf01f06`, at the second try, with one word added in a test; the red product is built and stands in `b2b-red`; the tip is built again and stands in the build folder; the follower's trial went as expected and no script changed; the counts are 25 in 3, 130 in 19, 75 in 12, 63 in 16. Nothing is tested, installed or launched. READY for the hosted turn; nothing is committed until it is over.
 - 2026-12-25 23:01 — session B2b is BUILT (D-71): the tip at its second try, with one word added in a test; the red product at its one try. Not tested, not launched. Next: the hosted turn, at the stage coordinator's go.
+- 2026-12-25 23:14 — session B2b's hosted turn read (D-72): NOT GREEN. The six reds of the red product as named; the shell's 75 and the scans' 63 passed; ours 130 with one unexpected red, traced to the test ("999 bytes" where the system's form says "1 kB"), its mend one line of that test (R-B81). Then one build, and ours whole again. Not launched.
