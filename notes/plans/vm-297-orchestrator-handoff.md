@@ -62,6 +62,8 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 22:31)
 
+**2026-12-25 23:49: session B2b is CLOSED (D-76); nothing of the effort is alive. The next lead's piece is session B3's brief: D-76, the launch closer's "What the next session has to know", and D-61's and D-66's items handed to session B3.** What stands below was written before that.
+
 - Sessions B1a to B1f and **session B2a are CLOSED** and none of their builders is started again. B2a (the mend of the instrument, the sitting's 29 notes, their table, the making, the start of recording, Reset) is built and shown in one hosted turn on a simulator (D-61); it was never launched as an app. **Session B2b** (the Measuring screen, the first launch) is briefed and cut (D-62: three writers, then a closer); its first writer and the export's mend are closed and ruled on (D-63 to D-65); its second writer, that writer's mend and the writer of the acts are closed and ruled on (D-67 to D-69); the third writer was cut in two, its two writers are closed and ruled on (D-69, D-70); the closer comes next, its brief D-62's as D-67 to D-70 change it. No reviewer has been started.
 - No stage claim of this effort is held; nothing of it builds, tests or runs; `b-phone-measure` is shut down. **The product in the build folder is the code's own** (session B2a's green one; "The product", below); it holds nothing of session B2b.
 
