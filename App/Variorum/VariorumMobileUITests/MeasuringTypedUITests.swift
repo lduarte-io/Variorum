@@ -263,7 +263,8 @@ final class MeasuringTypedUITests: XCTestCase {
         try leaveForTheLastTime()
     }
 
-    /// The ending is the runner's own, from outside, while the app is in the background.
+    /// The ending is the runner's own, from outside. Whether Home had put the app away by then is read from the record: the
+    /// runner's state of the app can be old, so it is told as a fact and no step leans on it.
     private func theCasePutAwayAndEnded(in planned: String) throws {
         let (title, made) = try openToType(in: planned, "put away, ended five seconds later, and opened in another launch")
         try typeTheTail(under: made, picture: "1-before-home")
@@ -274,9 +275,7 @@ final class MeasuringTypedUITests: XCTestCase {
         // From here to the second launch's own word the screen is neither read nor kept.
         shellIsUp = false
         pause(until: home.addingTimeInterval(5))
-        let state = app.state
-        tell("five seconds after Home the app is \(named(state))")
-        guard state != .runningForeground else { throw stop("Home did not put the app away") }
+        tell("five seconds after Home the runner has the app as \(named(app.state)); whether it was put away, the record says")
 
         let ending = Date()
         app.terminate()
