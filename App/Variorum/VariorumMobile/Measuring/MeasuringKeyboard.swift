@@ -10,7 +10,8 @@
 //
 //  Where the keyboard is, is known from iOS's own four notices alone, so a visit in which
 //  none has come says that, and guesses nothing. Whether the page holds the keyboard is
-//  whether it is the first responder. Nothing here runs at a key.
+//  whether it is the first responder. Nothing here runs at a key. What the second probe did
+//  at a closing has a line of its own (`MeasuringRecorder.giveTheKeyboardBack`).
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P3 and D-78's piece 2.)
 //
 
@@ -85,11 +86,40 @@ nonisolated struct MeasuringAfterTheSheet: Equatable, Sendable {
     let visitEndedFirst: Bool
     let keyboard: MeasuringKeyboardNotice?
     let pageHoldsTheKeyboard: Bool?
+    /// The caret as the second probe left it at this closing; nil where the probe did not act.
+    let givenBack: NSRange?
+    let caret: NSRange?
 
     var words: String {
         let moment = visitEndedFirst ? "AS THE VISIT ENDED, before the two seconds were over" : "two seconds later"
-        return "after closing \(closing), \(moment) · \(MeasuringKeyboardNotice.whereItIs(after: keyboard)) · "
+        let line = "after closing \(closing), \(moment) · \(MeasuringKeyboardNotice.whereItIs(after: keyboard)) · "
             + MeasuringWords.pageHolds(pageHoldsTheKeyboard)
+        guard let givenBack, let caret else { return line }
+        return line + (caret == givenBack
+            ? " · the caret is where the probe left it, \(MeasuringWords.told(caret))"
+            : " · THE CARET HAS MOVED since the probe, from \(MeasuringWords.told(givenBack)) to \(MeasuringWords.told(caret))")
+    }
+}
+
+/// What the second probe did as the sheet closed: that the keyboard came back is its doing, not the editor's.
+nonisolated struct MeasuringKeyboardBack: Equatable, Sendable {
+    let pageTookIt: Bool
+    /// The page's selection as the sheet was asked for; nil where that is not known.
+    let opened: NSRange?
+    /// The page's selection once it had the keyboard, and as the probe left it.
+    let found: NSRange
+    let caret: NSRange
+
+    var words: String {
+        "2, the keyboard given back · \(pageTookIt ? "the page took it" : "THE PAGE DID NOT TAKE IT") · \(ofTheCaret)"
+    }
+
+    private var ofTheCaret: String {
+        let now = MeasuringWords.told(caret)
+        guard let opened else { return "the caret as the sheet opened is not known, and it stays at \(now)" }
+        if found == opened { return "the caret is where it was as the sheet opened, \(now)" }
+        if caret == opened { return "the caret had moved to \(MeasuringWords.told(found)) and is set back to \(now)" }
+        return "the caret as the sheet opened, \(MeasuringWords.told(opened)), could not be set, and it is at \(now)"
     }
 }
 

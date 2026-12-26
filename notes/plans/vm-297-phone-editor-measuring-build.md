@@ -6501,6 +6501,16 @@ Everything here is WRITTEN: no test has run, and nothing is shown on any device.
 - *Tests:* `MeasuringButtonTests.swift`, four hosted (`eachChange` in three cases, `whereThereIsNothingToChange`, `theRowIsTheSameWithTheButtonAndWithoutIt` at three widths, `noOtherNoteHasIt` in three cases) and two of the rule.
 - *What no test shows:* a finger on the word with the software keyboard up; and that the keyboard's own learning (its suggestions) takes the change as iOS's own does.
 
+**Piece 9, the keyboard given back (P3's row 1d).**
+- *Where:* `MeasuringRecorder.giveTheKeyboardBack`, called at the end of `takesClosed()`, in a visit armed for the second probe alone and not while the note is being left. The caret as the sheet opened is read before the line that clears it (R-B103).
+- *What it does:* the page's own `becomeFirstResponder`, which brings its bar back; then the caret, only where it differs from the one the sheet found. The closing's own line stands before it, so it still says how today's editor leaves the page.
+- *Its line:* "2, the keyboard given back · the page took it · the caret had moved to (3,0) and is set back to (14,0)"; or "the caret is where it was as the sheet opened, (14,0)"; or that it is not known, or could not be set, and where it is then.
+- *Whether the caret held* over the reading of the library that follows: the line two seconds later did not have the caret. It has it now where the probe acted, and there alone: "· the caret is where the probe left it, (14,0)" or "· THE CARET HAS MOVED since the probe, from (14,0) to (3,0)". In every other note that line is letter for letter as it was, and no test of today's turns red.
+- *Tests:* `MeasuringKeyboardBackTests.swift`, two hosted: `thePageHasTheKeyboardAndItsCaretAfterDone` (two closings with two carets, a key typed after the first, the text in the library; then a closing told of with no opening before it, which alone shows the two clearing lines, since each opening sets both anew) and `noOtherNoteHasItBack` in three cases, every switch on: made for none, made for the first probe, and its own note with its switch off.
+- *What no test shows:* that iOS then draws the keyboard and its bar on a screen; a finger on Done; the probe at a closing because the block went.
+
+**Counted from the files:** the mend one test more; `MeasuringButtonTests.swift` six in two suites; `MeasuringKeyboardBackTests.swift` two in one.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6673,4 +6683,4 @@ Everything here is WRITTEN: no test has run, and nothing is shown on any device.
 - 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.
 - 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
 - 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
-- 2026-12-26 01:09 — session B3, the fifth writer: the mend (R-B114) WRITTEN (`f842f9147`), piece 8 WRITTEN; next: piece 9, then the compile.
+- 2026-12-26 01:10 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 are WRITTEN, not built. Next: the compile.

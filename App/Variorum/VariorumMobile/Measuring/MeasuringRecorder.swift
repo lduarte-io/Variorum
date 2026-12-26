@@ -10,7 +10,8 @@
 //  The editor's hooks call it. IT ONLY APPENDS VALUES IN MEMORY: no hook awaits,
 //  posts, writes to the storage, sets a selection or touches observed state, so none
 //  can reorder what the editor does. A probe does more, and only in a visit that is
-//  armed for it: the first one's button changes the page (`changePressed`). It reads the storage only where the editor's own
+//  armed for it: the first one's button changes the page (`changePressed`), and the second
+//  gives the page the keyboard as the takes sheet closes (`giveTheKeyboardBack`). It reads the storage only where the editor's own
 //  audit already reads it, and never the selection from inside the storage's own
 //  processing, where that read could set TextKit to work in the middle of a change. What
 //  the mark on the screen is to say it asks of the record, which tells the mark on the
@@ -887,6 +888,7 @@ final class MeasuringRecorder {
     /// The sheet is off the screen: the page can be edited again, and the card's editor has given the keyboard up. The page
     /// is not yet read again from the library, which a closing by hand goes on to do.
     func takesClosed() {
+        let opened = caretAsTheSheetOpened
         counted {
             closings += 1
             append(.sheetClosed(MeasuringSheetClosed(
@@ -900,6 +902,24 @@ final class MeasuringRecorder {
                 self?.lookAfterTheSheet(closing, visitEndedFirst: false)
             }
         }
+        giveTheKeyboardBack(closings, opened)
+    }
+
+    /// The caret that the second probe left at each closing where it acted.
+    private var givenBack: [Int: NSRange] = [:]
+
+    /// THE SECOND PROBE, in a visit armed for it and in no other: the page takes the keyboard by its own call, which brings
+    /// its bar back with it, and the caret is set only where it is not as the sheet found it. The library is read again
+    /// after this and may draw the page anew, so the line two seconds later has the caret once more. The call stands outside
+    /// `counted`: the work it sets off is UIKit's and the editor's, and each hook on the way counts itself.
+    private func giveTheKeyboardBack(_ closing: Int, _ opened: NSRange?) {
+        guard arming == .armed(.keyboardBack), !hasEnded, !isBeingLeft, let textView else { return }
+        let took = textView.becomeFirstResponder()
+        let found = textView.selectedRange
+        if let opened, opened != found, opened.upperBound <= storage.length { textView.selectedRange = opened }
+        let caret = textView.selectedRange
+        givenBack[closing] = caret
+        append(.keyboardBack(MeasuringKeyboardBack(pageTookIt: took, opened: opened, found: found, caret: caret)))
     }
 
     /// Once for each closing: as its two seconds run out, or as the visit ends inside them.
@@ -909,7 +929,8 @@ final class MeasuringRecorder {
         counted {
             append(.afterTheSheet(MeasuringAfterTheSheet(
                 closing: closing, visitEndedFirst: visitEndedFirst, keyboard: lastNotice,
-                pageHoldsTheKeyboard: pageHoldsTheKeyboard)))
+                pageHoldsTheKeyboard: pageHoldsTheKeyboard, givenBack: givenBack[closing],
+                caret: textView?.selectedRange)))
         }
     }
 
