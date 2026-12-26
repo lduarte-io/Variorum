@@ -8270,10 +8270,45 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 | Piece | Where it stands |
 |---|---|
-| 1. The table of the rows | IN PROGRESS: the earlier recordings are found by folder and library; each test's steps are compared with those that typed it |
-| 2. `rows-compare.py`, its trials and the made-up fault | NOT STARTED |
-| 3. The turns' scripts | NOT STARTED |
+| 1. The table of the rows | DONE 2026-12-26 10:33: 29 rows to type, 3 that stand; no row without an earlier record |
+| 2. `rows-compare.py`, its trials and the made-up faults | DONE 2026-12-26 10:33, by reading files alone; its limits are named below. The reader's next judge is the first new record |
+| 3. The turns' scripts | NOT STARTED; waits for the orchestrator's word on the table and the cut |
 | 4. The turns | NOT STARTED; each at the orchestrator's word |
+
+**1. The rows.** Every record named is `<folder>/<row>/record-of-this-run.txt` in the evidence folder, and every one but `1a·2`, `1a·3` and *held from later* was written by the app library `ade2ac8f…`. The driver's commit of each turn was compared with today's (`fdc57f656`, which is the file at the tip) member by member, for everything a test reaches (`rows-driver-changed.py`): **no row's steps have changed.** What has changed are words, helpers taken out of longer functions, a picture kept after the keys and not between them, and, for the long note alone, steps that a short note passes by. Minutes are those of the earlier run, from its own stamps.
+
+| Row | Earlier record | Test | Seconds |
+|---|---|---|---|
+| the finger on the Measuring screen | `b4-typed-1/finger` (and `b3-typed-3`, the same) | `testAFingerOnTheScreen` | 60 |
+| 1a++, put away and ended from outside | `b3-typed-3/put-away` (`b3-typed-2`'s was red) | `testPutAwayAndEnded` | 67 |
+| 1a·1, left by the swipe | `b3-typed-2/swipe` | `testLeftByTheSwipe` | 74 |
+| 1a·2, Back at once | `b3-typed-2/back-at-once` | `testBackAtOnce` | 70 |
+| 1e·1, 1e·2, 1e·3 | `b3-typed-2/1e-1`, `1e-2`, `1e-3` | `testRow1e1` to `testRow1e3` | 58, 58, 59 |
+| 1d | `b3-typed-2/1d` | `testRow1d` | 53 |
+| S | `b3-typed-2/S` | `testRowS` | 84 |
+| 1c·2, 1c·4, 1c·5 | `b3-typed-2/1c-2`, `1c-4`, `1c-5` | `testRow1c2`, `1c4`, `1c5` | 62, 65, 62 |
+| 1h | `b3-typed-3/1h` (`b3-typed-2`'s did not reach) | `testRow1h` | 59 |
+| the app's name, on its card and in the Settings app | `b3-typed-2/name` (not a row of 6.6; unit A's) | `testTheAppsName` | 55 |
+| 1a·1, 1a·4, 1a·5 | `b4-typed-1/1a-1`, `1a-4`, `1a-5` | `testRow1a1`, `1a4`, `1a5` | 77, 76, 74 |
+| 1a+, 1b, 1b+ | `b4-typed-1/1a-plus`, `1b`, `1b-plus` | `testRow1aPlus`, `1b`, `1bPlus` | 72, 72, 72 |
+| 1c·1, 1c·3 | `b4-typed-1/1c-1`, `1c-3` | `testRow1c1`, `1c3` | 61, 73 |
+| 1e·4 | `b4-typed-1/1e-4` | `testRow1e4` | 65 |
+| 1f·1, 1f·2 | `b4-typed-1/1f-1`, `1f-2` | `testRow1f1`, `1f2` | 71, 65 |
+| 1a++, by its card | `b4-typed-1/1a-plus-plus` | `testRow1aPlusPlus` | 74 |
+| held Backspace, from the note's end | `b4-long-1/held` (`b4-typed-1`'s, of 5 seconds, did not reach) | `testRowHeldBackspace` | 71 |
+| 1h, the long note | `b4-long-1/long` (`b4-typed-1`'s did not reach) | `testRowLong` | 81 |
+| the long note's end by flicks | `b4-long-1/flicks` | `testLongNotesEnd` | 221 |
+| STANDS, not typed again: 1a·2, 1a·3, held from ` so` | `mends-2-typed-1/1a-2`, `1a-3`, `later`, on `70fbc39b…` | `testRow1a2`, `1a3`, `testRowHeldBackspaceFromLater` | (81, 76, 71) |
+
+**What the app itself has changed between the two libraries** is seven files, all under `VariorumMobile/Measuring/`; of what it prints, a change's words, the closing line of milliseconds and the header's sentence on cost, and nothing else (`git diff 08ef6479d..HEAD`). So (b) can hold no more than these.
+
+**2. The comparison** (`rows-compare.py <earlier> <new>`, sha256 `06b3112f…`). It writes both records anew without what no two runs share (times, ids, the marker's word and its length in every place, the running numbers) and lays them side by side. Beside that it holds EACH record to rules worked out from its own lines, so that an app's line that differs after iOS went another way is not simply believed: the page is what the changes made of it; the map tiles it; a pause, a save, its landing, the notice and the library's rows follow each other and say the same text, a save at the cost of the letters changed; an act begins, lands and is read; the page left is the page, on the driver's screen too; the closing lines count what the visit shows; and no wording comes that no typed record had. The driver's own lines are compared too.
+
+- **All 50 earlier records of the typed turns keep every rule** (43 of them with a visit), with no exception made for one of them.
+- **A row typed twice on one library:** the finger, no difference in the record; one line of the driver's, on what the share sheet lists. `1h`, *held* and *long* were typed twice as well, but their first run had gone another way or with other steps: (c) 41, 74 and 74, (d) none, and what of the app's follows without a rule is listed one by one (22, 21, 18).
+- **The three rows of D-119 and D-125** against each other on three libraries, nine pairs: (c) none, (d) none; (b) the format, the sentence on cost and the corrected words, on the pairs that cross `ade2ac8f…`, and nothing at all between `4ec64bad…` and `70fbc39b…`. iOS did the same thing each time, letter for letter.
+- **45 made-up faults, each alone in a copy of a record: all 45 come out as (d).** Then every line of five records left out, and every line doubled: each line of the app's is told, but for three left out of `1h` where the earlier run had not the line either.
+- **Its limits.** A picture's own line (`frame`) is read for its verdict and else set aside. Set aside as well, and put to the orchestrator: how many *pieces of triggers* a save's trace counts: 23 for most, but 57 for one of the five saves of `1h` and 59 for one of the seven later ones of `1a·2`, on `ade2ac8f…` as on `70fbc39b…`. After iOS goes another way, a line that no rule covers is told under (c) as *to be read*; it is not judged.
 
 ## 5. Ledger
 
