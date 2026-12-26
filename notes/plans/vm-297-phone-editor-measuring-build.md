@@ -6950,6 +6950,48 @@ As before the driver tells facts and times and judges nothing.
 
 **It compiles last,** both schemes: `b3-build.zsh w11-1`, then `b3-build.zsh w11-2-typed TK2SpikeUITests`, by D-92's terms.
 
+### Session B3, the tenth writer's record
+
+**Not done, first:** no test has run and no simulator was started; no finger of a runner's has touched the Measuring screen, the share sheet, the switcher or the Settings app. Written and built, from `ae06b59d7` (2026-12-26 03:01). No line of the app's changed. No script is written: the next hosted turn's and the second typed turn's are the eleventh writer's (R-B138).
+
+**Written,** all in `MeasuringTypedUITests.swift`:
+1. **R-B139, the clock in the mark's place** (`4b7abb8df`). Where no reading of the run has had a word of the mark's, no word is waited for. Counted from the beginning of the last key's tap: the takes button at 3.0 s, in 1c · 4 the second time at 6.5 s. In 1h: one draw, to the middle of the word, and the typing 1.8 s after the handle was let go. The screen is read once more 0.8 s before each of these times, for the places and for what stands. Once a word of the mark's was read, every step and wait is what it was.
+2. **`testAFingerOnTheScreen`**, one launch:
+   - the gear; Settings' list drawn up to "Measuring…"; the press; the screen's rows, switches and lines told from its head down, a picture;
+   - "Export the recording"; the share sheet awaited, 10 s at the most, and two seconds more; what it has and its buttons by their names, a picture; a question of the system's looked for, which would stop the run unanswered; closed by its own button, else drawn down by its top; the Measuring screen awaited;
+   - "Reset"; the question told, a picture; "Start over"; what stands under the row told as it changes, until it is another word than "Resetting.", 60 s at the most; the whole screen told once more;
+   - "Make the notes"; a reading a second, what stands under the row told each time it changes, until "Ready. 29 notes.", 300 s at the most; the lines about the requests, word for word;
+   - "Start recording"; the book awaited, 20 s at the most; the mark's word, the first eight titles, a picture; six seconds.
+3. **`testTheAppsName`**, one launch: the bar's Library; a slow drag up from the screen's foot, a second one only where no card stands; the card by the app's identity, its word and what is on it and over it, a picture cut to it; Home; the Settings app launched anew, its row "Apps", the app's row, a picture; its page, a picture; the Settings app ended. A half that is not reached is told and the other goes on; the run then ends as one that stopped.
+
+**Least certain on a real simulator, and what the driver says then:**
+1. **The share sheet in what a runner reads.** Another process may draw it. It counts as standing by a name with "activity" in it, by a button Close or Cancel, or where the Measuring screen is no longer read. None of these: "NO SHARE SHEET STANDS …", and `stopped.png` shows whether one did. No button of its own: "NO BUTTON CLOSES IT, so it was drawn down". Neither way: "THE SHARE SHEET DID NOT GO".
+2. **The switcher.** The drag can end on the Home Screen, or the card can have another name: "THE CARD WAS NOT REACHED: …", with everything the Home Screen's process has, by kind, word and name.
+3. **The app's row in the Settings app.** A simulator may list no app that has no settings of its own: "NO ROW OF IT is found in …", with every word met on the way.
+4. **The question before the Reset** as an alert: else "in what the runner does not read as an alert", and it goes on by the button's name.
+5. **The drags in a sheet** begin 10 points from the left edge, beside every switch. A row that does not come after twelve: "the row … did not come to where a finger reaches it".
+   *In Settings a page that is not this run's ends it with "ANOTHER PAGE STANDS", nothing of it told and no picture.*
+
+**What a script needs:**
+- *Which:* one test at a time, `-only-testing:VariorumMobileUITests/MeasuringTypedUITests/testAFingerOnTheScreen`, then the others, `testTheAppsName` last (R-B140). Each needs a table that names notes that stand, or the app never gives its word (90 s, then a stop with no line but that one).
+- *If the finger's run stops:* before "Start over" the old notes stand and the probes are as they were; from there to "the notes are ready" no typed test can begin until a launch has made the notes; after it the probes may be off. The launch acts `reset`, `make` and `start` are the road without a finger.
+- *Files:* `driver.txt`; `stopped.png` where a run stopped, but for the app's name and for a page that is not told. Finger: `1-the-screen` (`1-the-screens-foot` where Reset stands below it), `2-the-share-sheet`, `3-the-question`, `4-the-book`. Name: `1-the-card`, `2-the-row`, `3-the-page`.
+- *The driver's lines, finger:* "the app is ready, with Record as it is stored; …" · "the Measuring screen stands, seen … after its row was pressed" · "on it, from its head: …" · "the share sheet: asked for at …, seen … later; it has …" · "the Measuring screen is back, seen …" · "Reset asks: …" · "Start over: pressed at …" · "… after Start over, under Reset: …" · "Make the notes: pressed at …" · "… after the press: …" · "the notes are ready" · "about the requests, word for word: …" · "Start recording: pressed at …" · "the book of the notes stands, seen … after the press; …". *Name:* "a slow drag up …, begun at …" · "the switcher's card: …" · "Home: pressed at …" · "the app's row there: …" · "the row was pressed at …; … later the page has …".
+- *The finger's run counts only if* the driver ends in "done" and the app's log has "reset: done", "making: 29 notes, ready" and "recording: on, with the three probes' switches", in that order. **No note is opened in it, so its own record has no header with the switches on: the next launch's has it,** three probes "on". Reset puts the record so far aside under a name of its own, in the same folder: what an earlier turn left there is copied before. *The name's run* has nothing in the record: its lines and pictures are the answer.
+- *A row that went by the clock:* "BY THE CLOCK, since no reading of this run has a word of the mark's …" for each wait, and "BY THE CLOCK" in the line of the takes button or before the first key of `New text`; `1-now`, `2-again` and `1-the-selection` are taken as ever, and no `…-did-not-come`. The spare is not asked for on the screen ("NOT TO BE SEEN"): the "verdict" line alone says it. It counts as the others do: the "cue" line "Now" before the takes line, and in the held notes the press (in 1h the first key) inside the hold; in 1c · 4 the second takes line after "Again"; in 1h the selection from the first block into the third, since there is no second draw.
+- *Time at the most, by the waits in the file:* finger, about 11 minutes, 5 of them the making's (a launch's own took 5 s in the first typed turn); name, about 5. By the clock a row takes no longer than by the mark.
+
+**Counted from the files:** 18 tests in the typed file, the 16 that stood and 2 new, and all 18 names in the built runner. No hosted test is new.
+
+**The builds,** 2026-12-26, no warning in our files: `w11-1`, from `03407cdcf`, 02:59:49 to 02:59:59, "** TEST BUILD SUCCEEDED **", exit 0, 10 seconds, free 46 GB · `w11-2-typed`, same tip, 03:00:00 to 03:00:09, "** TEST BUILD FAILED **", exit 65: one error, in the finger's test, mended in `ae06b59d7` · `w11-2b-typed`, from there, 03:00:39 to 03:00:48, "** TEST BUILD SUCCEEDED **", exit 0, 9 seconds, free 46 GB. The hosted scheme was not built again after the mend, which is in the typed file alone. What stands is `TK2SpikeUITests`'; its app's code begins `DAC8449A`, as before.
+
+**Decided by this writer:**
+1. **The finger's launch says nothing of Record,** where the cases' launches say YES. That argument stands over the stored switch: Reset would say that recording is off beside a switch that reads on, and the mark would read "Recording" before "Start recording" as after it. Everything else is the cases' road. To have it otherwise, `recordOn: nil` in `theScreensActs` becomes `true`.
+2. That the mark cannot be seen is said by all the readings of a run together, not by one.
+3. The reading that all tests share keeps two things more of each thing on the screen, its value and what it stands in, so that a sheet's rows are told from those of the page under it. It asks for no second snapshot.
+4. The card's picture is cut to the card, and without a card there is none: cards of other apps can stand beside it.
+5. Read beside the list, in part: the arguments of a launch, the switch and its header, Reset's and the start's steps, the Measuring screen's model, the book's page, the bar, a sheet's head, the cover over an app's card, and four pictures of an earlier launch.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7149,3 +7191,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 02:58 — session B3, the tenth writer: a finger on the Measuring screen's acts, `testAFingerOnTheScreen`, in one launch: WRITTEN, not built, not run. Next: the app's name.
 - 2026-12-26 02:59 — session B3, the tenth writer: the app's name on the switcher's card and in the Settings app, `testTheAppsName`: WRITTEN, not built, not run. Next: the two compiles, then this writer's record.
 - 2026-12-26 03:00 — session B3, the tenth writer: the hosted scheme is BUILT (`w11-1`), the typed one was refused at its first try (`w11-2-typed`, one error in this file: a sheet has lines and no things); mended. Next: its second try.
+- 2026-12-26 03:01 — session B3, the tenth writer: the clock in the mark's place (R-B139), the finger on the Measuring screen's acts and the app's name are BUILT in both schemes, the typed one at its second try, from `ae06b59d7`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the eleventh writer.
