@@ -4916,6 +4916,29 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - **Piece 10, the two files for reading: written.** The tests write them into the host's Documents folder, where the library's visit file goes, with the seconds since 1970 in the name; each line is printed into the log too. The files exist only once the turn has run.
   - `measuring-notes-….txt`, by `aWholeMaking`, before anything is asked of it: each of the table's notes with the library's own title, blocks, takes, locks and count of words, and beside it what the table says of it; the long note by its first five blocks and its last; then the table's file whole.
   - `measuring-reset-….txt`, by `withANoteOnTheScreen`, whatever its checks say: the record's folder before a Reset, after it, and after the next notes and one visit; each time the four switches, and each file with its count of lines, its first sixteen and its last three.
+- **After the five pieces, a last reading of the code against the types it uses** changed one name, since a value and a call of the record were both named `isOn`: a probe's switch is read by `switchIsOn(_:)`.
+- **The ten pieces of the brief: which test shows each, and what none shows** (all written, none run):
+
+| Piece | Shown by | Shown by no hosted test |
+|---|---|---|
+| 1. the instrument stands behind the editor | `theOpeningIsReadOnlyAfterTheEditorsOwnFirstReading` (the pin), `theRowsAreReadAtTheirFourMoments`, and the others of `MeasuringLibraryTests` | that anything ever waited |
+| 2. the header | `theHeaderSaysWhatCanAndWhatCannotBeRead`, `aVisitOfTheEditorsOwnActsReadsBackLineForLine` | what recording costs on a phone |
+| 3. the table | `MeasuringTableTests` | an app's own launch reading it |
+| 4. the list | `MeasuringListTests`, `aWholeMaking` | |
+| 5. the making | `MeasuringSittingTests` | an end of the process; a lock in the middle; its time on a phone |
+| 6. the start of recording | `MeasuringStartTests` | a screen opening the book; a library that is locked as it is asked |
+| 7. Reset | `MeasuringResetTests` | an end of the process, inside a step above all; a record file that cannot be renamed; the editor's own "gone" on the screen, since the hosted editor has no live reading; Reset while the app is put away |
+| 8. the app's entry | `MeasuringSittingsTests` for what it calls | the hunk itself; the furniture's own `run()` as the starter work; a lock and an unlock |
+| 9. the tests | themselves | |
+| 10. the two files | `aWholeMaking`, `withANoteOnTheScreen` write them | |
+
+- **The suites a turn runs for all of session B2a, with their counts of tests:**
+  - *ours, 91 tests in 14 suites:* `MeasuringSittingTests` 9 · `MeasuringResetTests` 8 · `MeasuringStartTests` 3 · `MeasuringSittingsTests` 2 · `MeasuringListTests` 6 · `MeasuringTableTests` 5 · `MeasuringLibraryTests` 18 · `MeasuringLibraryRuleTests` 8 · `MeasuringEditorActsTests` 3 · `MeasuringEditorRulesTests` 5 · `MeasuringRecordTests` 6 · `MeasuringRecorderTests` 7 · `MeasuringRulesTests` 6 · `MeasuringStopTests` 5;
+  - *the furniture and the shell, 52 in 5:* `MobileFirstWriteFurnitureTests` 18 · `MobileFirstWriteTombstoneTests` 1 · `MobileStarterJournalTests` 14 · `MobileShellTests` 11 · `MobileEmptyStoreTests` 8;
+  - *the scans that read `VariorumMobile/` or the app's entry, 63 in 16:* `MobileNoRawErrorPinTests` 2 · `MobileErrorLogPrivacyPinTests` 1 · `MobileNoRedirectSweepTests` 1 · `MobileGatheringWordTests` 8 · `MobileFaintOnDoorsSourceTests` 1 · `MobileFaintCarriesNoWordsSourceTests` 1 · `MobileFieldPlaceholderSourceTests` 2 · `MobileLibraryLookTests` 7 · `MobileLookSourceTests` 6 · `MobileNoteEntryDateTests` 7 · `MobilePhoneControlsSourceTests` 2 · `MobilePhoneOwnLookTests` 9 · `MobilePhoneTypeSourceTests` 4 · `MobileTopLineTests` 3 · `MobileProtectionCrossingsTests` 5 · `MobileProtectionCompositionTests` 4;
+  - *together 206 tests in 35 suites,* counted from the source, a test with several cases as one; before them the pin alone from the red product. Left out: `MeasuringListeningTests` (its file did not change), `MeasuringCostTests` and the two controls (timed). The Mac's own scans are not in this scheme.
+- **The red product's smallest revert, checked against this tree by reading:** `MeasuringRecorder.swift` and `MeasuringRows.swift` taken back to `e985b6ca9` in the working tree, both together, as D-57 has it. Neither file changed after `bbdb89f59`. What these pieces call in them (`rows`, `end(why:)`, `readTheRows(of:)`, `allAnswered()`) stands in both files at `e985b6ca9` under the same names, and no other file and no test names what the mend added. Whether that tree compiles is not checked.
+- **For session B2b:** a screen finds `MeasuringSittings.app.current`; watches `progress`; calls `make()`, `startRecording()` (on `recording(book:)` it opens that book) and `reset()` (its answer's `sentence` is what to say). The progress has no words of its own yet: they are that session's labels. A launch whose table's file could not be read says "There was nothing to reset" while an earlier book may stand; that book is left alone, by R-B45.
 
 ## 5. Ledger
 
@@ -5036,3 +5059,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:32 — session B2a's fourth builder: piece 2 written (the header's sentence on what recording costs; format and instrument 4; the two tests that pin the numbers). Nothing compiled.
 - 2026-12-25 20:33 — session B2a's fourth builder: piece 8 written (the one hunk at the app's entry; the one sitting a screen finds; what the starter work did, in words with no id), with 2 tests. Nothing compiled.
 - 2026-12-25 20:34 — session B2a's fourth builder: piece 10 written (the two files for reading, by two of the tests, into the host's Documents folder). Nothing compiled.
+- 2026-12-25 20:36 — session B2a's fourth builder: the WRITING TURN is over. Pieces 7, 6, 2, 8 and 10 are written and pushed, 13 tests and 19 cases new in all; which test shows what, the suites with their counts and the red product's revert stand in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.

@@ -161,7 +161,7 @@ final class MeasuringRecord {
     // MARK: The probes' switches
 
     /// Each is stored beside Record's under a key of its own: off at install, and then as it was left, across a relaunch.
-    func isOn(_ probe: MeasuringProbe) -> Bool { defaults.bool(forKey: probe.switchKey) }
+    func switchIsOn(_ probe: MeasuringProbe) -> Bool { defaults.bool(forKey: probe.switchKey) }
 
     func turn(_ probe: MeasuringProbe, on isOn: Bool) { defaults.set(isOn, forKey: probe.switchKey) }
 

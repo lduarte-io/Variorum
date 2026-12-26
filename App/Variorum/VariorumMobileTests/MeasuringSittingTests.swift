@@ -142,7 +142,7 @@ private func theNotesAsStored(_ world: MeasuringWorld) async throws -> [String] 
 private func theFolder(of world: MeasuringWorld, _ moment: String) throws -> [String] {
     let record = world.own.record
     record.file.flush(waiting: true)
-    let probes = MeasuringProbe.allCases.map { "\($0.rawValue) \(record.isOn($0) ? "on" : "off")" }
+    let probes = MeasuringProbe.allCases.map { "\($0.rawValue) \(record.switchIsOn($0) ? "on" : "off")" }
     var told = ["", "== \(moment) ==", "  " + (["Record \(record.isOn ? "on" : "off")"] + probes).joined(separator: " · ")]
     for name in try FileManager.default.contentsOfDirectory(atPath: world.own.folder.path).sorted() where name != "library" {
         let all = try String(contentsOf: world.own.folder.appendingPathComponent(name), encoding: .utf8)
@@ -518,7 +518,7 @@ private func expectAllOfItReset(_ made: MeasuringTable, _ record: MeasuringRecor
     for one in [record, try world.relaunched()] {
         #expect(one.table == MeasuringTable(markersUsed: made.markersUsed), "the words used up are remembered")
         #expect(one.seeds.notes.isEmpty)
-        #expect(!one.isOn && MeasuringProbe.allCases.allSatisfy { !one.isOn($0) })
+        #expect(!one.isOn && MeasuringProbe.allCases.allSatisfy { !one.switchIsOn($0) })
     }
 }
 
@@ -536,7 +536,7 @@ struct MeasuringResetTests {
             #expect(await sitting.make() == .ready)
             let made = record.table
             record.turnAll(on: true)
-            #expect(record.isOn && MeasuringProbe.allCases.allSatisfy { record.isOn($0) })
+            #expect(record.isOn && MeasuringProbe.allCases.allSatisfy { record.switchIsOn($0) })
             let opening = try await Opening(world.session, postID: made.notes[1].id)
             #expect(opening.model.measuring != nil)
             opening.caret(3)
@@ -780,7 +780,7 @@ struct MeasuringHandsOnTheBook: Sendable, CustomTestStringConvertible {
 @Suite("VM-297 — the start of recording", .serialized)
 struct MeasuringStartTests {
     private func everythingIsOff(_ record: MeasuringRecord) -> Bool {
-        !record.isOn && MeasuringProbe.allCases.allSatisfy { !record.isOn($0) }
+        !record.isOn && MeasuringProbe.allCases.allSatisfy { !record.switchIsOn($0) }
     }
 
     /// A note of somebody's own in the book hinders nothing. The visits stand under a header that says "Record on", and the
@@ -800,7 +800,7 @@ struct MeasuringStartTests {
             #expect(await sitting.startRecording() == .recording(book: book))
             #expect(await sitting.startRecording() == .recording(book: book), "asked twice, the same")
             for one in [record, try world.relaunched()] {
-                #expect(one.isOn && MeasuringProbe.allCases.allSatisfy { one.isOn($0) })
+                #expect(one.isOn && MeasuringProbe.allCases.allSatisfy { one.switchIsOn($0) })
             }
             #expect(record.table == made)
 
