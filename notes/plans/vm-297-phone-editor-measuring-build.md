@@ -4985,9 +4985,9 @@ LIVE STATUS
 | the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: written and parsed; the turn's script not yet used |
 | build 1, the committed tip, up to four tries | DONE at the second try, at `3c20255d0`; one mend |
 | build 2, the red product (two files taken back in the working tree) | DONE: it compiled as it stood; copied to `b2a-red`; both files are put back |
-| build 3, the committed tip again, the turn's product | IN PROGRESS |
-| READY | NOT STARTED |
-| the hosted turn | NOT STARTED |
+| build 3, the committed tip again, the turn's product | DONE: the same three hashes as build 1's product |
+| READY | GIVEN with this record's commit; after it nothing is committed until the turn is over |
+| the hosted turn | WAITS for the claim's line |
 | the closing report | NOT STARTED |
 
 No file is taken back in the working tree: the two of the red product were, from 20:54 to 20:55, and both are as committed again (`git status` clean, 2026-12-25 20:55).
@@ -5004,6 +5004,17 @@ No file is taken back in the working tree: the two of the red product were, from
 - **The product,** read from itself: identifier `io.lduarte.VariorumMeasuring`, name "Measuring". The app's library `VariorumMobile.debug.dylib` `b55ac81893447a6c0ea4a2c1a32c0a3ef453f4070ff4ec5974e6431415c84452`; the tests `8dbdf690730a406c4e8bee18751bb41dcf91ed2c75814a57c4ac5c55dd307c31`; the launcher `5c35e53daf9563755c09914acf1d3a6f95ac88fb7f2373909e7b1e9e56a474a3`. It is installed nowhere.
 
 **Build 2, the red product** (written 2026-12-25 20:55; `build-3.log`): `f7cc8c380` with `MeasuringRecorder.swift` and `MeasuringRows.swift` as they stand at `e985b6ca9`, in the working tree alone. 20:54:45 to 20:55:18, "** TEST BUILD SUCCEEDED **", exit 0; its log has both files compiled again. Nothing was patched for it. `Build/Products` was copied whole to `b2a-red` in the evidence folder before anything else was built; the copy's hashes are the ones read in place, one test-run file of this scheme stands in it, and the copied app's seal holds. The app's library `76eda940cfa40b08560f128dbb297d70033195d8d3048b555cd6d8490b2ffe01`; the tests `bbc3d582469a3f2210df883ee9ce3028c5a043fa6546556a2840c8b88e72e43f`; the launcher `6436b6895f09221b34e431b183e2e23e2f5fa47c759f4fc7db4c642989dcc4c6`.
+
+**Build 3, the turn's product, the green one** (written 2026-12-25 20:57; `build-4.log`): built from `9add7fb86684ff56784262f2167d4ec68bd1fbbe`, nothing changed in the working tree. 20:55:54 to 20:56:27, "** TEST BUILD SUCCEEDED **", exit 0; both files compiled again. Its three hashes are build 1's, so the two files really are back and the build gives the same product twice; the red product's three are others. Since `3c20255d0`, the tip of build 1, only this record has changed.
+
+**The turn's runs, in their order,** none timed, no launch of the app. Each run goes by its product's own test-run file, and after each the script reads from the device which of the two products is installed there.
+
+| Run | Product | Expected |
+|---|---|---|
+| the pin alone, `MeasuringLibraryTests/theOpeningIsReadOnlyAfterTheEditorsOwnFirstReading()` | red, `b2a-red` | 1 test, FAILED: the one red that is expected |
+| ours | green, `vm297-measure/Build/Products` | 91 tests in 14 suites |
+| the furniture and the shell | green | 52 in 5 |
+| the source scans | green | 63 in 16 |
 
 ## 5. Ledger
 
