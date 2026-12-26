@@ -8016,6 +8016,13 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - *The products it ran,* since the driver's build takes the hosted tests out of the app: app library `4ec64bad414f4c42d6e2c9ef57a2e634d8fe8a798c6c7b1c873600b71644edf0`, hosted tests `d195fa5d9f20e9edecafba022ec9c469b3b5564b4dc910ea423d29bfe7568b2d`, launcher `4e10ec7e7924498f6b89ee8e8c8c465c8ad53fc548b8e2e3b0be758f18a0b4f6`, built at `95c8c1c33`. The red product is kept whole in the evidence folder; its app library is `ade2ac8f0c901c695f9d4df96fc9da176838e05f5f3abac1a8955b8fb244f0bc`.
 - *Not shown there,* beside D-119's three: "part of", "one character beyond" and "about another change" came up in no edit of the listening run, so the pins, their control and the table alone show them.
 
+**The typed turn is PREPARED, not run** (the brief in D-119), written 2026-12-26 08:54:
+
+- *The driver's build* (`w22-typed`, at `087a1efae`, first try, 08:49:22 to 08:49:34, no error): app library `4ec64bad414f4c42d6e2c9ef57a2e634d8fe8a798c6c7b1c873600b71644edf0`, the one the hosted turn ran green; driver `eebba953715ac5869ce5be01be87a219e06f93ef2f403c718896352e1ab613ef`, byte for byte the one of the earlier typed turns. The hosted tests are out of the app.
+- *The script* (`mends-typed.zsh`) is `b4-later.zsh` with its rows, its hashes and its reading changed, and no outward command changed. Its order, its repeats and its reading were rehearsed with stand-ins for the claim, the device and the runs; its two steps that start nothing were run.
+- *The second reader reads whole records now,* and each row's own case beside them. On the three earlier recordings of these rows it finds the old words differing: 6 of 12 changes in `1a · 2`, 6 of 11 in `1a · 3`, 23 of 50 in the later hold; with the rules' words put in their place, none. The hosted run still reads 66 of 66.
+- *Not shown yet:* everything the turn asks. Next: a word for the turn.
+
 ### D-117 — the pins of round 1's mends READ and accepted; one word more, and the builder's questions (the orchestrator, 2026-12-26 08:16, at `b1fe893e7`)
 
 **Read:** the diff of the tests whole. Written, not compiled, not run. Each of the five holds the shape of its recording before its own assertion, and each is red by the code R-B199 names; the control lies outside the stretch. **Accepted.**
