@@ -7428,6 +7428,29 @@ Nine rows, one test each, in `MeasuringTypedUITests.swift`, by the roads that st
 
 **The script's writer has to know:** "1a · 1", "1a · 2", "1b" and "1a++" are also the notes of the older case tests; a note typed into stops the row, so the notes have to be fresh or `MEASURING_NOTE` names another copy · the titles "1a+" and "1b+" are section 6.6's and were not held against the app's list · 1a · 1 red with "there are no grey letters to tap" is an answer about the keyboard, not a fault of the driver · pictures: "1-the-word-begun", "2-two-seconds-after-it", "2-past-the-idle-moment", "2-in-front-again", "1-after-the-second-space", "1-after-the-second-backspace".
 
+### D-104 — the fourteenth writer's diff READ WHOLE and accepted as written; the fifteenth writer's pieces, the other rows and the typed turn's script (the orchestrator, 2026-12-26 05:12, at `fb69ee99f`)
+
+**Read:** `git diff 02a0b57c6 fb69ee99f -- App/` whole (one file, the typed driver) and the writer's record. By name: under `Shared/` the two allowed files alone, nothing protected. `w15-1-typed`, 2026-12-26 05:10:27 to 05:10:39, "** TEST BUILD SUCCEEDED **", exit 0, first try; the app library is `ade2ac8f…`, unchanged. Written and built; none of the nine rows has run. **No fault found.**
+
+- **R-B160 — its eight decisions stand.** The caret helper leaves S's steps and words as they were; the Home Screen's icon and the Settings app's row are known by one rule. In 1b+ the second and a half is held against the editor's two seconds by the line of times, and a pass whose reading ran over is told there.
+- **R-B161 — the search for the grey letters was held against real pictures,** as the writer asked, before it runs: four pictures of the standing `row` from the first three typed turns. The caret is found by its colour at x 65 to 67; right of it the letters differ from the paper by up to 112, with the search's limit at 20 and a dark letter at 220; so they are found, and are not taken for dark ones. `Alpha first paragraph tomorrow` ends at x 246 in S's picture, so the word stays on the first line. *Not shown:* what a tap there does.
+- **The titles** "1a+" and "1b+" are the list's own (`MeasuringList.swift`).
+
+#### The fifteenth writer's pieces (the typed driver, the other rows; and the typed turn's script)
+
+Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`. Nothing that an older test does changes. The steps are the card's as it stands on 2026-12-26; every row looks once more five seconds after the reopening. **Letters are counted** in 1f · 1 and the long note: how many were asked for, and which of them the page has, told as facts.
+
+1. **1c · 1:** the very end, Return, the takes button at once by the place read before the Return; what the screen answers; Done if a sheet opened; Back.
+2. **1c · 3:** 1c · 2's steps, and after Done three seconds in which nothing is touched and the keyboard is looked for each half second (when it came, or that it did not). If no sheet opened, the same three seconds.
+3. **1e · 4:** the note ends in `- Delta first item`, and has two paragraphs, not three: its opening is held against that. The end of the list line, Return, `Echo` with no pause before it; the page read (what the second item's line begins with is told); Back.
+4. **1f · 1:** the double tap on `Alpha`, the right-hand handle drawn as `1h` draws it. This note has no cue, so no mark says that the selection reached the third line: the handle's own place says it (`handlesDrawn`: its round end lies about 17 points under the line it belongs to), and it is told; a draw that ended in the second line is drawn again further down, up to four in all. A picture before the typing. `New text` with no pause; the page read; Back.
+5. **1f · 2:** two paragraphs, the upper one locked. The caret at the very start of the lower one (told how it was put there), Backspace, a second, what the screen says in words, `Z`; the page read; Back.
+6. **Held Backspace:** the very end; the key "delete" held for five seconds by its place, as `tapKey` finds it; the page read as it stands then (what is gone, by paragraphs), a picture; `Z`; the page read; Back.
+7. **The long note** (100,000 words; the three short paragraphs are the second to fourth): how long until its page stands, told; the three lines looked for lower on the page than in the other notes, since a long paragraph stands above them; 1f · 1's selection and typing; two hard flicks down; a tap in the text where the page then stands; `Z`; Back; opened again, and the top read once more. *A reading of the screen carries the whole text of this note:* the writer says how it keeps the readings few, and each reading's own time is told. The first leaving writes a savepoint for every take (R-B50): the time from Back to the book on the screen is told; the writer's own part of it is the sixteenth writer's.
+8. **`b4-typed.zsh`,** from `b3-typed-3.zsh`, which stays as it ran: a folder of its own; `finger` first, which makes the notes anew; then sixteen runs, both writers' rows, in the card's order: 1a · 1 to 5, 1a+, 1b, 1b+, 1c · 1, 1c · 3, 1e · 4, 1f · 1, 1f · 2, 1a++, held Backspace, long; `spare`, `past`, `again` as they are; `connections look` once. A red does not end the turn. Each step under nine minutes. In its head: what it is for, and what each run is held against.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 232–253 · 275–289 · 6704–6728 · the twelfth and the fourteenth writer's records · D-98's R-B145 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `MeasuringTypedUITests.swift` whole; `b3-typed-3.zsh` whole; `MeasuringList.swift`. **It may change:** the driver, the new script, this record. If a step wants a line of the app's: stop and say so. **It compiles last:** `b3-build.zsh w16-1-typed TK2SpikeUITests`, up to three tries, one at a time, until 17:00 on 2026-12-26; then the script's `commands` and `products`, and `zsh -n`. The app library has to stay `ade2ac8f…`. It runs no test, boots nothing, takes no claim.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7644,3 +7667,4 @@ Nine rows, one test each, in `MeasuringTypedUITests.swift`, by the roads that st
 - 2026-12-26 04:34 — session B4, the thirteenth writer: the hosted turn's script written and tried without a device, piece 2 read, the hosted scheme built, the app library unchanged; nothing run. Next: the turn, at the go.
 - 2026-12-26 04:35 — D-102: the hosted turn's script is read whole and accepted. Next: the fifth closer runs it (R-B158).
 - 2026-12-26 05:03 — D-103: session B4's hosted turn is read: no red, the phone's own suites whole; the header's sentence on cost stands (R-B159). Next: the fourteenth writer, the rows of the grey letters.
+- 2026-12-26 05:12 — D-104: the fourteenth writer's nine rows are read and accepted (R-B160, R-B161). Next: the fifteenth writer, seven rows and the typed turn's script.
