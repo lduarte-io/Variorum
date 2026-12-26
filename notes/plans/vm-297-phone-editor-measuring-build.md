@@ -4508,9 +4508,9 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 | Piece | Where it stands |
 |---|---|
 | 1. The two controls (R-B34): `MeasuringControlTests`, its plays made twelve, and `MeasuringOneRecordedPlayTests`, Record on in the third play alone | written 2026-12-25 18:44; NOT COMPILED |
-| 2. The keys on the long note, at the top, at the end and in an open tail | not started |
-| 3. The recorder's calls that no key of the legs makes, each by itself | not started |
-| 4. The library on the long note | not started |
+| 2. The keys on the long note, at the top, at the end and in an open tail | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
+| 3. The recorder's calls that no key of the legs makes, each by itself | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
+| 4. The library on the long note | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
 | 5. The turn's script, `b1f.zsh`, in two parts | not started |
 
 
@@ -4609,3 +4609,4 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 - 2026-12-25 18:36 — session B1e CLOSED: its closing report read, its visit's file read against 6.2 (D-51); two points for the early answer settled (R-B35), the first launch of this code ruled a run of its own (R-B36); session B1f's brief made FINAL. No builder, claim, build or simulator of this effort is alive.
 - 2026-12-25 18:38 — the sixth orchestrator goes on with session B1f, by the word of the session that coordinates the efforts; its rules read again whole (the handoff's role and what is owed, section 8, D-3, D-46). The brief added to; its builder is started next and writes first. Its build and its turn are asked of the stage coordinator anew.
 - 2026-12-25 18:44 — session B1f's builder at work: its reading done; piece 1 written (the two controls, two suites of one test each, twelve plays). Nothing compiled.
+- 2026-12-25 18:50 — session B1f's builder: pieces 2, 3 and 4 written, one new test file, `MeasuringCostTests.swift`, four tests. Nothing compiled.
