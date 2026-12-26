@@ -6278,7 +6278,7 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - *Through the visit:* a "keyboard" line at each of the four notices, with whether the page holds the keyboard; an "editing" line as the page's own editing begins and ends. Heard of this page alone, through `MeasuringRecord.notices`.
 - *What goes with the visit:* the ear is told to stop and every wait is cancelled in `MeasuringRecorder.end`. The wait is `MeasuringRecord.sleep`, a value handed in, for the later writers' clocks too; a test holds it by `MeasuringWaits`.
 - *For the second probe's writer:* `MeasuringRecorder.takesClosed()` is the one place, with `arming` beside it.
-- *Tests:* `MeasuringSheetTests.swift`, six hosted and two of the words.
+- *Tests:* `MeasuringSheetTests.swift`, six hosted and two of the words. No test would miss the two lines of `takesClosed()` that clear the road and the caret for the next closing: each closing sets both anew today.
 - *What no test shows:* a finger on Done or on the dimmed page; iOS's own four notices, since a test posts them by hand; and whether iOS says that the page's editing ends as the sheet opens, because the app makes the page unable to be edited before it takes the keyboard away. The first test prints its lines for that.
 
 **Piece 3, D-77's three changes of words.**

@@ -102,6 +102,8 @@ struct MeasuringSheetTests {
                 "closing 1 · by Done or a tap on the dimmed page · the caret as the sheet opened (14,0), "
                     + "now \(MeasuringWords.told(page.caret)) · the page does not hold the keyboard",
             ])
+            opening.model.takesBrowser.onChanged?()
+            #expect(told("sheet", in: own.lines).count == 1, "a closed sheet drawn again has not closed again")
             await settleEditor(until: { !waits.asked.isEmpty })
             #expect(waits.asked == [.seconds(2)])
 
@@ -212,10 +214,14 @@ struct MeasuringSheetTests {
             #expect(told("sheet", in: own.lines).last
                 == "after closing 1, two seconds later · the keyboard is up · the page does not hold the keyboard")
 
+            // Held past its visit, so that what is not heard any more is not so only because the recorder has gone.
+            let recorder = try #require(opening.model.measuring)
             await opening.leave()
+            #expect(opening.model.measuring == nil)
             let before = told("keyboard", in: own.lines) + told("editing", in: own.lines)
             postThemAll()
             #expect(told("keyboard", in: own.lines) + told("editing", in: own.lines) == before)
+            withExtendedLifetime(recorder) {}
         }
     }
 
