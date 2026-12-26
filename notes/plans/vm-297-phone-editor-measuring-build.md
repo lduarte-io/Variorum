@@ -5823,7 +5823,7 @@ On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step
 
 ### Session B2b, the closer's record
 
-**NOT DONE: no test has run, nothing is installed, launched, walked or erased, and no simulator was booted.** What stands is BUILT, and no more than that. Opened 2026-12-25 22:53, at `bf6abc2a6`; this state written 2026-12-25 23:00, with the product of `cfdf01f06`. Every commit after that one changes this record alone.
+**NOT DONE: the hosted turn is NOT GREEN, and "ours" has not run again. Nothing is launched as an app, walked or erased.** The code is BUILT, and TESTED in one hosted turn on a simulator: of the tip's 268 tests 267 passed and one failed, through the test's own fault (D-72); its mend is written. Opened 2026-12-25 22:53, at `bf6abc2a6`; this state written 2026-12-25 23:16. The parts below on the builds and the products are of `cfdf01f06`.
 
 | Step of the first stretch | State |
 |---|---|
@@ -5877,7 +5877,39 @@ All three read `io.lduarte.VariorumMeasuring`, named "Measuring".
 | no need, only watching | 13 |
 | the follower itself fails (the launch's time is missing) | 1 |
 
-A line that is not the build's own was kept with its time and without its text, and was printed nowhere. Then `b2b.zsh products` ended in `products: read`, and `b2b-launch.zsh commands new` and `commands stands` printed the launches as the fourth writer's record has them, letter for letter in their arguments. The list's line of the device was read rightly by all three, and the device is `Shutdown`. **No script was changed:** the five hashes are the fourth writer's. `plutil`'s output, `simctl`'s answer to a launch and the test runner's lines are still untried against a run.
+A line that is not the build's own was kept with its time and without its text, and was printed nowhere. Then `b2b.zsh products` ended in `products: read`, and `b2b-launch.zsh commands new` and `commands stands` printed the launches as the fourth writer's record has them, letter for letter in their arguments. The list's line of the device was read rightly by all three, and the device is `Shutdown`. **No script was changed:** the five hashes are the fourth writer's. The test runner's lines were read rightly in the hosted turn, those of a test with two cases too. `plutil`'s output and `simctl`'s answer to a launch are still untried against a run.
+
+#### The hosted turn, results (2026-12-25, 23:01:51 to 23:11:51): NOT GREEN
+
+On `b-phone-measure` alone, iOS 27.0, one step to a command, no launch of the app but as the tests' host, nothing timed. The files are in the evidence folder, `b2b-turn-1/`.
+
+| Run | From, to | Its own line | By its result bundle |
+|---|---|---|---|
+| `red`, the red product | 23:07:01, 23:07:33 | "✘ Test run with 25 tests in 3 suites failed after 19.961 seconds with 17 issues." | 25: 19 passed, 6 failed, 0 skipped |
+| `ours`, the tip's product `tip-3` | 23:07:41, 23:09:13 | "✘ Test run with 130 tests in 19 suites failed after 85.568 seconds with 1 issue." | 130: 129 passed, 1 failed, 0 skipped |
+| `shell`, `tip-3` | 23:09:19, 23:10:31 | "✔ Test run with 75 tests in 12 suites passed after 66.835 seconds." | 75: 75 passed, 0 failed, 0 skipped |
+| `scans`, `tip-3` | 23:10:34, 23:11:43 | "✔ Test run with 63 tests in 16 suites passed after 63.992 seconds." | 63: 63 passed, 0 failed, 0 skipped |
+
+After each run the script read the app's library on the device: the red product's after `red`, `tip-3`'s after the three others.
+
+- **The six reds of the red product, as counted and no other,** with the lines at which their 17 issues stand:
+
+| Test | Issues | At |
+|---|---|---|
+| `aLetterCutInTheMiddleCostsNoWord` | 1 | `MeasuringExportTests.swift` 128 |
+| `aRecordingThatCannotBeReadIsAnError` | 1 | `MeasuringExportTests.swift` 144: "an error was expected but none was thrown" |
+| `aSwitchTurnedByHandOwesOneHeader` | 1 | `MeasuringSittingTests.swift` 842 |
+| `aMakingLeavesARecordingToHandOver`, in both its cases | 6 | `MeasuringScreenTests.swift` 336, 337, and an error at the reading of an export that was not there |
+| `startWaitsUntilTheBlockIsConfirmed` | 5 | `MeasuringScreenTests.swift` 244, 245, 247, 249, 253 |
+| `aRecordingThatCannotBeReadIsNeverSaidToBeNone` | 3 | `MeasuringScreenTests.swift` 374, 377, 378 |
+
+- **The one unexpected red, on the tip:** `theSizeOfWhatIsHandedOver`, `MeasuringSentencesTests.swift` 85: "Expectation failed: MeasuringSentences.size(bytes: bytes) == size", with "1 kB" from the app and "999 bytes" in the test. Its trace and its mend are D-72's (R-B81). It was not repeated in this turn.
+- **Stops of the build's own:** seven in `ours`, each the editor's, passed and fired by tests; none in the three others. No crash window.
+- **The steps before the runs:** `products` read both products; `up` 23:01:51 to 23:01:57, the background daemon listed as disabled; `settle` done at 23:06:57, load 1.91. `red` was asked for once too early, at 23:05:06, while `settle` was still waiting: it refused before it began and wrote nothing, so each run was made once. `down: done` 23:11:51, the device `Shutdown`.
+- **Reports the system wrote since the boot:**
+  - `AppIntentsLiveEntityService-2026-12-25-230708.ips` and `AppIntentsLiveEntityService-2026-12-25-230719.ips`: a service of the simulator's own, its parent `launchd_sim`, ended by a trap; both during `red`. No crash report of our app.
+  - `VariorumMobile_2026-12-25-230901_….diag`, which names our app and is no crash: "disk writes", "2147.49 MB of file backed memory dirtied over 428 seconds", action taken none, from 23:01:52 to 23:08:59. The span begins with the device's boot and the count is kept for the simulator device as a whole ("Resource Coalition"), so the number is not the app's alone (R-B84). It was found after `down`.
+- **What stood in the host's Documents at the end, 17 files by size and name:** 21,121 `measuring-library-visit-1798245503.txt` · 21,118 `measuring-library-visit-1798248637.txt` · 21,540 `measuring-library-visit-1798257906.txt` · 21,538 `measuring-library-visit-1798265311.txt` · 14,620 `measuring-notes-1798257914.txt` · 14,620 `measuring-notes-1798265337.txt` · 26,022 `measuring-record.txt` · 11,819 `measuring-reset-1798257922.txt` · 11,106 `measuring-reset-1798265345.txt` · 21,258 `measuring-rigs.b1a-turn-2.txt` · 574,662 `measuring-rigs.txt` · 3,009 `measuring-typed.txt` · 15,989 `measuring-visit-1798238944.txt` · 20,551 `measuring-visit-1798245462.txt` · 20,549 `measuring-visit-1798248609.txt` · 20,969 `measuring-visit-1798257876.txt` · 20,969 `measuring-visit-1798265282.txt`. The four whose number begins 17982652 or 17982653 are this turn's. **No `measuring-export.txt` is among them** (R-B83).
 
 ### D-71 — session B2b compiles; its one mend accepted; the hosted turn may be asked for (the orchestrator, 2026-12-25 23:01, at `5fc41d412`)
 
@@ -6064,3 +6096,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - 2026-12-25 23:01 — session B2b is BUILT (D-71): the tip at its second try, with one word added in a test; the red product at its one try. Not tested, not launched. Next: the hosted turn, at the stage coordinator's go.
 - 2026-12-25 23:14 — session B2b's hosted turn read (D-72): NOT GREEN. The six reds of the red product as named; the shell's 75 and the scans' 63 passed; ours 130 with one unexpected red, traced to the test ("999 bytes" where the system's form says "1 kB"), its mend one line of that test (R-B81). Then one build, and ours whole again. Not launched.
 - 2026-12-25 23:15 — session B2b's mend after the hosted turn (R-B81) is WRITTEN, not built and not run (`5a967a30a`): one line of one test, `(512, "512 bytes")` in the place of `(999, "999 bytes")`; ours is 130 tests in 19 suites by the files. Next: the closer, with one build of the tip, then ours whole again.
+- 2026-12-25 23:16 — session B2b's closer: the hosted turn stands in its record, NOT GREEN: the six reds of the red product as counted, the shell's 75 and the scans' 63 passed, ours 129 of 130, its one red the test's own (D-72). Next: one build of the tip, its hashes held against `tip-3`'s, then ours whole again. Nothing is launched.
