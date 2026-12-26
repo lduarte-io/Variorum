@@ -7147,3 +7147,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 02:48 — D-94: the ninth writer's work, the rows, is read whole and accepted (built, not run); the last writer is cut in two (R-B138); the tenth's brief, a finger on the screen, is written and it starts.
 - 2026-12-26 02:55 — session B3, the tenth writer: where no reading of a run has a word of the mark's, the clock stands in for it (R-B139), in the one wait and in the rows that call it: WRITTEN, not built, not run. Next: the finger on the Measuring screen's acts.
 - 2026-12-26 02:58 — session B3, the tenth writer: a finger on the Measuring screen's acts, `testAFingerOnTheScreen`, in one launch: WRITTEN, not built, not run. Next: the app's name.
+- 2026-12-26 02:59 — session B3, the tenth writer: the app's name on the switcher's card and in the Settings app, `testTheAppsName`: WRITTEN, not built, not run. Next: the two compiles, then this writer's record.

@@ -48,6 +48,12 @@
 //  fresh notes. In Settings it presses "Measuring…" and nothing else: Settings has doors of other
 //  kinds, and of a page that is not this run's nothing is told and no picture is taken.
 //
+//  THE APP'S NAME, one test: on the switcher's card, as the Home Screen's own process has it, and in the
+//  simulator's Settings app, on the row and on the page of this app. The two halves do not wait for
+//  each other: where one cannot be reached this file tells what is there, the other goes on, and the
+//  run ends as one that missed. Nothing in Settings is changed. The card's picture is cut to the card,
+//  since cards of other apps can stand beside it.
+//
 //  WHAT A LAUNCH MADE HERE MAY NEVER SHOW is a new library's words card, since the
 //  runner may be recording the screen. So the app is launched over a library that a
 //  launch without a runner has opened, with the argument that ends it where none
@@ -106,6 +112,7 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRowS() throws { try drive { try self.theStepsOfS(in: "S") } }
 
     func testAFingerOnTheScreen() throws { try drive { try self.theScreensActs() } }
+    func testTheAppsName() throws { try drive { try self.theAppsName() } }
 
     private func theComparison(recordOn: Bool) throws {
         try launch(recordOn: recordOn)
@@ -955,6 +962,167 @@ final class MeasuringTypedUITests: XCTestCase {
         return stop("\(what); \(theMark(on: page)); on the screen: \(everything(on: page))")
     }
 
+    // MARK: The app's name
+
+    private func theAppsName() throws {
+        // What the runner itself refuses is then one more failure of the run, and what was told is still kept.
+        continueAfterFailure = true
+        try launchOverTheSittingsNotes()
+        var missing: [String] = []
+        do { try theNameOnTheCard() } catch {
+            tell("THE CARD WAS NOT REACHED: \(error)")
+            missing.append("the card in the switcher")
+        }
+        // From here on it is not the app that is in front.
+        shellIsUp = false
+        XCUIDevice.shared.press(.home)
+        tell("Home: pressed at \(clock(Date()))")
+        pause(2)
+        do { try theNameInTheSettingsApp() } catch {
+            tell("THE SETTINGS APP'S PAGE WAS NOT REACHED: \(error)")
+            missing.append("the page in the Settings app")
+        }
+        guard missing.isEmpty else { throw stop("not reached: \(missing.joined(separator: " and "))") }
+    }
+
+    /// The Library first, so that the card has made-up titles on it and nothing else.
+    private func theNameOnTheCard() throws {
+        try press(button("Library"), "the bar's Library")
+        pause(1.5)
+        let screen = app.frame
+        tell("the app shows the Library: \(theMark(on: try read()))")
+        shellIsUp = false
+
+        let home = XCUIApplication(bundleIdentifier: Self.homeScreen)
+        var there: [Thing] = [], card: Thing?
+        // Let go after standing still, so that iOS opens the switcher and not the Home Screen. A second one is drawn only
+        // where no card stands: a finger that draws a card up ends its app.
+        for far in [0.55, 0.4] where !there.contains(where: { $0.name.hasPrefix("card:") }) && card == nil {
+            let began = Date()
+            place(CGPoint(x: screen.midX, y: screen.maxY - 1), on: home).press(
+                forDuration: 0.05, thenDragTo: place(CGPoint(x: screen.midX, y: screen.height * far), on: home),
+                withVelocity: .slow, thenHoldForDuration: 1)
+            tell("a slow drag up from the screen's foot to \(Int(far * 100)) in 100 of its height, begun at \(clock(began)), "
+                + "took \(span(began, Date()))")
+            pause(1.5)
+            there = try things(of: home, "the Home Screen's process")
+            // What the app draws while it is in front can be named for it too, and is as wide as the screen.
+            card = there.first { $0.name.contains(Self.identity) && $0.frame.width < screen.width * 0.95 }
+        }
+        guard let card, let number = card.way.last else {
+            throw stop("no card named for \(Self.identity) is in what the Home Screen's process has, so NO PICTURE is taken; "
+                + "it has \(byKind(there))")
+        }
+        let onIt = there.filter { $0.way.contains(number) }
+        // Above a card stand the app's icon and its name.
+        let around = card.frame.insetBy(dx: 0, dy: -60).intersection(screen)
+        let beside = there.filter { !$0.way.contains(number) && $0.kind != .icon && around.contains(middle($0.frame)) }
+        tell("the switcher's card: \(byKind([card])) at \(whole(card.frame)); on it: \(byKind(onIt)); "
+            + "over and under it: \(byKind(beside))")
+        shoot(around, of: screen, as: "1-the-card")
+    }
+
+    /// The apps have a page of their own there, behind the row "Apps"; where they stand in the first list the row is found
+    /// there. The row is known by the app's name or by its identity, and both are told.
+    private func theNameInTheSettingsApp() throws {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        defer { settings.terminate() }
+        guard settings.wait(for: .runningForeground, timeout: 15) else {
+            throw stop("the Settings app is \(named(settings.state))")
+        }
+        pause(2)
+        try stopIfTheSystemAsks()
+        func isOurs(_ one: Thing) -> Bool {
+            one.name.contains(Self.identity) || one.label == "Measuring" || one.label.hasPrefix("Measuring,")
+        }
+
+        var row = try seek(in: settings, "the Settings app's first list") { isOurs($0) || $0.label == "Apps" }
+        if !isOurs(row) {
+            tell("the Settings app's row \(byKind([row])) at \(whole(row.frame)) is pressed at \(clock(Date()))")
+            place(middle(row.frame), on: settings).tap()
+            pause(2)
+            row = try seek(in: settings, "the Settings app's list of apps", isOurs)
+        }
+        let list = try things(of: settings, "the Settings app")
+        let inTheRow = list.filter { row.frame.contains(middle($0.frame)) }
+        tell("the app's row there: \(byKind(inTheRow)), at \(whole(row.frame))")
+        keep(XCUIScreen.main.screenshot(), as: "2-the-row")
+
+        let pressed = Date()
+        place(middle(row.frame), on: settings).tap()
+        pause(2)
+        let page = try things(of: settings, "the Settings app")
+        tell("the row was pressed at \(clock(pressed)); \(span(pressed, Date())) later the page has \(byKind(page))")
+        keep(XCUIScreen.main.screenshot(), as: "3-the-page")
+        guard page.map(\.label) != list.map(\.label) else { throw stop("THE PAGE DID NOT OPEN: the list still stands") }
+    }
+
+    /// The first thing there that `isIt` picks, the list drawn up until it stands clear of the screen's foot, where the
+    /// Settings app can have a field of its own, or until the list goes no further.
+    private func seek(
+        in other: XCUIApplication, _ what: String, _ isIt: (Thing) -> Bool
+    ) throws -> Thing {
+        var met: [String] = [], before: [CGRect] = []
+        for _ in 0..<25 {
+            let there = try things(of: other, what)
+            for one in there where !one.label.isEmpty && !met.contains(one.label) { met.append(one.label) }
+            let screen = other.frame, stands = there.map(\.frame), hasMoved = stands != before
+            if let found = there.first(where: isIt), found.frame.midY < screen.height * 0.8 || !hasMoved { return found }
+            guard hasMoved else { break }
+            before = stands
+            // In the margin, beside every row and every switch.
+            place(CGPoint(x: 8, y: screen.height * 0.7), on: other).press(
+                forDuration: 0.05, thenDragTo: place(CGPoint(x: 8, y: screen.height * 0.35), on: other),
+                withVelocity: .default, thenHoldForDuration: 0.1)
+            pause(0.7)
+        }
+        throw stop("NO ROW OF IT is found in \(what), which has \(listed(met))")
+    }
+
+    private static let identity = "io.lduarte.VariorumMeasuring"
+
+    private func place(_ point: CGPoint, on other: XCUIApplication) -> XCUICoordinate {
+        other.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+    }
+
+    /// What another process has on the screen with a word or a name, from one snapshot of it.
+    private func things(of other: XCUIApplication, _ what: String) throws -> [Thing] {
+        guard let root = (try? other.snapshot()) ?? (try? other.snapshot()) else { throw stop("\(what) could not be read") }
+        var found: [Thing] = [], met = 0
+        var waiting: [(any XCUIElementSnapshot, [Int])] = [(root, [])]
+        while let (one, around) = waiting.popLast() {
+            met += 1
+            let way = around + [met]
+            waiting.append(contentsOf: one.children.reversed().map { ($0, way) })
+            guard !one.frame.isEmpty, root.frame.contains(middle(one.frame)), !one.label.isEmpty || !one.identifier.isEmpty
+            else { continue }
+            found.append(thing(one, way))
+        }
+        return found
+    }
+
+    /// Each by what it is, its word and its name.
+    private func byKind(_ things: [Thing]) -> String {
+        var all: [String] = []
+        for one in things {
+            let kind = switch one.kind {
+            case .application: "app"
+            case .button: "button"
+            case .cell: "row"
+            case .icon: "icon"
+            case .image: "image"
+            case .navigationBar: "bar"
+            case .staticText: "words"
+            case .switch: "switch"
+            default: "part"
+            }
+            let said = "\(kind) \(quoted(one.label))" + (one.name.isEmpty || one.name == one.label ? "" : " named \(one.name)")
+            if !all.contains(said) { all.append(said) }
+        }
+        return all.isEmpty ? "nothing" : all.prefix(80).joined(separator: ", ")
+    }
+
     // MARK: What a row tells of the screen
 
     private func theMark(on page: Page) -> String {
@@ -1605,6 +1773,16 @@ final class MeasuringTypedUITests: XCTestCase {
     private func shoot(_ name: String) {
         guard shellIsUp, let folder else { return }
         keep(XCUIScreen.main.screenshot().pngRepresentation, as: "\(name).png", in: folder)
+    }
+
+    /// A part of the screen alone, to the folder.
+    private func shoot(_ part: CGRect, of screen: CGRect, as name: String) {
+        guard let folder, screen.width > 0, let whole = XCUIScreen.main.screenshot().image.cgImage else { return }
+        let scale = CGFloat(whole.width) / screen.width
+        guard let cut = whole.cropping(to: part.applying(CGAffineTransform(scaleX: scale, y: scale)).integral),
+              let drawn = UIImage(cgImage: cut).pngData()
+        else { return }
+        keep(drawn, as: "\(name).png", in: folder)
     }
 
     /// A picture that is written down later, for a moment after which a step follows at once: writing one takes longer than
