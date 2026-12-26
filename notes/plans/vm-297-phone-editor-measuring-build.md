@@ -5693,6 +5693,122 @@ So step 5 reads, where all is well: `acts: 8 asked for` · `act 1, screen: the M
 - **Ours by the files:** 130 tests in 19 suites; `MeasuringRehearsalTests` is new, 2 tests, one of them over six words. It belongs to "ours, whole" of the hosted turn.
 - **Next: the writer of the scripts,** from its brief in D-67 with R-B73.
 
+### Session B2b, the fourth writer's record
+
+Written 2026-12-25 22:49, at `ba949cec3`. **WRITTEN, grammar checked (`zsh -n`, `py_compile`), not run:** no part of any script was run, no simulator was asked for anything, nothing was built. Piece 8 as D-67's brief has it, with D-69's R-B73 to R-B75. No file of the app, of its tests, of `Shared/`, `Sources/` or `Server/` changed. The scripts stand in the evidence folder (`App/Variorum/DerivedData/vm-297-evidence/`), which git does not hold; what stood there is as it was.
+
+| File, new | Bytes | SHA-256 |
+|---|---|---|
+| `b2b-names.zsh` | 5,627 | `e9aacd96c9beeb8686fa63d1016f2634ca046ce4b0f8af3ebee2ec8f8ac77d78` |
+| `b2b.zsh` | 7,549 | `aa8b9ac692d6788e1b3865dee208e09c9940999faac5d503a1232f9b2b51f7c6` |
+| `b2b-erase.zsh` | 7,971 | `21ef9890e42b1ebcf9dfc19589900d747c3ea2b71412e83b10beec51afdb447c` |
+| `b2b-launch.zsh` | 20,777 | `9b4855e5c34696dbf7a6364aebdf7fcd7fa2407d750ee781f95741965f8544e1` |
+| `b2b-follow.py` | 3,527 | `9da816b93c0b9abbd3a55d2db9690d64b3aa6b125470790900b9def6b3f047af` |
+
+`b2b-names.zsh` is what the three scripts share and is asked for by none by itself: the device, read from the list as ONE line that holds the name, the id and the state; the claim's holder; the product's identifier; the calling shell's variables (one that begins with `VARIORUM_`, `SIMCTL_CHILD_` or `TEST_RUNNER_` is a stop, and its name alone is printed). `b2b-follow.py` follows the file one launch writes and stamps each line of the build's own with the time it was seen, to a tenth of a second.
+
+**Every step is `zsh -f <file> <step>`, one to a command.** STOP: the step was not begun, status 9. HALT: it was begun and the launch turn is over, status 1: a file says so and every later launch refuses. After either, what stands is left standing. `TURN=2` before a command begins a second turn in folders of its own.
+
+#### The hosted turn: `b2b.zsh`
+
+| Step | Ends in | Stops at |
+|---|---|---|
+| `products` | `products: read` | an identifier other than `io.lduarte.VariorumMeasuring` in either product |
+| `up` | `up: the device is up; the next command is settle` | the holder · the identifiers · a device not shut down · an app that draws devices · a proxy · no boot in eight minutes · a crash window |
+| `settle` | `settle: done` | the device not up · a crash window. It counts the five minutes from the boot and may be asked again |
+| `red` | `red: as counted, 25 tests in 3 suites, 6 of them red` | a counted red that is not red, a red that is not counted, another number, each named; nothing executed; a run over nine minutes; a STOP of the build's own that is not the editor's |
+| `ours` · `shell` · `scans` | `ours: green, 130 tests in 19 suites` · `shell: green, 75 tests in 12 suites` · `scans: green, 63 tests in 16 suites`, then `scans: the runs are over; the next command is down` | any failed test, named; any other number; and as for `red` |
+| `down` | `down: done` | it did not shut down |
+
+- **Reds counted by name:** `aLetterCutInTheMiddleCostsNoWord`, `aRecordingThatCannotBeReadIsAnError` (`MeasuringExportTests`, 6) · `aSwitchTurnedByHandOwesOneHeader` (`MeasuringStartTests`, 4) · `aMakingLeavesARecordingToHandOver`, `startWaitsUntilTheBlockIsConfirmed`, `aRecordingThatCannotBeReadIsNeverSaidToBeNone` (`MeasuringScreenTests`, 15).
+- **The red product** is looked for in `b2b-red` in the evidence folder, its `Build/Products` copied whole, as session B2a's.
+- **The counts were read** with this command, 2026-12-25 22:38; "ours" are the files `Measuring*` without those for the control, the cost and the listening:
+
+```
+cd ~/dev/variorum-vm-297/App/Variorum/VariorumMobileTests && LC_ALL=C awk '
+/^[^ \t\/}]/ && match($0, /(struct|class|enum|actor|extension) [A-Z][A-Za-z0-9_]*/) { c = substr($0, RSTART, RLENGTH); sub(/^.* /, "", c) }
+/^[ \t]*@Test/ { n[c]++; f[c] = FILENAME }
+END { for (k in n) print n[k], k, f[k] }' *.swift | sort -k3,3 -k2,2
+```
+
+  Ours, 130 in 19: `MeasuringSittingTests` 9, `MeasuringResetTests` 9, `MeasuringStartTests` 4, `MeasuringSittingsTests` 2, `MeasuringListTests` 6, `MeasuringTableTests` 5, `MeasuringLibraryTests` 18, `MeasuringLibraryRuleTests` 8, `MeasuringEditorActsTests` 3, `MeasuringEditorRulesTests` 5, `MeasuringRecordTests` 6, `MeasuringRecorderTests` 7, `MeasuringRulesTests` 6, `MeasuringStopTests` 5, `MeasuringSentencesTests` 9, `MeasuringMarkTests` 5, `MeasuringExportTests` 6, `MeasuringScreenTests` 15, `MeasuringRehearsalTests` 2. The shell, 75 in 12: session B2a's five suites 52, `MobileSettingsListTests` 5, `MobileSettingsGearTests` 5, `MobileSettingsProtectionDoorTests` 1, `MobileTimingTests` 4, and of the file `MobileProtectionScreenTests.swift` `MobilePreDesignFaceTests` 3, `MobileLobbyE6LineTests` 1, `MobileProtectionAccountSectionTests` 4. The scans, 63 in 16, are session B2a's.
+- **Found against the brief:** `MobileProtectionScreenTests` is a file's name and no suite's. A run asked for it by that name executes nothing of it. Its four suites are named instead; the fourth, `MobileProtectionCompositionTests`, stood among the scans already.
+
+#### The erase: `b2b-erase.zsh`, in the launch turn's claim, the device shut down
+
+| Step | Does | Ends in |
+|---|---|---|
+| `files` | finds the one data folder whose metadata names our app; copies it; reads the copy back; lists what is not copied | `files: done, ‹n› files copied to …/b2b-kept-1 and read back` |
+| `lines` | writes the app's own lines of the device's log to a file, and counts over it | `lines: done, ‹n› lines …. Now …/not-copied.txt is read` |
+| `erase nothing-else-is-wanted` | typed only once `not-copied.txt` has been read. Holds everything against the device again, reads the list once more, says `erasing …` and erases that id | `erase: done. The launch begins with b2b-launch.zsh up new` |
+
+- **Copied:** the app's `Documents`, whole · its `Library/Application Support/Measuring`, whole, where there is one · of the device's log every line of the app's own subsystem since 2026-12-25 13:51:00, session B1c's turn. **Read back:** the files by number, name and size against the device's, every file of the copy read to its end (its SHA-256 kept, and checked again just before the erase); the lines by the tool's own status, by the launch the record cites being among them, and by at most one in two hundred unreadable.
+- **Not copied, listed by name and size, gone with the erase:** the made-up library with its key file, the app's settings, the other apps' data (the typed turn's runner), the installed apps, the rest of the system's log, the device's keychain (not looked at). No library's file and no key file is copied.
+- **Every stop before the line `erasing` prints `NOTHING IS ERASED` and why:** the holder · not one device by that name · not shut down · not one data folder of ours · no `Documents` · a copy that differs or cannot be read back · the log not whole · a count that is not 0 · no word given · anything on the device changed since the copy. The launch then begins with `up stands`. Only a refusal by `simctl` itself after `erasing` leaves the device unknown, and its line says to ask first.
+
+#### The launch: `b2b-launch.zsh`
+
+In this order: `commands new` (prints the eight whole, with the id, and starts nothing: for READY) · `up new` · `settle` · `install` · `one` · `two` · `three` · `three-wait`, again while it says so · `four` · `five` · `six` · `seven` · `eight` · `counted` · `down` · `scan`. On the library that stands: `commands stands`, `up stands`, and no `one`. Each ends in `‹step›: done`, and the next one refuses without it.
+
+**The eight launch commands, whole.** ‹id› is the id of `b-phone-measure`, read from the simulators' list by the same step; ‹E› is the evidence folder's `b2b-launch-1`, written out in full in what the script prints. None sets a variable, and the script refuses a shell that holds one. What is printed and what is run is the same array.
+
+```
+1  xcrun simctl launch --stdout=‹E›/one.out --stderr=‹E›/one.err ‹id› io.lduarte.VariorumMeasuring
+2  xcrun simctl launch --stdout=‹E›/two.out --stderr=‹E›/two.err ‹id› io.lduarte.VariorumMeasuring
+3  xcrun simctl launch --stdout=‹E›/three.out --stderr=‹E›/three.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands -MeasuringDo screen,make
+4  xcrun simctl launch --stdout=‹E›/four.out --stderr=‹E›/four.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands
+5  xcrun simctl launch --stdout=‹E›/five.out --stderr=‹E›/five.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands -MeasuringDo screen,start,wait,open:warm-up,away,leave,open:S,leave
+6  xcrun simctl launch --stdout=‹E›/six.out --stderr=‹E›/six.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands -MeasuringDo settings
+7  xcrun simctl launch --stdout=‹E›/seven.out --stderr=‹E›/seven.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands -MeasuringDo screen,export
+8  xcrun simctl launch --stdout=‹E›/eight.out --stderr=‹E›/eight.err ‹id› io.lduarte.VariorumMeasuring -MeasuringLibraryStands -MeasuringDo reset,screen
+```
+
+On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step 5, after `act 5, away: waiting for the app to leave the screen`, `xcrun simctl launch ‹id› com.apple.Preferences`; ten seconds after `… the app has left the screen`, and only if the process still runs, `xcrun simctl launch ‹id› io.lduarte.VariorumMeasuring`, with no argument.
+
+| Step | Goes on only at | Halts at, beside its own limit |
+|---|---|---|
+| `up` | the boot in eight minutes, the daemon off | the holder; the identifier; a device not shut down; `new` with no erase written down, or with one that a launch has used since; `stands` after an erase |
+| `install` | the product on the device, by its hash | after an erase, the app being there already |
+| `one` | `root: words card`; the build's lines are followed for two seconds more, then `simctl terminate` | any other root, a STOP. A halt here ends the app as well |
+| `two` | `root: shell`, the fence's line, `table: none, so no note is recorded` | any other root: nothing pressed, nothing looked at; any other table |
+| `three` | the first `act 2, make: at …`; the connections are listed | a connection with another end |
+| `three-wait` | a picture at the first note being made; then `acts: all 2 done`, the starter work's progress, `making: 29 notes, ready`, 29 notes standing; a picture | ten minutes since the making began. Before that it says `STILL MAKING` (status 3) and is asked again; nothing is lost between two askings |
+| `four` | `table: 29 notes, ready`, and for five seconds no `making: ` line | any other table; a making |
+| `five` | a picture in `wait`; one of the warm-up note; the connections; the return as the same process; `acts: all 8 done`; `recording: on, …`; no sheet | `not recorded`; `CHECK HAD NOT PASSED`; a sheet; another process. An `away` that did not happen goes on and is said |
+| `six` | `acts: all 1 done`; a picture | |
+| `seven` | `acts: all 2 done`; a picture; the export in `Documents` | no export there. A size other than the act's line is a finding |
+| `eight` | `acts: all 2 done`; a picture; `reset: done, the record kept as measuring-record-1.txt`; the table named a book; the kept file there, the table's file gone, the switches off | each of these missing |
+
+- **From step two on every step halts** at a STOP of the build's own (the editor's stop, passed, is counted and does not halt), at a root that is neither `opening` nor `shell`, at an `acts: ` line but `asked for` and `all ‹count› done`, at the app ending by itself, at a crash window. Every wait has a limit of its own; the last line seen is printed. After a halt: `counted` if wanted, `down`, `scan`.
+- **Pictures** are saved (`three-making`, `three-ready`, `five-book`, `five-warm-up`, `six-settings`, `seven-export`, `eight-reset`) and opened by nothing. The function refuses in steps one and two, and wherever the launch's own file has no `root: shell` or speaks of a words card.
+- **`counted`:** for each step the seconds to `fence: up` as seen, beside the seconds `simctl` took to answer, and the longest (R-B71); the lines of step 5 that hold `NOT READ`, counted at the end of `five` in the part of the record that is that step's; crash reports; the libraries made and opened since the boot, by the app's own lines.
+- **`scan`** asks for a device that is shut down and reads its log in place, as D-19's table did; `scan.py` as it stands, over the log from the boot on and the launches' files. The number is tested before anything else runs. Any number but 0, a log tool that failed, a launch that is not in the log: `HALT`, and nobody looks. At 0 it prints where the pictures are. The copies of the record and of the export are not in it.
+
+#### Decided where the brief is silent, for a ruling
+
+1. **A shared file and a small follower,** so that the id, the holder and the product are read in one way by all three.
+2. **The word for the erase,** and a list to read before it, so that R-B54's "nothing else is still wanted" is somebody's act and not the script's.
+3. **The log's copy is the app's own lines, as text,** since session B1c. The raw store holds a stretch in which a words card was up (session B1a's first launch), so it is not copied.
+4. **A halt in step one ends the app,** by `simctl terminate`; every other halt leaves it running until `down`.
+5. **A launch that `simctl` refuses is a halt,** and is not asked for again: nobody could say that nothing had started.
+6. **The bringing back in step 5** asks first whether the process still runs. With none, that command would be a new launch without `-MeasuringLibraryStands`.
+7. **A socket with no other end** is a finding and no halt; one with another end halts.
+8. **The starter work's progress is needed in step 3,** as the table has it: a making that never says `starterWork` halts.
+9. **The switches are read by their keys' common beginning,** from a copy of the app's defaults, and step 5 reads four of them ON the same way: the control of step 8's reading. In step 5 a miss is a finding, in step 8 a halt.
+10. **The red run's verdict stops its own step alone;** the tip's runs can be asked for after it. So can each of the tip's after another's red.
+11. **The erase and both turns refuse a variable that begins with `TEST_RUNNER_`** as well.
+12. **The keyboard's one-time introduction is switched off in the hosted turn,** as in session B2a's, and not in the launch turn: nothing is typed there, and the device stays as a new one is.
+
+#### Unsure without running it
+
+- How much of the log a shut-down device still gives: what was in memory alone is gone. The scan says how many entries it read; D-19's reading of a shut-down device held the first launches' own lines.
+- Whether the first boot after an erase stays under eight minutes.
+- Whether the app's defaults are written to their file within twenty seconds of the app's end.
+- The seconds to `fence: up` are an upper figure: the following begins when `simctl` has answered. Over two seconds by it can be `simctl`'s own time; both figures stand beside each other.
+- The four other shapes read from what earlier runs left and not from a run of these: the list's line, `plutil`'s output, `simctl`'s answer to a launch, the test runner's `failed after`.
+- One scan read about half a million entries in 24 seconds on 2026-12-24; this turn is longer.
+- **Context:** about 190,000 tokens, the writer's own estimate; not summarised.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5833,3 +5949,4 @@ So step 5 reads, where all is well: `acts: 8 asked for` · `act 1, screen: the M
 - 2026-12-25 22:19 — session B2b: the screen's mend read whole and accepted as written (D-68, R-B71); ours is 128 tests in 18 suites by the files. Next: the writer of the acts. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 22:28 — session B2b's third writer: piece 7, the acts of a launch with no finger on the screen, is WRITTEN, not built and not tested (`71b75d973`, `c1fed9628`); its record above the ledger has every line of the log letter for letter, seven decisions for a ruling, and what no launch will show; two tests new (ours is 130 in 19 suites by the files). Next: the orchestrator's reading, then the writer of the scripts.
 - 2026-12-25 22:31 — session B2b: the acts of the launch read whole and accepted as written (D-69, R-B72 to R-B75); ours is 130 tests in 19 suites by the files. Next: the writer of the scripts. Nothing is compiled, built or run; no claim is held.
+- 2026-12-25 22:49 — session B2b's fourth writer: piece 8, the scripts of the two turns and of the erase, is WRITTEN, grammar checked, not run (five files in the evidence folder, which git does not hold; their hashes, the steps with their stops and the eight launch commands whole are in its record above the ledger); twelve decisions for a ruling. Next: the orchestrator's reading, then the closer. Nothing is compiled, built or run; no claim is held.
