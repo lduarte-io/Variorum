@@ -5823,7 +5823,7 @@ On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step
 
 ### Session B2b, the closer's record
 
-**NOT DONE: the hosted turn is NOT GREEN, and "ours" has not run again. Nothing is launched as an app, walked or erased.** The code is BUILT, and TESTED in one hosted turn on a simulator: of the tip's 268 tests 267 passed and one failed, through the test's own fault (D-72); its mend is written. Opened 2026-12-25 22:53, at `bf6abc2a6`; this state written 2026-12-25 23:16. The parts below on the builds and the products are of `cfdf01f06`.
+**NOT DONE: the hosted turn is NOT GREEN, and "ours" has not run again. Nothing is launched as an app, walked or erased.** The code is BUILT, and TESTED in one hosted turn on a simulator: of the tip's 268 tests 267 passed and one failed, through the test's own fault (D-72); its mend is built as `tip-4` and has not run. Opened 2026-12-25 22:53, at `bf6abc2a6`; this state written 2026-12-25 23:18. The parts below on the builds and the products are of `cfdf01f06`.
 
 | Step of the first stretch | State |
 |---|---|
@@ -5855,7 +5855,7 @@ All three read `io.lduarte.VariorumMeasuring`, named "Measuring".
 |---|---|---|---|
 | `tip-2` | `1c9726f152b288b8fc51d639d540e53784e75566a35b41dc0b06c5e2961d230a` | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `2e7f5f1d06913eb26249930033ee798db897b1d4bfbef1d9ecc2d367dbc8cab0` |
 | the red one, in `b2b-red` | `049635e25f03ca8fd0f336a5e08348149eda151e74743e96536b8a2c8e5f5cde` | `06c96a71154f0142201cffdd70f76d41b0ee4244165119659b5dccf50e99bad3` | `ef1a93685a6b824ca9c12a8fa1bd0a210f43a43dbd3fd0cd81b60df8d2b8d4df` |
-| **`tip-3`, in the build folder: what the turn runs** | `4569201c14befd1b6d066c45ad74fa8c4c2a7417c732f698f5783f8c002aa67f` | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `d6743aafdfcfbd419a87ac4f91d3f18cd40156e61416532b23b0ee0b03cac484` |
+| **`tip-3`: what the hosted turn ran** | `4569201c14befd1b6d066c45ad74fa8c4c2a7417c732f698f5783f8c002aa67f` | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `d6743aafdfcfbd419a87ac4f91d3f18cd40156e61416532b23b0ee0b03cac484` |
 
 - **`tip-3` against `tip-2`, traced in the files themselves.** The tests are byte for byte the same. In the library the half for Intel is the same but for its signature. In the half for this Mac's processor one byte differs in each of the 535 call stubs that the linker writes for Objective-C, and one more in a plain stub: the library has two import slots for `objc_msgSend`, both bound to the same function of the system's (read with `dyld_info`), and the linker gave the stubs the other one of the two. The library's own id and its signature follow from that; the code, the data and the symbols are the same. The starter differs in its signature alone. So the hash of a library built again after a revert need not come back, though its code does.
 - **The test-run file** of `tip-3` leaves `VariorumCore` out of its list for the coverage report, which `tip-2`'s, the red one's and session B2a's have. Everything else in it is the same; no run here asks for coverage.
@@ -5910,6 +5910,20 @@ After each run the script read the app's library on the device: the red product'
   - `AppIntentsLiveEntityService-2026-12-25-230708.ips` and `AppIntentsLiveEntityService-2026-12-25-230719.ips`: a service of the simulator's own, its parent `launchd_sim`, ended by a trap; both during `red`. No crash report of our app.
   - `VariorumMobile_2026-12-25-230901_….diag`, which names our app and is no crash: "disk writes", "2147.49 MB of file backed memory dirtied over 428 seconds", action taken none, from 23:01:52 to 23:08:59. The span begins with the device's boot and the count is kept for the simulator device as a whole ("Resource Coalition"), so the number is not the app's alone (R-B84). It was found after `down`.
 - **What stood in the host's Documents at the end, 17 files by size and name:** 21,121 `measuring-library-visit-1798245503.txt` · 21,118 `measuring-library-visit-1798248637.txt` · 21,540 `measuring-library-visit-1798257906.txt` · 21,538 `measuring-library-visit-1798265311.txt` · 14,620 `measuring-notes-1798257914.txt` · 14,620 `measuring-notes-1798265337.txt` · 26,022 `measuring-record.txt` · 11,819 `measuring-reset-1798257922.txt` · 11,106 `measuring-reset-1798265345.txt` · 21,258 `measuring-rigs.b1a-turn-2.txt` · 574,662 `measuring-rigs.txt` · 3,009 `measuring-typed.txt` · 15,989 `measuring-visit-1798238944.txt` · 20,551 `measuring-visit-1798245462.txt` · 20,549 `measuring-visit-1798248609.txt` · 20,969 `measuring-visit-1798257876.txt` · 20,969 `measuring-visit-1798265282.txt`. The four whose number begins 17982652 or 17982653 are this turn's. **No `measuring-export.txt` is among them** (R-B83).
+
+#### The build after the mend, and the short turn's steps (written 2026-12-25 23:18)
+
+- **`tip-4`, of `c332b6e5e`, at its first try:** 23:16:45, 23:17:03, `** TEST BUILD SUCCEEDED **`, exit 0; no other build on the Mac, 46 GB free before it and 45 after. No warning in files of ours: only the one test file was compiled. It reads `io.lduarte.VariorumMeasuring` and stands in the build folder.
+
+| SHA-256 | `tip-3` | `tip-4` |
+|---|---|---|
+| the app's library | `4569201c14befd1b6d066c45ad74fa8c4c2a7417c732f698f5783f8c002aa67f` | **the same** |
+| the tests | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `145b16b6d4b58c7f80a791d102e2762993f8c916abdcc67ac75e1512791a2362` |
+| the starter | `d6743aafdfcfbd419a87ac4f91d3f18cd40156e61416532b23b0ee0b03cac484` | `12d7f3533c9343de202c2746965a9169f08c359d4e2c0e796a923bc95558a73f` |
+
+- **The app is `tip-3`'s, byte for byte,** so by R-B82 the runs `shell` and `scans` stand. The starter differs in its signature alone. In the tests, two bytes of code differ, both in `theSizeOfWhatIsHandedOver`, and three letters of its text; beside them the file's own id, and in the half for this Mac's processor the linker's stubs, which read the other slot of `objc_msgSend` as they did between `tip-2` and `tip-3`. The test-run file has `VariorumCore` in its coverage list again, and nothing else in it changed.
+- **The short turn's steps, looked at by reading and by `products` alone:** `up`, `settle`, `ours` and `down` need nothing of `red`. `ours` asks for the claim's holder, a device that is up, `settled` in the turn's own folder, one test-run file, and no earlier run by its name there. With `TURN=2` before each command the folder is `b2b-turn-2`, which holds nothing. `products` read both products there. `up` reads the red product's identifier too, and that one still stands in `b2b-red`. No script is changed. As the app's library is the same in both builds, the script's line "on the device" cannot tell `tip-3` from `tip-4`; the mended test tells it, since the old one fails.
+- **Expected:** `ours: green, 130 tests in 19 suites`; counted again from the files.
 
 ### D-71 — session B2b compiles; its one mend accepted; the hosted turn may be asked for (the orchestrator, 2026-12-25 23:01, at `5fc41d412`)
 
@@ -6097,3 +6111,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - 2026-12-25 23:14 — session B2b's hosted turn read (D-72): NOT GREEN. The six reds of the red product as named; the shell's 75 and the scans' 63 passed; ours 130 with one unexpected red, traced to the test ("999 bytes" where the system's form says "1 kB"), its mend one line of that test (R-B81). Then one build, and ours whole again. Not launched.
 - 2026-12-25 23:15 — session B2b's mend after the hosted turn (R-B81) is WRITTEN, not built and not run (`5a967a30a`): one line of one test, `(512, "512 bytes")` in the place of `(999, "999 bytes")`; ours is 130 tests in 19 suites by the files. Next: the closer, with one build of the tip, then ours whole again.
 - 2026-12-25 23:16 — session B2b's closer: the hosted turn stands in its record, NOT GREEN: the six reds of the red product as counted, the shell's 75 and the scans' 63 passed, ours 129 of 130, its one red the test's own (D-72). Next: one build of the tip, its hashes held against `tip-3`'s, then ours whole again. Nothing is launched.
+- 2026-12-25 23:18 — session B2b's closer: the tip with the mended test is BUILT (`tip-4`, of `c332b6e5e`, at its first try); the app's library is the one that the hosted turn ran, byte for byte, and in the tests the one mended line changed. READY for the short hosted turn: `up`, `settle`, `ours`, `down`, 130 tests in 19 suites. Nothing is launched; nothing is committed until that turn is over.
