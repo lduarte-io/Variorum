@@ -7889,6 +7889,13 @@ Together the two changes take the question's range and the one space before it.
 
 **Session B4 is closed as R-B188 has it, with nothing of R-B185 left to type.** The lost letters of R-B184 have their ticket, VM-311; what its cause is by the code stands in R-B174.
 
+### D-115 — the eleventh seat; the review ladder's first round, its bounds (the orchestrator, 2026-12-26 07:54, at `69390ef37`)
+
+- **The seat.** An eleventh orchestrator holds it from 2026-12-26 07:53. Checked before anything else: the tree clean and level with origin at `69390ef37`; no build, test or simulator of this effort alive; no claim of its own; `b-phone-measure` shut down; the protected files untouched, and under `App/Variorum/Shared/` the two named editor files alone.
+- **Round 1 reads `git diff 6408d89d6 69390ef37`,** 75 files, of which `App/` is 73. The two ends stay fixed for the whole round; this entry's commit changes notes alone. One fresh cold reviewer, `notes/REVIEW_PROMPT.md` word for word. It is told where the worktree and this record are, the two ends, section 8's rules, the three specifications it reads whole first, and that it builds, runs and boots nothing unasked; nothing else.
+- **Where a round is kept:** its findings word for word in this section, before anything is mended; then a written disposition for each; then the mends.
+
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8118,3 +8125,4 @@ Together the two changes take the question's range and the one space before it.
 - 2026-12-26 07:36 — D-113: the nineteenth writer's test and script read whole and accepted (R-B192 to R-B194). Next: its turn.
 - 2026-12-26 07:46 — session B4, the nineteenth writer: the turn is DONE, each step once, words 0, the device shut down. REACHED at the first try: at the paragraph's first letter the two changes took exactly what question 34 named, and the break before it stood; question 35 then named that break. The record stands above the ledger. Next: the orchestrator's reading.
 - 2026-12-26 07:47 — D-114: the short row is read and accepted: iOS took exactly the range it had named and the paragraph's break stood (R-B195 to R-B198). Next: the review ladder, by the handoff's section for its lead.
+- 2026-12-26 07:54 — D-115: an eleventh orchestrator holds the seat; round 1 of the review ladder begins, over `6408d89d6..69390ef37`.
