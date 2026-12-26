@@ -6020,6 +6020,15 @@ No backup is made (`backupEnabled: false`, `VariorumMobileApp.swift` 118). By a 
 3. **The library's sizes before and after step 3** (R-B84) are in no step: read by hand, by name and size, after `two` and after `three-wait`.
 4. **`launch` puts no limit on `simctl`'s own answer.** If it hung, the command would be cut from outside at ten minutes with no halt written down. In step one a card could then be standing; the next command is `down`, which ends it, and nobody looks.
 
+### D-74 — the launch closer's first stretch read and accepted; the launch turn may be asked for (the orchestrator, 2026-12-25 23:34, at `2ab5ab858`)
+
+- **Read by the orchestrator beside the report:** the five scripts' hashes; `b2b-launch.zsh` with the two numbers put back has its old hash, so nothing else in it changed; nothing under `App/` since `be8bebfa1`; the device shut down; no folder of a launch or of an erase stands yet. `notes/CastleRules.md` and library protection in `notes/SurfaceContracts.md` were read whole again for this. The four lines hold.
+- **R-B87 — between `one` and `two`, one command by hand:** the names, sizes and times under `Library/SplashBoard` in the app's own folder, nothing opened. iOS keeps a picture of an app that it sends to the background, and in step one that would be a picture of the words card. Only the launch pictures' folder, `… {DEFAULT GROUP}`, is expected. **Any other folder there is a HALT: `down`, and it is reported; nobody opens it, copies it or erases it before the orchestrator says so.** No such folder at all is as good as expected.
+- **R-B88 — the three others, by hand, as proposed:** the "disk writes" report by name in both report folders of the Mac · the library's files by name and size after `two` and after `three-wait` · if `simctl` hangs, the next command is `down`, and nobody looks.
+- **The five things the app writes beside D-62's list are accepted as read:** all in its own container or its own keychain group, none leaves the device.
+- **The words, once more, for every file that goes into a commit:** nothing of the card is written anywhere; the record says by the build's own line that it was seen. The count of list words is run over what is committed, and a run of twelve or more stops the commit.
+- **The launch turn is asked for.** From here to its end nothing is committed on this branch.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6171,3 +6180,4 @@ No backup is made (`backupEnabled: false`, `VariorumMobileApp.swift` 118). By a 
 - 2026-12-25 23:18 — session B2b's closer: the tip with the mended test is BUILT (`tip-4`, of `c332b6e5e`, at its first try); the app's library is the one that the hosted turn ran, byte for byte, and in the tests the one mended line changed. READY for the short hosted turn: `up`, `settle`, `ours`, `down`, 130 tests in 19 suites. Nothing is launched; nothing is committed until that turn is over.
 - 2026-12-25 23:27 — session B2b is TESTED on a simulator (D-73): ours 130 in 19 passed whole after the mend, the shell's 75 and the scans' 63 in the first turn on the same library of the app. The first closer is closed. Next: the launch turn, by a closer of its own, with two limits of one script corrected first (R-B86). Not launched, not walked.
 - 2026-12-25 23:33 — session B2b's launch closer: before the turn. R-B86's two numbers are changed in `b2b-launch.zsh` and its new hash is in the record; the product, the launches, the four lines and what the app writes are read at the tip; nothing under `App/` changed since `be8bebfa1`. No device was up. READY for the launch turn, with one question for a ruling (the names of the pictures iOS makes, after step one). Nothing is launched; nothing is committed until the turn is over.
+- 2026-12-25 23:34 — session B2b's launch turn is prepared and asked for (D-74): two limits of its script corrected, the four lines read at the tip, one more look added between steps one and two (R-B87). Nothing is launched.
