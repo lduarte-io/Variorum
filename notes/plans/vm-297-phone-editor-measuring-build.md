@@ -6701,6 +6701,31 @@ No crash window, no crash report of this app, no STOP of the build's own; 7 edit
 - **R-B130 — `eachChange`'s cause is READ and not shown** until its mend has run: the second closer runs the whole of `ours` again on the mended test bundle and names the app library's hash. The first typed turn's results belong to `01a54db4…`; R-B129 changes the app after it, and nothing that turn types touches the button.
 - **R-B131 — stretch 4 goes to a fresh closer,** by D-88's brief as it stands and this entry. A turn's evidence does not fit into the first one's context.
 
+### D-91 — the first typed turn READ: the VM-310 case ends as (c), twice; the owed control is met (the orchestrator, 2026-12-26 02:17, at `7b0b29430`)
+
+The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one boot, no halt, no STOP, no crash of the app; the device was shut down and the scan's number read as 0 before the claim was given back, 02:17:09, and only then was a picture opened. Six launches, each over the library `f3676198`, each with "fence: up; it refused the launch's own check". **Read by the orchestrator:** both cases' records uncut, the driver's lines, the comparisons' files, the scan's lines. The app's library is `01a54db4…`. Launched on a simulator and typed on its software keyboard; not walked.
+
+- **THE RESULT, the same in both runs: ending (c).** `tomor` was typed on a new line, the grey `row` stood behind it, Back was pressed, and the note was stored with **`Tomorrow`, though nobody took the suggestion.** Nothing was lost and nothing was late: the same word at the reopening, five seconds after it, and in every reading of the rows.
+
+| ms from the opening | "1a++", reopened at once | "1b", 9.5 s on the Library |
+|---|---|---|
+| the grey letters come | 15833 | 15884 |
+| the clock fires over them and is put back, twice | 17838, 19971 | 17890, 20001 |
+| **Back pressed** (from the driver's clock) | 20480 | 20531 |
+| **the KEYBOARD asks to put `Tomorrow` for `Tomor`**, and the editor allows it | 20681, 20682 | 20728, 20729 |
+| the grey letters are gone, the whole word is ordinary text | 20682 | 20729 |
+| the keyboard begins to go | 20733 | 20781 |
+| the note is left, with no marked text | 21959 | 22005 |
+| the block `Tomorrow` is made; landed | 21959; 22011 | 22006; 22047 |
+
+- **R-B132 — the case WAS reached in both runs; D-87's third fact was wrong and falls.** D-79's test is whether the grey letters were on the page as Back was pressed, and they were: the marked range stood until 0.2 seconds after the press. "Marked text standing at the leaving" was the orchestrator's stand-in for it, and does not hold where iOS takes its suggestion in between. So the script's two lines "DID NOT REACH ITS CASE" are overruled, no run was repeated, and the script's reading is corrected before it is used again (the eighth writer's).
+- **What it says about the suspected fault.** The paragraph was lost in hosted runs, where marked text still stood as the note was left. On this road, the note's own Back with this simulator's keyboard, that state never came: iOS put its word in 0.2 seconds after the press and 1.3 seconds before the leaving. *Not shown:* any other way out of a note (the app put away, a swipe back); a Back sooner than five seconds after the last key; grey letters in a block that exists already; another word; the case with Record off; her phone. The fault is not disproved, and this road did not show it.
+- **The word was the keyboard's correction as much as its completion:** the picture before Back has `Tomorrow` highlighted in the middle of the suggestion bar. The record cannot say which of the two iOS took.
+- **The owed control (D-40) is MET.** The first typing on this device, Record OFF, beside session B1c's first typing, Record ON: "VERDICT: IDENTICAL", counters, 27 event lines and the stored note. So in the first-typing state too, the listener changed nothing that the trace records.
+- **Record ON at the end of this turn differs from Record OFF at its start** (31 event lines and 27), the difference session B1c had: after a few typings of the word the grey letters come after `to` and not after `tomo`. Laid beside session B1c's three later runs, one with Record on and two with it off, it reads "VERDICT: IDENTICAL" three times. So no pair differed in the same state, and D-40's stop is not met.
+- **The keyboard before the first key of this device:** no introduction and no card, by the driver's line and by the picture.
+- **The Library's wait was 9.5 seconds and not five** in the second run: the driver looked for the row before it scrolled. It changes nothing in the reading.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6884,3 +6909,4 @@ No crash window, no crash report of this app, no STOP of the build's own; 7 edit
 - 2026-12-26 01:37 — the scripts of the hosted turn and of the first typed turn are read whole and accepted, one line changed; the first closer's brief is D-88. The closer starts.
 - 2026-12-26 01:59 — session B3's hosted turn is read: NOT GREEN by one test of 677 run, the test's own fault, its mend ruled (D-89, R-B128); the red product showed the one red asked for. The typed build comes next.
 - 2026-12-26 02:03 — the typed build stands and is read; the caret after "Change" is ruled (R-B129); a fresh closer runs the first typed turn (D-90).
+- 2026-12-26 02:17 — the first typed turn is run and read (D-91): the VM-310 case, reached twice, ends as (c): nothing lost, iOS's own `Tomorrow` stored though nobody took it. The control owed since D-40 is met. Next: the eighth writer.
