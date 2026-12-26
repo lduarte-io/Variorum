@@ -8082,6 +8082,58 @@ Three typed rows on `b-phone-measure`, once each, in one turn, on the app librar
 - **Round 1 is CLOSED:** seven findings, seven confirmed, seven mended (R-B199 to R-B204), with R-B205 and R-B207 beside them. It found a new MAJOR, so there is a round 2.
 - **Round 2 reads the mends of round 1:** `git diff 69390ef37 0b9f4a19b`, 14 files, of which `App/` is 12 (731 lines added, 63 removed); the whole diff before it, `git diff 6408d89d6 0b9f4a19b`, as it needs. The ends stay fixed for the round. One fresh cold reviewer, `notes/REVIEW_PROMPT.md` word for word, told what round 1's was and, beside it, where the findings and their dispositions stand: D-115 to D-120.
 
+#### Round 2 — the reviewer's findings, word for word (entered 2026-12-26 09:18, before any ruling; its headings are set in bold here)
+
+**VM-297 ladder, round 2 — findings (cold reviewer)**
+
+Subject: git diff 69390ef37 0b9f4a19b (whole diff 6408d89d6..0b9f4a19b read where it was needed).
+Status: COMPLETE, 2026-12-26
+
+Seams: this round's diff touches no file of the editor seam, no Sync/, custody, keychain, protection or schema line, and no default's meaning. The new value judges what the seam reports, so TEXTKIT2_NOTES, CastleRules and SyncSpec were read in full before the diff. No convergence test is owed.
+
+Nothing of the app was built, run or booted for this review. "Recorded" means read from the kept logs and recordings. "Modelled" means a throwaway script of mine that repeats MeasuringStandingQuestion.swift by hand; it gives the expected answer for all 24 of the test table's rows that have a question. The Swift pins below are therefore not shown red by a run.
+
+Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
+
+**Findings**
+
+1. [MINOR] · App/Variorum/VariorumMobile/Measuring/MeasuringStandingQuestion.swift:86-88 (the third kind; D-116's third bullet) · A deletion that takes out the very letter the question named reads "NOT ASKED FOR: the marked text taken out, question n still stands", if that letter lies inside the marked text. Both halves are untrue: it was asked for, and nothing of the question is left to do.
+   Evidence, recorded in this round's own hosted turn (mends-turn-1/listening.log, rig (e) "more marked text", in both recorded rigs): question 1 is (17,1) "", yes, marked (15,3); change 6 takes out (15,3) " gh"; its line says NOT ASKED FOR and "question 1 still stands". The question there is the test's own (measuringBackspace asks the delegate, then calls deleteBackward); the pass is UIKit's.
+   Mechanism: the third kind asks only whether `old == marked`, never whether the stretch lies in it. `moved` then joins the two and leaves (15,0) with an empty text standing, a question with nothing to do. Modelled: a later unasked deletion that touches 15, such as (12,3), then reads "reaches 3 characters beyond what question 1 asked" and not NOT ASKED FOR.
+   Reach: the English grey letters begin at the caret, so no typed recording has it. It needs marked text with the caret at its end, as a composing keyboard has. The crossing count is right either way. The second reader's "66 of 66" cannot see it, since it repeats the same rule.
+   Red-on-old pin: a row in the table: question (17,1) "", marked (15,3); step old (15,3), marked before it (15,3), expected `.beyondQuestion(7, characters: 2)`, nothing standing. Today: `.markedTextOut(stillStanding: 7)`, stands (15,0).
+   Fix: the third kind also asks `overlap(with: old) == 0`. Modelled: no row of today's table changes. D-116's third bullet needs the same words.
+
+2. [MINOR] · MeasuringStandingQuestion.swift:108-114 (`carriedOut`), reached from :89-92 · A pass that only touches the stretch spends a question whose text is as long as what it replaces. The change that then really carries it out reads a plain "NOT ASKED FOR".
+   Mechanism: question (5,3) "the"; a pass takes out (8,1), the character behind it. Overlap 0, nothing in: "reaches 1 character beyond". The stretch stays 3 long, the text is 3 long, so `carriedOut` answers nil. The replacement (5,3) -> "the" then finds no question. The same with the character before it, (22,3) and (21,1).
+   This is against the file's own header (:11-12, "a pass that carries some of it out"), `carriedOut`'s own line ("nil when nothing of it is left to do") and R-B208 (2), which calls such a pass no part of the question. The code follows D-116's spending sentence to the letter, and that sentence is what is too wide. The known edge in the table (letter by letter, R-B206) is another case: there the pass did carry a part out.
+   Reach: a correction of equal length with a neighbouring character taken first. No recording has it.
+   Red-on-old pin: a row: question (5,3) "the"; step old (8,1), `.beyondQuestion(7, characters: 1)`, stands (5,3); step old (5,3) new "the", `.byQuestion(7)`, not from the question. Today the first step leaves nothing standing and the second reads `.no`.
+   Fix: spend only where `next.isBegun || textLength == 0`. The second half keeps Backspace over grey letters spent, as its row wants. Modelled: no row of today's table changes.
+
+3. [NIT] · MeasuringStandingQuestion.swift:121-122 · Text put in exactly at the start of a stretch that is not empty leaves the stretch behind its words. Question (33,11) ""; "QQ" goes in at 33; the words asked about are now (35,11), and taking them out reads "reaches 2 characters beyond what question 7 asked" though it is exactly what was asked. The code's own reason ("where grey letters stand behind the caret") and the table's two rows are about an empty stretch only; R-B206 is worded for both. No recording has it.
+   Red-on-old pin: a row: question (33,11); step old (33,0) new "QQ", `.aboutAnother(7)`, stands (35,11); step old (35,11), `.byQuestion(7)`. Today: stands (33,11), then `.beyondQuestion(7, characters: 2)`.
+   Fix: the exception holds only while `stretch.length == 0`. Modelled: no row of today's table changes.
+
+4. [NIT] · MeasuringStandingQuestion.swift:89-92 with MeasuringEvents.swift:143-144 · "reaches k characters beyond what question n asked" is also said of a pass that carried out nothing of the question. Question (27,0) "x", then (26,1) taken out: the letter lies wholly outside, nothing came in, and R-B208 (2) says it "is no part of the question". Whoever looks for changes that came without a question by searching for "NOT ASKED FOR" passes it by. `isAsked` is false, so the crossing count is right, and the line has the ranges.
+   No defect against the rulings (the table holds this row as ruled), so there is no red-on-old pin; it is a choice of words for the orchestrator. If finding 2 is mended, the same condition (overlap 0, nothing in, the question's text not empty) could go to the fifth kind and would mend both; then the row "a letter beyond it first" changes its words. Otherwise leave it and say it once where the words are explained.
+
+**Clean bill**
+
+- Round 1's MAJOR is mended for every shape it named. Read in the typed recordings of the mended build: x over grey letters, Backspace over grey letters, the held key's pairs of words. No plain NOT ASKED FOR in the three records.
+- The recorder's side of it: a new question clears the old one as it is asked; a NO leaves none standing; the marked range before a pass is taken before the first report reads it anew; a nested pass keeps its own "before". A write of the app's own gives the question back only where no newer question came. In all kept typed recordings no write of the app's own came between an allowed question and the next one, so that road rests on its hosted test.
+- Only the first pass after a question, and only as "asked by", is timed and drawn from the question; no line is stamped before a change that came before it.
+- The crossing count: only the first two kinds count as asked for, so what reaches beyond a question is still counted as not asked.
+- The page's text is read only where a question stands and the pass is not the whole of it, so an ordinary key costs a few comparisons (read, not timed). A page shorter than the pass gives "about another change" and no crash.
+- Closing line: two spreads, each named; an empty one prints "none".
+- Listening test: the rig without the overrides is held to the stock reading; the log has it identical 3 of 3 in all eight sets, canary quiet; a held rig that cannot be made is a red.
+- The header's cost sentence is R-B159's, word for word, and the test quotes it; format 8 stands in the header and the recordings.
+- `allAnswered()`'s new comment is true: closing every visit waits for it, and Reset goes through there.
+- The turn's logs say what D-119 says: 8 tests with 12 issues on the old code, then 221, 3 and 63 passed.
+- The new comments hold no date, ticket, round or session name. The only stale ones I found are the two R-B211 already has.
+- Record: the ledger's rows 6 to 9, 6.1, 6.5 and "Where it stands" are level with the rulings, and the four older readings point at R-B199.
+- Bounds: 12 files under App/, all of the measuring build or its tests; the whole branch names no protected file.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8318,3 +8370,4 @@ Three typed rows on `b-phone-measure`, once each, in one turn, on the app librar
 - 2026-12-26 08:34 — D-118: the mends are read and accepted (R-B208); built, not run. Next: the hosted turn, the pins from the old product first.
 - 2026-12-26 08:48 — D-119: the hosted turn of the mends is read: 7 pins red on the old code, all green on the new, 221 + 3 + 63 passed (R-B209). Next: a short typed turn on the new library, then round 2.
 - 2026-12-26 09:08 — D-120: the typed turn is read, three rows reached and as the rules have them (R-B210); round 1 is closed. Round 2 is started on its mends, `69390ef37..0b9f4a19b`.
+- 2026-12-26 09:18 — round 2's findings are entered word for word under D-120: no BLOCKER, no MAJOR, 2 MINOR, 2 NIT. Next: a written disposition for each.
