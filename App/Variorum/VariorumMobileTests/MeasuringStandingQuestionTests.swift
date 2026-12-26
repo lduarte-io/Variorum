@@ -5,7 +5,7 @@
 //  VM-297 — what a change had to do with the question before it: the rules, as tables.
 //  How the recorder asks them, and the words on a change's line, are
 //  `MeasuringRecorderTests`' (`notes/plans/vm-297-phone-editor-measuring-build.md`,
-//  D-116, D-117 and D-121).
+//  D-116, D-117, D-121 and D-122).
 //
 
 import Foundation
@@ -147,6 +147,32 @@ struct MeasuringStandingQuestionTests {
             steps: [
                 Step(old: at(6, 1), new: "h", asked: .byQuestion(7), isFromTheQuestion: true),
                 Step(old: at(7, 1), new: "e", asked: .no),
+            ]),
+        // ANOTHER EDGE OF THE RULES: a pass that changed nothing, inside the stretch, is told by the two kinds that ask only
+        // where a pass lies. It is a part; and where the text is as long as the stretch it is taken for the whole of the
+        // question, so the change that carries it out finds none.
+        Row(
+            name: "a pass that changed nothing, before a longer word gives way",
+            question: Question(range: at(5, 3), text: "x"),
+            steps: [
+                Step(old: at(6), asked: .partOfQuestion(7), stands: at(5, 3)),
+                Step(old: at(5, 3), new: "x", asked: .byQuestion(7)),
+            ]),
+        Row(
+            name: "a pass that changed nothing, before a word as long as the old one",
+            question: Question(range: at(5, 3), text: "the"),
+            steps: [
+                Step(old: at(6), asked: .byQuestion(7), isFromTheQuestion: true),
+                Step(old: at(5, 3), new: "the", asked: .no),
+            ]),
+        // AND ANOTHER: what stands beside a question that only takes out is told as beyond it. So grey letters
+        // that came in after such a question, and go again while it stands, are told so too.
+        Row(
+            name: "grey letters that come and go while a question that only takes out stands",
+            question: Question(range: at(27)),
+            steps: [
+                Step(old: at(27), new: "row", marked: (nil, at(27, 3)), asked: .markedTextIn, stands: at(27)),
+                Step(old: at(27, 3), marked: (at(27, 3), nil), asked: .beyondQuestion(7, characters: 3)),
             ]),
     ]
 
