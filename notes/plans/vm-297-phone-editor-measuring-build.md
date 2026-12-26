@@ -8162,6 +8162,14 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:22 — **the pins are WRITTEN, on today's code, and not compiled:** four new rows of `MeasuringStandingQuestionTests`' table and one row with new words, 38 rows now, still one test. By a throwaway model of the rules, which is no run: on today's conditions these five rows are red, with 12 issues, and the 33 others green; under D-121's three conditions all 38 are green. No line of the app is changed. RED BY A RUN: PENDING.
 - Next: the pins read; then the build of the pins on today's code, the three mends, the second build, the turn's script. NOT STARTED.
 
+### D-122 — the pins of round 2's mends READ and accepted; two edges left as they are; what the last library is shown by (the orchestrator, 2026-12-26 09:23, at `5280a55d3`)
+
+**Read:** the diff of the table whole, each row against round 2's figures and D-121. Five rows are to be red on today's code, with twelve issues, and thirty-three green; written, not compiled, not run. **Accepted.**
+
+- **R-B215 — two edges the builder found stay as the rules have them,** each told in a row of the table that says what comes of it, as R-B206 did for the letter by letter case. (1) A pass that changed nothing, inside the stretch: it reads as a part, or, where the text is as long as the stretch, as the whole of the question. (2) Grey letters that come in while a question that only takes out still stands, and go again: their going reads "beyond". Neither is in any of the 3,703 kept changes. *Why not mended:* a new rule in the last round would be read by no reviewer, and each wants an exception of its own. The recording's ranges say what happened in both.
+- **R-B216 — the typed rows run once more, on the last library;** D-121's "No typed turn follows" is withdrawn. These mends decide how a change of the keyboard's is worded, so the code of the signed build is launched and typed on once: 1a · 2, 1a · 3 and Backspace held from later, by `mends-typed.zsh`'s steps with the new library's hash, right behind the hosted turn. The driver's scheme is built once more for it.
+- **R-B217 — the phone app's own whole suites carry over from `ade2ac8f…` by reading** (D-103), and do not run again: since then the app's changed files are `MeasuringCrossing.swift`, `MeasuringEvents.swift`, `MeasuringHeader.swift`, `MeasuringRecorder.swift`, `MeasuringRows.swift`, `MeasuringStandingQuestion.swift` and, with R-B211, `MeasuringFrame.swift`, all in `VariorumMobile/Measuring/`, and the measuring tests. If any other file changes, they run again.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8400,3 +8408,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:08 — D-120: the typed turn is read, three rows reached and as the rules have them (R-B210); round 1 is closed. Round 2 is started on its mends, `69390ef37..0b9f4a19b`.
 - 2026-12-26 09:18 — round 2's findings are entered word for word under D-120: no BLOCKER, no MAJOR, 2 MINOR, 2 NIT. Next: a written disposition for each.
 - 2026-12-26 09:18 — D-121: round 2 is ruled on: all four confirmed (R-B212 to R-B214); no new MAJOR, so it is the last. Next: one builder, pins first.
+- 2026-12-26 09:23 — D-122: round 2's pins are read and accepted; two edges stay and are told in the table (R-B215); the typed rows run once more on the last library (R-B216). Next: the first build, then the mends.
