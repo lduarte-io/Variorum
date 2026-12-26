@@ -7653,6 +7653,13 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 
 **Least sure of:** whether the scroll bar still stands when the finger comes to it (it stood in a picture about half a second after a flick); a finger that misses it presses the page's margin for 0.6 s and may bring the keyboard up, nothing more. And whether forty flicks reach the end: after two of them the bar had hardly left the top.
 
+### D-109 — the seventeenth writer's diff READ WHOLE and accepted as written; the eighteenth writer starts (the orchestrator, 2026-12-26 06:33, at `888f1cf05`)
+
+**Read:** `git diff d4553ea52 888f1cf05 -- App/` whole (the typed driver alone) and the writer's record. By name: under `Shared/` the two allowed files alone, nothing protected. `w18-2-typed`, "** TEST BUILD SUCCEEDED **", "exit 0, 9 seconds, free 45 GB"; the app library is `ade2ac8f…`, unchanged; the driver `c4d8400b…`. Written and built; nothing of it has run. **No fault found.**
+
+- **R-B177 — its seven decisions stand.** 1f · 1 keeps its steps and its words: without `keyboard` the ends are found by the old line, the lines are never reckoned anew, and the finger's distance changes as it did. 1f · 2 keeps `typeZ`. *To be read with the turn:* in `held`, "no letter of the last paragraph is left" does not say that the paragraph's break is gone; that is read from the recording, and it is what the sitting's owner asks. *In `long`* the driver cannot see its last letters, so whether they landed is read from the recording too.
+- **R-B178 — for the eighteenth writer, beside D-108's pieces:** the products to be read are the app library `ade2ac8f…` and the driver `c4d8400b…`; `flicks` is the test `testLongNotesEnd`, `held` and `long` the tests they were; the words by which a row's lines are picked are in the seventeenth writer's record.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7874,3 +7881,4 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 - 2026-12-26 05:36 — D-106: the mend of R-B162 and the script's line are read and accepted (R-B165). Next: the typed turn, sixteen rows.
 - 2026-12-26 06:10 — D-107: the typed turn is read: fourteen of sixteen rows reached their case, `held` and `long` are typed again behind the long note's timed part (R-B166 to R-B170). Next: the sixteenth writer, the script and the build of that turn.
 - 2026-12-26 06:20 — D-108: the sixteenth writer stopped at its summary with nothing written; the long note's turn is cut anew for two small writers, the driver and the script (R-B171 to R-B176); what runs between a save and its answer is explained (R-B174). Next: the seventeenth writer.
+- 2026-12-26 06:33 — D-109: the seventeenth writer's diff is read whole and accepted, written and built (R-B177, R-B178). Next: the eighteenth writer, the long note's script.
