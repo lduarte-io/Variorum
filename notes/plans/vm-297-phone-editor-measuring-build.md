@@ -6484,7 +6484,7 @@ Everything here is BUILT, and no more: it compiles and links with the app's test
 
 ### Session B3, the fifth writer's record
 
-Everything here is WRITTEN: no test has run, and nothing is shown on any device. Opened 2026-12-26 01:09.
+The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w5-1`, from `555e29489`, 01:10:58 to 01:12:52: "** TEST BUILD SUCCEEDED **", no error, nothing mended). No test has run, and nothing is shown on any device. Opened 2026-12-26 01:09.
 
 **The mend (R-B114).**
 - *What counts:* `MeasuringRecorder.keyboardAsked`, set in `answered` where the editor allowed a question that was not the app's own, at the question's time. A change of the page sets nothing any more. The reason reads "the keyboard asked to change the page 2.00 milliseconds after the writer was entered" (`MeasuringVerdict.Spoiled.theKeyboardAsked`).
@@ -6509,7 +6509,7 @@ Everything here is WRITTEN: no test has run, and nothing is shown on any device.
 - *Tests:* `MeasuringKeyboardBackTests.swift`, two hosted: `thePageHasTheKeyboardAndItsCaretAfterDone` (two closings with two carets, a key typed after the first, the text in the library; then a closing told of with no opening before it, which alone shows the two clearing lines, since each opening sets both anew) and `noOtherNoteHasItBack` in three cases, every switch on: made for none, made for the first probe, and its own note with its switch off.
 - *What no test shows:* that iOS then draws the keyboard and its bar on a screen; a finger on Done; the probe at a closing because the block went.
 
-**Counted from the files:** the mend one test more; `MeasuringButtonTests.swift` six in two suites; `MeasuringKeyboardBackTests.swift` two in one.
+**Counted from the files:** the mend one test more; `MeasuringButtonTests.swift` six in two suites; `MeasuringKeyboardBackTests.swift` two in one. The `Measuring…Tests` files held 207 tests in 35 suites and hold 216 in 38.
 
 ## 5. Ledger
 
@@ -6683,4 +6683,4 @@ Everything here is WRITTEN: no test has run, and nothing is shown on any device.
 - 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.
 - 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
 - 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
-- 2026-12-26 01:10 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 are WRITTEN, not built. Next: the compile.
+- 2026-12-26 01:13 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 (`555e29489`) are BUILT with the app's tests at the first try, from `555e29489`; nothing mended. Not run. Next: the reading of this diff, then the sixth writer.
