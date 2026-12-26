@@ -7804,6 +7804,17 @@ Together the two changes take the question's range and the one space before it.
 
 **It reads,** of this record: 7–11 · 15–28 · 275–289 · R-B185 in D-111 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `b4-long.zsh` whole. Of the driver, by search and in parts of at most 200 lines: its head to line 160, `backspaceHeld` to `typeZ`, `typeOut`. **It may change:** the driver, this record, the new script. No line of the app's.
 
+### Session B4, the nineteenth writer's record of the test, the script and the build (written 2026-12-26 07:34, at `fdc57f656`)
+
+**Not done: nothing has run.** No device was booted, and the older test was not run again after its steps were moved into a part that both tests call.
+
+- **The test is WRITTEN and BUILT:** `testRowHeldBackspaceFromLater`, in the note `held Backspace`. The caret at the very end; the letters by `typeOut`; one second; the page read and told in one line that begins "before the hold" (what was asked for, whether the page ends in it, its last 40 letters); a picture; then `holdUntilTheLastParagraphIsGone`, which is the older test's own steps, moved and not altered.
+- **The build:** `w19-1-typed`, at the first try, 07:29:22 to 07:29:37, no error and no warning in files of ours. The app library is `ade2ac8f0c901c695f9d4df96fc9da176838e05f5f3abac1a8955b8fb244f0bc`, unchanged. The driver is `eebba953715ac5869ce5be01be87a219e06f93ef2f403c718896352e1ab613ef`.
+- **`b4-later.zsh` is WRITTEN** (`6d8af9256daceecd367a7e4a64691380ef805a5554d18db31fbbfb4a403de464`), into `b4-later-1`; `zsh -n`, `commands` and `products` are fine. 31 of its functions are `b4-long.zsh`'s byte for byte. Its order, its refusals and the end of `later` were tried with stand-ins in place of the device.
+- **The reader** follows the note's text through every change and every write of the app's, and checks itself against each part's old text and each map. Over the recording of the first hold it gives what was read there: 21 single letters; questions 22 to 30 and 33 by words, none at a first letter; 31 (30,9) and 32 (17,13) with one break inside each; 34 (0,5) told apart; 51 maps agree. On a made-up recording it tells `Third three` (34,11) as reached; on four damaged ones it says at which line it stops, and tells nothing beyond it.
+- **Decided here, since the pieces left it open:** the letters are handed on in `later` too, so that `commands` shows them; an empty `MEASURING_LETTERS_FIRST` counts as not set; `again later` goes once, and only straight after a making of fresh notes; `again fresh` may go twice, for a first making that was red; there is no `past`; `later` is RED where the reader cannot follow the recording to its end.
+- **Least sure of:** whether the held key changes from letters to words by their number, as R-B190 reckons, or by the time held; and whether iOS sets grey letters behind `so`, which the first Backspace might meet. The "before the hold" line and the reader's count of the single letters will tell both.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8029,3 +8040,4 @@ Together the two changes take the question's range and the one space before it.
 - 2026-12-26 06:51 — D-110: the eighteenth writer's script is read whole and accepted, tried with stand-ins and never run (R-B179, R-B180). Next: the seventh closer with the turn over the long note.
 - 2026-12-26 07:24 — D-111: the turn over the long note is read and accepted; all rows have reached their case; R-B50 is answered; two typed letters are lost in the long note by the app's own fence (R-B181 to R-B188). SESSION B4 IS CLOSED. Next: the review ladder over the whole diff.
 - 2026-12-26 07:27 — D-112: one short row more, the held Backspace begun three letters later, so that a pair of words begins at a paragraph's first letter (R-B189 to R-B191). Next: the nineteenth writer, with its turn.
+- 2026-12-26 07:34 — session B4, the nineteenth writer: the held Backspace from three letters later is WRITTEN and BUILT (`w19-1-typed`, the first try, the app library unchanged), and `b4-later.zsh` is written and tried without a device; nothing has run. Its record stands above the ledger. Next: the orchestrator's reading, then the turn.
