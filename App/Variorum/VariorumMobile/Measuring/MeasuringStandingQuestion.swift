@@ -83,12 +83,13 @@ nonisolated struct MeasuringStandingQuestion: Equatable, Sendable {
         let standsInItsText = pass.newLength == 0
             || (text as NSString).range(of: cameIn(), options: .literal).location != NSNotFound
         if liesInIt, standsInItsText { return Answer(asked: .partOfQuestion(number), stands: carriedOut(by: pass)) }
-        if isFresh, pass.newLength == 0, let marked, old == marked {
+        let taken = overlap(with: old)
+        // Marked text with a letter in it that was asked about takes that letter along, and is told below.
+        if isFresh, pass.newLength == 0, taken == 0, let marked, old == marked {
             return Answer(asked: .markedTextOut(stillStanding: number), stands: moved(by: pass))
         }
         if old.upperBound >= stretch.location, old.location <= stretch.upperBound, standsInItsText {
-            let beyond = old.length - overlap(with: old)
-            return Answer(asked: .beyondQuestion(number, characters: beyond), stands: carriedOut(by: pass))
+            return Answer(asked: .beyondQuestion(number, characters: old.length - taken), stands: carriedOut(by: pass))
         }
         return Answer(asked: Self.whatTheMarkSays(of: pass) ?? .aboutAnother(number), stands: moved(by: pass))
     }
