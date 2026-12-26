@@ -29,7 +29,7 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 19:51)
 
-- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's first piece is written by its first builder, which is closed; a second builder writes pieces 2 to 10 (the record's D-57); B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
+- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's first piece is written by its first builder, its third by a second one, and both are closed; a third writes pieces 4 and 5, a fourth 7, 6, 2, 8 and 10, a closer builds and runs the turn (the record's D-57 and D-58); B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
 - No stage claim is held (the last was released at 19:25:39); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
@@ -109,6 +109,10 @@ From the fifth seat:
 - **Ask what a timed suite does NOT type into** before saying that hooks cost nothing: this one never types in the open tail, and the seat said so too widely at first.
 - **Lay the visit's file beside the sitting's rows, not only beside the list of items:** that is how the missing line for the sheet's closing and the keyboard was found.
 
+From the seventh seat:
+- **A builder on Opus is summarised at about 200,000 tokens, which a long reading list alone reaches.** Session B2a's first two builders were summarised before or just after their first line of code. A brief carries what the builder needs in its own words, names two or three pieces and a page of reading, and the orchestrator reads each diff before the next builder begins.
+- A builder that went past its stopping rule said so first and gave the way back. Its work was kept only after it was read whole.
+
 From the sixth seat:
 - **A red whose own first check fails ("two runs with it off agree") is iOS's or the test's, not the recorder's: read the notes on the editor first.** `notes/TEXTKIT2_NOTES.md` section 3 already held the cause. Hold a measured run against the runs on BOTH sides of it, and play again where those two differ (R-B33).
 - **After a red, `xcodebuild` starts a diagnosis of its own that can hold a turn for minutes:** every targeted run carries `-collect-test-diagnostics never`.
@@ -124,6 +128,7 @@ From the sixth seat:
 
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
+- Session B2a's second builder, by the harness's own figure: 146,349 at its report (20:12 on 2026-12-25), counted after a summary during its reading; its own estimate about 200,000 up to the summary and 70,000 after it.
 - Session B2a's first builder, by the harness's own figure: 249,037 at its report (20:02 on 2026-12-25), after its context had been summarised once during its reading; it wrote one piece of ten. Its own estimate was about 400,000 over both halves.
 - The seventh orchestrator at session B2a's brief, 2026-12-25 19:51: about 420,000 in all, by its own estimate; its context was summarised twice before that (after its read-in, which stood at about 215,000; and at about 19:47, after the specs owed whole).
 - The sixth orchestrator at session B1f's close, 2026-12-25 19:30: about 300,000 since its second summary (no third). Two builder sessions run.
