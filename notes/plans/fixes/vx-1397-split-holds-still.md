@@ -1802,6 +1802,59 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 **Found and left alone.** Nothing in the app's code but what C says of a ⌘Z that lands in the other note, which is a reading and hangs on the walk. The rows of `u1b-suites.txt` stand as they are, but for part 4's count of tests (777 `@Test`); its maker was not run again, because it would deal the two halves anew by the last runs' times.
 
+#### The acceptance walk
+
+##### The first half (the fixtures, steps 1 to 9, and the ★ steps again at the large size; 2026-12-25; walked by a fresh walker who changes nothing in the app)
+
+**LIVE STATUS** (17:47)
+
+*NOTHING IS WALKED YET. This entry says what is ready and how each step will be driven and read. A row is filled only from what the app did.*
+
+| Step | State |
+|---|---|
+| Preparing (nothing on the screen) | DONE: below |
+| The fixtures | their text is ready; not in the app yet |
+| 1. The three clicks ★ | NOT WALKED |
+| 2. Write beside Write, six changes of pane ★ | NOT WALKED |
+| 3. Takes, Read, Lenses, Compare, Blocks beside Write ★ | NOT WALKED |
+| 4. A waiting pane scrolled, then clicked | NOT WALKED |
+| 5. A click on a word in the waiting pane ★ | NOT WALKED |
+| 6. The checkbox | NOT WALKED |
+| 7. The title, the find field, a tag | NOT WALKED |
+| 8. The right press (still S6) | NOT WALKED |
+| 9. Find, and the VX-1472 step | NOT WALKED |
+| Left as found | NOT YET |
+
+**How the app is opened, in both halves (ruled by the stage holder, 2026-12-25; checked in the code by the orchestrator, and read again here).** With exactly this, and no other argument:
+
+`open -n <the full path of clean-5>/Variorum.app --args -variorum.backup.secondDestination off`
+
+*Why:* the Debug app's stored preferences name a second folder for backups, outside the test library's place, and a new library is copied there at once. With the argument this one process finds no second folder (`BackupDestination.swift` asks the preference for data, and a word is none), and nothing that is stored changes. Never an argument that begins `-VariorumReal`. *After the launch:* the newest entry of the preference `variorum.backup.log` (its second leg: `noDestination`, or `written`) says whether a second copy was written, and ONE line says it in the record: "no second copy written" or "a second copy was written". That folder is never opened, listed or cleared, and its path is written nowhere. If a copy was written all the same, the walk goes on and the closing line says so. A card or a line about a missing backup folder may show: press none, and Settings is not opened for it.
+
+**What is ready**
+
+- *The build:* `clean-5`, read again: the app `d1e984888efc7eb1`, the tests `df56cf6bd29d2f2d`, as the brief has them.
+- *The comparison:* two pictures in, words out: how many pixels differ, in which rectangles, in points and in pixels, by zone (each pane's header, page and foot, and the sidebar), a rectangle the size of a caret and a selection's own highlight named as such; and for each header whether the drawn shapes stand in the same place when only their ink differs. Tried on pictures of its own at the walk's size, 0.3 to 0.5 s each: an equal pair (`EQUAL: 0 of 4267200 pixels differ`), one rectangle of 40 × 20 pixels changed (named to the pixel), a header in another ink with a caret beside it (`in the same place`), a header moved by 1.5 pt (`MOVED by (1.5, 0.0) pt`).
+- *The numbers beside the pictures* come from the accessibility tree, read only: each header's height and its parts' frames, the paragraph at the top of each page and how far below the page's edge it stands, each selection, which element has the keyboard, the find field's words, the count, the rows of the Edit menu.
+- *The fixtures:* five files for File ▸ Import…, all picked in one act, so they arrive as five notes in the Pool: `VX1397 walk A` (60 paragraphs, "A1 …" to "A60 …"), a note with NO name (60 paragraphs, "B1 …" to "B60 …"; its file's name is one space, which the import reads as no name), `VX1397 walk takes` (60 paragraphs, "T1 …"; twelve of them with one to three more takes: T2, T4, T7, T11, T15, T20, T26, T31, T37, T44, T52, T58), `VX1397 walk short` (three blocks), `VX1397 walk box` (a checkbox line, the tag `walk/box`, fourteen blocks). The word "lantern" stands twelve times in each long note, for Find.
+- *The drivers:* every click in the ruled form, the button read straight after it and 0.3 s later; every act behind the walk kit's guard and at least 2.2 s after the last one; keys through `keys.sh`; no act unless the stage's claim says `vx-1397`. Their logic was tried against a pretend app, with nothing on the screen. *They are tried on the real one for the first time in the walk.* Copies are kept beside the pictures, in `scripts/` of the walk's ignored folder, for the second half.
+- *The preferences:* an export, a comparison by key, and a restore that names what it leaves; tried on a preference file of the walk's own.
+
+**How some steps are driven, where the brief leaves it open**
+
+- *A change of pane that must keep the selections* (steps 2, 3 and 9) is a press on the empty middle of that pane's own bar, between its doors at the left and nothing at the right: a press on the page would move the caret there. Steps 1, 4, 5 and 6 press on the page itself.
+- *The word typed and the selection* in step 2 are one: the word is typed, then selected from the keyboard, so the selection is known by its letters.
+- *A tag in the note's header has no act of its own:* only its ✕ and the ＃ beside it do. So step 7 presses the tag's words and expects the pane to wake and nothing else.
+
+**What cannot be driven as the brief is written**
+
+- *The library will probably come up WITHOUT the seeded books.* The app marks in its preferences, per kind of store and not per library, that it has seeded once, and those marks stand (`SampleLibrarySeeded`, `StarredGatheringSeeded`, `SampleLibraryWelcome`; the walk kit's README has the same fact). No step of this half needs the books. The second half's step 16 may: the tour drives its own landings. Read at the launch and written here.
+- *The voice is not named for this half.* A fresh library opens in Study, and the stored appearance is dark: this half is walked so, and changes neither.
+
+**Found**
+
+Nothing yet.
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
