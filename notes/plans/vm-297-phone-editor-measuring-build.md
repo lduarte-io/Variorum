@@ -7069,6 +7069,34 @@ As before the driver tells facts and times and judges nothing.
 
 **It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 1770–1779 · 2751–2761 · 4665–4668 · 6254–6260 · 6303–6310 · 6704–6772 · R-B135 (6779–6783) · R-B137 (6869) · R-B139, R-B140 (6929, 6930) · R-B141 (6999) · the records of the ninth, the tenth and the eleventh writer · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/CastleRules.md` whole, since this turn goes through the app's Settings. `b3-typed-2.zsh` whole, `b3-read.py`'s head.
 
+### Session B3, the third closer's record
+
+**Not done, first:** the app was not launched as an app, not walked, and no key of the software keyboard was tapped. The three timed suites did not run; they are in no group of the script. `TK2SpikeUITests` was not built, so the hosted scheme's product is the one that stands. Nothing was red, so nothing was traced, mended or repeated. Written 2026-12-26 03:32; the readings are D-97's.
+
+**The build,** `w12-1`, the hosted scheme, from `e6ac670b6`, first try: 2026-12-26 03:17:23 to 03:17:32, "** TEST BUILD SUCCEEDED **", "exit 0, 10 seconds, free 46 GB", no error and no warning in our files. It compiled and linked nothing: its log has no SwiftCompile and no Ld line. It copied the hosted tests back into the app and signed it. The code was last compiled in `w10-1`, from 02:43:13; the newest Swift file of the app and of the hosted tests is of 02:32:10.
+
+**The turn,** `b3-turn-2`, each step once, each with status 0:
+
+| Step | From | To | Its own last line |
+|---|---|---|---|
+| `up` | 03:18:52 | 03:19:00 | "up: the device … is up, 2026-12-26 03:19:00; the next command is settle" |
+| `settle` | 03:19:03 | 03:23:59 | "settle: done, load 2.11, 2026-12-26 03:23:59" |
+| `ours` | 03:24:02 | 03:27:21 | "ours: green, 210 tests in 35 suites; lines of the button 3 of 3; 2026-12-26 03:27:21" |
+| `listening` | 03:27:25 | 03:29:51 | "listening: green, 3 tests in 1 suites, none failed; 2026-12-26 03:29:51" |
+| `scans` | 03:29:53 | 03:31:08 | "scans: green, 63 tests in 16 suites; the runs are over, the next command is down; 2026-12-26 03:31:08" |
+| `down` | 03:31:14 | 03:31:15 | "down: the device … is Shutdown, 2026-12-26 03:31:15" |
+
+- **`eachChange`:** "✔ Test eachChange(_:) with 3 test cases passed after 2.837 seconds." The log has no result line for a single case; the result bundle names all three as passed.
+- **The button's three printed lines:** "button: the same length, above the caret, the caret (41,0) and then (11,0), put back to (41,0)" · "button: longer, above the caret, the caret (41,0) and then (16,0), put back to (46,0)" · "button: at the caret, the caret (41,0) and then (45,0), left at (45,0)".
+- **The seven editor stops, all in `ours`,** by the test last started before each: `aStopIsOnTheDiskBeforeItIsPassedAndTheCrossingIsCountedApart` two · `aFallbackMarksTheVisit` · `aRealDesyncIsCountedAsOneAndTheEditorGoesOn` · `aRealAuditFailureIsCountedAsOne` · `theSecondLayerPassesAStopInsideACallbackFromATaskTheFirstDoesNotReach` · `theSecondLayerPassesAStopInsideTheGatesQuestion`, one each.
+
+**A closer of the typed turn has to know:**
+- A build of the hosted scheme and one of `TK2SpikeUITests` replace each other's product in the one build folder. After the typed build `b3.zsh products` stops; after the hosted one `b3-typed-2.zsh products` does.
+- `products` asks whether a Swift file is newer than the app library. The library's file time is the signing's, so a build that compiled nothing renews it, and the check proves less than it reads. The build log's SwiftCompile and Ld lines and the library's hash say more.
+- The app library to run is written in `b3-turn-2/app-library`.
+- `settle` and `ours` took longer than three minutes; each was waited for by its last line, with nothing started beside it.
+- In the app's Documents folder on the device this turn made four files (`measuring-visit-1798280697`, `measuring-library-visit-1798280761`, `measuring-notes-1798280803`, `measuring-reset-1798280810`) and wrote on in `measuring-rigs.txt`. The record files stood before it and were not written to, by their file times: `measuring-record.txt` last at 02:15:34, `measuring-record-1.txt` on 2026-12-25 at 23:42:49.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7274,3 +7302,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 03:15 — session B3, the eleventh writer: the scripts of the two turns (`b3.zsh`, `b3-typed-2.zsh`, `b3-read.py`) are WRITTEN; every reading part was tried over the first typed turn's files and over cut copies, and the whole order with stand-ins. Nothing has run on a device. Its record stands above the ledger. Next: the reading of the scripts, then the builds and the second hosted turn.
 - 2026-12-26 03:16 — D-96: the eleventh writer's scripts are read whole and accepted (tried without a device); session B3's writers are done. Next: the third closer, one build and the second hosted turn (R-B142).
 - 2026-12-26 03:32 — D-97: session B3's second hosted turn is green (210, 3 and 63 tests passed); the two mends of the button are shown. Next: the fourth closer, one build and the second typed turn.
+- 2026-12-26 03:32 — session B3, the third closer: one build of the hosted scheme and the second hosted turn are DONE and green (210, 3 and 63 tests passed, none failed), the device shut down; not launched as an app. Its record stands above the ledger. Next: the fourth closer, the typed build and the second typed turn.
