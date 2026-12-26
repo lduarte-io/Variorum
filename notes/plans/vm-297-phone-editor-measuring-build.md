@@ -7320,6 +7320,21 @@ Briefs 2 to 4 are written as the one before closes. All of it goes before 17:15 
 
 **3. The build,** `w14-1`, the first try, 04:33:10 to 04:33:19: "** TEST BUILD SUCCEEDED **", "exit 0, 9 seconds, free 45 GB", no error and no warning in files of ours. The app library is `ade2ac8f…f0bc`, the hosted tests `1529708e…a666`: both as in session B3's second hosted turn. `products`: read, the app library is the expected one.
 
+### D-102 — the thirteenth writer's script READ WHOLE and accepted; the fifth closer's piece, the hosted turn (the orchestrator, 2026-12-26 04:35, at `cf6c70c56`)
+
+**Read:** `b4-hosted.zsh` whole, held against D-101's piece 1; the writer's record and its three readings. **No fault found.** Written; none of its runs has been made. Built: `w14-1`, "** TEST BUILD SUCCEEDED **", exit 0, first try; the app library is `ade2ac8f…`, unchanged. No line of the app or its tests differs from D-101's tip.
+
+- **R-B156 — `keep` before the first run, and the library's folder compared by names, sizes and times after each,** in place of a copy, since its key file lies beside it: accepted. A change of the library or its table ends the turn.
+- **R-B157 — the reading of a red.** The last whole phone run of main's code was on iOS 26.2, this device has iOS 27.0. So a red here has three possible makers: the measuring code, the system, the branch's base. It is traced by reading first (D-34); if reading does not settle it, the one test is run once more alone, at the orchestrator's word, in a later turn. Nothing is mended for the system's sake or the base's.
+- **R-B158 — a fresh closer runs the turn.** The writer stood at 323,881 at READY.
+
+#### The fifth closer's piece (one hosted turn; nothing is written but its record)
+
+1. **It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 2751–2761 · D-101 from "The thirteenth writer's pieces" on · that writer's record · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `b4-hosted.zsh` whole, and nothing it calls. Then `products` once, and READY in three lines.
+2. **At the orchestrator's go:** `up`, `settle`, `keep`, `walk`, `cost`; a stop for a word; `phone-1`, `phone-2`, `phone-3`; a stop for a word; `down`. Each its own command, once, its output kept in `steps-told/<step>.says` in the turn's folder, which `up` makes. A red goes on. Any STOP: at once.
+3. **Told from the files:** after `cost`, both timed suites' own lines, the loads, and the figures beside session B1f's (4595–4602) and the header's sentence, with how far two plays of one kind lie apart; after `phone-3`, each part's own line, its count against the files', every red whole, every known issue that did not come, everything else the step told that is not "as expected". No cause is named, nothing repeated, nothing mended.
+4. **Its record** after the turn, at most a page.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7534,3 +7549,4 @@ Briefs 2 to 4 are written as the one before closes. All of it goes before 17:15 
 - 2026-12-26 04:23 — D-100: the third typed turn is read, `put-away` and `1h` reached their case; session B3 is CLOSED: built, tested in two hosted turns, launched and typed on a simulator in three; not walked. Next: session B4's brief and its cut.
 - 2026-12-26 04:25 — D-101: session B4's brief and its cut in four (R-B155). Next: the thirteenth writer, the hosted turn: what recording costs and the phone's own suites.
 - 2026-12-26 04:34 — session B4, the thirteenth writer: the hosted turn's script written and tried without a device, piece 2 read, the hosted scheme built, the app library unchanged; nothing run. Next: the turn, at the go.
+- 2026-12-26 04:35 — D-102: the hosted turn's script is read whole and accepted. Next: the fifth closer runs it (R-B158).
