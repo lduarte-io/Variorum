@@ -1014,22 +1014,35 @@ final class MeasuringTypedUITests: XCTestCase {
     /// The handle of the selection's end drawn into the third line, where no mark says that it came there: its round end does,
     /// which hangs under the line it belongs to. An end that stopped short of that line is drawn again further down, one that
     /// went past it less far down, up to four draws in all. The typing goes over whatever is selected then.
-    /// `mayHaveMoved`: the page can stand elsewhere than when its lines were pictured, and then the handle says where.
-    private func drawTheSelectionsEnd(
-        into lines: [[CGRect]], on page: CGRect, downTo depth: CGFloat? = nil, mayHaveMoved: Bool = false
-    ) throws {
+    /// `keyboard`: how far down the page the keyboard begins, for a page that can stand elsewhere since its lines were
+    /// pictured. There the handle says where they stand, and the page is drawn up where the keyboard is over them or leaves
+    /// the finger no room under the third. Answers whether it was.
+    @discardableResult
+    private func drawTheSelectionsEnd(into lines: [[CGRect]], on page: CGRect, keyboard depth: CGFloat? = nil) throws -> Bool {
         let first = lines[0][0]
         var knobs = handlesDrawn(on: page, downTo: depth)
-        var knob = knobs.filter { abs($0.x - first.maxX) < 12 }.max { $0.y < $1.y }
-        var moved: CGFloat = 0
-        if mayHaveMoved {
+        func theFirstWordsEnd() -> CGPoint? { knobs.filter { abs($0.x - first.maxX) < 12 }.max { $0.y < $1.y } }
+        var knob = theFirstWordsEnd()
+        var moved: CGFloat = 0, timesDrawnUp = 0
+        if let depth {
+            let room = lines[2][0].midY - first.midY + Self.fingerUnderTheLine
+            func isInReach(_ knob: CGPoint?) -> Bool { knob.map { $0.y - Self.hang + room < page.minY + depth } ?? false }
+            while !isInReach(knob), timesDrawnUp < 3 {
+                timesDrawnUp += 1
+                tell("the handle at the end of the first word is "
+                    + (knob.map { "at \(Int($0.x)),\(Int($0.y)), too near to the keyboard" } ?? "NOT SEEN over the keyboard")
+                    + "; the page is drawn up, time \(timesDrawnUp)")
+                drawUp(page, downTo: depth, by: 0.5)
+                knobs = handlesDrawn(on: page, downTo: depth)
+                knob = theFirstWordsEnd()
+            }
             guard let knob else {
                 throw stop("NO HANDLE IS SEEN at the end of the first word, so where the lines stand since the double tap is "
                     + "not known, and nothing is drawn")
             }
             moved = knob.y - Self.hang - first.midY
-            tell("the lines have moved by \(Int(moved)) points since the double tap, down where that is more than 0, by the handle "
-                + "at \(Int(knob.x)),\(Int(knob.y))")
+            tell("the lines have moved by \(Int(moved)) points since they were pictured, down where that is more than 0, by the "
+                + "handle at \(Int(knob.x)),\(Int(knob.y))")
         }
         let middles = lines.prefix(3).map { $0[0].midY + moved }, third = lines[2][0].offsetBy(dx: 0, dy: moved)
         var stands = CGPoint(x: first.maxX, y: middles[0] + Self.hang), under = Self.fingerUnderTheLine
@@ -1051,7 +1064,7 @@ final class MeasuringTypedUITests: XCTestCase {
             guard let end = knob else {
                 tell("NO HANDLE IS SEEN under the first line after draw \(n), so where the selection ends is not told")
                 shoot("the-handle-draw-\(n)-not-seen")
-                return
+                return timesDrawnUp > 0
             }
             let line = end.y - Self.hang, off = line - third.midY, isThere = abs(off) < 14
             let which = isThere ? "THE THIRD" : off > 0 ? "one BELOW THE THIRD"
@@ -1061,11 +1074,22 @@ final class MeasuringTypedUITests: XCTestCase {
             tell("draw \(n) left the handle's round end at \(Int(end.x)),\(Int(end.y)), so the selection ends on a line at "
                 + "\(Int(line)), which is \(which), the three being at \(at); between the edges of the third line's first word: "
                 + (isInTheWord ? "yes" : "NO"))
-            if isThere { return }
+            if isThere { return timesDrawnUp > 0 }
             shoot("the-handle-draw-\(n)-missed")
             under += off > 0 ? -14 : 14
         }
         tell("THE SELECTION DOES NOT END IN THE THIRD LINE after four draws, and is typed over as it stands")
+        return timesDrawnUp > 0
+    }
+
+    /// The page by that share of its height, slowly and held at the end, so that it stands where the finger leaves it. At the
+    /// right: the short lines, the caret and the handles stand left.
+    private func drawUp(_ page: CGRect, downTo depth: CGFloat, by share: CGFloat) {
+        let x = page.maxX - 60, foot = page.minY + depth * 0.85
+        place(CGPoint(x: x, y: foot)).press(
+            forDuration: 0.05, thenDragTo: place(CGPoint(x: x, y: foot - depth * share)), withVelocity: .slow,
+            thenHoldForDuration: 0.3)
+        pause(1)
     }
 
     // MARK: The long note
@@ -1092,10 +1116,12 @@ final class MeasuringTypedUITests: XCTestCase {
         let lines = try theThreeShortLines(on: page)
         let tapped = Date()
         place(middle(lines[0][0])).doubleTap()
-        let settled = try theKeyboardOverTheLongNote(after: tapped, "the double tap on the first short line's first word")
+        var settled = try theKeyboardOverTheLongNote(after: tapped, "the double tap on the first short line's first word")
         // The takes button stands on the keyboard's own bar.
         let foot = ([settled.takes?.minY].compactMap { $0 } + settled.keys.values.map(\.minY)).min() ?? page.midY
-        try drawTheSelectionsEnd(into: lines, on: page, downTo: foot - page.minY - 4, mayHaveMoved: true)
+        if try drawTheSelectionsEnd(into: lines, on: page, keyboard: foot - page.minY - 4) {
+            settled = try readTheWholeText("for the keys once more, since a page drawn up can send the keyboard away")
+        }
 
         let selection = picture()
         var last = try typeOut(Self.typedOver, on: settled)
@@ -1194,11 +1220,7 @@ final class MeasuringTypedUITests: XCTestCase {
             tell("the three short lines are NOT among the \(lines.count) lines that the page shows, whose first words stand at "
                 + listed(lines.compactMap(\.first).map { whole($0) }))
             guard drawnUp < 3 else { break }
-            let x = page.maxX - 60
-            place(CGPoint(x: x, y: page.minY + page.height * 0.65)).press(
-                forDuration: 0.05, thenDragTo: place(CGPoint(x: x, y: page.minY + page.height * 0.32)),
-                withVelocity: .slow, thenHoldForDuration: 0.3)
-            pause(1)
+            drawUp(page, downTo: page.height, by: 0.33)
         }
         throw stop("the three short lines are not found on the page")
     }
