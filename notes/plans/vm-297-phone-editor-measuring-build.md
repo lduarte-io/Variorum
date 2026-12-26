@@ -8387,6 +8387,12 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **R-B235 — how the times are held, said before they are taken.** Beside D-103's: without a listener 6.114, 7.247, 7.233 ms a key; Record on adds 0.540, 0.713, 0.783 to the median and 0.673, 0.548, 0.706 at the 95th percentile; two plays of one leg lay up to 0.299 apart. The header's sentence (0.5 to 0.8; 6.1 to 7.5 without; up to about 1.1 at the 95th percentile) STANDS if every added median lies within 0.3 of its range and no 95th percentile adds more than 1.1. If not: told whole, nothing is run again and nothing is changed, for a new sentence would void the signed build; it is ruled on then. A load of ten or more before a timed step is no reading.
 - **R-B236 — a red in the suites** is read against D-103's run and its named known issues and skipped tests; the same suite alone once more only at the orchestrator's word, both results kept.
 
+### D-130 — the hosted turn's script and build READ and accepted; READY is given (the orchestrator, 2026-12-26 11:52, at `f2c1621a7`)
+
+**Read by the orchestrator:** the whole difference between `b4-hosted.zsh` and `rows-hosted.zsh` (`6c3f8211…`): the folder, the library it asks for, the claim's minutes before each step, one line that names the library on the device, and no waiting after `cost` or `phone-3`; no other line. `rows-hosted-read.py` (`34798e5a…`), whole: its bounds are R-B235's. The hashes on disk: app library `70fbc39b…`, hosted tests `aaaa29df…`, and the signed product's library `1f7ae249…`, untouched by the build. The trials with stand-ins are the builder's reading and were not done a second time.
+
+- **R-B237 — no pause after `cost`:** whatever the times say, nothing is run again in this turn (R-B235), so the suites follow at once and the claim is not spent waiting.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8634,3 +8640,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 10:35 — D-127: the comparison's table and script read and accepted; the rows go in one turn of an hour at the most, the long note last. The turn's script is written next. D-126's line on the profile says now which build it was compared with.
 - 2026-12-26 10:54 — D-128: the typed turn's script read whole and accepted; READY goes to the stage coordinator. Nothing has been booted.
 - 2026-12-26 11:44 — D-129: the comparison's typed turn is read: 28 of 28 rows reached on `70fbc39b…`, 23 agree, five differ by iOS, by timing or by the driver's pace and none by the new library. Next: the hosted scheme's build and the suites, the timed part first.
+- 2026-12-26 11:52 — D-130: the hosted turn's script and build read and accepted; READY goes to the stage coordinator. Nothing has been booted for it.
