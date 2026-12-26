@@ -8012,6 +8012,7 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 08:23 — **mend 2 is WRITTEN, not compiled** (R-B201): the closing line has two spreads, "whole from the question … , from the first call …".
 - 2026-12-26 08:24 — **mend 3 is WRITTEN** (R-B202), comments only: the recorder's header names all three probes and all three waits; `allAnswered()` says what waits for it; five test files point at a decision and at no session.
 - 2026-12-26 08:24 — **mend 4 is WRITTEN, not compiled** (R-B204): the header's sentence on cost is R-B159's, and the test that quotes it with it.
+- 2026-12-26 08:24 — **mend 5 is WRITTEN, not compiled** (R-B200): the rig without the three marked-text overrides is held to the stock reading in every run, with TextKit 2 kept; a held rig that could not be made is a red too.
 
 ## 5. Ledger
 

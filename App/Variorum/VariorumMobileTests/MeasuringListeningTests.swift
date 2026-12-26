@@ -21,11 +21,13 @@
 //  saved texts, the edit trace. A listener HEARS when two replacements of one editing
 //  pass reach it apart and in order.
 //
-//  WHAT A GREEN RUN SAYS, AND WHAT IT DOES NOT. This is an experiment, so a rig that
-//  fails is an answer and not a red. The expectations hold the experiment itself: the
-//  stock rig gives one reading every time, the comparison can see a difference, the
-//  edits landed. THE VERDICTS ARE THE PRINTED LINES that begin with "rig:", which are
-//  also in `measuring-rigs.txt` in the host's Documents folder.
+//  WHAT A GREEN RUN SAYS, AND WHAT IT DOES NOT. Two rigs are HELD to the stock reading,
+//  because the app has what they have: the recorder whole, as with Record on, and the
+//  overrides, which stand with Record off too. Any other rig that fails is an answer and
+//  not a red. The other expectations hold the experiment itself: the stock rig gives one
+//  reading every time, the comparison can see a difference, the edits landed. THE
+//  VERDICTS ARE THE PRINTED LINES that begin with "rig:", which are also in
+//  `measuring-rigs.txt` in the host's Documents folder.
 //
 
 import Dependencies
@@ -266,10 +268,12 @@ struct MeasuringListeningTests {
         for rig in Self.rigs {
             guard let mine = runs[rig], let first = mine.first else {
                 Self.say("\(edits.rawValue) | \(rig.rawValue) | COULD NOT BE MADE")
+                #expect(rig != .recorded && rig != .withoutTheOverrides, "\(edits.rawValue): held to, and not made")
                 continue
             }
             Self.say(row(edits, rig, mine, against: stock.reading))
             if rig == .recorded { for run in mine { hold(run, to: stock.reading, edits) } }
+            if rig == .withoutTheOverrides { for run in mine { holdWithoutTheOverrides(run, to: stock.reading, edits) } }
             if rig == .stock {
                 for line in first.reading.parts.first(where: { $0.name == "reports" })?.lines ?? [] {
                     Self.say("    \(edits.rawValue) | stock | report: \(line)")
@@ -289,7 +293,7 @@ struct MeasuringListeningTests {
         }
     }
 
-    /// THE RECORDER AS THE APP HAS IT IS HELD TO, where the other rigs are only told of: with it on, the reports, the block
+    /// THE RECORDER AS THE APP HAS IT IS HELD TO, where most rigs are only told of: with it on, the reports, the block
     /// index, the saves, the stored texts and the edit trace are what they are with it off; the storage was still the
     /// listening object at every change, and none passed it by.
     private func hold(_ run: RigRun, to stock: RigReading, _ edits: RigEdits) {
@@ -304,6 +308,14 @@ struct MeasuringListeningTests {
             #expect(one.3 == "0", "\(edits.rawValue): nothing passed the listener by")
             #expect(one.2 != "0", "\(edits.rawValue): and there were changes to hold it to")
         }
+    }
+
+    /// SO IS THE VIEW WITHOUT ITS THREE OVERRIDES, which stand in the app with Record off too: what UIKit does through them
+    /// is what it does without them. Nothing listens in this rig, so it is not asked whose the storage is.
+    private func holdWithoutTheOverrides(_ run: RigRun, to stock: RigReading, _ edits: RigEdits) {
+        let difference = run.reading.firstDifference(from: stock)
+        #expect(difference == nil, "\(edits.rawValue): the marked-text overrides change something the editor does")
+        #expect(!run.canaryFired)
     }
 
     /// The delegate cannot tell the two histories apart: why a listener has to stand at the calls themselves. And the
