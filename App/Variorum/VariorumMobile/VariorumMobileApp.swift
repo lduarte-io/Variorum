@@ -203,6 +203,11 @@ struct VariorumMobileApp: App {
                             firstWrite = furniture
                             session.onFirstWrite = { furniture.noteFirstWrite() }
                             await furniture.prime()
+                            #if MEASURING_BUILD
+                            // VM-297: this library's sitting, its notes made through this session, for the Measuring
+                            // screen to find. Nothing is made here.
+                            MeasuringSittings.app.opened(session, furniture: furniture)
+                            #endif
                         }
                 case .opening:
                     // 13l L-c: the store opens off the main thread now, so there

@@ -796,3 +796,59 @@ struct MeasuringStartTests {
         }
     }
 }
+
+// MARK: - The app's one sitting
+
+@MainActor
+@Suite("VM-297 — the sitting a screen finds, and the starter work in words", .serialized)
+struct MeasuringSittingsTests {
+    /// The same session told again has the same sitting; another session has another, and a making of the first goes no
+    /// further.
+    @Test func oneSittingForOneSession() async throws {
+        try await withAMeasuringWorld { world in
+            let sittings = MeasuringSittings()
+            #expect(sittings.current == nil)
+            let watched = Watched()
+            let (goOn, letItGo) = AsyncStream.makeStream(of: Void.self)
+            sittings.opened(world.session) {
+                watched.booksAtTheStarterWork.append(0)
+                for await _ in goOn { break }
+                return "nothing to do"
+            }
+            let first = try #require(sittings.current)
+            sittings.opened(world.session) { "another" }
+            #expect(sittings.current === first)
+
+            let making = Task { await first.make() }
+            await settleEditor(until: { !watched.booksAtTheStarterWork.isEmpty })
+            try #require(!watched.booksAtTheStarterWork.isEmpty, "the starter work is under way")
+            sittings.opened(AppSession(database: world.database)) { "nothing to do" }
+            let second = try #require(sittings.current)
+            #expect(second !== first)
+            letItGo.yield()
+            letItGo.finish()
+            #expect(await making.value == .notMade)
+            #expect(world.own.record.table.state == .underWay)
+            #expect(try await ids(notesStanding, world.database).isEmpty)
+            #expect(second.progress == .notMade)
+        }
+    }
+
+    /// Every kind has words, and what an outcome carries is not among them.
+    @Test func theStarterWorkIsToldByItsKindAlone() {
+        let journals: [MobileStarterJournal.Outcome?] = [
+            nil, .alreadySeeded, .storeNotNew, .accountOwned, .seeded(readingID: "carried"), .refused("carried"),
+        ]
+        let samples: [SampleLibrarySeeder.Outcome] = [
+            .alreadySeeded, .alreadyPresent, .deletedByTheReader, .awaitingFirstSync,
+            .seeded(readingID: "carried", stories: 13), .existingStore, .freshnessUntaken, .refused("carried"),
+        ]
+        var told = [MeasuringStarterWork.words(for: .alreadyRan), MeasuringStarterWork.words(for: .accountOwned)]
+        for journal in journals {
+            for sample in samples { told.append(MeasuringStarterWork.words(for: .ran(journal: journal, sample: sample))) }
+        }
+        #expect(told.count == 50)
+        #expect(told.allSatisfy { !$0.isEmpty && !$0.contains("carried") && !$0.contains("\n") })
+        #expect(told.contains("the starter Journal made · the sample library made, 13 stories"))
+    }
+}

@@ -128,6 +128,11 @@ final class MeasuringSitting {
         progress = record.table.state == .ready ? .ready : .notMade
     }
 
+    func isOf(_ session: AppSession) -> Bool { self.session === session }
+
+    /// A making in progress ends before its next step, and leaves the table naming what stands.
+    func stopMaking() { making?.cancel() }
+
     // MARK: Making
 
     /// Makes the notes, and answers how it ended. Asked while a making runs, it waits for that one; asked while a Reset
@@ -344,7 +349,7 @@ final class MeasuringSitting {
             try reachReset(.stoppingTheMaking)
             // It ends before its next step. The library's starter work is waited out, since that is the library's own.
             if let making {
-                making.cancel()
+                stopMaking()
                 _ = await making.value
             }
 
