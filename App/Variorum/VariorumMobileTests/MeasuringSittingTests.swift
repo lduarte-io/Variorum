@@ -750,6 +750,7 @@ struct MeasuringResetTests {
             let launched = try world.relaunched()
             let sitting = aSitting(in: world, record: launched, hands: Hands())
             #expect(sitting.progress == .tableUnreadable)
+            #expect(sitting.progressSentence == MeasuringSentences.tableUnreadable)
 
             let first = await sitting.reset()
             #expect(first == .tableUnreadable(keptAs: nil))
@@ -766,7 +767,7 @@ struct MeasuringResetTests {
             #expect(try await ids(notesStanding, world.database) == [theirs])
 
             #expect(await sitting.make() == .ready)
-            #expect(sitting.progress == .ready)
+            #expect(sitting.progressSentence == "Ready. 29 notes.")
             #expect(MeasuringTableFile(url: world.tableURL).read() == .table(launched.table))
             #expect(launched.table.notes.count == 29)
             #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-2.txt"))

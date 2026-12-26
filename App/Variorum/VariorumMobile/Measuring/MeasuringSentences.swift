@@ -2,7 +2,7 @@
 //  MeasuringSentences.swift
 //  VariorumMobile
 //
-//  VM-297 — WHAT THE SITTING SAYS TO A PERSON: the table that cannot be read, the start of
+//  VM-297 — WHAT THE SITTING SAYS TO A PERSON: how far the notes are, the start of
 //  recording where it refuses, and Reset as it ends. This file is compiled into the
 //  measuring build only (`MEASURING_BUILD`, the phone target's Debug configuration on the
 //  measuring branch).
@@ -14,8 +14,29 @@
 
 #if MEASURING_BUILD
 
+import Foundation
+
 nonisolated enum MeasuringSentences {
-    // MARK: The table
+    // MARK: How far the notes are
+
+    /// The line of progress. `notes`: how many the table names, which `ready` does not carry.
+    static func progress(_ progress: MeasuringProgress, notes: Int) -> String {
+        switch progress {
+        case .notMade: "The notes are not made yet."
+        case .tableUnreadable: tableUnreadable
+        case .clearing: "Clearing up after an earlier try."
+        case .starterWork: "Getting the library ready."
+        case .note(let number, of: let all): "Making the notes, \(counted(number)) of \(counted(all))."
+        case .longNote(paragraphs: let stored, of: let all):
+            "Making the long note, \(counted(stored)) of \(counted(all)) paragraphs."
+        case .ready: "Ready. \(counted(notes)) notes."
+        case .failed(let why): why
+        case .resetting: "Resetting."
+        }
+    }
+
+    /// The sentences are English whatever the phone is set to, and so are their numbers: "1,703".
+    private static func counted(_ number: Int) -> String { number.formatted(.number.locale(Locale(identifier: "en_US"))) }
 
     static let tableUnreadable =
         "The list of notes could not be read. If a book named \(MeasuringSitting.bookName) is on the shelf, delete it. "

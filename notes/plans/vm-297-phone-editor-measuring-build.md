@@ -5283,7 +5283,7 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 | Piece | State |
 |---|---|
 | 1, a table file that cannot be read | WRITTEN 2026-12-25 21:25: `MeasuringRecord.tableIsUnreadable`, `MeasuringProgress.tableUnreadable`, `MeasuringResetAnswer.tableUnreadable(keptAs:)`; one test in the Reset suite |
-| 2, the words | not begun |
+| 2, the words | WRITTEN 2026-12-25 21:25: `MeasuringSentences.progress(_:notes:)` over every case, `MeasuringSitting.progressSentence` for the screen; a new suite, `MeasuringSentencesTests`, 2 tests |
 | 3, the mark's word | not begun |
 | 4, the export as files | not begun |
 
@@ -5412,3 +5412,4 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - 2026-12-25 21:12 — session B2a CLOSED: its code compiles (one mend, in a test), its one hosted turn ran 20:58:33 to 21:07:20 with the one red that was expected and 206 tests passed; both files for reading read by the orchestrator (D-61). Nothing is built, booted or running; no claim is held; `b-phone-measure` is shut down. Next is session B2b's brief, not begun.
 - 2026-12-25 21:20 — session B2b's brief is final (D-62, R-B51 to R-B60): three small writers one after the other, then a closer; one hosted turn, and the first launch as a run of its own from an erased device. The erase is asked and not granted. Nothing of session B2b is written, built or run; no claim, build or simulator is alive.
 - 2026-12-25 21:25 — session B2b's first writer: piece 1 written (a table file that is there and cannot be read is said by the sitting and by a Reset, and left as it is until a making writes another), with 1 test; the words the sitting's owner changed are in the writer's record. Nothing compiled, nothing run.
+- 2026-12-25 21:25 — session B2b's first writer: piece 2 written (the line of progress, a pure function over every case of the progress, so that one without words does not compile), with 2 tests, letter for letter. Nothing compiled, nothing run.

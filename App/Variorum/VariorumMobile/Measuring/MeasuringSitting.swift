@@ -141,6 +141,9 @@ final class MeasuringSitting {
         return record.table.state == .ready ? .ready : .notMade
     }
 
+    /// How far the notes are, for a person.
+    var progressSentence: String { MeasuringSentences.progress(progress, notes: record.table.notes.count) }
+
     func isOf(_ session: AppSession) -> Bool { self.session === session }
 
     /// A making in progress ends before its next step, and leaves the table naming what stands.
