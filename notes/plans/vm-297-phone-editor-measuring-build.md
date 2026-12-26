@@ -9,10 +9,10 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-26 08:07).** Units A and B are BUILT and SHOWN on a simulator (unit A: D-14, D-16 to D-19; unit B, sessions B1a to B4: D-20 to D-114). By its evidence: built; tested in hosted turns, the phone app's own suites once whole with no red (D-103); launched on a simulator; timed (recording adds 0.540 to 0.783 ms to a key's median on the 100,000-word note, D-103); typed on a simulator's software keyboard, every row of 6.6 at least once (D-100, D-111, D-114). NOT walked by a person; nothing is on a phone; no signed device build exists. The review ladder is running: round 1 found one MAJOR, in what the record says of a change's question (D-115, D-116).
+- **Where it stands (2026-12-26 10:03).** Units A and B are BUILT and SHOWN on a simulator (unit A: D-14, D-16 to D-19; unit B, sessions B1a to B4: D-20 to D-114). By its evidence: built; tested in hosted turns, the phone app's own suites once whole with no red (D-103); launched on a simulator; timed (recording adds 0.540 to 0.783 ms to a key's median on the 100,000-word note, D-103); typed on a simulator's software keyboard, every row of 6.6 at least once (D-100, D-111, D-114). NOT walked by a person; nothing is on a phone; no signed device build exists. The review ladder is CLOSED after two rounds, eleven findings, all mended (D-115 to D-125); the one MAJOR was in the words by which a change is tied to its question, not in the changes recorded.
 - **What it found in today's app,** none of it mended here: VM-310 (D-48, D-79, R-B151), VM-311 (R-B174, R-B184), VX-1493 (R-B182), and what a held Backspace takes beyond the words it named (R-B185, R-B196).
 - **What stays limited:** the listener's typed comparison has one run only of a device's first typing, with the listener on (D-40); every time is a simulator's on a Mac; signing and the keychain groups are for the signed device build to show.
-- **What is left:** the ladder, the signed device build installed nowhere, "prepared", the one-page plan, the pause (D-26; the handoff file's section for this stretch). Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
+- **What is left:** the signed device build installed nowhere, "prepared", the one-page plan, the pause (D-26; the handoff file's section for this stretch). Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -8224,6 +8224,15 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **Not shown:** R-B215's three rows on the old product (they are no pins); any of these shapes under a software keyboard; what recording costs on this library (R-B159); the app's own whole suites, carried over by reading (R-B217).
 - **Next:** the driver's build, straight after the mended one, then the three typed rows of R-B216.
 
+### D-125 — the typed turn of round 2's mends READ; THE REVIEW LADDER IS CLOSED; the signed device build is next (the orchestrator, 2026-12-26 10:03, at `2960fd0a6`)
+
+**Read by the orchestrator from the three recordings themselves:** the questions, the changes, the closing lines and one picture; the second reader run once more over each; the device shut down, the stage given back at 10:02:14. The app library was `70fbc39b…` throughout.
+
+- **R-B220 — the typed turn is accepted.** All three rows reached at the first try: 1a · 2, 12 of 12 changes worded as the rules have them; 1a · 3, 11 of 11; Backspace held, 50 of 50 (27 asked, 13 a part, 10 one character beyond). No plain NOT ASKED FOR; "requests refused 0" in every record; the scan over the turn, 0.
+- **R-B221 — THE LADDER IS CLOSED after two rounds.** Round 1: 1 MAJOR, 5 MINOR, 1 NIT; round 2: 2 MINOR, 2 NIT. Eleven findings, all confirmed, all mended; none hollow, none disputed, none for her. Round 2 found no new MAJOR, and its mends have had the orchestrator's reading against each finding (D-123). The code of the ladder's end is that of `24df789ed`; later commits change notes alone.
+- **What the ladder's end rests on:** hosted tests on this very library (221, 3 and 63, D-124) and three typed rows on it. *Carried over by reading:* the phone app's own whole suites (R-B217), the timing (R-B159), every other typed row and the launches of the earlier libraries. *Never shown:* round 2's shapes under a software keyboard; a phone; a person's hand.
+- **Next, the signed device build** (ledger row 11), from this code, installed nowhere, by the orchestrator, no builder being alive: into the build folder that exists, whose device products get a subfolder of their own; the stage coordinator is asked with the exact command.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8237,7 +8246,7 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | 6b | The sitting's notes, their table, the start of recording, Reset, the Measuring screen | built and shown in one hosted turn 2026-12-25 (session B2a, CLOSED: D-55 to D-61); the screen built, tested and launched on a simulator (session B2b, CLOSED: D-62 to D-76) |
 | 7 | The three probes | built, tested in two hosted turns and typed on a simulator (session B3, CLOSED: D-78 to D-100) |
 | 8 | Each row run once on a simulator, its record exported and read | done 2026-12-26 (sessions B3 and B4, CLOSED: D-100, D-111, D-114) |
-| 9 | Cold review | round 1, 2026-12-26: 1 MAJOR, 5 MINOR, 1 NIT, all mended and shown (D-115 to D-120); round 2, the same day and the last: 2 MINOR, 2 NIT, no new MAJOR (D-120, D-121) |
+| 9 | Cold review | round 1, 2026-12-26: 1 MAJOR, 5 MINOR, 1 NIT, all mended and shown (D-115 to D-120); round 2, the same day and the last: 2 MINOR, 2 NIT, no new MAJOR, all mended and shown in tests (D-120 to D-125). CLOSED |
 | 10 | The profile check against her phone (D-2) | done 2026-12-24 by a file read on the Pro ("D-2, settled"): the installed wildcard profile is the one her phone's build carries; nothing to register; no question owed to her |
 | 11 | The signed device build, installed nowhere, its entitlements read | not started |
 
@@ -8466,3 +8475,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:25 — R-B218: the red product's app library is `4ec64bad…` linked anew, the compiled code the same; taken. Next: the mends.
 - 2026-12-26 09:34 — D-123: round 2's mends are read line by line and accepted for their turn; app library `70fbc39b…`. Next: the hosted turn.
 - 2026-12-26 09:49 — D-124: the hosted turn of round 2's mends is read: red as named on the old code, everything green on the new. Next: the three typed rows on the same library.
+- 2026-12-26 10:03 — D-125: the typed turn is read, three rows reached; the review ladder is CLOSED after two rounds. Next: the signed device build, asked for by itself.
