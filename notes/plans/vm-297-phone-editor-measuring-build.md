@@ -6339,6 +6339,21 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 
 **Counted from the files:** the `Measuring…Tests` files held 152 tests in 25 suites and hold 171 in 29: piece 4 eleven in three new suites, piece 5 eight in one. Without the control, cost and listening files, 143 in 21 becomes 162 in 25.
 
+### D-80 — the second writer's diff READ WHOLE and accepted, with one mend; what the hold's writer needs settled (the orchestrator, 2026-12-26 00:23, at `009f29d14`)
+
+**Read:** `git diff 4e6327ed7 009f29d14 -- App/` whole (13 files; code and tests), held against D-78's pieces 4 and 5, R-B94, R-B97, R-B98, R-B101 and R-B104; the second writer's record. By name: under `Shared/` the two allowed files alone, nothing protected, nothing outside `Measuring/` and the tests. No operation is called. Nothing is built or run.
+
+- **R-B105 — ONE FAULT, which would stop the build:** `MeasuringRecorder` now declares `isBeingLeft` twice in the one class, at 462 (new, private) and at 827 (older, read by `MeasuringRecord`). The hold's writer takes the new one out FIRST OF ALL, as a commit of its own; the older one stands and serves both. It answers "no" where no leaving has begun, which is what the cue needs. What shows it is the first build.
+- **R-B106 — the writer's decisions stand:** a key, Takes and the leaving call off the still selection's time as well (in a held pass the selection stands while the edit waits, and a "Now" after her key would ask for it twice) · from the leaving on no cue comes · at least a character of the first and of the third block · "once" is counted as the cue is asked for · the going of a word has no line of its own · the plates are UIKit's own labels · Record turned off and on inside one visit is left as it is.
+- **For the card of 1h:** the selection has to reach at least one letter INTO the third paragraph, or no "Now" comes. The sitting's owner is told.
+- **R-B107 — the hold, where D-78's piece 6 leaves room:**
+  1. *Only where the visit's `arming` says "armed" for probe 3.* The record owns the one hold of the process; a recorder asks for it.
+  2. *Its clock in 1c* begins again at each `idleClockSet`, and Takes and the leaving call it off. *In 1h* it is the first part of the still selection's one task: 1.0 second, the hold is asked for, 0.3 seconds more, the cue. Without an armed probe the cue still comes at 1.3.
+  3. *"Asks the library for nothing" (R-B95) covers the trace's own orders too.* From asked to committed no trace is set or removed: it stays on, since the proof of the queue is read from it, and an order that falls due waits for the release. The rows' one later reading says that it was read as the held writer was let go, and for how many that fell due; it does not say that the app was away.
+  4. *A visit that is open while a hold of another visit stands* (the reopening in 1c · 5) says so in a line as it opens, and has a line at the release with its own time, so that its first frame can be held against the release (D-12).
+  5. *If the writer cannot be entered, or the write fails,* a line says so and nothing is retried.
+- **R-B108 — a compile of its own once the hold's two writers are done:** a small builder, after the stage holder's go-on, compiles the app and its tests once and mends what does not compile, no more, each mend named. Seven writers' code on one another without a compiler is too tall a stack; this diff shows it. No test runs there.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6502,3 +6517,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:09 — the first writer's diff is read whole and accepted as written (D-79); the order of the first typing turn is settled; seven writers. The second writer (the cue, pieces 4 and 5) starts next.
 - 2026-12-26 00:18 — session B3, the second writer: R-B101's line and piece 4 (the mark's cue words) are WRITTEN: not built, not run. Nothing calls the cue yet but its tests. Next: piece 5, the two events.
 - 2026-12-26 00:21 — session B3, piece 5 (the two events) is WRITTEN: not built, not run. The second writer's two pieces are done; its record stands above the ledger. Next: the third writer, the hold (piece 6).
+- 2026-12-26 00:23 — the second writer's diff is read whole and accepted with one mend, a name declared twice (D-80). The third writer (the hold, piece 6) starts next, with that mend first.
