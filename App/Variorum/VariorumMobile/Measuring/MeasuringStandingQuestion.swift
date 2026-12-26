@@ -88,7 +88,11 @@ nonisolated struct MeasuringStandingQuestion: Equatable, Sendable {
         if isFresh, pass.newLength == 0, taken == 0, let marked, old == marked {
             return Answer(asked: .markedTextOut(stillStanding: number), stands: moved(by: pass))
         }
-        if old.upperBound >= stretch.location, old.location <= stretch.upperBound, standsInItsText {
+        // Where a text was asked for, a pass that takes none of the stretch's letters and puts nothing in carries nothing out:
+        // what it takes went unasked. A question that only takes out may be led by the space beside its words or, over grey
+        // letters, end in the letter before them.
+        let carriesSomeOut = taken > 0 || pass.newLength > 0 || text.isEmpty
+        if old.upperBound >= stretch.location, old.location <= stretch.upperBound, standsInItsText, carriesSomeOut {
             return Answer(asked: .beyondQuestion(number, characters: old.length - taken), stands: carriedOut(by: pass))
         }
         return Answer(asked: Self.whatTheMarkSays(of: pass) ?? .aboutAnother(number), stands: moved(by: pass))
