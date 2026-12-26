@@ -7506,7 +7506,7 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 
 ### Session B4, the sixth closer's record (2026-12-26 05:35, at `d9c3d5f4a`)
 
-**Not done, first:** the typed turn (pieces 3 to 6). Nothing was booted, launched, tested or typed. LIVE STATUS: piece 2 written and built, not read by the orchestrator; then READY and the go.
+**Not done, first:** the typed turn (pieces 3 to 6). Nothing was booted, launched, tested or typed. LIVE STATUS of that time: piece 2 written and built. The turn's own record stands after D-106.
 
 **The mend (R-B162), in the typed driver alone:** `typeOut` and `tapInTurn` take the pause between two keys as a parameter whose default is today's 0.7 s; 1f · 1 and the long note give 0 for `New text`. Every other call is as it was, `1h`'s among them. So 1f · 1 differs from 1h in its pace too, and not in the writer alone. How far apart the letters then come is not known before a run: the driver tells it.
 
@@ -7517,6 +7517,44 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 ### D-106 — the sixth closer's mend READ and accepted; the typed turn is asked for (the orchestrator, 2026-12-26 05:36, at `08ef6479d`)
 
 **Read:** the driver's diff and the script's, whole, from git and from the two copies; both hashes, the app library's (`ade2ac8f…`, unchanged) and the names since `6408d89d6`: nothing beyond the two allowed files under `Shared/`, nothing protected. `w17-1-typed`, 2026-12-26 05:34:48 to 05:35:00, "** TEST BUILD SUCCEEDED **", exit 0, first try. **R-B165 — accepted as written,** `again long` with its ten minutes too. *Told with the result:* 1f · 1 differs from 1h in two things now, the writer and the pace; so a difference between the two is not laid to the writer alone. READY is said by the orchestrator to the stage; `up` reads the products itself. Nothing is committed until the claim is given back.
+
+### Session B4, the sixth closer's record of the typed turn (2026-12-26 05:37 to 06:05; written 2026-12-26 06:09, at `590f82f97`)
+
+**Not reached, first:** `held` passed no block's edge, and `long`'s selection never left its first short line. In 1f · 1 no letter came while the act was landing: that part is seen in `1h` only. Nothing was repeated; nothing on a phone.
+
+**The turn:** 24 steps, each once, every one DONE; `scan` 0; the device is shut down. The finger's run and fourteen of the sixteen rows reached their case. In every row: no text in no block as a visit ended, no stop passed, every save landed; five seconds after the reopening the page read as at it. *From* `b4-typed-1/<row>/record-of-this-run.txt` (evidence folder, not in git); numbers are a visit's milliseconds.
+
+| Row | What the record has |
+|---|---|
+| 1a · 1, a tap | the grey `row` out, not asked for; `tomor` → `tomorrow` asked, yes (20385.7); then the word is selected (20466.7), with iOS's own `tomor` bubble under it (picture 2) |
+| 1a · 2, x | x asked, yes (20043.9); grey out and x in, two changes not asked for |
+| 1a · 3, Backspace | asked about nothing, `(27,0)` (20098.6); the grey letters and then the typed `r` go, neither asked for: `tomo` |
+| 1a · 4 Takes, 1a · 5 Back | 1a · 1's lines without the selecting: a tap, Takes and Back leave one record; x and Backspace another |
+| 1a+ | "put back: marked text stands" (17813.3), though the mark says "Now"; at Back iOS asks for `Tomorrow` (19783.7), and the block is made as the note is left (21068.5) |
+| 1a++ | put away (19139.2), iOS takes the grey letters out (19184.3), the app makes `Tomor` (19464.0) |
+| 1b, 1b+ | `teh` → `the` asked first, inside its block (16262.9; 14629.6). 1b+: the first Backspace closes the empty tail, the second takes `e` |
+| 1c · 1 | "asked at 78 · no block there · no sheet" (10377.0), 0.42 s after the Return |
+| 1c · 3 | the block and its slot at 15504.9, Takes finds both (15811.9); the keyboard is still down two seconds after the sheet closed (18737.7) |
+| 1e · 4 | the app writes the line break and `- ` (9936.7, 9939.7); `E` comes behind them (10365.6): `- Echo` |
+| 1f · 1 | the selection ended in the third paragraph. N: NO, to the library (16524.7); landed at 16615.2, 0.09 s later; `e` 0.69 s after that; it and the other six: yes. 8 letters asked for, 8 landed |
+| 1f · 2 | Backspace: NO, with "A take in this selection is locked — nothing was changed. Branch it or unlock it, then try again." (12031.4); Z lands before `Beta` |
+| held | 21 letters one by one, each asked; then seven times two words, where iOS asks about another range than it changes: 14 changes not asked for, all in paragraph 3 |
+
+**What today's app does here,** as the plan's reading of these rows expects. Nothing in the measuring build makes it; whether it is wanted is not said here.
+- *An empty line at the note's end is in no save.* 1c · 1: the page is left with it (15133.4); the library has three blocks, and the reopened page no empty line.
+- *An act across blocks keeps the edge.* 1f · 1: iOS asked for one paragraph; the app's version is `New text` and `ma three blanket grove`.
+- *Grey letters are saved as the page's text.* 1a · 2: save 5 (16930.0) writes `tomorrow` where `tomo` was typed; save 7, after x, `tomorx`. So too in 1a · 1, 3, 4 and 5.
+
+**What changed at Back and at Takes: iOS did it,** 0.15 to 0.23 s after the driver's press began, before the keyboard went down and before the app's "leaving":
+- 1a · 2: `tomorx` → `tomorrow`, asked, yes (23510.2, 23510.6).
+- 1f · 2: `Z` → `A`, asked, yes (16131.6, 16132.5); then a space, NOT ASKED FOR (16134.1): `A Beta`.
+- `long`: `Coffeez` → `Coffees`, asked, yes (36945.3, 36946.0).
+- 1a · 5 at Back (21475.6), 1a · 4 at Takes and not at Done (20064.5): the grey letters out, not asked for; the word in, asked, yes.
+
+**The long note.** `(225,5)` after the double tap, then `(225,4)`, `(225,9)`, `(225,3)` as the handle was drawn (12835.3 to 13733.7): `New text` went over `Alp`, in one block, 8 letters of 8: `New textha one`. The driver said "THE THIRD"; in its picture 2 `Alpha one` stands at about 280 points, where it had reckoned the third line, with the first at 202. When and why the page stood lower no line shows. *z* landed at 6498, in block 20, behind `Coffee`, and was saved. A reading of the screen ends at 512 letters, so the driver's "whole text" is those, and its "missing: Z" says nothing.
+*Times, the driver's, with the tool's tap in them:* the page stood after 0.87 s (tap 0.79), at the reopening 0.78 (0.70); the Library 1.63 s after the first Back (1.55), 0.77 after the last (0.70); the longest reading 0.15 s. *The record's:* three saves committed after 19 to 32 ms and answered after 277 to 337; why so late, no line says.
+
+**What the two need,** by reckoning, not tried: `held` a hold of about eight seconds, or a shorter last paragraph (23 of its letters were left) · `long` a look after each draw at whether the selection's first handle still stands where it stood, the lines reckoned anew if not, and the letters read from the record. Both need the notes made anew.
 
 ## 5. Ledger
 
