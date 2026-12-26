@@ -8393,6 +8393,26 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 - **R-B237 — no pause after `cost`:** whatever the times say, nothing is run again in this turn (R-B235), so the suites follow at once and the claim is not spent waiting.
 
+### D-131 — the comparison's hosted turn READ: every test ended as it did before; one of R-B235's two bounds was NOT kept, and why (the orchestrator, 2026-12-26 12:18, at `96bc8d890`)
+
+**The turn** ran on `b-phone-measure` alone, 2026-12-26, one boot, claim held 11:52:38 to 12:16:43; every step once, no halt; app library `70fbc39b…`; the words' number 0 for each of the five logs before a line was shown; no crash report of the app's. Tested in hosted runs on a simulator; not walked, nothing on a phone.
+
+**Read by the orchestrator:** the runs' own lines; `rows-hosted-read.py`, run by the orchestrator itself, each run beside D-103's test by test; every play's keys in the three timed turns there are (session B1f's, D-103's, this one).
+
+- "Test run with 5 tests in 1 suite passed after 13.045 seconds." · "Test run with 4 tests in 1 suite passed after 40.597 seconds." · "Test run with 569 tests in 108 suites passed after 352.021 seconds with 4 known issues." · "Test run with 266 tests in 42 suites passed after 287.417 seconds." · "Test run with 506 tests in 92 suites passed after 311.478 seconds with 2 known issues." **Every one of the 1,350 ended as it did in D-103's run:** the same 13 skipped, the same six known issues in the same three tests. Nothing is red. So the phone's own suites stand for `70fbc39b…` by a run and no longer by R-B217's reading.
+
+**The times,** load 3.2 and 3.5 before the two steps, nobody building; the top, the end, the open tail, D-103's figure and then this turn's:
+
+| | the top | the end | the open tail |
+|---|---|---|---|
+| a key without a listener, median | 6.114 → 6.230 | 7.247 → 7.262 | 7.233 → 7.165 |
+| Record on adds to the median | 0.540 → 0.472 | 0.713 → 0.684 | 0.783 → 0.786 |
+| Record on adds at the 95th percentile | 0.673 → **1.911** | 0.548 → 0.181 | 0.706 → 0.799 |
+
+- **R-B238 — the bound on the medians was kept, the bound at the 95th percentile was NOT: 1.911 ms at the top, where R-B235 allowed 1.1.** It was set before the run and is not bent now. *What it is, by the keys themselves:* the first few keys after a note is opened are slow, 9 to 14 ms for the first, with a listener or without. At the top that start makes the 95th percentile. In the two earlier turns all six plays without a listener had it; here three of six had not, so the figure recording is held against fell from 9.677 to 7.993, while Record on's own fell too, from 10.350 to 9.904. The listener alone, which records nothing, "adds" 1.616 there by the same sum. The recorder's own count of its part is as it was: 0.930 ms at the 95th percentile, 0.930 before. *Why three plays began without the slow start is not known.*
+- **R-B239 — the header's sentence is LEFT, and is known to be weak in its last part.** "Up to about 1.1 ms at the 95th percentile" held in two turns of three. A better sentence would be a new app library, and with it a new signed build, new suites and new rows, for a figure that no reading of her sitting needs: each change's line in the record carries what the recorder took of it. *For whoever reads her recording:* take the cost from the lines and not from the header; and know that on the first key after a note is opened recording added 0.8 to 1.4 ms by the medians of these three turns, which the header does not say. (At the top in this turn the first key is held against the listener alone, for the reason above. That look at the keys was made after the bound was missed, to find the cause, and is no second test passed.)
+- **R-B240 — nothing is run again, and the comparison of R-B223 is DONE:** 28 typed rows, the suites, the timing, on the library the signed build's code gives. What it does not show stands in D-129.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8641,3 +8661,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 10:54 — D-128: the typed turn's script read whole and accepted; READY goes to the stage coordinator. Nothing has been booted.
 - 2026-12-26 11:44 — D-129: the comparison's typed turn is read: 28 of 28 rows reached on `70fbc39b…`, 23 agree, five differ by iOS, by timing or by the driver's pace and none by the new library. Next: the hosted scheme's build and the suites, the timed part first.
 - 2026-12-26 11:52 — D-130: the hosted turn's script and build read and accepted; READY goes to the stage coordinator. Nothing has been booted for it.
+- 2026-12-26 12:18 — D-131: the hosted turn is read: 1,350 tests ended as before on `70fbc39b…`, none red; the added medians hold, the bound at the 95th percentile was missed at one place, its cause traced, the header's sentence left and marked as weak there. The comparison is done.
