@@ -4155,6 +4155,57 @@ Read whole by the orchestrator: every line added under `Shared/` and `Features/`
 - **What that test is and is not.** If it passes it shows, in a hosted run, that a leaving with marked text standing puts the open tail in no block. The marked text is set by the test and not by the software keyboard, so it does not stand for the early answer (R-B28), which stays owed.
 - **Known, and left as they are.** (1) A save that another caller's flush takes, while the pause's own flush waits behind it, is called the pause's. (2) A making with no save after it has its rows read at the next settled moment, not at once. (3) Where the library gave no writer to trace, a save says "no trace yet" and the visit's `writer` line says why. (4) The opening's reading runs on a reader as the note opens: what that costs the long note is session B1f's to measure.
 
+### Session B1e, the builder: BUILT, and READY for the one hosted turn (written 2026-12-25 17:28)
+
+**Not done, first.** Nothing has run: no test, no simulator, no launch. What the lines say in a run, whether each test passes and piece 8's file are PENDING on the turn.
+
+**The check asked for by R-B32** stands in `theTailIsToldAsItIsLandedAndAsTheVisitEnds` (`dff7403ab`): after the second leaving the note's texts are read from the library, printed ("tail: the library holds …"), and expected to have no block with the marked paragraph. It reads the chosen take of each placed block.
+
+**The build,** at `db9499708`, 2026-12-25. Read before each: 51 GB free, one other compiling program on the machine. The hosted scheme, `build-for-testing`, `-configuration Debug`, `-destination 'generic/platform=iOS Simulator'`, `nice -n 10`, `-jobs 4`, incremental, into the existing folder. The logs are `b1e-turn-1/build-1.log` to `build-3.log` in the ignored evidence folder.
+
+| Build | From, to | Its own line | Seconds |
+|---|---|---|---|
+| 1 | 17:23:40, 17:24:17 | "** TEST BUILD FAILED **": one error, in a test file | 37 |
+| 2 | 17:24:50, 17:26:29 | "** TEST BUILD SUCCEEDED **", with a warning that was a fault | 99 |
+| 3, the product | 17:26:36, 17:27:03 | "** TEST BUILD SUCCEEDED **" | 27 |
+
+- **The app's own code compiled at the first asking:** both shared files, both editor files and all of `Measuring/`, with no warning in a line of this effort's. The two places named in the writing report as what the compiler might refuse were not refused, and the two closures in the shared files have the types that report said.
+- **What it refused,** mended in `db9499708`: "function type mismatch" in `MeasuringLibraryTests.swift`. A closure inside `#expect`'s brackets and one beside it had been given one name. The tests' waiting now stands outside the macro and records its own failure at the line that waited.
+- **What the second build's warning showed:** the waiting helper's name, `eventually`, is also that of a helper of another suite, open to the whole test target, and the calls went to that one, whose answer nobody then read. Mine is now `comesTrue`. Same commit.
+- Read from the tests' object file afterwards: every closure outside a macro in the new suite's tests has a symbol of its own, and so has each inside one.
+
+**The product, read from the product:** `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1).
+
+| What | SHA-256 |
+|---|---|
+| the app's code, `VariorumMobile.debug.dylib` | `7011c66faf9bb1a1d5ce33eccf1768543f50c5c6e31ea2375a809f43e00330ff` |
+| the launcher, `VariorumMobile` | `3a6465f0aca376f5b751099b3f8db84a246b1cf74a413db5d783669ffec08667` |
+| the hosted tests' binary, `VariorumMobileTests` | `5b930afaefb3bc6420083334922367d51271e48f4b9dbd29490ac6af2b12b2f6` |
+
+All three moved from session B1d's. The app's code and the tests' binary must; the launcher's was not looked into.
+
+**D-3's check at `db9499708`:** no protected path named; under `Shared/` exactly `App/Variorum/Shared/AutosaveCoordinator.swift` and `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`; lines removed there: 0.
+
+**The turn,** on `b-phone-measure` alone: **20 minutes asked,** one claim, NOTHING timed, no launch of the app outside the test runner's host. Each line is a command of its own after `source b1e.zsh` (in the ignored evidence folder; its syntax checked, never run), and none is longer than ten minutes.
+
+| Command | Expected |
+|---|---|
+| `product` | the identifier and the three hashes above |
+| `boot` | the device shut down before; "no crash window" right after the boot; `"com.apple.intelligencetasksd" => disabled`; `(Booted)` |
+| `settle` | two times five minutes apart; the load, written down; `(Booted)`; "no crash window" |
+| `hosted ours 54 $OURS`, `stops ours` | "Test run with 54 tests in 8 suites passed" |
+| `visitfile` | one `measuring-library-visit-….txt` copied into `b1e-turn-1/` |
+| `hosted listening 3 MeasuringListeningTests`, `stops listening` | "Test run with 3 tests in 1 suite passed" |
+| `hosted takes 30 $TAKES`, `stops takes` | "Test run with 30 tests in 2 suites passed" |
+| `hosted shell 48 $SHELL_SUITES`, `stops shell` | "Test run with 48 tests in 2 suites passed" |
+| `hosted scans 34 $SCANS`, `stops scans` | "Test run with 34 tests in 11 suites passed" |
+| `hosted editor 189 $EDITOR`, `stops editor` | "Test run with 189 tests in 29 suites passed" |
+| `down` | `(Shutdown)`, no device listed as booted |
+
+358 tests in 53 suites. Ours, the listening suite, the takes suites and the two shell suites are counted in the source at this tip; the scans' and the editor suites' are the earlier turn's result lines. "Test run with N tests" counts a skipped test too, so the skipped lines are read beside it.
+
+**What halts it, the device left up as it is:** a crash window ("Problem Reporter") right after the boot or after the settle, which nobody answers; the device not shut down before the boot, an app that draws devices running, a proxy set, no boot; hashes other than the three above; a "STOP: " of the build's own other than "STOP: editor stop"; any system prompt; a second run that executes nothing after one fresh boot and one retry. A red is read and not repeated, and does not stop the runs after it. A red of R-B32's check is a finding on VM-310, and is not mended.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4241,3 +4292,4 @@ Read whole by the orchestrator: every line added under `Shared/` and `Features/`
 - 2026-12-25 17:19 — session B1e's builder: the WRITING TURN is over. All eight pieces and their tests are written and pushed, the last code at `2a9ff3435`; the report stands in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
 - 2026-12-25 17:22 — the orchestrator has read session B1e's writing turn and ruled (D-47, R-B29 to R-B32): the writer builds its own code, with one check added first. Nothing is built yet; no claim is held.
 - 2026-12-25 17:27 — session B1e's builder: BUILT. The app's own code compiled at its first asking; the compiler refused one thing in a test (two closures given one name), mended. "** TEST BUILD SUCCEEDED **" at the third build. Nothing run.
+- 2026-12-25 17:28 — session B1e's builder: READY for the one hosted turn, 20 minutes, nothing timed: 358 tests in 53 suites, the product's identifier and three hashes, the script and the halt list in its record. Nothing booted, no claim held. Waiting for the go and its claim line.
