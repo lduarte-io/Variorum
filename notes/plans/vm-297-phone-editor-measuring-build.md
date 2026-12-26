@@ -8134,6 +8134,27 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - Record: the ledger's rows 6 to 9, 6.1, 6.5 and "Where it stands" are level with the rulings, and the four older readings point at R-B199.
 - Bounds: 12 files under App/, all of the measuring build or its tests; the whole branch names no protected file.
 
+### D-121 — round 2 RULED ON: each finding's disposition, and its mends' brief (the orchestrator, 2026-12-26 09:18, at `1e2e3acb1`)
+
+**Read before ruling:** `MeasuringStandingQuestion.swift` whole, held against each finding's figures; the listening log at rig (e), question 1 and change 6. No finding is disputed. **No BLOCKER and no MAJOR is new, so round 2 is the last,** and its mends get the orchestrator's own reading, line by line against each finding.
+
+- **R-B212 — finding 1, CONFIRMED.** Question (17,1) lies inside the marked (15,3), and the pass that takes the marked text out takes the asked letter with it. The third kind holds only where the marked text and the stretch share no letter. Else the fourth: "reaches 2 characters beyond what question 1 asked", and nothing stands.
+- **R-B213 — findings 2 and 4, CONFIRMED, one mend for both.** A pass that takes no letter of the stretch and puts nothing in has carried out nothing of a question that asks for a text. It is "about another change", the question stands and its stretch moves with the page. So the fourth kind asks one thing more: the pass took a letter of the stretch, or put something in, or the question's text is empty. *Why the last:* a question that only takes out may be led by the space beside it or, over grey letters, end in the letter before it, and those are what the words "beyond" are for. *Why so and not finding 2's own condition alone:* a letter that goes unasked beside a text that was asked for is what the study looks for, and it is to be found under NOT ASKED FOR. The table's row "a letter beyond it first" changes with it; R-B208's second point is said by the rule itself now.
+- **R-B214 — finding 3, CONFIRMED;** R-B206 is narrowed: text put in exactly at the start leaves the stretch where it is only while the stretch is empty; else the stretch moves behind it.
+- **No typed turn follows.** No typed recording has any of these shapes; the second reader, taught the new rules, is run over every kept one and has to give the words they have. The app library is a new one, so the build's own suites, the listening run and the scans run again.
+
+#### The mends' brief (one builder: its pins, the mends, one hosted turn)
+
+**It reads:** of this record 7 to 32, section 8, round 2's findings (under D-120), D-116, D-117, D-118 and this entry; `notes/SessionResiliencyProtocol.md`, the checkpoint protocol; `notes/TEXTKIT2_NOTES.md` whole; `MeasuringStandingQuestion.swift`, its tests, and `mends-turn.zsh` with `mends-words.py` in the evidence folder. **It may change** `MeasuringStandingQuestion.swift`, the comments named below, `MeasuringStandingQuestionTests.swift` and this record; nothing else without a word.
+
+1. **The pins first,** alone, as rows of the table, committed before any mend: (i) finding 1's: (17,1) `""`, marked (15,3), the marked text out: beyond by 2, nothing stands; (ii) finding 2's, behind and before: (5,3) `"the"`, (8,1) out: about another, stands (5,3); then (5,3) for `"the"`: asked by it, not timed from it; and (22,3) with (21,1) out, which moves it to (21,3); (iii) finding 3's: (33,11) `""`, `"QQ"` put in at 33: about another, stands (35,11); then (35,11) out: asked by it; (iv) the row "a letter beyond it first" with its new words. Each red on today's code. The control: every other row of the table, green on both.
+2. **The mends:** the three conditions and no more, the file's header and the comments beside them made true.
+3. **The comments of R-B211,** and beside them `MeasuringCrossing.swift` at `crossed`: it counts every crossing that no question named whole. Words only.
+4. **The builds** with `b3-build.zsh`, the hosted scheme: first the pins on today's app code, whose app library has to be `4ec64bad…`, kept as `mends-red-2`; then the mended one.
+5. **The turn,** a new script from `mends-turn.zsh`: the table from the old product, red by the rows named; then the build's own suites, the listening run, the scans. The second reader with the new rules over the listening run, where change 6 of rig (e) reads otherwise now, and over the typed recordings.
+
+**Stops:** the pins, before any build; READY; after the turn. No build, boot or test unasked; nobody runs `Tools/stage status`.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8147,7 +8168,7 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | 6b | The sitting's notes, their table, the start of recording, Reset, the Measuring screen | built and shown in one hosted turn 2026-12-25 (session B2a, CLOSED: D-55 to D-61); the screen built, tested and launched on a simulator (session B2b, CLOSED: D-62 to D-76) |
 | 7 | The three probes | built, tested in two hosted turns and typed on a simulator (session B3, CLOSED: D-78 to D-100) |
 | 8 | Each row run once on a simulator, its record exported and read | done 2026-12-26 (sessions B3 and B4, CLOSED: D-100, D-111, D-114) |
-| 9 | Cold review | round 1 done 2026-12-26, no BLOCKER, 1 MAJOR, 5 MINOR, 1 NIT (D-115); its rulings and mends are D-116 |
+| 9 | Cold review | round 1, 2026-12-26: 1 MAJOR, 5 MINOR, 1 NIT, all mended and shown (D-115 to D-120); round 2, the same day and the last: 2 MINOR, 2 NIT, no new MAJOR (D-120, D-121) |
 | 10 | The profile check against her phone (D-2) | done 2026-12-24 by a file read on the Pro ("D-2, settled"): the installed wildcard profile is the one her phone's build carries; nothing to register; no question owed to her |
 | 11 | The signed device build, installed nowhere, its entitlements read | not started |
 
@@ -8371,3 +8392,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 08:48 — D-119: the hosted turn of the mends is read: 7 pins red on the old code, all green on the new, 221 + 3 + 63 passed (R-B209). Next: a short typed turn on the new library, then round 2.
 - 2026-12-26 09:08 — D-120: the typed turn is read, three rows reached and as the rules have them (R-B210); round 1 is closed. Round 2 is started on its mends, `69390ef37..0b9f4a19b`.
 - 2026-12-26 09:18 — round 2's findings are entered word for word under D-120: no BLOCKER, no MAJOR, 2 MINOR, 2 NIT. Next: a written disposition for each.
+- 2026-12-26 09:18 — D-121: round 2 is ruled on: all four confirmed (R-B212 to R-B214); no new MAJOR, so it is the last. Next: one builder, pins first.
