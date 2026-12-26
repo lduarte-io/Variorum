@@ -6184,6 +6184,81 @@ All in the light look, on a simulated iPhone 17 Pro (`iPhone18,1`), a screen of 
 - Her card says where the takes button is: the middle one of the three round buttons above the keyboard. If session B3 changes that row or puts the replace button there, a picture of it goes to the sitting's owner.
 - **This orchestrator goes on with session B3:** its brief and its cut, its writers one at a time, its closer and its turns.
 
+### D-78 — session B3's brief: the probes, the cues, and the first typing; its cut (the orchestrator, 2026-12-25 23:54, at `a0cb46881`)
+
+Read for it: 6.2 to 6.6, P3 to P5, P11, D-5, D-7, D-11, D-12, D-21, D-22, D-25 to D-28, D-33, D-40, D-41, D-45, D-46 to D-49, D-51, D-54 to D-57, D-59, D-61, D-62, D-67, D-76, D-77; whole, `notes/TEXTKIT2_NOTES.md` and "The note" of `notes/SurfaceContracts.md`; of the code the mark, the table, the recorder's hooks, the takes sheet's closing and the row of icon doors.
+
+**What session B3 shows when it closes:** each probe acts in the notes made for it and nowhere else; the mark says "Now" at the right moment; a held pass can prove that something waited behind the hold; and the simulator's own software keyboard has typed in this build, the VM-310 case ahead of every other reading.
+
+**R-B92 — THE CUT: five writers, one after the other, then a closer.** Each has a page of reading and two or three small pieces, commits per piece, compiles nothing, and ends with a report of a page in its own record. The orchestrator reads each diff whole before the next one starts.
+
+| | Pieces |
+|---|---|
+| **W1, what the record says** | 1 the header and the armed line · 2 the takes sheet's closing and the keyboard · 3 D-77's words |
+| **W2, the cue** | 4 the mark's cue words · 5 the two events |
+| **W3, the hold** | 6 the hold and its stamps · 7 the verdict and "Do the spare" |
+| **W4, the two other probes** | 8 the button · 9 the keyboard given back |
+| **W5, the road and the runs** | 10 the words card's way out · 11 the typed tests · 12 the scripts |
+
+**R-B93 — a probe acts only where three things are true:** Record is on, its own switch is on, and the open note was made for it. The answer is taken once, as the visit begins, and the visit's first line says it: "armed: probe 3", or "made for probe 3, its switch is off". Nothing else in this build asks a switch. With Record off no probe acts and no cue shows: today's editor.
+
+**R-B94 — the mark's words.** "Now" at a cue. "Again" as the writer is let go, in 1c · 4 and its spare alone. Both go back to "Recording" at the next question the keyboard asks, at Takes, or as the note is left; a tap that only moves the caret does not reset them (D-28, 3). "Do the spare" by R-B96. The three are drafts for the sitting's owner. A cue shows once in a visit. "Not listening" stands before all of them.
+
+**R-B95 — while this build's own hold keeps the writer, the recorder asks the library for nothing** (R-B42, 4). One reading at the release stands for those that fell due, by the road that exists for the app put away. So D-12's "one read stamped inside the hold" is not made at the sitting: a hosted test makes it once (a reader answers while the writer is held), and in 1c · 5 the reopening is such a read by itself.
+
+**R-B96 — a spoiled pass.** A held visit is spoiled if what was to queue was asked for while the writer was not held, or, in 1c's held notes, if a key landed after the hold was entered. A visit in which nothing was asked for (a reopening to look) is not one. "Do the spare" shows once the visit is over and its verdict is known, whenever no note is open, until a note other than that one is opened. In a spare it never shows: there is no other. Nothing in the words says that a person did something wrong.
+
+**R-B97 — no new line under `Shared/`.** The two hooks the cue and the hold need, the clock as it is set and as it fires, stand in `TailCrystallizer.swift` already and reach the recorder. No operation is called and none is changed: the hold enters the writer through `AppDatabase.write` and writes nothing. If a piece seems to need either, stop and report.
+
+**R-B98 — the numbers go up once,** by W1: `format` 6 and `instrument` 5, and with them the tests that pin them. The later writers add lines under the same numbers, since no file exists between them.
+
+**R-B99 — the order of the first typing turn: PROPOSED, settled before its READY.** The device has never been typed on, a state that comes once (no further erase). D-40's control needs that state, about a minute with Record OFF; the VM-310 case does not, and the keyboard's one-time introduction could lie over it. Proposed: the control's one run with Record OFF; then the VM-310 case, twice; then the control's run with Record on. The other order, the case first of all, gives the control up. The coordinator of the efforts and the sitting's owner have been asked.
+
+#### The pieces
+
+1. **The header and the armed line.** In place of "probes: none in this build" the header names the three switches, each on or off. `turn(_:on:)` owes the header where the value it reads has changed, by the rule `isOn` has (R-B66, 1); `turnAll` owes it once. The visit's first line by R-B93. Tests: a switch turned owes one header, the same value again owes none, `turnAll` one and not four; the first line in the three cases (armed; made for it with the switch off; made for none).
+2. **The takes sheet's closing and the keyboard** (R-B19), in every seeded note, probe or none.
+   - *As the sheet closes:* a line with the road (Done or the dimmed page; or closed because its block went), the caret as the sheet opened and now, and whether the page holds the keyboard. The place is the end of the closed branch of `MobileTakesBrowserView.render()`, on the change from open to closed alone, after the card's editor is detached.
+   - *Two seconds later:* one line, whether the keyboard is up and whether the page holds it. A visit that ends first writes it then and says so.
+   - *Through the whole visit:* a line at each of iOS's four notices (will show, did show, will hide, did hide), and as the page's own editing begins and ends, from the text view's own notices. Nothing at a key.
+   - Tests, hosted: a sheet opened and closed; each road; a visit left inside the two seconds; a note not seeded writes nothing; and the on-and-off comparison (`expectTheRecorderChangesNothing`) over a sheet opened and closed.
+3. **D-77's three changes of words,** and their tests' letters. For the second, the record answers whether everything it would hand over is from before a Reset: kept files stand and nothing was recorded since. The row "Aid 2" on one line at the default type size: a hosted check of its height against the row above it.
+4. **The mark's cue words** (P5, "The change on screen"). A plate of its own for "Now" and one for "Again", on the accent, built with the window and hidden; a cue is `isHidden` writes on the main thread's NEXT turn, with no SwiftUI pass at the moment that is timed. The record alone tells the mark; the cue's word stands over "Recording" and falls back as R-B94 says. The recorder writes the event and the frame that carried it. Tests: the word at each step, once in a visit, "Not listening" before it, back at a question, at Takes and at the leaving, not at a caret's move.
+5. **The two events.** *The idle clock:* `idleClockFired()`, for 1a+ and 1c · 2 to 5 and the spares, the first firing of the visit, whatever becomes of the making. *The still selection:* for 1h and its spare, from `selectionTold`: a selection that begins in the note's first block and ends in its third, unchanged for 1.3 seconds, begun again at any change; the exact range goes into the record. Its clock is one task, cancelled at a change. Tests with a clock handed in: each fires where it should and nowhere else (1f · 1 has the same text and no cue).
+6. **The hold** (P4, road 2; D-11; D-12), a type of its own, one at a time in the process. The library's asynchronous `write`, a closure that writes nothing and sleeps in steps of 20 milliseconds until its time is up or it is told to let go; told so at once as the app leaves the screen, at a Reset and as Record goes off.
+   - *1c · 4 and 5 and their spares:* its own clock of 1.5 seconds, begun again each time the idle clock is set (`idleClockSet`), once in a visit. 4.0 seconds in 4, 8.0 in 5. *1h:* asked for when the selection has stood still for 1.0 second. 4.0 seconds. The lengths stand in one place.
+   - *The stamps:* asked, entered, letting go, committed, on the recorder's clock. It outlives a visit (1c · 5 leaves inside it): its lines name their visit and count from that one's opening, as the rows' do.
+   - Every line about it says "a held writer, not sync".
+   - R-B95. Tests, over a library on the disk: the stamps in order; another write asked for inside waits and commits after; a reader answers inside; let go early on each of the three occasions; no second hold while one stands; the recorder asks nothing inside and once after.
+7. **The verdict,** written as the hold is over and what was to queue has landed, or at the visit's end if nothing was: "behind the hold: yes" only if it was asked for between entered and letting go AND its own beginning on the writer came after the hold's commit; otherwise "no", with the stamps. For 1c that is the block's making, from its own times; for 1h the cross-block act, from its taking and its landing: say in the report what of that act's writing can be read. Then "Again" at the release (1c · 4), and R-B96. Tests: each verdict; each kind of spoiling; the spare; the word gone as another note opens and back after the same one is left again.
+8. **Probe 1, the button** (P3, row 1e; P11's last paragraph; D-27). An overlay at the trailing end of `MobileWriteView`'s `doorRow`, inside the flag, that takes nothing from the row's layout; drawn only where the probe is armed. It reads "Change" (a draft). One press a visit makes the note's one change through the text view's own `replace(_:withText:)`: `first` to `First`, or `first` to `very first`, in the first block; or `now ` put in at the caret. The page keeps the keyboard. A line before it (which change, the range, the caret) and after it (the caret). Nothing to change, or pressed again: a line, and nothing else. Tests: each change in a hosted editor; the row's layout the same with and without it; none in S or 1d, or with the switch off.
+9. **Probe 2, the keyboard given back** (P3, row 1d). Where piece 2 writes the sheet's closing: the page takes the keyboard and the caret is set only if it moved. After `notes/TEXTKIT2_NOTES.md`'s VM-260 entry the page's own `becomeFirstResponder` brings its bar back; nothing goes round it. The store is read again after the closing and may draw the page anew: the record shows whether the caret held. Tests: 1d has the keyboard and the caret after Done, S does not; a line says that the probe did it.
+10. **The words card's way out (R-B90),** a hosted test: the app's own start over a made-up library with a custody of the test's own reaches the card, the card's own act ends it, the state is an open library, and in that same process a sitting is there, the notes are made, recording starts and the first note opens with a recorder. **The test reads no word, compares none, prints none and draws no card.** Whatever of the road the test has to stand in for (the app's own scene does it) is named line by line in the report. If the road cannot be hosted without touching a protected file: stop, say so, and write the reading instead, step by step.
+11. **The typed tests,** in `MeasuringTypedUITests.swift`, by the software keyboard, a letter at a time: (a) the VM-310 case, in two notes with neither probe nor cue ("1a++", then "1b"), once with Back and reopened at once, the page read then and after five seconds, then left; once with five seconds on the Library before the reopening (R-B28, R-B35 in D-51); (b) 1c · 2, 1c · 4, 1c · 5 and 1h as her card has them; (c) 1e · 1 to 3; (d) 1d, then S; (e) a finger on "Make the notes", "Start recording", "Export the recording" to the share sheet and back, "Reset" with "Start over", and a second making (R-B69; the closing report's list); (f) the app's name on the switcher's card and in Settings (R-B57). Every launch carries `-MeasuringLibraryStands`. A test asserts only that its steps were done; what they show is read from the record.
+12. **The scripts,** in the evidence folder: `b3.zsh`, the hosted turn; `b3-typed.zsh`, the typed turns, one step to a command, with the word scan of `scan.py` before any picture is opened. `b2b-launch.zsh` line 283 corrected (R-B89).
+
+#### For each writer
+
+- Section 8's rules and D-55's terms bind; this brief governs over the agent's own definition: no build, no test, no simulator, no walk, no `git pull --rebase`, no wider reading, no helper.
+- **Read, and nothing else of this record:** 7–13 · 15–28 · 137–153 · 275–289 · this entry; in `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. Beside it:
+  - **W1:** 4872 · D-45's R-B19 (4028) · D-77 · `MeasuringHeader`, `MeasuringRecord`, `MeasuringRecorder`, `MeasuringActs`, `MeasuringEvents`, `MeasuringSentences`, `MeasuringScreen` (each `.swift`) · `MobileTakesBrowserView.swift` 175–285 · `MobileTakesBrowser.swift` 306–360.
+  - **W2:** W1's report · 558–568 · D-28 (2297–2317) · `MeasuringMark`, `MeasuringRecord`, `MeasuringRecorder`, `MeasuringFrame`, `MeasuringTable`.
+  - **W3:** W2's report · 539–556 · 1717–1751 · 4771–4785 · `MeasuringWriter`, `MeasuringRows`, `MeasuringSaves`, `MeasuringAway`, and what W2 wrote.
+  - **W4:** W1's report · 519–537 · 690 · `notes/TEXTKIT2_NOTES.md` whole · `MobileWriteView.swift` 300–335 and 500–530 · `MobileEditorTextView.swift` 1000–1045.
+  - **W5:** the four reports · 1770–1779 · D-40, D-41, D-51 · `notes/CastleRules.md` whole · `VariorumMobileApp.swift` 80–240 · `MeasuringSittings`, `MeasuringRehearsal` · `MobileProtectionRoadTests.swift` for how a start is hosted · `MeasuringTypedUITests.swift` · `b1c.zsh`, `b2b.zsh`, `b2b-launch.zsh`.
+- **Files that may change** outside `Measuring/` and the tests, each by added lines inside the flag: W1 `MobileTakesBrowserView.swift` and `MobileTakesBrowser.swift`; W4 `MobileWriteView.swift`; no other. D-3's check before every commit.
+- Your record goes under a heading of its own, "Session B3, the first writer's record" and so on, directly above "## 5. Ledger", each below the one before; LIVE STATUS lines at the file's end. So the line numbers above hold.
+- A test of today's that your change turns red: name it with the line it expects, and leave it, unless a piece above names it.
+- **The report:** what is written; which test shows what, and which line of yours it would miss; what no test can show; every word a person will read; what you would do otherwise; your own estimate of your context. A context that is summarised: finish the step in hand, commit, push, report, begin no other.
+
+#### For the closer
+
+- **Read:** what the writers read of this record, this entry whole, the five reports, D-34, D-55's terms, D-15, D-19, and whole `notes/CastleRules.md` and `notes/TEXTKIT2_NOTES.md`.
+- **No red product:** nothing here mends a fault; each writer's report says which line its test would miss.
+- **The hosted turn:** every Measuring suite; the editor, takes, fence and shell suites that cover the changed files; the source scans. Counted from the files before READY.
+- **The typed turns,** two claims of their own. *The first:* R-B99's order, then nothing more; the case's result goes to the orchestrator the same hour. *The second:* 11 (e) and (b) to (f). Pictures of the row with the button and of "Now", "Again" and "Do the spare" for the sitting's owner. Nothing timed; R-B49 and R-B50 are session B4's.
+- **What closes the session,** read from the record files by the orchestrator: one held visit that says "behind the hold: yes" and one at rest with the same cue; the three changes; the keyboard back in 1d and today's answer in S; S with every switch on and no probe acting.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6340,3 +6415,4 @@ All in the light look, on a simulated iPhone 17 Pro (`iPhone18,1`), a screen of 
 - 2026-12-25 23:47 — session B2b's launch closer: the turn read and written down. LAUNCHED on a simulator: the making, the relaunch, the start of recording with two notes opened and left, one absence, Settings, the export, the Reset; the scan's number 0, the seven pictures and the record file read after it. Not shown, first of all: a finger on the screen, the way through the words card, typing, the share sheet, the rows at a return. Nothing is mended. The device is shut down.
 - 2026-12-25 23:49 — session B2b is CLOSED (D-76): built, tested and launched on a simulator; not walked. Step eight halted by its script and its facts were read afterwards. Next: session B3, the first that types, with R-B54, R-B57, R-B69, R-B89 and R-B90 in its brief.
 - 2026-12-25 23:51 — R-B91 answered, three small changes of words for session B3 (D-77). Session B3's brief is being prepared; nothing is alive.
+- 2026-12-25 23:54 — session B3's brief is final but for the order of its first typing turn (D-78, R-B99): five writers, then a closer. The first writer starts next.
