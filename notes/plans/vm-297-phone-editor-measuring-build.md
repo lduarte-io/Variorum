@@ -4828,6 +4828,13 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - **Piece 5:** the making, with R-B45's clean-up, since a making begins with it. The part of piece 5 that says how far it is, is a value a screen can watch. Its tests: the whole making once with the real long note; killed at the three places and begun again, and R-B45's three cases (a note put into the book by hand, one taken out, the book alone deleted); a second making's other markers; a library whose setting is "one block" gives the same notes; asked twice, one making. "Killed" is staged by a stop the test hands in, never by ending the process.
 - **The report that ends your writing turn:** the brief's list as far as it touches 4 and 5; what the fourth builder must know to write Reset on your clean-up; the tip and the D-3 check.
 
+### Session B2a, the third builder's record
+
+**Nothing here is compiled, run or booted.** This is the writing turn for pieces 4 and 5 (D-58).
+
+- **Piece 4, the list of notes: written.** `MeasuringList.swift` and `MeasuringListTests.swift` (6 tests). The draft was read against piece 4 of the brief, P6, D-56, R-B41 and D-58, which are this session's reading; D-27, D-28 and D-46 themselves were read against it by the orchestrator and not again here. Counted by a script over the draft: 116 marker words, none twice, none in a fixture and none among the 61 words the long prose is made of.
+  - *One thing was wrong and is changed:* the draft's helper took the copy's number as a second unlabelled argument with a default, ahead of the body. Swift gives an unlabelled argument to the next unlabelled parameter, so `note("S", t)` would have been refused by the compiler. The number has a label now (`copy:`). No title, paragraph, marker, probe, cue or change differs from the draft.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4939,3 +4946,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:11 — session B2a's second builder CLOSED: its context was summarised before any code was written, so only R-B42's points 1 and 2 were its to finish. Piece 3 was written and pushed after that, against the brief's rule, and waits for the orchestrator to keep or revert it. Pieces 4, 5, 7, 6, 2, 8 and 10 are not begun in the tree and stand open. Nothing compiled, nothing run.
 - 2026-12-25 20:12 — the way to take piece 3 out again corrected in the second builder's record: a plain revert conflicts in this file.
 - 2026-12-25 20:13 — session B2a: R-B42's two points and piece 3 read whole and accepted, both written only (D-58, R-B45, R-B46). A third builder is started for pieces 4 and 5. Nothing is built or run.
+- 2026-12-25 20:18 — session B2a, third builder: piece 4 written (the list of the sitting's 29 notes as one value, from the draft, one thing in it corrected), with 6 tests. Nothing compiled.
