@@ -128,15 +128,22 @@ private func listeners(of coordinator: AutosaveCoordinator) throws -> Int {
     return Mirror(reflecting: try #require(held)).children.count
 }
 
+/// Waits for it; where it never comes, that is a failure of the line that waited. The waiting stands outside `#expect`,
+/// because the compiler can give a closure inside the macro's brackets the name of one beside it.
 @MainActor
-private func eventually(_ timeout: Duration = .seconds(15), _ condition: @MainActor () -> Bool) async -> Bool {
+private func comesTrue(
+    _ timeout: Duration = .seconds(15), sourceLocation: SourceLocation = #_sourceLocation,
+    _ condition: @MainActor () -> Bool
+) async {
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: timeout)
     while !condition() {
-        if clock.now >= deadline { return false }
+        guard clock.now < deadline else {
+            Issue.record("waited for in vain", sourceLocation: sourceLocation)
+            return
+        }
         try? await Task.sleep(for: .milliseconds(10))
     }
-    return true
 }
 
 // MARK: - The lines
@@ -184,11 +191,11 @@ struct MeasuringLibraryTests {
                 opening.caret(5)
                 try await opening.act("a letter") { measuringKey(opening.textView, "x") }
                 pause.fire()
-                #expect(await eventually { !opening.model.autosave.isDirty })
+                await comesTrue { !opening.model.autosave.isDirty }
                 opening.note("it was saved after the pause")
                 try await opening.act("a Backspace") { measuringBackspace(opening.textView) }
                 pause.fire()
-                #expect(await eventually { !opening.model.autosave.isDirty })
+                await comesTrue { !opening.model.autosave.isDirty }
                 opening.note("that was saved too")
                 let saves = opening.model.autosave.flushCount
                 try await opening.play()
@@ -256,18 +263,18 @@ struct MeasuringLibraryTests {
             opening.caret(5)
             try await opening.act("a letter") { measuringKey(opening.textView, "x") }
             pause.fire()
-            #expect(await eventually { !opening.model.autosave.isDirty })
+            await comesTrue { !opening.model.autosave.isDirty }
 
             // The open tail: one block made after a quiet moment, then several of what is put in at once.
             opening.caret(opening.textView.textStorage.length)
             try await opening.act("a Return") { measuringKey(opening.textView, "\n") }
             try await opening.act("a letter in the tail") { measuringKey(opening.textView, "D") }
             opening.clock.fire()
-            #expect(await eventually { opening.model.index.entries.count == 3 && !opening.model.mintInFlight })
+            await comesTrue { opening.model.index.entries.count == 3 && !opening.model.mintInFlight }
             opening.caret(opening.textView.textStorage.length)
             try await opening.act("three lines at once") { measuringKey(opening.textView, "\nOne\nTwo\nThree\n") }
             opening.clock.fire()
-            #expect(await eventually { opening.model.index.entries.count == 6 && !opening.model.mintInFlight })
+            await comesTrue { opening.model.index.entries.count == 6 && !opening.model.mintInFlight }
             await opening.leave(asTheScreenDoes: session)
 
             let lines = own.lines
@@ -308,17 +315,17 @@ struct MeasuringLibraryTests {
             let take = try #require(opening.model.index.entries.first?.variantID)
 
             let before = AnotherWriter(db, waits: true)
-            #expect(await eventually { before.hasBegun })
+            await comesTrue { before.hasBegun }
             opening.caret(5)
             try await opening.act("a letter") { measuringKey(opening.textView, "x") }
             pause.fire()
-            #expect(await eventually { !named("save", in: own.lines).isEmpty })
+            await comesTrue { !named("save", in: own.lines).isEmpty }
             try await Task.sleep(for: .milliseconds(100))
             let after = AnotherWriter(db, readsTake: take, waits: false)
             try await Task.sleep(for: .milliseconds(100))
             #expect(!after.hasBegun && named("saved", in: own.lines).isEmpty, "both wait behind the first")
             before.goOn()
-            #expect(await eventually { before.isOver && after.isOver && !opening.model.autosave.isDirty })
+            await comesTrue { before.isOver && after.isOver && !opening.model.autosave.isDirty }
             #expect(after.saw == "Alphax beta.", "it came after the save")
 
             let saved = try #require(named("saved", in: own.lines).first)
@@ -342,7 +349,7 @@ struct MeasuringLibraryTests {
             opening.caret(5)
             try await opening.act("a letter") { measuringKey(opening.textView, "x") }
             pause.fire()
-            #expect(await eventually { !opening.model.autosave.isDirty })
+            await comesTrue { !opening.model.autosave.isDirty }
             #expect(named("saved", in: own.lines).first?.contains("entered and committed: no trace yet, replied ") == true)
             own.record.writer.releaseOrders()
             await own.record.writer.ordersHaveRun()
@@ -378,7 +385,7 @@ struct MeasuringLibraryTests {
             third.caret(5)
             try await third.act("a letter") { measuringKey(third.textView, "x") }
             pause.fire()
-            #expect(await eventually { !third.model.autosave.isDirty })
+            await comesTrue { !third.model.autosave.isDirty }
             #expect(named("saved", in: own.lines).last.map { stamps(in: $0).count } == 4)
             #expect(named("writer", in: own.lines).count == 3)
             await third.leave(asTheScreenDoes: session)
@@ -464,12 +471,12 @@ struct MeasuringLibraryTests {
             #expect(read.first?.contains("visit 1, as the note opened · 2 blocks placed · commits 0 · 4 rows fetched") == true)
 
             let other = AnotherWriter(db, waits: true)
-            #expect(await eventually { other.hasBegun })
+            await comesTrue { other.hasBegun }
             rows.read(.act)
-            #expect(await eventually(.seconds(5)) { named("rows", in: own.lines).count == 2 })
+            await comesTrue(.seconds(5)) { named("rows", in: own.lines).count == 2 }
             #expect(!other.isOver, "the writer was held through the whole of the reading")
             other.goOn()
-            #expect(await eventually { other.isOver })
+            await comesTrue { other.isOver }
             await opening.leave(asTheScreenDoes: session)
         }
     }
@@ -492,7 +499,7 @@ struct MeasuringLibraryTests {
             opening.textView.selectedRange = NSRange(location: 3, length: 12)
             try await opening.act("a letter over a selection across blocks") { measuringKey(opening.textView, "Z") }
             await opening.model.pendingGestureTask?.value
-            #expect(await eventually { opening.model.index.entries.count == 1 })
+            await comesTrue { opening.model.index.entries.count == 1 }
             await rows.allAnswered()
             await opening.leave(asTheScreenDoes: session)
             await rows.allAnswered()
@@ -526,12 +533,12 @@ struct MeasuringLibraryTests {
                 MobileWriteScreen(session: session, postID: postID, editor: model)
             })
             defer { screen.tearDown() }
-            #expect(await eventually { model.textView != nil && model.arrivalCount > 0 && model.slots.count == 2 })
+            await comesTrue { model.textView != nil && model.arrivalCount > 0 && model.slots.count == 2 }
             // The screen's own arrival may run in no task of this test's, and then finds no record: a page shown again does.
             if model.measuring == nil { await model.arrive(focus: false) }
             let rows = try #require(model.measuring?.rows)
             gate.isShown = false
-            #expect(await eventually { own.lines.contains { $0.contains("after visit 1 was left") } })
+            await comesTrue { own.lines.contains { $0.contains("after visit 1 was left") } }
             await rows.allAnswered()
             #expect(model.measuring == nil)
         }
@@ -679,11 +686,11 @@ struct MeasuringLibraryTests {
 
                 opening.caret(5)
                 for key in ["x", "y"] { try await opening.act("a letter") { measuringKey(textView, key) } }
-                #expect(await eventually { !model.autosave.isDirty })
+                await comesTrue { !model.autosave.isDirty }
 
                 opening.caret(textView.textStorage.length)
                 for key in ["\n", "N", "e", "w"] { try await opening.act("a key") { measuringKey(textView, key) } }
-                #expect(await eventually { model.index.entries.count == 4 && model.slots.count == 4 })
+                await comesTrue { model.index.entries.count == 4 && model.slots.count == 4 }
 
                 opening.caret(("Alphaxy beta.\n" as NSString).length)
                 let crossed = try await opening.act("a Backspace over an edge") { measuringBackspace(textView) }

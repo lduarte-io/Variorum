@@ -4240,4 +4240,4 @@ Read whole by the orchestrator: every line added under `Shared/` and `Features/`
 - 2026-12-25 17:18 — session B1e's builder: two small mends after a last reading of its own code (a case written with its label; the test of the leaving's reading asks for the savepoint the leaving itself made). Nothing compiled. Next: the report that ends the writing turn.
 - 2026-12-25 17:19 — session B1e's builder: the WRITING TURN is over. All eight pieces and their tests are written and pushed, the last code at `2a9ff3435`; the report stands in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
 - 2026-12-25 17:22 — the orchestrator has read session B1e's writing turn and ruled (D-47, R-B29 to R-B32): the writer builds its own code, with one check added first. Nothing is built yet; no claim is held.
-- 2026-12-25 17:23 — 
+- 2026-12-25 17:27 — session B1e's builder: BUILT. The app's own code compiled at its first asking; the compiler refused one thing in a test (two closures given one name), mended. "** TEST BUILD SUCCEEDED **" at the third build. Nothing run.
