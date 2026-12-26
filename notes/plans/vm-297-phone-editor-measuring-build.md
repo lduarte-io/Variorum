@@ -6992,6 +6992,29 @@ As before the driver tells facts and times and judges nothing.
 4. The card's picture is cut to the card, and without a card there is none: cards of other apps can stand beside it.
 5. Read beside the list, in part: the arguments of a launch, the switch and its header, Reset's and the start's steps, the Measuring screen's model, the book's page, the bar, a sheet's head, the cover over an app's card, and four pictures of an earlier launch.
 
+### D-95 — the tenth writer's diff READ WHOLE and accepted as written; the eleventh's brief, the scripts of the two turns (the orchestrator, 2026-12-26 03:03, at `102790ad4`)
+
+**Read:** `git diff 51f029a6c 102790ad4 -- App/` whole (one file, the typed driver), held against D-94's three pieces and R-B139; the tenth writer's record; and in the app's own code what the new steps lean on: when the app gives the runner its word (a sitting open and a table that names notes that stand; Record does not matter), the sheet's head and its Done, the row's names in Settings, the book's name, what Reset and the start do to the stored switch. By name: under `Shared/` the two allowed files alone, nothing protected. The builds of 2026-12-26: `w11-1`, 02:59:49 to 02:59:59, "** TEST BUILD SUCCEEDED **"; `w11-2-typed`, 03:00:00 to 03:00:09, "** TEST BUILD FAILED **", one error of the writer's own, mended in `ae06b59d7`; `w11-2b-typed`, 03:00:39 to 03:00:48, "** TEST BUILD SUCCEEDED **", exit 0. **No fault found.** Built; none of it has run.
+
+- **R-B141 — the finger's launch says nothing of Record, and that is right.** The argument would stand over the stored switch, so that neither Reset's sentence, nor the switch's face, nor the mark could be read for what they are. It is also how the app is launched by hand. The writer's other decisions stand.
+- **The rows keep their old road** wherever one word of the mark's was read in the run, and the seven older tests theirs: held line by line.
+
+#### The eleventh writer's pieces (scripts, in the evidence folder; it compiles nothing, runs no test, boots nothing)
+
+1. **`b3.zsh` for the second hosted turn** (`TURN=2`): `products`, `up`, `settle`, `ours`, `listening`, `scans`, `down`. No red product, no `red`, no `pin`. The counts from the files as they stand (`ours`: 210 tests in 35 suites; the other two are counted anew). `products` names the app library's hash and prints `git diff --name-only 6d7dd1efb HEAD -- App/`; a file outside `Measuring/` and the tests stops it, since the suites that cover it would then have to run too.
+2. **`b3-typed-2.zsh`,** from `b3-typed.zsh`, a script of its own, so that the first turn's stays as it ran. Steps: `commands`, `products`, `up`, `settle`, `install`, `keep` (the app's record folder and its table copied out and read back, before the finger's Reset puts the record aside), `look`, the runs in R-B140's order, `down`, `scan`; and, at the orchestrator's word alone, `again <run>`, `spare <row>`, and `acts`, the road without a finger: a launch with the acts `reset`, `make` and `start`, for a finger's run that stopped after "Start over".
+   - *Each run:* its own folder; the record's part of that run; the count-only word scan over what the run wrote, as it ends, so that its pictures can be opened between runs. A run's step ends in one line of facts.
+   - *The finger's:* the driver's last line; the app's log for its three lines in their order; whether the runner read the mark. The next launch's header has to say that the three probes are on; if it does not, HALT.
+   - *The three cases:* reached, by R-B132: at the moment of the press (the driver's time less the "opened" time in visit 1's line) the last "marked" line has a range, and no "making" or "made" stands before it. The put-away run is cut at its second line that begins `RECORD format `. Beside it: the page's text before the leaving, at the reopening and after five seconds; which of D-79's four endings the lines fit is the orchestrator's to say.
+   - *The rows:* the first visit's armed line against what its note asks; the ninth writer's list "A run counts only if", each point told by its own line and not summed up; whether it went BY THE CLOCK; the verdict's line; whether a spare is asked for.
+   - *The name's:* the driver's lines alone.
+   - Its rules are the first one's: the claim read by its own line, one device by its id, no erase, a name used once, a HALT leaves the device standing.
+3. **Shown without a simulator:** `zsh -n` on both; every part that reads a run, tried over the first typed turn's files (`b3-typed-1/`): by R-B132 both of its cases were reached, and the old rule said that neither was. What cannot be tried there is named in the report.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 4665–4668 · 6303–6310 · 6704–6728 · 6750–6758 · R-B134, R-B135 (in D-92) · the records of the eighth, the ninth and the tenth writer · D-94's R-B139 and R-B140 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. In the evidence folder: `b3.zsh`, `b3-typed.zsh`, `b3-count.py`, `scan.py` whole; `b2b-launch.zsh` for the launch acts alone; `b3-typed-1/` as its trial needs it, **no picture opened**.
+
+**It may change:** the two scripts, `b3-count.py`, new files of its own beside them; this record. Nothing of the app or its tests.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7192,3 +7215,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 02:59 — session B3, the tenth writer: the app's name on the switcher's card and in the Settings app, `testTheAppsName`: WRITTEN, not built, not run. Next: the two compiles, then this writer's record.
 - 2026-12-26 03:00 — session B3, the tenth writer: the hosted scheme is BUILT (`w11-1`), the typed one was refused at its first try (`w11-2-typed`, one error in this file: a sheet has lines and no things); mended. Next: its second try.
 - 2026-12-26 03:01 — session B3, the tenth writer: the clock in the mark's place (R-B139), the finger on the Measuring screen's acts and the app's name are BUILT in both schemes, the typed one at its second try, from `ae06b59d7`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the eleventh writer.
+- 2026-12-26 03:03 — D-95: the tenth writer's work, a finger on the screen and the app's name, is read whole and accepted (built, not run); the eleventh's brief, the two turns' scripts, is written and it starts.
