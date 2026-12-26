@@ -4,7 +4,7 @@
 //
 //  VM-297 — THE SAME EDITS, HEARD AND UNHEARD: whether what the measuring build puts
 //  round the editor's text is only an observer
-//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, sessions B1a and B1b).
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P2 and D-25).
 //
 //  · stock: nothing listens;
 //  · stock, the marked-text overrides out: the text view's three overrides

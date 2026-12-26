@@ -4,7 +4,7 @@
 //
 //  VM-297 — what the record says the LIBRARY then did: each save with its reason, the
 //  writer's times, the note's rows read fresh, the app put away, and what a visit left
-//  in no block (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1e).
+//  in no block (`notes/plans/vm-297-phone-editor-measuring-build.md`, 6.2).
 //
 //  Every hosted test stands on a library of its own on the disk, with a pool as the app
 //  has one: over a library in memory a reader and the writer are one connection, and

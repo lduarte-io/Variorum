@@ -8,7 +8,7 @@
 //  page whose identity disagrees with its index runs the shared audit. Whether the
 //  binding made at the app's start reaches such a place is not shown here: that is
 //  the simulator's check in the app itself
-//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1a).
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, D-24).
 //
 
 import Foundation

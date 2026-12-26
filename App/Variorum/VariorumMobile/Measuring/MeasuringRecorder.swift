@@ -10,15 +10,20 @@
 //  The editor's hooks call it. IT ONLY APPENDS VALUES IN MEMORY: no hook awaits,
 //  posts, writes to the storage, sets a selection or touches observed state, so none
 //  can reorder what the editor does. A probe does more, and only in a visit that is
-//  armed for it: the first one's button changes the page (`changePressed`), and the second
-//  gives the page the keyboard as the takes sheet closes (`giveTheKeyboardBack`). It reads the storage only where the editor's own
-//  audit already reads it, and never the selection from inside the storage's own
-//  processing, where that read could set TextKit to work in the middle of a change. What
-//  the mark on the screen is to say it asks of the record, which tells the mark on the
-//  main thread's next turn. The three things it starts are a display link for the first
-//  frame after a change or a cue (`MeasuringFrameTick`), which is gone after one tick,
-//  and two waits, which go with the visit at the latest: one after the takes sheet
-//  closes, and one while a selection its note waits for stands still.
+//  armed for it: the first one's button changes the page (`changePressed`), the second
+//  gives the page the keyboard as the takes sheet closes (`giveTheKeyboardBack`), and
+//  the third asks for the library's writer to be held (`askForTheHold`).
+//
+//  It reads the storage only where the editor's own audit already reads it, and never
+//  the selection from inside the storage's own processing, where that read could set
+//  TextKit to work in the middle of a change. What the mark on the screen is to say it
+//  asks of the record, which tells the mark on the main thread's next turn.
+//
+//  It starts a display link for the first frame after a change or a cue
+//  (`MeasuringFrameTick`), which is gone after one tick, and three waits, which go with
+//  the visit at the latest: one after the takes sheet closes, one while a selection its
+//  note waits for stands still, and, where the third probe is to hold the writer at the
+//  editor's idle clock, one from each setting of that clock (`beginTheHoldsClock`).
 //
 //  A CHANGE is one editing pass of the storage that changed characters: the
 //  replacements heard in it, its first and its final report, and the page after it.

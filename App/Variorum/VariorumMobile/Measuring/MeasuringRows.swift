@@ -445,7 +445,8 @@ final class MeasuringRowsReader {
         tell(.rowsWait(visit: visit, moment, quiet), clock())
     }
 
-    /// TESTS ONLY: every reading asked for so far is written.
+    /// Every reading asked for so far is written. Closing every visit waits for it, as each Reset does, so that no reading
+    /// lands behind it.
     func allAnswered() async { await underWay?.value }
 }
 

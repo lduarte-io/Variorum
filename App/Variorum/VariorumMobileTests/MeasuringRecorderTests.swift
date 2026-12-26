@@ -4,8 +4,8 @@
 //
 //  VM-297 — the text side of the record: who gets a recorder, what it writes of a
 //  visit of typed edits, how a crossing is counted, and what stands in the file when
-//  a stop is passed (`notes/plans/vm-297-phone-editor-measuring-build.md`, session
-//  B1b). That recording changes nothing the editor does is `MeasuringListeningTests`'.
+//  a stop is passed (`notes/plans/vm-297-phone-editor-measuring-build.md`, 6.2). That
+//  recording changes nothing the editor does is `MeasuringListeningTests`'.
 //
 
 import Foundation

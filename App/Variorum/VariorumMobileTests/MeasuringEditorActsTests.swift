@@ -5,7 +5,7 @@
 //  VM-297 — what the record says the EDITOR did: its idle clock and the blocks made of
 //  the tail, the block index beside the slots, Takes' three answers, an edit over a
 //  block's edge, and the first correct frame after each
-//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1d).
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, 6.2).
 //
 //  ONE SCRIPT serves the hosted tests that need it. The editor's idle clock is in the test's
 //  hand, and no live update of the library runs, so a made block stays in the index
