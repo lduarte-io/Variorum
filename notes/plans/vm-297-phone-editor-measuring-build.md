@@ -8444,6 +8444,21 @@ The builder of the comparison is closed; its last record was read. Nothing of th
 - **R-B243 — not typed by the driver on any library:** the warm-up note, and the spare notes of 1c · 4, 1c · 5 and 1h. They are made by the same code as their rows.
 - **The pause (D-26).** Nothing more is started. The branch, the worktree, the signed product, the simulator, the evidence and the in-flight row stay.
 
+### D-133 — the five old red products are deleted; what each was, and how it is built again (the orchestrator, 2026-12-26 12:21, at `dd13beb9b`)
+
+Agreed by the stage coordinator and by the coordination of this effort: these five folders of the evidence folder, by their full paths, and nothing else. Looked through first: 176 files each, no link, no log, no reading, no picture of a run; beside the program files only what a build writes, and in the app its own icon and texts. Each was the hosted scheme's `Build/Products` (`xcodebuild build-for-testing`, scheme `VariorumMobile`, Debug, `generic/platform=iOS Simulator`, by `b3-build.zsh` or its forerunner) copied whole, so that a test could be seen red on the old code.
+
+| Folder | MB | Built for | Built from | App library | Hosted tests |
+|---|---|---|---|---|---|
+| `b2a-red` | 457 | the mend R-B39: the opening is read only after the editor's own first reading | `f7cc8c380`, with `MeasuringRecorder.swift` and `MeasuringRows.swift` as at `e985b6ca9` | `76eda940cfa40b08560f128dbb297d70033195d8d3048b555cd6d8490b2ffe01` | `bbc3d582469a3f2210df883ee9ce3028c5a043fa6546556a2840c8b88e72e43f` |
+| `b2b-red` | 462 | the mends of the export (R-B61) and of the Measuring screen (D-67) | `cfdf01f06`, with `MeasuringRecordFile.swift` as at `44d11b4c4`, and `MeasuringRecord.swift`, `MeasuringSitting.swift`, `MeasuringScreen.swift` as at `a81f86573` | `049635e25f03ca8fd0f336a5e08348149eda151e74743e96536b8a2c8e5f5cde` | `06c96a71154f0142201cffdd70f76d41b0ee4244165119659b5dccf50e99bad3` |
+| `b3-red` | 471 | the one line about the keyboard's asking (R-B118's turn) | `6d7dd1efb`, with `keyboardAsked = one.at` put back above the map's line in the recorder's report, as `b3.zsh`'s head says | `8cf17801cc12351fab68aaddd7a1e0010768075064d075c137eeb524c6d2e1ae` | `efa12f0bfbf0d28684126567f540d7f1368bfef7bbe4e1f51a33f25a2778993f` |
+| `mends-red` | 474 | round 1's pins on the code as it was | `f602594c8`, as it stands | `ade2ac8f0c901c695f9d4df96fc9da176838e05f5f3abac1a8955b8fb244f0bc` | `6b01861bf980955cd9a654be99fd96519af8525b294a99a1ff2707c37192e060` |
+| `mends-red-2` | 474 | round 2's pins on the code as it was | `befcf1ceb`, as it stands | `3ceef8b2213a763ed84763dc48e56d29bdc38091710d39e7bf1bde9a7d3c709b` | `18d1fe93538dc0d1b359d84b8fcd044b9532c6fe95775ef266c9707a675dd7ab` |
+
+- **What stays:** every log and reading, the red runs' too; `b2b-build`; the build folder with both final products, the simulator's (`70fbc39b…`) and the signed one (`1f7ae249…`); the simulator device; everything else. A product built again may have another hash, since a new link can lay the same code out otherwise (`mends-red-2` was one: the code of `4ec64bad…` linked anew).
+- **What no longer runs as it stands:** the scripts that name these folders (`b2a.zsh`, `b3-turn-1.zsh`, `mends-turn.zsh`, `mends-2-turn.zsh`, and session B2b's through `b2b-names.zsh`), where a step asks for the red product. `rows-typed.zsh` and `rows-hosted.zsh` ask for none.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8696,3 +8711,4 @@ The builder of the comparison is closed; its last record was read. Nothing of th
 - 2026-12-26 11:52 — D-130: the hosted turn's script and build read and accepted; READY goes to the stage coordinator. Nothing has been booted for it.
 - 2026-12-26 12:18 — D-131: the hosted turn is read: 1,350 tests ended as before on `70fbc39b…`, none red; the added medians hold, the bound at the 95th percentile was missed at one place, its cause read from the keys and not tested, the header's sentence left and marked as weak there. The comparison is done.
 - 2026-12-26 12:19 — D-132: PREPARED; the plan of the sitting and a short page for her are written; the effort PAUSES until she takes the sitting up. Nothing is alive.
+- 2026-12-26 12:21 — D-133: the five old red products are written down, to be built again if ever wanted, and deleted; every log, both final products and the simulator stay.
