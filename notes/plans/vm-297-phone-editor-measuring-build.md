@@ -4909,6 +4909,7 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
   - *Then* the header is owed again, the three probe switches go on, and Record last. Asked twice it answers the same, and still only one header is owed.
   - *A seeded note that was already on the screen when recording starts* is written down as "opened before Record was on: nothing of it is here", as before, now under the new header. It is recorded from its next opening.
   - *The five refusals* stand in `MeasuringSentences.swift` beside what Reset says, marked as a draft.
+- **Piece 2, the header: written.** R-B38's sentence as amended is its last line, in the launch's header and in an export's; `format` and `instrument` are 4; it goes on saying "probes: none in this build". The two tests that pin the numbers have the new ones, and the header's own test holds the sentence whole. Nothing else in either test changed.
 
 ## 5. Ledger
 
@@ -5026,3 +5027,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:25 — session B2a: pieces 4 and 5 read whole and accepted, written only (D-59, R-B47). A fourth builder is started for pieces 7, 6, 2, 8 and 10. Nothing is built or run.
 - 2026-12-25 20:31 — session B2a's fourth builder: piece 7 written (Reset, one act in five steps; the record kept under a number of its own; the probes' three switches stored, since Reset puts them off), with 8 tests, 12 cases. Nothing compiled.
 - 2026-12-25 20:32 — session B2a's fourth builder: piece 6 written (the start of recording: it looks at the book and its notes first, then the header is owed again and the four switches go on), with 3 tests, 5 cases. Nothing compiled.
+- 2026-12-25 20:32 — session B2a's fourth builder: piece 2 written (the header's sentence on what recording costs; format and instrument 4; the two tests that pin the numbers). Nothing compiled.

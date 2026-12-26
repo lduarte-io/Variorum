@@ -126,12 +126,15 @@ struct MeasuringRecordTests {
         let own = try MeasuringTestRecord()
         defer { own.discard() }
         let header = MeasuringHeader.lines(record: own.record).joined(separator: "\n")
-        #expect(header.hasPrefix("RECORD format 3 · instrument 3 · written "))
+        #expect(header.hasPrefix("RECORD format 4 · instrument 4 · written "))
         #expect(header.contains("Debug, instrumented · code "))
         #expect(!header.contains("code unknown"))
         #expect(header.contains("the listener can be put on"))
         #expect(header.contains("not readable by an app, so written down by hand: the keyboard's own settings"))
         #expect(header.contains("requests refused 0 · this launch's own check of the fence "))
+        #expect(header.contains(
+            "recording adds about 0.6 to 0.8 ms to a key on the 100,000-word note (6.4 to 7.5 ms without it), and up to about "
+                + "1.1 ms at the 95th percentile, measured in a test's host on a simulator; not measured on a phone"))
     }
 }
 

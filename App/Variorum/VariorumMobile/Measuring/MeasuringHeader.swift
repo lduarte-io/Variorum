@@ -16,8 +16,12 @@ import UIKit
 @MainActor
 enum MeasuringHeader {
     /// The shape of the file, and what the build can read; each goes up by one when it changes.
-    static let format = 3
-    static let instrument = 3
+    static let format = 4
+    static let instrument = 4
+
+    /// What recording itself costs: every time in the file was taken with it in.
+    static let cost = "recording adds about 0.6 to 0.8 ms to a key on the 100,000-word note (6.4 to 7.5 ms without it), and "
+        + "up to about 1.1 ms at the 95th percentile, measured in a test's host on a simulator; not measured on a phone"
 
     /// The header of a launch.
     static func lines(record: MeasuringRecord) -> [String] {
@@ -72,6 +76,7 @@ enum MeasuringHeader {
         lines.append(line(
             "a save's times come from a trace on the library's one writer, which counts statements and keeps none of them",
             "\"rows\" are the note's rows as the library answered them, on a connection that never writes"))
+        lines.append(line(cost))
         return lines
     }
 
