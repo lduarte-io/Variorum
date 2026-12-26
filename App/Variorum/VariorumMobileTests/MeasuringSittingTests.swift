@@ -13,6 +13,7 @@
 import Foundation
 import GRDB
 import Testing
+import UIKit
 import VariorumCore
 @testable import VariorumMobile
 
