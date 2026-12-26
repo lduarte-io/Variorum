@@ -288,6 +288,9 @@ struct MobileWriteScreen: View {
                     // savepoint have landed; the coordinator goes back.
                     model.releaseAutosaveHold(ifNotShownSince: shown)
                     AppTiming.noteLeft(leaving)
+                    #if MEASURING_BUILD
+                    MeasuringRecord.current.leavingIsDone(of: model)
+                    #endif
                 }
             }
     }

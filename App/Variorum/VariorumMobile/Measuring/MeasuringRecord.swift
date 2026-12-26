@@ -169,6 +169,7 @@ final class MeasuringRecord {
         // The app installs its library as the ambient one before any screen of it exists, and a suite binds its own.
         @Dependency(\.database) var database
         writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
+        recorder.readTheRows(of: database)
         return recorder
     }
 
@@ -177,6 +178,30 @@ final class MeasuringRecord {
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
         if wasOpen, open.isEmpty { writer.lastVisitEnded() }
     }
+
+    // MARK: The rows after a leaving
+
+    private struct Left {
+        weak var model: MobileEditorViewModel?
+        let rows: MeasuringRowsReader
+    }
+    /// Visits ended by a leaving whose last act, the quiet savepoint, is still to come.
+    private var left: [Left] = []
+
+    func leavingEnds(of model: MobileEditorViewModel, _ rows: MeasuringRowsReader) {
+        left.removeAll { $0.model == nil }
+        left.append(Left(model: model, rows: rows))
+    }
+
+    /// The leaving's work is done, its savepoint included: what the library then holds is read for the visit that was
+    /// left. Nothing where the note was not recorded, or its page was shown again before the visit ended.
+    func leavingIsDone(of model: MobileEditorViewModel) {
+        guard let at = left.firstIndex(where: { $0.model === model }) else { return }
+        left.remove(at: at).rows.read(.left)
+    }
+
+    /// Whether the app is put away, from iOS's word that it is to its word that it is coming back.
+    private(set) var isAway = false
 
     // MARK: Each save
 

@@ -89,7 +89,7 @@ final class MeasuringRecorder {
         return work()
     }
 
-    private var ownInAll: UInt64 { spent + ear.spent }
+    private var ownInAll: UInt64 { spent + ear.spent + (rows?.spent ?? 0) }
 
     // MARK: 2 — each question the editor is asked
 
@@ -485,6 +485,8 @@ final class MeasuringRecorder {
 
     func paragraphsMade(_ minted: [CrystallizationReconciler.MintedBlock]) {
         counted {
+            hasLanded = true
+            rows?.touch(minted.map(\.blockID))
             let isLong = isOnALongNote
             append(.act(.made(minted.map { made in
                 MeasuringMade(
@@ -511,7 +513,12 @@ final class MeasuringRecorder {
             let question = asking.last?.question.number ?? summary.questions
             append(.act(.route(question: question, route, edges: edges(of: route))))
             switch route {
-            case .deleteWholeBlocks, .editAcrossBlocks: owed.actStarted(byQuestion: question)
+            case .deleteWholeBlocks(let blocks):
+                rows?.touch(blocks)
+                owed.actStarted(byQuestion: question)
+            case .editAcrossBlocks(let plan):
+                rows?.touch(plan.deletedBlockIDs + [plan.leading?.blockID, plan.trailing?.blockID].compactMap { $0 })
+                owed.actStarted(byQuestion: question)
             // The edit made inside one block is asked and reported as a change of its own.
             case .editInBlock, .refuseAwaitingSync, .refuse, .refuseFindReplace, .carveEmptyBlock, .mergeTextedSeam: break
             }
@@ -547,6 +554,7 @@ final class MeasuringRecorder {
             case .open:
                 append(.act(.flightLands(pageHoldsTheLibrary: true)))
                 owed.actLanded()
+                rows?.read(.act)
             }
         }
     }
@@ -693,8 +701,10 @@ final class MeasuringRecorder {
     ) {
         counted {
             let isLong = isOnALongNote
+            let itsBlock = block(ofTake: take)
+            if let itsBlock { rows?.touch([itsBlock]) }
             append(.save(MeasuringSaveAsked(
-                number: number, take: MeasuringAct.short(take), block: block(ofTake: take).map(MeasuringAct.short),
+                number: number, take: MeasuringAct.short(take), block: itsBlock.map(MeasuringAct.short),
                 expected: entry.expectedText.map { MeasuringTold($0, onALongNote: isLong) },
                 text: MeasuringTold(entry.text, against: entry.expectedText, onALongNote: isLong), cost: entry.charDelta,
                 reason: reason, sharedBy: sharedBy)))
@@ -703,6 +713,7 @@ final class MeasuringRecorder {
 
     func saveEnded(_ number: Int, take: String, refusal: String?, _ times: MeasuringWriteTimes) {
         counted {
+            if refusal == nil { hasLanded = true }
             append(.saved(MeasuringSaveEnded(
                 number: number, take: MeasuringAct.short(take), refusal: refusal, times: times)))
         }
@@ -725,6 +736,34 @@ final class MeasuringRecorder {
         guard let model else { return nil }
         return model.index.entries.first { $0.variantID == take }?.blockID
             ?? model.takes.fans.first { fan in fan.value.contains { $0.id == take } }?.key
+    }
+
+    // MARK: 13 — the note's rows
+
+    private(set) var rows: MeasuringRowsReader?
+    /// A save or a making has landed since the last reading that every landing leads to.
+    private var hasLanded = false
+    private var settled: (coordinator: AutosaveCoordinator, token: UUID)?
+
+    /// The visit's readings begin: the first now, and one each time the note's coordinator has nothing left under way.
+    func readTheRows(of database: AppDatabase) {
+        guard let model else { return }
+        let rows = MeasuringRowsReader(
+            visit: summary.number, note: model.postID, database: database, clock: record.clock,
+            isAway: { [weak record] in record?.isAway ?? false },
+            tell: { [file = record.file, opened] event, at in
+                file.append(MeasuringRecordEntry(at: at - opened, event: event))
+            })
+        self.rows = rows
+        let coordinator = model.autosave
+        settled = (coordinator, coordinator.observe(onSettled: { [weak self] in self?.savesSettled() }))
+        rows.read(.opening)
+    }
+
+    private func savesSettled() {
+        guard hasLanded, let settled else { return }
+        hasLanded = false
+        rows?.read(.saved(unsaved: settled.coordinator.pending.count))
     }
 
     // MARK: 12 — the first correct frame
@@ -791,6 +830,7 @@ final class MeasuringRecorder {
     /// The leaving's work is done. True when the visit is over; a page shown again meanwhile goes on being recorded.
     func left() -> Bool {
         guard arrivalOfTheLeaving == model?.arrivalCount else { return false }
+        if let model, let rows { record.leavingEnds(of: model, rows) }
         end(why: "left")
         return true
     }
@@ -801,6 +841,8 @@ final class MeasuringRecorder {
         hasEnded = true
         frameTick?.cancel()
         frameTick = nil
+        if let settled { settled.coordinator.stopObserving(settled.token) }
+        settled = nil
         counted {
             if let unseen = owed.unseen { append(.act(.frame(unseen))) }
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)

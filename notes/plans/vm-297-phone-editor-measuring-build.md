@@ -4058,7 +4058,7 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 |---|---|
 | 1. Item 10, each save | written 2026-12-25 17:00, not compiled |
 | 2. Item 11, the library's writer | written 2026-12-25 17:03, not compiled |
-| 3. Item 13, the rows read fresh | not started |
+| 3. Item 13, the rows read fresh | written 2026-12-25 17:06, not compiled |
 | 4. Putting the app away | not started |
 | 5. The two readings for VM-310 | not started |
 | 6. The mend of words, format and instrument 3 | not started |
@@ -4141,3 +4141,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 16:44 — the sixth orchestrator holds the seat; the state at the takeover verified (D-46). Session B1e is cut in two and its brief is final (R-B22 to R-B28); session B1f, the cost on the long note, is a draft. Nothing is built, booted or running; no claim is held.
 - 2026-12-25 17:00 — session B1e's builder at work: its reading done; piece 1 written (each save: asked and ended, its reason, a made block's take, the cross-block plan's takes). Nothing compiled.
 - 2026-12-25 17:03 — session B1e's builder: piece 2 written (the writer's trace, the record's own and set and taken off on a queue of its own; five stamps for each save and each making; the rule for whose a transaction is). Nothing compiled.
+- 2026-12-25 17:06 — session B1e's builder: piece 3 written (the rows read fresh by a reader of the visit's own at the opening, each settled moment, an act's render and after the leaving). Nothing compiled.
