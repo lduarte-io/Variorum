@@ -5560,6 +5560,31 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
 - **On it run three suites:** `MeasuringExportTests`, 2 fail as D-66 says; `MeasuringStartTests`, 1 fails, the mend's (a); `MeasuringScreenTests`, 3 fail, the mend's (b) and (c) and `aRecordingThatCannotBeReadIsNeverSaidToBeNone`, which needs the export's mend. Any other red there is not expected.
 - `theRowInSettingsOpensIt` opens the screen over the host's own recording, and session B1c left one on this device: a `measuring-export.txt` in the app's `Documents` after the hosted turn is that test's. The copy before the erase holds it too; the report says so.
 
+### Session B2b, the record of the screen's mend
+
+Written 2026-12-25 22:18, at `f35fbfdf4`. **WRITTEN, not built and not tested:** nothing is compiled, run or launched. R-B66's three parts and R-B65's sentence, as D-67's brief has them; nothing outside `Measuring/`, the phone's tests and this record.
+
+- **The header** (`MeasuringRecord.swift`, `MeasuringSitting.swift`). The setter of `isOn` compares the answer read before and after the storing, and owes the header where they differ, ahead of the mark and of the lines for a note opened too early. The call in `startRecording()` is gone, its comment moved to the setter. `oweTheHeader()` is private now: what owes a header is in that one file. The comments of `writeHeader()` and `oweTheHeader()` say what is true.
+- **The files** (`MeasuringScreen.swift`). `makeTheNotes()` asks for them once more after the answer, whatever it is.
+- **Start** (`MeasuringScreen.swift`). While the fence's check has not passed, `startRecording()` puts the sentence under its row, reads the switches and the fence again, and asks the sitting nothing. This is looked at first, so it also stands before "The library is not open yet." and before the sitting's own refusals.
+- **The sentence** (`MeasuringSentences.notConfirmed`), under the count and under Start: "Not confirmed yet. If this still stands when the notes are ready, stop and say so."
+
+| Test | Suite | Red without its part, by |
+|---|---|---|
+| (a) `aSwitchTurnedByHandOwesOneHeader` | `MeasuringStartTests` | `two.count == 2`: one header stands, the making's |
+| (b) `aMakingLeavesARecordingToHandOver`, two cases (refused, ended well) | `MeasuringScreenTests` | `model.underExport.isEmpty` and `model.size != nil`; then no export file is there to read |
+| (c) `startWaitsUntilTheBlockIsConfirmed` | `MeasuringScreenTests` | `none == nil`, the sentence, the switches read by the next launch; then `given == book`, the book having been given already |
+| `whatTheFenceRefused`, corrected | `MeasuringSentencesTests` | the sentence's letters |
+
+- **These reds are read from the code, none is seen.** The red product as D-67 cuts it holds together on paper: `MeasuringRecord.swift` and `MeasuringSitting.swift` have to go back together, since the older sitting calls what is private here.
+- **Tests of today's that would turn red: none found** beside `whatTheFenceRefused`, by reading every place in the phone's tests that turns Record on or off, counts headers or makes the screen's model.
+- **What no test shows:** that nothing is owed under a launch argument for Record; the line "opened before Record was on", which now stands under a header that says "on"; Start pressed on the drawn screen while the check has not passed (the test presses it through the model).
+- **Found and not changed:**
+  1. A screen closed and opened again while a making runs does not hear that making's end: the answer goes to the screen that asked. Opened before the library's starter work is done, on a first making, the new one keeps "There is no recording yet." until Export is pressed or it is opened again; opened later, a size that is a little too small.
+  2. Nothing tells the screen that the check has passed: the sentence goes at the next act, not by itself. A launch that finds the notes ready, its screen opened before the check is back, reads "Not confirmed yet" beside "Ready. 29 notes." until something is pressed. The check asks only this device, so the time for it is short; how short is not measured.
+- **The count of ours by the files:** 128 tests in 18 suites (125 in 18 before), the files for the control, the cost and the listening left out. `MeasuringStartTests` has 4, `MeasuringScreenTests` 15, `MeasuringSentencesTests` 9.
+- **Context:** about 150,000 tokens, the builder's own estimate; not summarised.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5696,3 +5721,4 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
 - 2026-12-25 22:00 — session B2b's second writer: the WRITING is over, the header's format at 5 and pieces 5 and 6 written and pushed (`4cf89842b`, `819102f47`, `0ee9977fc`), 18 tests new (ours is 125 tests in 18 suites by the files); its record lists every string on the screen, six decisions for a ruling and four things found and not changed. Nothing compiled, nothing run. Next: the orchestrator's reading.
 - 2026-12-25 22:01 — session B2b's second writer CLOSED at its report (D-66): the Measuring screen, its row in Settings and the header's format 5 are written, 18 tests new (ours is 125 in 18 suites by the files); nothing compiled, the diff not read. Next: that diff read whole and ruled on, then the third writer. No builder, build, claim or simulator of this effort is alive.
 - 2026-12-25 22:14 — a tenth orchestrator holds the seat since 22:09; session B2b's second writer read whole and ruled on (D-67, R-B65 to R-B70): accepted as written but for one small mend (the header where Record is turned on by hand; the export row as a making ends). The third writer is cut in two, the acts and the scripts, both briefed. Nothing is compiled, built or run; no claim is held. Next: the mend's builder.
+- 2026-12-25 22:18 — session B2b's mend of the screen is WRITTEN, not built and not tested (`f35fbfdf4`): a changed Record switch owes the header, the files are asked for once more as a making ends, and Start waits for the block's own check under the new sentence; three tests new (ours is 128 in 18 suites by the files). Next: the orchestrator's reading, then the writer of the acts.
