@@ -112,12 +112,43 @@ nonisolated struct MeasuringReport: Equatable, Sendable {
 }
 
 nonisolated struct MeasuringChange: Sendable {
-    /// Who the editor was asked by for it, if at all.
+    /// What it had to do with the question before it (`MeasuringStandingQuestion`).
     enum Asked: Equatable, Sendable {
+        /// It is all that question asked.
         case byQuestion(Int)
+        /// One of the passes that carried that question out.
+        case partOfQuestion(Int)
+        /// It takes out more than that question named, by so many characters.
+        case beyondQuestion(Int, characters: Int)
+        /// The marked text went, and nothing came in; the number is that of a question still to be carried out.
+        case markedTextOut(stillStanding: Int?)
+        /// Its new text is the marked text.
+        case markedTextIn
         /// A question was allowed before it, but about another change.
         case aboutAnother(Int)
         case no
+
+        /// Whether the editor was asked about all of it.
+        var isAsked: Bool {
+            switch self {
+            case .byQuestion, .partOfQuestion: true
+            case .beyondQuestion, .markedTextOut, .markedTextIn, .aboutAnother, .no: false
+            }
+        }
+
+        var words: String {
+            switch self {
+            case .byQuestion(let number): "asked by question \(number)"
+            case .partOfQuestion(let number): "part of what question \(number) asked"
+            case .beyondQuestion(let number, let characters):
+                "reaches \(MeasuringWords.characters(characters)) beyond what question \(number) asked"
+            case .markedTextOut(let number?): "NOT ASKED FOR: the marked text taken out, question \(number) still stands"
+            case .markedTextOut(nil): "NOT ASKED FOR: marked text taken out"
+            case .markedTextIn: "NOT ASKED FOR: marked text put in"
+            case .aboutAnother(let number): "NOT ASKED FOR: question \(number) was about another change"
+            case .no: "NOT ASKED FOR"
+            }
+        }
     }
 
     enum Page: Equatable, Sendable {
@@ -382,11 +413,7 @@ nonisolated enum MeasuringWords {
         cells.append("first \(first)")
         cells.append("final \(told(one.finalReport.range)) \(signed(one.finalReport.delta))")
         if !one.byTheApp {
-            switch one.asked {
-            case .byQuestion(let number): cells.append("asked by question \(number)")
-            case .aboutAnother(let number): cells.append("NOT ASKED FOR: question \(number) was about another change")
-            case .no: cells.append("NOT ASKED FOR")
-            }
+            cells.append(one.asked.words)
             cells.append(crossing(one))
             cells.append("routed: \(one.routed ?? "nowhere")")
         }

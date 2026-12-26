@@ -161,7 +161,7 @@ struct MeasuringRecordTests {
         let own = try MeasuringTestRecord()
         defer { own.discard() }
         let header = MeasuringHeader.lines(record: own.record).joined(separator: "\n")
-        #expect(header.hasPrefix("RECORD format 7 · instrument 5 · written "))
+        #expect(header.hasPrefix("RECORD format 8 · instrument 5 · written "))
         #expect(header.contains("Debug, instrumented · code "))
         #expect(!header.contains("code unknown"))
         #expect(header.contains("the listener can be put on"))
@@ -445,6 +445,26 @@ struct MeasuringRecorderTests {
         }
         let changes = try passes(written, after: "(33,11) \"\"", are: ["(5,4) \" one\" -> \"\""])
         #expect(changes[0].contains("NOT ASKED FOR: question 1 was about another change"))
+    }
+
+    /// A write of the editor's own between a question and its change leaves the question as it stood, and the change is
+    /// still the first after it. The write is told to the recorder by hand, and changes nothing of the page.
+    @Test func theAppsOwnWriteTakesNothingFromAQuestion() async throws {
+        let written = try await visit(blocks: ["First one cabin grove", "Second two", "Third three"]) { textView, model, _ in
+            textView.selectedRange = NSRange(location: 33, length: 0)
+            #expect(asks(textView, 33, 11, ""))
+            let recorder = try #require(model.measuring)
+            let nothing = NSRange(location: 0, length: 0)
+            recorder.firstReport(.editedCharacters, nothing, 0, firstBindingReached: true)
+            recorder.finalReport(.editedCharacters, nothing, 0, firstBindingReached: true)
+            recorder.theAppWrote()
+            recorder.finalReportAnswered()
+            takesOut(textView, 33, 11)
+        }
+        let changes = try passes(written, after: "(33,11) \"\"", are: ["(33,11) \"Third three\" -> \"\""])
+        #expect(written.contains { $0.contains(" app write 2 ") })
+        #expect(changes[0].contains("asked by question 1"))
+        #expect(changes[0].last?.contains(" from the question, ") == true)
     }
 
     /// The closing line keeps the two starting points apart, each with the times of its own changes and no other's.

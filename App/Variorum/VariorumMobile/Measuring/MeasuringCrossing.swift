@@ -30,7 +30,7 @@ nonisolated enum MeasuringCrossing {
         let parts: Int
         /// The last selection known before it; nil when none was.
         let selection: NSRange?
-        /// Whether the editor was asked about this very change and said yes.
+        /// Whether the editor was asked about this very change, alone or as a part of more, and said yes.
         let asked: Bool
     }
 

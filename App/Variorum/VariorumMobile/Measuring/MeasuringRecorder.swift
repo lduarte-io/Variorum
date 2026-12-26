@@ -115,12 +115,15 @@ final class MeasuringRecorder {
         let at: UInt64
         let ownBefore: UInt64
         let replacement: String
-        var replacementLength: Int { (replacement as NSString).length }
     }
     /// Questions being answered now: one, or more if an answer ever led to another question.
     private var asking: [Asked] = []
-    /// The last question answered, until a change of the page or another question takes its place.
-    private var lastAsked: Asked?
+    private struct Standing {
+        let asked: Asked
+        let question: MeasuringStandingQuestion
+    }
+    /// The last question that was allowed, for as long as it stands.
+    private var standing: Standing?
     private var appIsAsking = 0
 
     /// The editor's own code is about to ask its own gate (`MobileMarkdownActs.gateAllows`).
@@ -131,6 +134,7 @@ final class MeasuringRecorder {
         let at = clock(), ownBefore = ownInAll
         counted {
             noticeWhatNoReportTold(while: "before question \(summary.questions + 1)")
+            standing = nil
             summary.questions += 1
             if appIsAsking > 0 { summary.questionsByTheApp += 1 }
             readBinding(firstBindingReached)
@@ -150,7 +154,9 @@ final class MeasuringRecorder {
             guard var asked = asking.popLast() else { return }
             asked.question.answer = yes
             asked.question.took = now - asked.at
-            lastAsked = asked
+            let one = asked.question
+            standing = yes ? Standing(asked: asked, question: MeasuringStandingQuestion(
+                number: one.number, range: one.range, text: asked.replacement, marked: one.marked)) : nil
             if yes, !asked.question.byTheApp { keyboardAsked = asked.at }
             append(.question(asked.question), at: asked.at)
         }
@@ -160,7 +166,9 @@ final class MeasuringRecorder {
 
     private struct Answering {
         var change: MeasuringChange
-        let asked: Asked?
+        /// The question that stood before it, and how many had been asked by then.
+        let standingBefore: Standing?
+        let questionsBefore: Int
         let at: UInt64
         let ownBefore: UInt64
         let held: Int
@@ -174,6 +182,8 @@ final class MeasuringRecorder {
     }
     private var theFirst: MeasuringReport?
     private var firstReportAt: UInt64?
+    /// The marked range as it was last read before that report, which finds it unmarked already.
+    private var markedBeforeIt: NSRange?
     private var ownAtTheFirstReport: UInt64 = 0
     /// The changes whose final report is being answered: one, or more if an answer ever changed the page again.
     private var answering: [Answering] = []
@@ -188,6 +198,7 @@ final class MeasuringRecorder {
         counted {
             readBinding(firstBindingReached)
             guard mask.contains(.editedCharacters) else { return }
+            markedBeforeIt = known.marked
             theFirst = MeasuringReport(
                 range: range, delta: delta, marked: readMark(), firstBindingReached: firstBindingReached)
             firstReportAt = at
@@ -206,9 +217,10 @@ final class MeasuringRecorder {
                 summary.attributePasses += 1
                 return
             }
+            let first = theFirst
+            let markedBefore = first == nil ? known.marked : markedBeforeIt
             let report = MeasuringReport(
                 range: range, delta: delta, marked: readMark(), firstBindingReached: firstBindingReached)
-            let first = theFirst
             let reportedAt = firstReportAt ?? now
             theFirst = nil
             firstReportAt = nil
@@ -223,15 +235,15 @@ final class MeasuringRecorder {
             let joint = MeasuringCrossing.joint(of: parts.map { ($0.range, $0.new.length) })
                 ?? (NSRange(location: told.range.location, length: max(0, told.range.length - told.delta)),
                     told.range.length)
-            let asked = lastAsked
-            lastAsked = nil
-            let answer = Self.answer(of: asked, for: joint.old, joint.newLength)
-            var isAsked = false
-            if case .byQuestion = answer { isAsked = true }
+            let before = standing
+            let pass = MeasuringStandingQuestion.Pass(
+                old: joint.old, newLength: joint.newLength, markedBefore: markedBefore, markedAfter: report.marked)
+            let answer = MeasuringStandingQuestion.answer(for: pass, under: before?.question) { text(at: pass.new) }
+            standing = before.flatMap { one in answer.stands.map { Standing(asked: one.asked, question: $0) } }
             let crossing = MeasuringCrossing.judge(
                 MeasuringCrossing.Change(
                     old: joint.old, newLength: joint.newLength, parts: max(1, parts.count), selection: known.selection,
-                    asked: isAsked),
+                    asked: answer.asked.isAsked),
                 over: model?.index ?? BlockRangeIndex(entries: [], tailLength: nil))
             var window: (before: String, after: String)?
             if case .crossed = crossing {
@@ -240,12 +252,13 @@ final class MeasuringRecorder {
             }
 
             var change = MeasuringChange(
-                parts: parts, firstReport: first, finalReport: report, asked: answer, page: holdAgainstThePage(),
+                parts: parts, firstReport: first, finalReport: report, asked: answer.asked, page: holdAgainstThePage(),
                 crossing: crossing, window: window)
-            change.wholeIsFromTheQuestion = isAsked
-            let its = isAsked ? asked : nil
+            change.wholeIsFromTheQuestion = answer.isFromTheQuestion
+            let its = answer.isFromTheQuestion ? before?.asked : nil
             answering.append(Answering(
-                change: change, asked: asked, at: its?.at ?? min(heardAt ?? reportedAt, reportedAt),
+                change: change, standingBefore: before, questionsBefore: summary.questions,
+                at: its?.at ?? min(heardAt ?? reportedAt, reportedAt),
                 ownBefore: its?.ownBefore ?? ownBeforeIt, held: ear.reportBegins(), joint: joint,
                 pageBefore: storage.length - delta, repairsBefore: model?.desyncRecoveryCount ?? 0))
         }
@@ -298,7 +311,7 @@ final class MeasuringRecorder {
             one.change.fellBack = textView?.canaryFired ?? false
             count(&one.change)
             // A write of the editor's own between a question and the change it allowed takes nothing from the question.
-            if one.change.byTheApp, lastAsked == nil { lastAsked = one.asked }
+            if one.change.byTheApp, summary.questions == one.questionsBefore { standing = one.standingBefore }
             append(.change(one.change), at: one.at)
             noticeWhatNoReportTold(while: "inside the answer to it")
             if one.change.byTheApp {
@@ -328,14 +341,9 @@ final class MeasuringRecorder {
         }
     }
 
-    /// What the last question had to do with this change. It was about it when it was allowed, the change lies in the
-    /// stretch it named, and the net change is the one it named.
-    private static func answer(of asked: Asked?, for old: NSRange, _ newLength: Int) -> MeasuringChange.Asked {
-        guard let asked, asked.question.answer else { return .no }
-        let range = asked.question.range
-        let isAboutIt = old.location >= range.location && old.upperBound <= range.upperBound
-            && newLength - old.length == asked.replacementLength - range.length
-        return isAboutIt ? .byQuestion(asked.question.number) : .aboutAnother(asked.question.number)
+    /// The page's text there; empty where the page does not reach so far, as after a change the listener did not hear whole.
+    private func text(at range: NSRange) -> String {
+        range.upperBound <= storage.length ? storage.mutableString.substring(with: range) : ""
     }
 
     private func name(of verdict: BlockRangeIndex.Verdict) -> String {
@@ -1137,7 +1145,7 @@ final class MeasuringRecorder {
     /// nil where the editor has set out to repair the page.
     private func expected(after one: Answering) -> MeasuringExpected? {
         guard (model?.desyncRecoveryCount ?? 0) == one.repairsBefore else { return nil }
-        if one.change.wholeIsFromTheQuestion, let asked = one.asked {
+        if one.change.wholeIsFromTheQuestion, let asked = one.standingBefore?.asked {
             return MeasuringExpected(asked: asked.question.range, asked.replacement, pageBefore: one.pageBefore)
         }
         return MeasuringExpected(
