@@ -716,9 +716,7 @@ final class MeasuringTypedUITests: XCTestCase {
         gear.tap()
         guard try waitUntil(atMost: 5, { $0.settings != nil }).came else { throw missed("Settings did not open") }
         let (door, page) = try bring(Words.door)
-        let isUnder = page.settings?.things.contains {
-            $0.kind == .staticText && $0.label == "Diagnostics" && $0.frame.minY < door.frame.minY
-        }
+        let isUnder = page.settings?.lines.contains { $0.label == "Diagnostics" && $0.frame.minY < door.frame.minY }
         tell("Settings stands, and its row \(quoted(door.label)) at \(whole(door.frame)); "
             + "the heading Diagnostics is on the screen above it: \(isUnder == true ? "yes" : "NO")")
 

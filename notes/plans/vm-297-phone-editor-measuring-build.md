@@ -7148,3 +7148,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 02:55 — session B3, the tenth writer: where no reading of a run has a word of the mark's, the clock stands in for it (R-B139), in the one wait and in the rows that call it: WRITTEN, not built, not run. Next: the finger on the Measuring screen's acts.
 - 2026-12-26 02:58 — session B3, the tenth writer: a finger on the Measuring screen's acts, `testAFingerOnTheScreen`, in one launch: WRITTEN, not built, not run. Next: the app's name.
 - 2026-12-26 02:59 — session B3, the tenth writer: the app's name on the switcher's card and in the Settings app, `testTheAppsName`: WRITTEN, not built, not run. Next: the two compiles, then this writer's record.
+- 2026-12-26 03:00 — session B3, the tenth writer: the hosted scheme is BUILT (`w11-1`), the typed one was refused at its first try (`w11-2-typed`, one error in this file: a sheet has lines and no things); mended. Next: its second try.
