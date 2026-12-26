@@ -8272,8 +8272,9 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 |---|---|
 | 1. The table of the rows | DONE 2026-12-26 10:33: 28 rows to type once the app's name is left out (R-B226), 3 that stand; no row without an earlier record |
 | 2. `rows-compare.py`, its trials and the made-up faults | DONE 2026-12-26 10:33, by reading files alone; its limits are named below. With R-B227's line since 2026-12-26 10:39, every trial, pair and record run again: the same, but for that line |
-| 3. The turns' scripts | The typed turn's, `rows-typed.zsh`: WRITTEN 2026-12-26 10:53, tried with stand-ins and never on a device. The hosted turn's: NOT STARTED, and not before the typed turn is read |
-| 4. The turns | NOT STARTED; each at the orchestrator's word. READY for the typed one asked for |
+| 3. The turns' scripts | The typed turn's, `rows-typed.zsh`: WRITTEN 2026-12-26 10:53, and run as it stood. The hosted turn's: NOT STARTED, its brief is D-129's |
+| 4. The typed turn | RAN 2026-12-26 10:55 to 11:37 on a simulator, 28 of 28 rows reached, none red; compared after its scan and accepted (R-B232) |
+| 5. The hosted turn | NOT STARTED: its script, the build, then READY; it runs at the orchestrator's word |
 
 **1. The rows.** Every record named is `<folder>/<row>/record-of-this-run.txt` in the evidence folder, and every one but `1a·2`, `1a·3` and *held from later* was written by the app library `ade2ac8f…`. The driver's commit of each turn was compared with today's (`fdc57f656`, which is the file at the tip) member by member, for everything a test reaches (`rows-driver-changed.py`): **no row's steps have changed.** What has changed are words, helpers taken out of longer functions, a picture kept after the keys and not between them, and, for the long note alone, steps that a short note passes by. Minutes are those of the earlier run, from its own stamps.
 
@@ -8316,6 +8317,26 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **No rule of the scan or of a halt differs.** New beside them: a row is not begun with less than 4 minutes of the claim left, the flicks not with less than 8, the long note not with less than 15 (R-B226); the time is read from the claim's own file. A row that did not reach its case is said to in its own line (`rows-reached.py`: over the 34 earlier runs it names as not reached the four that the readings of the time named, and no other). Every row's words are counted before anything of it is shown, as the later scripts had it.
 - **Left out:** the three pictures taken from outside while 1h draws its handle, whose question D-100 answered; typing a row a second time, which would be a turn of its own at the orchestrator's word; and the check of a change's words while the turn runs, which ended a row red in the last typed turn: `compare` asks it of every row after the scan.
 - **Tried without a device,** `simctl`, the test runner, `lsof` and the log replaced by stand-ins that play the earlier runs' files: the whole order to its end, 28 rows beside themselves with no (d); steps out of their order; a claim that is another's, too short, or renewed; a red row, passed; a finger's run that stopped; rows that do not reach; a count that is not 0 (nothing shown, the turn over); a STOP of the build's own, a passed editor stop, a library made anew, a crash window, a header without its probes, a library file gone; a making refused and made again; one line of a record left out, which `compare` tells as (d). What no stand-in shows is what the device does.
+
+**4. The typed turn and what it said** (written 2026-12-26 11:45). Typed by the driver on `b-phone-measure`, 2026-12-26, one boot: `up` 10:55:15, settled 11:00:12 at a load of 4.33, the first row over 11:01:47, `long` 11:32:46, `flicks` 11:36:33, down 11:36:39, the scan passed 11:37:07. Every row once; no `past`, no `again`, no halt; the claim was not renewed. The words' number 0 for each launch and 0 over the whole turn before a line or a picture was opened. No crash report of the app's or the runner's; one of `dtdeviceinfod`, a program of Apple's, a second after the device went down, as three times earlier that day. Not opened: the pictures. Not walked by a person, nothing on a phone.
+
+`compare` then laid each record beside its earlier one, 11:37:53 to 11:38:12; what each step said and each comparison lie in `rows-typed-1-said`.
+
+| Rows | What differs beside the times, ids and frames |
+|---|---|
+| put-away, swipe, back-at-once, 1e·1 to 1e·3, 1d, S, 1c·1 to 1c·5, 1a·1, 1a·4, 1a·5, 1b, 1b+, 1e·4, 1f·2, held (21) | the corrected words, the format, the sentence on cost; nothing else |
+| finger, 1f·1 (2) | beside those: the export's size and the share sheet's 15 documents for 4; the keyboard's "it will show" before the selection and not behind it |
+| 1h | ten (d), one cause: the page drawn once, after both of the act's writes, and not once between them |
+| 1a+, 1a++ | one (d) each: grey letters one key earlier, so the `r` came in by two changes and was routed "by the first report" |
+| long | one (d), a line at another place; six to be read, one cause: the space refused too |
+| flicks | two (d): it opens the note that long left |
+
+**The words that changed,** each by its rule, 50 changes in all: "marked text put in" 13 (R-B205) · "the marked text taken out, question n still stands" 10, "asked by question n" 4, "part of what question n asked" 10, "reaches 1 character beyond" 10 (R-B199's third, first, second and fourth kind) · "marked text taken out" 3 (R-B207). The closing line has two spreads (R-B201), the format is 8 (R-B206), the header has R-B204's sentence. The shapes of R-B212 to R-B214 are in no row. A plain NOT ASKED FOR stands where it stood: once each in 1e·1 to 1e·3, the space in 1f·2.
+
+**What the reading adds to D-129's.**
+- *1h:* the library's notice was handled 47 ms after the held writer was let go in the earlier run, and 91 ms after it now; the act's own part took 91 ms both times. The page drawn once over both writes is in no earlier typed record of that edit. No frame shows the half-done page in either run.
+- *long:* the driver's own lines tell why two letters were refused then and three now. Its tap on `w` took 0.93 s in the earlier run and 0.49 s in this one, so the space was typed 30 ms after the act had landed there, and 438 ms before it here. *Why that one tap took twice as long is not known.* The two missed draws of the handle are in the earlier run too, at the same points.
+- *The pieces of triggers* (R-B227) differ in 11 rows, by one trace each: 57 for 23 or the other way round in seven, 59 for 23 in 1a·1, 24 for 58 in 1d, and 70 for 34 or the other way round in two.
 
 ### D-127 — the comparison's table and script READ and accepted; the rows go in one turn (the orchestrator, 2026-12-26 10:35, at `1f8a378be`)
 
