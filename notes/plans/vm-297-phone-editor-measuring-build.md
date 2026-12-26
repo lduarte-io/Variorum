@@ -8182,7 +8182,19 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
   In all four: recovery words 0, refused requests 0, no crash report of the app, no crash window. The device's own `AppIntentsLiveEntityService` left two reports (09:41:04 and 09:41:12), as in earlier turns.
 - *Not shown there:* the three rows of R-B215 on the old product, which was built before them; they are no pins. Any of these findings' shapes under a software keyboard. The app's own whole suites, carried over by reading (R-B217). The three timed suites, and what recording costs on this library.
 - 2026-12-26 09:50 — **the driver's scheme is BUILT** (`w25-typed`, at `11ce5ff14`, first try, 09:49:22 to 09:49:34, no error, no warning in files of ours), straight after the mended build. The app library stands, `70fbc39b…`: not linked again and no app file compiled. The driver is `eebba953…`, the one of this morning's typed turn.
-- Next: the typed turn of R-B216. PENDING: a word for it.
+- 2026-12-26 10:02 — **the typed turn RAN** (`mends-2-typed.zsh`): on `b-phone-measure` alone, 2026-12-26 09:51:34 to 10:01:33, at `f873dc19b`, on the hosted turn's app library `70fbc39b…`; one boot, no halt, nothing repeated. The changes by kind, as the recorder worded them; the second reader has the same number of each:
+
+  | Row | | Changes | By kind |
+  |---|---|---|---|
+  | 1a · 2, x over grey letters | REACHED | 12 | 8 asked by it · 2 marked text put in · 2 the marked text taken out, the question standing |
+  | 1a · 3, Backspace over grey letters | REACHED | 11 | 6 asked by it · 2 marked text put in · 2 the marked text taken out, the question standing · 1 one character beyond |
+  | Backspace held, from later | REACHED | 50 | 27 asked by it · 13 part · 10 one character beyond |
+
+  No plain NOT ASKED FOR in any row, and none "about another change". Recovery words 0 in each step and in the scan over the whole turn; the fence's check passed in all four launches, requests refused 0; no crash report of the app. The seven pictures show no system prompt and no sign-in.
+- *Not shown there:* the shapes of round 2's findings under a software keyboard, since none came up, and the edges of R-B215; for these the hosted tests stand, and for finding 1 the listening run too. How often grey letters come, each row being typed once. What recording costs on this library (R-B159). Anything on a phone.
+- *One old crash report* of the simulator's own `AppIntentsLiveEntityService`, made at 01:41:32, got a new file time at 09:57:02; what touched it is not known.
+- *The evidence,* in the worktree's evidence folder: `mends-2-turn-1/` and `mends-2-typed-1/` with their `-said` folders, `mends-red-2/` and the library comparison beside it, the scripts `mends-2-turn.zsh`, `mends-2-typed.zsh`, `mends-words-2.py`, `mends-words-2-over-all.py` with its output, and `same-code.py`.
+- 2026-12-26 10:02 — **CLOSED.** The three mends, their pins and the comments are committed, built, and run in one hosted and one typed turn. Nothing of the brief is left open.
 
 ### D-122 — the pins of round 2's mends READ and accepted; two edges left as they are; what the last library is shown by (the orchestrator, 2026-12-26 09:23, at `5280a55d3`)
 
