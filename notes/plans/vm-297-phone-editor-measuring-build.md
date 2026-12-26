@@ -5171,6 +5171,89 @@ Both headers there say "Record off" above a visit that was recorded. That is thi
   - with its first request the stage coordinator wants the exact launch command and environment, what the app opens and writes by the code, and the line of code that keeps it from any sign-in and any server.
 - **NEXT: session B2b's brief,** by whoever holds the seat then. It is not begun.
 
+### D-62 — session B2b's brief: the Measuring screen, the export, and the first launch; its cut (the orchestrator, 2026-12-25 21:18) — DRAFT: two specs are still to be read against it
+
+**What session B2b shows when it closes:** a person can make the notes, start recording, export the record and reset it from one screen; and this code has run as an app, from a new library, with nobody typing.
+
+**R-B51 — THE CUT. Three writers, one after the other, then a closer.** Each writer has a page of reading and a few small pieces, commits per piece, compiles nothing, and ends with a report of a page in its own record. The orchestrator reads the diff before the next one starts.
+
+| | Pieces | Reads beside its brief |
+|---|---|---|
+| **W1, the words and the file** | 1 to 4 | `Measuring/` alone |
+| **W2, the screen** | 5 and 6 | the Settings sheet and the phone's own rows |
+| **W3, the launch without a finger** | 7 and 8 | the rehearsal file, the shell's one place |
+| **the closer** | builds, two turns, the closing report | the brief of the closer, below |
+
+**R-B52 — nothing is typed and nothing is timed in this session.** The early answer for ticket VM-310 (R-B28, R-B35) belongs to the first turn that types with the software keyboard: session B3's. The cost of recording (R-B49) is measured in session B4, because session B3 still adds to the recorder and the figure has to be of the code that is installed. How long the notes take to make is written down as a simulator's figure and no more.
+
+**R-B53 — two turns, each asked for by itself.** *The hosted one,* as every one before it. *The launch,* a run of its own (R-B36): no test runner, nothing looking before the build's own "root: shell", nothing typed, nothing ended but by `simctl terminate`. One product, the hosted scheme's, serves both: started by `simctl launch` it is the app and not a test's host (`AppBootstrap.Launch.thisProcess`).
+
+**R-B54 — the launch begins on an ERASED device,** as her phone will: a new library, its words card, the starter work's own `run()`. The library that stands there now would answer "not a new one", and the first real making would stay unseen. Before the erase the app's `Documents` and `Application Support/Measuring` are copied into the evidence folder. The erase waits for the stage coordinator's line AND for the word of the session that coordinates the efforts, since it ends what sessions B1c to B2a left on the device; the orchestrator brings both with the go. If either says no, the launch begins at its second step on the library that stands, with `-MeasuringLibraryStands`, and the report says what stayed unseen. As nothing is typed here, D-40's control keeps its state: the next typed turn is the first typing on a new device, and runs its script with Record OFF first and then ON.
+
+**R-B55 — one hunk in the shell, in a simulator's build only.** Nothing outside the shell can open a book or a note: its `push` is its own. Without a road the first launch could open no note, and no record file could say that the fence's check passed. So `MobileShellView.swift` gets one hunk behind `#if MEASURING_BUILD && targetEnvironment(simulator)`, which hands `MeasuringRehearsal` three acts: open Settings, open a book, open a note. The phone's build of the shell stays today's, letter for letter.
+
+**R-B56 — an export hands over every record there is.** Reset keeps the record under a number so that a tap by mistake loses nothing; a kept file that no door reaches would be lost all the same. So the share sheet gets the export and each kept `measuring-record-N.txt`.
+
+**R-B57 — what the app's name reads on the switcher's card and in Settings** needs a finger on the screen. It goes to the first turn that has a test runner (session B3's).
+
+#### The pieces
+
+1. **A table file that is there and cannot be read** (R-B48, 4). `MeasuringRecord` keeps that it was so (`readTheTable`, `.unreadable`) until a table is next kept. The sitting says it as a progress of its own, and a Reset says it in place of "There was nothing to reset". Neither touches the file. A making goes ahead and writes a new table. Tests: the launch's reading of a broken file gives that progress; Reset's sentence is the new one; after a making it is gone.
+2. **The words,** all in `MeasuringSentences.swift`, a pure function over every case of `MeasuringProgress`, so that a case without words does not compile. The drafts are in the table below. The two draft numbers in them come from the values. Tests: each case's sentence, letter for letter.
+3. **The mark's word.** "Measuring build" while Record is off, "Recording" while it is on, at the switch, at a Reset, and at a launch that finds Record on (D-27, D-10's B-6). The record tells the mark at each change; the mark never asks on a clock. In a test's host no mark stands and nothing fails for it. *If it stays small:* where a visit could not put its listener on, the mark reads a third word from the end of that visit until one that listens begins; the word is a draft for the sitting's owner. If it does not stay small, say so and leave it out. Session B3 adds "Now" and its own words, so the word is a value and not two booleans.
+4. **The export as files.** `MeasuringRecord` answers the files to hand over: `measuring-export.txt`, written new at each asking from `export()` into the app's own `Documents`, then the kept ones in their order (R-B56). Beside it the size, for the screen. No record and none kept: an empty answer, and the screen says the sentence. Reset leaves kept files alone, as now, and removes a `measuring-export.txt` that stands, since its words are of the record before. Tests: with none, with one, after a Reset, twice in a row.
+5. **The screen,** `Measuring/MeasuringScreen.swift`, with a small `@Observable` model of its own that holds the last ANSWER of each act and no rule. One sheet of `MobileTimingView`'s shape: the phone's sheet header, one scrolling list in groups, the phone's own rows and switches, no control, colour or type size of its own (the source scans hold it to that). It finds the sitting afresh at every reading (`MeasuringSittings.app.current`; nil says the library is not open yet). **A failure is said from the answer, under the row that was pressed;** `progress` alone cannot tell a making's from a Reset's. A row is never greyed out: pressed at the wrong time it says why. Tests: hosted, over a sitting of a test's own; each act pressed through the model, its answer on the screen's text; Start answers with the book for the door, once.
+6. **The row and the door.** In `MobileSettingsView`'s Diagnostics group, at its foot, behind the flag: "Measuring…", which opens the sheet. Start recording opens the BOOK, never a note, through the closure the pocket guide's row already uses (`onOpenTutorialBook`: it closes Settings and pushes the book), so the shell is not touched for this. Tests that count or name the rows of that group are read first, and any that this turns red is named in the report, not mended.
+7. **The launch's own acts,** in `MeasuringRehearsal.swift`: `-MeasuringDo <act>[,<act>…]`, done in that order once the shell is up: `settings` · `screen` · `make` · `start` · `open:<title>` · `leave` · `export` · `reset`. Each calls what the screen's row calls and says one line when it has ended, with its answer. `make` says a line at each change of `progress`, with the seconds since it began. `screen` shows the Measuring sheet over the app; if it can be opened through Settings by R-B55's hunk, so much the better. `open:` finds the note's id in the table by its title. Nothing here writes a word of a note, and nothing runs before "root: shell". No new act sets a launch argument that is also a stored switch: such an argument stands over the stored answer, and a Reset would then seem to leave Record on.
+8. **The two scripts,** in the evidence folder: `b2b.zsh`, the hosted turn, from `b2a.zsh`; `b2b-launch.zsh`, from `b1c.zsh`'s launch and `names.zsh`, one step to a command, each step ending in a line that the next one needs.
+
+**The drafts of the words** (sentence case; they go to the sitting's owner with the pictures, who has the last word on each):
+
+| Where | Words |
+|---|---|
+| Settings ▸ Diagnostics | "Measuring…" |
+| group "Sitting" | "Make the notes" · "Start recording" |
+| under "Start recording", before it is pressed | "This turns on the record and the three probes, and opens the book of notes." |
+| the line of progress | "The notes are not made yet." · "Clearing up after an earlier try." · "Getting the library ready." · "Making the notes, 14 of 29." · "Making the long note, 850 of 1,703 paragraphs." · "Ready. 29 notes." · "Resetting." |
+| a table that cannot be read | "The list of the notes could not be read. A book named Measuring may still be on the shelf: delete it by hand, then make the notes again." |
+| group "Switches" | "Record" · "Probe 1: a small change to the page" · "Probe 2: the keyboard comes back after Takes" · "Probe 3: a busy library" · under them "A probe acts only in a note made for it." |
+| group "Record" | "Export the record", its size beside it · "There is no record yet." · "Requests refused: 0" · "Reset" |
+| the mark | "Measuring build" · "Recording" · "Not listening" |
+
+#### For each writer
+
+- Section 8's rules and D-55's terms bind; this brief governs over the agent's own definition. No build, no test, no simulator, no walk, no `git pull --rebase`.
+- **Read, and nothing else of this record:** 7–13 · 15–28 · 137–153 · 275–289 · this entry's rulings, your own pieces and the drafts. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. The code named for you, and what it calls.
+  - **W1:** `MeasuringSentences.swift`, `MeasuringTable.swift`, `MeasuringRecord.swift`, `MeasuringRecordFile.swift`, `MeasuringSitting.swift`, `MeasuringMark.swift`; of the tests `MeasuringTableTests`, `MeasuringTestSupport` and the Reset suite in `MeasuringSittingTests`.
+  - **W2:** W1's report; `MeasuringSittings.swift`; `MobileTimingView.swift`; `MobileSettingsView.swift` 20–39, 196–285 and 478–560; `MobileShellView.swift` 465–490; `MobileSettingsListTests`, `MobilePhoneTypeSourceTests` and `MobilePhoneControlsSourceTests`; of `notes/SurfaceContracts.md` "The app".
+  - **W3:** W2's report; `MeasuringRehearsal.swift`; `MeasuringStart.swift`; `MobileShellView.swift` 395–490 and 780–830; `b2a.zsh`, `names.zsh` and the first launch in `b1c.zsh`; of this record D-15 (1770–1779), D-19's stopping number (1838), D-37's R-B10 (3068); `notes/CastleRules.md`, rules 1 to 3 and 8.
+- No file under `Shared/`, `Sources/` or `Server/` changes. Outside `Measuring/` and the tests, W2 changes `MobileSettingsView.swift` alone and W3 `MobileShellView.swift` alone, each by added lines inside the flag. D-3's check before every commit.
+- In a test's closure one `try` at least stands outside the checks.
+- **The report:** what is written, which test shows what, what no test can show, what you would do differently, your own estimate of your context. A context that is summarised: finish the step in hand, commit, push, report, begin no other.
+
+#### For the closer
+
+- **Read:** what the writers read of this record, this entry whole, the three reports; D-34 (2751–2761); D-55's terms (4665–4668). No code beforehand.
+- **Builds,** each asked of the orchestrator first: the tip until it compiles. No red product: piece 1 finishes something never built, and the old code has no value for the new test to name; the report says that it was shown on one side only.
+- **The hosted turn:** ours, whole · the furniture and the shell (session B2a's five suites) with `MobileSettingsListTests`, `MobileSettingsGearTests`, `MobileSettingsProtectionDoorTests`, `MobileTimingTests` and `MobileProtectionScreenTests` · the source scans. Counted from the files before READY. About 20 minutes.
+- **The launch turn,** about 25 minutes, nothing timed:
+
+| Step | Launch | Goes on only if |
+|---|---|---|
+| 1 | none asked for: a new library | "root: words card". Ended by `simctl terminate` two seconds after it. Nothing looks |
+| 2 | none asked for | "root: shell", "fence: up; it refused the launch's own check", "table: none". **Anything else: STOP.** The card is not looked at and not pressed |
+| 3 | `-MeasuringDo screen,make` | "making: 29 notes, ready"; the starter work's line says what it made. A picture while the notes are being made and one at Ready |
+| 4 | none asked for | "table: 29 notes, ready" and nothing else of ours |
+| 5 | `-MeasuringDo start,open:warm-up` | "recording: on"; the visit's first lines in the record file. A picture with the mark. Another app is launched over it for ten seconds and this one brought back |
+| 6 | the same process, by a launch of its own if need be: `leave`, `open:S`, `leave` | both visits closed in the file |
+| 7 | `-MeasuringDo screen,export` | the export file stands; the screen's size is the file's |
+| 8 | `-MeasuringDo reset,screen` | "reset: done"; all four switches off in the app's own defaults, the record kept as `-1`, the book in the Trash |
+
+  Read from the record file afterwards: **the header says the fence's check PASSED** and Record on; the listener is put on in a real screen; the rows at the opening, after the leaving and at the return, over an encrypted library with its live updates; the away lines; the savepoints of a first leaving. Then the word scan with D-19's stopping number, the device shut down first.
+- **READY for the launch turn carries what the stage coordinator asked for:** each launch command whole with its environment (none beyond what the script sets); the bundle identifier read from the product; what the app opens and writes by the code; and the lines that keep it from any sign-in and any server. By the code, for the closer to check against the tip: `MeasuringStart.bootstrap()` puts up `MeasuringFence` before anything of the app is made, composes `ProtectionSystem` with `UnreachableVaultLeaf()` and Apple keys held in memory alone, and hands `AppBootstrap(testStoreURL:protectionRoad:)`, whose sign-in is in memory and starts empty. It opens and writes: the dev store and its key file in the app's own Application Support, the items of the app's own keychain group, the app's own defaults, `Application Support/Measuring/seeded-notes.json`, and in `Documents` the record, the kept ones and the export.
+- **The closing report,** as session B2a's: each item built, ran on a simulator, read from the code or not checked, and "What is NOT shown" its longest part. With it the pictures' paths and the words as they read on screen, for the sitting's owner.
+- You end your turn the moment the device is shut down. After READY nothing is committed until the turn is over. A red that was not expected is traced by reading before anything is mended.
+
 ## 5. Ledger
 
 | # | Item | Status |
