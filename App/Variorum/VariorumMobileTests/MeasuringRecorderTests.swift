@@ -297,6 +297,133 @@ struct MeasuringRecorderTests {
         #expect(written.contains { $0.contains("questions 3, of them by the app itself 2") })
     }
 
+    // One question that iOS carries out in more than one pass, as the simulator's own recordings have it. In a test nothing
+    // carries a question out by itself, so each pass is made here, at the place and in the order the recording has it.
+
+    /// The gate asked as the keyboard asks it, and nothing changed yet.
+    private func asks(_ textView: UITextView, _ location: Int, _ length: Int, _ text: String) -> Bool {
+        textView.delegate?.textView?(
+            textView, shouldChangeTextIn: NSRange(location: location, length: length), replacementText: text) ?? false
+    }
+
+    private func takesOut(_ textView: UITextView, _ location: Int, _ length: Int) {
+        systemPathEdit(textView.textStorage, range: NSRange(location: location, length: length), replacement: "")
+    }
+
+    /// The visit's changes, each in its cells, after it is held that one question alone was asked and allowed, that what
+    /// changed is what the recording has, and that the lines stand in the order of their times.
+    private func passes(_ written: [String], after question: String, are parts: [String]) throws -> [[String]] {
+        for line in written where line.contains(" asked ") || line.contains(" change ") { print("passes: \(line)") }
+        let asked = try lines(written, named: "asked")
+        #expect(asked.count == 1)
+        #expect(asked.first?[0].hasSuffix("\(question) by the keyboard") == true)
+        #expect(asked.first?[3] == "yes")
+        let changes = try lines(written, named: "change")
+        try #require(changes.count == parts.count)
+        for (change, part) in zip(changes, parts) { #expect(change[0].contains("1 part: \(part) [")) }
+        let times = changes.compactMap { $0[0].split(separator: " ").first.flatMap { Double($0) } }
+        #expect(times.count == changes.count && times == times.sorted(), "\(times)")
+        return changes
+    }
+
+    /// A key over grey letters: iOS asks at the caret, takes the letters out, and then puts the key in.
+    @Test func aKeyOverMarkedTextIsAskedForThoughTheMarkedTextGoesFirst() async throws {
+        let written = try await visit(blocks: ["Alpha first paragraph tomor", "- Bravo second item"]) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 27, length: 0)
+            textView.setMarkedText("row", selectedRange: NSRange(location: 0, length: 0))
+            #expect(asks(textView, 27, 0, "x"))
+            textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+            textView.insertText("x")
+        }
+        let changes = try passes(
+            written, after: "(27,0) \"x\"",
+            are: ["(27,0) \"\" -> \"row\"", "(27,3) \"row\" -> \"\"", "(27,0) \"\" -> \"x\""])
+        #expect(try lines(written, named: "asked").first?[2] == "marked (27,3)")
+        #expect(changes[0].contains("NOT ASKED FOR"))
+        #expect(changes[1].contains("NOT ASKED FOR: the marked text taken out, question 1 still stands"))
+        #expect(changes[2].contains("asked by question 1"))
+        #expect(changes[2].last?.contains(" from the first call, ") == true, "from the question it would stand before change 2")
+    }
+
+    /// A held Backspace that asks for two words at once: iOS takes them out one by one, the last one first.
+    @Test func twoWordsAskedForAtOnceAreEachAPart() async throws {
+        let written = try await visit(blocks: ["First one cabin grove", "Second two", "Third three"]) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 33, length: 0)
+            #expect(asks(textView, 33, 11, ""))
+            takesOut(textView, 38, 6)
+            takesOut(textView, 33, 5)
+        }
+        let changes = try passes(
+            written, after: "(33,11) \"\"", are: ["(38,6) \" three\" -> \"\"", "(33,5) \"Third\" -> \"\""])
+        #expect(changes[0].contains("part of what question 1 asked"))
+        #expect(changes[1].contains("part of what question 1 asked"))
+    }
+
+    /// The same inside a paragraph: with the second word goes the space before it, which the question did not name.
+    @Test func theSpaceBeforeTheWordsAskedForIsBeyondTheQuestion() async throws {
+        let written = try await visit(
+            blocks: ["First one cabin grove", "Second two", "Third three goes on"]
+        ) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 44, length: 0)
+            #expect(asks(textView, 45, 7, ""))
+            takesOut(textView, 49, 3)
+            takesOut(textView, 44, 5)
+        }
+        let changes = try passes(
+            written, after: "(45,7) \"\"", are: ["(49,3) \" on\" -> \"\"", "(44,5) \" goes\" -> \"\""])
+        #expect(changes[0].contains("part of what question 1 asked"))
+        #expect(changes[1].contains("reaches 1 character beyond what question 1 asked"))
+    }
+
+    /// Backspace over grey letters: iOS asks about an empty stretch at the caret, takes the grey letters out, and then the
+    /// letter before the caret, which the question did not name.
+    @Test func theLetterBackspaceTakesOverMarkedTextIsBeyondTheQuestion() async throws {
+        let written = try await visit(blocks: ["Alpha first paragraph tomor", "- Bravo second item"]) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 27, length: 0)
+            textView.setMarkedText("row", selectedRange: NSRange(location: 0, length: 0))
+            #expect(asks(textView, 27, 0, ""))
+            textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+            textView.deleteBackward()
+        }
+        let changes = try passes(
+            written, after: "(27,0) \"\"",
+            are: ["(27,0) \"\" -> \"row\"", "(27,3) \"row\" -> \"\"", "(26,1) \"r\" -> \"\""])
+        #expect(changes[1].contains("NOT ASKED FOR: the marked text taken out, question 1 still stands"))
+        #expect(changes[2].contains("reaches 1 character beyond what question 1 asked"))
+    }
+
+    /// THE CONTROL of the four above: the first question of the two words, and a deletion that lies elsewhere.
+    @Test func aDeletionElsewhereIsAboutAnotherChange() async throws {
+        let written = try await visit(blocks: ["First one cabin grove", "Second two", "Third three"]) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 33, length: 0)
+            #expect(asks(textView, 33, 11, ""))
+            takesOut(textView, 5, 4)
+        }
+        let changes = try passes(written, after: "(33,11) \"\"", are: ["(5,4) \" one\" -> \"\""])
+        #expect(changes[0].contains("NOT ASKED FOR: question 1 was about another change"))
+    }
+
+    /// The closing line keeps the two starting points apart, each with the times of its own changes and no other's.
+    @Test func theClosingLineTellsTheTwoStartingPointsApart() async throws {
+        let written = try await visit(blocks: ["Alpha beta.", "Second block prose."]) { textView, _, _ in
+            textView.selectedRange = NSRange(location: 5, length: 0)
+            for key in ["x", "y", "z"] { #expect(measuringKey(textView, key)) }
+            takesOut(textView, 0, 1)
+        }
+        let told = try lines(written, named: "change").compactMap(\.last)
+        func spread(_ start: String) throws -> String {
+            let times = told.filter { $0.contains(" from \(start), ") }
+                .compactMap { $0.split(separator: " ").dropFirst().first.map(String.init) }
+                .sorted { (Double($0) ?? 0) < (Double($1) ?? 0) }
+            try #require(times.count == (start == "the question" ? 3 : 1), "\(told)")
+            return "from \(start) \(times[times.count / 2]) and \(times[times.count - 1])"
+        }
+        let fromTheQuestion = try spread("the question"), fromTheFirstCall = try spread("the first call")
+        let closing = try #require(written.first { $0.contains("milliseconds, median and largest: ") })
+        print("closing: \(closing)")
+        #expect(closing.contains("whole \(fromTheQuestion), \(fromTheFirstCall) · "), "\(told)")
+    }
+
     /// The calls about marked text are in the record where they are listened to. Where they are not, a move of the marked
     /// range is written as unknown and never left out, and a replacement keeps the names of its attributes.
     @Test func marksAreToldOrToldToBeUnknown() async throws {

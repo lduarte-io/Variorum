@@ -7990,6 +7990,12 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 
 **Stops:** before the first build, report the pins; at READY, report and wait for the turn. No build, boot or test unasked; nobody runs `Tools/stage status`.
 
+### The mends of round 1, the builder's record (opened 2026-12-26 08:15, at `e081f8823`)
+
+**LIVE STATUS.** Nothing below is compiled or run until its line says so.
+
+- 2026-12-26 08:15 — **the pins are WRITTEN, on today's code, and not compiled:** six tests in `MeasuringRecorderTests`, five that are to be red (`aKeyOverMarkedTextIsAskedForThoughTheMarkedTextGoesFirst`, `twoWordsAskedForAtOnceAreEachAPart`, `theSpaceBeforeTheWordsAskedForIsBeyondTheQuestion`, `theLetterBackspaceTakesOverMarkedTextIsBeyondTheQuestion`, `theClosingLineTellsTheTwoStartingPointsApart`) and their control (`aDeletionElsewhereIsAboutAnotherChange`). No line of the app is changed. That they are red is PENDING. Next: a word for the first build.
+
 ## 5. Ledger
 
 | # | Item | Status |
