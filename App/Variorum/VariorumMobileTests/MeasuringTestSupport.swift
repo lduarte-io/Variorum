@@ -106,6 +106,7 @@ struct MeasuringTestRecord {
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now,
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        holdTimes: MeasuringHoldTimes = MeasuringHoldTimes(),
         notices: NotificationCenter = .default, mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }
     ) throws {
         suite = "measuring-\(UUID().uuidString)"
@@ -113,7 +114,7 @@ struct MeasuringTestRecord {
         record = MeasuringRecord(
             defaults: try #require(UserDefaults(suiteName: suite)),
             file: MeasuringRecordFile(url: folder.appendingPathComponent("record.txt")), hearing: hearing,
-            clock: clock, inputLanguage: inputLanguage, sleep: sleep, notices: notices, mark: mark)
+            clock: clock, inputLanguage: inputLanguage, sleep: sleep, holdTimes: holdTimes, notices: notices, mark: mark)
         if on { record.isOn = true }
     }
 
@@ -159,11 +160,14 @@ struct MeasuringWorld {
     var tableURL: URL { own.folder.appendingPathComponent("seeded-notes.json") }
 }
 
-/// Runs `body` in a world of its own, its record bound for the task; all of it is gone afterwards.
+/// Runs `body` in a world of its own, its record bound for the task; all of it is gone afterwards. `given`: the record,
+/// where it is to be another than one that is off and as the app has it.
 @MainActor
-func withAMeasuringWorld<T>(_ body: @MainActor (MeasuringWorld) async throws -> T) async throws -> T {
+func withAMeasuringWorld<T>(
+    on given: MeasuringTestRecord? = nil, _ body: @MainActor (MeasuringWorld) async throws -> T
+) async throws -> T {
     MobileEditorStyle.adopt(Queries.ThemeSettings())
-    let own = try MeasuringTestRecord(on: false)
+    let own = try given ?? MeasuringTestRecord(on: false)
     defer { own.discard() }
     let folder = own.folder.appendingPathComponent("library", isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

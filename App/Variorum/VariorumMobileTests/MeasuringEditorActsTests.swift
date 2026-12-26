@@ -286,20 +286,22 @@ final class Opening {
 }
 
 /// Opens a made-up note, plays the script and leaves it; with `reopened`, opens it once more, types one letter and leaves.
-/// With `own`, all of it is on that record, and the note is in its table if `seeded`, with `cue` as what it waits for.
+/// With `own`, all of it is on that record, and the note is in its table if `seeded`, with `cue` as what it waits for and
+/// `probe` as the one it was made for.
 @MainActor
 func played(
-    _ own: MeasuringTestRecord? = nil, seeded: Bool = true, reopened: Bool = false, cue: MeasuringCue? = nil
+    _ own: MeasuringTestRecord? = nil, seeded: Bool = true, reopened: Bool = false, cue: MeasuringCue? = nil,
+    probe: MeasuringProbe? = nil
 ) async throws -> EditorReading {
-    guard let own else { return try await playedOnce(nil, seeded: seeded, reopened: reopened, cue: cue) }
+    guard let own else { return try await playedOnce(nil, seeded: seeded, reopened: reopened, cue: cue, probe: probe) }
     return try await MeasuringRecord.$inATest.withValue(own.record) {
-        try await playedOnce(own, seeded: seeded, reopened: reopened, cue: cue)
+        try await playedOnce(own, seeded: seeded, reopened: reopened, cue: cue, probe: probe)
     }
 }
 
 @MainActor
 private func playedOnce(
-    _ own: MeasuringTestRecord?, seeded: Bool, reopened: Bool, cue: MeasuringCue?
+    _ own: MeasuringTestRecord?, seeded: Bool, reopened: Bool, cue: MeasuringCue?, probe: MeasuringProbe?
 ) async throws -> EditorReading {
     try await MobileEditTrace.$testRecorder.withValue(MobileEditTrace.Recorder(armed: true)) {
         try await withEditorWorld { session, db in
@@ -308,6 +310,7 @@ private func playedOnce(
             let postID = try await makePost(session, blocks: ["Alpha beta.", "Second block prose."])
             var note = MeasuringSeededNote.forATest
             note.cue = cue
+            note.probe = probe?.rawValue
             if seeded { own?.record.seeds.add(note, postID: postID) }
 
             let opening = try await Opening(session, postID: postID)
