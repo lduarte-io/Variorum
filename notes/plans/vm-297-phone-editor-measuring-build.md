@@ -6337,6 +6337,8 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 
 **No test of today's is expected to turn red** by either piece.
 
+**Counted from the files:** the `Measuring…Tests` files held 152 tests in 25 suites and hold 171 in 29: piece 4 eleven in three new suites, piece 5 eight in one. Without the control, cost and listening files, 143 in 21 becomes 162 in 25.
+
 ## 5. Ledger
 
 | # | Item | Status |
