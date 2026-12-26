@@ -7097,6 +7097,73 @@ As before the driver tells facts and times and judges nothing.
 - `settle` and `ours` took longer than three minutes; each was waited for by its last line, with nothing started beside it.
 - In the app's Documents folder on the device this turn made four files (`measuring-visit-1798280697`, `measuring-library-visit-1798280761`, `measuring-notes-1798280803`, `measuring-reset-1798280810`) and wrote on in `measuring-rigs.txt`. The record files stood before it and were not written to, by their file times: `measuring-record.txt` last at 02:15:34, `measuring-record-1.txt` on 2026-12-25 at 23:42:49.
 
+### Session B3, the fourth closer's record
+
+**Not done, first:** put-away's second half, the app's ending from outside and the note's reopening in another launch: the run is red and was not repeated · row 1h did not reach its case, and its spare was not done; no spare, no `again`, no `acts` · no step asked for the app's sockets: the evidence is the fence's line in every run and "requests refused 0" in every record · 12 of the 28 pictures were not opened. Nothing was mended or repeated. The readings and the causes are the orchestrator's entry. Written 2026-12-26 04:02.
+
+**The build,** `w12-2-typed`, `TK2SpikeUITests`, from `bb9656645`, first try: 2026-12-26 03:34:14 to 03:34:23, "** TEST BUILD SUCCEEDED **", "exit 0, 9 seconds, free 46 GB"; no SwiftCompile and no Ld line. App library `ade2ac8f…`, driver `9904ee9f…`.
+
+**The turn,** `b3-typed-2`, 2026-12-26, each step once, one boot; every launch opened library `f3676198`; words 0 in each run and over the whole turn. Launched on a simulator and typed on its software keyboard; not walked.
+
+| Step | From | To | Result |
+|---|---|---|---|
+| `up` · `settle` | 03:35:45 · 03:35:56 | 03:35:53 · 03:40:51 | up; load 3.28 |
+| `install` · `keep` · `look` | 03:40:54 · 03:41:01 · 03:41:04 | 03:40:59 · 03:41:02 · 03:41:08 | the hosted turn's library; 12 files kept; the shell up after 2.6 s |
+| `finger` | 03:41:15 | 03:42:14 | done; the three log lines in their order |
+| `put-away` | 03:42:54 | 03:43:41 | RED: "Home did not put the app away"; passed over at the orchestrator's word, 03:44:51 |
+| `swipe` · `back-at-once` | 03:44:52 · 03:46:11 | 03:46:07 · 03:47:22 | done, both reached by R-B132 |
+| `1e-1` · `1e-2` · `1e-3` | 03:47:23 · 03:48:24 · 03:49:25 | 03:48:22 · 03:49:23 · 03:50:24 | done |
+| `1d` · `S` · `1c-2` | 03:50:25 · 03:51:20 · 03:52:47 | 03:51:19 · 03:52:45 · 03:53:50 | done |
+| `1c-4` · `1c-5` | 03:53:51 · 03:54:59 | 03:54:57 · 03:56:01 | done, both count |
+| `1h` | 03:56:03 | 03:57:26 | done; the pass does not count, the mark asks for the spare |
+| `name` | 03:58:56 | 03:59:52 | done |
+| `down` · `scan` | 03:59:54 · 04:00:00 | 03:59:57 · 04:00:16 | Shutdown; 0; the longest run 6 in the turn, 7 in the control; 882,418 entries, 59 files |
+
+**The three ways out,** the same six keys, Record on, no probe armed; ms from the note's opening:
+
+| | put away, "1a++" | the swipe, "1a · 1" | Back at once, "1a · 2" |
+|---|---|---|---|
+| the grey `row` comes | 16108.3 | 15914.9 | 17313.9 |
+| the press, by the driver's clock | Home, 19380 (03:43:29.751) | 20594 (03:45:38.806), a swipe of 1.35 s | 17408 (03:46:54.603), 0.46 s after the last key's tap began |
+| marked text at the press | (82,3) | (82,3) | (83,3) |
+| the keyboard asks for `Tomorrow` in place of `Tomor`; the editor's answer | no such line after the press | 20940.2 and 20941.7; yes | 17679.1 and 17680.5; yes |
+| the grey letters go | 20374.3 | 20940.5 | 17679.5 |
+| the leaving | "the app is about to leave the screen" 19667.6, "THE APP IS PUT AWAY" 20328.6 | 22699.9, page as left ends in `Tomorrow` | 18971.6, the same |
+| landed and made | 20707.5, `Tomor` | 22735.2, `Tomorrow` | 19041.0, `Tomorrow` |
+| the page at the reopening · five seconds later | not reopened | `Tomorrow` · the same | `Tomorrow` · the same |
+
+In "1a++" the clock also fired after Home, at 20243, and was put back. The driver's line there: "five seconds after Home the app is IN FRONT". No line of the record says that the app came back.
+
+**The rows,** ms from the opening:
+- **1e · 1:** the change at 11783, the caret at 11 and put back to 41; the keyboard up; then `abcdefghij` after "item".
+- **1e · 2:** the change at 11698, the caret at 16 and put back to 46; the keyboard up; the letters in the same place.
+- **1e · 3:** the change at 11704, the caret at 45 and none set; the keyboard up; "itemnow abcdefghij".
+- **1d:** Done at 12532, the page without the keyboard; 12548 "the page took it"; 14580 "the keyboard is up"; `word` came after "first".
+- **S:** `tomorrow` after the second space; the takes button at 25960: no block, no sheet, "Tap into a block first — takes live on blocks."; `Dog` made at 26912.
+- **1c · 2:** "Now" at 15591, `Dog` made at 15622, the takes button at 15928: the sheet opened.
+- **1c · 4:** the hold 15014 to 19041; the takes button at 15900: no block, no sheet, the line as in S; `Dog` made at 19075; "Again" at 19043; the takes button at 19384: the sheet opened, the line still standing.
+- **1c · 5:** the hold 15058 to 23066; the takes button at 15963: no block, no sheet; Back 1.13 s after it; opened again 4078 ms after the hold was asked for. The page 2.85 s after that Back: its three lines and no `Dog`. Five seconds after the reopening: `Dog` below them. Made at 23116.
+- **1h:** the handle was seen at each draw and let go at y 331, at x 48, 58, 67 and 75; the selection then read (0,14), (0,15), (0,16) and (0,17). The second paragraph is 10 to 17, the third begins at 19. No "Now" in the four seconds after any draw. The first key, `N`, was asked over (0,17); at the end the page read "New text\no\nGamma three pepper grove".
+
+**The verdicts of visit 1, whole:**
+- *1c · 4:* "a held writer, not sync · behind the hold: yes · the visit's first making was asked for 516.98 milliseconds after the writer was entered and 3509.26 before it was let go · it began 0.16 milliseconds after the release"
+- *1c · 5:* "a held writer, not sync · behind the hold: yes · the visit's first making was asked for 529.01 milliseconds after the writer was entered and 7479.61 before it was let go · it began 2.32 milliseconds after the release"
+- *1h:* "a held writer, not sync · behind the hold: no · the visit's first edit across blocks was asked for, and no hold had been · this pass does not count: no writer was held as it was asked for"
+
+**The finger's run:** the share sheet stood 0.99 s after its row was pressed: "2 Documents", Reminders, More, Copy, Add Tags, Save to Files; nothing chosen; closed by its own Close, the Measuring screen back 0.99 s later. "Server requests blocked: 0" before the export and at the end. The screen told of Reset's end 3.31 s and of the 29 notes 5.57 s after their presses.
+**The name** is "Measuring" on the switcher's card with the app's own icon, on its row in Settings ▸ Apps and on that page, which has Siri, Search and Cellular Data (off) under "Allow Measuring to Access".
+
+**The pictures opened after the scan's 0, only what is cut, covered or tight:** the mark sits on the upper edge of the book's Details and Read button · "Change" stands close to the screen's right edge · in 1h iOS's menu covers the third line but for its first letters, and its words show through twice · the switcher's card runs past the right edge, and no mark is on the part that shows.
+
+**What the next typed turn has to know:**
+- A runner reads the mark: the finger's run, the nine rows and the name's told its words. No run went by the clock.
+- `put-away`'s driver stops where `app.state` says "in front" five seconds after Home; `1h`'s lets the handle go at y 331, the third line standing at 306 to 322. As they are, neither gets further.
+- Not typed into since the notes were made anew: "1a · 3" to "1a · 5", "1c · 3" and the three spares, which are what `again` and `spare` take. The twelve notes of the runs above were typed into.
+- On the device: `ade2ac8f…`, the 29 notes, Record and the three probes' switches on; the record so far is `measuring-record.txt`, the turns' before it `measuring-record-2.txt`.
+- `finger` took one minute and not sixteen, a row about one. The whole turn took 25 minutes, 5 of them the settling.
+- Each run's folder has `read.txt`, `driver.txt` and `record-of-this-run.txt`; the steps' outputs are in `steps-told/`.
+- 16 pictures cost the reader about 65,000 of context.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7303,3 +7370,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 03:16 — D-96: the eleventh writer's scripts are read whole and accepted (tried without a device); session B3's writers are done. Next: the third closer, one build and the second hosted turn (R-B142).
 - 2026-12-26 03:32 — D-97: session B3's second hosted turn is green (210, 3 and 63 tests passed); the two mends of the button are shown. Next: the fourth closer, one build and the second typed turn.
 - 2026-12-26 03:32 — session B3, the third closer: one build of the hosted scheme and the second hosted turn are DONE and green (210, 3 and 63 tests passed, none failed), the device shut down; not launched as an app. Its record stands above the ledger. Next: the fourth closer, the typed build and the second typed turn.
+- 2026-12-26 04:02 — session B3, the fourth closer: one build of the typed scheme and the second typed turn are DONE, 14 runs, 13 done and one red (`put-away`, the driver's stop after Home); `1h` did not reach its case, no spare was done; words 0 over the turn, the device shut down. Its record stands above the ledger. Next: the orchestrator's reading of the turn.
