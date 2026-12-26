@@ -7221,6 +7221,45 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 
 **The turn:** `up`, `settle`, `install`, `keep`, `look`, `finger`, `put-away`, `1h`, `down`, `scan`, each once. A red or a run that did not reach its case is told and not repeated but at the orchestrator's word: `spare 1h` or `again put-away`, once each. After the scan's 0 these pictures and no others: put-away's, all; `1h`'s, all.
 
+### Session B3, the third typed turn, the twelfth writer's record
+
+**Not done, first:** no `spare`, `again`, `past` or `acts`; nothing was repeated · `finger`'s four pictures were not opened · nobody walked it: launched on a simulator and typed on its software keyboard. The readings and the endings are the next entry's; none is named here. Written 2026-12-26 04:23.
+
+**The turn,** `b3-typed-3` in the evidence folder, 2026-12-26, each step once with status 0, one boot. Every launch opened library `f3676198` with "fence: up"; "requests refused 0" on every line that has it, and `finger`'s "Server requests blocked: 0"; no STOP of the build's own. App library `ade2ac8f…`, driver `ee9bfdfe…`, script `b747192e…`; `b3-typed-2.zsh` still `bb4a91c7…`.
+
+| Step | From | To | Its last line |
+|---|---|---|---|
+| `up` · `settle` | 04:11:52 · 04:12:04 | 04:12:01 · 04:16:58 | DONE, the device is up · DONE, load 1.84 |
+| `install` · `keep` · `look` | | 04:17:11 · 04:17:13 · 04:17:20 | DONE, the hosted turn's library · DONE, 14 files · DONE, `f3676198` |
+| `finger` | 04:17:28 | 04:18:27 | DONE · mark read yes · the app's three lines in their order: yes · words 0 |
+| `put-away` | 04:18:29 | 04:19:37 | DONE · Home · reached by R-B132: yes · launches in the record 2 · words 0 |
+| `1h` | 04:19:40 | 04:20:40 | DONE · mark read yes · visit 1 armed: probe 3 · spare asked for: on the screen no, by the verdict no · words 0 |
+| `down` · `scan` | | 04:21:41 · 04:21:50 | Shutdown · passed, words 0 over the whole turn |
+
+- **`look`:** "connections: none, process 19299, 2026-12-26 04:17:19".
+- **`scan`:** "0" · "six or more: while a card was up 2, elsewhere in the turn 62, in the control 121" · "twelve or more: while a card was up 0, elsewhere in the turn 0, in the control 0" · "longest run: in the turn 6, in the control 6" · "entries read 421697, unreadable 0, launch files 15".
+
+**`put-away`, "1a++",** ms from the note's opening:
+- Home at 19318 (04:19:04.476), as the page ended in `Tomorrow`, marked (82,3) since 16011. 19604 "the app is about to leave the screen" · 20256 "THE CLOCK FIRED", "put back: marked text stands" · 20275 "THE APP IS PUT AWAY" · 20320 the grey letters go, (82,3) to none, "NOT ASKED FOR", the tail 5 · 20598 "what was typed is about to be landed", the making sent, "Tomor" · 20672 landed, "the library has made 27B6CD with its take 288988, "Tomor"".
+- The driver: "five seconds after Home the runner has the app as IN FRONT". The ending was asked for at 04:19:09.487, 5.01 s after Home; 1.09 s later "not running". Launched again at 04:19:10.580.
+- The second launch: Record and the three probes on; `rows` as the note opened: 4 blocks, "Alpha first paragraph" · "- Bravo second item" · "Charlie last paragraph tulip grove" · 27B6CD "Tomor", each commits 1, quiet 1.
+- The page, read 13.83 s after Home: below the note's own words `Tomor`, letters nobody typed: none. Five seconds after the reopening: the same.
+
+**`1h`,** ms from the opening:
+- One draw, from 62,252 to 48,371, 57 under the third line's middle, let go before 04:20:10.774. Selection (0,22) at 13902. The writer held from 15021 to 19022. "Now" at 15334, seen by the runner 1.06 s after the handle was let go. The first key at 15756, inside the hold.
+- The verdict: "a held writer, not sync · behind the hold: yes · the visit's first edit across blocks was asked for 736.40 milliseconds after the writer was entered and 3265.42 before it was let go · the first write after the release began 1.60 milliseconds after it, and the trace does not say whose it is".
+- Three keys were answered NO over (0,22): `N` at 15756, "an edit across blocks goes to the library", the act begun at 15760 · `E` at 16932 and `W` at 18099, each with the refusal "Another structural change is still landing.". The act landed at 19143, with "N" and "ma three violet grove" in the library. The space and `t`, `e`, `x`, `t`, from 19317 on, were answered yes.
+- The script typed `New text`. The page at the first Back, at the reopening and at the last Back: `N text\nma three violet grove`; the library has the same.
+
+**The seven pictures,** opened after the scan's 0:
+- *`while-drawing-1`,* asked for 04:20:08.368, there 08.818: iOS's menu whole, over "Beta two"; the third line readable, the menu's edge at the tops of its letters; "Alpha" selected; no loupe.
+- *`while-drawing-2`,* 08.820, there 09.250: the menu tiny and very faint over the top of "Beta two"; the third line in plain sight; "Alpha" selected; a loupe above the first line, over no words of the page.
+- *`while-drawing-3`,* 09.253, there 09.696, 1.08 s before the driver's "let go before": no menu, no loupe; the third line in plain sight; the first line and "Beta" selected, the knob over the "t" of "two".
+- *`1-the-selection`:* "Now"; two lines and "Gam" selected; the menu stands below the third line and covers no words.
+- *`1-before-home`:* `Tomor`, the caret, a grey "row"; the keyboard is up. *`2-opened-again`:* the three paragraphs and `Tomor`, no caret, no keyboard. *`3-five-seconds-later`:* no difference to the eye.
+
+**Beside them,** in the Mac's crash folder, by name and time alone, not opened: two new reports of `AppIntentsLiveEntityService`, 04:17:11 and 04:17:21, a system service's and not the app's; two of the same name are there from the second typed turn, 03:40:59 and 03:41:10. None of this app's.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7431,3 +7470,4 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 - 2026-12-26 04:03 — D-98: the second typed turn is read: twelve runs reached their case, put-away red and 1h not reached, both by the driver's own fault. Next: the twelfth writer mends the driver, then a short third typed turn (R-B149).
 - 2026-12-26 04:10 — session B3, the twelfth writer: both mends of the typed driver are written and built (R-B144, R-B145), and `b3-typed-3.zsh` is written and tried without a device; none of it has run. Its record stands above the ledger. Next: the third typed turn.
 - 2026-12-26 04:11 — D-99: the twelfth writer's two mends and its script are read whole and accepted. Next: the short third typed turn, `finger`, `put-away`, `1h` (R-B150).
+- 2026-12-26 04:23 — session B3, the third typed turn is DONE, by the twelfth writer: `finger`, `put-away` and `1h`, each once and done, words 0 over the turn, the device shut down. Its record stands above the ledger. Next: the reading of the turn.
