@@ -6770,6 +6770,39 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 
 **Its size at the writing of this:** about 235,000 of context, not summarised.
 
+### D-92 — the study's answer on the case; three more typed cases; the last writer cut in three, and the eighth's brief (the orchestrator, 2026-12-26 02:21, at `9600ff48a`)
+
+**The sitting's owner read both runs itself (2026-12-26, about 02:18).** Ending (c) counts as the ordinary behaviour of iOS, which takes its own correction as the page lets go of it, in any app; it is not a fault, unless her phone shows otherwise. **And one thing the two runs show that D-91 does not claim:** the first half of VM-310 is seen with a real software keyboard. The grey letters stood for about five seconds, the clock fired twice and was put back twice, and in all that time the new paragraph was in no block and in no save. Only the way out saved it.
+
+- **R-B133 — THE CUT: three small writers in place of the eighth,** one after the other; the turns and their order stay. The seventh stood at 321,277 with two tests and three scripts. *Eighth:* the two mends, and the three cases of R-B135. *Ninth:* the rows, 11 (b) to (d). *Tenth:* 11 (e) and (f), the script of the next hosted turn, and the second typed turn's, with "reached" read as R-B132 has it. The briefs of the ninth and the tenth are written as each one before closes.
+- **R-B134 — one hosted turn more, on the app library the typed turn will use:** after the last change of the app's code and before the second typed turn is asked for. It runs the whole of `ours`, `listening` and `scans`. The other runs are left out by reading: R-B129's lines stand in files under `Measuring/` alone, and no other file of the app has changed since they ran. The two runs of the case are not typed again on the new library: nothing on their road changes.
+- **R-B135 — three more cases, the same typing as D-86's, Record ON, one run each, in this order;** if only the first fits into the turn, that is enough:
+  1. **Put away and ended, in "1a++":** with the grey letters standing, Home; five seconds; the app ended from outside; launched again; the note opened. Is the paragraph there? It is the way an ordinary person could lose one: iOS ends apps in the background without asking.
+  2. **Left by the swipe from the left edge** in place of the Back button, in "1a · 1", opened again at once.
+  3. **Back as soon after the last key as the driver can,** in "1a · 2", opened again at once. The grey letters came 0.13 seconds after that key.
+
+  They are read by D-79's four endings, and reached by R-B132: the marked range stands in the record as Home is pressed, the swipe begins or Back is pressed, and no making stands before it.
+
+#### The eighth writer's pieces
+
+1. **R-B128, first of all, a commit of its own, in `MeasuringButtonTests.eachChange` alone.** The "app" lines are read before the press; they have to be the one line of the first render ("write 1"); after the press they have to be the very same lines.
+2. **R-B129, a commit of its own.** In `changePressed()`, for the two changes above the caret:
+   - *Where the caret goes* is a pure rule beside `find`: each end of what she had selected, at or after the end of the changed word, moves by the change's own length; at or before its start it stays; inside the word it goes to the end of the new one. So (41,0) becomes (41,0) for `First` and (46,0) for `very first`.
+   - *When:* once, in the same turn as the replace and right after it, and only where UIKit left it elsewhere, by the same plain assignment that the second probe uses. For the change at the caret, nothing is set.
+   - *The record:* the line after the change has UIKit's place; the caret is set after that line; then a line with the place it was put back to, as the text view then answers it. So every selection callback in between stands between the two. At the caret, the first line alone, and it says that no caret is set.
+   - *Tests:* `eachChange` holds the three places (41, 46 and 45), one caret line or two, and the next key at that place; it still prints UIKit's own. One test of the rule: each end before, inside and after. `theRowIsTheSameWithTheButtonAndWithoutIt` counts two probe lines today and will count three. **Red on the old code is shown already:** the hosted turn printed (11,0) and (16,0) there. No red product is built.
+3. **The three cases,** in `MeasuringTypedUITests.swift`, from `theCase` and `typeTheTail`, whose steps for the two old cases stay as they are: `testPutAwayAndEnded`, `testLeftByTheSwipe`, `testBackAtOnce`. As before, the driver tells facts and times and judges nothing.
+   - *Put away:* typed as the case, the page read as the last thing before Home, with the time of the press; five seconds, and what state the app is then in; ended by the test's own `terminate()`, with its time; launched again with the same arguments, the app's word waited for; the note opened by its title, the page read, and again five seconds later; left.
+   - *The swipe:* from the screen's left edge across the page. The page is read just before it. If the note does not go, the driver says so and stops there.
+   - *Back at once:* the button's place is read with the keys' places, before the first key, and tapped with nothing read in between and no pause after the last key. The page cannot be read before that press, so the record alone says whether the case was reached.
+   - A second launch in one run writes a second header into the same record file: say in the report what a script has to cut by.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 6234 · 6240–6253 (their file list is replaced by the one below) · 6303–6310 · 6577 · 6586–6619 · 6685–6703 · 6750–6758 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/TEXTKIT2_NOTES.md` whole, since the second piece sets a caret in the editor. Code: `MeasuringButton.swift` and `MeasuringButtonTests.swift` whole; `MeasuringRecorder.swift` 895–990; `MeasuringAway.swift`; `MeasuringTypedUITests.swift` whole.
+
+**It may change:** `MeasuringButton.swift`, `MeasuringRecorder.swift`, `MeasuringButtonTests.swift`, `MeasuringTypedUITests.swift`, and this record. No other file; if a piece wants one, stop and say so.
+
+**It compiles its own work last** (R-B112), both schemes, by `b3-build.zsh w9-1`, then `b3-build.zsh w9-2-typed TK2SpikeUITests`: up to three tries each, one at a time, compile only. It runs no test, boots nothing, and takes no claim.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6954,3 +6987,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 - 2026-12-26 01:59 — session B3's hosted turn is read: NOT GREEN by one test of 677 run, the test's own fault, its mend ruled (D-89, R-B128); the red product showed the one red asked for. The typed build comes next.
 - 2026-12-26 02:03 — the typed build stands and is read; the caret after "Change" is ruled (R-B129); a fresh closer runs the first typed turn (D-90).
 - 2026-12-26 02:17 — the first typed turn is run and read (D-91): the VM-310 case, reached twice, ends as (c): nothing lost, iOS's own `Tomorrow` stored though nobody took it. The control owed since D-40 is met. Next: the eighth writer.
+- 2026-12-26 02:21 — D-92: the study counts the case's ending as iOS's ordinary behaviour; three more typed cases ruled in; the last writer cut in three; the eighth writer's brief is written and it starts.
