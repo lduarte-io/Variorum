@@ -6583,6 +6583,40 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 2. **`b3.zsh`,** the hosted turn, from `b2b.zsh`: the red product first (R-B115: the one test `greyLettersInsideTheHoldAreNoKey`, red on the old code), then every Measuring suite, then the editor, takes, fence and shell suites that cover the changed files, then the source scans; every count from the files. The one print the orchestrator waits for, "button: …" three times (R-B118), is shown by the script.
 3. **`b3-typed.zsh`,** the first typed turn, one step to a command in R-B123's order, from `b1c.zsh`'s runs and `b2b-names.zsh`'s holder, stops and halts. It copies the record file and the driver's lines after each run. A step that is red halts the turn and is read, not repeated; a run that did not reach its case is run once more under a name of its own if the orchestrator says so. Line 283 of `b2b-launch.zsh` is corrected (R-B89).
 
+### Session B3, the seventh writer's record
+
+**Not done, first:** no test has run, no simulator was started, neither script has been run on a device. Written and built, from `382011d90` (2026-12-26 01:34).
+
+**Written:** `testTheCaseReopenedAtOnce` ("1a++") and `testTheCaseAfterFiveSeconds` ("1b") in `MeasuringTypedUITests.swift`; in `MeasuringRehearsal.swift` the app's word for them; one test of it, `whichLaunchIsForTheSittingsNotes`. In the evidence folder, which git does not hold: `b3.zsh`, `b3-count.py`, `b3-typed.zsh`; line 283 of `b2b-launch.zsh` corrected (R-B89: the table's file is copied, and has to say "nothing" and name no title).
+
+**The case, step by step.** The launch: Record on, the edit trace armed, `-MeasuringLibraryStands` last; the app's word is waited for, 90 seconds at the most. · Library, 1.5 s; the row by its whole title, scrolled to. · The page held against the list's three paragraphs. · A tap under the text, at the right; the keyboard; 6 s; the page and the keys' places read once. · Return, t, o, m, o, r: 0.7 s of pause after each, nothing read. A tap itself took 0.41 s in session B1c's log, so about 1.1 s from one to the next, against the editor's 2.00. · 3 s after the last; the page read, a picture; the page read once more as the last thing before Back. · *At once:* the row tapped as soon as it can be, the page read, again 5 s after that tap. *Five seconds:* that long from Back, then the row, the page read. · Back; 6 s for the rows and the record's file; the app ended.
+
+**How a run is read.**
+- *Reached:* the driver's "three seconds after the last key" and "the first Back" lines show letters nobody typed; its "longest time between two taps" is under 2.00 s; and the record's first visit has no line "making" or "made" before "leaving", with marked text standing there. `b3-typed.zsh` says the record's two facts after each case, "REACHED ITS CASE" or "DID NOT REACH ITS CASE". The driver judges nothing.
+- *Which ending,* read by a person from the driver's lines after the reopening and the record's rows ("as the note opened", "after visit 2 was left"): **(a)** "\nTomor" below the note's own words and a fourth block that reads so · **(b)** "nothing stands below the note's own words" at every reading, three blocks · **(c)** letters nobody typed in the reopened page, or "Tomorrow" in a block · **(d)** nothing at the reopening, there five seconds later or in the rows after the last leaving. Return may put iOS in capitals: "Tomor" is the five letters.
+- *What could keep a run from its case:* no grey letters offered; two taps more than 2 s apart on a busy machine; iOS's own card over the page taking the tap that sets the caret; the caret not at the very end (the driver then says that the page does not begin with the note's words, or that what stands below does not begin with the six keys).
+
+**`b3.zsh`, one step to a command** (`zsh -f b3.zsh <step>`): `products` counts again, reads both products, starts nothing · `up` · `settle` · `red`, the one test on the old line · `pin`, the same test on the tip · `ours`, then the three "button:" lines (R-B118) · `listening` · `editor` · `takes` · `shell` · `beside` · `scans` · `down`. The red product: the tip with `keyboardAsked = one.at` put back above `writeMap(... "after change ...")` in the recorder's report (what `f842f9147` took out there, under its old name `lastKeyLanded`), built with the hosted scheme and copied whole to `b3-red/`; then the tip's, built after it. The two are told apart by hash.
+
+**`b3-typed.zsh`** (`zsh -f b3-typed.zsh <step>`): `commands` prints every launch · `products` · `up` · `settle` · `install`, over the app that stands · `control-off` · `make`, `make-wait` · `case-at-once` · `case-five` · `control-on` · `compare` · `down` · `scan`, then the pictures. At the orchestrator's word: `look`, one launch with no runner before the first control; `again at-once` and `again five`, before `control-on`, in "1a · 1" and "1a · 2".
+
+**The order of the builds:** a build of `TK2SpikeUITests` takes the hosted tests out of the app. So: the red product, the tip's hosted one, the hosted turn; then `TK2SpikeUITests`, and the typed turn. What stands now is `TK2SpikeUITests`'. Both scripts' `products` stop where the wrong one stands.
+
+**Counted from the files** (`python3 -I b3-count.py <suite>...`, a test of several cases as one): ours 209 tests in 35 suites · listening 3 in 1 · editor 189 in 29 · takes 30 in 2 · shell 112 in 13 · beside 69 in 10 · scans 63 in 16. Left out: the three timed suites (`MeasuringCostTests`, `MeasuringControlTests`, `MeasuringOneRecordedPlayTests`). "Beside" has not run on this branch before; the others' lists have.
+
+**The builds:** `w7-1`, 01:33:19 to 01:33:43, "** TEST BUILD SUCCEEDED **", exit 0, 24 seconds, free 48 GB; `w7-2-typed`, 01:33:46 to 01:33:55, "** TEST BUILD SUCCEEDED **", exit 0, 9 seconds, free 48 GB. First try each, no warning in our files. Tried without a device, the simulator's tool replaced by a stand-in: `zsh -n`, `commands`, `products`, steps out of their order, and the reading of "reached" on session B1c's record as it is and cut at a standing completion.
+
+**What no run here shows:** her phone's keyboard; the case with Record off; which letters are grey, from the page's value alone (the record's marked lines say it).
+
+**Decided by this writer:**
+1. The controls keep their steps and waits; they gain one picture and one line inside the six seconds before the first key (R-B123). The comparison leaves that line out.
+2. No launch without a runner stands before the first control, by R-B123's order. Session B1c had one; `look` is there for it.
+3. The app's word is the one `-MeasuringTyped` has, given only where nothing else is asked for beside `-MeasuringLibraryStands` and the table names notes that stand.
+4. A Return key that the snapshot does not name is pressed right of the space key, and the line says so.
+5. A page that reads otherwise than expected after typing is told and is no red; red is a step that could not be made.
+6. A difference between two controls is a finding and no halt.
+7. The scan reads the test runner's logs and the driver's lines too.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6761,3 +6795,4 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 - 2026-12-26 01:22 — session B3, the sixth writer: piece 10, the words card's way out in one hosted test, is BUILT with the app's tests at the first try, from `a73c68054`; nothing mended. Not run. Next: the reading of this diff.
 - 2026-12-26 01:23 — the sixth writer's test of the words card's way out is read whole and accepted as written; the last writer is cut in two, with the hosted turn and the first typed turn between them (D-86). The seventh writer starts.
 - 2026-12-26 01:30 — session B3, the seventh writer: the case (VM-310), two typed tests, and the app's word for them, are WRITTEN: not built, not run. Next: the scripts of the hosted turn and of the first typed turn, then the two compiles.
+- 2026-12-26 01:34 — session B3, the seventh writer: the case (VM-310) and the app's word for it are BUILT at the first try in both schemes, from `382011d90`; `b3.zsh` and `b3-typed.zsh` are written and tried without a device. Nothing has run. Next: the reading of this diff, then the closer's builds and the hosted turn.
