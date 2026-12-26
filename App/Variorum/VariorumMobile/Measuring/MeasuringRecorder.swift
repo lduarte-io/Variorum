@@ -835,6 +835,15 @@ final class MeasuringRecorder {
         record.file.flush(waiting: false)
     }
 
+    /// The editor's one road for landing what is typed: a leaving, the app put away and a flush all take it. Before it
+    /// looks at the open tail.
+    func finishing(holdsSomethingToMake: Bool) {
+        counted {
+            append(.finishing(MeasuringFinishing(
+                marked: readMark(), tail: model?.tailText.utf16.count ?? 0, holdsSomethingToMake: holdsSomethingToMake)))
+        }
+    }
+
     /// The leaving's work is done. True when the visit is over; a page shown again meanwhile goes on being recorded.
     func left() -> Bool {
         guard arrivalOfTheLeaving == model?.arrivalCount else { return false }
@@ -856,6 +865,7 @@ final class MeasuringRecorder {
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)
             if listeningClass != nil { MeasuringListening.stopListening(on: storage) }
         }
+        if let model { summary.leftover = model.tailText.isEmpty ? .none : .stands(MeasuringText(model.tailText)) }
         summary.why = why
         summary.ended = record.calendar()
         summary.writesOutside = listeningClass != nil && record.hearing.attributeWrites ? ear.writesOutside.count : nil

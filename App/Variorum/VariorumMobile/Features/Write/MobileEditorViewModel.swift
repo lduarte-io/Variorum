@@ -832,6 +832,9 @@ final class MobileEditorViewModel {
     /// Teardown backstop: pending tail text mints (the idle plan — typed
     /// gaps survive per the k−1 rule), then everything pending lands.
     func finish() async {
+        #if MEASURING_BUILD
+        measuring?.finishing(holdsSomethingToMake: mintableTail)
+        #endif
         crystallizer.cancelIdleClock()
         if mintableTail {
             idleMintTail()

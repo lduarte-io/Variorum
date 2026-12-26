@@ -54,6 +54,7 @@ nonisolated enum MeasuringEvent: Sendable {
     /// A reading of the rows that fell due while the app was away.
     case rowsWait(visit: Int, MeasuringRowsMoment)
     case leaving(page: MeasuringText)
+    case finishing(MeasuringFinishing)
     case visitEnded(MeasuringVisitEnded)
 }
 
@@ -165,6 +166,36 @@ nonisolated struct MeasuringStopped: Sendable {
     let openVisits: Int
 }
 
+/// What stands in the open tail as what was typed is about to be landed, before the editor looks at it.
+nonisolated struct MeasuringFinishing: Equatable, Sendable {
+    let marked: NSRange?
+    let tail: Int
+    /// Anything the editor would make into blocks.
+    let holdsSomethingToMake: Bool
+
+    var words: String {
+        let what = tail == 0 ? "the open tail is empty"
+            : "the open tail holds \(tail) characters, \(holdsSomethingToMake ? "something to make" : "nothing to make")"
+        return "what was typed is about to be landed · \(what) · marked \(MeasuringWords.told(marked))"
+    }
+}
+
+/// What was left in the open tail as a visit ended: in no block, and so in no save.
+nonisolated enum MeasuringLeftover: Equatable, Sendable {
+    case none
+    case stands(MeasuringText)
+    /// The editor had gone, and its tail with it.
+    case notRead
+
+    var words: String {
+        switch self {
+        case .none: "text in no block as the visit ended: none"
+        case .stands(let text): "TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: \(text.length) characters, \(text.quoted)"
+        case .notRead: "text in no block as the visit ended: could not be read, the editor had gone"
+        }
+    }
+}
+
 /// What a visit's closing lines say.
 nonisolated struct MeasuringVisitEnded: Sendable {
     var number = 0
@@ -195,6 +226,7 @@ nonisolated struct MeasuringVisitEnded: Sendable {
     var ownInAll: UInt64 = 0
     var refusedRequests = 0
     var fenceChecked = false
+    var leftover = MeasuringLeftover.notRead
 }
 
 /// The median and the largest of some times.
@@ -245,6 +277,7 @@ nonisolated enum MeasuringWords {
         case .rowsWait(let visit, let moment):
             return [timed(entry, "rows", "\(moment.words(visit: visit)) · the app is away, so nothing is read before it is back")]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
+        case .finishing(let one): return [timed(entry, "finish", one.words)]
         case .visitEnded(let one): return ended(one)
         }
     }
@@ -453,6 +486,7 @@ nonisolated enum MeasuringWords {
         lines.append(line(
             "requests refused \(one.refusedRequests)",
             "this launch's own check of the fence \(one.fenceChecked ? "passed" : "NOT PASSED")"))
+        lines.append(line(one.leftover.words))
         return lines
     }
 }
