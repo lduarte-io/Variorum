@@ -7823,6 +7823,61 @@ Together the two changes take the question's range and the one space before it.
 - **R-B193 — the one repeat** is `again fresh` and then `again later '<letters>'`, at the orchestrator's word, the letters chosen from the first try's own count of single letters, so that an even number of words is left in the third paragraph. After it the row is closed, reached or not.
 - **R-B194 — what one run can and cannot say.** Reached, it shows what iOS did in that one hold with a pair of words at a paragraph's first letter, and what the editor made of it. It does not show that iOS always does so, nor what a phone does. Whether the held key turns from letters to words by their number or by the time is not known, and R-B190's reckoning rests on the number.
 
+### Session B4, the nineteenth writer's record of the turn: the held Backspace from three letters later (2026-12-26, 07:36:44 to 07:44:17; written 2026-12-26 07:46, at `06ed1c85a`)
+
+**Not done:** the row was typed once and not again; nothing was mended; the older test has not run since its steps were moved. Every step went once and ended DONE, the scan's number is 0, the device is shut down. Files: `b4-later-1`, and what each step said in `b4-later-1-said`. Times are milliseconds into the visit; the note's marker word was `cabin`, so each place lies one lower than in R-B190.
+
+**REACHED (R-B191).** After 21 single letters, each asked for and taken as asked, the pairs of words came. Each of the keyboard's questions in the table asked for `""` over a range that was selected. "Beyond" is what the changes took that the question had not named.
+
+| question | its range | answer | what followed, each change NOT ASKED FOR | beyond |
+|---|---|---|---|---|
+| 25 | (114,7) `down to` | yes | (118,3) ` to` · (113,5) ` down` | the space before |
+| 26 | (105,8) `it comes` | yes | (107,6) ` comes` · (104,3) ` it` | the space before |
+| 27 | (93,11) `gate, until` | yes | (98,6) ` until` · (92,6) ` gate,` | the space before |
+| 28 | (87,5) `a low` | yes | (88,4) ` low` · (86,2) ` a` | the space before |
+| 29 | (78,8) `wall and` | yes | (82,4) ` and` · (77,5) ` wall` | the space before |
+| 30 | (71,6) `an old` | yes | (73,4) ` old` · (70,3) ` an` | the space before |
+| 31 | (59,11) `while, past` | yes | (65,5) ` past` · (58,7) ` while,` | the space before |
+| 32 | (53,5) `for a` | yes | (56,2) ` a` · (52,4) ` for` | the space before |
+| 33 | (45,7) `goes on` | yes | (49,3) ` on` · (44,5) ` goes` | the space before |
+| **34** | (33,11) `Third three` | yes | (38,6) ` three` · (33,5) `Third` | **nothing: exactly the range** |
+| **35** | (22,11) `Second two` + break | NO | no change; the app's own act | |
+| 36 | (10,12) `cabin grove` + break | NO | no change; the app asked question 37 | |
+| 37, by the app | (10,11) `cabin grove` | yes | (9,12) ` cabin grove`, one change | the space before |
+| 38 | (0,9) `First one` | yes | (5,4) ` one` · (0,5) `First` | nothing: the note's start |
+
+**The lines of 34 to 37,** in the order of their times; `…` stands for what every such line says alike (page matches, marked none, storage still ours, the costs), and the selection and frame lines are left out:
+```
+19840.2 asked 34    (33,11) "" by the keyboard · selection (33,11) · marked none · yes …
+19843.9 change 43   1 part: (38,6) " three" -> "" [replace, an attributed string] … NOT ASKED FOR: question 34 was about another change · inside one block · routed: block 3 D493D4, by the first report …
+19844.1 map         1 922AB7 21 | 2 BDD694 10 | 3 D493D4 5 · tail none … after change 43
+19851.8 change 44   1 part: (33,5) "Third" -> "" [replace, an attributed string] … NOT ASKED FOR · inside one block · routed: block 3 D493D4, by the first report …
+19852.0 map         1 922AB7 21 | 2 BDD694 10 | 3 D493D4 0 · tail none … after change 44
+20192.1 asked 35    (22,11) "" by the keyboard · selection (22,11) · marked none · NO …
+20194.1 route       question 35: whole blocks go to the library to be deleted: BDD694
+20208.7 flight      a structural act begins
+20208.9 save 4      take 1E1D5E of block D493D4 · expects "Third three goes on … at last so" · writes "" · cost 109 · why: a door or another caller
+20229.4 saved 4     landed · take 1E1D5E …
+20242.8 said        a removal: "Block deleted — you can put it back from blocks ▸ leaving."
+20256.1 app write 2 1 part: (0,33) "First one cabin grove\nSecond two\n" -> "First one cabin grove\n" [set the whole text] …
+20268.0 map         1 922AB7 21 | 2 D493D4 0 · tail none … after the library's version was taken in
+20268.1 flight      the structural act has landed · the page holds the library's version
+20541.1 asked 36    (10,12) "" by the keyboard · selection (10,12) · marked none · NO …
+20541.7 route       question 36: it is asked again inside block 922AB7 alone, at (10,11)
+20554.2 asked 37    (10,11) "" by the app itself · selection (22,0) · marked none · yes …
+20576.8 change 45   1 part: (9,12) " cabin grove" -> "" [replace, an attributed string] … NOT ASKED FOR: question 37 was about another change · inside one block · routed: block 1 922AB7, by the first report …
+20577.1 map         1 922AB7 9 | 2 D493D4 0 · tail none … after change 45
+```
+
+- **The break before `Third` stood after question 34.** Its two changes end at place 33, and the map keeps three blocks, the third with 0 letters. So what R-B185 set down as an inference, that a change could take a break its question had not named, did not happen here: at the paragraph's first letter nothing beyond the range was taken. My inference from the ranges in the report before this was right, by change 44 and its map.
+- **iOS came to that break by itself 340 ms later, and named it:** it is the last letter of question 35's range. The app answered NO and deleted the second block, so the break between the two went with it, and the empty third block stayed. **The break before `Second` stood too** (app write 2, then the map); question 36 named it, was answered NO, and question 37 left it out.
+- **The third paragraph in the library.** Saves 1 to 3 gave it ` `, `s` and `o` as they were typed, the last at 13002.8. None came during the hold until save 4, within question 35's act: from the whole sentence to `""`. Every reading of the rows up to the leaving tells `commits 0`, and block D493D4 never shows any: **no savepoint holds its sentence.** Nor the first paragraph's, which save 5 (21478.7, the pause) took from `First one cabin grove` to `""`. The one savepoint, `commits 1, quiet 1` on 922AB7, is there only after the leaving, when its text was `So `. The second block was deleted whole and is told as `deleted`.
+- **The app's act:** 59.4 ms from beginning to landed, 76.0 from the question, 86.7 to the frame. It said one line, at 20242.8. It names a block deleted, which is the second; the third's emptying has no line of its own.
+- **After change 47 the key was still held,** by the driver's clock until 26252, and the recording has no question and no change from 20914.5 to the letters at 26629.7. The caret was at (0,0).
+- **The page and the library:** after the hold `"\n"` and two empty blocks; after the letters `"So \n"`, with `So ` and `""`; at the reopening, five seconds later and at the second leaving the same. **The empty paragraph is kept in both.** No stop was passed, no block was crossed without asking.
+- **The pictures:** before the hold the whole note with the caret behind `so`, no grey letters behind it, and `"so"`, `some`, `something` in the keyboard's bar. After the hold an empty page, the caret on its first line, and the app's line with `Undo`. After the letters `So ` and the caret, and the app's line is gone. Neither of the last two shows that a second, empty paragraph stands there.
+- **What this one run does not show:** that iOS always does so; what a phone does; what the changes would have taken had 35 or 36 been answered yes; a pair at a first letter taken by one change and not by two, as question 37's was elsewhere; why the space is taken; what `Undo` or blocks ▸ leaving would bring back, since neither was pressed; the savepoint's own text; whether the turn to words goes by number or by time, since both holds had 21 single letters.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8050,3 +8105,4 @@ Together the two changes take the question's range and the one space before it.
 - 2026-12-26 07:27 — D-112: one short row more, the held Backspace begun three letters later, so that a pair of words begins at a paragraph's first letter (R-B189 to R-B191). Next: the nineteenth writer, with its turn.
 - 2026-12-26 07:34 — session B4, the nineteenth writer: the held Backspace from three letters later is WRITTEN and BUILT (`w19-1-typed`, the first try, the app library unchanged), and `b4-later.zsh` is written and tried without a device; nothing has run. Its record stands above the ledger. Next: the orchestrator's reading, then the turn.
 - 2026-12-26 07:36 — D-113: the nineteenth writer's test and script read whole and accepted (R-B192 to R-B194). Next: its turn.
+- 2026-12-26 07:46 — session B4, the nineteenth writer: the turn is DONE, each step once, words 0, the device shut down. REACHED at the first try: at the paragraph's first letter the two changes took exactly what question 34 named, and the break before it stood; question 35 then named that break. The record stands above the ledger. Next: the orchestrator's reading.
