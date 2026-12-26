@@ -6726,6 +6726,50 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 - **The keyboard before the first key of this device:** no introduction and no card, by the driver's line and by the picture.
 - **The Library's wait was 9.5 seconds and not five** in the second run: the driver looked for the row before it scrolled. It changes nothing in the reading.
 
+### Session B3, the second closer's record
+
+**Not done, first:** nothing was mended, built or run a second time; `again` was not used, by the ruling. No device but `b-phone-measure` was used. Of the 13 pictures the seven named in the brief were opened and the other six were not. Three reports of other processes were written on this Mac during the turn (`AppIntentsLiveEntityService` twice, `dtdeviceinfod` once); their names were read and not their insides. The readings are D-91's and are not repeated here. Written 2026-12-26 02:18.
+
+**The steps** (`b3-typed.zsh`, 2026-12-26, each once, each exit 0):
+
+| Step | Times | What it said |
+|---|---|---|
+| `up` | 02:04:31 to 02:04:33 | no crash window; the background daemon disabled |
+| `settle` | to 02:09:33 | load 2.69 |
+| `install` | 02:09:43 | over the app that stood; the library's two files in their place before and after |
+| `look` | 02:09:48 to 02:09:52 | the shell up 2.6 s after the launch |
+| `control-off` | 02:09:55 to 02:11:05 | 1 test executed, 0 failures |
+| `make`, `make-wait` | 02:11:08 to 02:11:15 | 29 notes, ready, 4.5 s; "connections: none" |
+| `case-at-once` | 02:11:21 to 02:12:16 | 1 test, 0 failures; then a stop for the ruling (R-B132) |
+| `case-five` | 02:13:22 to 02:14:27 | 1 test, 0 failures |
+| `control-on` | 02:14:35 to 02:15:41 | 1 test, 0 failures |
+| `compare` | 02:15:45 | DIFFERENT, IDENTICAL, DIFFERENT, in the script's order |
+| `down` | 02:15:48 | Shutdown |
+| `scan` | 02:16:00 | 0; twelve or more: 0, 0 and 0; the longest run 6 in the turn, 7 in the control; 459,506 entries, 14 files |
+
+**What a closer of the next typed turn has to know:**
+- **`steps` is a file in the turn's folder,** the script's own list of what is done. A folder of that name cannot be made; the outputs went to `steps-told/`.
+- **The harness moves a command to the background after 180 seconds.** Only `settle` took so long here. Wait in the foreground for the step's own end line in its output file. A typed run takes a little over a minute.
+- **The script's reading of "reached" is wrong until it is corrected** (R-B132). It takes the last "marked" line before the *leaving*. What counts is the *press*: the marked range has to stand there, and no making before it. The record has no line for the press, so its time is the driver's "pressed at" less the clock time in the visit's opening line. The driver takes that time just before it asks for the tap; the runner's log has the touch itself 0.06 to 0.08 s after the tap command begins.
+- **"Five seconds on the Library" is not five.** The driver waits five, looks three times for the row where the Library was left, then scrolls to the top with three swipes, since an edited note's row goes to the head of the list. The tap came after 9.48 s. Row "1a++" was found without a swipe, 1.65 s after Back. A run that needs a true five has to be on the list's head before it waits.
+- **The scan's "while a card was up" is a fixed label.** This script hands it the first launch's own time as that stretch's beginning and its end. The 1 beside "six or more" says nothing of a card; the stopping number is the first line alone.
+- **The sockets are asked for at `make` alone.** For `look` and the typed runs the evidence is the fence's line and, where Record is on, "requests refused 0".
+- **A control at the end of a turn is not the first control's pair.** The keyboard offers the word sooner by then.
+- **The typed `t` after Return comes out as `T`:** iOS's capitals, in both cases.
+
+**The pictures opened, after the scan's 0:**
+- `control-off/0-before-the-first-key`: the three lines, the whole keyboard, no introduction, no grey letters; the bar has "leaves" in quotes at the left and two empty places.
+- `control-on/0-before-the-first-key`: the same.
+- `case-at-once/1-before-the-back`: "Tomor", the caret, "row" in grey; the bar has "Tomor" in quotes, Tomorrow highlighted, Tomorrow's.
+- `case-at-once/2-opened-again`: "Tomorrow" all in black, no keyboard.
+- `case-at-once/3-five-seconds-later`: the same.
+- `case-five/1-before-the-back`: as `case-at-once`'s.
+- `case-five/2-opened-again`: "Tomorrow" all in black, no keyboard.
+
+**The files,** in `App/Variorum/DerivedData/vm-297-evidence/b3-typed-1/`, which git does not hold: `steps-told/` · a folder for each typed run, with `driver.txt`, the pictures and, for the controls, `typed.txt`, for the runs with Record on, `record-of-this-run.txt` · each run's log and result bundle · the three comparisons · `scan.says` · `closer-cases.txt`, both cases' driver lines and records, uncut, without the selection lines.
+
+**Its size at the writing of this:** about 235,000 of context, not summarised.
+
 ## 5. Ledger
 
 | # | Item | Status |
