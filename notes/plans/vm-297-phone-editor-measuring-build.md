@@ -4297,6 +4297,13 @@ The launcher's hash moved and its code did not: neither build's log links it, bu
 
 **What halts it, the device left up as it is:** the device not shut down before the boot, an app that draws devices running, a proxy set, no boot; hashes other than the three above; a "STOP: " of the build's own other than "STOP: editor stop"; any system prompt; a second run that executes nothing after one fresh boot and one retry. A crash window after the boot: nothing is touched, the newest report in `~/Library/Logs/DiagnosticReports` is read for the process it names, and the turn goes on unless that is our app or its test host. A red is read and not repeated, and does not stop the run after it.
 
+### D-49 — the mends read, READY for the short turn; the early answer made two runs (the orchestrator, 2026-12-25 17:56, at `50a4611dd`)
+
+- **The mends are read and accepted,** test files alone: the helper, the control, the stamps, the other note. The helper leaves the length of a final report, and what the edit trace says of that same length, out ONLY to tell a width from another difference between two runs with Record off; the trace repeating the length was not in R-B33 and is ruled in. A comparison that is made leaves nothing out. Ours is 55 tests, one more, the helper's own table.
+- **The five green runs of the first turn stand:** the app library's hash, computed again by the orchestrator, is the same (`7011c66f…`).
+- **`MeasuringListeningTests` holds all its runs against its first one, widths included, and could turn red for the reason of D-48's first trace.** It was green in every turn so far and is not touched: a red there that is a final report's length alone is read by that trace, and the helper is put in then.
+- **R-B28 amended, the sitting's owner, 2026-12-25 about 17:52, from the hosted runs of D-48.** The typed case is run TWICE, each on a fresh copy of the three paragraphs. *Once* Back and the note opened again AT ONCE, the page and the rows read then and again five seconds after the reopening: if the editor that was left still makes its block late, the paragraph appears under her in the reopened note, which is another fault than a loss. *Once* Back, five seconds on the Library, then opened: whether the clock set again at the leaving saves the words after all. Record off as well as on only if the turn has room; the two reopenings matter more.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4386,3 +4393,4 @@ The launcher's hash moved and its code did not: neither build's log links it, bu
 - 2026-12-25 17:28 — session B1e's builder: READY for the one hosted turn, 20 minutes, nothing timed: 358 tests in 53 suites, the product's identifier and three hashes, the script and the halt list in its record. Nothing booted, no claim held. Waiting for the go and its claim line.
 - 2026-12-25 17:50 — session B1e's one hosted turn ran (17:31:38 to 17:48:03): five runs green, ours red with three tests, all three traced to the tests themselves and their mends ruled (D-48, R-B33). The claim is released, the device shut down. Next: the mends, a rebuild, a short hosted turn.
 - 2026-12-25 17:56 — session B1e's builder: the mends of D-48 are written and BUILT (test files alone; the app library's hash unchanged, `7011c66f…0330ff`), and READY for the short hosted turn, 15 minutes: the control alone, then ours, 55 tests in 8 suites. Nothing booted, no claim held. Waiting for the GO.
+- 2026-12-25 17:56 — the mends of D-48 read and accepted, their product verified (the app library's hash unchanged); READY sent to the stage coordinator for the short hosted turn; the early answer is two runs now (D-49). Nothing has run since 17:47.
