@@ -29,7 +29,7 @@
 //     had to write is written; Record and the probes' switches go off; the table says "under
 //     way", so that no opening of a note is recorded any more;
 //  3. what the table names is taken away;
-//  4. the record file is kept under a number of its own;
+//  4. the record file is kept under a number of its own, and an export made of it goes;
 //  5. the table is emptied, all but the count of the markers used up.
 //  Every step finds nothing to do where it was done before, so a Reset that was refused or
 //  cut short goes on when it is asked again; a making begun instead clears up by the table.

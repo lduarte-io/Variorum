@@ -475,9 +475,7 @@ final class MeasuringRecord {
         file.url.deletingLastPathComponent().appendingPathComponent("measuring-export.txt")
     }
 
-    /// The record as one text: a header of the moment with the whole file's totals, then the file.
-    func export() -> String { export(of: file.contents()) }
-
+    /// The record as one text: a header of the moment with the whole file's totals, then what is written in the file.
     private func export(of written: String) -> String {
         (MeasuringHeader.exportLines(record: self, totals: Self.totals(of: written)) + ["", written])
             .joined(separator: "\n")

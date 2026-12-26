@@ -5287,6 +5287,44 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 | 3, the mark's word | WRITTEN 2026-12-25 21:27, the third word with it: `MeasuringMarkWord`, `MeasuringMark.read(_:)`, `MeasuringRecord.tellTheMark()`, one line in the build's start and one read-only property on the recorder; a new suite, `MeasuringMarkTests`, 5 tests, and 1 in `MeasuringSentencesTests` |
 | 4, the export as files | WRITTEN 2026-12-25 21:29: `MeasuringRecord.exportFiles()`, each file with its size, `MeasuringRecordFile.kept()`, and `MeasuringSentences.noRecording`; a new suite, `MeasuringExportTests`, 4 tests, and 1 in `MeasuringSentencesTests` |
 
+#### The first writer's report (2026-12-25 21:30)
+
+**All four pieces are WRITTEN. Nothing was built, run, launched or looked at.** The code was read against the declarations it calls; the compiler has seen none of it.
+
+- **Commits:** piece 1 `5200ee013` · piece 2 `136ab0d99` · piece 3 `14cea4edb` · piece 4 `dee8dddc7`; with this report, one function nobody calls any more (`export()`) is folded into the export's own, and one comment is brought level. D-3's check ran before each. Nothing outside `Measuring/`, the phone's tests and this record changed. In `Measuring/`, two files D-62 does not name for this writer: one line in `MeasuringStart.swift` (the mark is told once at a launch) and one read-only property in `MeasuringRecorder.swift` (`isListening`).
+- **Which test shows what:**
+
+| What | Test |
+|---|---|
+| a launch over a broken table says so; two Resets over it, with and without a recording to keep, say so and leave the file byte for byte; a making writes a whole one and it is said no more | `MeasuringResetTests.aTableThatCannotBeReadIsSaidUntilTheNextMaking` |
+| every line of progress; the numbers come from the values | `MeasuringSentencesTests.howFarTheNotesAre` |
+| every sentence of a Reset | `MeasuringSentencesTests.howAResetEnded` |
+| the mark's three words · "There is no recording yet." | `MeasuringSentencesTests.whatTheMarkReads` · `withNothingToExport` |
+| the mark is told once at each change of Record, and at a launch that finds it on or off | `MeasuringMarkTests.theSwitchAndALaunch` |
+| the same at the start of recording and at a Reset | `MeasuringMarkTests.theStartOfRecordingAndAReset` |
+| "Not listening": from the visit's end, not before; until a visit that listens begins; and where that one began before the other ended | `MeasuringMarkTests.aVisitThatCouldNotListen` · `aVisitThatCouldNotListenEndsAfterTheNextBegan` |
+| in a test runner's host no mark stands, and telling it fails nothing | `MeasuringMarkTests.inATestRunnersHostNoMarkStands` |
+| the export: none · one, and twice in a row · after a Reset · the kept ones by number, 10 after 9 | `MeasuringExportTests`, one test each |
+
+- **Counts, from the files:** new suites `MeasuringSentencesTests` 4 · `MeasuringMarkTests` 5 · `MeasuringExportTests` 4; `MeasuringResetTests` 9, one more than before; every other suite as it was. The suites called "ours" at session B2a's turn are now **105 tests in 17 suites** (they were 91 in 14).
+- **Tests that change with the words:** none had to. No test of today's pinned "There was no record to keep." or "The record so far is kept as …"; both new sentences are pinned now. By reading, no test of today's turns red by these pieces.
+- **What no test here shows:** the mark on a screen (its word changing in place, its width with each word, the look kept as the word changes): the launch turn's pictures do. That the app's start tells the mark: a test's relaunch copies that line, it does not run it. That Documents in the app holds the export. All new tests name values the old code does not have, so they are shown on one side only.
+- **Look here first if a test is red:** `aVisitThatCouldNotListen` runs the recorder with no listener on its storage; no test ran that road before.
+
+**For a ruling, each built the smallest way:**
+1. With nothing recorded since a Reset, the export is the kept files alone, with no `measuring-export.txt` beside them.
+2. Each file comes with its size in bytes; no size has words yet. Asking for the files writes the export, so a size at rest on the screen means one writing as the sheet opens.
+3. A making that failed has no draft of its own: the line of progress is the app's own sentence for the refusal, alone.
+4. "Not listening" outlives Record off and a Reset: Record off reads "Measuring build", and Record on again reads "Not listening" until a visit that listens begins. A relaunch forgets it.
+5. A making over a table that could not be read starts the marker words again from the first, since the count of those used was in that file. If the old book still stands, two notes can carry one marker. Only the new ones are recorded.
+6. "Start recording" over such a table still says "The notes are not made yet. Make them first, then start recording."
+
+**What I would do differently, and did not do:** `MeasuringRecordFile.contents()` answers with nothing where the file's bytes are not whole UTF-8, as after a write that was cut in the middle of a letter. The export would then leave that recording out and could say that there is none. Reading it with `String(decoding:as:)` closes that in one line; it is older code and in no piece.
+
+**For the second writer:** `MeasuringSittings.app.current?.progressSentence` is the line of progress, and `make()`'s answer goes through `MeasuringSentences.progress(_:notes:)`; `reset()`'s answer has its `sentence`; `MeasuringRecord.current.exportFiles()` throws, and an empty answer is `MeasuringSentences.noRecording`; setting `isOn` or calling `turnAll(on:)` tells the mark by itself.
+
+**The writer's own estimate of its context:** about 200,000 tokens, not summarised.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5415,3 +5453,4 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - 2026-12-25 21:25 — session B2b's first writer: piece 2 written (the line of progress, a pure function over every case of the progress, so that one without words does not compile), with 2 tests, letter for letter. Nothing compiled, nothing run.
 - 2026-12-25 21:27 — session B2b's first writer: piece 3 written (the mark's word, told by the record as Record changes, at a Reset, at a launch, and from the end of a visit that could not listen until one that does begins), with 6 tests. Nothing compiled, nothing run.
 - 2026-12-25 21:29 — session B2b's first writer: piece 4 written (the export as files: the record being written, made new at each asking, then every one a Reset kept, in their order; a Reset takes a standing export away), with 5 tests. Nothing compiled, nothing run.
+- 2026-12-25 21:30 — session B2b's first writer: the WRITING is over, pieces 1 to 4 written and pushed, 14 tests new (ours is 105 tests in 17 suites by the files); the report with six points for a ruling is in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
