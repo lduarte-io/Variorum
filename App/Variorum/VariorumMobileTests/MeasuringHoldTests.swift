@@ -121,7 +121,7 @@ private func withANote(
 }
 
 /// What lets a hold go before its time.
-nonisolated enum MeasuringEarlyEnd: CaseIterable, Sendable {
+nonisolated enum MeasuringHoldEnd: CaseIterable, Sendable {
     case theAppLeavesTheScreen
     case aReset
     case recordGoesOff
@@ -216,8 +216,8 @@ struct MeasuringHoldTests {
 
     // MARK: Let go early
 
-    @Test(arguments: MeasuringEarlyEnd.allCases)
-    func itIsLetGoAtOnce(_ end: MeasuringEarlyEnd) async throws {
+    @Test(arguments: MeasuringHoldEnd.allCases)
+    func itIsLetGoAtOnce(_ end: MeasuringHoldEnd) async throws {
         try await withANote { note in
             try await note.typeKeys(["\n", "D", "o", "g"])
             await note.holdTheWriter()
