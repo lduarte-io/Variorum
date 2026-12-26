@@ -390,21 +390,24 @@ struct MeasuringLibraryTests {
         }
     }
 
+    /// A note that is not in the build's table, open beside one that is: a letter typed in it and saved.
     @Test func anotherNotesSaveWritesNothingHere() async throws {
         let own = try MeasuringTestRecord()
         defer { own.discard() }
-        try await recorded(own) { session, _, postID in
+        try await recorded(own) { session, db, postID in
             let elsewhere = try await makePost(session, blocks: ["Elsewhere."])
             let here = try await Opening(session, postID: postID)
-            let other = MobileEditorViewModel(session: session, postID: elsewhere, sleep: { _ in throw CancellationError() })
-            await other.loadOnce()
-            let take = try #require(other.slots.first?.variantID)
-            other.autosave.record(variantID: take, text: "Elsewhere, changed.", charDelta: 9, basedOn: "Elsewhere.")
-            await other.autosave.flushNow()
-            #expect(!other.autosave.isDirty)
+            let other = try await Opening(session, postID: elsewhere)
+            #expect(here.model.measuring != nil && other.model.measuring == nil)
+            other.caret(9)
+            try await other.act("a letter") { measuringKey(other.textView, "x") }
+            #expect(other.model.autosave.isDirty, "there is something to save")
+            await other.model.autosave.flushNow()
+            #expect(!other.model.autosave.isDirty)
+            #expect(try await storedBlockTexts(db, postID: elsewhere) == ["Elsewherex."], "the other note was saved")
             #expect(named("save", in: own.lines).isEmpty && named("saved", in: own.lines).isEmpty)
+            await other.leave()
             await here.leave(asTheScreenDoes: session)
-            withExtendedLifetime(other) {}
         }
     }
 
