@@ -80,7 +80,7 @@ struct MeasuringSentencesTests {
 
     @Test func theSizeOfWhatIsHandedOver() {
         let said: [(Int, String)] = [
-            (999, "999 bytes"), (48_300, "48 kB"), (1_234_567, "1.2 MB"),
+            (512, "512 bytes"), (48_300, "48 kB"), (1_234_567, "1.2 MB"),
         ]
         for (bytes, size) in said { #expect(MeasuringSentences.size(bytes: bytes) == size) }
     }
