@@ -197,7 +197,7 @@ final class MeasuringSitting {
             MeasuringLog.say("making: ended at \(progress)")
             return makingEnded(.notMade)
         } catch {
-            let reason = Self.reason(of: error)
+            let reason = MeasuringLog.reason(of: error)
             let sentence = OpsRefusalCopy.sentence(for: error, roads: .phone)
             MeasuringLog.say("making: refused at \(progress) · \(reason)")
             record.writeHeader()
@@ -205,12 +205,6 @@ final class MeasuringSitting {
                 ["== the making was refused · at \(progress) · \(reason) · \(sentence) =="])))
             return makingEnded(.failed(sentence))
         }
-    }
-
-    /// What refused, by its domain and its number: neither carries an id or a word of anybody's.
-    private static func reason(of error: any Error) -> String {
-        let told = error as NSError
-        return "\(told.domain) \(told.code)"
     }
 
     /// A making that a Reset stopped leaves the progress to the Reset.
@@ -407,7 +401,7 @@ final class MeasuringSitting {
             return record.tableIsUnreadable ? .tableUnreadable(keptAs: kept) : .done(notesStood: notesStood, keptAs: kept)
         } catch {
             // In the log alone: a line in the record would begin a new file after the old one was kept.
-            MeasuringLog.say("reset: refused at \(progress) · \(Self.reason(of: error))")
+            MeasuringLog.say("reset: refused at \(progress) · \(MeasuringLog.reason(of: error))")
             let why = OpsRefusalCopy.sentence(for: error, roads: .phone)
             progress = .failed(why)
             return .refused(why)

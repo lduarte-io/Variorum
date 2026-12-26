@@ -35,6 +35,12 @@ nonisolated enum MeasuringLog {
         echo("STOP: " + line)
     }
 
+    /// What refused, by its domain and its number: neither carries an id or a word of anybody's.
+    static func reason(of error: any Error) -> String {
+        let told = error as NSError
+        return "\(told.domain) \(told.code)"
+    }
+
     private static func echo(_ line: String) {
         #if targetEnvironment(simulator)
         FileHandle.standardError.write(Data("measuring: \(line)\n".utf8))

@@ -35,8 +35,63 @@ struct MeasuringSentencesTests {
         #expect(MeasuringSentences.progress(.ready, notes: 7) == "Ready. 7 notes.")
     }
 
+    /// What stands under "Make the notes": how far they are, and where a press would begin a making, to stay in the app.
+    @Test func whatStandsUnderMakeTheNotes() {
+        let stay = "Stay in the app until this says Ready."
+        let failure = "The notes could not be made. Tap Make the notes to try again."
+        var said: [(MeasuringProgress, String?, [String])] = [
+            (.notMade, nil, ["The notes are not made yet.", stay]),
+            (.tableUnreadable, nil, [Self.tableUnreadable, stay]),
+            (.clearing, nil, ["Clearing up after an earlier try."]),
+            (.starterWork, nil, ["Getting the library ready."]),
+            (.note(14, of: 29), nil, ["Making the notes, 14 of 29."]),
+            (.longNote(paragraphs: 850, of: 1_703), nil, ["Making the long note, 850 of 1,703 paragraphs."]),
+            (.ready, nil, ["Ready. 29 notes."]),
+            // With no answer of a making's nothing tells whose the failure is, and its bare words are not shown.
+            (.failed("The app's own sentence."), nil, ["The notes are not made yet.", stay]),
+            (.failed("The app's own sentence."), failure, [failure, stay]),
+            // An answer stands no longer than the failure it is of.
+            (.ready, failure, ["Ready. 29 notes."]),
+        ]
+        for step in MeasuringResetStep.allCases { said.append((.resetting(step), failure, ["Resetting."])) }
+        for (progress, failure, lines) in said {
+            #expect(MeasuringSentences.underMakeTheNotes(progress, notes: 29, failure: failure) == lines)
+        }
+    }
+
+    @Test func aMakingThatFailed() {
+        #expect(
+            MeasuringSentences.makingFailed("The app's own sentence.")
+                == "The notes could not be made. Tap Make the notes to try again. The app's own sentence.")
+        #expect(
+            MeasuringSentences.makingFailed(OpsRefusalCopy.unexpectedFailure)
+                == "The notes could not be made. Tap Make the notes to try again.")
+    }
+
     @Test func withNothingToExport() {
         #expect(MeasuringSentences.noRecording == "There is no recording yet.")
+    }
+
+    @Test func anExportThatFailed() {
+        #expect(
+            MeasuringSentences.notExported
+                == "The recording could not be exported. It is still on this phone. Try again.")
+    }
+
+    @Test func theSizeOfWhatIsHandedOver() {
+        let said: [(Int, String)] = [
+            (999, "999 bytes"), (48_300, "48 kB"), (1_234_567, "1.2 MB"),
+        ]
+        for (bytes, size) in said { #expect(MeasuringSentences.size(bytes: bytes) == size) }
+    }
+
+    /// The count alone would say more than is known until the fence has met the launch's own check.
+    @Test func whatTheFenceRefused() {
+        #expect(MeasuringSentences.requestsBlocked(0, isChecked: true) == ["Server requests blocked: 0"])
+        #expect(MeasuringSentences.requestsBlocked(1_204, isChecked: true) == ["Server requests blocked: 1,204"])
+        #expect(
+            MeasuringSentences.requestsBlocked(0, isChecked: false)
+                == ["Server requests blocked: 0", "Whether the block works has not been checked yet."])
     }
 
     @Test func whatTheMarkReads() {
