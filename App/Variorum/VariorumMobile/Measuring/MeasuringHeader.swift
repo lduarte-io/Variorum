@@ -16,7 +16,7 @@ import UIKit
 @MainActor
 enum MeasuringHeader {
     /// The shape of the file, and what the build can read; each goes up by one when it changes.
-    static let format = 4
+    static let format = 5
     static let instrument = 4
 
     /// What recording itself costs: every time in the file was taken with it in.

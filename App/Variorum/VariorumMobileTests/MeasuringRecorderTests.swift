@@ -126,7 +126,7 @@ struct MeasuringRecordTests {
         let own = try MeasuringTestRecord()
         defer { own.discard() }
         let header = MeasuringHeader.lines(record: own.record).joined(separator: "\n")
-        #expect(header.hasPrefix("RECORD format 4 · instrument 4 · written "))
+        #expect(header.hasPrefix("RECORD format 5 · instrument 4 · written "))
         #expect(header.contains("Debug, instrumented · code "))
         #expect(!header.contains("code unknown"))
         #expect(header.contains("the listener can be put on"))
