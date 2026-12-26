@@ -4304,6 +4304,28 @@ The launcher's hash moved and its code did not: neither build's log links it, bu
 - **`MeasuringListeningTests` holds all its runs against its first one, widths included, and could turn red for the reason of D-48's first trace.** It was green in every turn so far and is not touched: a red there that is a final report's length alone is read by that trace, and the helper is put in then.
 - **R-B28 amended, the sitting's owner, 2026-12-25 about 17:52, from the hosted runs of D-48.** The typed case is run TWICE, each on a fresh copy of the three paragraphs. *Once* Back and the note opened again AT ONCE, the page and the rows read then and again five seconds after the reopening: if the editor that was left still makes its block late, the paragraph appears under her in the reopened note, which is another fault than a loss. *Once* Back, five seconds on the Library, then opened: whether the clock set again at the leaving saves the words after all. Record off as well as on only if the turn has room; the two reopenings matter more.
 
+### D-50 — the short hosted turn is green, and what its control does and does not say (the orchestrator, 2026-12-25 18:32, at `12eb6abc0`)
+
+**The turn.** One claim, 18:23:36 to 18:31:05, `b-phone-measure` alone, shut down at 18:30:49 by a command of its own; no crash window at either look, no prompt, no skip, no retry. The runs' own lines:
+
+- the control, alone in its process: "✔ Test run with 1 test in 1 suite passed after 11.204 seconds."
+- ours: "✔ Test run with 55 tests in 8 suites passed after 53.504 seconds."
+
+With the first turn's five green runs, on the same app library (`7011c66f…`), every run session B1e owed has passed. The script's own count of 53 "passed after" lines was its pattern's: the log holds 56, one for each of the 55 tests and the run's own.
+
+**Record on and off.** Each on-and-off test compared two runs with Record on, and each was the same as the run with it off before it and the one after it, in every part. In the editor's test one further run was NOT COMPARABLE: the two runs around it differ in the length of the first letter's final report, (5,1) and then (5,8).
+
+**What is known about that length, and what is not.**
+- It widens with no recorder in the process: in the app's own editor tests, which make none, 12 of 30 reports are wider than their change, the same in all three turns of today.
+- Inside one process it moved from narrow to wide in all three of our own runs, and each time at least one run with Record on had come before: in the afternoon after two of them, in the two evening turns across the first one.
+- In the control, five plays with no recorder in the process, it did not move.
+- **So it is NOT shown that the move comes without the recorder, nor that the recorder brings it on.** Three processes against one, of five plays, decide nothing. The comparisons that were made stand: where the runs on both sides agree, the one between is the same, the width included.
+- **It matters for the reading of her sitting:** a widened report in the record is what iOS reported on that pass; it is not evidence, by itself, that today's app would have had the same width at that moment without the recorder. That sentence goes on the sitting's page until the next control has spoken.
+
+**R-B34 — the control goes on in session B1f,** beside its timed legs and in processes of their own: the same script twelve times with no recorder; and the same twelve with Record on in the third play alone. If the width moves in the first, the recorder is not needed for it. If it moves only in the second, and at the third play, the recorder is looked into before anything is installed.
+
+**About VM-310:** the second turn's visit file reads as the first one's (178 lines; beside times, only the order of a few neighbouring lines differs), the lost paragraph among it. The limits of D-48 stand.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4394,3 +4416,4 @@ The launcher's hash moved and its code did not: neither build's log links it, bu
 - 2026-12-25 17:50 — session B1e's one hosted turn ran (17:31:38 to 17:48:03): five runs green, ours red with three tests, all three traced to the tests themselves and their mends ruled (D-48, R-B33). The claim is released, the device shut down. Next: the mends, a rebuild, a short hosted turn.
 - 2026-12-25 17:56 — session B1e's builder: the mends of D-48 are written and BUILT (test files alone; the app library's hash unchanged, `7011c66f…0330ff`), and READY for the short hosted turn, 15 minutes: the control alone, then ours, 55 tests in 8 suites. Nothing booted, no claim held. Waiting for the GO.
 - 2026-12-25 17:56 — the mends of D-48 read and accepted, their product verified (the app library's hash unchanged); READY sent to the stage coordinator for the short hosted turn; the early answer is two runs now (D-49). Nothing has run since 17:47.
+- 2026-12-25 18:32 — the short hosted turn ran (18:23:36 to 18:31:05) and is green: the control 1 test, ours 55; every run session B1e owed has passed; what its control does not show is written down and goes on in B1f (D-50, R-B34). The claim is released, the device shut down. Next: the closing report of B1e.
