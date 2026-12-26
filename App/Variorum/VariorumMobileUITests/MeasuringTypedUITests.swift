@@ -649,10 +649,11 @@ final class MeasuringTypedUITests: XCTestCase {
         return done
     }
 
-    /// The word `Alpha` by a double tap, then its right-hand handle drawn down into the third line's first word. What is
-    /// selected is not in what this process can read: the mark's "Now" comes only where a selection from the first block
-    /// into the third stands still, so that word is waited for, and without it the handle is drawn further into the word.
-    /// Where the mark cannot be read there is one draw, to the middle of the word, and the typing waits for the clock.
+    /// The word `Alpha` by a double tap, then its right-hand handle drawn down to the third line, to the middle of its first
+    /// word. What is selected is not in what this process can read: the mark's "Now" comes only where a selection from the
+    /// first block into the third stands still, so that word is waited for, and without it the handle is drawn again, the
+    /// finger let go further down, and the last time less far down than the first. Where the mark cannot be read there is
+    /// one draw, the first, and the typing waits for the clock.
     private func drawASelectionIntoTheThirdLine() throws -> Seen {
         let (page, lines) = try theThreeLines()
         let first = lines[0][0], third = lines[2][0]
@@ -662,20 +663,23 @@ final class MeasuringTypedUITests: XCTestCase {
         var seen = Seen(page: try read(), came: false)
         tell("six seconds after the double tap on the first word \(whatStands(on: seen.page))")
 
-        // The knob of a selection's end hangs under its line; a finger that takes it stays that far below the text it is on.
+        // The knob of a selection's end hangs this far under the middle of its line. The finger that draws it goes further
+        // down: iOS sets the end higher above the finger than the knob hangs, by more than 37 points and by less than 76.
+        // The lines stand about 40 apart, so from 57 under the middle the end is on that line for every value between (R-B145).
         let hang: CGFloat = 17
         var stands = CGPoint(x: first.maxX, y: first.midY + hang)
-        for (n, far) in [0.5, 0.7, 0.85, 1.0].enumerated() {
+        for (n, under) in [CGFloat(57), 71, 85, 43].enumerated() {
             let knobs = handlesDrawn(on: page), knob = knobs.max { $0.y < $1.y }
-            let from = knob ?? stands
-            stands = CGPoint(x: third.minX + third.width * far, y: third.midY + hang)
+            let from = knob ?? stands, to = CGPoint(x: third.midX, y: third.midY + under)
+            stands = CGPoint(x: third.midX, y: third.midY + hang)
             place(from).press(
-                forDuration: 0.3, thenDragTo: place(stands), withVelocity: XCUIGestureVelocity(rawValue: 100),
+                forDuration: 0.3, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 100),
                 thenHoldForDuration: 0.2)
             let letGo = Date()
             tell("the handle, draw \(n + 1): from \(Int(from.x)),\(Int(from.y)) "
                 + (knob == nil ? "BY RECKONING, since no handle is seen" : "where it is seen, one of \(knobs.count)")
-                + ", to \(Int(stands.x)),\(Int(stands.y)), \(Int(far * 100)) in 100 of the word; let go before \(clock(letGo))")
+                + ", to \(Int(to.x)),\(Int(to.y)), \(Int(under)) under the third line's middle, in the middle of its first word; "
+                + "let go before \(clock(letGo))")
             seen = try waitForTheMark(
                 "Now", atMost: 4, after: letGo, "the handle was let go",
                 orByTheClock: Clock(from: letGo, seconds: 1.8, what: "the handle was let go"),
