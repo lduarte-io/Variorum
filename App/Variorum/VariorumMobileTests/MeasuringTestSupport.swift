@@ -81,7 +81,7 @@ struct MeasuringTestRecord {
     }
 
     /// The lines on the disk, everything appended so far among them.
-    var lines: [String] { record.file.contents().split(separator: "\n").map(String.init) }
+    var lines: [String] { ((try? record.file.contents()) ?? "").split(separator: "\n").map(String.init) }
 
     /// The lines on the disk as they stand, nothing asked to be written.
     var linesOnTheDisk: [String] {

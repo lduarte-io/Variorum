@@ -103,7 +103,7 @@ struct MeasuringMarkTests {
                 #expect(told.words.isEmpty, "not before the visit's end")
             }
             #expect(told.words == [.notListening])
-            #expect(record.file.contents().contains("NOT LISTENING"))
+            #expect(try record.file.contents().contains("NOT LISTENING"))
             try await visit(postID, isDeaf: true, by: record, in: world) {}
             #expect(told.words == [.notListening])
 

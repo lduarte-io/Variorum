@@ -60,7 +60,7 @@ struct MeasuringExportTests {
         #expect(after.components(separatedBy: "EXPORT format ").count == 2, "one header")
         #expect(after.hasSuffix("\none\ntwo\n"))
         #expect(second[0].bytes == after.utf8.count)
-        #expect(record.file.contents() == "one\ntwo\n", "the record itself is as it was")
+        #expect(try record.file.contents() == "one\ntwo\n", "the record itself is as it was")
         #expect(try textFiles(in: own.folder) == ["measuring-export.txt", "record.txt"])
     }
 
@@ -108,5 +108,37 @@ struct MeasuringExportTests {
             let whole = try text(of: file)
             #expect(whole == "\(file.url.lastPathComponent)\n", "left alone")
         }
+    }
+
+    /// A write that was cut in the middle of a letter costs that letter: every word before it is handed over, and the
+    /// recording keeps its bytes.
+    @Test func aLetterCutInTheMiddleCostsNoWord() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        let record = own.record
+        say("one", in: record)
+        record.file.flush(waiting: true)
+        var cut = try Data(contentsOf: record.file.url)
+        cut.append(contentsOf: Data("caf".utf8))
+        cut.append(0xC3)  // the first of the two bytes of U+00E9
+        try cut.write(to: record.file.url)
+
+        let files = try record.exportFiles()
+        try #require(names(files) == ["measuring-export.txt"], "the recording is not left out")
+        let export = try text(of: files[0])
+        #expect(export.hasPrefix("EXPORT format "))
+        #expect(export.hasSuffix("\none\ncaf\u{FFFD}"))
+        #expect(files[0].bytes == export.utf8.count)
+        #expect(try Data(contentsOf: record.file.url) == cut, "the recording itself is as it was")
+    }
+
+    /// A recording that is there and that the disk does not give is an error, and never the answer for "no recording". A
+    /// folder under its name is there and cannot be read as a file.
+    @Test func aRecordingThatCannotBeReadIsAnError() throws {
+        let own = try MeasuringTestRecord(on: false)
+        defer { own.discard() }
+        try FileManager.default.createDirectory(at: own.record.file.url, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) { try own.record.exportFiles() }
+        #expect(try textFiles(in: own.folder) == ["record.txt"], "no export is written")
     }
 }

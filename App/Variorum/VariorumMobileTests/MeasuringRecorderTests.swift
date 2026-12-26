@@ -244,7 +244,7 @@ struct MeasuringRecorderTests {
             if n % 97 == 0 { file.flush(waiting: true) }
         }
         let expected = entries.flatMap(MeasuringWords.lines(for:))
-        #expect(file.contents().split(separator: "\n").map(String.init) == expected)
+        #expect(try file.contents().split(separator: "\n").map(String.init) == expected)
         #expect(expected.first == "      0.0 selection   (0,0) · entry 0")
     }
 

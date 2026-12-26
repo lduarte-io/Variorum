@@ -458,7 +458,7 @@ final class MeasuringRecord {
     /// Reset kept, the first one first. Where nothing has been recorded since the last Reset there are the kept ones alone,
     /// and with none kept the answer is empty.
     func exportFiles() throws -> [ExportedFile] {
-        let written = file.contents()
+        let written = try file.contents()
         var found = try file.kept()
         if !written.isEmpty {
             try Data(export(of: written).utf8).write(to: exportURL, options: .atomic)

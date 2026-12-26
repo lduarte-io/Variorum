@@ -566,7 +566,7 @@ struct MeasuringResetTests {
             try await opening.act("a letter") { measuringKey(opening.textView, "y") }
             await opening.model.autosave.flushNow()
             await opening.leave(asTheScreenDoes: world.session)
-            #expect(record.file.contents().isEmpty)
+            #expect(try record.file.contents().isEmpty)
             #expect(try recordFiles(world) == ["record-1.txt"])
 
             #expect(await sitting.make() == .ready)
@@ -602,7 +602,7 @@ struct MeasuringResetTests {
             MeasuringRecord.leavingIsDone(of: model)
             withExtendedLifetime(surface) {}
             try await Task.sleep(for: .milliseconds(200))
-            #expect(record.file.contents().isEmpty)
+            #expect(try record.file.contents().isEmpty)
             let kept = try lines(of: "record-1.txt", world)
             #expect(kept.contains { $0.hasPrefix("== end of visit 1 ") && $0.contains(" · left · ") })
             #expect(kept.contains { $0.contains("its rows after the leaving are not here") })
@@ -793,7 +793,7 @@ struct MeasuringResetTests {
         #expect(try String(contentsOf: kept, encoding: .utf8) == "one\n", "what was pending is in it")
         #expect(!FileManager.default.fileExists(atPath: file.url.path))
         file.append(MeasuringRecordEntry(at: nil, event: .lines(["two"])))
-        #expect(file.contents() == "two\n")
+        #expect(try file.contents() == "two\n")
         #expect(try String(contentsOf: kept, encoding: .utf8) == "one\n")
         #expect(try String(contentsOf: earlier, encoding: .utf8) == "earlier\n")
     }

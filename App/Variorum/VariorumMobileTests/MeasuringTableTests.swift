@@ -57,7 +57,7 @@ struct MeasuringTableTests {
             #expect(launched.seeds.notes.count == 2)
 
             #expect(try await isRecorded(postID, by: launched, in: world))
-            let lines = launched.file.contents().split(separator: "\n").map(String.init)
+            let lines = try launched.file.contents().split(separator: "\n").map(String.init)
             #expect(lines.contains {
                 $0.hasPrefix("== visit 1 · row 1c · 4 spare · marker ochre · armed: probe 3 · opened ")
             })
@@ -77,7 +77,7 @@ struct MeasuringTableTests {
             #expect(launched.table.book == "A book" && launched.table.state == .underWay)
             #expect(launched.seeds.notes.isEmpty)
             #expect(try await !isRecorded(postID, by: launched, in: world))
-            #expect(launched.file.contents().isEmpty)
+            #expect(try launched.file.contents().isEmpty)
         }
     }
 
@@ -99,7 +99,7 @@ struct MeasuringTableTests {
                 #expect(launched.table == MeasuringTable())
                 #expect(launched.seeds.notes.isEmpty)
                 #expect(try await !isRecorded(postID, by: launched, in: world))
-                #expect(launched.file.contents().isEmpty)
+                #expect(try launched.file.contents().isEmpty)
             }
         }
     }

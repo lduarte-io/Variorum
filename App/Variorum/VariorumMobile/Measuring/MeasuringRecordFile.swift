@@ -47,11 +47,14 @@ nonisolated final class MeasuringRecordFile: Sendable {
         if waiting { queue.sync { write() } } else { queue.async { self.write() } }
     }
 
-    /// The whole file as it stands, everything appended so far in it.
-    func contents() -> String {
-        queue.sync {
+    /// The whole file as it stands, everything appended so far in it; empty where there is no file. Bytes that are no whole
+    /// letter, as where a write was cut short, come out as a replacement character, so that they cost that letter and not
+    /// the recording. A file that is there and cannot be read is an error, so that it never passes for no recording.
+    func contents() throws -> String {
+        try queue.sync {
             write()
-            return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            guard FileManager.default.fileExists(atPath: url.path) else { return "" }
+            return try String(decoding: Data(contentsOf: url), as: UTF8.self)
         }
     }
 
