@@ -1,37 +1,45 @@
-# Two notes side by side (VX-1397): where it stopped, and what you can try
+# Two notes side by side (VX-1397): where it stopped
 
-**DRAFT, written on 2026-12-25 before the last runs and the walk. Every [PENDING] is filled in or taken out before this is yours to read.**
+**The change that keeps both notes in their real view is not accepted.** It is built, and its tests pass, but the walk through the real app found that it can change words in the note you are not in. The run stopped here for this wave on December 25, 2026, at 19:15. Nothing is merged, none of it is in your app, and nobody is working on it now.
 
-**Where it stands ([PENDING: date and time]).** The run stopped at the place planned for this wave. Nothing of it is in your app, and nothing of it is merged. What works is in one test build on the Pro. [PENDING: one sentence: the second batch, the one that keeps both notes' real view, is accepted and walked; or it is not, and why.]
+**The freeze fix is accepted.** It is in the same unmerged branch. Whether it goes into 1.8 by itself is the question already waiting for you with the wave's coordinator. Until you have it: with two things side by side, do not press "pages" in a note's Read, and do not open a book's Read ▸ Pages with its chapter list dragged wider.
 
-## What you can try
+## What held
 
-[PENDING: one line, how to open the test build with a library of its own. It is older than the shared test library and must never be opened on it.]
+Going from one note to the other moves nothing. Your place, your selection, Find and each note's own undo stay as you left them, and only the ink of the two headers changes. That held at a laptop size and at full screen, with Write, Takes, Read, Lenses, Compare or Blocks beside a note in Write.
 
-With two notes side by side in that build [PENDING: each line kept only if the walk showed it]:
+"Pages" beside a second note was pressed once by hand. The app did not freeze.
 
-- **Click from one note to the other.** Both keep their real view. The header keeps its height, and the page, your selection, Find and undo stay where you left them. Only the ink of the headers changes.
-- **Put the other note in Takes, Read, Lenses, Compare or Blocks.** It stays in that mode, on its page, when you go back to the first.
-- **Scroll the note you are not in, then click a word in it.** It opens where you scrolled it, with the caret on that word.
-- **Right-click in the note you are not in.** You get that note's own full menu, and it becomes the active one.
+## Why it is not accepted
 
-## Calls made for you, yours to overrule
+After you close Find with Esc, the keyboard is in the other note. If you then press ⌘Z, a step in that other note is undone without a sign. Once this put a letter into the wrong word there.
 
-1. **The sign of the active note is ink only:** the other note's header is muted. An untitled note's day goes one step fainter while it waits.
-2. **One click in the other note does what that click does there:** it places the caret, and on a checkbox it ticks it. ⌘Z in that note takes it back.
-3. **"— click to edit" is gone** from a list or a book beside your note. The line coming and going moved the page.
-4. **A side column can be narrower than before** where its row has too little room, never wider.
-5. **Your performance rule, measured three times.** Typing feels the same beside a short note and a long one. Behind the key, the work after each save grows with the note beside you, on today's app and on the new build alike, so by the rule I wrote first I went on. The new build also did a few milliseconds more of that work than today's in most comparisons. The numbers are on your questions page. If you read your rule as forbidding it, say so and this build stops.
+## What else is open
+
+- **After you drag the window's edge or the divider,** the pages move, by 16 to 66 points, the next time you change notes. Drag the divider far right and then far left, and the right note can stand at its end, nearly empty, until you change notes again. The cause of both is not known yet.
+- **Taking hold of the divider** can make the other note the active one, depending on which side of the line you touch.
+- **The headers do not show which note is active when the active one has no name:** its day and the other note's name are the same ink. The bottom bar and the Open list still tell you. The Library's header does not go muted at all while it waits.
+- **After a click on a note's bar,** its selection stays grey until you type.
+- **"Committed …" jumps to the other note's bar** if you change notes while it shows.
+- **Clicking a note's name** opens it for renaming, but the keyboard does not go into it. This happens with one note open too, and has its own ticket (VX-1489).
+
+## What was tried, and what was only read in the code
+
+Everything above was seen in the test build. Nobody tried any of it in your released app. From the code, your app should not be able to undo a step in the other note, because that note keeps no undo there. Also from the code, your app should have the divider fault. For the moving pages, nobody knows yet.
+
+## What it needs next
+
+1. Fix the keyboard after Find, together with VX-1472 (typing goes nowhere after Find is closed), and test what ⌘Z does then.
+2. Try the same divider drags on today's app, to learn whether the moving pages are new. Then find the cause.
+3. Fix the divider's grip, the sign for a note with no name, and the grey selection. You see the sign before it is settled.
+4. Walk those steps again.
+
+After that come the parts not started: saying what the other note is showing, keeping a too-wide view inside its half (VX-328), the review and the merge.
+
+## If you want to see it
+
+Ask, and a session opens the test build for you on its own small library. Please do not open it yourself: it would open the shared test library, which is newer than this build.
 
 ## Your questions
 
-Four, on your questions page; none holds anything, and each goes ahead on my recommendation: a mode too wide for its half of the window; two windows and the quick note; dragging from one note into the other; Find open in both notes.
-
-**The freeze** (Read ▸ pages beside a second note) is fixed and accepted, but its fix is in this unmerged run: whether it goes into 1.8 by itself is the question already waiting for you there. Until 1.8, with two things side by side, do not press "pages" in a note's Read, and do not open a book's Read ▸ Pages with its chapter list dragged wider.
-
-## Not done yet
-
-- Saying what the other note is showing, and which modes do not work side by side. This is the third part of your complaint, and it needs your look.
-- Keeping a too-wide view inside its half of the window (VX-328).
-- [PENDING: what the walk found and where it went: VX-1472, anything new.]
-- Then taking in what has merged since, the review rounds, the last whole test run and the merge.
+Four are on your questions page, with the calls I made for you. None of them holds anything up.

@@ -36,21 +36,29 @@
 - One run's result in a few lines: `zsh notes/plans/vx-1397/u1b-read-run.zsh.txt <label>`.
 - Write a rule for reading a run before it runs, and hold to it when it says no: it did, twice, today.
 
-## FOR WHOEVER RESUMES THE RUN (drafted 2026-12-25 before the final tree's last runs and the walk; a slot marked PENDING is filled at the stop, and until then "FOR THE FIFTH ORCHESTRATOR" below governs)
+## FOR WHOEVER RESUMES THE RUN (completed 2026-12-25 at 19:15, at the stop: this section governs over every other in this file)
 
-*Once its slots are filled this section governs over everything below it. Verify everything from the repo and the Mac; trust nothing here.*
+*Verify everything from the repo and the Mac; trust nothing here.*
 
-**The seam.** The run stopped for its wave after U1b's acceptance walk, unmerged; nothing of it was left alive. [PENDING: tip; U1b accepted or not; what the walk found.] Whether and when it resumes, and whether the freeze fix goes ahead by itself, are the author's words to give.
+**The seam.** The run stopped for its wave after U1b's acceptance walk, unmerged; nothing of it was left alive. **U1b (the flip) is NOT ACCEPTED:** its tests are (the look file, section 37), and its walk refused it (sections 38 and 39). The flip stays on in the branch; nothing was reverted. The branch's code is `3abcf2b28`; every commit after it is records. Whether and when the run resumes, and whether the freeze fix goes ahead by itself, are the author's words to give.
 
-**What you read:** the record's FOR A LATER READER; this section; "The merge road", the ledger, the tickets and "Environment traps" in the record; the rulings that section names; the look file from section 26 on; "Machinery lessons of this run" and "What the second orchestrator learned" below. Before U2's brief: batch 0's record, parts D and E, and the look file's section 7. Before U3's: its part C and the look file's sections 7, 18 and 34 (part 6's faults).
+**What you read:** the record's FOR A LATER READER; this section; "The merge road", the ledger, the tickets and "Environment traps" in the record; the rulings that section names; the look file from section 26 on, sections 38 and 39 before the rest; "Machinery lessons of this run" and "What the second orchestrator learned" below. Before U2's brief: batch 0's record, parts D and E, and the look file's section 7. Before U3's: its part C and the look file's sections 7, 18 and 34 (part 6's faults).
 
 **The steps, in order.**
+
+0. **U1b's mend, and the walk's touched steps again.** The list and its order are the look file's section 39 ("What a mend needs"): F1 with VX-1472 traced first; F3 and F5 driven on a build of `main` before any trace; F6; F7, which she sees before it is settled; F4. A fresh implementer, a brief in the record first, each mend ruled on before it is committed. Then the walk's steps 9 and 11 and every step a mend touches, by a fresh walker. The walkers' drivers are in the ignored folder `notes/plans/vx-1397-screens/walk-u1b/`: `scripts/` (the first half's) and `scripts-second-half/` (the second's, with its raw log).
 
 1. **Main merged in.** It holds the neighbouring run (VX-1361, `2d434e3f5`): files in common `Features/BookView/MembershipChip.swift`, `Features/Canvas/CanvasView.swift`, `Features/Canvas/CanvasViewModel.swift`; read `ReorderDropRule`'s move to `Core/Views/` with them. It also holds the local migration `v1_41`; this branch stopped at `v1_40`, so its products until then opened only a library of their own.
 2. **The neighbouring run's check on the build that holds both,** driven after a CANCELLED drag (a landed one redraws its row and hides the fault): "one drag repeated beside the divider after switching the active pane; then a cancelled drag followed by typing; then Find and undo." Its lead's successor is told what it showed.
 3. **U2, then U3,** as the ledger's rows 5 and 6 have them. U2's own evidence names the author's look.
 4. **The review ladder** over the run's whole diff, `notes/TEXTKIT2_NOTES.md` read in full first; the reviewer pointed, after its cold read, at: a layout forced inside the dispatch of a press (`PaneFocusCatcherView`); a tour ring's remembered frame said again where the layout may have moved (`TourSpotlight`); what U1a's code draws over the other pane; the two guards of item 5a.
 5. **The closeout and the merge road,** as "FOR THE FOURTH ORCHESTRATOR", steps 6 and 7, list them.
+
+**The one product kept:** `App/Variorum/DerivedData/vx1397-u1b-variants/clean-5` (code `3abcf2b28`; app `d1e984888efc7eb1`, tests `df56cf6bd29d2f2d`; CDHash `364f0f019fb3537f2fde049e0018018c0b16fdb2`; build 17508). It knows the schema up to `v1_40`, so it must never open the shared test library (VX-1474), and a Debug build has no argument that names another one.
+
+**If the author wants to see it, a session opens it for her; she cannot do it safely alone.** The walk's own library, five notes in it (in the Trash, so put them back first), is kept beside the others in the Debug app's container as `Variorum-dev-split-walk`, folder number 265908281. Under a stage claim, with no Variorum running: rename `Variorum-dev` to `Variorum-dev-shared-held`, and `Variorum-dev-split-walk` to `Variorum-dev`, whole folders and never single files; `open -n <the product's full path>/Variorum.app --args -variorum.backup.secondDestination off`; press OK at the "different library" notice. After the quit by its menu, both names back; the notice comes once more at the shared library's next opening. Tell her before she tries it that the flip in it is not accepted.
+
+**Evidence kept until the tickets close:** the walk's pictures and scripts, and the red runs' logs.
 
 **Open with the author:** her questions page and `notes/handoffs/vx-1397-handoff.md` are the text.
 
@@ -414,6 +422,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | The fifth implementer turn ruled on, closed (READY-5) and checked (17:12) | 285,000 |
 | U1b's tests accepted (17:31) | 191,000 in the context, measured; it was summarised once since the row above, so the two do not compare |
 | The walk's first half walked and read, U1b refused (18:24) | 278,000 in the context, measured |
+| The walk's second half walked and read, the stop's texts begun (19:15) | 229,000 in the context, measured; summarised once more since the row above |
 
 ## Where things are
 

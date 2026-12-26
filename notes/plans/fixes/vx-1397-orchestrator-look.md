@@ -755,3 +755,34 @@ Walked 17:53 to 18:21 from `clean-5` on a library of its own, by a fresh walker 
 **The ruling.** U1b is not accepted, and by the bound no further implementer turn starts in this wave. Its tests stay accepted (section 37): they hold what they ask, and none of them asked this. The flip stays on in the branch as it stands, unaccepted; nothing is reverted; nothing of it is called done.
 
 **Owed by whoever resumes, in this order:** F1 traced and mended, with a pin that asks what ⌘Z does while the keyboard is in a waiting note; F3 traced (the same resize driven on `main` first: whose is it?); F4; then the steps of the walk those mends touch, again.
+
+## 39. The walk's second half is read: U1b stays not accepted, and the list for a mend (the architect, 2026-12-25, 19:15)
+
+Walked 18:42 to 19:09 from `clean-5` on the first half's library, by a second fresh walker (the record, "The second half"). It was ordered to complete the list, not for a verdict: section 38 stands. Read by me from its rows; the walker's raw log read for step 17 and F5; `sign.png` opened, `others.png` not. On the Mac before the stage was released at 19:12:47: no app alive, 1524 preference keys with 0 differing, the clipboard empty, the button up, the library's folder the same number.
+
+**Step 17, the freeze fix:** "pages" pressed once by hand beside a second note: 0 to 0.9 % of a core in each of the 20 seconds after it, against 0 to 1 % before. No freeze. One press, one place of the divider, one voice; the other places are V1435's pins' (sections 13 to 20).
+
+**Held:** Compare's far jump (0 pixels differ, by the scroller and by the wheel, so VX-1469 is closed: section 30's withdrawal is now walked); the grip pressed in the waiting pane; the receipt; the tour's ring; typing and undo in each note after every drag; the note already showing is never shown twice. *Not walked:* a standing offer, which only the door for AI clients raises.
+
+**Did not hold, in the batch's own ground:**
+
+- **F3, now with the pointer:** after the window's edge or the divider is dragged, pages move 16 to 66 pt at the next change of pane, and after some drags once more at the one after. The whole run twice, the same numbers. Often the app's own number for the first line does not move with the words.
+- **F5, new:** after the divider goes far right and then far left, the right page stands at the note's end, nearly empty, until the next change of pane. Three of three in one order of acts, none of three in shorter ones. In the log: block 58 of 60 at the page's top, at 18:44:41 and again at 19:03:25.
+- **F7:** the sign fails when the active note has no name. Its day and the waiting note's name are the same ink in all four looks. I see it in the picture too: nothing in the two headers says which one is active but the back arrow. The waiting Library's header does not mute at all.
+
+**Not the batch's:**
+
+- **F6**, taking hold of the divider a hair inside the waiting pane, or of the window's right edge, makes that pane active. READ, not walked, on `main`: `PaneFocusClick.shouldFocus` there takes any press inside the pane's frame, and the divider's grip lies over both panes' edges. So the released app should do it too. It is in this run's ground all the same (a pane becomes active that she did not choose).
+- **F8**, a receipt goes to the other note's bar when the pane changes while it stands. For U2, which says what the other pane shows.
+- **F9**, surfaces wider than their pane: U3's, on VX-328.
+- The tour's card lets a press through: VX-1490. The sliding wing word: VX-1449, already filed.
+
+**What a mend needs, in order. Nothing of it is started.**
+
+1. **F1:** trace, then mend. Two places could hold it: the waiting editor's own answers (taking the keyboard, the undo it offers while it waits), or the keyboard's way back when Find closes (VX-1472, whose road is in the record's "Fifth turn", C). A pin that asks what ⌘Z does while the keyboard is in a waiting note, and one that asks where the keyboard is after Esc.
+2. **F3 and F5:** the same drags driven on a build of `main` first, to learn whose they are. Then the trace. A pin that drags, changes pane twice, and reads the words on the page beside the app's own number: the pins of today read the number, and the number often stood still while the words moved.
+3. **F6:** the grip's strip and the window's edge are no press in a pane.
+4. **F7:** what says "this one is active" when the name cannot. It is seen by her before it is settled.
+5. **F4:** the grey selection after a press on the bar.
+6. The walk's steps 9 and 11 again, and every step a mend touches, before U1b is asked about again.
+
