@@ -8244,7 +8244,7 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | Identity | `io.lduarte.VariorumMeasuring`, name "Measuring", version 1.0 (1), for iOS 26.0 and later, `iphoneos`, arm64, 80 MB |
 | Signature | the team's Apple Development identity; `codesign --verify --strict --deep`: passed |
 | Signed entitlements | the app's own identifier, the team, `get-task-allow`, and ONE keychain group, the app's own; the shared group is absent |
-| Profile | "iOS Team Provisioning Profile: *", ends 2027-07-09, one device; by its own id the same profile, with the same device, as the build that is on her phone since 2026-12-24 |
+| Profile | "iOS Team Provisioning Profile: *", ends 2027-07-09, one device; by its own id the same profile, with the same one device, as in the built product of the released phone app 1.7 (from `157caa289`), which that release's record says was installed on her phone on 2026-12-24 at her go (`notes/plans/fixes/vx-1259-release-17-ready.md`; "D-2, settled"). Two files on the Pro were compared; nothing was read from a phone |
 | The rehearsal file | its symbols and its four texts 0 in both program files, while `MeasuringFence` reads 216 and `measuring-self-check` 1 |
 | Hashes | app library `1f7ae249a8c9e8188ff1dac73cde9de51599183bdbe2b1cd14fd93143406ac96`, launcher `aaec1fdcaf5d1bbdcf279a3202026a9fbd57f1b0b251ceddbceaeaac05a8dc20` |
 
@@ -8309,6 +8309,16 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **The three rows of D-119 and D-125** against each other on three libraries, nine pairs: (c) none, (d) none; (b) the format, the sentence on cost and the corrected words, on the pairs that cross `ade2ac8f…`, and nothing at all between `4ec64bad…` and `70fbc39b…`. iOS did the same thing each time, letter for letter.
 - **45 made-up faults, each alone in a copy of a record: all 45 come out as (d).** Then every line of five records left out, and every line doubled: each line of the app's is told, but for three left out of `1h` where the earlier run had not the line either.
 - **Its limits.** A picture's own line (`frame`) is read for its verdict and else set aside. Set aside as well, and put to the orchestrator: how many *pieces of triggers* a save's trace counts: 23 for most, but 57 for one of the five saves of `1h` and 59 for one of the seven later ones of `1a·2`, on `ade2ac8f…` as on `70fbc39b…`. After iOS goes another way, a line that no rule covers is told under (c) as *to be read*; it is not judged.
+
+### D-127 — the comparison's table and script READ and accepted; the rows go in one turn (the orchestrator, 2026-12-26 10:35, at `1f8a378be`)
+
+**Read by the orchestrator:** `rows-compare.py` (`06b3112f…`), its trials and the faults' list, whole; the table. Checked beside the builder's word: every earlier record of `b3-typed-2` to `b4-later-1` carries one and the same code id, and the three rows that stand carry the last library's; the seven files changed between the two libraries are all in `Measuring/`. That no row's steps have changed is the builder's reading, by `rows-driver-changed.py`; it was not done a second time.
+
+- **R-B225 — the table and the script stand.** A breach of a rule is a finding even after iOS went another way, and what no rule covers is listed for the orchestrator to read: that is what R-B224 asks. *Known to be weak:* the rules were shaped on the earlier records, so a (d) of the first new ones may be the script's own fault. It is traced and told as that; the script is changed only at the orchestrator's word, and then every trial and every pair runs again.
+- **R-B226 — one turn, one boot, 60 minutes at the most** (the stage coordinator allows it, which replaces D-126's 25 and its "long note by itself"): the rows in the builder's order, `fresh`, 1a · 1 and 1a++ by its card, then the long note and its end by flicks, on the same fresh notes. `long` begins only with 15 minutes or more of the claim left; else the two go in a turn of their own. **The app's name is left out:** it is no row of her card, leaves no record to compare, and comes from the project file, which has not changed.
+- **R-B227 — the pieces of triggers are set aside in the sorting and still told:** how often each number stands in the earlier record and in the new one, a line a row. They vary within one record on both libraries.
+- **R-B228 — not repeated, and said so wherever the evidence is listed:** the four runs of `b3-typed-1` (the VM-310 case twice and the typing with Record off and on, on `01a54db4…`), which are no rows of 6.6; and the app's own timed launches over the long note (R-B182, R-B183, R-B187), which time today's app and the screen and not the recorder. "The timing" of R-B223 is the hosted part, `walk` and `cost`.
+- **R-B229 — while the turn runs, nothing is compared:** the rows go one after another, the script's own stops hold as they did, and the comparison runs over the files once the device is down. A (d) is told whole; no row is typed again without the orchestrator's word, and then once, both records kept.
 
 ## 5. Ledger
 
@@ -8554,3 +8564,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:49 — D-124: the hosted turn of round 2's mends is read: red as named on the old code, everything green on the new. Next: the three typed rows on the same library.
 - 2026-12-26 10:03 — D-125: the typed turn is read, three rows reached; the review ladder is CLOSED after two rounds. Next: the signed device build, asked for by itself.
 - 2026-12-26 10:05 — D-126: the signed device build is made and read, installed nowhere (row 11 done). Before "prepared" every row and the suites run once more on `70fbc39b…` as a comparison (R-B223, R-B224); its builder starts, writing first.
+- 2026-12-26 10:35 — D-127: the comparison's table and script read and accepted; the rows go in one turn of an hour at the most, the long note last. The turn's script is written next. D-126's line on the profile says now which build it was compared with.
