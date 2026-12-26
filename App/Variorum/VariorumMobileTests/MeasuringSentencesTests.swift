@@ -35,6 +35,12 @@ struct MeasuringSentencesTests {
         #expect(MeasuringSentences.progress(.ready, notes: 7) == "Ready. 7 notes.")
     }
 
+    @Test func whatTheMarkReads() {
+        #expect(MeasuringSentences.mark(.build) == "Measuring build")
+        #expect(MeasuringSentences.mark(.recording) == "Recording")
+        #expect(MeasuringSentences.mark(.notListening) == "Not listening")
+    }
+
     @Test func howAResetEnded() {
         let said: [(MeasuringResetAnswer, String)] = [
             (

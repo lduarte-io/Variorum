@@ -2,8 +2,8 @@
 //  MeasuringSentences.swift
 //  VariorumMobile
 //
-//  VM-297 — WHAT THE SITTING SAYS TO A PERSON: how far the notes are, the start of
-//  recording where it refuses, and Reset as it ends. This file is compiled into the
+//  VM-297 — WHAT THE SITTING SAYS TO A PERSON: how far the notes are, the mark's words, the
+//  start of recording where it refuses, and Reset as it ends. This file is compiled into the
 //  measuring build only (`MEASURING_BUILD`, the phone target's Debug configuration on the
 //  measuring branch).
 //
@@ -41,6 +41,16 @@ nonisolated enum MeasuringSentences {
     static let tableUnreadable =
         "The list of notes could not be read. If a book named \(MeasuringSitting.bookName) is on the shelf, delete it. "
             + "Then make the notes again."
+
+    // MARK: The mark on the screen
+
+    static func mark(_ word: MeasuringMarkWord) -> String {
+        switch word {
+        case .build: "Measuring build"
+        case .recording: "Recording"
+        case .notListening: "Not listening"
+        }
+    }
 
     // MARK: The start of recording, refused
 

@@ -38,6 +38,7 @@ final class MeasuringRecorder {
     private let ear: MeasuringEar
     /// The class the storage took; nil when it took none, and the page's true difference is all there is.
     private let listeningClass: AnyClass?
+    var isListening: Bool { listeningClass != nil }
 
     private var summary = MeasuringVisitEnded()
     private var hasEnded = false

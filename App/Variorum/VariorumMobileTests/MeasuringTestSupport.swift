@@ -108,13 +108,14 @@ struct MeasuringWorld {
     let database: AppDatabase
     let own: MeasuringTestRecord
 
-    /// What a launch finds: another record over the same switches and the same files, its table read as the app's start
-    /// reads it.
-    func relaunched() throws -> MeasuringRecord {
+    /// What a launch finds: another record over the same switches and the same files, its table read and its mark told as
+    /// the app's start does it.
+    func relaunched(mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }) throws -> MeasuringRecord {
         let record = MeasuringRecord(
             defaults: try #require(UserDefaults(suiteName: own.suite)),
-            file: MeasuringRecordFile(url: own.record.file.url))
+            file: MeasuringRecordFile(url: own.record.file.url), mark: mark)
         record.readTheTable()
+        record.tellTheMark()
         return record
     }
 

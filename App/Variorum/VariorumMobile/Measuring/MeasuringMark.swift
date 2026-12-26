@@ -4,8 +4,14 @@
 //
 //  VM-297 — THE MARK THAT STAYS ON SCREEN. This file is compiled into the
 //  measuring build only (`MEASURING_BUILD`, the phone target's Debug
-//  configuration on the measuring branch): a small plate reading "Measuring
-//  build", so this app is never mistaken for the author's own.
+//  configuration on the measuring branch): a small plate, so this app is never
+//  mistaken for the author's own.
+//
+//  WHAT IT READS is one word at a time (`MeasuringMarkWord`), said by
+//  `MeasuringSentences`: that this is the measuring build while Record is off,
+//  that it records while Record is on, or that it could not listen. The record
+//  tells it at each change (`MeasuringRecord.tellTheMark`); it asks nobody and
+//  keeps no clock.
 //
 //  ONE PASSTHROUGH WINDOW OVER THE APP'S SCENE, the shape of the phone's
 //  message line (`MobileMessageLineHost`): a higher window level draws above
@@ -40,12 +46,22 @@ import SwiftUI
 import UIKit
 import VariorumCore
 
+/// What the mark reads.
+nonisolated enum MeasuringMarkWord: Equatable, Sendable {
+    /// Record is off.
+    case build
+    case recording
+    /// Record is on, and the last visit that ended could not put its listener on, so what stands of it is the page's true
+    /// difference alone. It stands until a visit that listens begins.
+    case notListening
+}
+
 @MainActor
 enum MeasuringMark {
-    static let words = "Measuring build"
-
     private static var observers: [any NSObjectProtocol] = []
     private static var window: MeasuringMarkWindow?
+    /// What it reads now, or will as it comes up.
+    private(set) static var word = MeasuringMarkWord.build
 
     /// The mark as it stands now, for a simulator run to describe (`MeasuringRehearsal`).
     static var standing: UIWindow? { window }
@@ -64,6 +80,12 @@ enum MeasuringMark {
         }
     }
 
+    /// Where no mark stands (before the scene, and always in a test runner's host) the word is only remembered.
+    static func read(_ next: MeasuringMarkWord) {
+        word = next
+        (window?.rootViewController as? MeasuringMarkController)?.read(next)
+    }
+
     private static func show(over scene: UIWindowScene) {
         guard scene.session.role == .windowApplication else { return }
         let look = MobileLookChoice.remembered(.standard).over(MobileShellRouter.placeholder)
@@ -78,7 +100,7 @@ enum MeasuringMark {
         fresh.isUserInteractionEnabled = false
         fresh.backgroundColor = .clear
         fresh.isOpaque = false
-        fresh.rootViewController = MeasuringMarkController(look: look)
+        fresh.rootViewController = MeasuringMarkController(look: look, word: word)
         // Visible, never key: `isHidden = false`, not makeKeyAndVisible.
         fresh.isHidden = false
         window = fresh
@@ -95,8 +117,8 @@ final class MeasuringMarkWindow: UIWindow {
 final class MeasuringMarkController: UIViewController {
     private let host: UIHostingController<MeasuringMarkView>
 
-    init(look: Queries.ThemeSettings) {
-        host = UIHostingController(rootView: MeasuringMarkView(look: look))
+    init(look: Queries.ThemeSettings, word: MeasuringMarkWord) {
+        host = UIHostingController(rootView: MeasuringMarkView(look: look, word: word))
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -122,9 +144,9 @@ final class MeasuringMarkController: UIViewController {
     }
 
     /// Takes this phone's look as it stands now.
-    func wear(_ look: Queries.ThemeSettings) {
-        host.rootView = MeasuringMarkView(look: look)
-    }
+    func wear(_ look: Queries.ThemeSettings) { host.rootView.look = look }
+
+    func read(_ word: MeasuringMarkWord) { host.rootView.word = word }
 
     // The phone app is portrait-only (the message line's overlay says the same).
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
@@ -132,12 +154,13 @@ final class MeasuringMarkController: UIViewController {
 
 /// The plate: the words in the room's colour on the ink's, at the phone's own 13 pt semibold role.
 struct MeasuringMarkView: View {
-    let look: Queries.ThemeSettings
+    var look: Queries.ThemeSettings
+    var word: MeasuringMarkWord
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let tokens = VoiceTokens.resolve(settings: look, dark: scheme == .dark)
-        Text(MeasuringMark.words)
+        Text(MeasuringSentences.mark(word))
             .phoneType(.sectionHeader, tokens)
             .foregroundStyle(tokens.room)
             .lineLimit(1)

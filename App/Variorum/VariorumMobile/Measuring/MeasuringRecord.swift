@@ -59,7 +59,8 @@ final class MeasuringRecord {
         file: MeasuringRecordFile(url: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("measuring-record.txt")),
         tableFile: MeasuringTableFile(url: URL.applicationSupportDirectory
-            .appendingPathComponent("Measuring/seeded-notes.json")))
+            .appendingPathComponent("Measuring/seeded-notes.json")),
+        mark: { MeasuringMark.read($0) })
 
     /// TESTS ONLY, never bound in the app: a suite's own record, seen by its task and by nothing running beside it.
     @TaskLocal static var inATest: MeasuringRecord?
@@ -93,6 +94,8 @@ final class MeasuringRecord {
     private let defaults: UserDefaults
     /// Where the scene's notices are heard: the app's own center, or a test's.
     private let notices: NotificationCenter
+    /// What is told each word the mark on the screen is to read: the app's own mark, or a test.
+    private let mark: @MainActor (MeasuringMarkWord) -> Void
     private var awayEar: MeasuringAwayEar?
     private var visits = 0
     private var headerIsWritten = false
@@ -124,7 +127,7 @@ final class MeasuringRecord {
         hearing: Hearing = Hearing(),
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
-        notices: NotificationCenter = .default
+        notices: NotificationCenter = .default, mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }
     ) {
         self.defaults = defaults
         self.file = file
@@ -136,6 +139,7 @@ final class MeasuringRecord {
         self.calendar = calendar
         self.inputLanguage = inputLanguage
         self.notices = notices
+        self.mark = mark
     }
 
     /// The language of the input mode iOS gives the view; nil when it gives none.
@@ -150,6 +154,7 @@ final class MeasuringRecord {
         get { defaults.bool(forKey: Self.recordKey) }
         set {
             defaults.set(newValue, forKey: Self.recordKey)
+            tellTheMark()
             guard newValue else { return }
             for one in unrecorded where one.model?.textView?.window != nil {
                 writeHeader()
@@ -158,6 +163,24 @@ final class MeasuringRecord {
             }
             unrecorded = []
         }
+    }
+
+    // MARK: The mark on the screen
+
+    /// The last visit that began with its listener on, and the last that ended without one, by their numbers.
+    private var lastThatListened = 0
+    private var lastThatDidNot = 0
+    /// What the mark was last told; nil before the first time.
+    private var toldTheMark: MeasuringMarkWord?
+
+    /// Tells the mark what it is to read, where that is another word than it was last told: asked as Record changes, as a
+    /// visit begins that listens, as one ends that did not, and once at the launch, which may find Record on.
+    func tellTheMark() {
+        let word: MeasuringMarkWord =
+            if !isOn { .build } else if lastThatDidNot > lastThatListened { .notListening } else { .recording }
+        guard word != toldTheMark else { return }
+        toldTheMark = word
+        mark(word)
     }
 
     // MARK: The probes' switches
@@ -243,6 +266,10 @@ final class MeasuringRecord {
         }
         visits += 1
         let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
+        if recorder.isListening {
+            lastThatListened = visits
+            tellTheMark()
+        }
         open.removeAll { $0.recorder == nil }
         open.append(Open(recorder: recorder, model: model))
         // The app installs its library as the ambient one before any screen of it exists, and a suite binds its own.
@@ -258,6 +285,10 @@ final class MeasuringRecord {
         let wasOpen = !open.isEmpty
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
         if wasOpen, open.isEmpty { writer.lastVisitEnded() }
+        if !recorder.isListening {
+            lastThatDidNot = max(lastThatDidNot, recorder.number)
+            tellTheMark()
+        }
     }
 
     /// Ends every open visit, takes its recorder off its editor, and waits until all that the visits have asked of the
