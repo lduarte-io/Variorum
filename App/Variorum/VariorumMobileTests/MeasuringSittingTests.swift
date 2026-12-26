@@ -740,6 +740,42 @@ struct MeasuringResetTests {
         }
     }
 
+    /// The table's file is there and cannot be read. A launch says so and a Reset does, and neither touches the file; what a
+    /// Reset can still do it does. A making writes a whole table in its place, and it is said no more.
+    @Test func aTableThatCannotBeReadIsSaidUntilTheNextMaking() async throws {
+        try await withAMeasuringWorld { world in
+            let theirs = try await makePost(world.session, blocks: ["Somebody's own words."])
+            let broken = Data("{ not a table".utf8)
+            try broken.write(to: world.tableURL)
+            let launched = try world.relaunched()
+            let sitting = aSitting(in: world, record: launched, hands: Hands())
+            #expect(sitting.progress == .tableUnreadable)
+
+            let first = await sitting.reset()
+            #expect(first == .tableUnreadable(keptAs: nil))
+            #expect(first.sentence == "\(MeasuringSentences.tableUnreadable) Recording is off.")
+            launched.turnAll(on: true)
+            launched.file.append(MeasuringRecordEntry(at: nil, event: .lines(["one"])))
+            let second = await sitting.reset()
+            #expect(second == .tableUnreadable(keptAs: "record-1.txt"))
+            #expect(second.sentence == "\(MeasuringSentences.tableUnreadable) Recording is off. "
+                + "The recording so far is kept. Export hands it over too.")
+            #expect(!launched.isOn && MeasuringProbe.allCases.allSatisfy { !launched.switchIsOn($0) })
+            #expect(sitting.progress == .tableUnreadable, "a Reset makes it no better")
+            #expect(try Data(contentsOf: world.tableURL) == broken)
+            #expect(try await ids(notesStanding, world.database) == [theirs])
+
+            #expect(await sitting.make() == .ready)
+            #expect(sitting.progress == .ready)
+            #expect(MeasuringTableFile(url: world.tableURL).read() == .table(launched.table))
+            #expect(launched.table.notes.count == 29)
+            #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-2.txt"))
+            #expect(sitting.progress == .notMade)
+            let next = try world.relaunched()
+            #expect(aSitting(in: world, record: next, hands: Hands()).progress == .notMade)
+        }
+    }
+
     /// One past the highest number there, never a name that is taken.
     @Test func aRecordIsKeptUnderTheNextNumber() throws {
         let own = try MeasuringTestRecord(on: false)

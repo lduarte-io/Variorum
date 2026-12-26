@@ -2,17 +2,25 @@
 //  MeasuringSentences.swift
 //  VariorumMobile
 //
-//  VM-297 — WHAT THE SITTING'S TWO ACTS SAY TO A PERSON: the start of recording where it
-//  refuses, and Reset as it ends. This file is compiled into the measuring build only
-//  (`MEASURING_BUILD`, the phone target's Debug configuration on the measuring branch).
+//  VM-297 — WHAT THE SITTING SAYS TO A PERSON: the table that cannot be read, the start of
+//  recording where it refuses, and Reset as it ends. This file is compiled into the
+//  measuring build only (`MEASURING_BUILD`, the phone target's Debug configuration on the
+//  measuring branch).
 //
-//  A DRAFT: the wording is the sitting's owner's, who has not read it. A refusal of the
-//  library's own is said in the app's words for it (`OpsRefusalCopy`).
+//  THE RULE for every word a person reads: "recording" and never "record", short
+//  sentences. The log, the file names and the record file's own text keep their words. A
+//  refusal of the library's own is said in the app's words for it (`OpsRefusalCopy`).
 //
 
 #if MEASURING_BUILD
 
 nonisolated enum MeasuringSentences {
+    // MARK: The table
+
+    static let tableUnreadable =
+        "The list of notes could not be read. If a book named \(MeasuringSitting.bookName) is on the shelf, delete it. "
+            + "Then make the notes again."
+
     // MARK: The start of recording, refused
 
     static let notMade = "The notes are not made yet. Make them first, then start recording."
@@ -24,12 +32,18 @@ nonisolated enum MeasuringSentences {
 
     // MARK: Reset
 
-    static func reset(_ notesStood: Bool, keptAs record: String?) -> String {
-        guard notesStood || record != nil else { return "There was nothing to reset. Recording is off." }
+    static func reset(_ notesStood: Bool, recordingIsKept: Bool) -> String {
+        guard notesStood || recordingIsKept else { return "There was nothing to reset. Recording is off." }
         let notes = notesStood ? "The notes are in the Trash and recording is off." : "Recording is off."
-        guard let record else { return "\(notes) There was no record to keep." }
-        return "\(notes) The record so far is kept as \(record)."
+        return "\(notes) \(recordingIsKept ? kept : "There was no recording to keep.")"
     }
+
+    /// Nothing is known of what stood, so nothing is said to have been taken away.
+    static func resetOverAnUnreadableTable(recordingIsKept: Bool) -> String {
+        "\(tableUnreadable) Recording is off.\(recordingIsKept ? " \(kept)" : "")"
+    }
+
+    private static let kept = "The recording so far is kept. Export hands it over too."
 
     /// `why`: the app's own sentence for what refused.
     static func resetStopped(_ why: String) -> String { "\(why) The reset is not finished. Reset again to go on with it." }

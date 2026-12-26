@@ -5265,6 +5265,28 @@ Both headers there say "Record off" above a visit that was recorded. That is thi
 - **The closing report,** as session B2a's: each item built, ran on a simulator, read from the code or not checked, and "What is NOT shown" its longest part. With it the pictures' paths and the words as they read on screen, for the sitting's owner.
 - You end your turn the moment the device is shut down. After READY nothing is committed until the turn is over. A red that was not expected is traced by reading before anything is mended.
 
+### Session B2b, the first writer's record
+
+**WRITTEN, not built and not tested: every piece below. Nothing was compiled, run or launched.** Opened 2026-12-25 21:25.
+
+**The words, by the sitting's owner's answer given after D-62 was written; they stand in place of D-62's table.** The rule for everything a person reads on the screen: "recording", never "record"; "measuring aid" or "aid", never "probe"; short sentences. Log lines, file names, type names and the record file's own text keep their words. Every line of progress and the mark's three words stand as D-62 drafted them. Letter for letter, where the code differs from D-62:
+
+| Where | Words |
+|---|---|
+| a table that cannot be read | "The list of notes could not be read. If a book named Measuring is on the shelf, delete it. Then make the notes again." |
+| no recording and none kept | "There is no recording yet." |
+| Reset, where there was none to keep | "There was no recording to keep." |
+| Reset, where one was kept | "The recording so far is kept. Export hands it over too." (no file name in the sentence; the name stays in the log line and in the act's answer) |
+
+The labels of the screen's rows, and a question Reset asks before it acts, are the second writer's.
+
+| Piece | State |
+|---|---|
+| 1, a table file that cannot be read | WRITTEN 2026-12-25 21:25: `MeasuringRecord.tableIsUnreadable`, `MeasuringProgress.tableUnreadable`, `MeasuringResetAnswer.tableUnreadable(keptAs:)`; one test in the Reset suite |
+| 2, the words | not begun |
+| 3, the mark's word | not begun |
+| 4, the export as files | not begun |
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5389,3 +5411,4 @@ Both headers there say "Record off" above a visit that was recorded. That is thi
 - 2026-12-25 20:40 — session B2a: pieces 7, 6, 2, 8 and 10 read whole and accepted, written only (D-60, R-B48). The code of session B2a is written; the closer's brief stands in D-60 and no closer is started. Nothing is built or run; no builder, build, claim or simulator is alive.
 - 2026-12-25 21:12 — session B2a CLOSED: its code compiles (one mend, in a test), its one hosted turn ran 20:58:33 to 21:07:20 with the one red that was expected and 206 tests passed; both files for reading read by the orchestrator (D-61). Nothing is built, booted or running; no claim is held; `b-phone-measure` is shut down. Next is session B2b's brief, not begun.
 - 2026-12-25 21:20 — session B2b's brief is final (D-62, R-B51 to R-B60): three small writers one after the other, then a closer; one hosted turn, and the first launch as a run of its own from an erased device. The erase is asked and not granted. Nothing of session B2b is written, built or run; no claim, build or simulator is alive.
+- 2026-12-25 21:25 — session B2b's first writer: piece 1 written (a table file that is there and cannot be read is said by the sitting and by a Reset, and left as it is until a making writes another), with 1 test; the words the sitting's owner changed are in the writer's record. Nothing compiled, nothing run.

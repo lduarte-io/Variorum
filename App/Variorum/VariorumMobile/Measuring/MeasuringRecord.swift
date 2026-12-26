@@ -79,6 +79,8 @@ final class MeasuringRecord {
     var seeds = MeasuringSeeds()
     /// The table as the disk has it: read at the launch, and changed only together with the file (`keep`).
     private(set) var table = MeasuringTable()
+    /// The launch found the table's file and could not read it: so until a table is next kept.
+    private(set) var tableIsUnreadable = false
     private let tableFile: MeasuringTableFile
     let file: MeasuringRecordFile
     let hearing: Hearing
@@ -180,6 +182,7 @@ final class MeasuringRecord {
         case .missing:
             MeasuringLog.say("table: none, so no note is recorded")
         case .unreadable:
+            tableIsUnreadable = true
             MeasuringLog.say("table: THE FILE IS THERE AND CANNOT BE READ, so no note is recorded")
         case .table(let found):
             take(found)
@@ -196,6 +199,7 @@ final class MeasuringRecord {
     private func take(_ changed: MeasuringTable) {
         for note in table.notes { seeds.remove(postID: note.id) }
         table = changed
+        tableIsUnreadable = false
         guard changed.state == .ready else { return }
         for note in changed.notes { seeds.add(MeasuringSeededNote(note), postID: note.id) }
     }

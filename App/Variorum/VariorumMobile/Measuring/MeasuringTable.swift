@@ -16,8 +16,9 @@
 //  making that was cut short anywhere leaves a table that names its book and each of its
 //  notes, and nothing but what is named here is ever taken away.
 //
-//  A file that cannot be read is no table: the log says so, no note is recorded, and the
-//  book it named is not known any more and is left where it is.
+//  A file that cannot be read is no table: the log and the sitting say so, no note is
+//  recorded, and the book it named is not known any more and is left where it is. The file
+//  stays as it is until the next making writes a whole one in its place.
 //
 
 #if MEASURING_BUILD

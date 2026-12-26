@@ -48,6 +48,9 @@ import VariorumCore
 nonisolated enum MeasuringProgress: Equatable, Sendable {
     /// None stands whole, and none is being made.
     case notMade
+    /// The same, and the table's file is there and cannot be read: a book of an earlier making may stand, and nothing says
+    /// which. A making goes ahead and writes another table.
+    case tableUnreadable
     /// What an earlier making left is being taken away.
     case clearing
     case starterWork
@@ -84,6 +87,9 @@ nonisolated enum MeasuringResetAnswer: Equatable, Sendable {
     /// Nothing the table named stands, every switch is off, and the record so far is kept under this name, nil where there
     /// was none. `notesStood`: whether the table named a book as the Reset began.
     case done(notesStood: Bool, keptAs: String?)
+    /// The table's file could not be read, so no note is known and none was taken away, and the file is as it was. Every
+    /// switch is off, and the record so far is kept under this name, nil where there was none.
+    case tableUnreadable(keptAs: String?)
     /// A step was refused, and why, in the words the app's own doors refuse with. The steps before it stand; asked again, a
     /// Reset goes on from there.
     case refused(String)
@@ -91,7 +97,8 @@ nonisolated enum MeasuringResetAnswer: Equatable, Sendable {
     /// For a person.
     var sentence: String {
         switch self {
-        case .done(let notesStood, let record): MeasuringSentences.reset(notesStood, keptAs: record)
+        case .done(let notesStood, let record): MeasuringSentences.reset(notesStood, recordingIsKept: record != nil)
+        case .tableUnreadable(let record): MeasuringSentences.resetOverAnUnreadableTable(recordingIsKept: record != nil)
         case .refused(let why): MeasuringSentences.resetStopped(why)
         }
     }
@@ -125,7 +132,13 @@ final class MeasuringSitting {
         self.list = list
         self.starterWork = starterWork
         self.beforeStep = beforeStep
-        progress = record.table.state == .ready ? .ready : .notMade
+        progress = Self.byTheTable(record)
+    }
+
+    /// How far the notes are where no act runs, as the table says it.
+    private static func byTheTable(_ record: MeasuringRecord) -> MeasuringProgress {
+        if record.tableIsUnreadable { return .tableUnreadable }
+        return record.table.state == .ready ? .ready : .notMade
     }
 
     func isOf(_ session: AppSession) -> Bool { self.session === session }
@@ -198,7 +211,8 @@ final class MeasuringSitting {
         try beforeStep(step)
     }
 
-    nonisolated private static let bookName = "Measuring"
+    /// The book's name on the shelf.
+    nonisolated static let bookName = "Measuring"
 
     /// The ids and the markers of a making, none of it made yet. The markers count as used from here on, whatever becomes
     /// of the making.
@@ -373,9 +387,9 @@ final class MeasuringSitting {
             try reachReset(.emptyingTheTable)
             // A library this build made nothing in gets no table, and a file that could not be read is left as it is.
             if notesStood { try record.keep(record.table.emptied) }
-            progress = .notMade
+            progress = Self.byTheTable(record)
             MeasuringLog.say("reset: done, the record kept as \(kept ?? "nothing")")
-            return .done(notesStood: notesStood, keptAs: kept)
+            return record.tableIsUnreadable ? .tableUnreadable(keptAs: kept) : .done(notesStood: notesStood, keptAs: kept)
         } catch {
             MeasuringLog.say("reset: refused at \(progress)")
             let why = OpsRefusalCopy.sentence(for: error, roads: .phone)
