@@ -7270,6 +7270,38 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 - **R-B154 — SESSION B3 IS CLOSED.** What D-78 asked it to show is shown, on app library `ade2ac8f…`: visits behind the hold (1c · 4, 1c · 5, 1h) and one at rest with the same cue (1c · 2); the button's three changes; the keyboard given back in 1d, and today's answer in 1c · 2 and 1c · 4; S with every switch on and no probe acting; the words card's way out in a hosted test (R-B90); the first typing with Record off and then on (R-B54); a finger on the screen's acts (R-B69) and the app's name (R-B57). The two hosted turns' lines are in D-89 and D-97; the three typed turns' in D-91, D-98 and here: **all fourteen runs of the second list reached their case once.** *Not shown:* anything on a phone; the way through the words card by a finger; the spares, which no mark has asked for.
 - **For session B4, from the sitting's owner:** in 1f · 1 and in the long note, where nothing is held, the letters asked for and the letters that landed are counted; beside it D-99's list.
 
+### D-101 — session B4: its brief, its cut, and the thirteenth writer's pieces, the hosted turn (the orchestrator, 2026-12-26 04:25, at `5b702e5a0`)
+
+**What session B4 is** (P11, 6.6, section 7): nothing new, mends only. It ends when every row of 6.6 has been typed once on a simulator by the card's steps as they stand today and its record is read; what recording costs is measured once more (R-B49); the long note is opened, typed in, left and timed (R-B50, D-54's point 5, D-66's point 3); and the phone's own hosted suites have run once, every red named. **The card is the sitting's owner's; read by the orchestrator 2026-12-26 04:23.** Rows of it that have run: S, 1c · 2, 4 and 5, 1d, 1e · 1 to 3, 1h; the case of VM-310 in five notes.
+
+**R-B155 — THE CUT, in this order, one builder at a time:**
+
+| | What | Why there |
+|---|---|---|
+| **1. thirteenth writer** | the hosted turn: what recording costs, and the phone's own suites | either can ask for a line of the app's code (the header's sentence; a mend), and what is typed afterwards should be typed on the app that stays |
+| **2. fourteenth writer** | the driver, the rows of the grey letters: 1a · 1 to 5, 1a+, 1b, 1b+, and 1a++ by the card's steps (Home, back to the app, Back, reopen) | nine short runs of one kind |
+| **3. fifteenth writer** | the driver, the other rows: 1c · 1, 1c · 3 (three seconds after Done), 1e · 4, 1f · 1, 1f · 2, the held Backspace, the long note (the type-over, two hard flicks, a tap, `Z`); the typed turn's script; then a closer with that turn | in 1f · 1 and the long note the reading names the paragraph the selection ended in, and counts the letters asked for and the letters that landed |
+| **4. sixteenth writer** | the long note, timed in the app: "Note open to screen" with Record off and on in turn; "Note leave" and how long the writer is held by the first leaving's 1,703 savepoints; the Measuring screen opened over the longest recording there is; how its far end is reached | alone and quiet; its turn is its own |
+
+Briefs 2 to 4 are written as the one before closes. All of it goes before 17:15 on 2026-12-26 if it can, by the stage holder's word; what does not, waits behind the turns that begin then.
+
+#### The thirteenth writer's pieces (one script, one build, one hosted turn; no line of the app or its tests)
+
+1. **`b4-hosted.zsh`,** a script of its own in the evidence folder, from `b3.zsh` (its product checks, `up`, `settle`, `run`, `down`) and `b1f.zsh` (the timed part). Steps: `products` · `up` · `settle` · `walk` · `cost` · the phone's own suites in parts · `down`.
+   - *`walk`, `cost`:* `MobilePerfWalkTests`, then `MeasuringCostTests`, each alone in its process, a load under ten before each, the load told before and after; the summaries told as `b1f.zsh` tells them.
+   - *The phone's own suites:* every suite of `VariorumMobileTests` that is not a Measuring one and not `walk`, each in exactly one part, counted from the files; a suite in no part or in two stops `products`. As many parts as keep each under nine minutes; the split is by number of tests unless an earlier log gives times. A red does not end the turn: the next part runs.
+   - *Each run:* its own line, the failed tests' names with the expectation that failed and its values, restarts, crash reports by time, the STOP lines of the build's own, the lines of `Thread Performance Checker`.
+   - *The twelve words:* the phone's own suites go through first-run screens of made-up libraries. Before anybody reads a log of theirs, the count-only scan goes over it (`scan.py`; a run of twelve or more stops). The script does it as each run ends, and tells the number first.
+   - **`Tools/hosted-run` is not used with `--claim`:** it asks `Tools/stage status`, which nobody here runs.
+2. **By reading, before READY, one paragraph each:** which line keeps this test host from any sign-in and any server while the phone's own suites run; which of those suites write outside their own made-up library (the app's settings, its Documents, the keychain), since the sitting's library stands on the same device: if one can touch that library or its table, say so and stop there; and which suites are expected to be red here because this app has another name and identity, by name, with the line.
+3. **The build:** `b3-build.zsh w14-1`, the hosted scheme, compile only, until 17:00 on 2026-12-26, up to three tries. The app library has to be `ade2ac8f…`; if it is not, say so before anything else.
+4. **READY,** then the turn at the orchestrator's go, each step once, its output kept in the turn's folder. It stops for a word after `cost`, and after the last part, before `down`.
+5. **Told, and not judged:** the cost beside session B1f's figures in the header's words (what a key costs without and with Record, the median and the 95th percentile, and how far two plays of one kind lie apart); every red with its lines whole. Nothing is mended and nothing repeated.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 2751–2761 · 4595–4663 · 4665–4668 · 5164 · 6254–6260 · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/KnownFlakes.md`. The scripts named above and `b3-count.py`, whole; the head of `MeasuringCostTests.swift`; by search, the header's sentence. For piece 2 what the search leads to, and no more.
+
+**It may change:** new files of its own in the evidence folder, and this record.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7482,3 +7514,4 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 - 2026-12-26 04:11 — D-99: the twelfth writer's two mends and its script are read whole and accepted. Next: the short third typed turn, `finger`, `put-away`, `1h` (R-B150).
 - 2026-12-26 04:23 — session B3, the third typed turn is DONE, by the twelfth writer: `finger`, `put-away` and `1h`, each once and done, words 0 over the turn, the device shut down. Its record stands above the ledger. Next: the reading of the turn.
 - 2026-12-26 04:23 — D-100: the third typed turn is read, `put-away` and `1h` reached their case; session B3 is CLOSED: built, tested in two hosted turns, launched and typed on a simulator in three; not walked. Next: session B4's brief and its cut.
+- 2026-12-26 04:25 — D-101: session B4's brief and its cut in four (R-B155). Next: the thirteenth writer, the hosted turn: what recording costs and the phone's own suites.
