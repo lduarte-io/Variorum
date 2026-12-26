@@ -2,9 +2,9 @@
 //  MeasuringRows.swift
 //  VariorumMobile
 //
-//  VM-297 — THE NOTE'S ROWS READ FRESH FROM THE LIBRARY: as the note opens, when every
-//  save has landed, when an act's render is done, and after the note was left. This
-//  file is compiled into the measuring build only (`MEASURING_BUILD`, the phone
+//  VM-297 — THE NOTE'S ROWS READ FRESH FROM THE LIBRARY: once the note has opened, when
+//  every save has landed, when an act's render is done, and after the note was left.
+//  This file is compiled into the measuring build only (`MEASURING_BUILD`, the phone
 //  target's Debug configuration on the measuring branch).
 //
 //  A reading is asked of the pool's READERS, never of its writer, and is begun off the
@@ -12,6 +12,10 @@
 //  answered a little after the moment it belongs to, and by then more may have landed:
 //  its line stands at the moment it was asked for and says how much later it was
 //  answered.
+//
+//  The opening's is asked for only when the editor has its own first reading, so that
+//  the record never stands before the opening it records: it is the library as it stood
+//  just after (`MeasuringRecorder.readTheRows`; R-B39).
 //
 //  The reader outlives its visit, because the visit ends with the editor's own leaving
 //  and the last reading is due once the leaving's quiet savepoint has landed too.
@@ -215,7 +219,8 @@ nonisolated struct MeasuringRowsReading: Sendable {
 
 /// The moment a reading belongs to.
 nonisolated enum MeasuringRowsMoment: Equatable, Sendable {
-    case opening
+    /// `editorHasRead`: the editor had taken its own first reading in; false where the visit ended without one.
+    case opening(editorHasRead: Bool)
     /// `unsaved`: how many takes were typed in again by then.
     case saved(unsaved: Int)
     case act
@@ -228,6 +233,16 @@ nonisolated enum MeasuringRowsMoment: Equatable, Sendable {
         case .saved(let unsaved): "visit \(visit), with every save landed and \(unsaved) unsaved again by then"
         case .act: "visit \(visit), with an act's render done"
         case .left: "after visit \(visit) was left"
+        }
+    }
+
+    /// What the reading's line says at its end, where the moment's name does not say it all.
+    var aside: String? {
+        switch self {
+        case .opening(editorHasRead: true):
+            "asked for once the editor had its own first reading: the library as it stood just after the opening"
+        case .opening(editorHasRead: false): "asked for as the visit ended: the editor had taken no reading in"
+        case .saved, .act, .left: nil
         }
     }
 }
@@ -246,9 +261,12 @@ nonisolated struct MeasuringRowsRead: Sendable {
         var cells = [moment.words(visit: visit)]
         if standsFor > 0 { cells.append("read as the app came back, for \(standsFor) that fell due while it was away") }
         let answered = "answered \(MeasuringWords.milliseconds(took)) ms after the asking"
-        guard let reading else { return [(cells + ["NOT READ: the library gave no answer", answered]).joined(separator: " · ")] }
+        let aside = moment.aside.map { [$0] } ?? []
+        guard let reading else {
+            return [(cells + ["NOT READ: the library gave no answer", answered] + aside).joined(separator: " · ")]
+        }
         cells += ["\(reading.placed) \(reading.placed == 1 ? "block" : "blocks") placed", "commits \(reading.commits)",
-            "\(reading.rows) rows fetched", answered]
+            "\(reading.rows) rows fetched", answered] + aside
         var lines = [cells.joined(separator: " · ")]
         lines += reading.blocks.map { block in
             let takes = block.takes.isEmpty ? "no take" : block.takes.map(\.words).joined(separator: " | ")

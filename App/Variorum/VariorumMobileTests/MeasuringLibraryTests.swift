@@ -73,6 +73,20 @@ private func recorded(
     }
 }
 
+/// An editor of the note with its page attached and nothing of the note read yet: where an opening stands before the
+/// screen's own arrival. No clock of it runs.
+@MainActor
+private func attachedOnly(
+    _ session: AppSession, postID: String
+) -> (model: MobileEditorViewModel, surface: MobileWriteSurfaceView) {
+    let model = MobileEditorViewModel(session: session, postID: postID, sleep: { _ in throw CancellationError() })
+    model.tailIdleSleep = { _ in throw CancellationError() }
+    let surface = MobileWriteSurfaceView()
+    surface.frame = CGRect(x: 0, y: 0, width: 393, height: 700)
+    model.attach(textView: surface.textView)
+    return (model, surface)
+}
+
 // MARK: - Others at work
 
 /// Another writer of the same library, on a thread of its own: it begins a write, and with `waits` ends it when told to.
@@ -154,6 +168,11 @@ private func named(_ name: String, in lines: [String]) -> [String] {
         let cells = line.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
         return cells.count == 3 && Double(cells[0]) != nil && cells[1] == name
     }
+}
+
+/// The time a line begins with, from its visit's opening.
+private func milliseconds(of line: String) -> Double? {
+    line.split(separator: " ", omittingEmptySubsequences: true).first.flatMap { Double($0) }
 }
 
 /// The number after a word or two.
@@ -482,6 +501,87 @@ struct MeasuringLibraryTests {
         }
     }
 
+    /// The editor is attached and its own first reading not yet begun: the record has asked the library for nothing, so
+    /// nothing of its own can stand before that reading. Once the first version is taken in, the opening's reading comes.
+    @Test func theOpeningIsReadOnlyAfterTheEditorsOwnFirstReading() async throws {
+        let own = try MeasuringTestRecord()
+        defer { own.discard() }
+        try await recorded(own) { session, _, postID in
+            let (model, surface) = attachedOnly(session, postID: postID)
+            let rows = try #require(model.measuring?.rows)
+            // Asked for already, it would be answered here, whatever the library was doing.
+            await rows.allAnswered()
+            try #require(named("rows", in: own.lines).isEmpty, "the record read the library before the editor had")
+            #expect(rows.spent == 0, "nor is one asked for and still to come")
+
+            await model.loadOnce()
+            await rows.allAnswered()
+            let lines = own.lines
+            for line in lines { print("opening: \(line)") }
+            let read = named("rows", in: lines)
+            #expect(read.count == 1)
+            let one = try #require(read.first)
+            #expect(one.contains("visit 1, as the note opened · 2 blocks placed"))
+            #expect(one.contains("the library as it stood just after the opening"))
+            let version = try #require(named("projection", in: lines).first)
+            let asked = try #require(milliseconds(of: one))
+            let takenIn = try #require(milliseconds(of: version))
+            #expect(asked >= takenIn)
+            await model.teardown()
+            withExtendedLifetime(surface) {}
+        }
+    }
+
+    /// The other end of the same rule: an editor left before it had read anything. The reading is owed all the same, and is
+    /// asked for as the visit ends.
+    @Test func aVisitThatNeverHadAVersionIsReadAsItEnds() async throws {
+        let own = try MeasuringTestRecord()
+        defer { own.discard() }
+        try await recorded(own) { session, _, postID in
+            let (model, surface) = attachedOnly(session, postID: postID)
+            let rows = try #require(model.measuring?.rows)
+            await model.teardown()
+            #expect(model.measuring == nil, "the visit is over")
+            await rows.allAnswered()
+            let read = named("rows", in: own.lines)
+            for line in read { print("never opened: \(line)") }
+            #expect(read.count == 1)
+            #expect(read.first?.contains("visit 1, as the note opened · 2 blocks placed") == true)
+            #expect(read.first?.contains("asked for as the visit ended") == true)
+            withExtendedLifetime(surface) {}
+        }
+    }
+
+    /// A note opened again while a save of its earlier opening is still to land shares that opening's save coordinator, so
+    /// the landing is told to both visits. The one being opened asks for nothing then either: its opening's reading, which
+    /// comes after, has the saved text.
+    @Test func aSaveThatLandsWhileANoteIsBeingOpenedDoesNotBringItsReadingForward() async throws {
+        let own = try MeasuringTestRecord()
+        defer { own.discard() }
+        try await recorded(own) { session, _, postID in
+            let first = try await Opening(session, postID: postID)
+            first.caret(5)
+            try await first.act("a letter") { measuringKey(first.textView, "x") }
+            let (model, surface) = attachedOnly(session, postID: postID)
+            #expect(model.autosave === first.model.autosave)
+            let rows = try #require(model.measuring?.rows)
+            await model.autosave.flushNow()
+            #expect(named("saved", in: own.lines).count == 2, "both visits were told of the landing")
+            await rows.allAnswered()
+            #expect(!named("rows", in: own.lines).contains { $0.contains("visit 2") })
+
+            await model.loadOnce()
+            await rows.allAnswered()
+            let lines = own.lines
+            #expect(named("rows", in: lines).filter { $0.contains("visit 2") }.count == 1)
+            let at = try #require(lines.firstIndex { $0.contains("visit 2, as the note opened · 2 blocks placed") })
+            #expect(lines.indices.contains(at + 1) && lines[at + 1].contains("\"Alphax beta.\""))
+            await model.teardown()
+            withExtendedLifetime(surface) {}
+            await first.leave(asTheScreenDoes: session)
+        }
+    }
+
     /// One reading for each settled moment with something saved, none for one without, and the leaving's after the quiet
     /// savepoint. A block an act took away is told as gone.
     @Test func theRowsAreReadAtTheirFourMoments() async throws {
@@ -508,6 +608,7 @@ struct MeasuringLibraryTests {
             let lines = own.lines
             for line in lines { print("rows: \(line)") }
             let read = named("rows", in: lines)
+            #expect(read.first?.contains("the library as it stood just after the opening") == true)
             #expect(read.contains { $0.contains("visit 1, with every save landed · 2 blocks placed") })
             #expect(read.contains { $0.contains("visit 1, with an act's render done · 1 block placed") })
             #expect(read.last?.contains("after visit 1 was left · 1 block placed") == true)

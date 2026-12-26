@@ -554,7 +554,7 @@ final class MeasuringRecorder {
             case .open:
                 append(.act(.flightLands(pageHoldsTheLibrary: true)))
                 owed.actLanded()
-                rows?.read(.act)
+                read(.act)
             }
         }
     }
@@ -574,6 +574,7 @@ final class MeasuringRecorder {
             if let drawing { lookForAFrame(owed.drawn(drawing)) }
             drawing = nil
         }
+        readTheOpening(editorHasRead: true)
     }
     private var drawing: String?
 
@@ -745,15 +746,35 @@ final class MeasuringRecorder {
     /// A save or a making has landed since the last reading that every landing leads to.
     private var hasLanded = false
     private var settled: (coordinator: AutosaveCoordinator, token: UUID)?
+    /// The opening's reading is still to be asked for.
+    private var owesTheOpening = false
 
-    /// The visit's readings begin: the first now, and one each time the note's coordinator has nothing left under way.
+    /// The visit's readings are set up: the opening's, then one each time the note's coordinator has nothing left under
+    /// way. Nothing is asked of the library yet. The pool hands out its readers one asker at a time and in the order they
+    /// asked, so a reading asked for here, as the page is attached, would stand before the editor's own first one, and
+    /// the opening that is recorded would be the slower for being recorded.
     func readTheRows(of database: AppDatabase) {
         guard let model else { return }
         let rows = MeasuringRowsReader(
             visit: summary.number, opened: opened, note: model.postID, database: database, record: record)
         self.rows = rows
+        owesTheOpening = true
         listenForTheSettling()
-        rows.read(.opening)
+    }
+
+    /// Once in a visit: when the editor has taken its own first version of the note in, or, where none came, as the visit
+    /// ends.
+    private func readTheOpening(editorHasRead: Bool) {
+        guard owesTheOpening else { return }
+        owesTheOpening = false
+        rows?.read(.opening(editorHasRead: editorHasRead))
+    }
+
+    /// Any later reading. One that falls due while the opening's is still owed is not asked for: a save of the note's
+    /// earlier opening can land then, and the opening's own reading, which comes after it, has it.
+    private func read(_ moment: MeasuringRowsMoment) {
+        guard !owesTheOpening else { return }
+        rows?.read(moment)
     }
 
     /// One listener, on the coordinator the editor now records into: a page shown again after its leaving may have been
@@ -769,7 +790,7 @@ final class MeasuringRecorder {
         defer { record.writeIfAway() }
         guard hasLanded, let settled else { return }
         hasLanded = false
-        rows?.read(.saved(unsaved: settled.coordinator.pending.count))
+        read(.saved(unsaved: settled.coordinator.pending.count))
     }
 
     // MARK: The app put away
@@ -873,6 +894,7 @@ final class MeasuringRecorder {
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)
             if listeningClass != nil { MeasuringListening.stopListening(on: storage) }
         }
+        readTheOpening(editorHasRead: false)
         if let model { summary.leftover = model.tailText.isEmpty ? .none : .stands(MeasuringText(model.tailText)) }
         summary.why = why
         summary.ended = record.calendar()
