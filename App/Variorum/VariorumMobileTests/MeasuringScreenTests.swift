@@ -394,7 +394,7 @@ struct MeasuringScreenTests {
             let hands = Hands()
             let model = aModel(of: aSitting(in: world, hands: hands), in: world)
             hands.model = model
-            func nothingIsReset() -> Bool {
+            @MainActor func nothingIsReset() -> Bool {
                 hands.steps.isEmpty && record.isOn && !FileManager.default.fileExists(atPath: kept.path)
             }
             try await withHostedSurface(screen(model)) { surface in
