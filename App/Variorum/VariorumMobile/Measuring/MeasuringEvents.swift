@@ -57,6 +57,8 @@ nonisolated enum MeasuringEvent: Sendable {
     case pageEditing(begins: Bool)
     case sheetClosed(MeasuringSheetClosed)
     case afterTheSheet(MeasuringAfterTheSheet)
+    /// The first probe's button was pressed.
+    case smallChange(MeasuringChangeSaid)
     /// The app is leaving the screen, put away, coming back or back.
     case away(MeasuringAppMove)
     /// The note's rows, read fresh from the library.
@@ -296,6 +298,7 @@ nonisolated enum MeasuringWords {
             return [timed(entry, "editing", "the page's own editing \(begins ? "begins" : "ends")")]
         case .sheetClosed(let one): return [timed(entry, "sheet", one.words)]
         case .afterTheSheet(let one): return [timed(entry, "sheet", one.words)]
+        case .smallChange(let said): return [timed(entry, "probe", said.words)]
         case .away(let move): return [timed(entry, "away", move.words)]
         case .rows(let one):
             let lines = one.lines

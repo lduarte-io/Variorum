@@ -95,6 +95,9 @@ final class MeasuringRecord {
         var marks = true
     }
 
+    /// One for every record: a screen draws its button in no suite's task, and from its own editor's recorder.
+    static let visitsWithTheButton = MeasuringVisitsWithTheButton()
+
     var seeds = MeasuringSeeds()
     /// The table as the disk has it: read at the launch, and changed only together with the file (`keep`).
     private(set) var table = MeasuringTable()
@@ -367,6 +370,7 @@ final class MeasuringRecord {
         }
         readers.removeAll { $0.rows == nil }
         readers.append(Reader(rows: recorder.rows))
+        if recorder.hasTheButton { Self.visitsWithTheButton.oneBeganOrEnded() }
         return recorder
     }
 
@@ -374,6 +378,7 @@ final class MeasuringRecord {
         let wasOpen = !open.isEmpty
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
         if wasOpen, open.isEmpty { writer.lastVisitEnded() }
+        if recorder.arming == .armed(.smallChange) { Self.visitsWithTheButton.oneBeganOrEnded() }
         if !recorder.isListening { lastThatDidNot = max(lastThatDidNot, recorder.number) }
         tellTheMark()
     }

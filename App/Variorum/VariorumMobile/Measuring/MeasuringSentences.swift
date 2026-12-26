@@ -112,6 +112,10 @@ nonisolated enum MeasuringSentences {
         }
     }
 
+    // MARK: The button on a note's page
+
+    static let change = "Change"
+
     // MARK: The start of recording, refused
 
     static let notMade = "The notes are not made yet. Make them first, then start recording."

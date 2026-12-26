@@ -518,6 +518,10 @@ struct MobileWriteScreen: View {
             noteActionsDoor
         }
         .frame(maxWidth: .infinity)
+        #if MEASURING_BUILD
+        // VM-297: over the row's empty trailing end, taking nothing from its layout; nothing in a note not made for it.
+        .overlay(alignment: .trailing) { MeasuringChangeButton(model: model, tokens: tokens) }
+        #endif
     }
 
     /// **The entry date's one fact** (VM-84): the day it shows, read in ONE

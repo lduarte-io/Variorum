@@ -9,7 +9,8 @@
 //
 //  The editor's hooks call it. IT ONLY APPENDS VALUES IN MEMORY: no hook awaits,
 //  posts, writes to the storage, sets a selection or touches observed state, so none
-//  can reorder what the editor does. It reads the storage only where the editor's own
+//  can reorder what the editor does. A probe does more, and only in a visit that is
+//  armed for it: the first one's button changes the page (`changePressed`). It reads the storage only where the editor's own
 //  audit already reads it, and never the selection from inside the storage's own
 //  processing, where that read could set TextKit to work in the middle of a change. What
 //  the mark on the screen is to say it asks of the record, which tells the mark on the
@@ -64,6 +65,7 @@ final class MeasuringRecorder {
         opened = record.clock()
         arming = record.arming(of: note)
         waitsFor = note.cue
+        change = note.change
         ear = MeasuringEar(
             page: storage.mutableString, namesAttributes: !record.hearing.marks, now: record.clock)
         let listens = MeasuringListening.listen(on: storage, ear, attributes: record.hearing.attributeWrites)
@@ -909,6 +911,46 @@ final class MeasuringRecorder {
                 closing: closing, visitEndedFirst: visitEndedFirst, keyboard: lastNotice,
                 pageHoldsTheKeyboard: pageHoldsTheKeyboard)))
         }
+    }
+
+    // MARK: The first probe: one small change
+
+    private let change: MeasuringSmallChange?
+    private var changeIsMade = false
+
+    /// Whether the button stands on this note's page.
+    var hasTheButton: Bool { arming == .armed(.smallChange) && !hasEnded }
+
+    /// The button was pressed. The text view's own replace call asks the editor nothing and moves the caret as it does for
+    /// anyone, and the change is the page's, no write of the editor's own: the record tells it as it tells any other. The
+    /// call stands outside `counted`: the work it sets off is the editor's, and each hook on the way counts itself.
+    func changePressed() {
+        guard hasTheButton, let textView else { return }
+        let caret = textView.selectedRange
+        switch whatToChange(caret, in: textView) {
+        case .nothing(let why):
+            append(.smallChange(.nothing(why: why, caret: caret)))
+        case .edit(let which, let range, let old, let new):
+            guard let start = textView.position(from: textView.beginningOfDocument, offset: range.location),
+                  let end = textView.position(from: start, offset: range.length),
+                  let place = textView.textRange(from: start, to: end)
+            else { return append(.smallChange(.nothing(why: "the text view gave no such place", caret: caret))) }
+            changeIsMade = true
+            append(.smallChange(.isToBeMade(which, range, old: old, new: new, caret: caret)))
+            textView.replace(place, withText: new)
+            append(.smallChange(.isMade(caret: textView.selectedRange, pageHoldsTheKeyboard: textView.isFirstResponder)))
+        }
+    }
+
+    /// A press that changed nothing does not use up the visit's one change.
+    private func whatToChange(_ caret: NSRange, in textView: UITextView) -> MeasuringSmallChange.Found {
+        guard !changeIsMade else { return .nothing(why: "the visit's one change is made already") }
+        guard let change else { return .nothing(why: "the table names no change for this note") }
+        guard textView.isEditable else { return .nothing(why: "the page cannot be edited") }
+        let index = model?.index
+        return change.find(
+            in: storage.mutableString, firstBlock: index?.entries.isEmpty == false ? index?.range(ofEntryAt: 0) : nil,
+            caret: caret)
     }
 
     // MARK: 10 — each save

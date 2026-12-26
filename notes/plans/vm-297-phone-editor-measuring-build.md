@@ -6482,6 +6482,25 @@ Everything here is BUILT, and no more: it compiles and links with the app's test
 - **Left as it is:** a spoiled note opened again with Record off, and Record then turned on over it, would show "Do the spare" over an open note. The sitting never turns Record off.
 - **R-B112 with the stage holder's word** (2026-12-26 00:46): one word for the four sets of compiles that follow it, up to three tries each, one after the other, valid until 17:00 on 2026-12-26; the script reads the holder, the other builds, the disk (38 GB to start, stopped under 35) and a HOLD before each try. So a writer goes straight on from its last commit to its compile. After 17:00 it is asked each time.
 
+### Session B3, the fifth writer's record
+
+Everything here is WRITTEN: no test has run, and nothing is shown on any device. Opened 2026-12-26 01:09.
+
+**The mend (R-B114).**
+- *What counts:* `MeasuringRecorder.keyboardAsked`, set in `answered` where the editor allowed a question that was not the app's own, at the question's time. A change of the page sets nothing any more. The reason reads "the keyboard asked to change the page 2.00 milliseconds after the writer was entered" (`MeasuringVerdict.Spoiled.theKeyboardAsked`).
+- *Its test:* `MeasuringVerdictTests.greyLettersInsideTheHoldAreNoKey`: marked text set and taken away inside the hold, no question written, at least one change written, "yes", and nothing that says it does not count. The line of the old code that makes it red: `lastKeyLanded = one.at` in the last branch of `finalReportAnswered`, which every change that is not the editor's own reaches.
+- *The words changed with it* in `aKeyInsideTheHold`, `whichPassDoesNotCount` and `MeasuringHoldTests.theFourStampsStandInTheirOrder`.
+- *A key the editor refuses and does by a door of its own* (a Return in a list line) is no allowed question and does not count. 1c types plain letters, where every key is one.
+
+**Piece 8, the button "Change" (P3's row 1e).**
+- *Where:* a new file, `MeasuringButton.swift` (what the change is, the button, its lines), and `MeasuringRecorder.changePressed()`, which makes it. In `MobileWriteView.swift` four added lines at `doorRow`, inside the flag.
+- *How the button comes and goes:* the editor's recorder is not observed and is set after the page is attached, so `MeasuringRecord.visitsWithTheButton`, a count that SwiftUI observes, is moved on the main thread's next turn as a visit armed for the first probe begins and ends; the button's body reads it and then its own editor's recorder. A visit armed for anything else never moves it.
+- *The change:* the word `first` as a whole word in the first block of the block index, or `now ` at the caret, by the text view's own `replace(_:withText:)`. The probe sets no caret of its own: where UIKit's call leaves it is a reading, on the line after the change and printed by the test.
+- *Its lines,* by the name "probe": "1, the button · pressed, to change "first" to "First" at (6,5), the same length, above the caret · the caret (41,0)"; "1, the button · the change is made · the caret (…) · the page holds the keyboard"; or "1, the button · pressed, and NOTHING IS CHANGED: …" with why. A press that changed nothing leaves the visit its one change.
+- *Where it stands:* the word alone in the accent, the phone's own inline act (13 pt, answering across 44), at the default type size whatever the phone's; its trailing edge 8 points from the screen's, as the mark's. The row's last door, ⋯, ends about 69 points from the screen's edge at 402 wide, 64 at 393 and 55 at 375, and the word is about 48 wide: it lies over no door from 390 up, and at 375 at most a point of the blank edge of ⋯ (by the numbers; the test measures and prints it).
+- *Tests:* `MeasuringButtonTests.swift`, four hosted (`eachChange` in three cases, `whereThereIsNothingToChange`, `theRowIsTheSameWithTheButtonAndWithoutIt` at three widths, `noOtherNoteHasIt` in three cases) and two of the rule.
+- *What no test shows:* a finger on the word with the software keyboard up; and that the keyboard's own learning (its suggestions) takes the change as iOS's own does.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6654,3 +6673,4 @@ Everything here is BUILT, and no more: it compiles and links with the app's test
 - 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.
 - 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
 - 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
+- 2026-12-26 01:09 — session B3, the fifth writer: the mend (R-B114) WRITTEN (`f842f9147`), piece 8 WRITTEN; next: piece 9, then the compile.
