@@ -51,6 +51,14 @@
 //  picture has the letters drawn, and never to the keyboard's own bar, which can offer the same word. Two
 //  rows type t e h, which iOS corrects.
 //
+//  THE OTHER ROWS, seven more, looked at once more after the reopening like those. Takes right after Return, and
+//  Takes at rest with the keyboard watched for three seconds afterwards. A word right after Return on a list
+//  line. A text typed over a selection from the first block into the third where no mark says that the
+//  selection reached it: the handle's own place says it. Backspace under a locked paragraph, and Backspace held
+//  past the edges of two blocks, each with one letter after it. And the long note: every reading of the screen
+//  carries its whole text there, so the readings are few and each tells how long it took. The letters typed over
+//  a selection are counted: how many were asked for, and which of them the page has.
+//
 //  A FINGER ON THE MEASURING SCREEN, one test: the recording handed to the system's share sheet and
 //  nothing chosen there, the notes reset by the question's own "Start over" and made anew, and the
 //  recording started, which switches the probes on. So it comes before the rows, and leaves them
@@ -96,6 +104,10 @@ final class MeasuringTypedUITests: XCTestCase {
     private var firstKeyAt: Date?
     /// Whether any reading of the screen in this run has had a word of the mark's.
     private var theMarkWasRead = false
+    /// Set in the long note alone, where asking the app for its frame can carry the note's whole text.
+    private var knownScreen: CGRect?
+    /// What each reading of the long note took.
+    private var readingsOfTheWholeText: [Double] = []
 
     /// The words the app makes the note of (`MeasuringRehearsal.typedParagraphs`).
     private static let paragraphs = ["The boat leaves", "A blue door stands open", "Rain fell on the roof"]
@@ -129,6 +141,14 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1aPlusPlus() throws { try drive { try self.aWordBegunAndTheAppPutAway(in: "1a++") } }
     func testRow1b() throws { try drive { try self.aWordForIOSToCorrect(in: "1b") } }
     func testRow1bPlus() throws { try drive { try self.aCorrectedWordAndTwoBackspaces(in: "1b+") } }
+
+    func testRow1c1() throws { try drive { try self.takesRightAfterReturn(in: "1c · 1") } }
+    func testRow1c3() throws { try drive { try self.theTailAtRestAndTheKeyboardAfterwards(in: "1c · 3") } }
+    func testRow1e4() throws { try drive { try self.typedAfterAListLine(in: "1e · 4") } }
+    func testRow1f1() throws { try drive { try self.typedOverASelectionWithNoMark(in: "1f · 1") } }
+    func testRow1f2() throws { try drive { try self.backspaceUnderALockedParagraph(in: "1f · 2") } }
+    func testRowHeldBackspace() throws { try drive { try self.backspaceHeld(in: "held Backspace") } }
+    func testRowLong() throws { try drive { try self.theStepsOnTheLongNote(in: "long") } }
 
     func testAFingerOnTheScreen() throws { try drive { try self.theScreensActs() } }
     func testTheAppsName() throws { try drive { try self.theAppsName() } }
@@ -260,13 +280,22 @@ final class MeasuringTypedUITests: XCTestCase {
 
     // MARK: The case
 
-    /// `MeasuringList`'s two notes of three paragraphs, which this process cannot reach. A copy's own word stands before the
+    /// `MeasuringList`'s notes, which this process cannot reach. In one paragraph of each a copy's own word stands before the
     /// last.
     private static let sittingsNote: ListsNote = (
-        above: ["Alpha first paragraph", "- Bravo second item"], last: "Charlie last paragraph ", end: " grove")
+        above: ["Alpha first paragraph", "- Bravo second item"], marked: "Charlie last paragraph ", end: " grove", below: [])
     private static let sittingsNoteOfPlainLines: ListsNote = (
-        above: ["Alpha one", "Beta two"], last: "Gamma three ", end: " grove")
-    private typealias ListsNote = (above: [String], last: String, end: String)
+        above: ["Alpha one", "Beta two"], marked: "Gamma three ", end: " grove", below: [])
+    private static let noteEndingInAListLine: ListsNote = (
+        above: [], marked: "Alpha first paragraph ", end: " grove", below: ["- Delta first item"])
+    private static let noteWithALockedParagraph: ListsNote = (
+        above: ["Alpha locked paragraph"], marked: "Beta open paragraph ", end: " grove", below: [])
+    private static let noteForAHeldBackspace: ListsNote = (
+        above: [], marked: "First one ", end: " grove", below: [
+            "Second two",
+            "Third three goes on for a while, past an old wall and a low gate, until it comes down to the water at last",
+        ])
+    private typealias ListsNote = (above: [String], marked: String, end: String, below: [String])
     /// After each of the case's keys: longer than the grey letters take, and with the tap's own 0.4 s well under the
     /// editor's two seconds.
     private static let betweenTheCasesKeys = 0.7
@@ -351,13 +380,18 @@ final class MeasuringTypedUITests: XCTestCase {
     /// Return and `Dog` at the note's end, and Takes once the mark reads "Now".
     private func theTailAtRest(in planned: String) throws {
         try theRow(planned) { _ in
-            let seen = try self.typeDogAndWaitForNow().seen
-            let now = self.picture()
-            let pressed = try self.pressTakes(on: seen.page, orByTheClock: seen.clock)
-            self.keep(now, as: "1-now")
-            _ = try self.doneIfASheetOpened(after: pressed)
+            _ = try self.dogAndTakesOnceItReadsNow()
             return nil
         }
+    }
+
+    /// `done`: when Done was pressed, and nil where no sheet opened.
+    private func dogAndTakesOnceItReadsNow() throws -> (pressed: Date, done: Date?) {
+        let seen = try typeDogAndWaitForNow().seen
+        let now = picture()
+        let pressed = try pressTakes(on: seen.page, orByTheClock: seen.clock)
+        keep(now, as: "1-now")
+        return (pressed, try doneIfASheetOpened(after: pressed))
     }
 
     /// The same, and Takes once more as the writer is let go.
@@ -655,17 +689,20 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     /// One key where that reading of the screen has it.
-    private func tapKey(_ name: String, _ what: String, on page: Page, after before: Tap) throws -> Tap {
-        guard page.hasTheKeyboard else {
-            // As in `typeOut`: the record goes to the disk a second after a line.
-            pause(2)
-            throw stop("NO KEYBOARD STANDS, so \(what) is not pressed: \(whatStands(on: page))")
-        }
+    private func tapKey(_ name: String, _ what: String, on page: Page, after before: Tap?) throws -> Tap {
+        try needTheKeyboard(on: page, for: what)
         let taps = tapInTurn(try places(of: [name], on: page), pausingAfterTheLast: false)
         guard let now = taps.last else { throw stop("there was no key to press") }
-        tell("\(what): its tap began at \(clock(now.began)), \(span(before.began, now.began)) after the one before it, "
-            + "and took \(span(now.began, now.ended))")
+        let since = before.map { "\(span($0.began, now.began)) after the one before it" } ?? "the first"
+        tell("\(what): its tap began at \(clock(now.began)), \(since), and took \(span(now.began, now.ended))")
         return now
+    }
+
+    private func needTheKeyboard(on page: Page, for what: String) throws {
+        guard !page.hasTheKeyboard else { return }
+        // As in `typeOut`: the record goes to the disk a second after a line.
+        pause(2)
+        throw stop("NO KEYBOARD STANDS, so \(what) is not pressed: \(whatStands(on: page))")
     }
 
     private func readBetweenTheKeys(after last: Tap, _ what: String) throws -> Page {
@@ -698,10 +735,7 @@ final class MeasuringTypedUITests: XCTestCase {
             }
             // A point further on, past the soft edge of what stands before them.
             let edge = Int(drawn.scale.rounded(.up))
-            let caret = drawn.stretches(of: columns, closing: 0.5) { x in
-                rows.filter { drawn.isColoured(x, $0) }.count * 2 > rows.count
-            }.last { CGFloat($0.count) < 5 * drawn.scale }
-            if let caret {
+            if let caret = theCaret(of: drawn, in: rows) {
                 withACaret += 1
                 if let found = letters(from: caret.upperBound + edge) {
                     return (found, "right of the caret, which stands at \(Int(drawn.place(caret, rows).midX)), in picture \(n)")
@@ -716,6 +750,13 @@ final class MeasuringTypedUITests: XCTestCase {
         }
         throw stop("the letters \(quoted(grey)) stand in the page's text and ARE NOT FOUND ON ITS FIRST LINE, at "
             + "\(whole(line)), in \(pictures) pictures, \(withACaret) of them with the caret; nothing is tapped in their stead")
+    }
+
+    /// The caret on that line, by its colour: narrow, and as high as most of the line.
+    private func theCaret(of drawn: Drawn, in rows: Range<Int>) -> Range<Int>? {
+        drawn.stretches(of: 0..<drawn.wide, closing: 0.5) { x in
+            rows.filter { drawn.isColoured(x, $0) }.count * 2 > rows.count
+        }.last { CGFloat($0.count) < 5 * drawn.scale }
     }
 
     /// By its icon, looked for on the Home Screen's page that stands and on the two right of it. Of what the Home Screen has
@@ -756,6 +797,491 @@ final class MeasuringTypedUITests: XCTestCase {
         shellIsUp = false
         throw stop("THE NOTE'S PAGE DOES NOT STAND AGAIN \(span(asked, Date())) after the app was asked for; of what stands "
             + "there nothing is told and no picture is taken")
+    }
+
+    // MARK: The other rows
+
+    /// Takes as soon after Return as this file can: its place is read before the key.
+    private func takesRightAfterReturn(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
+            let key = try self.typeOut("\n", on: settled)
+            let pressed = try self.pressTakes(on: settled)
+            self.tell("the takes button came \(self.span(key.began, pressed)) after Return's tap began and "
+                + "\(self.span(key.ended, pressed)) after it ended, with nothing read between them")
+            _ = try self.doneIfASheetOpened(after: pressed)
+            let after = try self.read()
+            self.shoot("1-after-takes")
+            self.tell("\(self.span(pressed, after.at)) after the takes button \(self.whatStands(on: after))")
+            return nil
+        }
+    }
+
+    /// `theTailAtRest`'s steps, and whether the keyboard comes back by itself.
+    private func theTailAtRestAndTheKeyboardAfterwards(in planned: String) throws {
+        try theRow(planned, fiveSecondsLaterToo: true) { _ in
+            let done = try self.dogAndTakesOnceItReadsNow().done
+            let page = try self.watchForTheKeyboard(
+                after: done ?? Date(), done == nil ? "it was seen that no sheet stands" : "Done was pressed")
+            self.shoot("2-three-seconds-later")
+            self.tell("then \(self.whatStands(on: page))")
+            return nil
+        }
+    }
+
+    /// For three seconds from that moment nothing is touched, and the screen is read each half second.
+    private func watchForTheKeyboard(after moment: Date, _ what: String) throws -> Page {
+        var page: Page, looks: [String] = [], came: Date?
+        repeat {
+            page = try read()
+            looks.append("\(span(moment, page.at)) \(page.hasTheKeyboard ? "yes" : "NO")")
+            if came == nil, page.hasTheKeyboard { came = page.at }
+            let halves = (page.at.timeIntervalSince(moment) * 2).rounded(.down) + 1
+            if page.at < moment.addingTimeInterval(3) { pause(until: moment.addingTimeInterval(halves / 2)) }
+        } while page.at < moment.addingTimeInterval(3)
+        let stoodAtOnce = looks.first?.hasSuffix("yes") == true
+        let ending = stoodAtOnce ? "it stood at the first look"
+            : came.map { "IT CAME, first seen \(span(moment, $0)) after that" } ?? "IT DID NOT COME"
+        tell("nothing is touched after \(what); whether the keyboard stands, look by look: "
+            + "\(looks.joined(separator: ", ")); \(ending)")
+        return page
+    }
+
+    /// Return at the end of the list line, and the next letter as soon after it as this file can.
+    private func typedAfterAListLine(in planned: String) throws {
+        try theRow(planned, over: Self.noteEndingInAListLine, fiveSecondsLaterToo: true) { made in
+            let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the end of the list line")
+            let key = try self.typeOut("\n", on: settled)
+            let last = try self.typeOut("Echo", on: settled)
+            self.pause(until: last.ended.addingTimeInterval(1))
+            let page = try self.read()
+            self.shoot("1-after-the-word")
+            let under = Array(page.paragraphs.dropFirst(made.components(separatedBy: "\n").count))
+            var said = "under the list line NO LINE STANDS"
+            if let line = under.first {
+                let word = line.range(of: "echo", options: .caseInsensitive)
+                said = "under the list line stands \(self.listed(under)); " + (word.map {
+                    "it begins with \(self.quoted(String(line[..<$0.lowerBound]))), and Echo stands behind that"
+                } ?? "ECHO IS NOT WHOLE IN IT")
+            }
+            self.tell("\(self.span(key.began, page.at)) after Return's tap began \(said); \(self.whatStands(on: page))")
+            return nil
+        }
+    }
+
+    /// The selection from the first block into the third in a note without a cue, and `New text` over it.
+    private func typedOverASelectionWithNoMark(in planned: String) throws {
+        try theRow(planned, over: Self.sittingsNoteOfPlainLines, fiveSecondsLaterToo: true) { made in
+            let (page, lines, _) = try self.selectTheFirstWord()
+            try self.drawTheSelectionsEnd(into: lines, on: page)
+            let before = try self.read()
+            self.tell("before the first key \(self.whatStands(on: before))")
+            let selection = self.picture()
+            let last = try self.typeOut(Self.typedOver, on: before)
+            self.keep(selection, as: "1-the-selection")
+            self.pause(until: last.ended.addingTimeInterval(1))
+            let after = try self.read()
+            self.shoot("2-after-the-typing")
+            self.tell("\(self.counted(Self.typedOver, over: made, on: after)); \(self.whatStands(on: after))")
+            return nil
+        }
+    }
+
+    /// Backspace at the start of a paragraph whose upper neighbour is locked, and one letter after it.
+    private func backspaceUnderALockedParagraph(in planned: String) throws {
+        try theRow(planned, over: Self.noteWithALockedParagraph, fiveSecondsLaterToo: true) { _ in
+            let settled = try self.theCaretAtTheSecondStart()
+            let key = try self.tapKey("delete", "Backspace", on: settled, after: nil)
+            self.pause(until: key.began.addingTimeInterval(1))
+            let page = try self.read()
+            self.shoot("1-a-second-after-backspace")
+            let stood = Set(settled.things.map(\.label))
+            var fresh: [String] = []
+            for word in page.things.map(\.label) where !word.isEmpty && !stood.contains(word) && !fresh.contains(word) {
+                fresh.append(word)
+            }
+            self.tell("\(self.span(key.began, page.at)) after Backspace's tap began the screen says, beside what it said before "
+                + "it: \(self.listed(fresh)); \(self.whatStands(on: page))")
+            try self.typeZ(on: page, after: key, picture: "2-after-the-letter")
+            return nil
+        }
+    }
+
+    /// Backspace held at the note's very end, past the edges of its blocks, and one letter where it stopped.
+    private func backspaceHeld(in planned: String) throws {
+        try theRow(planned, over: Self.noteForAHeldBackspace, fiveSecondsLaterToo: true) { made in
+            let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
+            try self.needTheKeyboard(on: settled, for: "Backspace")
+            guard let key = try self.places(of: ["delete"], on: settled).first else {
+                throw self.stop("there was no key to hold")
+            }
+            let began = Date()
+            self.place(key).press(forDuration: 5)
+            let held = (began: began, ended: Date())
+            let page = try self.read()
+            self.shoot("1-after-the-held-key")
+            self.tell("Backspace, held for 5 s at \(Int(key.x)),\(Int(key.y)): begun at \(self.clock(held.began)), let go before "
+                + "\(self.clock(held.ended)); read \(self.span(held.ended, page.at)) after that; "
+                + "\(self.whatIsGone(of: made, on: page)); \(self.whatStands(on: page))")
+            try self.typeZ(on: page, after: held, picture: "2-after-the-letter")
+            return nil
+        }
+    }
+
+    // MARK: Their parts, and the long note's
+
+    private static let typedOver = "New text"
+
+    private func typeZ(on page: Page, after before: Tap, picture name: String) throws {
+        let key = try tapKey("z", "Z", on: page, after: before)
+        pause(until: key.ended.addingTimeInterval(1))
+        let after = try read()
+        shoot(name)
+        tell("\(counted("Z", over: page.text ?? "", on: after)); \(whatStands(on: after))")
+    }
+
+    /// The caret before the second paragraph's first letter: by a tap in the margin left of it, and where that put it
+    /// elsewhere by one on the letter's own edge. It is seen by its colour, in up to six pictures, since it blinks.
+    private func theCaretAtTheSecondStart() throws -> Page {
+        let (page, lines) = try theLines(atLeast: 2, "two")
+        let word = lines[1][0]
+        let ways = [
+            ((page.minX + word.minX) / 2, "in the margin left of the second paragraph's first letter"),
+            (word.minX + 1, "on the left edge of the second paragraph's first letter"),
+        ]
+        for (x, how) in ways {
+            let settled = try tapThePage(at: CGPoint(x: x, y: word.midY), how)
+            var found: CGFloat?
+            for _ in 1...6 where found == nil {
+                let drawn = try theTopDrawn(of: page), rows = drawn.rows(from: word.minY, to: word.maxY)
+                found = theCaret(of: drawn, in: rows).map { drawn.place($0, rows).midX }
+                if found == nil { pause(0.1) }
+            }
+            guard let stands = found else {
+                tell("NO CARET IS SEEN on the second line in six pictures after the tap \(how), so whether it stands before "
+                    + "the first letter is not told")
+                return settled
+            }
+            let isBefore = stands < word.minX + 3
+            tell("after the tap \(how) the caret is seen at \(Int(stands)), and the first letter begins at \(Int(word.minX)); "
+                + "it stands before it: \(isBefore ? "yes" : "NO")")
+            if isBefore { return settled }
+        }
+        throw stop("THE CARET WAS NOT PUT BEFORE THE SECOND PARAGRAPH'S FIRST LETTER, by neither tap")
+    }
+
+    /// Paragraph by paragraph, for a key that takes away from the end.
+    private func whatIsGone(of made: String, on page: Page) -> String {
+        let now = page.paragraphs, text = page.text ?? ""
+        let each = made.components(separatedBy: "\n").enumerated().map { n, was in
+            n >= now.count ? "paragraph \(n + 1) is gone"
+                : now[n] == was ? "paragraph \(n + 1) stands as it was"
+                : "of paragraph \(n + 1) stands \(quoted(now[n])), where \(quoted(was)) stood"
+        }
+        return each.joined(separator: ", ") + "; letters gone: \(made.count - text.count) of \(made.count); "
+            + "what stands is how the note began: \(made.hasPrefix(text) ? "yes" : "NO")"
+    }
+
+    /// What a page has where a text was typed: what stands between the words that are as before at both ends, what stood there,
+    /// and which of the letters asked for are in it, in their order. Small and capital letters count as the same.
+    private func counted(_ asked: String, over before: String, on page: Page) -> String {
+        guard let text = page.text else { return "the page's text is unreadable, so no letter is counted" }
+        let old = Array(before.utf16), new = Array(text.utf16), most = min(old.count, new.count)
+        var head = 0, tail = 0
+        while head < most, old[head] == new[head] { head += 1 }
+        while tail < most - head, old[old.count - 1 - tail] == new[new.count - 1 - tail] { tail += 1 }
+        func words(_ all: [UInt16], _ range: Range<Int>) -> String { String(decoding: all[range], as: UTF16.self) }
+        let stood = words(old, head..<(old.count - tail)), stands = words(new, head..<(new.count - tail))
+        let place = head == 0 ? "at the very start"
+            : "behind \(head) letters, which end in \(quoted(words(new, max(0, head - 20)..<head))),"
+        let said = "letters asked for: \(asked.count), \(quoted(asked)); \(place) stands \(quoted(stands)) "
+            + "where \(quoted(stood)) stood; the text has \(new.count) letters and had \(old.count)"
+        // Letters far apart have the whole text between them.
+        guard stands.count <= 400 else { return said + "; TOO MUCH IS CHANGED for the letters to be counted in it" }
+        var missing: [Character] = [], more: [Character] = []
+        let wanted = Array(asked)
+        for one in Array(stands.lowercased()).difference(from: Array(asked.lowercased())) {
+            switch one {
+            case .remove(let at, _, _): missing.insert(wanted[at], at: 0)
+            case .insert(_, let letter, _): more.append(letter)
+            }
+        }
+        return said + "; of the letters asked for it has \(asked.count - missing.count), missing: "
+            + (missing.isEmpty ? "none" : quoted(String(missing)))
+            + "; letters nobody asked for: \(more.isEmpty ? "none" : quoted(String(more)))"
+    }
+
+    /// The handle of the selection's end drawn into the third line, where no mark says that it came there: its round end does,
+    /// which hangs under the line it belongs to. An end that stopped short of that line is drawn again further down, one that
+    /// went past it less far down, up to four draws in all. The typing goes over whatever is selected then.
+    /// `mayHaveMoved`: the page can stand elsewhere than when its lines were pictured, and then the handle says where.
+    private func drawTheSelectionsEnd(
+        into lines: [[CGRect]], on page: CGRect, downTo depth: CGFloat? = nil, mayHaveMoved: Bool = false
+    ) throws {
+        let first = lines[0][0]
+        var knobs = handlesDrawn(on: page, downTo: depth)
+        var knob = knobs.filter { abs($0.x - first.maxX) < 12 }.max { $0.y < $1.y }
+        var moved: CGFloat = 0
+        if mayHaveMoved {
+            guard let knob else {
+                throw stop("NO HANDLE IS SEEN at the end of the first word, so where the lines stand since the double tap is "
+                    + "not known, and nothing is drawn")
+            }
+            moved = knob.y - Self.hang - first.midY
+            tell("the lines have moved by \(Int(moved)) points since the double tap, down where that is more than 0, by the handle "
+                + "at \(Int(knob.x)),\(Int(knob.y))")
+        }
+        let middles = lines.prefix(3).map { $0[0].midY + moved }, third = lines[2][0].offsetBy(dx: 0, dy: moved)
+        var stands = CGPoint(x: first.maxX, y: middles[0] + Self.hang), under = Self.fingerUnderTheLine
+        for n in 1...4 {
+            let letGo = drawTheHandle(n, from: knob, oneOf: knobs.count, orFrom: stands, to: third, under)
+            stands = CGPoint(x: third.midX, y: third.midY + Self.hang)
+            // Longer than iOS's glass over the finger stands.
+            pause(until: letGo.addingTimeInterval(1.5))
+            // The other handle's round end stands over the first line.
+            func theEnds() -> CGPoint? {
+                knobs = handlesDrawn(on: page, downTo: depth)
+                return knobs.filter { $0.y > middles[0] }.max { $0.y < $1.y }
+            }
+            knob = theEnds()
+            if knob == nil {
+                pause(1)
+                knob = theEnds()
+            }
+            guard let end = knob else {
+                tell("NO HANDLE IS SEEN under the first line after draw \(n), so where the selection ends is not told")
+                shoot("the-handle-draw-\(n)-not-seen")
+                return
+            }
+            let line = end.y - Self.hang, off = line - third.midY, isThere = abs(off) < 14
+            let which = isThere ? "THE THIRD" : off > 0 ? "one BELOW THE THIRD"
+                : abs(line - middles[1]) < abs(line - middles[0]) ? "the second" : "the first"
+            let isInTheWord = end.x > third.minX - 3 && end.x < third.maxX + 4
+            let at = middles.map { "\(Int($0))" }.joined(separator: ", ")
+            tell("draw \(n) left the handle's round end at \(Int(end.x)),\(Int(end.y)), so the selection ends on a line at "
+                + "\(Int(line)), which is \(which), the three being at \(at); between the edges of the third line's first word: "
+                + (isInTheWord ? "yes" : "NO"))
+            if isThere { return }
+            shoot("the-handle-draw-\(n)-missed")
+            under += off > 0 ? -14 : 14
+        }
+        tell("THE SELECTION DOES NOT END IN THE THIRD LINE after four draws, and is typed over as it stands")
+    }
+
+    // MARK: The long note
+
+    /// `typedOverASelectionWithNoMark`'s selection and typing, then two hard flicks down the note, one letter where the page
+    /// then stands, and Back. A reading of the screen carries the whole text of this note. So it is read only for what a
+    /// picture cannot say: whether its page stands and where, where the keys are, what the page has after the typing and
+    /// after the letter, and what it has when it is opened again. Each reading's own time is told. The test tool looks at the
+    /// app at every touch too, and that is in the time told of a key.
+    private func theStepsOnTheLongNote(in planned: String) throws {
+        let title = try theLibrary(toTypeIn: planned, "the row's own steps")
+        let opened = try openTheLongNote(title)
+        let top = theTop(of: opened)
+        guard top.count == 5, top[0].hasSuffix(Self.sittingsNote.end),
+              Array(top[1...3]) == Self.sittingsNoteOfPlainLines.above + ["Gamma three"]
+        else { throw stop("the page opened does not read as the list has it: \(told(top, of: opened))") }
+        tell("the note is open and its top reads as the list has it: \(told(top, of: opened))")
+        shoot("1-the-page-opened")
+
+        pause(1.5)
+        let made = try readTheWholeText("for where the page stands once it has slid in")
+        guard let page = made.place else { throw stop("the note's page is not on the screen") }
+        knownScreen = made.screen
+        let lines = try theThreeShortLines(on: page)
+        let tapped = Date()
+        place(middle(lines[0][0])).doubleTap()
+        let settled = try theKeyboardOverTheLongNote(after: tapped, "the double tap on the first short line's first word")
+        // The takes button stands on the keyboard's own bar.
+        let foot = ([settled.takes?.minY].compactMap { $0 } + settled.keys.values.map(\.minY)).min() ?? page.midY
+        try drawTheSelectionsEnd(into: lines, on: page, downTo: foot - page.minY - 4, mayHaveMoved: true)
+
+        let selection = picture()
+        var last = try typeOut(Self.typedOver, on: settled)
+        keep(selection, as: "2-the-selection")
+        pause(until: last.ended.addingTimeInterval(1))
+        let over = try readTheWholeText("for what the page has after the typing")
+        shoot("3-after-the-typing")
+        tell("\(counted(Self.typedOver, over: made.text ?? "", on: over)); \(told(theTop(of: over), of: over)); "
+            + theMark(on: over))
+
+        let flicked = flickDownTheNote(on: page, above: foot)
+        let there = try aWordOnceThePageRests(on: page, after: flicked)
+        let touched = Date()
+        tap(at: there)
+        let before = try theKeyboardOverTheLongNote(after: touched, "the tap in the text at \(Int(there.x)),\(Int(there.y))")
+        tell("the page reads as after the typing: \(before.text == over.text ? "yes" : "NO")")
+        last = try typeOut("Z", on: before)
+        pause(until: last.ended.addingTimeInterval(1))
+        let after = try readTheWholeText("for where the letter went, the last before Back")
+        shoot("5-after-the-letter")
+        tell("\(counted("Z", over: before.text ?? "", on: after)); \(theMark(on: after))")
+
+        let left = try leaveTheLongNote("the first Back", title, by: after)
+        let again = try openTheLongNote(title)
+        tell("opened again, the page was read \(span(left, again.at)) after the first Back; "
+            + "\(told(theTop(of: again), of: again)); "
+            + "the whole text is as it was before that Back: \(again.text == after.text ? "yes" : "NO")")
+        shoot("6-opened-again")
+        pause(until: again.at.addingTimeInterval(5))
+        let later = try readTheWholeText("five seconds after the reopening")
+        tell("five seconds after the reopening \(told(theTop(of: later), of: later)); "
+            + "the same as at the reopening: \(later.text == again.text ? "yes" : "NO")")
+        _ = try leaveTheLongNote("the last Back", title, by: later)
+        // As in `leaveForTheLastTime`.
+        pause(6)
+        tell("readings that carried the whole text: \(readingsOfTheWholeText.count), together "
+            + "\(String(format: "%.1f", readingsOfTheWholeText.reduce(0, +))) s, the longest "
+            + "\(String(format: "%.2f", readingsOfTheWholeText.max() ?? 0)) s")
+    }
+
+    private func readTheWholeText(_ why: String) throws -> Page {
+        let began = Date()
+        let page = try read()
+        let letters = page.text?.utf16.count ?? 0
+        if letters > 0 { readingsOfTheWholeText.append(page.at.timeIntervalSince(began)) }
+        tell("a reading \(why): begun at \(clock(began)), took \(span(began, page.at)), "
+            + (letters > 0 ? "\(letters) letters of the note's in it" : "nothing of the note's in it"))
+        return page
+    }
+
+    /// From the tap on the note's row to the end of the first reading that has its words.
+    private func openTheLongNote(_ title: String) throws -> Page {
+        let row = try find(title)
+        let tapped = Date()
+        row.tap()
+        tell("the note's row was tapped at \(clock(tapped)), and the tap took \(span(tapped, Date()))")
+        while Date() < tapped.addingTimeInterval(60) {
+            let page = try readTheWholeText("for whether the note's page stands")
+            if page.text?.isEmpty == false {
+                tell("the note's page stands with its words \(span(tapped, page.at)) after the tap on its row began")
+                return page
+            }
+            pause(0.1)
+        }
+        throw stop("no page with words stood in the minute after the note's row was tapped")
+    }
+
+    /// The first five paragraphs, from the beginning of the text alone.
+    private func theTop(of page: Page) -> [String] {
+        let start = (page.text ?? "").prefix(20_000)
+        return start.split(separator: "\n", omittingEmptySubsequences: false).prefix(5).map(String.init)
+    }
+
+    /// A long paragraph by its two ends.
+    private func told(_ top: [String], of page: Page) -> String {
+        let each = top.map { one in
+            one.count <= 60 ? quoted(one)
+                : "\(quoted(String(one.prefix(25)))) to \(quoted(String(one.suffix(25)))), \(one.count) letters"
+        }
+        return "its first paragraphs: \(each.joined(separator: " | ")); \(page.text?.utf16.count ?? 0) letters in all"
+    }
+
+    /// `Alpha one`, `Beta two` and `Gamma three`, wherever the long paragraph over them leaves them: three lines of two words
+    /// that end in the page's left half, with a line of another kind right under them. Where the page does not show them it
+    /// is drawn up, a third of its height at a time.
+    private func theThreeShortLines(on page: CGRect) throws -> [[CGRect]] {
+        for drawnUp in 0...3 {
+            let lines = try wordsDrawn(on: page, downTo: page.height - 4)
+            let isShort = lines.map { $0.count == 2 && $0[1].maxX < page.midX }
+            if let under = lines.indices.first(where: { $0 >= 3 && !isShort[$0] && !isShort[($0 - 3)..<$0].contains(false) }) {
+                let three = Array(lines[(under - 3)..<under])
+                tell("the page is at \(whole(page)); the three short lines stand under \(under - 3) others, by their words, at "
+                    + "\(drawnAt(three)); the page was drawn up \(drawnUp) times")
+                return three
+            }
+            tell("the three short lines are NOT among the \(lines.count) lines that the page shows, whose first words stand at "
+                + listed(lines.compactMap(\.first).map { whole($0) }))
+            guard drawnUp < 3 else { break }
+            let x = page.maxX - 60
+            place(CGPoint(x: x, y: page.minY + page.height * 0.65)).press(
+                forDuration: 0.05, thenDragTo: place(CGPoint(x: x, y: page.minY + page.height * 0.32)),
+                withVelocity: .slow, thenHoldForDuration: 0.3)
+            pause(1)
+        }
+        throw stop("the three short lines are not found on the page")
+    }
+
+    /// One reading six seconds after a touch, and more of them only where no keyboard stands then.
+    private func theKeyboardOverTheLongNote(after touched: Date, _ what: String) throws -> Page {
+        pause(until: touched.addingTimeInterval(6))
+        while true {
+            let page = try readTheWholeText("for the keyboard and where its keys are")
+            if page.hasTheKeyboard {
+                tell("\(span(touched, page.at)) after \(what) \(whatStands(on: page))")
+                return page
+            }
+            guard page.at < touched.addingTimeInterval(20) else { throw stop("no software keyboard rose after \(what)") }
+            passTheKeyboardsOwnCard()
+            pause(1)
+        }
+    }
+
+    /// Two of them, the finger drawn up fast over the text and let go while it moves. Answers when the second was let go.
+    private func flickDownTheNote(on page: CGRect, above foot: CGFloat) -> Date {
+        let x = page.maxX - 60, from = CGPoint(x: x, y: foot - 25), to = CGPoint(x: x, y: page.minY + 15)
+        var letGo = Date()
+        for n in 1...2 {
+            let began = Date()
+            place(from).press(
+                forDuration: 0.05, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 3_000),
+                thenHoldForDuration: 0)
+            letGo = Date()
+            tell("a hard flick down the note, number \(n): from \(Int(from.x)),\(Int(from.y)) to \(Int(to.x)),\(Int(to.y)), "
+                + "begun at \(clock(began)), took \(span(began, letGo))")
+        }
+        return letGo
+    }
+
+    /// A word in the middle of what the page's upper part shows, once two pictures in a row show the same.
+    private func aWordOnceThePageRests(on page: CGRect, after moment: Date) throws -> CGPoint {
+        var before: [[CGRect]] = []
+        while Date() < moment.addingTimeInterval(15) {
+            let taken = Date(), lines = try wordsDrawn(on: page)
+            if !lines.isEmpty, lines == before {
+                shoot("4-where-the-page-rests")
+                let line = lines[lines.count / 2], aim = page.minX + page.width * 0.4
+                guard let word = line.min(by: { abs($0.midX - aim) < abs($1.midX - aim) }) else { break }
+                tell("the page rests, seen \(span(moment, taken)) after the second flick; its upper part shows \(lines.count) "
+                    + "lines, and the word to be tapped stands at \(whole(word))")
+                return middle(word)
+            }
+            before = lines
+            pause(0.3)
+        }
+        throw stop("the page did not come to rest with words on it in the 15 s after the second flick")
+    }
+
+    /// Back by its place in that reading. The time told is to the first reading in which the note's page is gone, and the
+    /// reading before it says since when at the earliest.
+    private func leaveTheLongNote(_ what: String, _ title: String, by page: Page) throws -> Date {
+        guard let back = page.back else { throw stop("the note's Back is not on the screen: \(everything(on: page))") }
+        let pressed = Date()
+        tap(at: middle(back))
+        tell("\(what): pressed at \(clock(pressed)), by its place, \(span(page.at, pressed)) after the page was read; "
+            + "the tap took \(span(pressed, Date()))")
+        var still: Date?
+        while true {
+            let began = Date()
+            let now = try readTheWholeText("for whether the Library stands")
+            if now.text?.isEmpty != false {
+                let isListed = now.things.contains {
+                    let label = $0.label.lowercased()
+                    return $0.kind == .button && (label == title.lowercased() || label.hasPrefix(title.lowercased() + ", "))
+                }
+                let earlier = still.map { "the page still stood in the one begun \(span(pressed, $0)) after it" }
+                tell("the Library stands \(span(pressed, now.at)) after \(what), in a reading begun \(span(pressed, began)) "
+                    + "after it; \(earlier ?? "it is the first one after it"); "
+                    + "the note's row is on the screen: \(isListed ? "yes" : "NO")")
+                return pressed
+            }
+            guard now.at < pressed.addingTimeInterval(60) else {
+                throw stop("THE NOTE DID NOT GO with \(what): its page still stands")
+            }
+            still = began
+            pause(0.1)
+        }
     }
 
     // MARK: The rows' parts
@@ -803,15 +1329,20 @@ final class MeasuringTypedUITests: XCTestCase {
         return (page, line, try tapThePage(at: CGPoint(x: page.maxX - 30, y: line.midY), "at the first paragraph's end"))
     }
 
-    /// The page as it stands once it has slid in, and its lines by their words: three lines at the least, none without a word.
-    private func theThreeLines() throws -> (page: CGRect, lines: [[CGRect]]) {
+    /// The page as it stands once it has slid in, and its lines by their words: so many lines at the least, none without a
+    /// word.
+    private func theThreeLines() throws -> (page: CGRect, lines: [[CGRect]]) { try theLines(atLeast: 3, "three") }
+    private func theLines(atLeast count: Int, _ word: String) throws -> (page: CGRect, lines: [[CGRect]]) {
         pause(1.5)
         let page = writingPage().frame
         let lines = try wordsDrawn(on: page)
-        let drawn = listed(lines.map { line in line.map { whole($0) }.joined(separator: " ") })
-        guard lines.count >= 3 else { throw stop("the page is not drawn in three lines; its words stand at \(drawn)") }
+        let drawn = drawnAt(lines)
+        guard lines.count >= count else { throw stop("the page is not drawn in \(word) lines; its words stand at \(drawn)") }
         tell("the page is at \(whole(page)); its words stand, line by line, at \(drawn)")
         return (page, lines)
+    }
+    private func drawnAt(_ lines: [[CGRect]]) -> String {
+        listed(lines.map { line in line.map { whole($0) }.joined(separator: " ") })
     }
 
     private func typeDogAndWaitForNow() throws -> (seen: Seen, last: Tap) {
@@ -949,31 +1480,16 @@ final class MeasuringTypedUITests: XCTestCase {
     /// finger let go further down, and the last time less far down than the first. Where the mark cannot be read there is
     /// one draw, the first, and the typing waits for the clock.
     private func drawASelectionIntoTheThirdLine() throws -> Seen {
-        let (page, lines) = try theThreeLines()
+        let (page, lines, settled) = try selectTheFirstWord()
         let first = lines[0][0], third = lines[2][0]
-        place(middle(first)).doubleTap()
-        try waitForTheKeyboard()
-        pause(6)
-        var seen = Seen(page: try read(), came: false)
-        tell("six seconds after the double tap on the first word \(whatStands(on: seen.page))")
+        var seen = Seen(page: settled, came: false)
 
-        // The knob of a selection's end hangs this far under the middle of its line. The finger that draws it goes further
-        // down: iOS sets the end higher above the finger than the knob hangs, by more than 37 points and by less than 76.
-        // The lines stand about 40 apart, so from 57 under the middle the end is on that line for every value between (R-B145).
-        let hang: CGFloat = 17
-        var stands = CGPoint(x: first.maxX, y: first.midY + hang)
-        for (n, under) in [CGFloat(57), 71, 85, 43].enumerated() {
-            let knobs = handlesDrawn(on: page), knob = knobs.max { $0.y < $1.y }
-            let from = knob ?? stands, to = CGPoint(x: third.midX, y: third.midY + under)
-            stands = CGPoint(x: third.midX, y: third.midY + hang)
-            place(from).press(
-                forDuration: 0.3, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 100),
-                thenHoldForDuration: 0.2)
-            let letGo = Date()
-            tell("the handle, draw \(n + 1): from \(Int(from.x)),\(Int(from.y)) "
-                + (knob == nil ? "BY RECKONING, since no handle is seen" : "where it is seen, one of \(knobs.count)")
-                + ", to \(Int(to.x)),\(Int(to.y)), \(Int(under)) under the third line's middle, in the middle of its first word; "
-                + "let go before \(clock(letGo))")
+        var stands = CGPoint(x: first.maxX, y: first.midY + Self.hang)
+        for (n, under) in [Self.fingerUnderTheLine, 71, 85, 43].enumerated() {
+            let knobs = handlesDrawn(on: page)
+            let letGo = drawTheHandle(
+                n + 1, from: knobs.max { $0.y < $1.y }, oneOf: knobs.count, orFrom: stands, to: third, under)
+            stands = CGPoint(x: third.midX, y: third.midY + Self.hang)
             seen = try waitForTheMark(
                 "Now", atMost: 4, after: letGo, "the handle was let go",
                 orByTheClock: Clock(from: letGo, seconds: 1.8, what: "the handle was let go"),
@@ -981,6 +1497,40 @@ final class MeasuringTypedUITests: XCTestCase {
             if seen.came || seen.clock != nil { break }
         }
         return seen
+    }
+
+    /// The knob of a selection's end hangs this far under the middle of its line.
+    private static let hang: CGFloat = 17
+    /// The finger that draws it goes further down: iOS sets the end higher above the finger than the knob hangs, by more than
+    /// 37 points and by less than 76. The lines stand about 40 apart, so from here the end is on that line for every value
+    /// between (R-B145).
+    private static let fingerUnderTheLine: CGFloat = 57
+
+    /// The word `Alpha` by a double tap. The lines are as they were drawn before it.
+    private func selectTheFirstWord() throws -> (page: CGRect, lines: [[CGRect]], settled: Page) {
+        let (page, lines) = try theThreeLines()
+        place(middle(lines[0][0])).doubleTap()
+        try waitForTheKeyboard()
+        pause(6)
+        let settled = try read()
+        tell("six seconds after the double tap on the first word \(whatStands(on: settled))")
+        return (page, lines, settled)
+    }
+
+    /// One draw of the selection's end, to `under` points under the third line's middle. Answers when the finger was let go.
+    private func drawTheHandle(
+        _ n: Int, from knob: CGPoint?, oneOf count: Int, orFrom stands: CGPoint, to third: CGRect, _ under: CGFloat
+    ) -> Date {
+        let from = knob ?? stands, to = CGPoint(x: third.midX, y: third.midY + under)
+        place(from).press(
+            forDuration: 0.3, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 100),
+            thenHoldForDuration: 0.2)
+        let letGo = Date()
+        tell("the handle, draw \(n): from \(Int(from.x)),\(Int(from.y)) "
+            + (knob == nil ? "BY RECKONING, since no handle is seen" : "where it is seen, one of \(count)")
+            + ", to \(Int(to.x)),\(Int(to.y)), \(Int(under)) under the third line's middle, in the middle of its first word; "
+            + "let go before \(clock(letGo))")
+        return letGo
     }
 
     // MARK: A finger on the Measuring screen
@@ -1456,21 +2006,28 @@ final class MeasuringTypedUITests: XCTestCase {
         try launch(recordOn: true, [], until: "its shell is up and the sitting's notes stand")
     }
 
-    /// The app launched and the note open, held against the list's three paragraphs. Answers its title and its words.
-    private func openToType(
-        in planned: String, _ whatFollows: String, over note: ListsNote? = nil
-    ) throws -> (title: String, made: String) {
-        let note = note ?? Self.sittingsNote
+    /// The app launched and its Library on the screen. Answers the title of the note to type into.
+    private func theLibrary(toTypeIn planned: String, _ whatFollows: String) throws -> String {
         let title = ProcessInfo.processInfo.environment["MEASURING_NOTE"].flatMap { $0.isEmpty ? nil : $0 } ?? planned
         try launchOverTheSittingsNotes()
         tell("the app is ready; the note is \(quoted(title)); \(whatFollows)")
         try press(button("Library"), "the bar's Library")
         pause(1.5)
+        return title
+    }
+
+    /// The app launched and the note open, held against the list's paragraphs. Answers its title and its words.
+    private func openToType(
+        in planned: String, _ whatFollows: String, over note: ListsNote? = nil
+    ) throws -> (title: String, made: String) {
+        let note = note ?? Self.sittingsNote
+        let title = try theLibrary(toTypeIn: planned, whatFollows)
         try find(title).tap()
         let made = try pageOnceItStands().text ?? ""
-        let paragraphs = made.components(separatedBy: "\n")
-        guard paragraphs.count == 3, Array(paragraphs.prefix(2)) == note.above,
-              paragraphs[2].hasPrefix(note.last), paragraphs[2].hasSuffix(note.end)
+        let paragraphs = made.components(separatedBy: "\n"), at = note.above.count
+        guard paragraphs.count == at + 1 + note.below.count, Array(paragraphs.prefix(at)) == note.above,
+              paragraphs[at].hasPrefix(note.marked), paragraphs[at].hasSuffix(note.end),
+              Array(paragraphs.suffix(note.below.count)) == note.below
         else { throw stop("the page opened does not read as the list has it: \(quoted(made))") }
         tell("the note is open and reads as the list has it: \(quoted(made))")
         return (title, made)
@@ -1759,6 +2316,9 @@ final class MeasuringTypedUITests: XCTestCase {
         /// What the keyboard shows that is no key: its bar of words.
         var offers: [String] = []
         var things: [Thing] = []
+        /// Where the note's page stands, and the screen's own size.
+        var place: CGRect?
+        var screen = CGRect.zero
         /// Once it was read.
         var at = Date()
 
@@ -1843,6 +2403,7 @@ final class MeasuringTypedUITests: XCTestCase {
         guard shellIsUp else { throw stop("the screen is not read before the app says that its shell is up") }
         guard let root = (try? app.snapshot()) ?? (try? app.snapshot()) else { throw stop("the screen could not be read") }
         var page = Page()
+        page.screen = root.frame
         // The words over the keys can be buttons, and one of them a single letter: a key goes before a button of its name.
         var buttons: [String: CGRect] = [:]
         var waiting: [(any XCUIElementSnapshot, Bool, [Int])] = [(root, false, [])]
@@ -1854,7 +2415,10 @@ final class MeasuringTypedUITests: XCTestCase {
             waiting.append(contentsOf: one.children.reversed().map { ($0, inKeyboard, way) })
             let frame = one.frame
             guard !frame.isEmpty, root.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else { continue }
-            if one.elementType == .textView, one.label.lowercased() != "quick note" { page.text = one.value as? String }
+            if one.elementType == .textView, one.label.lowercased() != "quick note" {
+                page.text = one.value as? String
+                page.place = frame
+            }
             guard inKeyboard else {
                 if !one.label.isEmpty || !one.identifier.isEmpty {
                     page.things.append(thing(one, way))
@@ -1949,11 +2513,12 @@ final class MeasuringTypedUITests: XCTestCase {
         }
     }
 
-    /// The top of the page, down to where no line of a note of three stands. The page's margins are left out: a scroll bar
-    /// can show at its edge.
-    private func theTopDrawn(of page: CGRect) throws -> Drawn {
-        let width = app.frame.width
-        let part = CGRect(x: page.minX + 10, y: page.minY + 2, width: page.width - 20, height: Self.underTheText - 10)
+    /// The top of the page, down to where no line of a note of three stands, or so far down. The page's margins are left out:
+    /// a scroll bar can show at its edge.
+    private func theTopDrawn(of page: CGRect, downTo depth: CGFloat? = nil) throws -> Drawn {
+        let width = (knownScreen ?? app.frame).width
+        let part = CGRect(
+            x: page.minX + 10, y: page.minY + 2, width: page.width - 20, height: depth ?? Self.underTheText - 10)
         guard width > 0, let screen = XCUIScreen.main.screenshot().image.cgImage,
               let drawn = Drawn(screen, part, scale: CGFloat(screen.width) / width)
         else { throw stop("no picture of the page could be read") }
@@ -1962,8 +2527,8 @@ final class MeasuringTypedUITests: XCTestCase {
 
     /// The words on the page, line by line from its top, each by the rectangle its ink fills. The snapshot has the page's
     /// text and not where it stands. For a page without a caret and without handles, which are ink too.
-    private func wordsDrawn(on page: CGRect) throws -> [[CGRect]] {
-        let drawn = try theTopDrawn(of: page)
+    private func wordsDrawn(on page: CGRect, downTo depth: CGFloat? = nil) throws -> [[CGRect]] {
+        let drawn = try theTopDrawn(of: page, downTo: depth)
         let columns = 0..<drawn.wide
         let lines = drawn.stretches(of: 0..<drawn.high, closing: 6) { row in columns.contains { drawn.isInked($0, row) } }
         return lines.map { rows in
@@ -1975,8 +2540,8 @@ final class MeasuringTypedUITests: XCTestCase {
 
     /// The middles of the round ends of the selection's handles, by their colour. The caret and the stem under a handle have
     /// it too, and are two points wide. None where the picture cannot be read.
-    private func handlesDrawn(on page: CGRect) -> [CGPoint] {
-        guard let drawn = try? theTopDrawn(of: page) else { return [] }
+    private func handlesDrawn(on page: CGRect, downTo depth: CGFloat? = nil) -> [CGPoint] {
+        guard let drawn = try? theTopDrawn(of: page, downTo: depth) else { return [] }
         func widest(_ row: Int) -> Range<Int>? {
             drawn.stretches(of: 0..<drawn.wide, closing: 0.5) { drawn.isColoured($0, row) }
                 .filter { (6...20).contains(CGFloat($0.count) / drawn.scale) }.max { $0.count < $1.count }
@@ -2110,7 +2675,13 @@ final class MeasuringTypedUITests: XCTestCase {
         }
     }
 
-    private func quoted(_ text: String?) -> String { text.map(\.debugDescription) ?? "unreadable" }
+    /// The long note's text, and no other, is told by its beginning and its length.
+    private func quoted(_ text: String?) -> String {
+        guard let text else { return "unreadable" }
+        let letters = text.utf16.count
+        guard letters > 2_000 else { return text.debugDescription }
+        return "\(String(text.prefix(80)).debugDescription) and so on, \(letters) letters"
+    }
     private func whole(_ frame: CGRect) -> String {
         "\(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
     }
