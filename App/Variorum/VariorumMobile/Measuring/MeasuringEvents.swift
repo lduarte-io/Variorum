@@ -61,8 +61,10 @@ nonisolated enum MeasuringEvent: Sendable {
     case away(MeasuringAppMove)
     /// The note's rows, read fresh from the library.
     case rows(MeasuringRowsRead)
-    /// A reading of the rows that fell due while the app was away.
-    case rowsWait(visit: Int, MeasuringRowsMoment)
+    /// A reading of the rows that fell due while nothing was asked of the library.
+    case rowsWait(visit: Int, MeasuringRowsMoment, MeasuringQuiet)
+    /// The library's one writer, held by this build itself.
+    case hold(MeasuringHoldSaid)
     case leaving(page: MeasuringText)
     case finishing(MeasuringFinishing)
     case visitEnded(MeasuringVisitEnded)
@@ -296,8 +298,9 @@ nonisolated enum MeasuringWords {
         case .rows(let one):
             let lines = one.lines
             return [timed(entry, "rows", lines[0])] + lines.dropFirst()
-        case .rowsWait(let visit, let moment):
-            return [timed(entry, "rows", "\(moment.words(visit: visit)) · the app is away, so nothing is read before it is back")]
+        case .rowsWait(let visit, let moment, let quiet):
+            return [timed(entry, "rows", "\(moment.words(visit: visit)) · \(quiet.words)")]
+        case .hold(let said): return [timed(entry, "hold", said.words)]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
         case .finishing(let one): return [timed(entry, "finish", one.words)]
         case .visitEnded(let one): return ended(one)

@@ -217,6 +217,45 @@ nonisolated struct MeasuringRowsReading: Sendable {
 
 // MARK: - The lines
 
+/// Why the record asks the library for nothing for a while. Each has a beginning and an end of its own, and what falls due
+/// goes on when neither stands (`MeasuringRecord.quiet`).
+nonisolated enum MeasuringQuiet: Equatable, Sendable {
+    /// The app is put away.
+    case away
+    /// This build's own hold keeps the library's writer (`MeasuringHold`): what this build asked for meanwhile would be
+    /// part of the scene the hold is made for.
+    case heldWriter
+
+    var words: String {
+        switch self {
+        case .away: "the app is away, so nothing is read before it is back"
+        case .heldWriter: "a held writer, not sync, stands, so nothing is read before it is let go"
+        }
+    }
+}
+
+/// The readings that fell due meanwhile, where one stands for them all.
+nonisolated struct MeasuringRowsWaited: Equatable, Sendable {
+    /// What ended last, and so let the one be asked for.
+    let until: MeasuringQuiet
+    /// How many fell due while the app was away, and how many under a held writer.
+    var away = 0
+    var held = 0
+
+    var words: String {
+        var due: [String] = []
+        if away > 0 { due.append("\(away) that fell due while \(until == .away ? "it" : "the app") was away") }
+        if held > 0 {
+            due.append("\(held) that fell due while \(until == .heldWriter ? "it" : "a held writer, not sync,") stood")
+        }
+        let end = switch until {
+        case .away: "the app came back"
+        case .heldWriter: "a held writer, not sync, was let go"
+        }
+        return "read as \(end), for \(due.joined(separator: " and "))"
+    }
+}
+
 /// The moment a reading belongs to.
 nonisolated enum MeasuringRowsMoment: Equatable, Sendable {
     /// `editorHasRead`: the editor had taken its own first reading in; false where the visit ended without one.
@@ -250,8 +289,8 @@ nonisolated enum MeasuringRowsMoment: Equatable, Sendable {
 nonisolated struct MeasuringRowsRead: Sendable {
     let visit: Int
     let moment: MeasuringRowsMoment
-    /// How many readings that fell due while the app was away this one stands for; 0 when it did not wait.
-    let standsFor: Int
+    /// What this one stands for; nil when it did not wait.
+    let waited: MeasuringRowsWaited?
     let took: UInt64
     /// nil when the library gave no reader, or the reading failed.
     let reading: MeasuringRowsReading?
@@ -259,7 +298,7 @@ nonisolated struct MeasuringRowsRead: Sendable {
     /// The first line's words, then one line for each block.
     var lines: [String] {
         var cells = [moment.words(visit: visit)]
-        if standsFor > 0 { cells.append("read as the app came back, for \(standsFor) that fell due while it was away") }
+        if let waited { cells.append(waited.words) }
         let answered = "answered \(MeasuringWords.milliseconds(took)) ms after the asking"
         let aside = moment.aside.map { [$0] } ?? []
         guard let reading else {
@@ -317,15 +356,15 @@ final class MeasuringRowsReader {
     private let opened: UInt64
     private let database: AppDatabase
     private let clock: @Sendable () -> UInt64
-    /// It says whether the app is away, and keeps a reader that waits for the return.
+    /// It says whether anything may be asked of the library, and keeps a reader that waits until it may.
     private weak var record: MeasuringRecord?
     private let file: MeasuringRecordFile
 
     private var before = MeasuringRowsReading.Before()
     private var touched: [String] = []
     private var underWay: Task<Void, Never>?
-    /// What fell due while the app was away.
-    private var waiting: [MeasuringRowsMoment] = []
+    /// What fell due while nothing was asked of the library, and what of it fell due under which of the two.
+    private var waiting: [(moment: MeasuringRowsMoment, during: MeasuringQuiet)] = []
     /// The main thread's part of the readings.
     private(set) var spent: UInt64 = 0
 
@@ -339,8 +378,6 @@ final class MeasuringRowsReader {
         file = record.file
     }
 
-    private var isAway: Bool { record?.isAway ?? false }
-
     private func tell(_ event: MeasuringEvent, _ at: UInt64) {
         file.append(MeasuringRecordEntry(at: at - opened, event: event))
         record?.writeIfAway()
@@ -352,20 +389,21 @@ final class MeasuringRowsReader {
         touched += blocks
     }
 
-    func read(_ moment: MeasuringRowsMoment) { ask(moment, standsFor: 0) }
+    func read(_ moment: MeasuringRowsMoment) { ask(moment, nil) }
 
-    /// The app is back: one reading stands for all that fell due meanwhile, at the last one's moment.
-    func appCameBack() {
+    /// The library may be asked again: one reading stands for all that fell due meanwhile, at the last one's moment.
+    func goOn(after ended: MeasuringQuiet) {
         guard let last = waiting.last else { return }
-        let count = waiting.count
+        let held = waiting.count(where: { $0.during == .heldWriter })
+        let waited = MeasuringRowsWaited(until: ended, away: waiting.count - held, held: held)
         waiting = []
-        ask(last, standsFor: count)
+        ask(last.moment, waited)
     }
 
-    private func ask(_ moment: MeasuringRowsMoment, standsFor: Int) {
+    private func ask(_ moment: MeasuringRowsMoment, _ waited: MeasuringRowsWaited?) {
         let asked = clock()
         defer { spent += clock() - asked }
-        guard !isAway else { return wait(moment) }
+        if let quiet = record?.quiet { return wait(moment, quiet) }
         // At the class the reading's own work runs at in the pool. A lower one would hold the pool's reader for as long as
         // this task waits for a thread between two steps, on a phone that is busy with the note.
         underWay = Task.detached(priority: .userInitiated) { [previous = underWay, database, note, clock] in
@@ -377,34 +415,34 @@ final class MeasuringRowsReader {
                 return (reading: reading, before: before)
             }
             let answered = clock()
-            await self.answered(moment, standsFor: standsFor, asked: asked, answered, read?.reading, read?.before)
+            await self.answered(moment, waited, asked: asked, answered, read?.reading, read?.before)
         }
     }
 
-    /// The reading's turn has come; nil where the app was put away while it waited for the one before it.
+    /// The reading's turn has come; nil where nothing may be asked any more since it began to wait for the one before it.
     private func begins(_ moment: MeasuringRowsMoment) -> (touched: [String], before: MeasuringRowsReading.Before)? {
-        guard !isAway else {
-            wait(moment)
+        if let quiet = record?.quiet {
+            wait(moment, quiet)
             return nil
         }
         return (touched, before)
     }
 
     private func answered(
-        _ moment: MeasuringRowsMoment, standsFor: Int, asked: UInt64, _ answered: UInt64,
+        _ moment: MeasuringRowsMoment, _ waited: MeasuringRowsWaited?, asked: UInt64, _ answered: UInt64,
         _ reading: MeasuringRowsReading?, _ now: MeasuringRowsReading.Before?
     ) {
         let began = clock()
         if let now { before = now }
         tell(.rows(MeasuringRowsRead(
-            visit: visit, moment: moment, standsFor: standsFor, took: answered - asked, reading: reading)), asked)
+            visit: visit, moment: moment, waited: waited, took: answered - asked, reading: reading)), asked)
         spent += clock() - began
     }
 
-    private func wait(_ moment: MeasuringRowsMoment) {
-        waiting.append(moment)
+    private func wait(_ moment: MeasuringRowsMoment, _ quiet: MeasuringQuiet) {
+        waiting.append((moment, quiet))
         record?.owes(self)
-        tell(.rowsWait(visit: visit, moment), clock())
+        tell(.rowsWait(visit: visit, moment, quiet), clock())
     }
 
     /// TESTS ONLY: every reading asked for so far is written.

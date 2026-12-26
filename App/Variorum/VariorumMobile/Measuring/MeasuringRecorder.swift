@@ -300,6 +300,7 @@ final class MeasuringRecorder {
             if one.change.byTheApp {
                 owed.editorWrote()
             } else {
+                lastKeyLanded = one.at
                 writeMap(touched: touched(by: one.verdict), "after change \(one.change.number)")
                 lookForAFrame(owed.changeEnded(one.change.number, toRead: expected(after: one)))
             }
@@ -494,8 +495,18 @@ final class MeasuringRecorder {
               MeasuringStillSelection.isMade(by: selection, in: index)
         else { return }
         let sleep = record.sleep
+        // Where the writer is to be held, its hold is asked for on the way: one time in two parts, so that whatever calls
+        // off the one calls off the other.
+        let untilTheHold = owesTheHold ? record.hold.times.ofAStillSelection : 0
         wait = Task { [weak self] in
-            do { try await sleep(.milliseconds(MeasuringStillSelection.milliseconds)) } catch { return }
+            do {
+                if untilTheHold > 0 {
+                    try await sleep(.milliseconds(untilTheHold))
+                    guard !Task.isCancelled else { return }
+                    self?.askForTheHold()
+                }
+                try await sleep(.milliseconds(MeasuringStillSelection.milliseconds - untilTheHold))
+            } catch { return }
             // A sleep that is over cannot be called off any more, and the selection can change before this line is reached.
             guard !Task.isCancelled else { return }
             self?.cue(.selectionStoodStill(selection))
@@ -514,6 +525,70 @@ final class MeasuringRecorder {
         record.takeDownTheCue(of: number)
     }
 
+    // MARK: The held writer
+
+    /// The library this visit's rows are read from, and whose writer is held.
+    private var database: AppDatabase?
+    private var hasAskedForTheHold = false
+    /// The time since the last edit of the open tail.
+    private var holdsClock: Task<Void, Never>?
+    /// Another visit's hold stood as this one opened, and its release is still to be told.
+    private var isInsideAHold = false
+    /// When the last change that was not the editor's own reached the page, on the record's clock. Whether one landed
+    /// after the writer was held is read from it and from the hold's own stamps (`MeasuringHold.of(visit:)`).
+    private(set) var lastKeyLanded: UInt64?
+
+    /// Once in a visit, and only where the note was made for it and its switch was on as the visit began.
+    private var owesTheHold: Bool { arming == .armed(.heldWriter) && !hasAskedForTheHold }
+
+    /// In a note that waits for the idle clock, begun again each time the editor sets that clock. A key elsewhere on the
+    /// page leaves it running, as it leaves the editor's.
+    private func beginTheHoldsClock() {
+        guard owesTheHold, waitsFor == .idleClock || waitsFor == .idleClockThenRelease else { return }
+        callOffTheHoldsClock()
+        let sleep = record.sleep, time = record.hold.times.afterTheLastEdit
+        holdsClock = Task { [weak self] in
+            do { try await sleep(.milliseconds(time)) } catch { return }
+            guard !Task.isCancelled, let self else { return }
+            // Where the tail has been emptied since, the editor's own clock was put out and nothing would wait behind a
+            // hold. The next edit of the tail begins this one again.
+            guard model?.tailText.allSatisfy(\.isWhitespace) == false else { return }
+            askForTheHold()
+        }
+    }
+
+    /// At Takes, as the note is left and as the visit ends.
+    private func callOffTheHoldsClock() {
+        holdsClock?.cancel()
+        holdsClock = nil
+    }
+
+    private func askForTheHold() {
+        counted {
+            guard owesTheHold, let database, let waitsFor else { return }
+            hasAskedForTheHold = true
+            record.holdTheWriter(
+                of: database, for: number, opened: opened, milliseconds: record.hold.times.length(in: waitsFor))
+        }
+    }
+
+    func opensInside(_ held: MeasuringHeld) {
+        counted {
+            isInsideAHold = true
+            append(.hold(.anotherStands(visit: number, held, for: clock() - held.asked)))
+        }
+    }
+
+    /// The release by this visit's own clock, so that its first frame can be held against it. Where the writer was let go
+    /// as this note opened and the main thread hears of it only now, the line stands at the opening.
+    func anotherHoldIsOver(_ held: MeasuringHeld) {
+        counted {
+            guard isInsideAHold, !hasEnded else { return }
+            isInsideAHold = false
+            append(.hold(.anotherIsOver(visit: number, held)), at: max(held.lettingGo ?? opened, opened))
+        }
+    }
+
     // MARK: 6 — the editor's own acts
 
     /// The recorder of the note a crystallizer works for. The shared crystallizer keeps no recorder and asks its host for
@@ -527,6 +602,7 @@ final class MeasuringRecorder {
             let (seconds, attoseconds) = quiet.components
             append(.act(.idleSet(
                 milliseconds: Double(seconds) * 1000 + Double(attoseconds) / 1e15, tail: tail.utf16.count)))
+            beginTheHoldsClock()
         }
     }
 
@@ -719,6 +795,7 @@ final class MeasuringRecorder {
     func takesAsked(atCaret caret: Int? = nil, on block: String? = nil, standing: StatusCenter.Item?) {
         counted {
             cueIsOver()
+            callOffTheHoldsClock()
             if tap == nil {
                 tap = TakesTap(
                     takes: MeasuringTakes(caret: caret), at: clock(), itemBefore: standing?.id,
@@ -891,6 +968,7 @@ final class MeasuringRecorder {
     /// asked, so a reading asked for here, as the page is attached, would stand before the editor's own first one, and
     /// the opening that is recorded would be the slower for being recorded.
     func readTheRows(of database: AppDatabase) {
+        self.database = database
         guard let model else { return }
         let rows = MeasuringRowsReader(
             visit: summary.number, opened: opened, note: model.postID, database: database, record: record)
@@ -998,6 +1076,7 @@ final class MeasuringRecorder {
     func leaving() {
         arrivalOfTheLeaving = model?.arrivalCount
         cueIsOver()
+        callOffTheHoldsClock()
         counted { append(.leaving(page: MeasuringText(storage.mutableString))) }
         record.file.flush(waiting: false)
     }
@@ -1031,6 +1110,7 @@ final class MeasuringRecorder {
         keyboardEar = nil
         for closing in waiting.keys.sorted() { lookAfterTheSheet(closing, visitEndedFirst: true) }
         cueIsOver()
+        callOffTheHoldsClock()
         counted {
             if let unseen = owed.unseen { append(.act(.frame(unseen))) }
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)

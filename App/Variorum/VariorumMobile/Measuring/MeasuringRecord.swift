@@ -104,6 +104,8 @@ final class MeasuringRecord {
     let clock: @Sendable () -> UInt64
     /// The trace on the library's writer: one for all visits, since the connection takes one.
     let writer: MeasuringWriter
+    /// The third probe's hold on that writer: one for all visits, and one at a time.
+    let hold: MeasuringHold
     let calendar: () -> Date
     /// What a text view tells of its input language: a value here, so that a test can say when it is told.
     let inputLanguage: @MainActor (UITextView) -> String?
@@ -146,6 +148,7 @@ final class MeasuringRecord {
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        holdTimes: MeasuringHoldTimes = MeasuringHoldTimes(),
         notices: NotificationCenter = .default, mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }
     ) {
         self.defaults = defaults
@@ -155,6 +158,7 @@ final class MeasuringRecord {
         self.hearing = hearing
         self.clock = clock
         writer = MeasuringWriter(clock: clock)
+        hold = MeasuringHold(times: holdTimes, clock: clock)
         self.calendar = calendar
         self.inputLanguage = inputLanguage
         self.sleep = sleep
@@ -180,6 +184,7 @@ final class MeasuringRecord {
             // it is the same afterwards and nothing is owed.
             if isOn != was { oweTheHeader() }
             tellTheMark()
+            if was, !isOn { hold.letGo(because: .recordWentOff) }
             guard newValue else { return }
             for one in unrecorded where one.model?.textView?.window != nil {
                 writeHeader()
@@ -342,6 +347,7 @@ final class MeasuringRecord {
         @Dependency(\.database) var database
         writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
         recorder.readTheRows(of: database)
+        if let standing = hold.standing { recorder.opensInside(standing) }
         readers.removeAll { $0.rows == nil }
         readers.append(Reader(rows: recorder.rows))
         return recorder
@@ -362,6 +368,7 @@ final class MeasuringRecord {
     /// nothing is still to come that would write into the file.
     func endEveryVisit(why: String) async {
         while !open.isEmpty || !readers.isEmpty {
+            hold.letGo(because: .theNotesAreReset)
             for one in open {
                 one.recorder?.end(why: why)
                 // An editor that goes on being used would tell its recorder more, under a visit that is over.
@@ -376,6 +383,8 @@ final class MeasuringRecord {
                 file.append(MeasuringRecordEntry(at: nil, event: .lines(
                     ["== a note was still being left as its visits were closed: its rows after the leaving are not here =="])))
             }
+            // The readings that waited for the writer's release are asked for as the hold is told to be over.
+            await hold.hasComeBack()
             for rows in asked { await rows.allAnswered() }
         }
         // One that waited for the app's return has said so in the file, and is not asked for any more.
@@ -415,13 +424,62 @@ final class MeasuringRecord {
         left.remove(at: at).rows.read(.left)
     }
 
+    // MARK: The library asked for nothing
+
+    /// Why nothing is asked of the library just now, the trace's own orders included; nil where it may be asked. A held
+    /// writer lets go as the app leaves the screen, so where both stand it is the app's return that is waited for.
+    var quiet: MeasuringQuiet? { isAway ? .away : hold.standing != nil ? .heldWriter : nil }
+
+    /// Readers with a reading that waits, their visits ended or not.
+    private var owing: [MeasuringRowsReader] = []
+
+    /// One of the two has ended. What fell due goes on, unless the other still stands.
+    private func goOnAsking(after ended: MeasuringQuiet) {
+        guard quiet == nil else { return }
+        writer.releaseOrders()
+        let due = owing
+        owing = []
+        for rows in due { rows.goOn(after: ended) }
+    }
+
+    // MARK: The held writer
+
+    /// A visit whose note has the third probe armed asks for its hold. The line says what became of the asking, and from
+    /// it to the release nothing of this build's is asked of the library.
+    func holdTheWriter(of database: AppDatabase, for visit: Int, opened: UInt64, milliseconds: Int) {
+        func say(_ said: MeasuringHoldSaid, at time: UInt64) {
+            file.append(MeasuringRecordEntry(at: time - opened, event: .hold(said)))
+        }
+        if let standing = hold.standing {
+            say(.notAsked(visit: visit, .oneStands(visit: standing.visit)), at: clock())
+        } else if !isOnTheScreen {
+            say(.notAsked(visit: visit, .theAppIsOffTheScreen), at: clock())
+        } else if !isOn {
+            say(.notAsked(visit: visit, .recordIsOff), at: clock())
+        } else {
+            writer.holdOrders()
+            let held = hold.ask(for: visit, opened: opened, on: database, milliseconds: milliseconds) { [weak self] in
+                self?.holdIsOver($0)
+            }
+            if let held { say(.asked(held), at: held.asked) }
+        }
+    }
+
+    /// The writer is free again, or it could not be entered. Its visit can be over by now, and another one open.
+    private func holdIsOver(_ held: MeasuringHeld) {
+        file.append(MeasuringRecordEntry(at: (held.returned ?? held.asked) - held.opened, event: .hold(.isOver(held))))
+        for visit in open.compactMap(\.recorder) { visit.anotherHoldIsOver(held) }
+        goOnAsking(after: .heldWriter)
+        writeIfAway()
+    }
+
     // MARK: The app put away
 
     /// Whether the app is put away, from iOS's word that it is to its word that it is coming back.
     private(set) var isAway = false
-
-    /// Readers with a reading that waits for the app's return, their visits ended or not.
-    private var owing: [MeasuringRowsReader] = []
+    /// From iOS's word that the app is about to leave the screen, which can come without a putting away, to its word that
+    /// the app is back.
+    private var isOnTheScreen = true
 
     func owes(_ rows: MeasuringRowsReader) {
         if !owing.contains(where: { $0 === rows }) { owing.append(rows) }
@@ -437,16 +495,17 @@ final class MeasuringRecord {
         guard visits.isEmpty || !concerned.isEmpty else { return }
         for visit in concerned { visit.appMoved(move) }
         switch move {
+        case .leavingTheScreen:
+            isOnTheScreen = false
+            hold.letGo(because: .theAppLeavesTheScreen)
         case .putAway:
             isAway = true
             writer.holdOrders()
         case .comingBack:
             isAway = false
-            writer.releaseOrders()
-            let due = owing
-            owing = []
-            for rows in due { rows.appCameBack() }
-        case .leavingTheScreen, .back, .filesGoOutOfReach: break
+            goOnAsking(after: .away)
+        case .back: isOnTheScreen = true
+        case .filesGoOutOfReach: break
         }
         if !concerned.isEmpty { file.flush(waiting: isAway) }
     }

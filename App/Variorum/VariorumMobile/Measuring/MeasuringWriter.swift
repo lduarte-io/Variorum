@@ -277,7 +277,8 @@ nonisolated final class MeasuringWriter: Sendable {
         }
     }
 
-    /// While the app is put away an order waits, and its place in the line with it.
+    /// While the record asks the library for nothing (`MeasuringRecord.quiet`) an order waits, and its place in the line
+    /// with it. The trace itself goes on hearing.
     func holdOrders() { orders.withLock { $0.areHeld = true } }
 
     func releaseOrders() {
