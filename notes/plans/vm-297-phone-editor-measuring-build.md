@@ -5823,15 +5823,61 @@ On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step
 
 ### Session B2b, the closer's record
 
-Opened 2026-12-25 22:53, at `bf6abc2a6`. **NOT DONE YET: everything.** Nothing is built, tested or launched. This record says of each thing which of the four it is: built, tested, launched, walked.
+**NOT DONE: no test has run, nothing is installed, launched, walked or erased, and no simulator was booted.** What stands is BUILT, and no more than that. Opened 2026-12-25 22:53, at `bf6abc2a6`; this state written 2026-12-25 23:00, with the product of `cfdf01f06`. Every commit after that one changes this record alone.
 
 | Step of the first stretch | State |
 |---|---|
-| the tip built, at most four tries | NOT STARTED |
-| the red product built, one try, and copied to `b2b-red` | NOT STARTED |
-| the tip built again, its hashes against the first ones | NOT STARTED |
-| the trial of `b2b-follow.py` (R-B76), then the three commands that only read | NOT STARTED |
-| the tests counted again from the files | NOT STARTED |
+| the tip built, at most four tries | BUILT at the second try, 2026-12-25 22:56:02 |
+| the red product built, one try, and copied to `b2b-red` | BUILT at its one try, 22:57:03; copied and read back, the four files put back |
+| the tip built again, its hashes against the first ones | BUILT, 22:57:58; the same code, not every hash the same: see below |
+| the trial of `b2b-follow.py` (R-B76), then the three commands that only read | RAN, 22:59:14 to 22:59:41; every status as expected; no script changed |
+| the tests counted again from the files | 25 in 3 · 130 in 19 · 75 in 12 · 63 in 16, as before |
+
+#### The builds
+
+Each is build-for-testing of the hosted scheme, `-configuration Debug`, `-jobs 4`, `nice -n 10`, into `App/Variorum/DerivedData/vm297-measure`; no other build ran on the Mac, and 46 to 47 GB were free. The command is `b2b-build.zsh` in the evidence folder, from session B2a's, with its stop at 38 GB; the logs are in `b2b-build/`.
+
+| Build | Of | From, to | Result line |
+|---|---|---|---|
+| `tip-1` | `3660cfe6b` | 22:53:25, 22:53:55 | `** TEST BUILD FAILED **`: the app compiled, one test file did not |
+| `tip-2` | `cfdf01f06` | 22:54:16, 22:56:02 | `** TEST BUILD SUCCEEDED **` |
+| `red-1` | `cfdf01f06` with the four files of D-67 taken back | 22:56:27, 22:57:03 | `** TEST BUILD SUCCEEDED **` |
+| `tip-3` | `cfdf01f06` | 22:57:21, 22:57:58 | `** TEST BUILD SUCCEEDED **` |
+
+- **One mend, `cfdf01f06`, in a test.** `MeasuringScreenTests.swift` 398: "main actor-isolated property 'steps' can not be referenced from a nonisolated context", and the same of `isOn`. A function written inside a closure does not take over the closure's isolation. `func nothingIsReset()` reads `@MainActor func nothingIsReset()` now; what the test expects is as it was, and no count changed. **The shell's `body` compiled as written: R-B75 was not used.**
+- **Warnings in files of ours, none of them new and none mended:** `MobileEditorViewModel.swift` 693 (`becomeFirstResponder()`, a line older than this branch) and `MeasuringTableTests.swift` 34 (a `try` with nothing in it that throws); both stand in session B2a's logs. On the red tree six more of the second kind, two of them in `MeasuringRehearsal.swift`, as the acts' writer foresaw: they are the red tree's and gone with it.
+
+#### The products
+
+All three read `io.lduarte.VariorumMeasuring`, named "Measuring".
+
+| SHA-256 | the app's library, `VariorumMobile.debug.dylib` | the tests, `VariorumMobileTests` | the starter, `VariorumMobile` |
+|---|---|---|---|
+| `tip-2` | `1c9726f152b288b8fc51d639d540e53784e75566a35b41dc0b06c5e2961d230a` | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `2e7f5f1d06913eb26249930033ee798db897b1d4bfbef1d9ecc2d367dbc8cab0` |
+| the red one, in `b2b-red` | `049635e25f03ca8fd0f336a5e08348149eda151e74743e96536b8a2c8e5f5cde` | `06c96a71154f0142201cffdd70f76d41b0ee4244165119659b5dccf50e99bad3` | `ef1a93685a6b824ca9c12a8fa1bd0a210f43a43dbd3fd0cd81b60df8d2b8d4df` |
+| **`tip-3`, in the build folder: what the turn runs** | `4569201c14befd1b6d066c45ad74fa8c4c2a7417c732f698f5783f8c002aa67f` | `52bd423187cee5e45425b4812437e2c1645098eb2e93750cebce38cf81fbcafb` | `d6743aafdfcfbd419a87ac4f91d3f18cd40156e61416532b23b0ee0b03cac484` |
+
+- **`tip-3` against `tip-2`, traced in the files themselves.** The tests are byte for byte the same. In the library the half for Intel is the same but for its signature. In the half for this Mac's processor one byte differs in each of the 535 call stubs that the linker writes for Objective-C, and one more in a plain stub: the library has two import slots for `objc_msgSend`, both bound to the same function of the system's (read with `dyld_info`), and the linker gave the stubs the other one of the two. The library's own id and its signature follow from that; the code, the data and the symbols are the same. The starter differs in its signature alone. So the hash of a library built again after a revert need not come back, though its code does.
+- **The test-run file** of `tip-3` leaves `VariorumCore` out of its list for the coverage report, which `tip-2`'s, the red one's and session B2a's have. Everything else in it is the same; no run here asks for coverage.
+- **The red product:** `Build/Products` copied whole, 176 files, each file's hash equal to the build's. `git status` was clean before `tip-3` began.
+
+#### The trial of the scripts, with no device up (R-B76)
+
+`b2b-follow.py`, asked through `b2b-try.zsh` with the stop patterns as they stand in `b2b-launch.zsh`, on made-up lines in `b2b-try/`, against `sleep` processes that the trial started and ended itself:
+
+| Asked | Status |
+|---|---|
+| the needs come late, one of them written in two halves | 0 |
+| a root that is neither the opening nor the shell; the editor's own stop just before it went by | 11 |
+| a STOP of the build's own · the acts ending otherwise than all done | 11 · 11 |
+| the process ends by itself | 12 |
+| the need is the last line of a process that then ends | 0 |
+| the time runs out | 13 |
+| the same asking again: one need seen by the first asking, one that comes now | 0, no line kept twice |
+| no need, only watching | 13 |
+| the follower itself fails (the launch's time is missing) | 1 |
+
+A line that is not the build's own was kept with its time and without its text, and was printed nowhere. Then `b2b.zsh products` ended in `products: read`, and `b2b-launch.zsh commands new` and `commands stands` printed the launches as the fourth writer's record has them, letter for letter in their arguments. The list's line of the device was read rightly by all three, and the device is `Shutdown`. **No script was changed:** the five hashes are the fourth writer's. `plutil`'s output, `simctl`'s answer to a launch and the test runner's lines are still untried against a run.
 
 ## 5. Ledger
 
@@ -5976,3 +6022,4 @@ Opened 2026-12-25 22:53, at `bf6abc2a6`. **NOT DONE YET: everything.** Nothing i
 - 2026-12-25 22:49 — session B2b's fourth writer: piece 8, the scripts of the two turns and of the erase, is WRITTEN, grammar checked, not run (five files in the evidence folder, which git does not hold; their hashes, the steps with their stops and the eight launch commands whole are in its record above the ledger); twelve decisions for a ruling. Next: the orchestrator's reading, then the closer. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 22:51 — session B2b: the scripts read whole and accepted as written (D-70, R-B76 to R-B80): the WRITING of session B2b is over, by four writers and two builders of a mend; ours is 130 tests in 19 suites by the files. Nothing is compiled, built or run; no claim is held. Next: the closer, its first build at the stage coordinator's word.
 - 2026-12-25 22:53 — session B2b's closer: its record is opened; the first stretch is the builds, the trial of the scripts with no device up, and READY for the hosted turn. Nothing is built yet.
+- 2026-12-25 23:00 — session B2b's closer: the code of session B2b COMPILES, at `cfdf01f06`, at the second try, with one word added in a test; the red product is built and stands in `b2b-red`; the tip is built again and stands in the build folder; the follower's trial went as expected and no script changed; the counts are 25 in 3, 130 in 19, 75 in 12, 63 in 16. Nothing is tested, installed or launched. READY for the hosted turn; nothing is committed until it is over.
