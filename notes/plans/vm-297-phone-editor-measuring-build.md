@@ -5585,6 +5585,16 @@ Written 2026-12-25 22:18, at `f35fbfdf4`. **WRITTEN, not built and not tested:**
 - **The count of ours by the files:** 128 tests in 18 suites (125 in 18 before), the files for the control, the cost and the listening left out. `MeasuringStartTests` has 4, `MeasuringScreenTests` 15, `MeasuringSentencesTests` 9.
 - **Context:** about 150,000 tokens, the builder's own estimate; not summarised.
 
+### D-68 — the screen's mend read whole and accepted; the writer of the acts starts (the orchestrator, 2026-12-25 22:19, at `e1010dac3`)
+
+- **Read whole:** `git diff e26b695ab f35fbfdf4 -- App/`. D-3 holds; under `Shared/` the two named files alone. It is R-B66 as ruled, in all three parts, with R-B65's sentence letter for letter. ACCEPTED as WRITTEN. It calls no operation, changes no line of the recorder or of the rows, and none of its tests hosts an editor. `oweTheHeader()` is private now: ACCEPTED, the rule has one home.
+- **Red by reading, each for the closer to see on the one red product:** `MeasuringStartTests` 4 executed, 1 failed (`aSwitchTurnedByHandOwesOneHeader`); `MeasuringScreenTests` 15 executed, 3 failed (`aMakingLeavesARecordingToHandOver` in both its cases, `startWaitsUntilTheBlockIsConfirmed`, `aRecordingThatCannotBeReadIsNeverSaidToBeNone`); `MeasuringExportTests` 6 executed, 2 failed. Ours on the tip: 128 tests in 18 suites, before the acts.
+- **R-B71 — the builder's two findings, both left as they are.**
+  1. A screen closed and opened again during a making does not hear that making's end, so on a first making its export row can go on saying that there is no recording until it is pressed. Harmless: the press asks again.
+  2. Nothing tells the screen that the check has passed: opened before it is back, it goes on reading "Not confirmed yet…" until something is pressed, beside "Ready." where the notes stand. The check asks this device alone and begins with the launch; a person is several taps away by then. How long it takes is NOT MEASURED: the closer reads it from the launch's log, from the launch to "fence: up", in every step, and writes the longest down. If it is over two seconds in any step, the orchestrator rules again.
+- **For the pictures of the launch.** The act `make` calls the sitting and not the screen's model, so in step 3 the export row goes on reading as it did when the screen opened, also at Ready. That is the act's and not the screen's; the report says so beside the picture. Step 7's picture has the size.
+- **Next: the writer of the acts,** from its brief in D-67.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5722,3 +5732,4 @@ Written 2026-12-25 22:18, at `f35fbfdf4`. **WRITTEN, not built and not tested:**
 - 2026-12-25 22:01 — session B2b's second writer CLOSED at its report (D-66): the Measuring screen, its row in Settings and the header's format 5 are written, 18 tests new (ours is 125 in 18 suites by the files); nothing compiled, the diff not read. Next: that diff read whole and ruled on, then the third writer. No builder, build, claim or simulator of this effort is alive.
 - 2026-12-25 22:14 — a tenth orchestrator holds the seat since 22:09; session B2b's second writer read whole and ruled on (D-67, R-B65 to R-B70): accepted as written but for one small mend (the header where Record is turned on by hand; the export row as a making ends). The third writer is cut in two, the acts and the scripts, both briefed. Nothing is compiled, built or run; no claim is held. Next: the mend's builder.
 - 2026-12-25 22:18 — session B2b's mend of the screen is WRITTEN, not built and not tested (`f35fbfdf4`): a changed Record switch owes the header, the files are asked for once more as a making ends, and Start waits for the block's own check under the new sentence; three tests new (ours is 128 in 18 suites by the files). Next: the orchestrator's reading, then the writer of the acts.
+- 2026-12-25 22:19 — session B2b: the screen's mend read whole and accepted as written (D-68, R-B71); ours is 128 tests in 18 suites by the files. Next: the writer of the acts. Nothing is compiled, built or run; no claim is held.
