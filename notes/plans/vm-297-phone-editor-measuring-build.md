@@ -8327,6 +8327,13 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - **R-B228 — not repeated, and said so wherever the evidence is listed:** the four runs of `b3-typed-1` (the VM-310 case twice and the typing with Record off and on, on `01a54db4…`), which are no rows of 6.6; and the app's own timed launches over the long note (R-B182, R-B183, R-B187), which time today's app and the screen and not the recorder. "The timing" of R-B223 is the hosted part, `walk` and `cost`.
 - **R-B229 — while the turn runs, nothing is compared:** the rows go one after another, the script's own stops hold as they did, and the comparison runs over the files once the device is down. A (d) is told whole; no row is typed again without the orchestrator's word, and then once, both records kept.
 
+### D-128 — the typed turn's script READ WHOLE and accepted; READY is given (the orchestrator, 2026-12-26 10:54, at `7e3e9b496`)
+
+**Read by the orchestrator, whole:** `rows-typed.zsh` (`9530eeeb…`) and `rows-reached.py` (`041c96c0…`); the products' hashes read again (`70fbc39b…`; the driver as the script asks it). Nothing under `App/`, `Sources/` or `Server/` differs from `24df789ed`. No new kind of outward command; the library must be the one that stands, and a launch that makes another ends the turn. That the launches are word for word the earlier ones, and the trials with stand-ins, are the builder's reading and were not done a second time.
+
+- **R-B230 — a red ROW may be passed by the builder itself,** so that the claim is not spent waiting: only where the words' count of that row is 0, the library stands and no halt was called, and it is told in the turn's report with the run's own error line. Never a HALT, a red `finger` or a red `fresh`: those wait for the orchestrator. Three red rows in one turn are a pattern and not chance: then it stops and asks.
+- **R-B231 — `long` on a renewed claim** only after the orchestrator has said that the renewal is made; the script reads the time from the claim itself.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8572,3 +8579,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 10:03 — D-125: the typed turn is read, three rows reached; the review ladder is CLOSED after two rounds. Next: the signed device build, asked for by itself.
 - 2026-12-26 10:05 — D-126: the signed device build is made and read, installed nowhere (row 11 done). Before "prepared" every row and the suites run once more on `70fbc39b…` as a comparison (R-B223, R-B224); its builder starts, writing first.
 - 2026-12-26 10:35 — D-127: the comparison's table and script read and accepted; the rows go in one turn of an hour at the most, the long note last. The turn's script is written next. D-126's line on the profile says now which build it was compared with.
+- 2026-12-26 10:54 — D-128: the typed turn's script read whole and accepted; READY goes to the stage coordinator. Nothing has been booted.
