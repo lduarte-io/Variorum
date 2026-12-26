@@ -8264,6 +8264,17 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 **Stops:** the table and the comparison's trials, before any READY; then a READY for each turn. No boot, launch, test or build before the orchestrator's word; nobody runs `Tools/stage status`; no copy of a built product.
 
+### The comparison run, the builder's record (opened 2026-12-26 10:07, at `63b784f24`)
+
+**LIVE STATUS**
+
+| Piece | Where it stands |
+|---|---|
+| 1. The table of the rows | IN PROGRESS: the earlier recordings are found by folder and library; each test's steps are compared with those that typed it |
+| 2. `rows-compare.py`, its trials and the made-up fault | NOT STARTED |
+| 3. The turns' scripts | NOT STARTED |
+| 4. The turns | NOT STARTED; each at the orchestrator's word |
+
 ## 5. Ledger
 
 | # | Item | Status |
