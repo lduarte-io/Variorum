@@ -52,7 +52,7 @@ extension EditorReading {
                 reading.parts[at].lines = reading.parts[at].lines.map { line in
                     line.replacing(/^(#\d+ (?:EDIT|prog)  at \d+) len \d+/) { "\($0.1) a length" }
                         .replacing(#/  ⚠ widened — changed at \d+ len \d+$/#, with: "")
-                        .replacing(/widened — changed at \d+ len \d+ · /, with: "")
+                        .replacing(#/widened — changed at \d+ len \d+ · /#, with: "")
                         .replacing(#/ · widened — changed at \d+ len \d+/#, with: "")
                         .replacing(/^  widened +\d+/, with: "  widened, a count")
                 }
