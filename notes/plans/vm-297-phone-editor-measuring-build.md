@@ -7504,6 +7504,16 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 5. **After `long` it waits, before `down`,** and tells for each row from the driver's lines, in one line: did it reach its case, and what stands at the reopening and five seconds later. Then, at the word: `down`, `scan`. No picture is opened before `scan` has said 0, nor a run's log before its own count has.
 6. **When the claim is given back** it reads the sixteen records by hand, each against what the script's head says it is held against, and writes its record, at most two pages: a row to a line or two, with the record's own lines and times; the letters asked for and landed in 1f · 1 and the long note, and the paragraph the selection ended in; the long note's times; every red whole; what no run showed. No cause is named without the line that shows it, and nothing is mended.
 
+### Session B4, the sixth closer's record (2026-12-26 05:35, at `d9c3d5f4a`)
+
+**Not done, first:** the typed turn (pieces 3 to 6). Nothing was booted, launched, tested or typed. LIVE STATUS: piece 2 written and built, not read by the orchestrator; then READY and the go.
+
+**The mend (R-B162), in the typed driver alone:** `typeOut` and `tapInTurn` take the pause between two keys as a parameter whose default is today's 0.7 s; 1f · 1 and the long note give 0 for `New text`. Every other call is as it was, `1h`'s among them. So 1f · 1 differs from 1h in its pace too, and not in the writer alone. How far apart the letters then come is not known before a run: the driver tells it.
+
+**The script (R-B163):** `long`, and `again long`, is ended after 600 seconds and no more after 360; the head and a line at the step's beginning say that it goes to the background and is waited for by its last line. `b4-typed.zsh` is now sha256 `c92e907381e66f508ad029fe7910099ed0981b31dd062b4d85f7e8ee003426f6`; the copy as it was read (`667e7fca…`) stands beside it as `b4-typed.before-w17.zsh`. Every older script, and every file of the three older typed turns' folders, is byte for byte as it was, compared by hash.
+
+**The build,** `w17-1-typed`, `TK2SpikeUITests`, 05:34:48 to 05:35:00: "** TEST BUILD SUCCEEDED **", "exit 0, 12 seconds, free 45 GB". No error, no warning in our files. App library `ade2ac8f…`, unchanged; driver `6ce34dec…`. `commands`, `products` and `zsh -n` ended well.
+
 ## 5. Ledger
 
 | # | Item | Status |

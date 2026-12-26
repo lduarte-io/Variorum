@@ -877,7 +877,7 @@ final class MeasuringTypedUITests: XCTestCase {
             let before = try self.read()
             self.tell("before the first key \(self.whatStands(on: before))")
             let selection = self.picture()
-            let last = try self.typeOut(Self.typedOver, on: before)
+            let last = try self.typeOut(Self.typedOver, on: before, pausing: 0)
             self.keep(selection, as: "1-the-selection")
             self.pause(until: last.ended.addingTimeInterval(1))
             let after = try self.read()
@@ -930,6 +930,8 @@ final class MeasuringTypedUITests: XCTestCase {
 
     // MARK: Their parts, and the long note's
 
+    /// Typed by its two rows with no pause between the keys: they ask what becomes of the letters that come while the first
+    /// one's act still lands, and in the usual pause that act can be over before the next key.
     private static let typedOver = "New text"
 
     private func typeZ(on page: Page, after before: Tap, picture name: String) throws {
@@ -1124,7 +1126,7 @@ final class MeasuringTypedUITests: XCTestCase {
         }
 
         let selection = picture()
-        var last = try typeOut(Self.typedOver, on: settled)
+        var last = try typeOut(Self.typedOver, on: settled, pausing: 0)
         keep(selection, as: "2-the-selection")
         pause(until: last.ended.addingTimeInterval(1))
         let over = try readTheWholeText("for what the page has after the typing")
@@ -1403,14 +1405,16 @@ final class MeasuringTypedUITests: XCTestCase {
 
     /// Each key where that reading of the screen has it, and nothing read until after the last. Answers the last key's tap.
     @discardableResult
-    private func typeOut(_ text: String, on page: Page) throws -> Tap {
+    private func typeOut(
+        _ text: String, on page: Page, pausing seconds: Double = MeasuringTypedUITests.betweenTheCasesKeys
+    ) throws -> Tap {
         guard page.hasTheKeyboard else {
             // The record goes to the disk a second after a line, and a stop ends the app.
             pause(2)
             throw stop("NO KEYBOARD STANDS, so \(quoted(text)) is not typed: \(whatStands(on: page))")
         }
         let names = text.map { $0 == " " ? "space" : $0 == "\n" ? "return" : $0.lowercased() }
-        let taps = tapInTurn(try places(of: names, on: page), pausingAfterTheLast: false)
+        let taps = tapInTurn(try places(of: names, on: page), pausing: seconds, pausingAfterTheLast: false)
         tellOf(taps, names)
         guard let last = taps.last else { throw stop("there was nothing to type") }
         return last
@@ -2105,13 +2109,15 @@ final class MeasuringTypedUITests: XCTestCase {
 
     private typealias Tap = (began: Date, ended: Date)
 
-    private func tapInTurn(_ places: [CGPoint], pausingAfterTheLast: Bool) -> [Tap] {
+    private func tapInTurn(
+        _ places: [CGPoint], pausing seconds: Double = MeasuringTypedUITests.betweenTheCasesKeys, pausingAfterTheLast: Bool
+    ) -> [Tap] {
         var taps: [Tap] = []
         for (n, place) in places.enumerated() {
             let began = Date()
             tap(at: place)
             taps.append((began, Date()))
-            if pausingAfterTheLast || n < places.count - 1 { pause(Self.betweenTheCasesKeys) }
+            if pausingAfterTheLast || n < places.count - 1 { pause(seconds) }
         }
         return taps
     }
