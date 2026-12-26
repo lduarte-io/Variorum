@@ -59,6 +59,7 @@ struct MeasuringExportTests {
         #expect(after.hasPrefix("EXPORT format "))
         #expect(after.components(separatedBy: "EXPORT format ").count == 2, "one header")
         #expect(after.hasSuffix("\none\ntwo\n"))
+        #expect(!after.contains("COULD NOT BE READ WHOLE"), "a whole recording has no such line")
         #expect(second[0].bytes == after.utf8.count)
         #expect(try record.file.contents() == "one\ntwo\n", "the record itself is as it was")
         #expect(try textFiles(in: own.folder) == ["measuring-export.txt", "record.txt"])
@@ -110,8 +111,8 @@ struct MeasuringExportTests {
         }
     }
 
-    /// A write that was cut in the middle of a letter costs that letter: every word before it is handed over, and the
-    /// recording keeps its bytes.
+    /// A write that was cut in the middle of a letter costs that letter: every word before it is handed over, the header
+    /// says how many letters are broken, and the recording keeps its bytes.
     @Test func aLetterCutInTheMiddleCostsNoWord() throws {
         let own = try MeasuringTestRecord(on: false)
         defer { own.discard() }
@@ -128,6 +129,8 @@ struct MeasuringExportTests {
         let export = try text(of: files[0])
         #expect(export.hasPrefix("EXPORT format "))
         #expect(export.hasSuffix("\none\ncaf\u{FFFD}"))
+        #expect(export.contains("\n  LETTERS THAT COULD NOT BE READ WHOLE: 1, each standing below as U+FFFD\n"))
+        #expect(export.components(separatedBy: "\u{FFFD}").count == 2, "the character stands in the broken place alone")
         #expect(files[0].bytes == export.utf8.count)
         #expect(try Data(contentsOf: record.file.url) == cut, "the recording itself is as it was")
     }

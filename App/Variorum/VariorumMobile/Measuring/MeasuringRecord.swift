@@ -488,12 +488,15 @@ final class MeasuringRecord {
         var bindingReads = 0
         /// Stops passed and fallbacks, together.
         var stops = 0
+        /// Letters that could not be read whole, each a U+FFFD in the text.
+        var unreadable = 0
     }
 
     /// Added up from the file's own lines, so that a relaunch in the middle of a sitting loses none of it. A visit that
     /// never closed (the app ended in it) has no closing lines: `opened` less `ended` says how many.
     nonisolated static func totals(of written: String) -> Totals {
         var totals = Totals()
+        totals.unreadable = written.unicodeScalars.count(where: { $0 == "\u{FFFD}" })
         for line in written.split(separator: "\n") {
             if line.hasPrefix("== visit ") { totals.opened += 1 }
             if line.hasPrefix("== end of visit ") { totals.ended += 1 }

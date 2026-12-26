@@ -453,7 +453,7 @@ struct MeasuringSittingTests {
         }
     }
 
-    /// Nothing is made that the disk does not name first.
+    /// Nothing is made that the disk does not name first. The recording says that the making was refused.
     @Test func whereTheDiskRefusesTheTableNothingIsMade() async throws {
         try await withAMeasuringWorld { world in
             // A folder stands where the table's file should.
@@ -463,6 +463,9 @@ struct MeasuringSittingTests {
             #expect(watched.steps.isEmpty)
             #expect(try await ids(booksStanding, world.database).isEmpty)
             #expect(try await ids(notesStanding, world.database).isEmpty)
+            let told = world.own.lines
+            #expect(told.first?.hasPrefix("RECORD format ") == true)
+            #expect(told.contains { $0.hasPrefix("== the making was refused · at ") })
         }
     }
 }

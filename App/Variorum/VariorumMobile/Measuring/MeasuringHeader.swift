@@ -29,7 +29,8 @@ enum MeasuringHeader {
         return [title] + facts(record: record)
     }
 
-    /// The header of an export: the moment's facts, and the whole file's totals.
+    /// The header of an export: the moment's facts, and the whole file's totals. Letters that could not be read whole have a
+    /// line where there are any. It names the character and does not hold it, so that a search finds the places alone.
     static func exportLines(record: MeasuringRecord, totals: MeasuringRecord.Totals) -> [String] {
         let title = "EXPORT format \(format) · instrument \(instrument) · made \(MeasuringWords.moment(record.calendar()))"
         let sums = [
@@ -37,7 +38,10 @@ enum MeasuringHeader {
             MeasuringWords.bindingSentence(totals.bindingMisses, of: totals.bindingReads),
             "stops passed \(totals.stops)",
         ]
-        return [title, sums.joined(separator: " · ")] + facts(record: record)
+        let unread: [String] = totals.unreadable == 0 ? [] : [
+            "  LETTERS THAT COULD NOT BE READ WHOLE: \(totals.unreadable), each standing below as U+FFFD",
+        ]
+        return [title, sums.joined(separator: " · ")] + unread + facts(record: record)
     }
 
     private static func facts(record: MeasuringRecord) -> [String] {
