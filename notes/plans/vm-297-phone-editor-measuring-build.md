@@ -7211,6 +7211,16 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 
 **A closer has to know:** the typed product stands and need not be built again · put-away's record has to have two headers, and whether the app was away stands in it as "THE APP IS PUT AWAY" · of `while-drawing` only the times say whether a picture fell into the draw, held against the driver's "let go before": whether the test tool hands its log on at once has not been seen · these pictures wait for `scan` like the others.
 
+### D-99 — the twelfth writer's diff READ WHOLE and accepted as written; the third typed turn (the orchestrator, 2026-12-26 04:11, at `60ddd8753`)
+
+**Read:** `git diff 97c434c00 60ddd8753 -- App/` whole (one file, the typed driver) and the new script line by line against the one it is a copy of; `b3-typed-2.zsh` stands byte for byte as it ran. By name: under `Shared/` the two allowed files alone, nothing protected. `w13-1-typed`, 2026-12-26 04:09:24 to 04:09:33, "** TEST BUILD SUCCEEDED **", exit 0, first try; the app library is `ade2ac8f…`, unchanged, the one the second hosted turn ran green. **No fault found.** Its six decisions stand.
+
+- **R-B150 — the twelfth writer runs this turn itself,** in place of a fresh closer: three runs, a product that is built and read already, and a script it knows; its size was 229,275. It reads first D-15, D-34 and `notes/CastleRules.md` whole. The readings stay the orchestrator's.
+- **The pictures while the handle is drawn** were asked for after the brief, at the wish of the sitting's owner: whether iOS hides its menu during the drag. Nothing is repeated for their sake.
+- **For session B4, from the card as the sitting's owner has it now:** 1c · 2 and 1c · 3 wait three seconds after Done; 1c · 5 looks for ten seconds after the reopening; in 1f · 1, 1h and the long note the finger goes on well below the line; the reading of 1f · 1 names the paragraph the selection ended in, since one that stops in "Beta two" looks like a good pass and is not one. Nothing in the build changes for it.
+
+**The turn:** `up`, `settle`, `install`, `keep`, `look`, `finger`, `put-away`, `1h`, `down`, `scan`, each once. A red or a run that did not reach its case is told and not repeated but at the orchestrator's word: `spare 1h` or `again put-away`, once each. After the scan's 0 these pictures and no others: put-away's, all; `1h`'s, all.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7420,3 +7430,4 @@ In "1a++" the clock also fired after Home, at 20243, and was put back. The drive
 - 2026-12-26 04:02 — session B3, the fourth closer: one build of the typed scheme and the second typed turn are DONE, 14 runs, 13 done and one red (`put-away`, the driver's stop after Home); `1h` did not reach its case, no spare was done; words 0 over the turn, the device shut down. Its record stands above the ledger. Next: the orchestrator's reading of the turn.
 - 2026-12-26 04:03 — D-98: the second typed turn is read: twelve runs reached their case, put-away red and 1h not reached, both by the driver's own fault. Next: the twelfth writer mends the driver, then a short third typed turn (R-B149).
 - 2026-12-26 04:10 — session B3, the twelfth writer: both mends of the typed driver are written and built (R-B144, R-B145), and `b3-typed-3.zsh` is written and tried without a device; none of it has run. Its record stands above the ledger. Next: the third typed turn.
+- 2026-12-26 04:11 — D-99: the twelfth writer's two mends and its script are read whole and accepted. Next: the short third typed turn, `finger`, `put-away`, `1h` (R-B150).
