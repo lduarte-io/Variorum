@@ -1825,7 +1825,7 @@ At the launch: hash `d1e984888efc7eb1`; the library's folder is number **2659082
 | 9. Find, and the VX-1472 step | **First part HELD:** "9 of 12", two steps to "11 of 12"; after a change of pane and back the bar, "lantern", the selected match and "11 of 12" as left; the count also stands while the pane waits. **Second part DID NOT HOLD (F1)** | not asked |
 | Left as found | Home's Bookcase, the app quit by its own menu; the preferences equal to the export (1524 keys, 0 differ), the window's frame among them; the clipboard empty; the button up; the five notes IN the library, their words as imported | |
 
-The button read "down" straight after 13 of 0 presses; each was released once at its own point and read up after. No system prompt, no crash, no notice about a different library, no What's New. No card was pressed.
+The button read "down" straight after 13 of 181 presses; each was released once at its own point and read up after. No system prompt, no crash, no notice about a different library, no What's New. No card was pressed.
 
 **How the app is opened, in both halves (ruled by the stage holder, 2026-12-25; checked in the code by the orchestrator, and read again here).** With exactly this, and no other argument:
 
