@@ -5979,6 +5979,47 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - **Second stretch, the turn, at the orchestrator's word:** the erase by its five terms (R-B54, R-B77), then the launch in the order of the fourth writer's record. `scan` has no limit of its own: it is started so that nothing cuts it, and waited for. The sizes of the library's files are written down before and after step 3 (R-B84). Step 7's picture has to show a size under "Export the recording" (R-B83). It ends its turn the moment the device is shut down; `scan` reads a device that is shut down, so it comes after `down`, and before any picture or copied record is opened.
 - **Third stretch:** the reading of the record file, the pictures after the scan has passed, and the closing report as D-62 asks, "What is NOT shown" its longest part.
 
+### Session B2b, the launch closer's record
+
+#### Before the turn (written 2026-12-25 23:33, at `fc0c90389`)
+
+**Nothing is launched yet, and no device was up in this stretch:** nothing booted, erased, installed, built or tested. No line of the app, its tests or `Shared/` changed; `git diff --name-only be8bebfa1 HEAD` names this record and the handoff file alone, nothing under `App/`.
+
+- **R-B86 is made.** In `b2b-launch.zsh`, step `five`, the two numbers and nothing else: line 231, `await five 40` is `await five 80`; line 243, `await five 110` is `await five 150`. `zsh -n` is clean, 20,777 bytes as before. Its SHA-256 is now `1b14014340cccb0237bcc7f84a2c5715d7eba719aa15900a342884e40192663b` (it was `9b4855e5…`). The four others have the hashes of the fourth writer's record. `scan.py` is `7367f2766367befe2753e1d7dd8494dc397931679d4eeda1950490dc695a1a37`, last written on 2026-12-24.
+- **The product** is `tip-4`, read by `b2b.zsh products`: `io.lduarte.VariorumMeasuring`, the app's library `4569201c…`, the tests `145b16b6…`. The calling shell holds no variable that begins with `VARIORUM_`, `SIMCTL_CHILD_` or `TEST_RUNNER_`. `commands new` and `commands stands` print the launches as the fourth writer's record has them.
+- **The waits, each held against the app's own in `MeasuringRehearsal.swift`:** no other is shorter. The nearest is step five's first, 120 seconds against 30, 10, 10, 30 and about 5 beside the opening of the library. The waits of step five come to 512 seconds, those of one asking of `three-wait` to 541, both under the ten minutes of one command. The acts `make` and `reset` have no limit of their own; the script's ten and five minutes are the only ones.
+
+**The four lines, read at this tip; each stands where D-73 has it:**
+
+| | Where | What it says |
+|---|---|---|
+| the fence, up first | `MeasuringStart.swift` 48; `MeasuringFence.swift` 45, 81, 96 | `MeasuringFence.putUp()` · registered as a protocol class · `canInit` answers true to every request · each fails with "not connected" |
+| the vault no road reaches | `MeasuringStart.swift` 66 | `vault: UnreachableVaultLeaf()` |
+| the Apple keys in memory alone | `MeasuringStart.swift` 66, 83 to 113 | `apple: MeasuringAppleKeysLeaf()`, a dictionary behind a lock; no keychain call in it |
+| the sign-in in memory, empty | `Shared/AppBootstrap.swift` 282 | `auth = Self.authority(.inMemory())`; this branch does not change the file |
+
+One line of the app runs before the fence, `MobileTiming.start()` (`VariorumMobileApp.swift` 60), which reads a file of its own and asks for nothing. Every client in `Shared/`, the phone's folder and the core sends through `URLSession.shared`, which the fence covers: no session of another configuration was found.
+
+**What the app opens and writes, by the code, against D-62's list.** The list holds: the dev store and its key file in `Application Support/Variorum-dev`, the items of the app's own keychain group, its own defaults, `Application Support/Measuring/seeded-notes.json`, and in `Documents` the record, the kept ones and the export. **Five things it does not name, all in the app's own container or its own keychain group:**
+1. `Application Support/Timing/timing.json`, the phone's own table of timings, numbers only, some twenty seconds after a first change and as the app goes away.
+2. A second file of defaults, `io.lduarte.Variorum.vx306-reminder-tests`: the passphrase reminder counts its launches there, since this start uses the initializer the tests use (`AppBootstrap.swift` 286).
+3. Beside the store, the marker `variorum-library-lived-here`, and a plan file or a staged copy only while an act on the keys runs; a scratch folder in `tmp` where the protection code tries a copy. No launch here asks for such an act.
+4. In the keychain, besides the key's and the memory's items: two old items of a retired road are deleted by name where they stand (`LegacyPasteInCleanup`), and the sign-in's item is read at each mint and answers nothing.
+5. What iOS writes for any app: its launch pictures under `Library/SplashBoard` and `Library/Saved Application State`.
+
+No backup is made (`backupEnabled: false`, `VariorumMobileApp.swift` 118). By a search of the phone's folder, nothing that the shell draws shows the twelve words but the Protection screen, which no act opens.
+
+**The erase, looked at beforehand on the shut-down device, by names and numbers alone, nothing copied or opened:**
+- R-B77's condition holds as of now: beside the system's own apps only ours and the typed turn's runner have data there. `not-copied.txt` still decides in the turn.
+- `Documents` holds 21 files; there is no `Application Support/Measuring`.
+- The question `lines` will ask of the device's log answers in two seconds: 5,433 lines of the app's own since 13:51, none unreadable, five of them saying that the shell is up, and the count over them is 0.
+
+**Found in the scripts; none of it is changed:**
+1. **Nothing lists the pictures iOS itself may have made in step one.** iOS keeps a picture of an app that it sends to the background. Step one ends the app where it stands, so only launch pictures, under `{DEFAULT GROUP}`, are expected. No script looks. Proposed: between `one` and `two`, one command by hand that lists the names, sizes and times under the app's `Library/SplashBoard` and opens none; any other folder's name there stops the turn. For a ruling.
+2. **The system's "disk writes" report lands in the Mac's `/Library/Logs/DiagnosticReports`,** and `counted` and a halt look in the home folder's alone. So R-B84's "any such report by name" is looked for by hand, by name.
+3. **The library's sizes before and after step 3** (R-B84) are in no step: read by hand, by name and size, after `two` and after `three-wait`.
+4. **`launch` puts no limit on `simctl`'s own answer.** If it hung, the command would be cut from outside at ten minutes with no halt written down. In step one a card could then be standing; the next command is `down`, which ends it, and nobody looks.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6129,3 +6170,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - 2026-12-25 23:16 — session B2b's closer: the hosted turn stands in its record, NOT GREEN: the six reds of the red product as counted, the shell's 75 and the scans' 63 passed, ours 129 of 130, its one red the test's own (D-72). Next: one build of the tip, its hashes held against `tip-3`'s, then ours whole again. Nothing is launched.
 - 2026-12-25 23:18 — session B2b's closer: the tip with the mended test is BUILT (`tip-4`, of `c332b6e5e`, at its first try); the app's library is the one that the hosted turn ran, byte for byte, and in the tests the one mended line changed. READY for the short hosted turn: `up`, `settle`, `ours`, `down`, 130 tests in 19 suites. Nothing is launched; nothing is committed until that turn is over.
 - 2026-12-25 23:27 — session B2b is TESTED on a simulator (D-73): ours 130 in 19 passed whole after the mend, the shell's 75 and the scans' 63 in the first turn on the same library of the app. The first closer is closed. Next: the launch turn, by a closer of its own, with two limits of one script corrected first (R-B86). Not launched, not walked.
+- 2026-12-25 23:33 — session B2b's launch closer: before the turn. R-B86's two numbers are changed in `b2b-launch.zsh` and its new hash is in the record; the product, the launches, the four lines and what the app writes are read at the tip; nothing under `App/` changed since `be8bebfa1`. No device was up. READY for the launch turn, with one question for a ruling (the names of the pictures iOS makes, after step one). Nothing is launched; nothing is committed until the turn is over.
