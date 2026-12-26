@@ -337,8 +337,6 @@ final class MeasuringSitting {
         guard let members, Set(record.table.notes.map(\.id)).isSubset(of: members) else {
             return .refused(MeasuringSentences.notWhole)
         }
-        // The header a making brings says "Record off". The visits from here on stand under one that says "on".
-        record.oweTheHeader()
         record.turnAll(on: true)
         MeasuringLog.say("recording: on, with the three probes' switches")
         return .recording(book: book)

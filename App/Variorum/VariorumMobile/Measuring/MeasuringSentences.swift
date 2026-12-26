@@ -135,8 +135,12 @@ nonisolated enum MeasuringSentences {
     /// second line stands under it where it has not.
     static func requestsBlocked(_ count: Int, isChecked: Bool) -> [String] {
         let blocked = "Server requests blocked: \(counted(count))"
-        return isChecked ? [blocked] : [blocked, "Whether the block works has not been checked yet."]
+        return isChecked ? [blocked] : [blocked, notConfirmed]
     }
+
+    /// Where the check is not back, and where it came back without the block's own refusal: the two are not told apart. It
+    /// stands under the count, and under "Start recording" where that was pressed meanwhile.
+    static let notConfirmed = "Not confirmed yet. If this still stands when the notes are ready, stop and say so."
 
     // MARK: Reset
 

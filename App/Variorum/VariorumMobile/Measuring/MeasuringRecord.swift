@@ -153,7 +153,12 @@ final class MeasuringRecord {
     var isOn: Bool {
         get { defaults.bool(forKey: Self.recordKey) }
         set {
+            let was = isOn
             defaults.set(newValue, forKey: Self.recordKey)
+            // The header a making brings says "Record off". The visits from the switch on stand under one that says "on",
+            // whoever turned it. What counts is the answer that is read: where a launch argument stands over the switch,
+            // it is the same afterwards and nothing is owed.
+            if isOn != was { oweTheHeader() }
             tellTheMark()
             guard newValue else { return }
             for one in unrecorded where one.model?.textView?.window != nil {
@@ -237,17 +242,17 @@ final class MeasuringRecord {
         ) { [file] _ in file.flush(waiting: true) }
     }
 
-    /// The header of this launch, before anything else of it: at the start when Record is on, else at the first opening it
-    /// records. Once, unless another is owed (`oweTheHeader`).
+    /// The header, asked for ahead of what is to stand under it: at a launch that finds Record on, as a making writes, and
+    /// as an opening is recorded. It is written once, until another is owed (`oweTheHeader`).
     func writeHeader() {
         guard !headerIsWritten else { return }
         headerIsWritten = true
         file.append(MeasuringRecordEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
     }
 
-    /// The header is written again before the next thing that is recorded: what it says of the switches, or the file it
-    /// stands in, is another by then.
-    func oweTheHeader() { headerIsWritten = false }
+    /// The header is written again before the next thing that is recorded: Record, which it says is on or off, has changed,
+    /// or the file it stands in is another by then. The probes' switches owe none: it does not name them.
+    private func oweTheHeader() { headerIsWritten = false }
 
     // MARK: A visit
 

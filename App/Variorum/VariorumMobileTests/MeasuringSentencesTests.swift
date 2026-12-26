@@ -91,7 +91,10 @@ struct MeasuringSentencesTests {
         #expect(MeasuringSentences.requestsBlocked(1_204, isChecked: true) == ["Server requests blocked: 1,204"])
         #expect(
             MeasuringSentences.requestsBlocked(0, isChecked: false)
-                == ["Server requests blocked: 0", "Whether the block works has not been checked yet."])
+                == [
+                    "Server requests blocked: 0",
+                    "Not confirmed yet. If this still stands when the notes are ready, stop and say so.",
+                ])
     }
 
     @Test func whatTheMarkReads() {

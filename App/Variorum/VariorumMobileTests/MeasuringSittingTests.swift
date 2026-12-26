@@ -825,6 +825,39 @@ struct MeasuringStartTests {
         !record.isOn && MeasuringProbe.allCases.allSatisfy { !record.switchIsOn($0) }
     }
 
+    /// Each header in the file with what stands under it, the first one first.
+    private func headers(of record: MeasuringRecord) throws -> [String] {
+        Array(try record.file.contents().components(separatedBy: "RECORD format ").dropFirst())
+    }
+
+    /// The switch alone, as a person turns it, and then what an opening asks first. One header is owed for all the changes
+    /// since the last one was written.
+    @Test func aSwitchTurnedByHandOwesOneHeader() async throws {
+        try await withAMeasuringWorld { world in
+            let record = world.own.record
+            #expect(await aSitting(in: world, hands: Hands()).make() == .ready)
+            record.isOn = true
+            record.writeHeader()
+            let two = try headers(of: record)
+            try #require(two.count == 2, "the making's and the switch's")
+            #expect(two[0].contains("\n  Record off · "))
+            #expect(two[1].contains("\n  Record on · "))
+
+            record.isOn = true
+            record.writeHeader()
+            let still = try headers(of: record)
+            #expect(still == two, "the same answer owes none")
+
+            record.isOn = false
+            record.isOn = true
+            record.writeHeader()
+            record.writeHeader()
+            let three = try headers(of: record)
+            #expect(three.count == 3, "off and on again owes one")
+            #expect(three.last?.contains("\n  Record on · ") == true)
+        }
+    }
+
     /// A note of somebody's own in the book hinders nothing. The visits stand under a header that says "Record on", and the
     /// switches are as they were left at the next launch.
     @Test func theSwitchesAndTheHeader() async throws {

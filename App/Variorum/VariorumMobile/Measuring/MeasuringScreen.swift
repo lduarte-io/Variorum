@@ -75,8 +75,8 @@ final class MeasuringScreenModel {
         look()
     }
 
-    /// As the screen opens. The files are asked for here, after a Reset and at the press on Export, and never by a view:
-    /// the asking writes the export and reads the whole recording.
+    /// As the screen opens. The files are asked for here, as a making ends, after a Reset and at the press on Export, and
+    /// never by a view: the asking writes the export and reads the whole recording.
     func opened() {
         askForTheFiles()
         look()
@@ -105,6 +105,8 @@ final class MeasuringScreenModel {
         // Again, for what was said while it ran.
         takeDownWhatAMakingChanges()
         if case .failed(let why) = answer { makingFailed = MeasuringSentences.makingFailed(why) }
+        // A making writes into the recording, and where it was refused the reason too.
+        askForTheFiles()
         look()
     }
 
@@ -119,8 +121,14 @@ final class MeasuringScreenModel {
     var underStartRecording: [String] { [startRefused ?? MeasuringSentences.whatStartingDoes] }
 
     /// The book, for the screen to open; nil where the row says why instead. One screen is given it once, so that two quick
-    /// presses open the book once.
+    /// presses open the book once. While the fence has not met this launch's own check the sitting is not asked: nothing is
+    /// recorded from here in a launch whose block may not work.
     func startRecording() async -> String? {
+        guard readTheFence().isChecked else {
+            startRefused = MeasuringSentences.notConfirmed
+            look()
+            return nil
+        }
         guard let sitting = findTheSitting() else {
             startRefused = MeasuringSentences.notOpen
             return nil

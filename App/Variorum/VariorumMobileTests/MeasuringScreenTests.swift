@@ -37,6 +37,12 @@ private final class Opened {
     var books: [String] = []
 }
 
+/// Whether the fence has met the launch's own check, as a test has it.
+@MainActor
+private final class Fence {
+    var isChecked = false
+}
+
 @MainActor
 private func aSitting(in world: MeasuringWorld, hands: Hands) -> MeasuringSitting {
     MeasuringSitting(
@@ -221,6 +227,36 @@ struct MeasuringScreenTests {
         }
     }
 
+    /// The notes stand and the block is not confirmed: the press says so under itself. The same screen starts once it is.
+    @Test func startWaitsUntilTheBlockIsConfirmed() async throws {
+        try await withAMeasuringWorld { world in
+            let notYet = "Not confirmed yet. If this still stands when the notes are ready, stop and say so."
+            let record = world.own.record
+            let sitting = aSitting(in: world, hands: Hands())
+            let fence = Fence()
+            let model = MeasuringScreenModel(
+                sitting: { sitting }, record: record, fence: { (blocked: 0, isChecked: fence.isChecked) })
+            await model.makeTheNotes()
+            try #require(model.underMakeTheNotes == ["Ready. 29 notes."])
+            let book = try #require(record.table.book)
+
+            let none = await model.startRecording()
+            #expect(none == nil)
+            #expect(model.underStartRecording == [notYet])
+            #expect(model.requestsBlocked == ["Server requests blocked: 0", notYet])
+            #expect(!model.recordingIsOn && model.aidsOn.isEmpty)
+            let launched = try world.relaunched()
+            #expect(!launched.isOn && MeasuringProbe.allCases.allSatisfy { !launched.switchIsOn($0) })
+
+            fence.isChecked = true
+            let given = await model.startRecording()
+            #expect(given == book)
+            #expect(model.underStartRecording == [Self.starting])
+            #expect(model.requestsBlocked == ["Server requests blocked: 0"])
+            #expect(record.isOn && MeasuringProbe.allCases.allSatisfy { record.switchIsOn($0) })
+        }
+    }
+
     // MARK: The switches
 
     @Test func eachSwitchTurnsItsOwnAndIsReadAgain() async throws {
@@ -249,8 +285,8 @@ struct MeasuringScreenTests {
 
     // MARK: The export
 
-    /// The files are asked for as the screen opens, after a Reset and at the press; what is handed over is what that press
-    /// answered, and the size is of all of it.
+    /// The files are asked for as the screen opens, after a Reset and at the press (and as a making ends, below); what is
+    /// handed over is what that press answered, and the size is of all of it.
     @Test func theExportHandsOverWhatThePressAnswered() async throws {
         try await withAMeasuringWorld { world in
             let record = world.own.record
@@ -281,6 +317,27 @@ struct MeasuringScreenTests {
             try #require(model.files.map(\.lastPathComponent) == ["measuring-export.txt", "record-1.txt"])
             let second = try Data(contentsOf: model.files[0])
             #expect(model.size == MeasuringSentences.size(bytes: second.count + 4), "all the files added up")
+        }
+    }
+
+    /// The screen opened before there was a recording. A making writes into one, and why it was refused where it was.
+    @Test(arguments: [true, false])
+    func aMakingLeavesARecordingToHandOver(isRefused: Bool) async throws {
+        try await withAMeasuringWorld { world in
+            let hands = Hands()
+            let model = aModel(of: aSitting(in: world, hands: hands), in: world)
+            model.opened()
+            #expect(model.underExport == ["There is no recording yet."] && model.size == nil)
+
+            hands.at = { if isRefused, $0 == .note(2, of: 29) { throw Self.worded } }
+            await model.makeTheNotes()
+            let ended = isRefused ? "The notes could not be made. " : "Ready. "
+            #expect(model.underMakeTheNotes.first?.hasPrefix(ended) == true)
+            #expect(model.underExport.isEmpty)
+            #expect(model.size != nil && !model.handsOver)
+            let export = try Data(contentsOf: world.own.folder.appendingPathComponent("measuring-export.txt"))
+            #expect(model.size == MeasuringSentences.size(bytes: export.count))
+            #expect(String(decoding: export, as: UTF8.self).contains("\n== the making was refused · ") == isRefused)
         }
     }
 
