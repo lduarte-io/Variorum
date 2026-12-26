@@ -97,7 +97,7 @@ nonisolated struct MeasuringMap: Equatable, Sendable {
         cells.append("tail \(tail.map(String.init) ?? "none")")
         if let slots {
             let same = slots == blocks.map(\.id)
-            cells.append("slots: \(same ? "the same" : slots.isEmpty ? "none" : slots.joined(separator: " "))")
+            cells.append("slots: \(same ? "the same blocks in the same order as the index" : slots.isEmpty ? "none" : slots.joined(separator: " "))")
         } else {
             cells.append("\(slotCount) slots")
         }

@@ -394,7 +394,7 @@ struct MeasuringEditorActsTests {
         for line in all { print("visit: \(line)") }
 
         // The header, and the opening line.
-        #expect(all.first?.hasPrefix("RECORD format 2 · instrument 2 · written ") == true)
+        #expect(all.first?.hasPrefix("RECORD format 3 · instrument 3 · written ") == true)
         #expect(all.contains { $0.contains("the lines stand in the order things ended and carry the time they began") })
         #expect(all.contains { $0.contains("one display-link tick: a frame handed over, never the glass") })
         #expect(named("open", in: all).count == 2, "the visit and its reopening")

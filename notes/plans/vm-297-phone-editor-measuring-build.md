@@ -4061,7 +4061,7 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 | 3. Item 13, the rows read fresh | written 2026-12-25 17:06, not compiled |
 | 4. Putting the app away | written 2026-12-25 17:08, not compiled |
 | 5. The two readings for VM-310 | written 2026-12-25 17:08, not compiled |
-| 6. The mend of words, format and instrument 3 | not started |
+| 6. The mend of words, format and instrument 3 | written 2026-12-25 17:09, not compiled |
 | 7. The hosted tests and the tables | not started |
 | 8. One whole visit's file | not started |
 
@@ -4144,3 +4144,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 17:06 — session B1e's builder: piece 3 written (the rows read fresh by a reader of the visit's own at the opening, each settled moment, an act's render and after the leaving). Nothing compiled.
 - 2026-12-25 17:08 — session B1e's builder: piece 4 written (the scene's notices heard by the record; nothing begun on the library while the app is away; the file written, waiting, at the notice and after each settled save). Nothing compiled.
 - 2026-12-25 17:08 — session B1e's builder: piece 5 written (one line at the top of the editor's landing of what is typed; what was left in no block, in the visit's closing lines). Nothing compiled.
+- 2026-12-25 17:09 — session B1e's builder: piece 6 written (the slots' words, the header's two numbers and one header line on the library's side, the two tests that pin the numbers). Nothing compiled.
