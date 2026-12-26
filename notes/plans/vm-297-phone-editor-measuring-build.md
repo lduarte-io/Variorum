@@ -5821,6 +5821,18 @@ On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step
 - **Where the closer stops and reports:** after its builds and R-B76, with READY for the hosted turn; after the hosted turn; with READY for the launch turn; after the launch turn. Each build and each turn is asked of the stage coordinator by the orchestrator, and the claim is taken and given back by the orchestrator.
 - **Next: the closer.**
 
+### Session B2b, the closer's record
+
+Opened 2026-12-25 22:53, at `bf6abc2a6`. **NOT DONE YET: everything.** Nothing is built, tested or launched. This record says of each thing which of the four it is: built, tested, launched, walked.
+
+| Step of the first stretch | State |
+|---|---|
+| the tip built, at most four tries | NOT STARTED |
+| the red product built, one try, and copied to `b2b-red` | NOT STARTED |
+| the tip built again, its hashes against the first ones | NOT STARTED |
+| the trial of `b2b-follow.py` (R-B76), then the three commands that only read | NOT STARTED |
+| the tests counted again from the files | NOT STARTED |
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5963,3 +5975,4 @@ On the library that stands, 2 carries `-MeasuringLibraryStands` too. Inside step
 - 2026-12-25 22:31 — session B2b: the acts of the launch read whole and accepted as written (D-69, R-B72 to R-B75); ours is 130 tests in 19 suites by the files. Next: the writer of the scripts. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 22:49 — session B2b's fourth writer: piece 8, the scripts of the two turns and of the erase, is WRITTEN, grammar checked, not run (five files in the evidence folder, which git does not hold; their hashes, the steps with their stops and the eight launch commands whole are in its record above the ledger); twelve decisions for a ruling. Next: the orchestrator's reading, then the closer. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 22:51 — session B2b: the scripts read whole and accepted as written (D-70, R-B76 to R-B80): the WRITING of session B2b is over, by four writers and two builders of a mend; ours is 130 tests in 19 suites by the files. Nothing is compiled, built or run; no claim is held. Next: the closer, its first build at the stage coordinator's word.
+- 2026-12-25 22:53 — session B2b's closer: its record is opened; the first stretch is the builds, the trial of the scripts with no device up, and READY for the hosted turn. Nothing is built yet.
