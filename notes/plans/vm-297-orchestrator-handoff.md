@@ -212,7 +212,7 @@ Each by the session's own estimate unless it says otherwise (an orchestrator's o
 - Session B2b's first writer at its report, by the harness's own figure: 296,459; not summarised; its own estimate about 200,000. It took four small pieces with a page of reading, and two messages with changed words while it wrote.
 - The eighth orchestrator at its hand-over, 21:31: 296441, two summaries in the seat.
 - The ninth orchestrator, by its session log's own figure: 165,881 at its takeover (21:37), before the record was read; 275,186 after its read-in, the first writer's diff and the ruling on it (21:41). No summary.
-- Session B2b's builder of the export's mend, by the harness's own figure: 194,730 at its report (21:46), not summarised; its own estimate about 140,000.
+- Session B2b's builder of the export's mend, by the harness's own figure: 194,730 at its report (read by 21:45:57), not summarised; its own estimate about 140,000.
 
 ## Paste-ready kickoff for a successor
 
