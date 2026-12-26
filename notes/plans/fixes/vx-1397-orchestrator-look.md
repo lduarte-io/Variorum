@@ -736,3 +736,22 @@ One claim (`vx-1397`, 17:13 to 17:31:10, released by hand), the test app in fron
 **What this does not say.** The tests are accepted; batch U1b is NOT. Its acceptance is the walk's. That the pointer lit the mark in `part-4-final` is a trace that was read and is consistent with these runs; no run put a pointer there on purpose to show it. The red of part 6 is still red, and is U3's.
 
 **Next:** the acceptance walk, in two halves, from `clean-5`.
+
+## 38. The walk's first half is read: batch U1b is NOT ACCEPTED (the architect, 2026-12-25, 18:24)
+
+Walked 17:53 to 18:21 from `clean-5` on a library of its own, by a fresh walker (the record, "The acceptance walk", "The first half"). Read by me from its rows and numbers; checked on the Mac before the stage was released at 18:23:09: no app alive, the preferences equal to the export (1524 keys, 0 differ), the library's folder the same number, the clipboard empty, the button up. I opened no picture and drove nothing again.
+
+**What held.** The changes of pane themselves, which is what this batch is for: at both sizes, in Write, Takes, Read, Lenses, Compare and Blocks beside Write, only the two headers' ink, the caret and the grip under the pointer changed; the heights, first lines, selections, the scrolled place, the find bar's words and count, and each pane's own ⌘Z were as left. A click on a word, the checkbox, the find field, a tag and the right press held.
+
+**What refuses it: F1.** After Esc (or Done) in Find, the keyboard is in the WAITING note. Letters land in neither note, which is VX-1472 as the released app has it. What this build adds: a ⌘Z there spends one step of the waiting note's undo without a word, so her own word in it can no longer be taken back; and with an older step under it, the next ⌘Z put a letter back into the wrong word ("there wkas a saddle"). Four times out of four the keyboard went to the waiting note; the undo was spent each time ⌘Z was pressed. The rule for this step was written before the walk (the brief's step 9): worse than the released app counts against acceptance. It is worse: her words in a note she is not in can change.
+
+- *How far the comparison is shown.* This build's half is WALKED. The released app's half is READ, not walked: on `main` a read page's text views are built with `allowsUndo: false` or answer with a history that nothing was typed into (`PaneSurface.makeSurface`), so there is no step to spend. Nobody pressed it on the released build.
+- *A lead, not a ruling.* The road is in the record's "Fifth turn", C. Two places could hold a mend: the waiting editor's own answers (the keyboard, the undo it offers while it waits), and the keyboard's way back when Find closes (VX-1472 itself). Whoever takes it traces first.
+
+**F3 also stands open against it:** after the window changes size, each pane's words move once, 16 to 32 pt, when that pane is next made active, and in four of six cases the page was drawn out of step with the app's own numbers until then. That is a movement at a change of pane, inside "hold still", and not traced. **F4** (a woken pane's selection stays grey after a press on its bar, until she types) is the batch's too, and small.
+
+**F2 is not this batch's, by reading:** the name's field opens without the keyboard. It happens with one pane alone; this branch changed only the ink in that code, and the line that asks for the keyboard is `main`'s. Not walked on a build of `main`. A ticket of its own.
+
+**The ruling.** U1b is not accepted, and by the bound no further implementer turn starts in this wave. Its tests stay accepted (section 37): they hold what they ask, and none of them asked this. The flip stays on in the branch as it stands, unaccepted; nothing is reverted; nothing of it is called done.
+
+**Owed by whoever resumes, in this order:** F1 traced and mended, with a pin that asks what ⌘Z does while the keyboard is in a waiting note; F3 traced (the same resize driven on `main` first: whose is it?); F4; then the steps of the walk those mends touch, again.

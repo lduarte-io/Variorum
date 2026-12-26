@@ -413,6 +413,7 @@ Architect and orchestrator of the run VX-1397 (members VX-582, VX-328, VX-1435) 
 | After the read-in, the fifth turn's brief sharpened (16:53) | 235,000 |
 | The fifth implementer turn ruled on, closed (READY-5) and checked (17:12) | 285,000 |
 | U1b's tests accepted (17:31) | 191,000 in the context, measured; it was summarised once since the row above, so the two do not compare |
+| The walk's first half walked and read, U1b refused (18:24) | 278,000 in the context, measured |
 
 ## Where things are
 
