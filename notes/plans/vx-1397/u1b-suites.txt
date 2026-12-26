@@ -41,7 +41,7 @@ TutorialTakesActsTests
 TutorialWherePlacesActsTests
 TutorialWritingActsTests
 
-# Part 4. The rest, first half: 127 types, 776 @Test
+# Part 4. The rest, first half: 127 types, 777 @Test
 AllWingsSwitchedOutTests
 ArchivedMarkTests
 AscentRoutingTests

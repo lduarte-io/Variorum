@@ -25,6 +25,12 @@
 #      third turn's two products, whose app is clean-4's source
 #      zsh $R clean-3 part-2-third 5 "measurements, the other pane keeps its surface" $(part 2)              # 6.5 min
 #      zsh $R flip-off-3 part-2-today-third 3 "the control: the cost suite on today's code" WaitingPaneCostMeasurements   # 6 min
+#   d. the last runs, of the fifth turn's products, in this order; what each must say: the record, "Fifth turn", its
+#      table of runs. guards-five is read green before red-place-blocks-5 is; the pointer rests outside every window
+#      zsh $R clean-5 guards-five 6 "the Blocks row reads the workbench born waiting" WaitingGuardTests        # 1 min
+#      zsh $R place-blocks-5 red-place-blocks-5 6 "the Blocks guard out" WaitingGuardTests                    # 1 min
+#      zsh $R clean-5 part-6-five 7 "red for U3: the mended picture rig still sees" $(part 6)                 # 6.5 min
+#      zsh $R clean-5 part-4-five 700 "the rest, first half, the picture rig mended" $(part 4)                # 10 min
 #
 # The whole script is one function, called on a line that also leaves: zsh reads a script as it runs.
 ROOT=${0:A:h:h:h:h}

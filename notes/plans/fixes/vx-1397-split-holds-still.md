@@ -1688,19 +1688,19 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 #### Fifth turn (2026-12-25, opened 16:53; trace first, each ruled before it is mended; tests only, no line of the app; implementer: Opus)
 
-**LIVE STATUS** (17:05)
+**LIVE STATUS** (17:10)
 
-*Read, built and run are three things here. The traces are READ in the code and in the evidence the runs left; the mends are BUILT; nothing has run.*
+*Read, built and run are three things here. The traces are READ in the code and in the evidence the runs left; the mends are BUILT; **nothing has run, and nothing below was measured in the app.***
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (16:58) |
 | A. The mark beside the Library | TRACED: **the PIN's instrument**. RULED (the look file, section 36), MENDED in `c2c879ae3`, built |
 | B. The Blocks row of `aSurfaceBornWaitingStandsWhereSheWasInItsNote` | TRACED: **the PIN's**; the guard is needed and stays. RULED (the same section), MENDED in `3abcf2b28`, built |
-| C. VX-1472, read only | IN WORK |
-| D. `clean-5` and `place-blocks-5` | `clean-5` BUILT and set aside (17:05). `place-blocks-5`: **the revert `place-blocks` goes into the tree now**, for its one build, and is undone right after |
+| C. VX-1472, read only | READ: the section "C" below and its `READ-C` line. Nothing mended, no mend proposed |
+| D. `clean-5` and `place-blocks-5` | `clean-5` (17:05) and `place-blocks-5` (17:06) BUILT and set aside; the revert undone at 17:06, the tree clean, and `DerivedData/vx1397` holds the committed tree's build again (17:07). The run lines and what each must say are below |
 
-**Next:** the revert's build and `git checkout -- App/Variorum/Variorum` after it; piece C; the run lines.
+**Next, not this turn's:** the four runs, by the orchestrator. No revert is in the tree.
 
 **A, the trace: the rig puts its window under the pointer, and the app draws what the pointer lights. PIN.** (Read, not measured; the pictures were looked at again.)
 
@@ -1711,11 +1711,11 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 
 *What follows for `hoverHandles`:* turning it off closes the grip and leaves the bar. It would also have the test write the Debug app's own preference, and ask its question of an appearance that is not the shipped one. NOT proposed.
 
-**A, the mend proposed: the rig's window stands where the pointer is not.** A pointer outside a window is in none of its tracking areas, whatever the app draws under one, now or later; nothing about AppKit's order of events is assumed. Four suites of this target already place a window so (`frameAwayFromThePointer`, in `LibraryInfiniteScrollTests` and three others).
+**A, the mend, as proposed; ruled and built (`c2c879ae3`): the rig's window stands where the pointer is not.** A pointer outside a window is in none of its tracking areas, whatever the app draws under one, now or later; nothing about AppKit's order of events is assumed. Four suites of this target already place a window so (`frameAwayFromThePointer`, in `LibraryInfiniteScrollTests` and three others).
 
 1. `SplitShellHarness.swift`: `SplitWorld.mount` takes the window's place, `.zero` unless told, so every other suite's window stands where it stood. Beside it a pure function gives the place for a window of a size and a pointer at a point: `.zero` when the window standing there does not hold the pointer; else moved sideways, its near edge 8 pt past the pointer, on the side with more of the screen. At least half the screen's width of it stays on the screen, so it is a visible window of the same display, as today's large one is (2560 pt on a 1728-pt screen).
 2. `SplitPaneOverdrawTests.swift`, the rig only: `faults` mounts its window there, before the window is ever on screen. One printed line per case says where the window and the pointer are.
-3. The same file, `otherPanesStrip`: a pointer that has COME IN since is said by name ("the instrument: a pointer is over the window") and never read as something drawn over. The mend answers for a pointer that rests; one that is moved into the window during the run makes the run no reading, and the log then says so.
+3. The same file: a pointer that has COME IN since is said by name and never read as something drawn over. The mend answers for a pointer that rests; one that is moved into the window during the run makes the run no reading, and the log then says so. *As built, under the ruling's condition (a):* the rig looks where the pointer is at every turn of its rests and before every strip (`notePointer`), so one that passed through between two strips counts too. No strip is dropped: they are all compared and said, and the case is RED with "THE INSTRUMENT, not the app: the pointer came over the window, at …" first among its faults.
 4. One small test in `SplitLibraryOverdrawTests` of the pure function alone: for both window sizes and every point of a grid over the screen, the window it places does not hold the point. It reads no pointer and moves none. Without it the next run cannot show the mend, because the pointer is parked. It makes part 4 **781 tests in 129 suites**; without it, 780.
 
 *The bounds:* no line of the app; no tolerance; no pointer moved; no claim of a pin changed (surfaces, shares, the strip, its count and its floor of 24 stay as they are). With the pointer parked in the menu bar the three laptop cases stand exactly where the accepted runs had them; the large case, whose window reaches past the menu bar, moves sideways.
@@ -1733,7 +1733,64 @@ That is the old test's deletion; the reader's one line (and the sentence of its 
 - *Her row does not come back by another road.* `focusedBlockID` has four writes: closing the panel and a row that is gone (both nil), a click, and the seed, which runs once per workbench (`seeded`). Waking only SAYS the row it has (`followsPaneLiveness`). And waking makes no third workbench: live and waiting are one branch of the shell's (`mountsSurface`, `RootView.paneDetail`) under identities that do not change. So without the guard she comes back to a list with no row lit and no panel.
 - *With the guard* the seed asks `placeThisRun(in: A)`, her row in this run; the pane's verdict has reached the model by then (`followsPaneLiveness` on appearing, the rows only after a read of the store). So the mended pin is predicted green on the tree and red under `place-blocks`. That green is a new question to the app: no run has yet asked it.
 
-**B, the mend proposed.** In `WaitingGuardTests.swift`, while the window is not the key one and no workbench stands: `BlocksWorkbenchOracle.reader(session.debugProbeScope).reset()`, the record's own door for a pin ("A pin resets before its mount"). What is read at the end is then written by the workbench born waiting, or by nobody. The claim, its words and the other three modes stay as they are; the test count stays. Under `place-blocks` the Blocks case is red by one issue, alone.
+**B, the mend, as proposed; ruled and built (`3abcf2b28`)** with the ruling's one line more: before the reset the pin says, as a premise, that the record holds `mine`. In `WaitingGuardTests.swift`, while the window is not the key one and no workbench stands: `BlocksWorkbenchOracle.reader(session.debugProbeScope).reset()`, the record's own door for a pin ("A pin resets before its mount"). What is read at the end is then written by the workbench born waiting, or by nobody. The claim, its words and the other three modes stay as they are; the test count stays. Under `place-blocks` the Blocks case is red by one issue, alone.
+
+**C, VX-1472: does the keyboard come back to the note when Find is closed with Esc? READ, NOT MEASURED.** (The app's code on this tree and on `main`; AppKit's and SwiftUI's own code of this Mac, macOS 27.0.1, read as instructions from the system's library with `dyld_info -disassemble`, nothing run. What is said of AppKit below is said of that build.)
+
+*The road, in order.*
+
+1. **Esc is the bar's own, on both builds.** The words are typed in a field of AppKit's `NSTextFinder` bar (`EditorTextView.makeEditor`: `usesFindBar`). None of the app's key monitors takes an Esc with Write in front and no menu, panel or sheet open (`MenuLifeReporter`, `CommentsPanel`, `SavepointNameField`, `WingSwitcherSheet` ask for their own first; `CalmAsks` hands every key on). The bar's two fields answer `cancelOperation:` and `cancel:` with `-[_NSBarTextFinder deactivate]`; its Done button comes to the same call.
+2. **AppKit, not the app, says where the keyboard goes.** `deactivate` asks its client for `firstResponderWhenDeactivated`, which no class of AppKit's or the app's has; so it takes the bar's `_nextKeyView`: from the bar's own field along the window's KEY-VIEW LOOP (`nextKeyView`, one after another) to the first view whose responder chain answers `performTextFinderAction:`. It makes that view the first responder, whatever it is, and only then hides the bar. If the loop ends or comes round first, the answer is nil, and the WINDOW holds the keyboard: the next letters land nowhere.
+3. **The loop is made at run time**, by SwiftUI (`FocusBridge.updateDefaultKeyViewLoop`, which orders the page's focusable things and sets each one's next) or, in a window that uses AppKit's newer focus engine, by that. Where the bar's fields stand in it, whether they stand in it at all once the bar has been put in, and what follows them is nowhere in the app's code.
+4. **What the app does then: one thing, and not about the keyboard.** `TypewriterScrollView.isFindBarVisible` tells the model that the bar has closed, and the model takes the count away (`refreshFindReadout`). No line gives the keyboard back to the note, on this tree or on `main`: `EditorPaneClaims.takeKeyboard` is called by landings and by the pane's becoming the live one (on `main` the same landings call `makeFirstResponder` themselves).
+
+*A note alone:* one view on the page answers the finder, the note's own editor (a comment being written in the panel is another). The loop gives that editor or nothing. *Beside a second note:* the other pane has views that answer too, so there are three ends: her note, the other note, or the window. In the last two her letters land in neither pane, as the ticket says; which of the two it is, reading does not say. The other pane does not become the active one by it: only a press does that (`PaneFocusCatcher.presses`).
+
+*What the flip changed on this road: no line of it.* `EditorFind.swift` differs from `main` in one guard, on the finder's REPLACE; `FindReadout.swift` and the bar's container are the same. It changed what stands in the other pane: on `main` the read tier's text views (`PaneTextView`, one to a block or take), here one whole waiting editor. Both are selectable text views, so both answer the finder and both take the keyboard and no letters.
+
+*One thing that would be worse, if the keyboard lands in the OTHER note.* A waiting editor keeps its typing history (that is what the flip is for); the read tier has none. ⌘Z goes to the first responder's history (`EditorSurfaceDelegate.undoManager(for:)`). AppKit's undo asks `shouldChangeTextInRange:`, which refuses on a page that is not editable, and then nothing is put back in the history (`NSUndoTyping undoRedo:`): the text would stand, and one step of what she could undo in the other note would be gone without a word. On `main` the same ⌘Z finds an empty history. This is not shown to happen; it hangs on where the keyboard lands. **For the walk's step 9:** after Esc and before the two letters, whether the caret blinks, and in which note; after ⌘Z, whether the OTHER note, made active, can still undo all it could.
+
+`READ-C: cannot be told by reading, and why: on both builds AppKit alone gives the keyboard away when the bar closes, to the next view that answers Find in a loop the system orders at run time; no line of the app takes part, and the flip changed none of that road, only what stands in the other pane.`
+
+**D, the products.** `App/Variorum/DerivedData/vx1397-u1b-variants/`, clones of `Build/Products` alone; the hashes taken as before (the first 16 of the SHA-256 of the app's `Variorum.debug.dylib` and of the tests).
+
+| Products | Tree | The app's code · the tests |
+|---|---|---|
+| `clean-5` | the final tree, `3abcf2b28`, built 17:04:49 | `d1e984888efc7eb1` · `df56cf6bd29d2f2d` |
+| `place-blocks-5` | the same with the revert `place-blocks`, built 17:06:13 | `0b975c2cec3439f3` · `7f588525c9e5774f` |
+
+*What separates this turn's tree from the fourth's*, `git diff --stat cbf885689..HEAD -- App Sources`: test files and nothing else.
+
+```
+ .../VariorumTests/SplitPaneOverdrawTests.swift     | 54 +++++++++++++++++++++-
+ App/Variorum/VariorumTests/SplitShellHarness.swift | 21 ++++++++-
+ App/Variorum/VariorumTests/WaitingGuardTests.swift | 10 ++++
+ 3 files changed, 81 insertions(+), 4 deletions(-)
+```
+
+*`clean-5`'s app is `clean-4`'s app.* Its file's hash is another (files were compiled again for the reverts between the two, and a Debug library carries their times), but the machine code in it is the same to the byte (`otool -t`, `d7255b0cbfc26f30` for both), and so are its constants and strings. So the walk may stay on `clean-4`, as its section says. *What separates `place-blocks-5` from `clean-5`:* one function by its size, the closure of the workbench's body that seeds its row.
+
+**The runs, and what each must say** (written before any of them; the lines are in `u1b-run.zsh.txt`, "d"; each was checked against the products and the declared types, none started). The pointer rests outside every window, as before.
+
+| Run | Minutes | Must be RED | Must be GREEN |
+|---|---|---|---|
+| `guards-five`, `clean-5` | 1 | nothing | 6 tests in 3 suites. The Blocks case is a NEW question to the app (does the workbench BORN WAITING light her row?): red here, on `focusedBlockID == mine`, is the app's until traced; red on "the premise: the workbench she used lit her row" is the pin's |
+| `red-place-blocks-5`, `place-blocks-5` | 1 | `aSurfaceBornWaitingStandsWhereSheWasInItsNote`, the Blocks case, alone, by ONE issue: `focusedBlockID` is nil and not her block | its premise and its last line ("and the app says so too"); the cases Write, Takes and Read; `replaceAllInEveryTakeReachesNoTakeOfANoteThatWaits`. So 6 tests in 3 suites, 1 issue |
+| `part-6-five`, `clean-5` | 6.5 | the same two tests in the same six cases as `part-6-final`, the same surfaces by name (below) | the rest of its 7 tests in 4 suites; no "THE INSTRUMENT" in the log |
+| `part-4-five`, `clean-5` | 10 | nothing | **781 tests in 129 suites** (6 of them skipped, as before). In the log, for all four settings and both shares, `the other pane reads the same beside 5 of 5 surfaces`; no "THE INSTRUMENT" |
+
+*`part-6-final`, from its own log, for `part-6-five` to be laid beside.* `nothingAPaneHoldsDrawsOutsideItsPane`: 30 faults · 30 · 16 · 12 (right laptop Terminal · right laptop Study · left laptop Terminal · right large Terminal). By the strips, with the pixels:
+
+- right, laptop, Terminal: even, Blocks 26750, Write with its side panel 572; narrowest, Write 20913, Takes 37132, Read 37296, Lenses 4408, Compare 29163, Blocks 147999, Canvas 78672, Write with its side panel 119645, Bookcase 18611, Snippets 16067, a snippet group 20794, a saved version 397293, a book's Outline 403691.
+- right, laptop, Study: even, Blocks 26535, Write with its side panel 36; narrowest, Write 9376, Takes 24776, Read 37086, Lenses 4433, Compare 28724, Blocks 162742, Canvas 48677, Write with its side panel 113886, Bookcase 11308, Snippets 12164, a snippet group 9468, a saved version 300856, a book's Outline 333394.
+- left, laptop, Terminal: narrowest, Compare 24383, and nothing else.
+- right, large, Terminal: narrowest, Takes 46, Blocks 102848, Write with its side panel 77718, Bookcase 5543, a saved version 148785, a book's Outline 144661.
+
+`aBooksModesStayInsideTheirPane`: both voices, each by Outline, List, Index, Book and Read at the narrowest and Book at the even split.
+
+*Where a number may differ and why:* only the large case's window stands elsewhere when the pointer is parked in the menu bar (it reaches past it, so the pointer was over it in every earlier run); its line `[VX-1397 pointer]` says where. The three laptop cases stand where they stood.
+
+**Found and left alone.** Nothing in the app's code but what C says of a ⌘Z that lands in the other note, which is a reading and hangs on the walk. The rows of `u1b-suites.txt` stand as they are, but for part 4's count of tests (777 `@Test`); its maker was not run again, because it would deal the two halves anew by the last runs' times.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
