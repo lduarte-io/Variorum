@@ -505,7 +505,9 @@ struct MeasuringLibraryTests {
             #expect(read.last?.contains("after visit 1 was left · 1 block placed") == true)
             #expect(lines.contains { $0.hasPrefix("    1 ") && $0.contains("\"Alphax beta.\"") })
             #expect(lines.contains { $0.hasPrefix("    seen in this visit and no longer placed: ") })
-            #expect(lines.contains { $0.contains(", quiet 1") }, "the leaving's own savepoint is in its reading")
+            let commits = read.compactMap { number(after: "commits", in: $0) }
+            #expect(commits.count == read.count && commits.last ?? 0 > commits.dropLast().last ?? 0,
+                "the leaving's own quiet savepoint is in its reading, and in none before it: \(commits)")
             let end = try #require(lines.firstIndex { $0.hasPrefix("== end of visit 1 ") })
             let after = try #require(lines.firstIndex { $0.contains("after visit 1 was left") })
             #expect(end < after)

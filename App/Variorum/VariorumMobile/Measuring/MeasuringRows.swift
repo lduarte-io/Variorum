@@ -224,7 +224,7 @@ nonisolated enum MeasuringRowsMoment: Equatable, Sendable {
     func words(visit: Int) -> String {
         switch self {
         case .opening: "visit \(visit), as the note opened"
-        case .saved(0): "visit \(visit), with every save landed"
+        case .saved(unsaved: 0): "visit \(visit), with every save landed"
         case .saved(let unsaved): "visit \(visit), with every save landed and \(unsaved) unsaved again by then"
         case .act: "visit \(visit), with an act's render done"
         case .left: "after visit \(visit) was left"
