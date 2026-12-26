@@ -4239,6 +4239,64 @@ After the red, `xcodebuild` began a diagnosis of its own that held the turn; the
 
 **What follows:** the mends, a rebuild, and a SHORT hosted turn of two runs (the control alone, then ours). The five green runs are not repeated if the app library's hash is unchanged, since only test files change.
 
+### Session B1e, the builder: the mends of D-48 BUILT, and READY for the short hosted turn (written 2026-12-25 17:56)
+
+**Not done, first.** Nothing has run on a simulator since the first turn: the four mends are built and unproven. The closing report is not written, and what the visit's file says about VM-310 is left as it stands in D-48.
+
+**The three traces of D-48, held against the code before anything was mended:** no disagreement. One thing the ruling did not say, read from the first turn's log and from `MobileEditTrace.swift`: the edit trace tells the SAME length a second time ("EDIT  at 5 len 1") and, where a report ran past the change, a mark and a count ("widened"). A rule of "nothing but the length of a final report" that looked at the reports alone would have called every such pair of runs a real difference and never played another. So the helper leaves out that length in both places when it tells a width from another difference, and there alone; a trace that differs where no report does is a real difference.
+
+**The mends, test files alone, one commit each:**
+
+| Mend | Commit | What stands now |
+|---|---|---|
+| the comparison | `561d08c53`, and `e65d45f92` for the compiler | `MeasuringComparison.swift`, one helper, `expectTheRecorderChangesNothing`, for both on-and-off tests: off, on, off, on, and so on; a run with it on is held in every part, widths among them, against the run before it, where that run and the one after it agree in every part; where those two differ in a length alone it prints "NOT COMPARABLE" with the difference and plays another; any other difference between them is a failure; two compared of six at most. `whichDifferenceIsAWidthAlone` is a table of its own in the library's rules |
+| the control | `f234c5019` | `MeasuringControlTests`, one test in a file and a suite of its own: the acts' script five times, each run's first letter printed with its report; it expects that no recorder can be made there (no test's record bound, no note in the app's own table) and that none has been made in the process before, so it is red if it is not run alone |
+| the stamps | `51aabcd4d` | a Return by itself, then "One\nTwo\nThree" into the open tail; as today's rule reads, two paragraphs are sent together and the third after the clock |
+| the other note | `5c700fcfe` | a hosted opening of a note outside the table beside one inside it, a letter typed, its save; the other note's text is read back from the library |
+
+**The other new tests, looked through for the same two beliefs:** every other Return in them is typed by itself, and no test of these files reads an editor's blocks without a text view. **A third, of the comparison's kind, found and not touched:** `MeasuringListeningTests` holds its runs, three with the stock text view among them, against the first one, widths included. It was green in both turns. It rests on the same unstable length and could turn red for the same reason; it is not in this turn.
+
+**Checked on this Mac, not on a simulator:** the comparison's rule was compiled by itself and run over its own table and over the first turn's own printed lines with the lengths changed by hand: a length alone reads as a width, everything else in the table as a real difference.
+
+**The build,** at `e65d45f92`, before 18:02. The terms as before; read before each: 50 GB free, no other compiling program. The logs are `b1e-turn-2/build-4.log` and `build-5.log`.
+
+| Build | From, to | Its own line | Seconds |
+|---|---|---|---|
+| 4 | 17:54:16, 17:54:28 | "** TEST BUILD FAILED **": one line of the helper, a regex literal that ended in a space | 12 |
+| 5, the product | 17:54:31, 17:54:50 | "** TEST BUILD SUCCEEDED **", no warning in a line of this effort's | 19 |
+
+**THE APP LIBRARY'S HASH IS STILL `7011c66f…0330ff`,** the one the five green runs ran with; they are not repeated. Between `db9499708` and this tip four files changed outside the notes, all in `VariorumMobileTests`.
+
+**The product, read from the product:** `io.lduarte.VariorumMeasuring`, "Measuring", 1.0 (1).
+
+| What | SHA-256 |
+|---|---|
+| the app's code, `VariorumMobile.debug.dylib` | `7011c66faf9bb1a1d5ce33eccf1768543f50c5c6e31ea2375a809f43e00330ff` |
+| the launcher, `VariorumMobile` | `9a5740b0ca231f232da162621d135179a07e41b269d154ded1b564df281f9592` |
+| the hosted tests' binary, `VariorumMobileTests` | `d445d919e2cc9bc9b2fe85731d428139b06c9ca86860263971e7c3f48bb6a3ac` |
+
+The launcher's hash moved and its code did not: neither build's log links it, build 5's signs the app again, and the app's seal lists the tests' bundle inside it, which is new.
+
+**D-3's check at `e65d45f92`:** no protected path named; under `Shared/` exactly `App/Variorum/Shared/AutosaveCoordinator.swift` and `App/Variorum/Shared/EditorBrain/TailCrystallizer.swift`; lines removed there: 0.
+
+**The turn,** on `b-phone-measure` alone: **15 minutes asked,** one claim, nothing timed, no launch outside the test runner's host. The retry of a run that executes nothing, with its fresh boot and its five minutes, is not in the 15. Each line is a command of its own after `TURN=2; source b1e.zsh` in a `zsh -f` (syntax checked, the new lines never run); the results go to `b1e-turn-2/`; every hosted run carries `-collect-test-diagnostics never`.
+
+| Command | Expected |
+|---|---|
+| `product` | the identifier and the three hashes above |
+| `boot` | the device shut down before; "no crash window"; `"com.apple.intelligencetasksd" => disabled`; `(Booted)` |
+| `settle` | two times five minutes apart; the load; `(Booted)`; "no crash window" |
+| `hosted control 1 $CONTROL`, `stops control`, `readings control` | "Test run with 1 test in 1 suite passed"; five lines "control, run N: the first letter: …" and one that says whether the length was the same in all five |
+| `hosted ours 55 $OURS`, `stops ours`, `readings ours` | "Test run with 55 tests in 8 suites passed"; for "acts" and for "library" two lines each "the same as the run before it and the one after it", and any that says NOT COMPARABLE |
+| `visitfile` | the first turn's file may still stand in the host's folder and be copied beside the new one; the later number is this turn's |
+| `down` | `(Shutdown)`, no device listed as booted |
+
+55 where the first turn had 54: the comparison's table. Both numbers are counted in the source.
+
+**How the control reads:** if the length moves in it, the length moves without a recorder. If it does not, that says nothing.
+
+**What halts it, the device left up as it is:** the device not shut down before the boot, an app that draws devices running, a proxy set, no boot; hashes other than the three above; a "STOP: " of the build's own other than "STOP: editor stop"; any system prompt; a second run that executes nothing after one fresh boot and one retry. A crash window after the boot: nothing is touched, the newest report in `~/Library/Logs/DiagnosticReports` is read for the process it names, and the turn goes on unless that is our app or its test host. A red is read and not repeated, and does not stop the run after it.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4327,3 +4385,4 @@ After the red, `xcodebuild` began a diagnosis of its own that held the turn; the
 - 2026-12-25 17:27 — session B1e's builder: BUILT. The app's own code compiled at its first asking; the compiler refused one thing in a test (two closures given one name), mended. "** TEST BUILD SUCCEEDED **" at the third build. Nothing run.
 - 2026-12-25 17:28 — session B1e's builder: READY for the one hosted turn, 20 minutes, nothing timed: 358 tests in 53 suites, the product's identifier and three hashes, the script and the halt list in its record. Nothing booted, no claim held. Waiting for the go and its claim line.
 - 2026-12-25 17:50 — session B1e's one hosted turn ran (17:31:38 to 17:48:03): five runs green, ours red with three tests, all three traced to the tests themselves and their mends ruled (D-48, R-B33). The claim is released, the device shut down. Next: the mends, a rebuild, a short hosted turn.
+- 2026-12-25 17:56 — session B1e's builder: the mends of D-48 are written and BUILT (test files alone; the app library's hash unchanged, `7011c66f…0330ff`), and READY for the short hosted turn, 15 minutes: the control alone, then ours, 55 tests in 8 suites. Nothing booted, no claim held. Waiting for the GO.
