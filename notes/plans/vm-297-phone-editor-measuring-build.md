@@ -4065,6 +4065,85 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 | 7. The hosted tests and the tables | written 2026-12-25 17:17, not compiled |
 | 8. One whole visit's file | written 2026-12-25 17:17, not compiled |
 
+**The report that ends the writing turn (2026-12-25 17:19).** Everything below is WRITTEN or READ FROM THE CODE. Nothing was compiled, no test ran, no simulator was booted, the stage tool was not touched. The last commit that changes code is `2a9ff3435`.
+
+**Not whole, first.**
+- Piece 8's file does not exist yet: it is written by its test in the hosted turn. Its lines can be quoted here only after that.
+- Item 10's cross-block plan is told in part: see "The cross-block plan" below.
+- Nothing shows what happens when the library is closed under the trace: read from the code alone, no test stages it.
+- The writer of these pieces worked from a summary of its own reading from piece 7 on. It read its own app code once more afterwards, whole but for the lines that no session changed.
+
+**What was written, by piece.**
+1. *Each save.* A `pause` line as the half-second clock runs out; a `save N` line as each take is asked for (take, block, the text expected, the text written, the cost, why); a `saved N` line as it ends (landed, or REFUSED in the shared sentence). The reason is the pause when the batch is the very one the pause asked for (known by the coordinator's own count of its batches), else a leaving, else the app put away, else "a door or another caller"; with a leaving and a put-away both under way the line says both. A made block's line has its take and its text. The one rule for a take's text is `MeasuringTold`.
+2. *The library's writer.* A `writer` line (from when the trace stands), and on each `saved` and on each making's answer the five times, the statements, the pieces of triggers, the trace's own time, and how many other writes the writer ended first.
+3. *The rows.* A `rows` line and one line for each block, at the opening, at each settled moment with something saved, at an act's render done, and after the leaving.
+4. *The app put away.* An `away` line for each of the four notices of the note's scene and for iOS's word about protected files. The file is written, waiting, at the notice and again after each settled save. While away nothing is read and the trace is neither set nor taken off: both wait for the return, and a `rows` line says so.
+5. *The two readings for VM-310.* A `finish` line at the top of `finish()`, and one closing line of the visit on what stood in no block. Each reads values the editor holds.
+6. *The mend of words*, `format` 3 and `instrument` 3, one header line on the library's side, and the two tests that pin the numbers.
+7. *The tests.* `MeasuringLibraryTests.swift`: 14 hosted tests over a library of their own on the disk with a pool, and 7 tables of the pure rules.
+8. *One whole visit*, the fifteenth hosted test: `oneWholeVisitIsWrittenForReading`. It copies the file to the test host's Documents folder as `measuring-library-visit-<seconds>.txt` before it asks anything of it, and prints its lines.
+
+**Every line added to the two shared files in this session.** In `Shared/AutosaveCoordinator.swift`, each inside `#if MEASURING_BUILD`:
+- in `schedule()`, after the clock's `guard !Task.isCancelled`: `MeasuringRecord.current.pauseRanOut(in: self)`
+- in `flushNow()`, before its `do`: `let measured = MeasuringRecord.current.saveAsked(by: self, take: variantID, entry)`
+- the first two lines in the runner's closure: `measured?.runnerEntered()` and `defer { measured?.runnerLeft() }`
+- after `AppTiming.autosaveWrote()`: `measured?.landed()`
+- after `AppTiming.autosaveRefused()`: `measured?.refused(error)`
+
+In `Shared/EditorBrain/TailCrystallizer.swift`, in the making's task, beside session B1d's:
+- before its `do`: `let making = MeasuringRecorder.of(host)?.makingAsked(paragraphs: plan.mints.count)`
+- in the runner's closure: `making?.runnerEntered()`, `defer { making?.runnerLeft() }` and `return try TailCrystallizer.mintBlocks(plan, in: post, ops: ops)`, with an `#else` arm that is today's line letter for letter
+- after the run: `making?.landed()`; first in its `catch`: `making?.refused(error)`
+
+*The closures' types.* The save's closure stays without a `return`: its value is `Void`, as `Operations.autosave` answers nothing, so two flagged lines before the call change no type and no `#else` arm is needed. The making's closure answers the made blocks, so in this build it needs its `return`, and there today's single expression stands in the `#else` arm. The compiler has not said so yet.
+
+**Every flagged line elsewhere.** `MobileEditorViewModel.finish()`, its first statement: `measuring?.finishing(holdsSomethingToMake: mintableTail)`. `MobileWriteView`'s leaving task, its last: `MeasuringRecord.leavingIsDone(of: model)`. Neither has an `#else` arm. No line was needed where the cross-block act is taken up: session B1d's hook there is already handed the plan.
+
+**The writer's trace.** *Set and taken off:* an order, given on the main actor and run on a serial queue of the record's own (utility), by `writeWithoutTransaction` on the pool's writer. The order waits for the writer's turn; nothing waits for the order. One after the other on one queue, so an "off" cannot land after a later "on", and an "on" that finds the trace standing says so. *Where it runs:* on whatever thread is having its turn on the writer; for the app's runner that is the runner's own. *What it reads:* the database library's one public face of a statement is a copy of its text. The first word of it becomes one of six cases and the copy is let go in the same call; the forms with arguments are never called. *What a statement costs it:* one copy of its text, four readings of the clock, two short locks and one question to the connection (is a transaction open). Not measured; each `saved` line has the sum for its own write, "the trace's own". *If the library is closed under it:* the connection goes and the trace with it; the "off" that follows finds no writer and is let go without a word. A library opened again inside one visit is not traced again: its saves say "cannot tell". READ FROM THE CODE.
+
+**Whose a transaction is.** The runner's closure is stamped at its first and last line, on its own thread. The database library runs a write on the calling thread, so the save's transaction is one that began and ended between those two stamps ON THAT THREAD; another writer's has another thread. On that thread the first is the ask's own; a later one is too if it wrote or was rolled back; a later one that wrote nothing is the pages reading again, which the library runs there right after a commit. Then the number has to be right: one for a save, one for each block of a making; for a refusal, up to that many, the last rolled back and those before it committed. If it is, the times are told. If the trace did not stand as the runner entered and nothing was seen, the line says "no trace yet". Every other case says "cannot tell".
+
+**What a settled moment reads on the long note.** With N placements: the query that draws the page (N rows, three small counts inside each), every take of the blocks told (at most the last 16 concerned with a neighbour on each side, so at most 48 blocks, and the two beside each gap), one row for each of at most 16 blocks no longer placed, and one count over the commits of the N blocks' takes. For a typed key's save that is N + about 3 rows fetched, about 1,300 to 1,400 on the 100,000-word note by its paragraph lengths (an estimate; the line says the number). It is N each time, on a reader, off the main thread and never the writer; the main thread has two short parts, counted in the recorder's own time. A settled moment with nothing landed since the last reading reads nothing. Session B1f measures it.
+
+**The cross-block plan.** Where the edit is taken up these stand as values and are told: the one or two takes it edits, their blocks, the text each expects, the text each is to read, the cost, the blocks it deletes, and that it MAY join its two ends. Not known there, and so not told there: whether the ends were joined, and the id of the block and take made of them. That is decided inside the library's transaction. The `rows` line at the act's render shows the result. Nothing was built in its place.
+
+**Where the brief and the code differ,** each built the way that changes least.
+- The leaving's last line asks a list held by the type and not `MeasuringRecord.current`: the leaving's task is made in `onDisappear`, where a suite's own record is not bound (`MobileWriteView.swift`, the `Task` in the screen's `onDisappear`). In the app the two are the same.
+- Five of the seven suites named for the leaving, the background road and the quick note are already among the twenty-nine editor suites. Only `MobileShellTests` and `MobileQuickNoteTests` are new to the turn.
+- `Opening.play()` and its helpers were private to `MeasuringEditorActsTests.swift`, so they were opened (below).
+
+**What stands otherwise than in the app, in the tests.** The put-away is notices posted by the test on a center of its own; iOS puts nothing away. The real Write screen is hosted by a test, but its own arrival may run where the test's record is not bound; if it began no visit, the test asks the same model to arrive again, and the leaving is then the screen's own. A reading of the rows already under way as the app is put away is let end; only one not yet begun waits. No state the brief names was left out.
+
+**Existing tests changed.** The two that pin the numbers. In `MeasuringEditorActsTests.swift` the script's types lost `private`, `Opening` got a choice of clocks (as before when none is given), `leave` an optional second half (what the screen does after the editor's leaving) and the idle clock a `stop()` at the leaving. In `MeasuringTestSupport.swift` a test's record takes a clock and a notification center (as before when none is given). No expectation changed, no test was weakened.
+
+**What the compiler may refuse,** said before it is asked: `writerTold` in `MeasuringRecorder.swift` is `nonisolated` and reads the class's `let record`; the readings hand a tuple with labels from the library's reader to the main actor.
+
+**The turn's suites,** counted in the source at this tip where a number is new:
+
+| Run | Expected line | Covers |
+|---|---|---|
+| ours: the six of before, `MeasuringLibraryTests`, `MeasuringLibraryRuleTests` | "Test run with 54 tests in 8 suites passed" (32 and 22) | all of `Measuring/`, every flagged line, both shared files |
+| `MeasuringListeningTests` | "Test run with 3 tests in 1 suite passed" | the recorder's hooks with the listener |
+| `MobileTakesBrowserTests`, `MobileTakesBrowserSurfaceTests` | "Test run with 30 tests in 2 suites passed" | saves from the takes sheet through `AutosaveCoordinator.swift` |
+| the eleven source scans | "Test run with 34 tests in 11 suites passed" | the four new files' strings and errors |
+| the twenty-nine editor suites | "Test run with 189 tests in 29 suites passed" | `TailCrystallizer.swift`, `AutosaveCoordinator.swift`, `finish()`; among them, for the leaving, `MobileLeavingSavesOnceTests` 7, `MobileSavepointOnLeavingTests` 6, `MobileFirstWriteFurnitureTests` 18, `MobileNoteOpenOnceTests` 11, `MobileLivenessTests` 18 |
+| `MobileShellTests` 11, `MobileQuickNoteTests` 37 | "Test run with 48 tests in 2 suites passed" | `MobileWriteView.swift`'s leaving, the background road, the quick note |
+
+358 tests in 53 suites in all. `MobilePerfWalkTests` is not in it. Proposed order: ours first, for its file; the one whole visit takes several seconds of the editor's own clocks. "Test run with N tests" counts a skipped test too, so the skipped lines are read beside it.
+
+**D-3's check**, run before each of this session's commits that change code, and again at this tip. `git diff 6408d89d6 HEAD -- App/Variorum/Shared/` holds only added lines, every one inside `#if MEASURING_BUILD`. The check's output:
+
+```
+-- protected paths named (none expected):
+-- under Shared/ and Sources/:
+App/Variorum/Shared/AutosaveCoordinator.swift
+App/Variorum/Shared/EditorBrain/TailCrystallizer.swift
+-- lines removed under Shared/ (0 expected):
+0
+```
+
+**Next:** the orchestrator reads this and says who builds.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4148,3 +4227,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 17:17 — session B1e's builder: piece 7 written (the library's side tested over a library of its own on the disk: on and off alike, the stamps, others' writes, the trace's coming and going, the rows' four moments, the real screen's leaving, the app put away, the open tail, nothing where nothing records; the pure rules as tables). Nothing compiled.
 - 2026-12-25 17:17 — session B1e's builder: piece 8 written (one whole visit in a hosted editor with its own clocks and live updates, and its reopening; the file copied to the test host's Documents folder and its lines printed). The file itself exists only once the hosted turn has run. Nothing compiled.
 - 2026-12-25 17:18 — session B1e's builder: two small mends after a last reading of its own code (a case written with its label; the test of the leaving's reading asks for the savepoint the leaving itself made). Nothing compiled. Next: the report that ends the writing turn.
+- 2026-12-25 17:19 — session B1e's builder: the WRITING TURN is over. All eight pieces and their tests are written and pushed, the last code at `2a9ff3435`; the report stands in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
