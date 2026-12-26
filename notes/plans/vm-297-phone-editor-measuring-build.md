@@ -4984,13 +4984,13 @@ LIVE STATUS
 |---|---|
 | the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: written and parsed; the turn's script not yet used |
 | build 1, the committed tip, up to four tries | DONE at the second try, at `3c20255d0`; one mend |
-| build 2, the red product (two files taken back in the working tree) | IN PROGRESS: see the line under this table |
-| build 3, the committed tip again, the turn's product | NOT STARTED; asked for first |
+| build 2, the red product (two files taken back in the working tree) | DONE: it compiled as it stood; copied to `b2a-red`; both files are put back |
+| build 3, the committed tip again, the turn's product | IN PROGRESS |
 | READY | NOT STARTED |
 | the hosted turn | NOT STARTED |
 | the closing report | NOT STARTED |
 
-**From 2026-12-25 20:54: red product: two files taken back to e985b6ca9 in the working tree, nothing of it committed.** They are `MeasuringRecorder.swift` and `MeasuringRows.swift` in `App/Variorum/VariorumMobile/Measuring/`; `git checkout HEAD -- ` with the two names puts them back as they are committed.
+No file is taken back in the working tree: the two of the red product were, from 20:54 to 20:55, and both are as committed again (`git status` clean, 2026-12-25 20:55).
 
 **Build 1, the committed tip** (written 2026-12-25 20:53; `build-for-testing` of the hosted scheme, Debug, both of the simulator's architectures; its logs are `b2a-turn-1/build-1.log` and `build-2.log`):
 
@@ -5002,6 +5002,8 @@ LIVE STATUS
 - **The one mend,** `3c20255d0`, in `MeasuringSittingTests.swift` alone: `askedTwiceItMakesOnce` reads the standing books and notes into two values before the two checks that hold them. Every `try` of that test's closure stood inside a check, and the compiler does not look into a check's argument when it decides whether a closure may throw. What the test expects is unchanged. **No line of the app's code was mended:** all of `Measuring/` and the hunk at the app's entry compiled as written.
 - **Warnings in this branch's own files: one,** `MeasuringTableTests.swift:34`, a `try` before a call that cannot throw there. Left as it is. Two others are in lines older than this branch (`MobileEditorViewModel.swift:693`, `MobileStructural.swift:122`).
 - **The product,** read from itself: identifier `io.lduarte.VariorumMeasuring`, name "Measuring". The app's library `VariorumMobile.debug.dylib` `b55ac81893447a6c0ea4a2c1a32c0a3ef453f4070ff4ec5974e6431415c84452`; the tests `8dbdf690730a406c4e8bee18751bb41dcf91ed2c75814a57c4ac5c55dd307c31`; the launcher `5c35e53daf9563755c09914acf1d3a6f95ac88fb7f2373909e7b1e9e56a474a3`. It is installed nowhere.
+
+**Build 2, the red product** (written 2026-12-25 20:55; `build-3.log`): `f7cc8c380` with `MeasuringRecorder.swift` and `MeasuringRows.swift` as they stand at `e985b6ca9`, in the working tree alone. 20:54:45 to 20:55:18, "** TEST BUILD SUCCEEDED **", exit 0; its log has both files compiled again. Nothing was patched for it. `Build/Products` was copied whole to `b2a-red` in the evidence folder before anything else was built; the copy's hashes are the ones read in place, one test-run file of this scheme stands in it, and the copied app's seal holds. The app's library `76eda940cfa40b08560f128dbb297d70033195d8d3048b555cd6d8490b2ffe01`; the tests `bbc3d582469a3f2210df883ee9ce3028c5a043fa6546556a2840c8b88e72e43f`; the launcher `6436b6895f09221b34e431b183e2e23e2f5fa47c759f4fc7db4c642989dcc4c6`.
 
 ## 5. Ledger
 
