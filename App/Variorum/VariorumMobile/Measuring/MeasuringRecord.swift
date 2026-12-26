@@ -508,6 +508,12 @@ final class MeasuringRecord {
         }
     }
 
+    /// Whether all of an asking's answer is from before a Reset: files that were kept, and nothing recorded since. What a
+    /// making writes is recorded too, so the next one ends it, though the kept files are still handed over.
+    func isAllFromBeforeAReset(_ files: [ExportedFile]) -> Bool {
+        !files.isEmpty && !files.contains { $0.url == exportURL }
+    }
+
     /// Beside the record's own file, in the app's Documents. Its name is none a kept record can have.
     private var exportURL: URL {
         file.url.deletingLastPathComponent().appendingPathComponent("measuring-export.txt")

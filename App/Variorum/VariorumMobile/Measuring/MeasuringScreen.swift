@@ -176,7 +176,12 @@ final class MeasuringScreenModel {
     var underExport: [String] {
         switch export {
         case .notAsked: []
-        case .files(let found): found.isEmpty ? [MeasuringSentences.noRecording] : []
+        case .files(let found):
+            if found.isEmpty {
+                [MeasuringSentences.noRecording]
+            } else {
+                record.isAllFromBeforeAReset(found) ? [MeasuringSentences.beforeTheReset] : []
+            }
         case .refused: [MeasuringSentences.notExported]
         }
     }

@@ -32,6 +32,7 @@ struct MeasuringExportTests {
         let own = try MeasuringTestRecord(on: false)
         defer { own.discard() }
         #expect(try own.record.exportFiles().isEmpty)
+        #expect(!own.record.isAllFromBeforeAReset([]), "there is nothing it could be said of")
         #expect(!FileManager.default.fileExists(atPath: own.folder.path))
         // The same with the folder there, as the app's own is.
         try FileManager.default.createDirectory(at: own.folder, withIntermediateDirectories: true)
@@ -73,18 +74,21 @@ struct MeasuringExportTests {
             let sitting = MeasuringSitting(
                 session: world.session, record: record, list: .sitting(longWords: 1_000), starterWork: { "nothing to do" })
             say("one", in: record)
-            #expect(names(try record.exportFiles()) == ["measuring-export.txt"])
+            let before = try record.exportFiles()
+            #expect(names(before) == ["measuring-export.txt"] && !record.isAllFromBeforeAReset(before))
             #expect(await sitting.reset() == .done(notesStood: false, keptAs: "record-1.txt"))
             #expect(try textFiles(in: world.own.folder) == ["record-1.txt"])
 
             let kept = try record.exportFiles()
             try #require(names(kept) == ["record-1.txt"], "nothing is recorded since, so there is no export")
+            #expect(record.isAllFromBeforeAReset(kept))
             #expect(try text(of: kept[0]) == "one\n")
             #expect(kept[0].bytes == 4)
 
             say("two", in: record)
             let both = try record.exportFiles()
             try #require(names(both) == ["measuring-export.txt", "record-1.txt"])
+            #expect(!record.isAllFromBeforeAReset(both), "though the kept one is still among them")
             let export = try text(of: both[0])
             #expect(export.hasSuffix("\ntwo\n") && !export.contains("\none\n"))
             #expect(await sitting.reset() == .done(notesStood: false, keptAs: "record-2.txt"))

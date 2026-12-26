@@ -39,7 +39,7 @@ nonisolated enum MeasuringSentences {
     static func aid(_ probe: MeasuringProbe) -> String {
         switch probe {
         case .smallChange: "Aid 1: a small change to the page"
-        case .keyboardBack: "Aid 2: the keyboard comes back after Takes"
+        case .keyboardBack: "Aid 2: keyboard back after Takes"
         case .heldWriter: "Aid 3: a busy library"
         }
     }
@@ -60,12 +60,14 @@ nonisolated enum MeasuringSentences {
     static func underMakeTheNotes(_ progress: MeasuringProgress, notes: Int, failure: String?) -> [String] {
         switch progress {
         case .failed: [failure ?? self.progress(.notMade, notes: notes), stayInTheApp]
-        case .notMade, .tableUnreadable: [self.progress(progress, notes: notes), stayInTheApp]
-        case .clearing, .starterWork, .note, .longNote, .ready, .resetting: [self.progress(progress, notes: notes)]
+        case .notMade, .tableUnreadable, .clearing, .starterWork, .note, .longNote:
+            [self.progress(progress, notes: notes), stayInTheApp]
+        // The one is the Ready that is waited for, and the other ends without one.
+        case .ready, .resetting: [self.progress(progress, notes: notes)]
         }
     }
 
-    /// Where a press would begin a making.
+    /// A line of its own under the progress, from before the press until the progress says Ready.
     static let stayInTheApp = "Stay in the app until this says Ready."
 
     /// `why`: the app's own sentence for what refused. Its plain fallback tells nothing that ours does not, and is left out.
@@ -120,6 +122,9 @@ nonisolated enum MeasuringSentences {
 
     /// Where there is nothing to hand over.
     static let noRecording = "There is no recording yet."
+
+    /// Where all there is to hand over is what a Reset kept (`MeasuringRecord.isAllFromBeforeAReset`).
+    static let beforeTheReset = "This is from before the Reset."
 
     /// Where what is there could not be read or written. It is never said to be no recording.
     static let notExported = "The recording could not be exported. It is still on this phone. Try again."

@@ -79,6 +79,7 @@ private func say(_ line: String, in record: MeasuringRecord) {
 @Suite("VM-297 — the Measuring screen", .serialized)
 struct MeasuringScreenTests {
     private static let stay = "Stay in the app until this says Ready."
+    private static let beforeTheReset = "This is from before the Reset."
     private static let starting =
         "Starts the recording, turns on three measuring aids, and opens the notes. Each aid works only in the notes made for it."
 
@@ -102,7 +103,7 @@ struct MeasuringScreenTests {
                     "Make the notes", "The notes are not made yet.", Self.stay,
                     "Start recording", Self.starting,
                     "Switches",
-                    "Recording", "Aid 1: a small change to the page", "Aid 2: the keyboard comes back after Takes",
+                    "Recording", "Aid 1: a small change to the page", "Aid 2: keyboard back after Takes",
                     "Aid 3: a busy library",
                     "An aid works only in a note made for it. You do not need to touch these.",
                     "Recording",
@@ -147,8 +148,9 @@ struct MeasuringScreenTests {
             await withHostedSurface(screen(model)) { surface in
                 await model.makeTheNotes()
                 await surface.settle(10)
-                #expect(hands.underMaking.first == ["Getting the library ready."])
-                #expect(hands.underMaking.contains(["Making the notes, 14 of 29."]))
+                #expect(hands.underMaking.first == ["Getting the library ready.", Self.stay])
+                #expect(hands.underMaking.contains(["Making the notes, 14 of 29.", Self.stay]))
+                #expect(hands.underMaking.allSatisfy { $0.count == 2 && $0.last == Self.stay }, "at every step")
                 #expect(model.underMakeTheNotes == ["Ready. 29 notes."])
                 let labels = surface.visibleLabels
                 #expect(labels.contains("Ready. 29 notes."), "labels were \(labels)")
@@ -283,6 +285,34 @@ struct MeasuringScreenTests {
         }
     }
 
+    /// On one line at the default type size, as the row above it is. The two are held against each other as they stand on the
+    /// screen. A row's least height has room for a second line, though, so the words are measured by themselves too, in the
+    /// room that the row's switch leaves them.
+    @Test func theSecondAidStandsOnOneLine() async throws {
+        try await withAMeasuringWorld { world in
+            let size = CGSize(width: 402, height: 852)
+            let model = aModel(of: aSitting(in: world, hands: Hands()), in: world)
+            let first = MeasuringSentences.aid(.smallChange), second = MeasuringSentences.aid(.keyboardBack)
+            try await withHostedSurface(screen(model).dynamicTypeSize(.large), size: size) { surface in
+                await surface.settle(10)
+                let above = try #require(
+                    surface.element(labeled: first)?.accessibilityFrame, "labels were \(surface.visibleLabels)")
+                let row = try #require(surface.element(labeled: second)?.accessibilityFrame)
+                #expect(abs(row.height - above.height) < 0.5, "\(row) under \(above)")
+            }
+
+            let tokens = VoiceTokens.studyLight
+            @MainActor func height(of words: String, in width: CGFloat) -> CGFloat {
+                let alone = Text(tokens.chromeLabel(words)).phoneType(.control, tokens).dynamicTypeSize(.large)
+                return UIHostingController(rootView: alone)
+                    .sizeThatFits(in: CGSize(width: width, height: UIView.layoutFittingExpandedSize.height)).height
+            }
+            let room = size.width - 2 * PhoneMetrics.gutter - UISwitch().intrinsicContentSize.width - PhoneMetrics.Space.s8
+            #expect(height(of: second, in: room) == height(of: first, in: room))
+            #expect(height(of: second, in: room / 2) > height(of: second, in: room), "the measure sees a second line")
+        }
+    }
+
     // MARK: The export
 
     /// The files are asked for as the screen opens, after a Reset and at the press (and as a making ends, below); what is
@@ -310,6 +340,7 @@ struct MeasuringScreenTests {
             #expect(!model.handsOver, "a Reset asks for the files and hands nothing over")
             #expect(model.files.map(\.lastPathComponent) == ["record-1.txt"])
             #expect(model.size == MeasuringSentences.size(bytes: 4))
+            #expect(model.underExport == [Self.beforeTheReset])
 
             say("two", in: record)
             model.exportTheRecording()
@@ -317,6 +348,7 @@ struct MeasuringScreenTests {
             try #require(model.files.map(\.lastPathComponent) == ["measuring-export.txt", "record-1.txt"])
             let second = try Data(contentsOf: model.files[0])
             #expect(model.size == MeasuringSentences.size(bytes: second.count + 4), "all the files added up")
+            #expect(model.underExport.isEmpty, "something was recorded since, and the kept one goes with it")
         }
     }
 
@@ -419,6 +451,7 @@ struct MeasuringScreenTests {
                 #expect(hands.underReset.allSatisfy { $0 == ["Resetting."] })
                 let ended = "Recording is off. The recording so far is kept. Export hands it over too."
                 #expect(surface.visibleLabels.contains(ended), "labels were \(surface.visibleLabels)")
+                #expect(surface.visibleLabels.contains(Self.beforeTheReset))
                 #expect(!model.recordingIsOn && model.aidsOn.isEmpty, "read again after the act")
                 #expect(FileManager.default.fileExists(atPath: kept.path))
             }
@@ -450,9 +483,12 @@ struct MeasuringScreenTests {
                 #expect(surface.visibleLabels.contains(ended), "labels were \(surface.visibleLabels)")
                 #expect(!surface.visibleLabels.contains(refused))
 
-                // The next making takes it down: the notes are not in the Trash any more.
+                // The next making takes it down: the notes are not in the Trash any more. It writes into a recording of its
+                // own, so what there is to hand over is no longer all from before the Reset.
+                #expect(model.underExport == [Self.beforeTheReset])
                 await model.makeTheNotes()
                 #expect(model.underReset.isEmpty && model.underMakeTheNotes == ["Ready. 29 notes."])
+                #expect(model.underExport.isEmpty)
             }
         }
     }

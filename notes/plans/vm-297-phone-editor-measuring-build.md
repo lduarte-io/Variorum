@@ -6281,6 +6281,15 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - *Tests:* `MeasuringSheetTests.swift`, six hosted and two of the words.
 - *What no test shows:* a finger on Done or on the dimmed page; iOS's own four notices, since a test posts them by hand; and whether iOS says that the page's editing ends as the sheet opens, because the app makes the page unable to be edited before it takes the keyboard away. The first test prints its lines for that.
 
+**Piece 3, D-77's three changes of words.**
+- *"Stay in the app until this says Ready."* stands under the progress at every step of a making too, not only where a press would begin one; it goes as "Ready. 29 notes." comes. While a Reset runs the row says "Resetting." alone, because no Ready follows a Reset.
+- *"This is from before the Reset."* stands under "Export the recording" where the last asking answered with kept files alone. The record answers it, over the very files that would be handed over (`MeasuringRecord.isAllFromBeforeAReset`). A second making writes into the recording, so the line goes there already, before a note is opened.
+- *"Aid 2: keyboard back after Takes".* The hosted check holds the row's height against the row above it, as asked. A menu row is at least 44 points high and two lines of its type are 40, so that check alone may not see a second line; the words are therefore measured by themselves as well, in the room the row's switch leaves, with a control at half that room.
+- *Tests:* changed in `MeasuringSentencesTests`, `MeasuringScreenTests` and `MeasuringExportTests`; new, `withNothingRecordedSinceAReset` and `theSecondAidStandsOnOneLine`.
+- *What no test shows:* the row in Terminal's voice, or at a larger type size.
+
+**Counted from the files:** the `Measuring…Tests` files held 139 tests in 23 suites and hold 152 in 25: piece 1 three, piece 2 eight in two new suites, piece 3 two. Without the control, cost and listening files, the count of session B2b's hosted turn, 130 in 19 becomes 143 in 21.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6440,3 +6449,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-25 23:54 — session B3's brief is final but for the order of its first typing turn (D-78, R-B99): five writers, then a closer. The first writer starts next.
 - 2026-12-26 00:00 — session B3, piece 1 (the header and the armed line) is WRITTEN: not built, not run. `format` 6, `instrument` 5. One test of today's is expected to turn red and is named in the first writer's record. Next: piece 2, the takes sheet's closing and the keyboard.
 - 2026-12-26 00:04 — session B3, piece 2 (the takes sheet's closing and the keyboard) is WRITTEN: not built, not run. Next: piece 3, the three changes of words.
+- 2026-12-26 00:05 — session B3, piece 3 (three changes of words) is WRITTEN: not built, not run. The first writer's three pieces are done; its record stands above the ledger. Next: the second writer, the cue (pieces 4 and 5).
