@@ -1902,6 +1902,28 @@ The button read "down" straight after 13 of 181 presses; each was released once 
 
 *For the second half's walker.* The folder's number is 265908281. The five notes are in the Pool; the Open list starts empty, because the preferences are back as they were. The Open list's keys work as ⌘⇧ and the row's number; View ▸ Open Beside brings the note opened last. The menu's rows for the open notes are not readable without opening it. The scripts in the ignored folder are as they were at the end of this half; `t9.py`'s `strike` takes a word out by hand.
 
+##### The second half (steps 11, 13, 14, 10, 15, 16, then 17, and the two composite pictures; 2026-12-25; walked by a second fresh walker who changes nothing in the app)
+
+**LIVE STATUS** (18:43): PREPARED, NOTHING WALKED. The app was not opened, and nothing was pressed or captured. Next: the orchestrator's start message, then the walk in the order below. "pages" has not been pressed.
+
+**What is ready**
+
+- *The launch* asks for five things and opens nothing if one is missing: the start message, the claim under `vx-1397`, the library's folder in its place with the number 265908281, no Variorum running, and the app's hash `d1e984888efc7eb1`. Then it exports the preferences, opens the app with the ruled line and its one argument, and keeps the app's process id for step 17's rule. Each refusal was tried on stand-ins.
+- *The drags of step 11:* the window's right edge and the divider, by the pointer, each led there in small steps and ending `… w:400 du:<end>`, the button read after. After each drag: both pages before and after each pane is next made active, and once more at the following change.
+- *How far a page's words moved* is read from two pictures, in points, in light and in dark, with the app's own first lines beside it. It was tried on pages of its own moved by known amounts, down to half a point, and on the first half's pictures: it gives the first half's F3 numbers again (24 and 16 pt; 32 and 28.5 pt).
+- *Steps 13, 14, 10, 15, 16 and 17* have a driver each, and the first half's hands drive them. Step 17's press has a marker written before it, so it cannot be made twice; the rule for an app that does not come back was tried on a stand-in process.
+- *The composites, the preferences* (export, comparison, restore) *and the order of acts*, with step 17 begun by the 35th minute; from the 30th minute the drivers refuse to begin a step of 11 to 16.
+- All of it ran against a pretend app. *On the real one it runs for the first time in the walk.*
+
+**What cannot be driven quite as the brief is written**
+
+- *Step 10, the standing offer:* only the door for AI clients raises one (`StatusCenter.stand` has one caller, `MCPDoor`). It will be "not walked", for that reason.
+- *Step 13:* the scroller hides at rest. One small turn of the wheel over it brings it up, then the pointer drags it. If the pointer cannot take it in two tries, its value is set through the accessibility tree, and the row says so.
+- *Step 14:* a grip is there only while the pointer stands over its block. So the pointer rests on the block first, and the press comes after.
+- *Step 15:* while Settings is the front window, the app does not draw the main window's panes as the active and the waiting one. So Settings is set aside, below the headers, and a pane's bar in the main window is pressed before each picture.
+- *Step 16:* Read's switch is the ring of the tour's EIGHTH step. The road there goes through the walk's short note: a click in its third block, a new take, Takes, Read. The tour also puts the active pane on the Bookcase and puts its own book, "The Prince", back into the library, where it stays afterwards. No picture is taken while the Bookcase and its cards show.
+- *Step 17:* the app is never quite at rest, because the words beside the new-note button slide without stop. So "idle" is read against its use in the seconds before the press: 10 points above that at most, or 15 % of a core if that is more, for the last three of the twenty readings. "Go back" is driven as one page back, then Write.
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
