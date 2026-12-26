@@ -193,17 +193,18 @@ final class MeasuringRecord {
         weak var model: MobileEditorViewModel?
         let rows: MeasuringRowsReader
     }
-    /// Visits ended by a leaving whose last act, the quiet savepoint, is still to come.
-    private var left: [Left] = []
+    /// Visits ended by a leaving whose last act, the quiet savepoint, is still to come. Every record's together: a screen's
+    /// leaving runs in no suite's task, and the reader knows its own record.
+    private static var left: [Left] = []
 
-    func leavingEnds(of model: MobileEditorViewModel, _ rows: MeasuringRowsReader) {
+    static func leavingEnds(of model: MobileEditorViewModel, _ rows: MeasuringRowsReader) {
         left.removeAll { $0.model == nil }
         left.append(Left(model: model, rows: rows))
     }
 
     /// The leaving's work is done, its savepoint included: what the library then holds is read for the visit that was
     /// left. Nothing where the note was not recorded, or its page was shown again before the visit ended.
-    func leavingIsDone(of model: MobileEditorViewModel) {
+    static func leavingIsDone(of model: MobileEditorViewModel) {
         guard let at = left.firstIndex(where: { $0.model === model }) else { return }
         left.remove(at: at).rows.read(.left)
     }

@@ -700,6 +700,7 @@ final class MeasuringRecorder {
         _ number: Int, take: String, _ entry: AutosaveCoordinator.Pending, reason: MeasuringSaveReason, sharedBy: [Int]
     ) {
         counted {
+            listenForTheSettling()
             let isLong = isOnALongNote
             let itsBlock = block(ofTake: take)
             if let itsBlock { rows?.touch([itsBlock]) }
@@ -751,9 +752,16 @@ final class MeasuringRecorder {
         let rows = MeasuringRowsReader(
             visit: summary.number, opened: opened, note: model.postID, database: database, record: record)
         self.rows = rows
-        let coordinator = model.autosave
-        settled = (coordinator, coordinator.observe(onSettled: { [weak self] in self?.savesSettled() }))
+        listenForTheSettling()
         rows.read(.opening)
+    }
+
+    /// One listener, on the coordinator the editor now records into: a page shown again after its leaving may have been
+    /// given another.
+    private func listenForTheSettling() {
+        guard let coordinator = model?.autosave, coordinator !== settled?.coordinator else { return }
+        if let settled { settled.coordinator.stopObserving(settled.token) }
+        settled = (coordinator, coordinator.observe(onSettled: { [weak self] in self?.savesSettled() }))
     }
 
     private func savesSettled() {
@@ -847,7 +855,7 @@ final class MeasuringRecorder {
     /// The leaving's work is done. True when the visit is over; a page shown again meanwhile goes on being recorded.
     func left() -> Bool {
         guard arrivalOfTheLeaving == model?.arrivalCount else { return false }
-        if let model, let rows { record.leavingEnds(of: model, rows) }
+        if let model, let rows { MeasuringRecord.leavingEnds(of: model, rows) }
         end(why: "left")
         return true
     }

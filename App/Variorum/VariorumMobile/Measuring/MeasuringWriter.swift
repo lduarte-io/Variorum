@@ -48,11 +48,12 @@ nonisolated enum MeasuringStatement: Equatable, Sendable {
     case other
 
     init(_ statement: String) {
-        if statement.hasPrefix("--") {
+        let itself = statement.drop(while: \.isWhitespace)
+        if itself.hasPrefix("--") {
             self = .ofATrigger
             return
         }
-        switch statement.prefix(while: \.isLetter).uppercased() {
+        switch itself.prefix(while: \.isLetter).uppercased() {
         case "BEGIN": self = .begin
         case "COMMIT", "END": self = .commit
         case "ROLLBACK": self = .rollback
@@ -90,7 +91,7 @@ nonisolated struct MeasuringWriteTimes: Equatable, Sendable {
         let statements: Int
         let triggers: Int
         let trace: UInt64
-        /// Other writers' transactions that ran after the runner had entered and before this ask's own first began.
+        /// Other writers' writes that ended after the runner had entered and before this ask's own first began.
         let othersBefore: Int
     }
 
@@ -126,7 +127,9 @@ nonisolated struct MeasuringWriteTimes: Equatable, Sendable {
             entered: first.began, ended: last.ended, isCommitted: last.isCommitted, transactions: own.count,
             statements: own.reduce(0) { $0 + $1.statements }, triggers: own.reduce(0) { $0 + $1.triggers },
             trace: own.reduce(0) { $0 + $1.trace },
-            othersBefore: seen.count(where: { $0.thread != thread && $0.ended <= first.began && $0.ended >= entered })))
+            othersBefore: seen.count(where: {
+                $0.wrote && $0.thread != thread && $0.ended <= first.began && $0.ended >= entered
+            })))
     }
 
     var words: String {

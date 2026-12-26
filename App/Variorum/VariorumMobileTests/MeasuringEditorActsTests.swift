@@ -24,10 +24,11 @@ import VariorumCore
 // MARK: - The script
 
 /// The editor's idle clock, by the crystallizer's own injected sleep: each sleep waits for one firing.
-nonisolated private final class IdleClock: Sendable {
+nonisolated final class IdleClock: Sendable {
     private struct State {
         var firings = 0
         var timesSet = 0
+        var isStopped = false
     }
     private let state = Mutex(State())
 
@@ -35,11 +36,15 @@ nonisolated private final class IdleClock: Sendable {
 
     func fire() { state.withLock { $0.firings += 1 } }
 
+    /// Every sleep under way ends as a cancelled one does, and so does any begun later.
+    func stop() { state.withLock { $0.isStopped = true } }
+
     /// A sleep whose task was cancelled ends by throwing, as the real one does, and takes no firing.
     func sleep() async throws {
         state.withLock { $0.timesSet += 1 }
         while true {
             try Task.checkCancellation()
+            if state.withLock({ $0.isStopped }) { throw CancellationError() }
             let ranOut = state.withLock { state -> Bool in
                 guard state.firings > 0 else { return false }
                 state.firings -= 1
@@ -52,7 +57,7 @@ nonisolated private final class IdleClock: Sendable {
 }
 
 /// Everything the editor was told and did in one run, as lines, by what they are about.
-private struct EditorReading: Sendable {
+struct EditorReading: Sendable {
     var parts: [(name: String, lines: [String])] = []
 
     func firstDifference(from other: EditorReading) -> String? {
@@ -69,7 +74,7 @@ private struct EditorReading: Sendable {
 
 /// Stands between the storage and the editor's own observer: notes each report and passes it on unchanged.
 @MainActor
-private final class ReportFollower: NSObject, NSTextStorageDelegate {
+final class ReportFollower: NSObject, NSTextStorageDelegate {
     private let inner: MobileStorageObserver
     private(set) var reports: [String] = []
 
@@ -110,7 +115,7 @@ private final class ReportFollower: NSObject, NSTextStorageDelegate {
 
 /// One opening of the note, in the posture a phone types in.
 @MainActor
-private final class Opening {
+final class Opening {
     let model: MobileEditorViewModel
     let surface: MobileWriteSurfaceView
     let clock: IdleClock
@@ -121,10 +126,28 @@ private final class Opening {
     var textView: MobileEditorTextView { surface.textView }
     var page: String { textView.textStorage.string }
 
-    init(_ session: AppSession, postID: String) async throws {
+    /// Whose the editor's two clocks are, the one before a save and the one over the open tail.
+    enum Clocks {
+        /// The tail's is the test's; a save waits for a flush.
+        case noPause
+        /// Both are the test's.
+        case pause(IdleClock)
+        /// Half a second and two seconds, as in the app.
+        case real
+    }
+
+    init(_ session: AppSession, postID: String, clocks: Clocks = .noPause) async throws {
         let clock = IdleClock()
-        let model = MobileEditorViewModel(session: session, postID: postID, sleep: { _ in throw CancellationError() })
-        model.tailIdleSleep = { _ in try await clock.sleep() }
+        let model: MobileEditorViewModel
+        switch clocks {
+        case .noPause:
+            model = MobileEditorViewModel(session: session, postID: postID, sleep: { _ in throw CancellationError() })
+        case .pause(let pause):
+            model = MobileEditorViewModel(session: session, postID: postID, sleep: { _ in try await pause.sleep() })
+        case .real:
+            model = MobileEditorViewModel(session: session, postID: postID)
+        }
+        if case .real = clocks {} else { model.tailIdleSleep = { _ in try await clock.sleep() } }
         let surface = MobileWriteSurfaceView()
         surface.frame = CGRect(x: 0, y: 0, width: 393, height: 700)
         self.clock = clock
@@ -167,8 +190,17 @@ private final class Opening {
         states.append(cells.joined(separator: " | "))
     }
 
-    func leave() async {
+    /// `session`: with it, what the screen does after the editor's own leaving is done too, in the screen's order: the quiet
+    /// savepoint, the hold on the coordinator given back, and the record told.
+    func leave(asTheScreenDoes session: AppSession? = nil) async {
+        let shown = model.arrivalCount
         await model.teardown()
+        if let session {
+            await session.savepointOnLeaving(model.postID)
+            model.releaseAutosaveHold(ifNotShownSince: shown)
+            MeasuringRecord.leavingIsDone(of: model)
+        }
+        clock.stop()
         note("left")
         _ = textView.resignFirstResponder()
         window.isHidden = true
@@ -315,7 +347,7 @@ private func playedOnce(_ own: MeasuringTestRecord?, seeded: Bool, reopened: Boo
 /// Every take with the moment of its last save, and every commit. The world's calendar goes on by one second each time
 /// it is asked, so one save more, or two in another order, shows here.
 @MainActor
-private func savedRows(_ db: AppDatabase) async throws -> [String] {
+func savedRows(_ db: AppDatabase) async throws -> [String] {
     try await db.read { db in
         let takes = try String.fetchAll(db, sql: """
             SELECT id || ' ' || status || ' ' || updated_at || ' ' || COALESCE(deleted_at, 'live') || ' ' || working_text

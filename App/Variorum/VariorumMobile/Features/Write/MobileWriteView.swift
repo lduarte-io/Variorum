@@ -289,7 +289,7 @@ struct MobileWriteScreen: View {
                     model.releaseAutosaveHold(ifNotShownSince: shown)
                     AppTiming.noteLeft(leaving)
                     #if MEASURING_BUILD
-                    MeasuringRecord.current.leavingIsDone(of: model)
+                    MeasuringRecord.leavingIsDone(of: model)
                     #endif
                 }
             }

@@ -175,7 +175,7 @@ nonisolated struct MeasuringFinishing: Equatable, Sendable {
 
     var words: String {
         let what = tail == 0 ? "the open tail is empty"
-            : "the open tail holds \(tail) characters, \(holdsSomethingToMake ? "something to make" : "nothing to make")"
+            : "the open tail holds \(MeasuringWords.characters(tail)), \(holdsSomethingToMake ? "something" : "nothing") to make"
         return "what was typed is about to be landed · \(what) · marked \(MeasuringWords.told(marked))"
     }
 }
@@ -190,7 +190,8 @@ nonisolated enum MeasuringLeftover: Equatable, Sendable {
     var words: String {
         switch self {
         case .none: "text in no block as the visit ended: none"
-        case .stands(let text): "TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: \(text.length) characters, \(text.quoted)"
+        case .stands(let text):
+            "TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: \(MeasuringWords.characters(text.length)), \(text.quoted)"
         case .notRead: "text in no block as the visit ended: could not be read, the editor had gone"
         }
     }
@@ -291,6 +292,8 @@ nonisolated enum MeasuringWords {
 
     static func told(_ range: NSRange) -> String { "(\(range.location),\(range.length))" }
     static func told(_ range: NSRange?) -> String { range.map { told($0) } ?? "none" }
+
+    static func characters(_ count: Int) -> String { "\(count) \(count == 1 ? "character" : "characters")" }
 
     static func milliseconds(_ time: UInt64) -> String { String(format: "%.2f", Double(time) / 1_000_000) }
 
