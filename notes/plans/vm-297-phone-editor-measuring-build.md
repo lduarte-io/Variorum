@@ -4063,7 +4063,7 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 | 5. The two readings for VM-310 | written 2026-12-25 17:08, not compiled |
 | 6. The mend of words, format and instrument 3 | written 2026-12-25 17:09, not compiled |
 | 7. The hosted tests and the tables | written 2026-12-25 17:17, not compiled |
-| 8. One whole visit's file | not started |
+| 8. One whole visit's file | written 2026-12-25 17:17, not compiled |
 
 ## 5. Ledger
 
@@ -4146,3 +4146,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 17:08 — session B1e's builder: piece 5 written (one line at the top of the editor's landing of what is typed; what was left in no block, in the visit's closing lines). Nothing compiled.
 - 2026-12-25 17:09 — session B1e's builder: piece 6 written (the slots' words, the header's two numbers and one header line on the library's side, the two tests that pin the numbers). Nothing compiled.
 - 2026-12-25 17:17 — session B1e's builder: piece 7 written (the library's side tested over a library of its own on the disk: on and off alike, the stamps, others' writes, the trace's coming and going, the rows' four moments, the real screen's leaving, the app put away, the open tail, nothing where nothing records; the pure rules as tables). Nothing compiled.
+- 2026-12-25 17:17 — session B1e's builder: piece 8 written (one whole visit in a hosted editor with its own clocks and live updates, and its reopening; the file copied to the test host's Documents folder and its lines printed). The file itself exists only once the hosted turn has run. Nothing compiled.

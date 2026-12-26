@@ -650,6 +650,84 @@ struct MeasuringLibraryTests {
             #expect(try listeners(of: opening.model.autosave) == alone.left)
         }
     }
+
+    // MARK: One whole visit
+
+    /// A visit of a made-up note with the editor's own clocks and its live updates, as a phone runs them, and its reopening:
+    /// typed keys, a save after the pause, a block made after a quiet moment, a refused crossing, the app put away and
+    /// brought back, and a leaving with marked text standing in the open tail. A copy of the file is kept in the host's
+    /// Documents folder before anything is asked of it.
+    @Test func oneWholeVisitIsWrittenForReading() async throws {
+        let notices = NotificationCenter()
+        let own = try MeasuringTestRecord(notices: notices)
+        defer { own.discard() }
+        try await recorded(own, blocks: ["Alpha beta.", "Second block prose.", "Third one."]) { session, _, postID in
+            // The app lets go of the screen's editor once its leaving is done, and so does this: the first opening is gone
+            // with the end of its scope.
+            do {
+                let opening = try await Opening(session, postID: postID, clocks: .real)
+                let model = opening.model
+                let updates = Task { [weak model] in await model?.start() }
+                let rows = try #require(model.measuring?.rows)
+                let textView = opening.textView
+
+                opening.caret(5)
+                for key in ["x", "y"] { try await opening.act("a letter") { measuringKey(textView, key) } }
+                #expect(await eventually { !model.autosave.isDirty })
+
+                opening.caret(textView.textStorage.length)
+                for key in ["\n", "N", "e", "w"] { try await opening.act("a key") { measuringKey(textView, key) } }
+                #expect(await eventually { model.index.entries.count == 4 && model.slots.count == 4 })
+
+                opening.caret(("Alphaxy beta.\n" as NSString).length)
+                let crossed = try await opening.act("a Backspace over an edge") { measuringBackspace(textView) }
+                #expect(!crossed)
+
+                opening.caret(5)
+                try await opening.act("a letter before the app is put away") { measuringKey(textView, "z") }
+                let scene = try #require(opening.surface.window?.windowScene)
+                notices.post(name: UIScene.willDeactivateNotification, object: scene)
+                notices.post(name: UIScene.didEnterBackgroundNotification, object: scene)
+                await model.finish()
+                notices.post(name: UIScene.willEnterForegroundNotification, object: scene)
+                notices.post(name: UIScene.didActivateNotification, object: scene)
+                await rows.allAnswered()
+
+                opening.caret(textView.textStorage.length)
+                for key in ["\n", "O", "k"] { try await opening.act("a key") { measuringKey(textView, key) } }
+                try await opening.act("marked text") {
+                    textView.setMarkedText("ay", selectedRange: NSRange(location: 2, length: 0))
+                    return true
+                }
+                // The live updates end as the screen goes, before its leaving does its work.
+                updates.cancel()
+                await opening.leave(asTheScreenDoes: session)
+                await rows.allAnswered()
+            }
+
+            let again = try await Opening(session, postID: postID, clocks: .real)
+            let last = again.model.measuring?.rows
+            await last?.allAnswered()
+            await again.leave(asTheScreenDoes: session)
+            await last?.allAnswered()
+            await own.record.writer.ordersHaveRun()
+
+            let lines = own.lines
+            let kept = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("measuring-library-visit-\(Int(Date().timeIntervalSince1970)).txt")
+            try FileManager.default.copyItem(at: own.record.file.url, to: kept)
+            for line in lines { print("whole visit: \(line)") }
+            for name in [
+                "open", "writer", "rows", "asked", "change", "selection", "marked", "pause", "save", "saved", "idle",
+                "making", "made", "map", "route", "said", "frame", "away", "finish", "leaving", "projection",
+            ] {
+                #expect(!named(name, in: lines).isEmpty, "no line of \(name)")
+            }
+            #expect(lines.filter { $0.hasPrefix("== end of visit ") }.count == 2)
+            #expect(lines.contains { $0.contains("after visit 1 was left") })
+            #expect(lines.contains { $0.contains("visit 2, as the note opened") })
+        }
+    }
 }
 
 /// The app's Write screen built inside a host's body, as the shell builds it, so that closing the gate takes it down.
