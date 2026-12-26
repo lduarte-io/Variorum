@@ -713,3 +713,26 @@ By section 31's last paragraph, written before any of these runs, two things are
 - `part-4-five` GREEN, 781 tests in 129 suites, 6 skipped, every strip line "5 of 5 surfaces", no line of the instrument.
 - A case that says "THE INSTRUMENT, not the app" is no reading of the app: a pointer was moved over the window. It is red by name; whether that run may be made once more is asked of the coordinating session, not decided here.
 - Each run counts only if it closed "verdict: held the front".
+
+## 37. The fifth turn's four runs are read: U1b's tests are ACCEPTED (the architect, 2026-12-25, 17:31)
+
+One claim (`vx-1397`, 17:13 to 17:31:10, released by hand), the test app in front, each run made once, by the sixth orchestrator. `clean-5` `d1e984888efc7eb1` · `df56cf6bd29d2f2d`, `place-blocks-5` `0b975c2cec3439f3` · `7f588525c9e5774f`, read again with the claim. The pointer was parked by the stage holder at x 900, y 8 from the top left and never came over a window. None of the runs is timed; other sessions' builds may have run beside them. Every run closed "verdict: held the front", with no restart and no new crash report.
+
+| Run | The run's own line | Load, start and end | As written before it |
+|---|---|---|---|
+| `guards-five` | "✔ Test run with 6 tests in 3 suites passed after 37.533 seconds." | 3.15 · 2.69 | yes |
+| `red-place-blocks-5` | "✘ Test run with 6 tests in 3 suites failed after 37.443 seconds with 1 issue." | 2.69 · 2.01 | yes: the Blocks case alone, on `focusedBlockID == mine`; its premise held |
+| `part-6-five` | "✘ Test run with 7 tests in 4 suites failed after 377.120 seconds with 6 issues." | 2.01 · 3.46 | yes, red by design: see below |
+| `part-4-five` | "✔ Test run with 781 tests in 129 suites passed after 583.060 seconds." | 3.46 · 3.83 | yes: 775 executed, 6 skipped |
+
+**The five conditions (sections 35 and 36, written before any of these runs).**
+
+1. *Part 4 whole, green on its one run.* Held. Laid beside `part-4-final` test by test: one test is new (`theRigsWindowStandsWhereThePointerIsNot`), one changed (`theLibraryStaysInsideItsPane`, failed then, passed now), none is gone. Its eight strip readings each say "5 of 5 surfaces"; no line of the instrument. 127 types named and 123 suite starts in the log, as in `part-4-final`; every named type has a result in the bundle.
+2. *The guards green, the Blocks revert red alone.* Held. The Blocks guard is now held by a pin that turns red without it, and the workbench born waiting lights her row.
+3. *The other runs stand.* Held: `git diff --stat cbf885689..HEAD -- App Sources` names `SplitPaneOverdrawTests.swift`, `SplitShellHarness.swift` and `WaitingGuardTests.swift`, 81 insertions and 4 deletions, and nothing else.
+4. *The typing measurement* (section 32) stands: the app's machine code in `clean-5` is `clean-4`'s to the byte.
+5. *The mended rig still sees.* Held: `part-6-five` is red in the same two tests and the same six cases as `part-6-final`, with 30 · 30 · 16 · 12 faults; the same 37 strip readings with the same pixel counts, and the same 294 pane readings, none differing.
+
+**What this does not say.** The tests are accepted; batch U1b is NOT. Its acceptance is the walk's. That the pointer lit the mark in `part-4-final` is a trace that was read and is consistent with these runs; no run put a pointer there on purpose to show it. The red of part 6 is still red, and is U3's.
+
+**Next:** the acceptance walk, in two halves, from `clean-5`.
