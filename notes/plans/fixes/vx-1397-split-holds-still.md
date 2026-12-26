@@ -1904,9 +1904,64 @@ The button read "down" straight after 13 of 181 presses; each was released once 
 
 ##### The second half (steps 11, 13, 14, 10, 15, 16, then 17, and the two composite pictures; 2026-12-25; walked by a second fresh walker who changes nothing in the app)
 
-**LIVE STATUS** (18:43): PREPARED, NOTHING WALKED. The app was not opened, and nothing was pressed or captured. Next: the orchestrator's start message, then the walk in the order below. "pages" has not been pressed.
+**LIVE STATUS** (19:14): WALKED, 18:42 to 19:09, in one opening of the app; "pages" pressed once, at 19:07:10. All steps walked but one part: step 10's standing offer (its reason is below). Everything put back and compared. This half gives no verdict on the batch; what did not hold is in the rows and under "Found". Nothing in the app was changed. Next, not this walker's: the mending of the batch, and a trace for F3 and F5.
 
-**What is ready**
+| Step | What was done, and what the app did |
+|---|---|
+| 11. The edge and the divider, dragged | **DID NOT HOLD (F3, F5, F6).** Write beside Write, the window's right edge out by 200 pt and back, then the divider far right, far left and even. After each drag of this run the pages moved at the next change of pane, and after some of them once more at the one after, by 16 to 66 pt; once a page stood at its end, nearly empty. The whole run was made twice from the same start: every number the same. *Beside other surfaces:* Takes and the Library never moved, on either side; the Write page at the left of them never moved either; the Write page at the right of them moved 32 and 24 pt (Takes at the left) and 16 pt (the Library at the left). **Typing and undo afterwards HELD:** "oak " and "elm ", each after a click in its own page, landed there, and one ⌘Z took each back; the other note never changed |
+| 11. What each pane draws, and where it stops | Even panes: nothing crosses but Takes' marks at the blocks' ends, 16 pt over the pane's edge (known). A pane at its narrowest, 156 pt: Write, Takes and a note's header are drawn wider than the pane and centred on it, so they run 47 to 51 pt over BOTH its edges, onto the sidebar or the note beside it (F9) |
+| 11. The note already showing, asked for again | **HELD.** Open Beside from its row: *"“2026-12-25” is already open in the other pane — a split never shows one note twice. To see one note side by side, use Lenses or Compare."* That pane became the active one; the split, the divider, both notes and both texts as before |
+| 13. The far jump in Compare | **HELD.** The board's scroller dragged by the pointer at the first try, to T34 of 60; two changes of pane and back: 0 pixels differ, each time and the last against the first, and the rows stand where they stood. The same after the wheel, twice (T13, T33). The scroller's own value falls a little at each change (0.6104 to 0.6070) while nothing moves |
+| 14. The grip in the waiting pane | **HELD.** Pressed on A12's grip in the waiting pane, held, moved: at the press that pane became active; with the pointer moved, a line stood where the block would drop, 463 pt wide between two blocks; nothing else on the page changed, and the block itself is not drawn lifting. Moved home and let go: both texts the same. One letter then landed in that note, at the caret it had kept in A12; ⌫ took it out. The same press with the pane already active: the same line, the same place, the same letter |
+| 10. A receipt | **HELD, with a remark (F8).** A click in the unnamed note at the right, ⌘S, a name, ⏎: the right pane's bar said *Committed “walkname” …*, the left bar did not change by a pixel. Gone within eleven seconds, both bars as before. **The standing offer: NOT WALKED**, because only the door for AI clients raises one |
+| 15. The sign | Eight strips, Terminal and Study, light and dark: `sign.png`. S5 and S7, with the first half's S6: `others.png`. What they show is below (F7) |
+| 16. The tour's ring | **HELD.** Step 8 of 13 at Read's `edit · read` in the right pane. To the left pane: the card and the ring go to the left pane's switch. Straight back: the card is where it was, to the half point, the ring round the switch, and no pixel differs in either pane. Once more, quickly: the same. Ended by its own "End tour". My driver looked for the first card after 1.5 s, before it had come; the tour was not started a second time |
+| Left as found, before 17 | The short, the takes and the unnamed note to the Trash; the voice, the appearance and the window's frame as they were |
+| 17. "pages", one press | **HELD: back to idle.** Study, dark; `VX1397 walk box` at the left, the long note at the right, active, in Read. *At rest:* 0, 1, 0, 0, 1 % of a core. *The twenty seconds after the press:* 0 in eighteen readings, 0.9 % in two. The press's own work falls before the first reading. One page turned, eight seconds: 0, once 1 %. Back, and Write: 0, once 0.9 %. The reader does see work: 3 to 11 % a second when the page is wheeled and panes and modes are changed. The pane in "pages" is drawn wider than itself (F9) |
+| Left as found | The last two notes to the Trash; the app quit by its own menu from Home's Bookcase, 19:09:21; 1524 preference keys then and now, 0 differ, read twice; the clipboard empty; the button up; the pointer at 900, 8. No crash, no system prompt, no question on the screen; no card pressed; no second copy of the library written |
+
+**Found** (numbered on from the first half)
+
+*F3 again, with the pointer. Inside "it holds still".* Write beside Write; both pages settled before each drag; the presses are on the panes' bars alone. "Own" says how much of it the app's own number for the first line moved too.
+
+| After this drag | A press on the left's bar | Then on the right's | Then the left's again |
+|---|---|---|---|
+| the edge, 1270 to 1470 | left 16 pt down (own 0) · right 32 down (own 16) | still | still |
+| the edge, 1470 to 1270 | left 24 down (own 24) · right 24 down (own 8) | still | still |
+| the divider far right (right pane 260 pt) | left 16 down (own 0) · right 54 down (own 54) | the right page on OTHER WORDS: B14 at the top, then B19 | still |
+| the divider far left | right: from its END to B19 (F5) | right 16 down (own 0) | still |
+| the divider even | (the left was active already) nothing on the screen; own number of the right +8 | left 16 down (own 0) · right 24 down (own 0) | still |
+
+- It is a change of pane that moves a page, not time: left alone for five and six seconds, no page moved.
+- It does not follow every drag: of two more, the divider's gave 16 pt at the right at the first real change of pane, the edge's nothing.
+
+*F5. New. After the divider is dragged from far right to far left, the right page stands at the note's END: its last two to five blocks at the top and nothing under them. Inside "it holds still"; the worst of what this half saw.* Three times of three in the same order of acts (both pages scrolled down some, the edge out and back, the divider far right, then far left, three changes of pane after each). It stays so for as long as nothing is pressed (six seconds watched). The next change of pane brings back words near the old place, not the old place. In three other, shorter orders of the same divider drags it did not come. Nothing in the texts changed. Not traced. Pictures: `s11-far.png`, `s11-end.png`.
+
+*F6. New. Taking hold of the divider, or of the window's right edge, can change the active pane.* The strip that takes the pointer covers the line and some points on both sides. A press half a point inside the WAITING pane made that pane active, each time (eight of eight, seen in the Open list and the bars); on the line itself, or on the active pane's side, nothing changed. A press on the window's right edge, one point inside it, made a waiting right pane active, six of six. So resizing moves the keyboard to the other note, by which side of the line the pointer happened to touch; and it is why the drags above are not all drags with the same pane active. Whether the released app does it is not known.
+
+*F7. New, for her look. The sign, in words.*
+
+- *A named note active beside the unnamed one waiting:* the active pane is found at once, in all four looks: its name in full ink (12.6 to 15.4 to 1 against the ground).
+- *The unnamed note active beside a named one waiting:* the active pane is NOT found by the names. An active note's day and a waiting note's name are the same ink, to the digit (3.1, 5.5, 3.7 and 5.3 to 1 in Terminal light, Terminal dark, Study light, Study dark). What still tells: the bottom bar's words, the sidebar's Open list, and the back arrow when it has somewhere to go.
+- *Does the unnamed note's day still read while waiting?* Yes, but it is faint: 2.0, 2.8, 2.2 and 3.0 to 1 in the same order.
+- *S5, the Library waiting beside a note:* the Library's header does not mute. "Home" stands in full ink and the "All" and "List" buttons in full colour, beside the active note's muted day: the waiting side looks like the active one.
+- *S7, Compare at its narrowest:* the note beside it keeps its page, header and bar whole. In Compare's strip the note's name is one letter, "V"; the three switches are tall pills with two or three letters to a line; two rows of cards cut to a few letters ("VX1…", "m…"); then T1 set two or three letters to a line. Nothing there can be read or used.
+
+*F8. A receipt goes with the active pane.* The commit was made in the right note; the left pane made active while the sentence stood, and the sentence left the right bar and stood in the LEFT one, under a note that was not committed. By the step's words (only the active pane's bar says it) this is right; it reads as if the left note had been saved. Hers or the architect's to judge.
+
+*F9. Surfaces wider than their pane: VX-328's class, not U1b's. What stands where at 156 pt.*
+
+- *Write:* the page is 257 pt wide in a pane of 156. At the left it covers 50 pt of the sidebar, the shortcuts and the ✕ of the Open list among them, and the ends of its lines are cut; at the right it covers 50 pt of the page beside it and runs past the window's edge.
+- *Takes:* the same by 47 pt, and the "wash" switch is an empty pill, about 100 pt tall.
+- *The Library* stays inside its pane but has room for nothing: no word "Library" in its header, the switches cut, and each row only a time, with no name.
+- *"pages" in an even pane* (step 17): the pane begins 27 pt left of the divider, over the note beside it, and its last line, "pages 1–2 of ~4", ends 15 pt past the window's edge.
+- *Compare at its narrowest* did not push the bar of the pane beside it below the window at this size.
+
+*Outside U1b's work, seen and left alone.* (a) The tour's card lets a press through: a press on the card's title opened the book under it. (b) "in Home" beside the new-note button still slides without stop. (c) Over the five drags a page comes to stand some blocks earlier than it was (A13 to A9, B21 to B18).
+
+*What this half did to the method.* The first wheel run of step 13 went the wrong way, to the board's top, and was made again. The walker's own guard stopped once, naming two running apps: it had counted its own second search; one app ran, throughout. The button read "down" straight after 8 of some 260 presses and drags; each was released once at its own point and read up after. The tour put its own book, "The Prince", back into this library, where it stays.
+
+**What was ready before the start**
 
 - *The launch* asks for five things and opens nothing if one is missing: the start message, the claim under `vx-1397`, the library's folder in its place with the number 265908281, no Variorum running, and the app's hash `d1e984888efc7eb1`. Then it exports the preferences, opens the app with the ruled line and its one argument, and keeps the app's process id for step 17's rule. Each refusal was tried on stand-ins.
 - *The drags of step 11:* the window's right edge and the divider, by the pointer, each led there in small steps and ending `… w:400 du:<end>`, the button read after. After each drag: both pages before and after each pane is next made active, and once more at the following change.
