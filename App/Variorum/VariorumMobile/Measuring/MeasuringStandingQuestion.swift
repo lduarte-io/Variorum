@@ -14,7 +14,7 @@
 //
 //  Pure: a pass and the question that stands, in; what the one had to do with the
 //  other, and the question as it stands after it, out.
-//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, D-116 and D-117.)
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, D-116, D-117 and D-121.)
 //
 
 #if MEASURING_BUILD
@@ -123,8 +123,9 @@ nonisolated struct MeasuringStandingQuestion: Equatable, Sendable {
         var next = self
         next.isFresh = false
         let old = pass.old
-        if old.location >= stretch.upperBound || (old.length == 0 && old.location == stretch.location) {
-            // Behind it, or put in exactly at its start, where grey letters stand behind the caret: it stays.
+        if old.location >= stretch.upperBound {
+            // Behind it, or exactly at an empty one, where grey letters stand behind the caret: it stays. What is put in
+            // exactly at the start of one that holds letters moves them.
         } else if old.upperBound <= stretch.location {
             next.stretch.location += pass.newLength - old.length
         } else {
