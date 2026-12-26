@@ -6617,6 +6617,15 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 6. A difference between two controls is a finding and no halt.
 7. The scan reads the test runner's logs and the driver's lines too.
 
+### D-87 — the seventh writer's code READ WHOLE and accepted as written; its scripts are read before READY (the orchestrator, 2026-12-26 01:35, at `0c9d600f4`)
+
+**Read:** `git diff 070ba2fb6 0c9d600f4 -- App/` whole (three files), held against D-86's piece 1, R-B122, R-B123, D-15 and D-79's four endings; both builds' own lines (`w7-1`, 01:33:19 to 01:33:43, the app and its hosted tests; `w7-2-typed`, 01:33:46 to 01:33:55, the typed tests; each "** TEST BUILD SUCCEEDED **", from `382011d90`). By name: under `Shared/` the two allowed files alone, nothing protected. The app's code has one change, in the simulator's own file: the word to a test runner for a launch over the sitting's notes. **No fault found.** Built; nothing has run. NOT read yet: `b3.zsh`, `b3-count.py`, `b3-typed.zsh`.
+
+- **R-B124 — a launch with no test runner stands before the first control** (this adds to R-B123's order, after the install): the script's `look`, with `-MeasuringLibraryStands` alone, and on only at its own "root: shell". Session B1c had one, so the first control meets the device as B1c's first run did; and the new product is seen to open the library that stands before a test runner, which may be recording the screen, meets it. It types nothing, so the first control stays the first typing.
+- **R-B125 — the writer's decisions stand:** the picture and the one line inside the controls' six seconds · the word given only where nothing else is asked and the table names notes that stand · a page that reads otherwise than typed is told and is no red · a difference between two controls is a finding and no halt (D-40 says what follows) · the three timed suites stay out · the ten suites "beside" are run, and a red there is traced by D-34 like any other, though it may be older than this session · a second run of a case goes into a fresh copy of row 1a.
+- **How the case is read:** reached only if the driver shows letters nobody typed three seconds after the last key AND as Back was pressed, no two taps lie 2.00 seconds or more apart, and the record's first visit has no making before its leaving, with marked text standing there. The ending is then named by the orchestrator from the driver's lines and the record's rows, never by the script.
+- **The next step is a closer** for the hosted turn and the first typed turn. The scripts are read whole by the orchestrator, and ruled on, before its READY is passed on.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6796,3 +6805,4 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 - 2026-12-26 01:23 — the sixth writer's test of the words card's way out is read whole and accepted as written; the last writer is cut in two, with the hosted turn and the first typed turn between them (D-86). The seventh writer starts.
 - 2026-12-26 01:30 — session B3, the seventh writer: the case (VM-310), two typed tests, and the app's word for them, are WRITTEN: not built, not run. Next: the scripts of the hosted turn and of the first typed turn, then the two compiles.
 - 2026-12-26 01:34 — session B3, the seventh writer: the case (VM-310) and the app's word for it are BUILT at the first try in both schemes, from `382011d90`; `b3.zsh` and `b3-typed.zsh` are written and tried without a device. Nothing has run. Next: the reading of this diff, then the closer's builds and the hosted turn.
+- 2026-12-26 01:35 — the seventh writer's code (the case VM-310, two typed tests) is read whole and accepted as written; a launch with no test runner goes before the first control (D-87). Its scripts are still to be read. Next: a closer for the hosted turn and the first typed turn.
