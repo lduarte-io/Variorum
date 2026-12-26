@@ -1,6 +1,6 @@
 # VM-297 — the orchestrator's handoff (kept current by whoever holds the seat)
 
-First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35; kept by the fourth from 2026-12-25 12:51 and brought level by it for a fifth at 2026-12-25 14:13; kept by the fifth from 2026-12-25 14:34 and brought level by it for a sixth at 2026-12-25 16:00; kept by the sixth from 2026-12-25 16:40 and brought level by it for a seventh at 2026-12-25 19:30. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
+First written 2026-12-24 15:49 by the first orchestrator; rewritten by the second for a third; kept by the third from 2026-12-25 09:06 and rewritten by it for a fourth, level at 2026-12-25 12:35; kept by the fourth from 2026-12-25 12:51 and brought level by it for a fifth at 2026-12-25 14:13; kept by the fifth from 2026-12-25 14:34 and brought level by it for a sixth at 2026-12-25 16:00; kept by the sixth from 2026-12-25 16:40 and brought level by it for a seventh at 2026-12-25 19:30; kept by the seventh from 2026-12-25 19:45. The effort is OPEN. This file changes nothing of the effort's scope, cast or limits.
 
 ## The role, as it stands
 
@@ -10,7 +10,7 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 
 ## Read, in this order
 
-Line numbers are of the record as it stands at this file's commit of 2026-12-25 19:30 (sessions B1e and B1f closed). Whoever writes next writes below D-54 (4645) and at the file's end, so everything above that keeps its number; the Ledger and LIVE STATUS are found by their headings.
+Line numbers are of the record as it stands at this file's commit of 2026-12-25 19:30 (sessions B1e and B1f closed). The seventh orchestrator writes from D-55 on, below D-54 (4645–4664), and at the file's end, so everything above that keeps its number; **D-55 has the stage coordinator's terms as they now stand (one line to it before every build) and the cut of session B2;** the Ledger and LIVE STATUS are found by their headings.
 
 1. **The record `notes/plans/vm-297-phone-editor-measuring-build.md`, FOR A LATER READER first** (7–13).
 2. **Before session B2's brief is written: the limits, the rules and what is built already** (what earlier pieces needed is no longer listed; item 3 has what session B2 itself is about):
@@ -27,9 +27,9 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 5. **The diff,** `git diff 6408d89d6 HEAD -- App/`, by its names first. Read whole: `git diff 6408d89d6 HEAD -- App/Variorum/Shared/` (two files, no line removed); the flagged lines of the editor and takes files (`App/Variorum/VariorumMobile/Features/`); `Measuring/MeasuringWriter.swift` and `Measuring/MeasuringRows.swift` (what R-B39 mends). The rest by their head comments. For session B2, `VariorumMobileApp.swift`'s hunks, `MeasuringStart.swift`, `MeasuringRehearsal.swift` and `MeasuringRecord.swift` whole.
 6. **Of the mandatory preflight,** what this effort has leaned on, so that a kickoff which shortens the reading can name it: the master plan's "In flight" section (this effort's row and its neighbours') and its latest closeout; on the board, the lines of VM-297, VM-271, VM-250, VM-252, VM-223 and VM-298; `notes/SessionResiliencyProtocol.md`; `notes/plans/workflow-transition-2026-10-06.md`; `notes/TEXTKIT2_NOTES.md` (in full before briefing or ruling on a session in the phone's editor); `notes/OperationContracts.md` (in full before B1e, which watches operations, and B2, which calls them); `notes/CastleRules.md` (in full before B1e, which records any lock, and before any launch of the app); `notes/SurfaceContracts.md`, "The app", "The note" and, in "Doors to the outside", library protection; `notes/QUESTIONS.md` by search (no entry names this effort). `notes/SyncSpec.md` bears on this effort only through the review ladder, whose reviewer reads it. The kickoff says what must be read; this list is only what was used.
 
-## Where every session stands (2026-12-25 19:30)
+## Where every session stands (2026-12-25 19:51)
 
-- The sixth orchestrator holds the seat (the record's D-46 to D-54). Sessions B1a, B1b, B1c, B1d, **B1e and B1f are CLOSED** and none of their builders is started again. **Session B2 has no brief yet.** No reviewer has been started.
+- The seventh orchestrator holds the seat (the record's D-55 on). Sessions B1a to **B1f are CLOSED** and none of their builders is started again. **Session B2 is cut in two (D-55): B2a's brief is final and its builder is started next; B2b (the Measuring screen, the first launch) has no brief yet** and gets it when B2a is closed. No reviewer has been started.
 - No stage claim is held (the last was released at 19:25:39); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
@@ -124,6 +124,7 @@ From the sixth seat:
 
 Each by the session's own estimate unless it says otherwise (no meter is available to an orchestrator).
 
+- The seventh orchestrator at session B2a's brief, 2026-12-25 19:51: about 420,000 in all, by its own estimate; its context was summarised twice before that (after its read-in, which stood at about 215,000; and at about 19:47, after the specs owed whole).
 - The sixth orchestrator at session B1f's close, 2026-12-25 19:30: about 300,000 since its second summary (no third). Two builder sessions run.
 - Session B1f's builder, by the harness's own figure: 218,631 after its writing turn, 236,185 at READY, 253,924 after the turn, 328,718 at its closing report.
 - The sixth orchestrator at session B1e's close, 2026-12-25 18:37: its context was summarised a second time at about 17:49; about 190,000 since then. One builder session run.
