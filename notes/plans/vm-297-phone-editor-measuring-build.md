@@ -4511,7 +4511,26 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 | 2. The keys on the long note, at the top, at the end and in an open tail | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
 | 3. The recorder's calls that no key of the legs makes, each by itself | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
 | 4. The library on the long note | written 2026-12-25 18:50 in `MeasuringCostTests`; NOT COMPILED |
-| 5. The turn's script, `b1f.zsh`, in two parts | not started |
+| 5. The turn's script, `b1f.zsh`, in two parts | written 2026-12-25 18:51, not run; in the evidence folder, not committed |
+
+**The legs.** One fresh editor for each play, over a copy of the timed suite's own library, made on the disk with a pool as the app has one; the note in the measuring build's table in every leg, so that Record alone decides. A play: the note opened; 24 keys inside its second block; 24 inside its last block but one, the page at the end; a Return by itself, which opens the tail; 24 keys in the tail. After each 24, the identity audit alone, 24 times. Nothing is saved, so each play finds the note as the first did. One play goes first and is told and not counted; then the three legs in every order of the three, eighteen plays, six of each leg, 144 keys for each leg and place. Every key is printed, and every play's median and 95th percentile. A leg's median over another's is printed beside how far two plays of one leg lie apart, and where it is less the line says THIS SAYS NOTHING.
+
+**The library.** Three kinds in the same eighteen orders and one uncounted before them, eight saves in each: no recorder and no trace; the trace alone; Record on, and the trace with it. For Record on, the writer's stamps, the reading at each opening and the reading after each save: its rows, its time, the main thread's part. At the end, the reading by itself on a reader.
+
+**What was found of the listener with Record off** (read from the code): **it never happens in the app.** The listener is put on in one place, the making of a recorder, and with Record off no recorder is made; Record put off in the middle of a visit changes nothing before the next opening. So the brief's second leg is made by the test, by the listening code's own door, at the moment the recorder would have done it, with attribute calls heard and with nobody taking what is heard. Record off, on the phone, is the first leg.
+
+**The differences from the brief, and why.**
+1. The key asks the gate through the text view's own delegate. `MobilePerfWalkTests` asks the editor itself, and the record's hooks on the question stand in the delegate: they would be missing from the number. The same in every leg.
+2. The library is a copy on the disk. The timed suite's own is in memory, one connection for reading and writing, and there a save's or a reading's time would be another thing.
+3. One uncounted play before the legs and one before the saves, printed.
+4. The third kind of saves, the trace alone: it parts the trace's cost from the recorder's. The app never has it.
+5. A test of its own for what a typed key has in the app and no key of the legs has: the two notices of a selection, and a display link for each key with its tick. In the legs 24 keys go by in one turn of the run loop and share one link. Each is timed by itself, and the call `MeasuringRecorder.of(host)?` with no recorder in five rounds of 100,000 beside the empty loop.
+6. A test of the arithmetic, so the new suite has four tests.
+7. The recording is held against the editor's own work, which is taken as the first leg's median less the audit's, since the audit is in a Debug build alone. Where recording adds more, the test fails with STOP AND REPORT, after every number is printed. No other speed is asserted.
+
+**What the numbers will not say.** Nothing of a phone, and nothing of the released app: an unoptimised Debug build in a test's host on a simulator. Nothing of the keyboard or of UIKit's own work for a key: the key is a write to the text storage. Record off is this build with its hooks compiled in and not today's released app. The record's file is written about a second later on a queue of its own, mostly after the short legs are over. No key on the library and no live update of it. No budget is read against them.
+
+**The turn's script,** `b1f.zsh`. Part one: `up` (the product's hashes, the boot, five minutes, the crash window), then `first-part`, the two controls, each alone in its process; it ends at TIMED PART NEXT with the device up. Part two, on the word for it: `timed-part`, the load read before, between and after (ten or over is a halt), `MobilePerfWalkTests` with five tests expected, then `MeasuringCostTests` with four. `down` is a command of its own. The build has a script too, `b1f-build.zsh`, with its window in it.
 
 
 ## 5. Ledger
@@ -4610,3 +4629,4 @@ Opened 2026-12-25 18:44, from `bccfd6fe8`. Test code only; no line of the app's 
 - 2026-12-25 18:38 — the sixth orchestrator goes on with session B1f, by the word of the session that coordinates the efforts; its rules read again whole (the handoff's role and what is owed, section 8, D-3, D-46). The brief added to; its builder is started next and writes first. Its build and its turn are asked of the stage coordinator anew.
 - 2026-12-25 18:44 — session B1f's builder at work: its reading done; piece 1 written (the two controls, two suites of one test each, twelve plays). Nothing compiled.
 - 2026-12-25 18:50 — session B1f's builder: pieces 2, 3 and 4 written, one new test file, `MeasuringCostTests.swift`, four tests. Nothing compiled.
+- 2026-12-25 18:51 — session B1f's builder: piece 5, the turn's script in two parts, written and read by the shell's own check of its grammar, not run; the record section written. Nothing compiled, nothing booted. NEXT, on the orchestrator's word: the one build.
