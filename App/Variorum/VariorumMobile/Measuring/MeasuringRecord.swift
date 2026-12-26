@@ -37,6 +37,8 @@ nonisolated struct MeasuringSeededNote: Codable, Equatable, Sendable {
     var probe: String?
     var cue: MeasuringCue?
     var change: MeasuringSmallChange?
+    /// The one more copy of its row that stands ready for a pass that does not count.
+    var isSpare = false
 }
 
 /// Whether a visit's note has its probe armed: Record is on, the probe's own switch is on, and the note was made for it.
@@ -207,8 +209,8 @@ final class MeasuringRecord {
     private var toldTheMark: MeasuringMarkWord?
 
     /// Tells the mark what it is to read, where that is another word than it was last told: asked as Record changes, as a
-    /// visit begins that listens, as one ends that did not, after a cue has come or gone, and once at the launch, which may
-    /// find Record on. A cue's word stands over "Recording" alone.
+    /// visit begins and as one ends, after a cue has come or gone, as a pass turns out not to count, and once at the launch,
+    /// which may find Record on. A cue's word and the spare's stand over "Recording" alone.
     func tellTheMark() {
         let word = wordOfTheMark
         guard word != toldTheMark else { return }
@@ -219,8 +221,13 @@ final class MeasuringRecord {
     private var wordOfTheMark: MeasuringMarkWord {
         if !isOn { return .build }
         if lastThatDidNot > lastThatListened { return .notListening }
-        return cue?.word ?? .recording
+        if let cue { return cue.word }
+        return spareIsDueFor != nil && !open.contains(where: { $0.recorder != nil }) ? .spare : .recording
     }
+
+    /// The note whose last pass does not count and that has a spare, by its id in the library: from its verdict until a note
+    /// other than it is opened. The mark says so while no note is open. Kept in memory alone.
+    private var spareIsDueFor: String?
 
     /// A visit's cue. The mark is told on the main thread's NEXT turn, so that the hook this comes from only asks and the
     /// editor's own work of the same moment is done first. `told`: what the mark then reads, which is another word where
@@ -325,6 +332,11 @@ final class MeasuringRecord {
     /// The recorder of this opening of the note, or nil: Record is off, or the build did not seed the note.
     func begin(for model: MobileEditorViewModel, in textView: MobileEditorTextView) -> MeasuringRecorder? {
         model.measuring?.end(why: "the note was given another page")
+        // Any note takes the word away, whether or not this build made it and whether or not Record is on.
+        if let due = spareIsDueFor, due != model.postID {
+            spareIsDueFor = nil
+            tellTheMark()
+        }
         guard let note = seeds[model.postID] else { return nil }
         guard isOn else {
             unrecorded.removeAll { $0.model == nil || $0.model === model }
@@ -337,21 +349,19 @@ final class MeasuringRecord {
         }
         visits += 1
         let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
-        if recorder.isListening {
-            lastThatListened = visits
-            tellTheMark()
-        }
+        if recorder.isListening { lastThatListened = visits }
         open.removeAll { $0.recorder == nil }
         open.append(Open(recorder: recorder, model: model))
+        tellTheMark()
         // The app installs its library as the ambient one before any screen of it exists, and a suite binds its own.
         @Dependency(\.database) var database
         writer.visitOpened(on: database) { [weak recorder] standing in recorder?.writerTold(standing) }
         recorder.readTheRows(of: database)
         if let standing = hold.standing { recorder.opensInside(standing) }
         if recorder.arming == .armed(.heldWriter) {
-            let held = MeasuringHeldVisit(visits, of: note, opened: recorder.opened, on: writer) { [weak self] in
-                self?.judge($0)
-            }
+            let held = MeasuringHeldVisit(
+                visits, of: note, post: model.postID, opened: recorder.opened, on: writer
+            ) { [weak self] in self?.judge($0) }
             heldVisits.append(held)
             recorder.heldVisit = held
         }
@@ -364,16 +374,19 @@ final class MeasuringRecord {
         let wasOpen = !open.isEmpty
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
         if wasOpen, open.isEmpty { writer.lastVisitEnded() }
-        if !recorder.isListening {
-            lastThatDidNot = max(lastThatDidNot, recorder.number)
-            tellTheMark()
-        }
+        if !recorder.isListening { lastThatDidNot = max(lastThatDidNot, recorder.number) }
+        tellTheMark()
     }
 
     /// Ends every open visit, takes its recorder off its editor, and waits until all that the visits have asked of the
     /// library is written. A page shown meanwhile begins a visit, which is ended in its turn: on return none is open, and
     /// nothing is still to come that would write into the file.
     func endEveryVisit(why: String) async {
+        // The notes go, and their spares with them: nothing says to do one, now or as a verdict comes in here.
+        isEndingEveryVisit = true
+        defer { isEndingEveryVisit = false }
+        spareIsDueFor = nil
+        tellTheMark()
         while !open.isEmpty || !readers.isEmpty {
             hold.letGo(because: .theNotesAreReset)
             for one in open {
@@ -399,6 +412,8 @@ final class MeasuringRecord {
         // What a visit asked for and has not landed by now is not waited for, and its landing writes nothing later.
         for one in heldVisits { close(one) }
     }
+
+    private var isEndingEveryVisit = false
 
     /// The record so far is kept beside the next one, which begins with a header of its own. Answers the name it is kept
     /// under; nil where there was no record. An export that stands is of the record so far, so it goes, and goes first:
@@ -503,6 +518,9 @@ final class MeasuringRecord {
         let verdict = one.verdict(against: hold.of(visit: one.number))
         file.append(MeasuringRecordEntry(at: clock() - one.opened, event: .verdict(verdict)))
         writeIfAway()
+        guard !verdict.spoiled.isEmpty, !one.isSpare, !isEndingEveryVisit else { return }
+        spareIsDueFor = one.post
+        tellTheMark()
     }
 
     // MARK: The app put away

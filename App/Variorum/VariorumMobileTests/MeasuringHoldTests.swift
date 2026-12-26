@@ -109,7 +109,8 @@ private let untilToldSo = 60_000
 @MainActor
 func withANote(
     cue: MeasuringCue = .idleClockThenRelease, probe: MeasuringProbe? = .heldWriter, switchIsOn: Bool = true,
-    heldFor milliseconds: Int = untilToldSo, _ body: @MainActor (NoteForAHold) async throws -> Void
+    isSpare: Bool = false, heldFor milliseconds: Int = untilToldSo,
+    _ body: @MainActor (NoteForAHold) async throws -> Void
 ) async throws {
     let waits = MeasuringWaits(), notices = NotificationCenter(), told = MeasuringToldWords()
     let own = try MeasuringTestRecord(
@@ -119,7 +120,8 @@ func withANote(
     own.record.turn(.heldWriter, on: switchIsOn)
     try await withAMeasuringWorld(on: own) { world in
         let postID = try await makePost(world.session, blocks: ["Alpha one", "Beta two", "Gamma three ochre"])
-        let seeded = MeasuringSeededNote(row: "a test", marker: "ochre", probe: probe?.rawValue, cue: cue)
+        let seeded = MeasuringSeededNote(
+            row: "a test", marker: "ochre", probe: probe?.rawValue, cue: cue, isSpare: isSpare)
         own.record.seeds.add(seeded, postID: postID)
         let opening = try await Opening(world.session, postID: postID)
         let recorder = try #require(opening.model.measuring)

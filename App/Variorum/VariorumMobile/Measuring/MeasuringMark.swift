@@ -9,8 +9,9 @@
 //
 //  WHAT IT READS is one word at a time (`MeasuringMarkWord`), said by
 //  `MeasuringSentences`: that this is the measuring build while Record is off,
-//  that it records while Record is on, that it could not listen, or a visit's cue,
-//  "Now" or "Again". The record tells it at each change
+//  that it records while Record is on, that it could not listen, a visit's cue, "Now"
+//  or "Again", or, once no note is open, that the pass just left does not count and its
+//  row's spare is to be done, "Do the spare". The record tells it at each change
 //  (`MeasuringRecord.tellTheMark`); it asks nobody and keeps no clock.
 //
 //  A CUE HAS A PLATE OF ITS OWN, made and laid out with the window and hidden. The
@@ -64,6 +65,8 @@ nonisolated enum MeasuringMarkWord: Equatable, Sendable {
     case now
     /// The held writer was let go.
     case again
+    /// The pass just left does not count. It stands while no note is open, when nothing is timed, so it is on the first plate.
+    case spare
 
     /// Those that stand for a moment of a visit, over "Recording".
     static let cues: [MeasuringMarkWord] = [.now, .again]

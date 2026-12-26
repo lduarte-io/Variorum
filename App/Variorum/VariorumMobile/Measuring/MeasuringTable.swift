@@ -130,7 +130,9 @@ nonisolated struct MeasuringTableFile: Sendable {
 
 nonisolated extension MeasuringSeededNote {
     init(_ note: MeasuringTable.Note) {
-        self.init(row: note.title, marker: note.marker, probe: note.probe?.rawValue, cue: note.cue, change: note.change)
+        self.init(
+            row: note.title, marker: note.marker, probe: note.probe?.rawValue, cue: note.cue, change: note.change,
+            isSpare: note.isSpare)
     }
 }
 

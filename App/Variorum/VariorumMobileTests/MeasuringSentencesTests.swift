@@ -108,6 +108,7 @@ struct MeasuringSentencesTests {
         #expect(MeasuringSentences.mark(.notListening) == "Not listening")
         #expect(MeasuringSentences.mark(.now) == "Now")
         #expect(MeasuringSentences.mark(.again) == "Again")
+        #expect(MeasuringSentences.mark(.spare) == "Do the spare")
     }
 
     @Test func howAResetEnded() {

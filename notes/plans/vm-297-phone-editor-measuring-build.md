@@ -6438,7 +6438,34 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
 
 Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:46.
 
-**Piece 7, part A: the verdict, "Again" and 1h's hold.** WRITTEN 2026-12-26 00:55. *Next:* part B, "Do the spare", then this record's details.
+**Piece 7, part A: the verdict, "Again" at the release, and 1h's hold** (written down 2026-12-26 00:57).
+- *The rule* is `MeasuringVerdict`, in a new file, `MeasuringVerdict.swift`: a value with the stamps, and the answer, what spoils the pass and the line all follow from it. *One held visit* is `MeasuringHeldVisit`, made as a visit begins whose note has the third probe armed. The record keeps it until its verdict is written; the making that was asked for keeps it too, so a making is heard to land though its visit is over. `MeasuringRecord.judge` is asked as the hold is over, as what was to wait lands and as the visit ends; whichever comes last writes.
+- *The line* is named "verdict" and not "hold": it is looked for by itself. Its place is above the visit's closing lines where it is known by then, and else wherever it falls due.
+- *1c:* the visit's first making, whatever asks for it (the idle clock, a Return, the leaving), from its own times. *1h:* the visit's first edit across blocks, stamped at `crossBlockEditTaken` for the two routes that the structural door makes; the writer's transactions are followed from before the first hold is asked for until the door's latch falls (`flightEdgeEnded`), and what stands for the edit is the first of them that wrote and began after `lettingGo`.
+- *What of 1h's edit can be read:* when it was asked for, and when the first writing after the release began. *What cannot:* that this writing is the edit's. The line says so. It is the edit's where nothing else of the app's writes in those milliseconds; a save that was still due would come before it and has its own two lines.
+- *"Again"* is asked for in `holdIsOver`, where a writer was let go at all, on the open recorder of the hold's visit; `MeasuringCue.waits` keeps it to 1c · 4 and its spare.
+- *1h's hold follows the selection:* a change of it before "Now", and before the edit has been asked for, lets the writer go (`LetGo.theSelectionChanged`) and gives the visit its one asking back. The verdict is held against the visit's last hold.
+- *A Reset* goes without what has not landed: `endEveryVisit` writes the verdict of what is left as its last act ("cannot tell"), and a landing after it writes none.
+
+**Piece 7, part B, "Do the spare"** (written down 2026-12-26 00:57). `MeasuringMarkWord.spare`, on the first plate. The record keeps the id of the one note whose pass does not count (`spareIsDueFor`), and `wordOfTheMark` shows the word last of all, over "Recording" alone and only while no recorded note is open. `begin` takes it away as any other note is opened, one this build did not make too, with Record on or off; a Reset takes it away and lets no new one come. That a note is a spare comes from the table (`MeasuringSeededNote.isSpare`).
+
+**Decided here, where the brief leaves it open:**
+1. A visit whose hold was never asked for and whose making was gets its verdict at once ("no", and "no hold had been"), though its hold's clock could still ask for one after it.
+2. "This pass does not count" is the record's word for a spoiled pass: it names the pass and nobody.
+3. Both reasons stand in one line where both are there.
+4. A pass that is "no" only because its beginning is stamped before the release, or that says "cannot tell", is not spoiled: neither is one of R-B96's cases, and no spare is asked for.
+5. If a note other than the spoiled one was opened before its verdict was known, the word still comes once that other one is left: it has not been shown yet.
+6. A writer let go early in 1c · 4 (the app left the screen, Record went off) is a release like any other and asks for "Again" too; with Record off the cue's line says that it was not shown.
+
+**Tests:** `MeasuringVerdictTests.swift`, new: ten hosted of the verdict and "Again", three of 1h's edit and its hold, five of the spare, four of the rule. The helpers of `MeasuringHoldTests` (`withANote`, `NoteForAHold`) are the module's now, not the file's.
+- *Each answer:* yes in `aMakingThatWaited` and `anEditThatWaited`; asked for before the writer was entered, after the release, and with no hold (`aNoteLeftBeforeItsHold`, `anEditBeforeItsHold`); "cannot tell" with the trace taken off (`whereNoTraceStandsItCannotBeTold`); nothing asked for, with and without a hold standing. The words, letter for letter, in the rule's tests.
+- *Changed with this piece:* `MeasuringCueTests`, the cue's own line (R-B110, 3); one more step in the plates' test, one more word in the sentences' test, one line in the relaunch's.
+
+**What no test shows:** "cannot tell" for want of any write after 1h's release, and for transactions that cannot be told apart, are held by the rule alone; that the first write after the release IS the edit's; the word on a mark that stands, and how it looks; that a selection drawn with two handles tells the change that lets the hold go; the real times.
+
+**No test of today's is expected to turn red.** What was looked at for it: the hold's tests count the lines named "hold", and the verdict is not one of them.
+
+**Counted from the files:** the `Measuring…Tests` files held 185 tests in 31 suites and hold 207 in 35. Without the control, cost and listening files, 176 in 27 becomes 198 in 31.
 
 ## 5. Ledger
 
@@ -6609,3 +6636,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:44 — session B3: the code of the first three writers is BUILT with the app's tests at the fourth try, from `9ee3a7fa6`: three mends, all in the tests, none in the app's code. Not run. Next: the fourth writer, the verdict (piece 7).
 - 2026-12-26 00:45 — the compile's three mends are read and accepted (D-82); each writer from here compiles its own piece last (R-B112). Next: the fourth writer, the verdict (piece 7).
 - 2026-12-26 00:55 — session B3, the fourth writer: piece 7, part A (the verdict, its line, "Again" at the release, 1h's hold that follows its selection) is WRITTEN with its tests: not built, not run. Next: part B, "Do the spare".
+- 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.

@@ -472,6 +472,7 @@ struct MeasuringMarkPlateTests {
         #expect(showing() == [nil])
         let steps: [(MeasuringMarkWord, MeasuringMarkWord?)] = [
             (.now, .now), (.again, .again), (.recording, nil), (.now, .now), (.notListening, nil), (.build, nil),
+            (.again, .again), (.spare, nil),
         ]
         for (word, plate) in steps {
             controller.read(word)

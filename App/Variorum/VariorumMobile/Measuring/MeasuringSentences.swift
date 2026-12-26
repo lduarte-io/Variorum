@@ -108,6 +108,7 @@ nonisolated enum MeasuringSentences {
         case .notListening: "Not listening"
         case .now: "Now"
         case .again: "Again"
+        case .spare: "Do the spare"
         }
     }
 

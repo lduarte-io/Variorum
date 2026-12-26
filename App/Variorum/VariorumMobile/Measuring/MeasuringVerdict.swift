@@ -197,6 +197,9 @@ final class MeasuringHeldVisit {
     }
 
     let number: Int
+    /// The note's id in the library.
+    let post: String
+    let isSpare: Bool
     /// Its verdict is timed from there.
     let opened: UInt64
     private let waiting: MeasuringVerdict.Waiting
@@ -213,10 +216,12 @@ final class MeasuringHeldVisit {
     private(set) var asked: UInt64?
 
     init(
-        _ number: Int, of note: MeasuringSeededNote, opened: UInt64, on writer: MeasuringWriter,
+        _ number: Int, of note: MeasuringSeededNote, post: String, opened: UInt64, on writer: MeasuringWriter,
         tell: @escaping @MainActor (MeasuringHeldVisit) -> Void
     ) {
         self.number = number
+        self.post = post
+        isSpare = note.isSpare
         self.opened = opened
         self.writer = writer
         self.tell = tell

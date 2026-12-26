@@ -56,6 +56,7 @@ struct MeasuringTableTests {
             #expect(launched.seeds["another"] == MeasuringSeededNote(
                 row: "1e · 2", marker: "walnut", probe: "probe 1", cue: nil, change: .longerAbove))
             #expect(launched.seeds.notes.count == 2)
+            #expect(launched.seeds[postID]?.isSpare == true && launched.seeds["another"]?.isSpare == false)
 
             #expect(try await isRecorded(postID, by: launched, in: world))
             let lines = try launched.file.contents().split(separator: "\n").map(String.init)

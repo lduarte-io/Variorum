@@ -355,6 +355,108 @@ struct MeasuringHeldEditTests {
     }
 }
 
+// MARK: - The spare
+
+@MainActor
+@Suite("VM-297 — a pass that does not count, and its spare", .serialized)
+struct MeasuringSpareTests {
+    /// Said once the note is left, gone while the same note is open again, back as it is left again, and gone for good with
+    /// any other note, one that this build did not make too.
+    @Test func itStandsWhileNoNoteIsOpenUntilAnotherOneIs() async throws {
+        try await withANote { note in
+            let session = note.world.session
+            let another = try await makePost(session, blocks: ["Delta one"])
+            try await note.typeATail()
+            await note.opening.leave()
+            #expect(note.verdicts.last?.hasSuffix(notHeld) == true)
+            #expect(note.told.words == [.recording, .spare])
+
+            let again = try await Opening(session, postID: note.opening.model.postID)
+            #expect(note.told.words == [.recording, .spare, .recording])
+            await again.leave()
+            #expect(note.told.words == [.recording, .spare, .recording, .spare], "a look at it changes nothing")
+
+            let other = try await Opening(session, postID: another)
+            #expect(other.model.measuring == nil)
+            #expect(note.told.words == [.recording, .spare, .recording, .spare, .recording])
+            await other.leave()
+            #expect(note.told.words.count == 5)
+        }
+    }
+
+    /// Not before the verdict is known, though the visit is over and no note is open.
+    @Test func itComesWithTheVerdictOfAVisitThatIsOver() async throws {
+        try await withANote { note in
+            try await note.typeATail()
+            await note.holdTheWriter()
+            try await note.typeKeys(["s"])
+            await note.askForTheMaking()
+            await note.until { note.told.words.last == .now }
+            note.recorder.end(why: "a test's")
+            try await aWhile()
+            #expect(note.told.words == [.recording, .now, .recording])
+            await note.letGo()
+            _ = try await note.verdict()
+            #expect(note.told.words == [.recording, .now, .recording, .spare])
+            await note.opening.leave()
+        }
+    }
+
+    /// Of a spare there is no other.
+    @Test func aSpareNeverSaysIt() async throws {
+        try await withANote(isSpare: true) { note in
+            try await note.typeATail()
+            await note.opening.leave()
+            #expect(note.verdicts.last?.hasSuffix(notHeld) == true)
+            #expect(note.told.words == [.recording])
+        }
+    }
+
+    /// A pass that counts, and a visit that asked for nothing.
+    @Test func whereNothingWasSpoiledNothingIsSaid() async throws {
+        try await withANote { note in
+            try await note.typeATail()
+            await note.holdTheWriter()
+            await note.askForTheMaking()
+            await note.letGo()
+            _ = try await note.verdict()
+            await note.until { note.told.words.last == .again }
+            await note.opening.leave()
+            #expect(note.told.words == [.recording, .now, .again, .recording])
+        }
+        try await withANote { note in
+            await note.opening.leave()
+            #expect(note.verdicts.count == 1 && note.told.words == [.recording])
+        }
+    }
+
+    /// With Record off the mark says what this app is, and a Reset takes the word away.
+    @Test func recordOffStandsBeforeItAndAResetTakesItAway() async throws {
+        try await withANote { note in
+            try await note.typeATail()
+            await note.opening.leave()
+            note.record.isOn = false
+            #expect(note.told.words == [.recording, .spare, .build])
+            note.record.isOn = true
+            #expect(note.told.words == [.recording, .spare, .build, .spare])
+            await note.record.endEveryVisit(why: "the notes were reset")
+            #expect(note.told.words == [.recording, .spare, .build, .spare, .recording])
+        }
+        // A verdict that comes in only as the notes are reset says nothing of a spare either.
+        try await withANote { note in
+            try await note.typeATail()
+            await note.holdTheWriter()
+            try await note.typeKeys(["s"])
+            await note.askForTheMaking()
+            await note.until { note.told.words.last == .now }
+            await note.record.endEveryVisit(why: "the notes were reset")
+            #expect(note.verdicts.count == 1)
+            #expect(note.told.words == [.recording, .now, .recording])
+            await note.opening.leave()
+        }
+    }
+}
+
 // MARK: - The rule by itself
 
 @Suite("VM-297 — the verdict's rule and its line")
