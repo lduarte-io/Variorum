@@ -9,10 +9,11 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-26 10:03).** Units A and B are BUILT and SHOWN on a simulator (unit A: D-14, D-16 to D-19; unit B, sessions B1a to B4: D-20 to D-114). By its evidence: built; tested in hosted turns, the phone app's own suites once whole with no red (D-103); launched on a simulator; timed (recording adds 0.540 to 0.783 ms to a key's median on the 100,000-word note, D-103); typed on a simulator's software keyboard, every row of 6.6 at least once (D-100, D-111, D-114). NOT walked by a person; nothing is on a phone; one signed device build exists, read from its product and installed nowhere (D-126). The review ladder is CLOSED after two rounds, eleven findings, all mended (D-115 to D-125); the one MAJOR was in the words by which a change is tied to its question, not in the changes recorded.
-- **What it found in today's app,** none of it mended here: VM-310 (D-48, D-79, R-B151), VM-311 (R-B174, R-B184), VX-1493 (R-B182), and what a held Backspace takes beyond the words it named (R-B185, R-B196).
+- **Where it stands (2026-12-26 12:19): READY TO INSTALL for her sitting, and PAUSED until she takes it up.** By its evidence: *built;* *tested* in hosted runs on a simulator, the phone app's own 1,341 tests with no red (13 skipped, as always); *launched and typed* on a simulator's software keyboard, every row of 6.6 at least once, all of it on the last app library, `70fbc39b…` (D-125, D-129, D-131); *reviewed* in two rounds, eleven findings, all mended, the one MAJOR in the words by which a change is tied to its question and not in the changes recorded (D-115 to D-125). One *signed device build* of the same code lies in the build folder, read from its product, INSTALLED NOWHERE (D-126). **NOT walked by a person; nothing is on a phone.**
+- **What recording costs,** on a simulator, in the 100,000-word note: 0.47 to 0.79 ms on a key's median. At the 95th percentile one figure of the last turn is over the bound set for it, 1.911 ms against 1.1, and stands as missed; its cause is a reading and was not tested (R-B238). The header's sentence is weak there: take the cost from each change's own line (R-B239).
+- **What it found in today's app,** none of it mended here: VM-310 (D-48, D-79, R-B151), VM-311 (R-B174, R-B184, R-B233), VX-1493 (R-B182), and what a held Backspace takes beyond the words it named (R-B185, R-B196).
 - **What stays limited:** the listener's typed comparison has one run only of a device's first typing, with the listener on (D-40); every time is a simulator's on a Mac; what a phone's keychain allows is for a phone to show.
-- **What is left:** every row and the suites once more on the last library, as a comparison (R-B223), "prepared", the one-page plan, the pause (D-26; the handoff file's section for this stretch). Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
+- **What is left:** her sitting, when she says she is ready; nothing before it. The plan of it is `notes/plans/vm-297-sitting-plan.md`, a short page for her `notes/plans/vm-297-for-her.md`. The install needs her explicit go for that act. **If a line of the app changes first, the signed build is void:** it is made and read again, and what D-129 and D-131 show is owed again for the new library. Each seat's reading and counts are in `notes/plans/vm-297-orchestrator-handoff.md`.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -8414,7 +8415,7 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 - **R-B237 — no pause after `cost`:** whatever the times say, nothing is run again in this turn (R-B235), so the suites follow at once and the claim is not spent waiting.
 
-### D-131 — the comparison's hosted turn READ: every test ended as it did before; one of R-B235's two bounds was NOT kept, and why (the orchestrator, 2026-12-26 12:18, at `96bc8d890`)
+### D-131 — the comparison's hosted turn READ: every test ended as it did before; one of R-B235's two bounds was NOT kept (the orchestrator, 2026-12-26 12:18, at `96bc8d890`)
 
 **The turn** ran on `b-phone-measure` alone, 2026-12-26, one boot, claim held 11:52:38 to 12:16:43; every step once, no halt; app library `70fbc39b…`; the words' number 0 for each of the five logs before a line was shown; no crash report of the app's. Tested in hosted runs on a simulator; not walked, nothing on a phone.
 
@@ -8430,9 +8431,18 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | Record on adds to the median | 0.540 → 0.472 | 0.713 → 0.684 | 0.783 → 0.786 |
 | Record on adds at the 95th percentile | 0.673 → **1.911** | 0.548 → 0.181 | 0.706 → 0.799 |
 
-- **R-B238 — the bound on the medians was kept, the bound at the 95th percentile was NOT: 1.911 ms at the top, where R-B235 allowed 1.1.** It was set before the run and is not bent now. *What it is, by the keys themselves:* the first few keys after a note is opened are slow, 9 to 14 ms for the first, with a listener or without. At the top that start makes the 95th percentile. In the two earlier turns all six plays without a listener had it; here three of six had not, so the figure recording is held against fell from 9.677 to 7.993, while Record on's own fell too, from 10.350 to 9.904. The listener alone, which records nothing, "adds" 1.616 there by the same sum. The recorder's own count of its part is as it was: 0.930 ms at the 95th percentile, 0.930 before. *Why three plays began without the slow start is not known.*
+- **R-B238 — the bound on the medians was kept, the bound at the 95th percentile was NOT: 1.911 ms at the top, where R-B235 allowed 1.1.** It was set before the run and is not bent now. *What it is, by a reading of the keys; nothing was run to test it:* the first few keys after a note is opened are slow, 9 to 14 ms for the first, with a listener or without. At the top that start makes the 95th percentile. In the two earlier turns all six plays without a listener had it; here three of six had not, so the figure recording is held against fell from 9.677 to 7.993, while Record on's own fell too, from 10.350 to 9.904. The listener alone, which records nothing, "adds" 1.616 there by the same sum. The recorder's own count of its part is as it was: 0.930 ms at the 95th percentile, 0.930 before. *Why three plays began without the slow start is not known.*
 - **R-B239 — the header's sentence is LEFT, and is known to be weak in its last part.** "Up to about 1.1 ms at the 95th percentile" held in two turns of three. A better sentence would be a new app library, and with it a new signed build, new suites and new rows, for a figure that no reading of her sitting needs: each change's line in the record carries what the recorder took of it. *For whoever reads her recording:* take the cost from the lines and not from the header; and know that on the first key after a note is opened recording added 0.8 to 1.4 ms by the medians of these three turns, which the header does not say. (At the top in this turn the first key is held against the listener alone, for the reason above. That look at the keys was made after the bound was missed, to find the cause, and is no second test passed.)
 - **R-B240 — nothing is run again, and the comparison of R-B223 is DONE:** 28 typed rows, the suites, the timing, on the library the signed build's code gives. What it does not show stands in D-129.
+
+### D-132 — PREPARED, and the pause (the orchestrator, 2026-12-26 12:19, at `80c55aaeb`)
+
+The builder of the comparison is closed; its last record was read. Nothing of the effort is alive: no builder, build, test or simulator; the stage given back; the device shut down.
+
+- **R-B241 — the build is PREPARED:** the review ladder is closed (D-125), the signed device build is made and read (D-126), and the comparison is done (D-131). The word goes to the sitting's owner with this record's path and the tip, and with it the plan, `notes/plans/vm-297-sitting-plan.md`. Its labels were read from the code on this date. It says which evidence stands for which version, that one bound on the times was missed and that the cause is a reading, and that no phone has shown anything.
+- **R-B242 — what the plan leaves open, because no file shows it:** whether this app goes on over Wi-Fi or by cable, and whether the phone asks her anything as it does. Earlier builds of Variorum have gone on both ways, with the phone unlocked and Developer Mode on.
+- **R-B243 — not typed by the driver on any library:** the warm-up note, and the spare notes of 1c · 4, 1c · 5 and 1h. They are made by the same code as their rows.
+- **The pause (D-26).** Nothing more is started. The branch, the worktree, the signed product, the simulator, the evidence and the in-flight row stay.
 
 ## 5. Ledger
 
@@ -8450,6 +8460,8 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 | 9 | Cold review | round 1, 2026-12-26: 1 MAJOR, 5 MINOR, 1 NIT, all mended and shown (D-115 to D-120); round 2, the same day and the last: 2 MINOR, 2 NIT, no new MAJOR, all mended and shown in tests (D-120 to D-125). CLOSED |
 | 10 | The profile check against her phone (D-2) | done 2026-12-24 by a file read on the Pro ("D-2, settled"): the installed wildcard profile is the one her phone's build carries; nothing to register; no question owed to her |
 | 11 | The signed device build, installed nowhere, its entitlements read | done 2026-12-26 (D-126): signed with the installed wildcard profile, one keychain group, its own; made again if a line of the app changes |
+| 12 | Every row, the suites and the timing once more on the last library, as a comparison (R-B223) | done 2026-12-26 (D-126 to D-131): 28 rows reached, no difference that is the new library's; 1,350 tests ended as before; one of two bounds on the times not kept (R-B238) |
+| 13 | "Prepared", the one-page plan, the pause (D-26) | done 2026-12-26 (D-132) |
 
 ## LIVE STATUS
 
@@ -8682,4 +8694,5 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 10:54 — D-128: the typed turn's script read whole and accepted; READY goes to the stage coordinator. Nothing has been booted.
 - 2026-12-26 11:44 — D-129: the comparison's typed turn is read: 28 of 28 rows reached on `70fbc39b…`, 23 agree, five differ by iOS, by timing or by the driver's pace and none by the new library. Next: the hosted scheme's build and the suites, the timed part first.
 - 2026-12-26 11:52 — D-130: the hosted turn's script and build read and accepted; READY goes to the stage coordinator. Nothing has been booted for it.
-- 2026-12-26 12:18 — D-131: the hosted turn is read: 1,350 tests ended as before on `70fbc39b…`, none red; the added medians hold, the bound at the 95th percentile was missed at one place, its cause traced, the header's sentence left and marked as weak there. The comparison is done.
+- 2026-12-26 12:18 — D-131: the hosted turn is read: 1,350 tests ended as before on `70fbc39b…`, none red; the added medians hold, the bound at the 95th percentile was missed at one place, its cause read from the keys and not tested, the header's sentence left and marked as weak there. The comparison is done.
+- 2026-12-26 12:19 — D-132: PREPARED; the plan of the sitting and a short page for her are written; the effort PAUSES until she takes the sitting up. Nothing is alive.
