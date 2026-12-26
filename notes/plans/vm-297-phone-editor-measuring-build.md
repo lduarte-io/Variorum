@@ -6354,6 +6354,44 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
   5. *If the writer cannot be entered, or the write fails,* a line says so and nothing is retried.
 - **R-B108 — a compile of its own once the hold's two writers are done:** a small builder, after the stage holder's go-on, compiles the app and its tests once and mends what does not compile, no more, each mend named. Seven writers' code on one another without a compiler is too tall a stack; this diff shows it. No test runs there.
 
+### Session B3, the third writer's record
+
+Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:24, written down 2026-12-26 00:36. Nothing of piece 7 is here: no verdict, no "Again" at the release, no "Do the spare".
+
+**First, R-B105:** the second `isBeingLeft` of `MeasuringRecorder` is gone; the older one serves the cue and the saves.
+
+**Piece 6, the hold and its stamps (P4, R-B95, R-B97, R-B107).**
+- *The type* is `MeasuringHold`, in a new file, `MeasuringHold.swift`; the record owns the one there is. `AppDatabase.write` in its asynchronous form, asked for off the main thread; the closure reads nothing, writes nothing, and sleeps in steps of 20 milliseconds. `MeasuringHeld` is one hold with its four stamps on the record's clock.
+- *The lengths and the clocks' times* are `MeasuringHoldTimes`: 1.5 s, 1.0 s, 4.0 s, 8.0 s. A test hands in its own.
+- *Which note holds for longer* follows from the cue the table already has: a note made for the third probe that waits for the idle clock alone is 1c · 5 or its spare, and gets the 8.0; the one that waits for the release too, and 1h, get the 4.0. No new stored field.
+- *Asked for* only where the visit is armed for the third probe, once in a visit. In 1c the clock begins again at each `idleClockSet`; Takes, the leaving and the visit's end call it off, and a key elsewhere on the page does not, as it does not put the editor's own clock out. In 1h it is the first part of the still selection's one task, and the cue has the rest; not armed, that task sleeps its 1.3 seconds in one piece as before.
+- *Let go early* as the app is about to leave the screen, at a Reset (`endEveryVisit`, which also waits until the hold is over, so that the reading that waited is in the old file) and as Record goes off.
+- *Nothing is asked of the library meanwhile* (R-B107, 3): `MeasuringRecord.quiet` says why, `away` or `heldWriter`; the rows' reader and the trace's orders wait on it, and both go on when neither stands (`goOnAsking`). Each reading that waits remembers which of the two it fell due under, so the one reading's words count them apart.
+- *A note that opens inside another's hold* has a line at its opening and one at the release, on its own clock.
+- *The lines* are named "hold": one as it is asked for, one when the call has come back with the three later stamps, counted from the asking, as a save's two lines are. Each has "a held writer, not sync", and so has each line of the rows that speaks of it.
+
+**Decided here, where the brief leaves it open:**
+1. A tail that was emptied, or closed by a Return, before the 1.5 seconds are over asks for no hold and does not use the visit's one up: `armIdleMint` puts the editor's own clock out there without telling the recorder, so nothing would wait behind it. The next edit of the tail begins the time again.
+2. Off the screen (from iOS's word that the app is about to leave it to its word that it is back), and with Record off since the visit began, an asking that falls due is not made, and a line says so. The first keeps a clock that was already running from holding the library as the app is put away.
+3. Where a hold and the app's being away both stand, the return is what is waited for, since the hold is let go by the leaving.
+
+**For the next writer (the verdict, "Again", "Do the spare"):**
+- *The moment it is over, on the main thread:* `MeasuringRecord.holdIsOver(_:)`, with the finished `MeasuringHeld`. "Again" is one line there: `cue(.writerLetGo)` on the open recorder whose number is `held.visit`. That cue's own line says "the held writer was let go"; it does not have "not sync" yet, and `MeasuringCueTests` pins it.
+- *The stamps by visit:* `record.hold.of(visit:)`, under way or over, long after the visit; `record.hold.standing` for the one under way.
+- *Whether a key landed after it was entered:* `MeasuringRecorder.lastKeyLanded` (the last change of the page that was not the editor's own) against `entered`, both on the record's clock.
+- *"Behind the hold" is judged by `lettingGo`, not by `committed`:* the library has one writer, so whatever begins after the closure's last line began after the hold's COMMIT; `committed` is stamped when the call has come back, and the block's making can have begun by then.
+- *The making's times* come to `makingAnswered(_:_:)`: `asked`, and `entered` of its own transactions, which is its BEGIN. The hold writes nothing, so it is never counted in "the writer first ended ... other writes".
+- *1h's act* has no such line: the trace keeps a transaction only for whoever follows it, and a save and a making alone do (`MeasuringLibraryAsk`). `writer.follow(_:)` and `stopFollowing(_:)` with a `MeasuringRun` as their key, from the asking of the hold to the end of the act, give every transaction in between with its BEGIN, its end and whether it wrote; the act's is the first that wrote and began after `lettingGo`. No line under `Shared/` is needed for it. When it was asked for is `crossBlockEditTaken(_:)`.
+- *`MeasuringCue`, not a switch:* `arming`, `waitsFor`, and `MeasuringHoldTimes.length(in:)`.
+
+**Tests:** `MeasuringHoldTests.swift`, eleven hosted (one of them for each of the three early ends) and three of the rules. `MeasuringTestRecord` takes `holdTimes`, `withAMeasuringWorld` a record of the test's own, `played` a probe.
+
+**What no test shows:** the real lengths over a real clock, held by their numbers alone; a library that gives no writer or refuses the COMMIT, shown in words only; a Reset's own road, of which the tests play `endEveryVisit` alone; that a page with a finger on it stays smooth while the writer is held; and what the held seconds do on a phone.
+
+**No test of today's is expected to turn red.** The sentences for the app's return are as they were.
+
+**Counted from the files:** the `Measuring…Tests` files held 171 tests in 29 suites and hold 185 in 31. Without the control, cost and listening files, 162 in 25 becomes 176 in 27.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6518,3 +6556,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:18 — session B3, the second writer: R-B101's line and piece 4 (the mark's cue words) are WRITTEN: not built, not run. Nothing calls the cue yet but its tests. Next: piece 5, the two events.
 - 2026-12-26 00:21 — session B3, piece 5 (the two events) is WRITTEN: not built, not run. The second writer's two pieces are done; its record stands above the ledger. Next: the third writer, the hold (piece 6).
 - 2026-12-26 00:23 — the second writer's diff is read whole and accepted with one mend, a name declared twice (D-80). The third writer (the hold, piece 6) starts next, with that mend first.
+- 2026-12-26 00:36 — session B3, the third writer: R-B105's mend and piece 6 (the hold and its stamps) are WRITTEN: not built, not run. Its record stands above the ledger. Next: the fourth writer, the verdict, "Again" at the release and "Do the spare" (piece 7).
