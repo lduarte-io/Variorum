@@ -1480,8 +1480,9 @@ final class MeasuringTypedUITests: XCTestCase {
                 ?? "ARE NOT ON THE PAGE then either"))
     }
 
-    /// One flick, so that iOS shows the scroll bar, and a finger put on it at once, before it fades. `end`: the words that the
-    /// flicks ended at, where they did.
+    /// One flick, so that iOS shows the scroll bar, and a finger put on it at once, before it fades. Whether the note's end
+    /// shows then, two things can say: the words that the flicks ended at (`end`), where they did, and a flick more, which
+    /// moves nothing at the end.
     private func drawTheScrollBarDown(on page: CGRect, to end: [[CGRect]]?) throws {
         var found: CGRect?, before = XCUIScreen.main.screenshot(), n = 0
         while found == nil, n < 3 {
@@ -1514,6 +1515,12 @@ final class MeasuringTypedUITests: XCTestCase {
             + "page's foot" } ?? "NO WORD IS ON THE PAGE"
         tell("where the scroll bar left the page \(under); it shows the lines that the flicks ended at, at the same places: "
             + (end.map { $0 == lines ? "yes" : "NO" } ?? "NOT TO BE TOLD, since the flicks did not come to an end"))
+        // Over the upper part alone: a finger that did not take hold of the bar can have brought the keyboard up.
+        let more = aHardFlick(n + 1, on: page, above: page.minY + page.height * 0.45)
+        let (after, last) = try pictureOnceThePageRests(on: page, after: more, "a flick more")
+        keep(last, as: "7-after-a-flick-more")
+        tell("after a flick more the page shows the same lines at the same places as where the scroll bar left it: "
+            + (after == lines ? "yes" : "NO"))
     }
 
     /// The first picture that shows what the one before it showed, and its words; after fifteen seconds the last one taken.
