@@ -4206,6 +4206,39 @@ All three moved from session B1d's. The app's code and the tests' binary must; t
 
 **What halts it, the device left up as it is:** a crash window ("Problem Reporter") right after the boot or after the settle, which nobody answers; the device not shut down before the boot, an app that draws devices running, a proxy set, no boot; hashes other than the three above; a "STOP: " of the build's own other than "STOP: editor stop"; any system prompt; a second run that executes nothing after one fresh boot and one retry. A red is read and not repeated, and does not stop the runs after it. A red of R-B32's check is a finding on VM-310, and is not mended.
 
+### D-48 — session B1e's hosted turn ran and is NOT green; its three reds traced and their mends ruled (the orchestrator, 2026-12-25 17:50, at `856bd5aa6`)
+
+**The turn.** One claim, 17:31:38 to 17:48:03, `b-phone-measure` alone, shut down at 17:47:51 by a command of its own; no crash window at any look, no prompt. The runs' own lines:
+
+| Run | Its own line |
+|---|---|
+| ours | "✘ Test run with 54 tests in 8 suites failed after 59.956 seconds with 7 issues." |
+| listening | "✔ Test run with 3 tests in 1 suite passed after 134.190 seconds." |
+| takes | "✔ Test run with 30 tests in 2 suites passed after 1.724 seconds." |
+| shell and quick note | "✔ Test run with 48 tests in 2 suites passed after 10.137 seconds." |
+| source scans | "✔ Test run with 34 tests in 11 suites passed after 34.052 seconds." |
+| editor | "✔ Test run with 189 tests in 29 suites passed after 40.067 seconds." |
+
+After the red, `xcodebuild` began a diagnosis of its own that held the turn; the builder ended that one process, a child of its own run, by its id, and the later runs carry `-collect-test-diagnostics never`.
+
+**The reds: three tests, seven issues, each traced by the orchestrator from the log, the test and the code. All three are the tests' own.**
+
+1. **`theRecorderOnAndOffGiveTheSameEditor`** (session B1d's test; green at 15:48). Its two runs with Record OFF differ from each other: for one typed letter the storage's second report is (5,1) in the first run and (5,8), to the end of the paragraph, in every later one. The width is iOS's: attribute fixing widens a report, and whether it does is not stable inside one process (`notes/TEXTKIT2_NOTES.md`, section 3, two findings; the fixing goes by an object's identity, and content-equal attributes are shared process-wide). In the afternoon's turn all four runs of this test read (5,1), two of them with Record ON, and the first letter typed after them read (5,8) in a note with NO recorder; this evening it moved after the first run. The same script over a library on the disk gave four equal runs in this same process. The test's own first check says it: "two runs with it off agree, or nothing can be compared with them".
+2. **`aSavesFiveStampsStandInTheirOrder`.** It put several lines, a newline first, at the end of a block and waited for the open tail. Only a SINGLE typed newline opens the tail (`BlockRangeIndex.verdict`); the text went into the block, as today's code means it to.
+3. **`anotherNotesSaveWritesNothingHere`.** It loaded an editor with no text view; such a one keeps what it read for later and has no slots (`applyProjection`'s first guard).
+
+**R-B33 — the mends, test files alone.**
+- *The comparison, in both on-and-off tests, by one helper.* Off, on, off, on, off, and so on: each run with Record on is held against the run with it off before it AND the one after it, over every part. Where those two agree, the one between must equal them. Where they differ, the difference may be nothing but the length of a final report, its start and its change the same; that run is then printed as "not comparable" and another is played; any other difference between two runs with it off is a failure. Two compared runs are needed, of six at most. Nothing about a report's width is left out of a comparison that is made: a listener that widened a report would still be found.
+- *A control, in a process of its own* (a suite of one test, run alone, first after the boot): the same script five times with no recorder in the process at all, each run's first letter printed with its report's width, and everything but a final report's length equal. If the width moves there, it moves without the recorder. If it does not, that says nothing, and the afternoon's reading stands alone.
+- *The stamps:* the newline typed by itself first, then the lines put into the open tail.
+- *The other note:* a hosted opening of a note outside the table, a letter typed in it, and its save.
+
+**What the turn has already shown, in hosted runs on a simulator:** thirteen of the fifteen tests of the library's side and its seven tables; the two mentioned reds are the rest. The visit's file is kept (`b1e-turn-1/measuring-library-visit-1798245503.txt`, 178 lines).
+
+**About VM-310, seen here in hosted runs and not on a phone.** In two tests the last paragraph was typed in the open tail and marked text was set over its end BY THE TEST, not by the software keyboard; then the note was left as the screen leaves it. The file reads, in this order: `finish`, "the open tail holds 4 characters, something to make · marked (52,2)"; `idle`, "put back: marked text stands"; the clock set again; the visit's end with "TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: 4 characters, "Okay""; the rows read after the leaving without it; and the note opened again, its page ending at "New". In the other test the library's own texts are the blocks without the paragraph. **Not shown:** the same with the grey letters a keyboard puts there; and whether, in the app, the clock that was set again would still save the words if the editor lived two seconds longer. The early answer (R-B28) stays owed. Nothing is mended here.
+
+**What follows:** the mends, a rebuild, and a SHORT hosted turn of two runs (the control alone, then ours). The five green runs are not repeated if the app library's hash is unchanged, since only test files change.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4293,3 +4326,4 @@ All three moved from session B1d's. The app's code and the tests' binary must; t
 - 2026-12-25 17:22 — the orchestrator has read session B1e's writing turn and ruled (D-47, R-B29 to R-B32): the writer builds its own code, with one check added first. Nothing is built yet; no claim is held.
 - 2026-12-25 17:27 — session B1e's builder: BUILT. The app's own code compiled at its first asking; the compiler refused one thing in a test (two closures given one name), mended. "** TEST BUILD SUCCEEDED **" at the third build. Nothing run.
 - 2026-12-25 17:28 — session B1e's builder: READY for the one hosted turn, 20 minutes, nothing timed: 358 tests in 53 suites, the product's identifier and three hashes, the script and the halt list in its record. Nothing booted, no claim held. Waiting for the go and its claim line.
+- 2026-12-25 17:50 — session B1e's one hosted turn ran (17:31:38 to 17:48:03): five runs green, ours red with three tests, all three traced to the tests themselves and their mends ruled (D-48, R-B33). The claim is released, the device shut down. Next: the mends, a rebuild, a short hosted turn.
