@@ -55,7 +55,8 @@
 //  Takes at rest with the keyboard watched for three seconds afterwards. A word right after Return on a list
 //  line. A text typed over a selection from the first block into the third where no mark says that the
 //  selection reached it: the handle's own place says it. Backspace under a locked paragraph, with one letter
-//  after it. Backspace held until the last paragraph is gone, with a short word after it. And the long note:
+//  after it. Backspace held until the last paragraph is gone, with a short word after it; and the same begun after
+//  the letters of MEASURING_LETTERS_FIRST, a space and "so" where none are given. And the long note:
 //  a reading of the screen holds the first 512 letters of a text and no more, so what is told of that note's
 //  text says so, and what lies further down is in the pictures and in the record. The letters typed over a
 //  selection are counted: how many were asked for, and which of them the page has.
@@ -152,6 +153,7 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1f1() throws { try drive { try self.typedOverASelectionWithNoMark(in: "1f · 1") } }
     func testRow1f2() throws { try drive { try self.backspaceUnderALockedParagraph(in: "1f · 2") } }
     func testRowHeldBackspace() throws { try drive { try self.backspaceHeld(in: "held Backspace") } }
+    func testRowHeldBackspaceFromLater() throws { try drive { try self.backspaceHeldFromLater(in: "held Backspace") } }
     func testRowLong() throws { try drive { try self.theStepsOnTheLongNote(in: "long") } }
     func testLongNotesEnd() throws { try drive { try self.theWayToTheLongNotesEnd(in: "long") } }
 
@@ -918,26 +920,54 @@ final class MeasuringTypedUITests: XCTestCase {
     private func backspaceHeld(in planned: String) throws {
         try theRow(planned, over: Self.noteForAHeldBackspace, fiveSecondsLaterToo: true) { made in
             let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
-            var page = try self.holdBackspace(
-                on: settled, for: 12, "Backspace, held for 12 s", over: made, picture: "1-after-the-held-key")
-            let last = made.components(separatedBy: "\n").count - 1
-            let left = page.paragraphs.count > last ? page.paragraphs[last].count : 0
-            if page.text == nil {
-                self.tell("whether letters of the last paragraph are left is NOT SEEN, and Backspace is not held again")
-            } else if left == 0 {
-                self.tell("no letter of the last paragraph is left, so Backspace is not held again")
-            } else {
-                self.tell("of the last paragraph \(left) letters are left, so Backspace is held a second time")
-                page = try self.holdBackspace(
-                    on: page, for: 6, "Backspace, held A SECOND TIME, for 6 s", over: made, picture: "1-after-the-second-hold")
-            }
-            let word = "so ", typed = try self.typeOut(word, on: page)
-            self.pause(until: typed.ended.addingTimeInterval(1))
-            let after = try self.read()
-            self.shoot("2-after-the-letters")
-            self.tell("\(self.counted(word, over: page.text ?? "", on: after)); \(self.whatStands(on: after))")
+            try self.holdUntilTheLastParagraphIsGone(on: settled, over: made)
             return nil
         }
+    }
+
+    /// The same hold in the same note, begun a few letters later. The held key takes single letters first and pairs of words
+    /// after them, so how many letters stand behind the last word decides which two words fall together, and whether a pair
+    /// begins at a paragraph's first letter. What iOS makes of the letters is told, and the hold goes on whatever it is.
+    private func backspaceHeldFromLater(in planned: String) throws {
+        let letters = ProcessInfo.processInfo.environment["MEASURING_LETTERS_FIRST"].flatMap { $0.isEmpty ? nil : $0 } ?? " so"
+        try theRow(planned, over: Self.noteForAHeldBackspace, fiveSecondsLaterToo: true) { made in
+            let settled = try self.tapThePage(at: self.theVeryEnd(of: self.writingPage().frame), "at the note's very end")
+            let typed = try self.typeOut(letters, on: settled)
+            self.pause(until: typed.ended.addingTimeInterval(1))
+            let page = try self.read()
+            self.shoot("1-before-the-hold")
+            let ends = switch page.text {
+            case nil: "whether the page ends in them is NOT SEEN"
+            case made + letters: "the page ends in them, after the note as it was made"
+            case let text? where text.hasSuffix(letters): "the page ends in them, BUT WHAT STANDS BEFORE THEM IS NOT THE NOTE AS IT WAS MADE"
+            default: "THE PAGE DOES NOT END IN THEM"
+            }
+            self.tell("before the hold \(letters.count) letters were asked for, \(self.quoted(letters)): \(ends); the page's last 40 letters are "
+                + "\(self.quoted(page.text.map { String($0.suffix(40)) })); \(self.whatStands(on: page))")
+            try self.holdUntilTheLastParagraphIsGone(on: page, over: made)
+            return nil
+        }
+    }
+
+    private func holdUntilTheLastParagraphIsGone(on settled: Page, over made: String) throws {
+        var page = try holdBackspace(
+            on: settled, for: 12, "Backspace, held for 12 s", over: made, picture: "1-after-the-held-key")
+        let last = made.components(separatedBy: "\n").count - 1
+        let left = page.paragraphs.count > last ? page.paragraphs[last].count : 0
+        if page.text == nil {
+            tell("whether letters of the last paragraph are left is NOT SEEN, and Backspace is not held again")
+        } else if left == 0 {
+            tell("no letter of the last paragraph is left, so Backspace is not held again")
+        } else {
+            tell("of the last paragraph \(left) letters are left, so Backspace is held a second time")
+            page = try holdBackspace(
+                on: page, for: 6, "Backspace, held A SECOND TIME, for 6 s", over: made, picture: "1-after-the-second-hold")
+        }
+        let word = "so ", typed = try typeOut(word, on: page)
+        pause(until: typed.ended.addingTimeInterval(1))
+        let after = try read()
+        shoot("2-after-the-letters")
+        tell("\(counted(word, over: page.text ?? "", on: after)); \(whatStands(on: after))")
     }
 
     /// One hold of the key where that reading of the screen has it, and what the page has once it is let go.
