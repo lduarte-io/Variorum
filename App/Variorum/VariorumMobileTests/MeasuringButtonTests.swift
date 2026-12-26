@@ -74,6 +74,9 @@ struct MeasuringButtonTests {
             try #require(opening.model.index.range(ofEntryAt: 1).upperBound == 41, "the end of the list line")
             let before = opening.page as NSString
             let old = before.substring(with: range)
+            // The recorder begins before the page has its words, so every visit tells the editor's first write.
+            let written = toldOf("app", in: own)
+            #expect(written.count == 1 && written.first?.hasPrefix("write 1 ") == true, "the first render alone: \(written)")
 
             recorder.changePressed()
             let after = before.replacingCharacters(in: range, with: new)
@@ -87,7 +90,7 @@ struct MeasuringButtonTests {
                 "1, the button · the change is made · the caret \(MeasuringWords.told(caret)) · the page holds the keyboard",
             ])
             #expect(toldOf("asked", in: own).isEmpty && recorder.keyboardAsked == nil, "no key")
-            #expect(toldOf("app", in: own).isEmpty, "no write of the editor's own")
+            #expect(toldOf("app", in: own) == written, "the press sets off no write of the editor's own")
             let changes = toldOf("change", in: own)
             #expect(changes.count == 1 && changes.first?.contains(" · NOT ASKED FOR · inside one block · ") == true)
             #expect(changes.first?.contains(" · page matches · ") == true)
