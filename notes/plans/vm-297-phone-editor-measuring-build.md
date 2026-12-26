@@ -6844,6 +6844,36 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 4. After Home the screen is neither read nor kept until the second launch's own word.
 5. Read beside the list, in few lines each, for the forms the tests and a script lean on: `MeasuringEvents`, `MeasuringHeader`, `MeasuringKeyboard`, `MeasuringRehearsal`, further lines of the recorder, `MobileMarkdownCaretTests` (a caret set is told at once), the logs and scripts of the two turns.
 
+### D-93 — the eighth writer's diff READ WHOLE and accepted as written; the ninth's brief, the rows (the orchestrator, 2026-12-26 02:31, at `5ab78baac`)
+
+**Read:** `git diff ae20cbe02 5ab78baac -- App/` whole (four files, code and tests), held against D-92's three pieces, R-B128, R-B129, R-B132, R-B135 and D-15; the eighth writer's record; `notes/TEXTKIT2_NOTES.md` whole before it. By name: under `Shared/` the two allowed files alone, nothing protected. Both builds "** TEST BUILD SUCCEEDED **", exit 0, first try (`w9-1`, 02:28:33 to 02:29:03; `w9-2-typed`, 02:29:06 to 02:29:16; 2026-12-26), 47 GB free. **No fault found.** Built; none of it has run.
+
+- **The two old cases and the two controls keep their steps:** held line by line, since their parts are shared functions now, called in the old order with the old waits. After Home nothing is read or pictured until the second launch's own word.
+- **R-B136 — the writer's decisions stand, and the header's `format` goes up to 7,** once, by the ninth writer, first of all: the record gained a line and one line gained words, and files of format 6 exist since the first typed turn (R-B98's reason, that none stood between, has gone). `instrument` stays 5: the build reads what it read. The two tests that hold the header's first words change with it (`MeasuringRecorderTests`, `MeasuringEditorActsTests`). The tenth writer adds lines under the same numbers.
+- **A test of today that a later iOS would turn red on purpose:** `eachChange` wants UIKit's own place to be another than the one set. Where that fails, the probe has nothing left to put back, and that is worth knowing.
+
+#### The ninth writer's pieces (11 (b) to (d) of D-78)
+
+Nine tests, each one note, each a launch of its own by the road the cases have, the notes made and the three probes switched on before them by a finger in the same turn (the tenth writer's). The steps are the sitting's own:
+
+- **Everywhere:** the note by its title, the page held against the list's text; the steps; Back; opened again; the page read; Back; six seconds. The keys as in the cases: their places read once, nothing read between them. A picture where a step below asks for one. The mark's word is waited for on the screen, by its text, never longer than ten seconds; a word that does not come is told, and the steps go on. The driver tells facts and times and judges nothing.
+- **"1c · 2":** a tap at the very end; Return; `Dog` without pausing; until the mark reads "Now", a picture; the takes button; Done if a sheet opened.
+- **"1c · 4":** the same up to the takes button; then until the mark reads "Again", a picture; the takes button again at once; Done if a sheet opened.
+- **"1c · 5":** the same up to the takes button; Back at once; opened again at once; the page read then and five seconds later.
+- **"1h":** a double tap on `Alpha`, so that the word is selected; the right-hand handle drawn down into the word `Gamma`; the selection left alone until the mark reads "Now"; `New text` without stopping. The word "Now" comes only where a selection from the first block into the third stands still, so it is the driver's proof that the handle stands right: where it does not come in four seconds, the handle is drawn further into the word, three times at the most, and each time is told.
+- **"1e · 1", "1e · 2", "1e · 3":** a tap at the end of the second paragraph; a picture of the row with the button; "Change" once; whether the keyboard still stands; `abcdefghij`.
+- **"1d":** a tap inside the first paragraph; the takes button; Done; two seconds; whether the keyboard and its bar stand, a picture; one word without touching the page.
+- **"S":** a tap at the end of the first paragraph; Space, `tomor`; Space; a tap at the very end; Return; `Dog`; the takes button once; if a line of words came in place of a sheet, those words; Done if a sheet opened; whether the keyboard stands, a picture; a space and `walks`, or, where no keyboard is there, one tap at the page's end first, and the driver says so.
+- **After each of 1c · 4, 1c · 5 and 1h,** once the note is left: whether the mark reads "Do the spare", a picture if it does. The spare is not done by itself; the script has a step for it.
+
+**R-B137 — these runs need two things done before them in the same turn:** the notes made anew, and the probes switched on by a finger's "Start recording". A launch's own argument turns Record on and no probe. The driver cannot see whether a visit was armed; the script reads it from the visit's first line.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 6204–6216 · 6240–6253 (their file list is replaced by this one) · 6303–6310 · 6577 · 6750–6758 · the eighth writer's record · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. Code: `MeasuringTypedUITests.swift` whole; `MeasuringList.swift` 40–130; `MeasuringSentences.swift` for the mark's words and the button's; the labels of the takes button, of the sheet's Done and of the line of words, by search.
+
+**It may change:** `MeasuringTypedUITests.swift`; for R-B136 `MeasuringHeader.swift` and the two tests' lines; this record. All nine tests stand in the one class: a class made from it would inherit its tests and run them again. If a step cannot be made by a runner without a line of the app's: stop and say so, with a proposal.
+
+**It compiles last,** both schemes: `b3-build.zsh w10-1`, then `b3-build.zsh w10-2-typed TK2SpikeUITests`, by D-92's terms.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7033,3 +7063,4 @@ The turn ran on `b-phone-measure` alone, 2026-12-26 02:04:31 to 02:15:48, one bo
 - 2026-12-26 02:25 — session B3, the eighth writer: the caret put back after "Change" (R-B129) is WRITTEN with its tests: not built, not run. Next: the three typed cases (R-B135).
 - 2026-12-26 02:28 — session B3, the eighth writer: the three typed cases (R-B135) are WRITTEN: not built, not run. Next: the two compiles, then this writer's record.
 - 2026-12-26 02:30 — session B3, the eighth writer: the button's test mended (R-B128), the caret put back (R-B129) and the three typed cases (R-B135) are BUILT at the first try in both schemes, from `81232750d`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the ninth writer.
+- 2026-12-26 02:31 — D-93: the eighth writer's work is read whole and accepted (built, not run); the ninth writer's brief, the rows, is written and it starts.
