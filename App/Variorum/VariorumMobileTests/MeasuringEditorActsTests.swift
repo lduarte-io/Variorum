@@ -7,7 +7,7 @@
 //  block's edge, and the first correct frame after each
 //  (`notes/plans/vm-297-phone-editor-measuring-build.md`, session B1d).
 //
-//  ONE SCRIPT serves the three hosted tests. The editor's idle clock is in the test's
+//  ONE SCRIPT serves the hosted tests that need it. The editor's idle clock is in the test's
 //  hand, and no live update of the library runs, so a made block stays in the index
 //  and out of the slots until the test asks for a reading: the window in which Takes
 //  answers nothing is held open for as long as the script needs it.
@@ -288,7 +288,7 @@ final class Opening {
 /// Opens a made-up note, plays the script and leaves it; with `reopened`, opens it once more, types one letter and leaves.
 /// With `own`, all of it is on that record, and the note is in its table if `seeded`.
 @MainActor
-private func played(
+func played(
     _ own: MeasuringTestRecord? = nil, seeded: Bool = true, reopened: Bool = false
 ) async throws -> EditorReading {
     guard let own else { return try await playedOnce(nil, seeded: seeded, reopened: reopened) }
