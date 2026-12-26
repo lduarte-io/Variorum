@@ -8167,7 +8167,9 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:30 — **the comments of R-B211 and of the crossings' count are made true** (`24df789ed`); `Tools/comment-only` answers YES for the three files.
 - 2026-12-26 09:30 — **the mended product is BUILT** (`w24-mends`, at `24df789ed`, first try, 09:27:12 to 09:27:40, no error, no warning in files of ours). App library `70fbc39b3afa0fc06eb46a4fd65c1311c8a8c6963ffc864d69e32ef6daa51a75`, hosted tests `aaaa29dff693e1aedbc0ad81a874357b5b4106a80dc34358b39c74167691091d`; identifier `io.lduarte.VariorumMeasuring`, name `Measuring`, both read from the product. Nothing of it has run.
 - 2026-12-26 09:30 — **the second reader, taught the three rules in a new file, says the same as before of every kept record:** 92 records of typed runs with 535 different changes, and 17 visits of hosted tests with 169. In each of the six kept listening logs it reads two changes of 66 otherwise, change 6 of rig (e) in both recorded rigs. It gives all 41 rows of the table as they stand. (The 593 of round 1's mends was a wider count, which could not be made again exactly.)
-- Next: the turn's scripts. IN PROGRESS.
+- 2026-12-26 09:31 — **the hosted turn's script is WRITTEN** (`mends-2-turn.zsh`), its changed readings tried on made-up and earlier logs with stand-ins for the run, and its step that starts nothing was run over both products. The table's suite from the red product, held to by the names of the five rows and their twelve issues; then from the mended one the build's own 36 suites (221 tests), the listening run (3) and the scans (16 suites, 63 tests). None of its outward commands differ from the last hosted turn's.
+- 2026-12-26 09:31 — **the typed turn's script is WRITTEN** (`mends-2-typed.zsh`), its launches printed and held against the last typed turn's: only the folder differs. The driver's scheme is not built; that comes straight after the hosted turn.
+- Next: the hosted turn. PENDING: a word for it.
 
 ### D-122 — the pins of round 2's mends READ and accepted; two edges left as they are; what the last library is shown by (the orchestrator, 2026-12-26 09:23, at `5280a55d3`)
 
