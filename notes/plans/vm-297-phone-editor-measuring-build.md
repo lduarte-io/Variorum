@@ -7335,6 +7335,47 @@ Briefs 2 to 4 are written as the one before closes. All of it goes before 17:15 
 3. **Told from the files:** after `cost`, both timed suites' own lines, the loads, and the figures beside session B1f's (4595–4602) and the header's sentence, with how far two plays of one kind lie apart; after `phone-3`, each part's own line, its count against the files', every red whole, every known issue that did not come, everything else the step told that is not "as expected". No cause is named, nothing repeated, nothing mended.
 4. **Its record** after the turn, at most a page.
 
+### Session B4, the fifth closer's record: the hosted turn (2026-12-26 05:01, at `6dc1eebaa`)
+
+**Not done:** the app was not launched, nothing was walked, nothing was put on a phone. No code or test was written, nothing was built or mended, no run was repeated. The 13 skipped tests showed nothing. The header's sentence about cost is not judged here.
+
+**Written** and **built:** nothing in this piece; the script and the product `w14-1` are the thirteenth writer's (app library `ade2ac8f…`, checked before every run and on the device after it). **Tested:** in a hosted turn on a simulator, `b-phone-measure`, iOS 27.0 by each run's result bundle. **Launched:** nothing.
+
+**The turn,** 04:36:51 to 05:01:36, each step of `b4-hosted.zsh` once, each exit 0, no STOP; the device read Shutdown at the end. The words' number was 0 for each log before a line of it was shown.
+
+| Run | Its own line | By the files | Load before, after |
+|---|---|---|---|
+| `walk` | "Test run with 5 tests in 1 suite passed after 12.765 seconds." | 5 in 1 | 2.13, 3.41 |
+| `cost` | "Test run with 4 tests in 1 suite passed after 40.282 seconds." | 4 in 1 | 3.21, 2.17 |
+| `phone-1` | "Test run with 569 tests in 108 suites passed after 351.410 seconds with 4 known issues." | 569 in 108 | 1.79, 2.15 |
+| `phone-2` | "Test run with 266 tests in 42 suites passed after 287.890 seconds." | 266 in 42 | 2.21, 1.64 |
+| `phone-3` | "Test run with 506 tests in 92 suites passed after 311.788 seconds with 2 known issues." | 506 in 92 | 1.62, 2.09 |
+
+- *No test failed.* The phone's own suites with the walk: 1,346 counted, 1,333 of them run. The 13 skipped are all in `MobileHerPathsPerfTests`. All six expected known issues came, two in each of the three tests named above.
+- *In every run 0:* restarts, `Thread Performance Checker` lines, editor stops passed, other STOP lines of the build's own, requests refused by the fence, crash reports. No load line names a build.
+- *The library, its table and the Documents folder* stood after every run as `keep` found them, by names, sizes and times; their contents were not compared.
+
+**What a key costs on the long note** (ms; Debug, simulator, test host; 144 keys a leg in 6 plays):
+
+| Where | No listener: median, 95th | Record on: median, 95th | Record adds to the median | Two plays of one leg apart, up to |
+|---|---|---|---|---|
+| the top, inside a block | 6.114, 9.677 | 6.653, 10.350 | 0.540 | 0.172 |
+| the end, inside a block | 7.247, 7.753 | 7.961, 8.301 | 0.713 | 0.299 |
+| the end, in an open tail | 7.233, 8.256 | 8.016, 8.962 | 0.783 | 0.185 |
+
+The listener alone moves the median by 0.039, -0.007 and 0.027; the run says of each "THIS SAYS NOTHING".
+
+**Beside session B1f** (its figure first):
+- *The editor's own work:* 5.590, 6.705 and 6.517 ms; now 5.365, 6.503 and 6.328. Recording added a ninth to an eighth of it; now 10, 11 and 12 per cent.
+- *`MobilePerfWalkTests`:* 6.581 ms at the top and 7.426 at the end; now 5.958 and 7.210.
+- *A save* (none, the trace alone, Record on): 2.045, 2.121, 2.269; now 1.984, 2.064, 2.296. Two openings of one kind lay 0.447 apart; now up to 0.212 (the trace) and 0.198 (Record on). What Record adds, 0.312, is now more than that; the trace's 0.080 still says nothing.
+- *The opening of the note,* six each: 394.6 ms without and 414.7 with Record on, the recorded ones from 389.2 to 500.1; now 371.298 (365.763 to 377.434) and 374.027 (367.600 to 380.911). The 2.7 between them is less than either spread: it says nothing. A test's host with no key and no live updates, not the app.
+- *The reading of the 1,373 rows:* about 17 ms, the main thread's part under 0.01; now 16.750 and 0.004 after a save. At the opening it read 47.110 and 0.011; session B1f's lines read here have no figure for that.
+
+`walk` and `cost` had nothing of this session's beside them. `settle` and the three phone parts were moved to the background after 180 seconds and waited out in the foreground.
+
+**Where it lies:** `b4-turn-1` in the evidence folder: logs, result bundles, `steps-told/`, and `kept/` (15 files of the recorder's and the table of 29 notes, read back byte for byte before the first run).
+
 ## 5. Ledger
 
 | # | Item | Status |
