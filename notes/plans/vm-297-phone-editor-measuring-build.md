@@ -4976,14 +4976,14 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 
 ### Session B2a, the closer's record
 
-**What was not done stands first: nothing yet is compiled, run or booted.** Opened 2026-12-25 20:50, at `3a2f2325d`. The brief is D-60's; no new piece is written here.
+**What was not done stands first: nothing is run or booted yet; the code is compiled, and that is all that is shown of it.** Opened 2026-12-25 20:50, at `3a2f2325d`. The brief is D-60's; no new piece is written here.
 
 LIVE STATUS
 
 | Step | State |
 |---|---|
 | the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: written and parsed; the turn's script not yet used |
-| build 1, the committed tip, up to four tries | NOT STARTED |
+| build 1, the committed tip, up to four tries | DONE at the second try, at `3c20255d0`; one mend |
 | build 2, the red product (two files taken back in the working tree) | NOT STARTED; asked for first |
 | build 3, the committed tip again, the turn's product | NOT STARTED; asked for first |
 | READY | NOT STARTED |
@@ -4991,6 +4991,17 @@ LIVE STATUS
 | the closing report | NOT STARTED |
 
 No file is taken back in the working tree at this time.
+
+**Build 1, the committed tip** (written 2026-12-25 20:53; `build-for-testing` of the hosted scheme, Debug, both of the simulator's architectures; its logs are `b2a-turn-1/build-1.log` and `build-2.log`):
+
+| Try | Tip | Ran | End |
+|---|---|---|---|
+| 1 | `f4c456e02` | 20:50:15 to 20:50:51 | "** TEST BUILD FAILED **", exit 65: two errors, both in one test |
+| 2 | `3c20255d0` | 20:51:27 to 20:53:06 | "** TEST BUILD SUCCEEDED **", exit 0 |
+
+- **The one mend,** `3c20255d0`, in `MeasuringSittingTests.swift` alone: `askedTwiceItMakesOnce` reads the standing books and notes into two values before the two checks that hold them. Every `try` of that test's closure stood inside a check, and the compiler does not look into a check's argument when it decides whether a closure may throw. What the test expects is unchanged. **No line of the app's code was mended:** all of `Measuring/` and the hunk at the app's entry compiled as written.
+- **Warnings in this branch's own files: one,** `MeasuringTableTests.swift:34`, a `try` before a call that cannot throw there. Left as it is. Two others are in lines that are older than this branch or not this session's (`MobileEditorViewModel.swift:693`, `MobileStructural.swift:122`).
+- **The product,** read from itself: identifier `io.lduarte.VariorumMeasuring`, name "Measuring". The app's library `VariorumMobile.debug.dylib` `b55ac81893447a6c0ea4a2c1a32c0a3ef453f4070ff4ec5974e6431415c84452`; the tests `8dbdf690730a406c4e8bee18751bb41dcf91ed2c75814a57c4ac5c55dd307c31`; the launcher `5c35e53daf9563755c09914acf1d3a6f95ac88fb7f2373909e7b1e9e56a474a3`. It is installed nowhere.
 
 ## 5. Ledger
 
