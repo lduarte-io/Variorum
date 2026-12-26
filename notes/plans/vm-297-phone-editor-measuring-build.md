@@ -6469,6 +6469,19 @@ Everything here is BUILT, and no more: it compiles and links with the app's test
 
 **Counted from the files:** the `Measuring…Tests` files held 185 tests in 31 suites and hold 207 in 35. Without the control, cost and listening files, 176 in 27 becomes 198 in 31.
 
+### D-83 — the fourth writer's diff READ WHOLE and accepted, with one mend: iOS's grey letters are no key (the orchestrator, 2026-12-26 01:02, at `16ab096eb`)
+
+**Read:** `git diff 2ab07c08f 16ab096eb -- App/` whole (14 files; code and tests), held against P4, D-12, D-78's piece 7, R-B94 to R-B98, D-81's R-B110 and D-82's R-B113; the fourth writer's record; the build's own lines (`w4-1`, from `dc0eb72ad`, "** TEST BUILD SUCCEEDED **"). By name: under `Shared/` the two allowed files alone, nothing protected, nothing under `Sources/` or `Server/`. No operation is called. Built; no test has run.
+
+- **R-B114 — ONE FAULT, in what spoils a pass.** `lastKeyLanded` is set at every change that is not the editor's own, so at changes nobody typed. Session B1c's record has them: iOS puts its grey letters into the page and takes them out again as changes of their own, "NOT ASKED FOR" (3294 "" to "rrow"; 3296 "rrow" to ""). In 1c's held notes the writer is entered before the cue, and she taps Takes after it: grey letters that go with that tap, or that come late, would land inside the hold, and a good pass would read "this pass does not count" and "Do the spare", in the spare's own pass too.
+  - *The mend:* what counts is a question of the KEYBOARD that the editor allowed (not one of the app's own), at the question's time; each real key in that record has one, over grey letters too. A correction of the keyboard's asks as well and counts, since the words it changes are the ones being made; so the reason reads "the keyboard asked to change the page X milliseconds after the writer was entered", and the name in the code says the same. The changes' own lines stay as they are.
+  - *Its test:* in a held 1c note marked text is set and taken away while the writer is held, and nothing is asked: the verdict is "yes" and the pass counts. `aKeyInsideTheHold` stays, with the new words.
+  - *Who:* the fifth writer, FIRST OF ALL, as a commit of its own.
+- **R-B115 — one red product after all** (this replaces D-78's "No red product" for the closer): the closer shows that test red on the code before the mend and green after it, before the hosted turn's other runs. If a later mend needs the same, it goes into that ONE red product.
+- **R-B116 — the writer's six decisions stand** (its record's list). Two are named here because a reader of a record will meet them: a pass that "cannot tell" asks for no spare; the verdict is written once, as the making or the edit has landed, so a key after it is told by its own line and spoils nothing.
+- **Left as it is:** a spoiled note opened again with Record off, and Record then turned on over it, would show "Do the spare" over an open note. The sitting never turns Record off.
+- **R-B112 with the stage holder's word** (2026-12-26 00:46): one word for the four sets of compiles that follow it, up to three tries each, one after the other, valid until 17:00 on 2026-12-26; the script reads the holder, the other builds, the disk (38 GB to start, stopped under 35) and a HOLD before each try. So a writer goes straight on from its last commit to its compile. After 17:00 it is asked each time.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6640,3 +6653,4 @@ Everything here is BUILT, and no more: it compiles and links with the app's test
 - 2026-12-26 00:55 — session B3, the fourth writer: piece 7, part A (the verdict, its line, "Again" at the release, 1h's hold that follows its selection) is WRITTEN with its tests: not built, not run. Next: part B, "Do the spare".
 - 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.
 - 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
+- 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
