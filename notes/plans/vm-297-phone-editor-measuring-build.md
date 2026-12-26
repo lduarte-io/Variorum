@@ -6532,6 +6532,43 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 - **What the test then shows, in one process:** the card is reached · its act ends it · the library is open · a sitting is there and says that nothing is made · the notes are made, by the sitting's own list with the long note at its real length, and the starter work's words say what it did · recording starts · the first note opens with a recorder, and a visit stands in the record file · the notes are in the library that the card opened.
 - **What stays unshown until her phone:** a finger on the card's button; the keychain in that same process; how the card looks and goes.
 
+### Session B3, the sixth writer's record
+
+Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardToARecordedNote`, in a file of its own, at the first try (`w6-1`, from `a73c68054`, 01:20:57 to 01:21:15: "** TEST BUILD SUCCEEDED **", exit 0, no error, no warning in a file of ours, 48 GB free; the test bundle alone was compiled, and the log and the linked bundle hold the new file). **It has not run,** so what follows says what each step asks, not what was seen. No app code is touched, and nothing under `Shared/`, `Sources/` or `Server/`. Written 2026-12-26 01:22.
+
+**What each step asks,** in one process, over a temp slot, by `AppBootstrap(testStoreURL:protectionRoad:)`:
+1. *The card is reached:* the root's name is "the words card", and the opener has opened nothing yet.
+2. *Its act ends it, and the library is open:* after `iveWrittenThemDown()` the root's name is "an open library".
+3. *A sitting is there and nothing is made:* `prime()`, then `opened(_:furniture:)` on a `MeasuringSittings` of the test's own; it says "The notes are not made yet." and the table knows no book.
+4. *The notes, by the sitting's own list:* `make()` ends "ready"; the table's titles are the list's, in order.
+5. *What the starter work did, in its words:* one line in the record, ending "the starter Journal made · the sample library made, 27 stories".
+6. *In the library that the card opened:* the book's notes are the table's, in order, and the long one holds between 100,000 and 101,000 words. Both are read through the handle that the opener kept as it opened the file, not through the session.
+7. *Recording starts:* the answer names the table's book.
+8. *The first note is opened with a recorder and left:* its page holds its marker, and the record file holds one visit and its end, "visit 1 · row warm-up · marker …".
+9. *At the end* the root is still the open library, and the opener has opened once in all.
+
+**What stands in for the app's own** is said in the file's header: D-85's four, and two that follow from them. The library is bound for the test's task where the app's opener installs it, with no owner identity; and the note is opened by the suites' `Opening`, the view model and its page in a window, without the screen around them.
+
+**R-B120:** every expectation is given a name, a count or a plain value taken out on a line before it. None is given the bootstrap, its state, the card, or the session either, since a failed one also prints what a value holds. The two issues are fixed sentences. The test reads no word and draws no card. It prints the record's own lines, by the name "first minute".
+
+**Which lines the test would miss,** because it types them again or stands in for them:
+- `MeasuringStart.bootstrap()` itself: another leaf or another opener there changes nothing here.
+- `MeasuringLibraryOpener`: the two installs, and that the view is handed on.
+- the hunk at the app's entry, `MeasuringSittings.app.opened(session, furniture: furniture)`, and its place after `prime()`; and the line before it that has the session announce a first write.
+- the button's own call in `MobileLibraryWordsCard`.
+
+**What no test can show:** a finger on the card's button; the keychain written and read in that same process; how the card looks and goes; the Measuring screen found by a person right after it.
+
+**Decided here:**
+- The opener keeps what it opened. So the test also shows that the card stands before any open and that its act leads to the first one: D-85 has that as read, and here it holds for the test's opener.
+- The rest of the protection system is as `MeasuringStart` leaves it, the real reading of whether Face ID is there included. That one asks nothing of a person.
+- Ids, times and chance are as the app has them, not counted up as in the other suites.
+- "27 stories" is the app's launch book (its own suite holds the same number): another launch book turns that line red.
+
+**Nothing on the road was found to differ from D-85.**
+
+**Counted from the files:** one test in one suite more. The `Measuring…Tests` files held 216 tests in 38 suites and hold 217 in 39; without the control, cost and listening files, 208 in 35.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6707,4 +6744,4 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 - 2026-12-26 01:13 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 (`555e29489`) are BUILT with the app's tests at the first try, from `555e29489`; nothing mended. Not run. Next: the reading of this diff, then the sixth writer.
 - 2026-12-26 01:14 — the fifth writer's diff (R-B114's mend, the button, the keyboard given back) is read whole and accepted as written (D-84). Next: the words card's way out, hosted (piece 10).
 - 2026-12-26 01:16 — the words card's way out can be hosted without a protected file; what its test stands in for is D-85 (R-B119, R-B120). The sixth writer (piece 10) starts.
-- 2026-12-26 01:20 — session B3, the sixth writer: piece 10, the words card's way out in one hosted test (`MeasuringFirstMinuteTests.swift`), is WRITTEN; whether it compiles is PENDING, and it is not run. Next: the compile (`w6-1`), then this writer's record above "## 5. Ledger".
+- 2026-12-26 01:22 — session B3, the sixth writer: piece 10, the words card's way out in one hosted test, is BUILT with the app's tests at the first try, from `a73c68054`; nothing mended. Not run. Next: the reading of this diff.
