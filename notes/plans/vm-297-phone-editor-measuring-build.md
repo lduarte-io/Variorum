@@ -7376,6 +7376,32 @@ The listener alone moves the median by 0.039, -0.007 and 0.027; the run says of 
 
 **Where it lies:** `b4-turn-1` in the evidence folder: logs, result bundles, `steps-told/`, and `kept/` (15 files of the recorder's and the table of 29 notes, read back byte for byte before the first run).
 
+### D-103 — the hosted turn READ: no red; what recording costs stands as the header says it; the fourteenth writer's pieces (the orchestrator, 2026-12-26 05:03, at `a5e35b0c2`)
+
+**The turn** ran on `b-phone-measure` alone, 2026-12-26, one boot, every step once, no STOP; app library `ade2ac8f…`, iOS 27.0; the words' count 0 in all five logs before a line was read; the device shut down 05:01:36, the claim given back after it. **Read by the orchestrator:** the output of both timed steps and of the three parts, their logs for failed tests, and the closer's record; they agree. Tested in a hosted turn on a simulator; the app was not launched, nothing walked, nothing on a phone.
+
+- **The phone's own suites have run once whole on this branch, and nothing is red:** "Test run with 569 tests in 108 suites passed after 351.410 seconds with 4 known issues." · "Test run with 266 tests in 42 suites passed after 287.890 seconds." · "Test run with 506 tests in 92 suites passed after 311.788 seconds with 2 known issues.", and `walk`'s 5. The 13 skipped tests and the six known issues are the ones named before the turn from main's own run. That run was on iOS 26.2, so R-B157's question did not come up. No request was refused, no line of `Thread Performance Checker`, no crash; the sitting's library, its table and the Documents folder stood by name, size and time after every run.
+- **What recording costs, once more (R-B49),** both timed steps under a load of 3.3 at the start with nobody building. On the 100,000-word note, at the top, at the end, in the open tail: 6.114, 7.247, 7.233 ms a key without a listener; Record on adds 0.540, 0.713, 0.783 to the median and 0.673, 0.548, 0.706 at the 95th percentile. The listener alone: nothing that can be told. A save: 0.312 ms more. The opening: 371.3 and 374.0 ms, a difference that says nothing; the 500 ms opening of session B1f and its warning did not come back after R-B39's mend, in six openings.
+- **R-B159 — the header's sentence STANDS, and R-B49 is done.** It says 0.6 to 0.8 ms, 6.4 to 7.5 without, up to about 1.1 at the 95th percentile. The new medians lie within 0.1 ms of its range and the new keys within 0.3, which is what two plays of one leg lie apart in this very turn (up to 0.299); at the 95th percentile the sentence names more than was found now, and so promises nothing too good. A new sentence would make a new app library, and `ade2ac8f…` is the one on which every suite has now run. *If any other line of the app changes before the install, the sentence rides along and covers both turns:* "about 0.5 to 0.8 ms … (6.1 to 7.5 ms without it), and up to about 1.1 ms at the 95th percentile".
+- **These are times of a simulator on a Mac.** They say what recording adds beside the editor's own work, and not how long a key takes in the hand; the phone's record carries its own cost line by line.
+- **The fifth closer is closed** with its record.
+
+#### The fourteenth writer's pieces (the typed driver alone; the rows of the grey letters)
+
+Nine rows, one test each, in `MeasuringTypedUITests.swift`, by the roads that stand (`theRow`, `tapThePage`, `typeOut`, `waitForTheMark`, `pressTakes`, `doneIfASheetOpened`, `openAgain`); nothing that an older test does changes. The steps are the card's as it stands on 2026-12-26. Every row looks once more five seconds after the reopening (`fiveSecondsLaterToo`). The driver tells; it judges nothing.
+
+1. **The caret at the first paragraph's end:** as `theStepsOfS` puts it there; made one helper that both use, if S's own steps and words stay as they are.
+2. **1a · 1 to 5, a test each:** that caret; a space and `tomor`, the letters by `betweenTheCasesKeys`; two seconds; the page read, a picture, and told: which letters stand after the `r` that nobody typed, or "NO GREY LETTERS". Then the line that differs:
+   - *1:* one tap on the grey letters, by where they are drawn. Today's limit for ink may not see a light grey (`isInked`, 60 from the ground): a lower limit of its own for this one search, right of the caret, on that line; the place and how it was found are told. If they cannot be found: stop and say so. Never a tap on the keyboard's own bar in their stead.
+   - *2:* `x`. *3:* one Backspace. *4:* the takes button; what the screen answers; Done if a sheet opened. *5:* nothing.
+   Two seconds, the page read; in *5* no waiting: Back while the letters stand. Without grey letters 2 to 5 go on, as an ordinary word; 1 stops.
+3. **1a+:** the note's very end, Return, `tomor`; the letters told as above and not taken; until the mark reads "Now", by the clock where it cannot be read; the page read, a picture; Back.
+4. **1b:** the first paragraph's end, a space, `teh`, a space; one second; the page read; Back.
+5. **1b+:** the very end, a space, `teh`, Return; the page read; Backspace; the page read; Backspace; the page read; a second and a half between them, so that the editor's two seconds never run out unless the reading itself takes them (told); Back.
+6. **1a++ by the card,** a test of its own beside `testPutAwayAndEnded`: the very end, Return, `tomor`; while the grey letters stand, Home; three seconds; the app to the front by its icon on the Home Screen, and by `activate()` only where the icon cannot be tapped (told which); its page read as it comes; Back; opened again. Between Home and the page standing again nothing of the app's screen is read or kept. No step leans on the runner's own state of the app (R-B144).
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 232–253 · 275–289 · 6704–6728 · the eleventh and the twelfth writer's records · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `MeasuringTypedUITests.swift` whole. **It may change:** that file, and this record. If a step wants a line of the app's: stop and say so. **It compiles last:** `b3-build.zsh w15-1-typed TK2SpikeUITests`, up to three tries, one at a time, until 17:00 on 2026-12-26; the app library has to stay `ade2ac8f…`. It runs no test, boots nothing, takes no claim.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7591,3 +7617,4 @@ The listener alone moves the median by 0.039, -0.007 and 0.027; the run says of 
 - 2026-12-26 04:25 — D-101: session B4's brief and its cut in four (R-B155). Next: the thirteenth writer, the hosted turn: what recording costs and the phone's own suites.
 - 2026-12-26 04:34 — session B4, the thirteenth writer: the hosted turn's script written and tried without a device, piece 2 read, the hosted scheme built, the app library unchanged; nothing run. Next: the turn, at the go.
 - 2026-12-26 04:35 — D-102: the hosted turn's script is read whole and accepted. Next: the fifth closer runs it (R-B158).
+- 2026-12-26 05:03 — D-103: session B4's hosted turn is read: no red, the phone's own suites whole; the header's sentence on cost stands (R-B159). Next: the fourteenth writer, the rows of the grey letters.
