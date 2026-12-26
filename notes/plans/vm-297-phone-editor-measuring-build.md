@@ -4492,6 +4492,14 @@ One fresh builder, small and alone: test code only, one build, ONE hosted turn o
 
 **It is closed by** the numbers with the load beside them, read by the orchestrator; one sentence for the record's header that says what recording costs, which session B2 writes in; and what the two controls say of D-50's question, in one line.
 
+**Added before its start** (the orchestrator, 2026-12-25 18:38; the brief read again against section 8's rules and the timed suite's code):
+- *The builder reports before its first build* (D-33): its pieces, each leg's length, every difference from this brief, its turn's script (`b1f.zsh`, after `b1e.zsh`, in two parts), and its own count. It ends its turn there; the build waits for the orchestrator's word.
+- *The two controls are two suites of one test each,* so that each runs alone in a process by its suite's name. The first is `MeasuringControlTests`, its plays made twelve. In the second the check that nothing recorded before holds up to the third play.
+- *The keys are typed as the timed suite types them:* 24 a leg, one timed turn each, the pool drained and the layout forced inside the timed window. That suite's `typeEdit` asks the gate and writes to the storage; it is no keyboard. Its edit trace stays as that suite leaves it, the same in every leg.
+- *A leg with Record on writes its file,* as it does in the app; what that takes is part of the number.
+- *A median that moves less between two legs than between two plays of one leg says nothing,* and is written so.
+- *Expected in the turn:* each control "1 test in 1 suite"; `MobilePerfWalkTests` "5 tests in 1 suite"; the new suite its own count, given at READY.
+
 
 ## 5. Ledger
 
@@ -4586,3 +4594,4 @@ One fresh builder, small and alone: test code only, one build, ONE hosted turn o
 - 2026-12-25 18:32 — the short hosted turn ran (18:23:36 to 18:31:05) and is green: the control 1 test, ours 55; every run session B1e owed has passed; what its control does not show is written down and goes on in B1f (D-50, R-B34). The claim is released, the device shut down. Next: the closing report of B1e.
 - 2026-12-25 18:35 — session B1e's builder: the CLOSING REPORT is in the record, after D-50. Built and tested in hosted runs on a simulator; walked and verified on a phone: nothing. What is not shown stands in its fourth part, 22 items. Nothing of this session is running. Next: the orchestrator's reading, which closes the session.
 - 2026-12-25 18:36 — session B1e CLOSED: its closing report read, its visit's file read against 6.2 (D-51); two points for the early answer settled (R-B35), the first launch of this code ruled a run of its own (R-B36); session B1f's brief made FINAL. No builder, claim, build or simulator of this effort is alive.
+- 2026-12-25 18:38 — the sixth orchestrator goes on with session B1f, by the word of the session that coordinates the efforts; its rules read again whole (the handoff's role and what is owed, section 8, D-3, D-46). The brief added to; its builder is started next and writes first. Its build and its turn are asked of the stage coordinator anew.

@@ -10,7 +10,7 @@ Build lead and architect for one measuring build of the phone's editor, under /a
 
 ## Read, in this order
 
-Line numbers are of the record as it stands at this file's commit of 2026-12-25 16:44. Session B1e's builder writes below D-46 (4039–4051) and at the file's end, so everything above that keeps its number; the Ledger and LIVE STATUS are found by their headings.
+Line numbers are of the record as it stood at 2026-12-25 18:38, the last seam (session B1e closed). Session B1f's builder writes below its brief (4473 and on) and at the file's end, so everything above that keeps its number; the Ledger and LIVE STATUS are found by their headings.
 
 1. **The record `notes/plans/vm-297-phone-editor-measuring-build.md`, FOR A LATER READER first** (7–13).
 2. **Before session B1f's builder is started** (its brief is final; a lead's whole reading of the record for this piece; what earlier pieces needed is no longer listed):
@@ -29,7 +29,7 @@ Line numbers are of the record as it stands at this file's commit of 2026-12-25 
 
 ## Where every session stands (2026-12-25 18:37)
 
-- The sixth orchestrator holds the seat (the record's D-46 to D-51). Sessions B1a, B1b, B1c, B1d and **B1e are CLOSED** and none of their builders is started again. **Session B1f's brief is FINAL and its builder is not started.** No reviewer has been started.
+- The sixth orchestrator holds the seat (the record's D-46 to D-51). Sessions B1a, B1b, B1c, B1d and **B1e are CLOSED** and none of their builders is started again. **Session B1f's brief is FINAL and its builder is started after this commit, by this same seat** (it writes first; its build and its turn wait for the stage coordinator). No reviewer has been started.
 - No stage claim is held (the last was released at 18:31:05); nothing of this effort builds, tests or runs; `b-phone-measure` is shut down.
 
 ## State at the cutover, to verify and not to trust
