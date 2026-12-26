@@ -4326,6 +4326,116 @@ With the first turn's five green runs, on the same app library (`7011c66f…`), 
 
 **About VM-310:** the second turn's visit file reads as the first one's (178 lines; beside times, only the order of a few neighbouring lines differs), the lost paragraph among it. The limits of D-48 stand.
 
+### Session B1e, the closing report (the builder, 2026-12-25 18:35, at `5662d1b96`)
+
+**First: no part of this has run in the app itself.** Everything below ran inside a test runner's host on a simulator, on short made-up notes, with keys put in by the tests. Session B1e's code has not been launched as an app since it was written, so the next launch is its first.
+
+#### 1. What stands, as four different things
+
+- **Built.** The eight pieces and the mends of D-48. The last code is `e65d45f92`; "** TEST BUILD SUCCEEDED **" (17:54:50). The app library is `7011c66f…0330ff`, the launcher `9a5740b0…1f9592`, the tests' binary `d445d919…bb6a3ac`, each in full in the second READY.
+- **Tested,** in hosted runs on `b-phone-measure`, iOS 27.0 (24A434). The second turn: "✔ Test run with 55 tests in 8 suites passed after 53.504 seconds." and the control, "✔ Test run with 1 test in 1 suite passed after 11.204 seconds." The first turn, on the same app library: listening 3 tests in 1 suite, takes 30 in 2, shell and quick note 48 in 2, source scans 34 in 11, editor 189 in 29, each "passed" (their lines are in D-48).
+- **Walked:** nothing. Nobody opened the app, and no picture was taken.
+- **Verified on a phone:** nothing.
+
+**D-3's check** at the last code: no protected path; under `Shared/` exactly `AutosaveCoordinator.swift` and `EditorBrain/TailCrystallizer.swift`; 0 lines removed. One `#else` arm exists, in the crystallizer's making: today's line, letter for letter. No other flagged line of this session has one.
+
+#### 2. Each piece of the brief
+
+The files are in `VariorumMobile/Measuring/`, the hosted tests in `MeasuringLibraryTests` unless another suite is named. The lines are from this turn's visit file unless marked "log".
+
+| Piece | File | Its tests | One line it writes |
+|---|---|---|---|
+| 1. Each save | `MeasuringSaves.swift`, `MeasuringRecord.swift`; hooks in `AutosaveCoordinator.swift` | `theRecorderOnAndOffGiveTheSameLibrary`, `aRefusedSaveIsWrittenInTheSharedSentence`, `anotherNotesSaveWritesNothingHere`, `withOneNoteOpenTwiceASaveIsWrittenInBothAndSaysSo`; tables `whyASaveRan`, `aTextIsToldWholeOnAShortNoteAndByWhatChangedOnALongOne` | `1058.9 save 1 take 000002 of block 000001 · expects "Alpha beta." · writes "Alphaxy beta." · cost 2 · why: the pause` |
+| 2. The library's writer | `MeasuringWriter.swift`; hooks in both shared files | `aSavesFiveStampsStandInTheirOrder`, `anotherWriteBeforeASaveAndOneRightAfterItAreNotTakenForIt`, `aSaveBeforeTheTraceStandsSaysSo`, `theTraceGoesWithTheLastVisitAndIsThereForTheNext`; tables `whoseATransactionIs`, `theFiveStampsInWords`, `aStatementsFirstWordIsAllThatIsTakenOfIt` | `1080.0 saved 1 landed · take 000002 · milliseconds after the asking: runner entered 0.09, entered 0.32, committed 15.41, replied 21.08 · between the two 8 statements and 23 pieces of triggers, the trace's own 0.20 · an instrumented Debug build, signed out` |
+| 3. The rows read fresh | `MeasuringRows.swift`; one hook in `MobileWriteView.swift` | `theRowsAreReadAtTheirFourMoments`, `theRowsAreAnsweredWhileTheWriterIsHeld`, `theRealScreensLeavingIsFollowedByAReading`; table `whichBlocksAReadingTells` | `3557.2 rows after visit 1 was left · 4 blocks placed · commits 4 · 8 rows fetched · answered 52.55 ms after the asking` |
+| 4. The app put away | `MeasuringAway.swift` | `thePutAwayLinesReachTheDiskAndNothingIsReadMeanwhile` | `3357.4 rows visit 1, with every save landed · the app is away, so nothing is read before it is back` |
+| 5. The two readings for VM-310 | `MeasuringRecorder.swift`, `MeasuringEvents.swift`; one hook in `MobileEditorViewModel.finish()` | `theTailIsToldAsItIsLandedAndAsTheVisitEnds`; table `whatWasLeftInNoBlock` | `3550.4 finish what was typed is about to be landed · the open tail holds 4 characters, something to make · marked (52,2)`, and at the end `TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: 4 characters, "Okay"` |
+| 6. The mend of words | `MeasuringMap.swift`, `MeasuringHeader.swift` | the two that pin the numbers: `theHeaderSaysWhatCanAndWhatCannotBeRead`, `aVisitOfTheEditorsOwnActsReadsBackLineForLine` | `RECORD format 3 · instrument 3`, and `slots: the same blocks in the same order as the index` |
+| 7. The hosted tests | `MeasuringLibraryTests.swift`, `MeasuringComparison.swift`, `MeasuringControlTests.swift` | 15 hosted, 8 tables, 1 control; and `aNoteOutsideTheTableAndARecordThatIsOffLeaveTheLibraryAlone` for "nothing where nothing records" | log: `library, on, turn 1: the same as the run before it and the one after it` |
+| 8. One whole visit's file | the test itself | `oneWholeVisitIsWrittenForReading` | the file, 178 lines |
+
+**Only partly done, and what is missing:**
+- **Piece 1, the cross-block act's plan:** the takes, the texts and the blocks it deletes are told; whether the two ends were joined, and the id of what was made of them, are not, since the library decides that inside its transaction. The `rows` line after the act shows the result.
+- **Piece 2 covers saves and makings, as the brief says, and nothing else.** A cross-block act's own transaction and the leaving's quiet savepoint have no times. They show in the rows alone.
+- **Piece 4 is the notices posted by a test.** iOS put nothing away. That this build does not lock its library then is READ FROM THE CODE.
+- Pieces 3, 5, 6, 7 and 8 are whole as the brief has them.
+
+#### 3. What the next sessions must know
+
+**How the lines are read.**
+- *By their times, not by their places.* A `rows` line carries the time it was ASKED and stands where it was answered, so it can come after later lines. One of a visit that was left can stand among the lines of the next visit: it names its own visit, and its time counts from that one's opening.
+- *A save's times* count from the asking, and the asking is the line `save N`. "Runner entered" to "entered" is the wait for the one writer; "entered" to "committed" is the write; "committed" to "replied" is the way back to the main thread. "The writer first ended 1 other write" stands there when another write was in front. "No trace yet" means the order to the trace had not run; "cannot tell" that the thread and the count did not agree; neither is a zero.
+- *Rows* are read at four moments and at no other: as the note opens, when every save has landed and something was saved, when an act's render is done, and after the leaving. **A change that comes from elsewhere starts no reading.** It is seen as a `projection` line and, if the page changed, an `app write` and a `map`.
+- *"Answered N ms after the asking" is not the library's cost.* It holds the wait for the reading before it and a turn on the main thread. In the two turns' logs every reading asked while a note was being left, or just after, was answered after 49 to 78 ms; of all the others one took 16 and the rest under 8. Why was not looked into; the main thread being busy with the window's end is a guess.
+- *Away lines:* the leaving saves stand after "THE APP IS PUT AWAY" with the reason "the app is put away", then one line that a reading waits; the reading after the return says how many it stands for.
+- *"this launch's own check of the fence NOT PASSED" is in every hosted file,* because the check is started by the app's own launch and never in a test runner's host. In a file from the app itself it has to be looked into.
+- *A sentence of the app's is printed with an apostrophe escaped;* that is the way the text is quoted, not the app.
+
+**What the trace costs.** Its own sum stands on each `saved` and each `making` line: 0.01 to 0.22 ms in the two turns' logs. That is the function's own time only, on short notes, on this Mac. Not in it: the database handing each statement over; the trace running for every other writer while a visit is open; the recorder's main-thread part; the rows' reading on a long note. **All of that is session B1f's.**
+
+**For session B1f.**
+- Its third leg is a hosted `Opening` of a note in the table with Record on. `await own.record.writer.ordersHaveRun()` before the first key, or the first save says "no trace yet". `rows.allAnswered()` before the numbers are read, or a reading of the leg before is still running.
+- A settled save on the long note reads N rows and about 3 more, on a reader. The line says the number.
+- `withLibraryOnTheDisk` is private to its test file and opens the library WITHOUT a key; the app's is encrypted. A timed leg on it does not have the encryption in its numbers.
+- The live updates are off in `Opening` unless the test starts `model.start()`. The app has them on.
+- R-B34's control: the script is `played()`, open to the target, and the comparing is `EditorReading.difference(from:)`.
+
+**For sessions B2 and B3.** Start is `MeasuringRecord.shared.isOn = true`, kept across a relaunch. Export is `MeasuringRecord.shared.export()`. **There is no Reset:** nothing in the code clears the file, and nothing empties the table of seeded notes but the app's end, since it is in memory. Among the launch arguments only `-MeasuringTyped` enters a note in the table; `-MeasuringNote` opens one that is not recorded.
+
+**For the early answer (R-B28 as D-49 has it).** Two things follow from the code and are not in the ruling:
+- Once a visit has ended, its editor has no recorder. If its clock makes the block late, NO line of a making or of a save is written, in either visit. The reopened visit would show it as a notice of the library's, and as an app write if the page changes.
+- "The rows read again five seconds after the reopening" is not a moment the recorder has. The row's script has to bring one about: leave the reopened note (a reading follows), or read the library by the typed run's own road. A key typed for it would change what is looked at.
+
+**What a test needs.** A hosted `Opening`: an editor with no text view has no blocks. A Return typed BY ITSELF opens the tail; text that begins with one goes into the last block. `expectTheRecorderChangesNothing` for any on-and-off comparison. The control alone in its process; it is red if anything recorded there before it. A wait stands outside `#expect`. A long literal of a regular expression with a space at an end needs the `#/…/#` form.
+
+**The script,** `b1e.zsh`, in a `zsh -f`, with `TURN=N` for its folder: `product`, `boot`, `settle`, `crashwindow`, `hosted <name> <expected> <suites>`, `stops <name>`, `readings <name>`, `visitfile`, `down`; the lists `CONTROL`, `OURS`, `TAKES`, `SHELL_SUITES`, `SCANS`, `EDITOR`. `hosted` prints a count of "passed after" lines that can be too low (53 where the log has 56): read the run's own line. `visitfile` copies every visit file still on the device, older ones too.
+
+#### 4. What is NOT shown
+
+**The app and the phone.**
+1. No launch of the app with this session's code. Not run in it: the app's own record with the trace, the away lines and the rows; the header at format 3; the leaving hook in the app's own navigation.
+2. Nothing on a phone, and nothing on another version of iOS than this simulator's.
+3. **Nothing of the software keyboard.** Every key was `insertText` after the gate was asked, and marked text was set by the test. No autocorrection, no grey letters, no prediction, no dictation, no real composition.
+4. iOS putting the app away, suspending it or ending it. The five notices came from a test, on a center of its own. Whether the lines reach the disk before a real suspension, and whether the file can be written once the phone has locked, is not known; this build asks for no protection of its own on that file (read from the code).
+
+**Record on and off.** The two comparisons that were made, twice each, say this and no more: short notes; the clocks in the test's hand; **no live update of the library running**; no key on the library; one script, of typed letters, one marked text, one idle making, two crossings and a leaving. Not shown:
+5. The same with live updates running, or with the app's own clocks. The whole visit runs with both, but only with Record on, and is held against nothing.
+6. The same on a long note.
+7. That the measuring build with Record off is today's app. "Off" is this build, its hooks compiled in, each reading a nil. The app's own editor suites pass in it; that is not a comparison.
+8. **D-50's open question:** the length of the storage's final report moved from narrow to wide in all three of our runs, each time after at least one play with Record on, and never in the control. Whether the recorder brings that on is NOT known. The control's five equal plays do not say that it does not.
+9. `MeasuringListeningTests` holds all its runs against its first, so it can turn red for that length alone (D-49).
+
+**Nothing was timed.** Every millisecond in the file is from a Debug build in a test's host and stands for no speed.
+10. What recording costs a key, a save or an opening, on any note, is not measured, on the long one above all.
+11. While the app is away each line is written WAITING, on the main thread. What that takes from the time iOS gives is not measured.
+
+**The four known limits of D-47,** as they were:
+12. A save that another caller's flush takes, while the pause's own flush waits behind it, is called the pause's.
+13. A making with no save after it has its rows read at the next settled moment, not at once.
+14. Where the library gave no writer to trace, a save says "no trace yet", and the visit's `writer` line says why.
+15. The opening's reading runs as the note opens; its cost on the long note is not known.
+
+**About VM-310** (the limits of D-48, unchanged; nothing is mended here). The file and the library both show a paragraph in no block after a leaving with marked text standing, in hosted runs, twice in each turn. Not shown:
+16. The same with the grey letters a keyboard puts there.
+17. Whether the clock that was set again would still save the words if the editor lived two seconds longer, and what a note reopened at once then shows.
+18. That the words are gone for good. The record's last look is right after the leaving, and in the whole visit the note was opened again about 70 ms later and left after half a second.
+
+**Words the record can write that no hosted run has made it write,** known from tables or from the compiler alone:
+19. "Cannot tell"; a making refused; the reason with a leaving and a put-away both under way; "and N unsaved again by then"; "NOT READ"; "NO TRACE"; a library closed or opened again under the trace; blocks gone other than "kept, and placed nowhere".
+20. Everything a LONG note changes in the lines: texts told by length and checksum, the blocks told with their neighbours, "the other N: checksum". No hosted note of this session's tests had more than six blocks.
+21. A refusal other than a locked take's.
+
+**And one of the test's own:** 22. `theRealScreensLeavingIsFollowedByAReading` asks the page to arrive again if the screen's own arrival found no record, and does not print which way it went. That the screen's own arrival begins a visit rests on the code, and on the launches of sessions B1b to B1d.
+
+#### 5. Evidence
+
+In `App/Variorum/DerivedData/vm-297-evidence/`, ignored by git, on this machine only:
+- `b1e.zsh`, `b1e-build.zsh`;
+- `b1e-turn-1/`: `build-1.log` to `build-3.log`; `ours.log`, `listening.log`, `takes.log`, `shell.log`, `scans.log`, `editor.log`, each with its `.xcresult`; `measuring-library-visit-1798245503.txt`;
+- `b1e-turn-2/`: `build-4.log`, `build-5.log`; `control.log`, `ours.log`, each with its `.xcresult`; `settle.txt`, `ours-says.txt`; `measuring-library-visit-1798248637.txt`, the file this report quotes, and a copy of the first turn's.
+
+**How this report was made:** the builder's context was summarised twice in this session. What stands here was read again from the files, the logs and the code, not from memory. Its own estimate of its token count is about 400,000; the harness's figure has stood above such estimates before.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4417,3 +4527,4 @@ With the first turn's five green runs, on the same app library (`7011c66f…`), 
 - 2026-12-25 17:56 — session B1e's builder: the mends of D-48 are written and BUILT (test files alone; the app library's hash unchanged, `7011c66f…0330ff`), and READY for the short hosted turn, 15 minutes: the control alone, then ours, 55 tests in 8 suites. Nothing booted, no claim held. Waiting for the GO.
 - 2026-12-25 17:56 — the mends of D-48 read and accepted, their product verified (the app library's hash unchanged); READY sent to the stage coordinator for the short hosted turn; the early answer is two runs now (D-49). Nothing has run since 17:47.
 - 2026-12-25 18:32 — the short hosted turn ran (18:23:36 to 18:31:05) and is green: the control 1 test, ours 55; every run session B1e owed has passed; what its control does not show is written down and goes on in B1f (D-50, R-B34). The claim is released, the device shut down. Next: the closing report of B1e.
+- 2026-12-25 18:35 — session B1e's builder: the CLOSING REPORT is in the record, after D-50. Built and tested in hosted runs on a simulator; walked and verified on a phone: nothing. What is not shown stands in its fourth part, 22 items. Nothing of this session is running. Next: the orchestrator's reading, which closes the session.
