@@ -4834,6 +4834,35 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 
 - **Piece 4, the list of notes: written.** `MeasuringList.swift` and `MeasuringListTests.swift` (6 tests). The draft was read against piece 4 of the brief, P6, D-56, R-B41 and D-58, which are this session's reading; D-27, D-28 and D-46 themselves were read against it by the orchestrator and not again here. Counted by a script over the draft: 116 marker words, none twice, none in a fixture and none among the 61 words the long prose is made of.
   - *One thing was wrong and is changed:* the draft's helper took the copy's number as a second unlabelled argument with a default, ahead of the body. Swift gives an unlabelled argument to the next unlabelled parameter, so `note("S", t)` would have been refused by the compiler. The number has a label now (`copy:`). No title, paragraph, marker, probe, cue or change differs from the draft.
+- **Piece 5, making the notes and taking them away: written.** `MeasuringSitting.swift` (new) and `MeasuringSittingTests.swift` (new, 9 tests, 11 cases). No other file changed: no hunk in the app, no change to the table, the record or an existing test. Everything below is READ FROM THE CODE; nothing of it was built or run.
+  - *What it is.* `MeasuringSitting(session:record:list:starterWork:)`, with `make()`, which answers how it ended, and `progress`, which a screen watches: not made · clearing · starter work · note n of m · the long note's paragraphs n of m · ready · failed, with the app's own refusal sentence.
+  - *The order of a making, and what the disk names if the app ends there.*
+
+| Step | If the app ends in it or after it, the table on the disk |
+|---|---|
+| 1. a table under way: what it names is taken away (R-B45) | still names all of the earlier making; the next one goes on from there |
+| 2. the book's id, every note's id and the markers chosen, and written "under way" in one file write, whole or not at all | the new making's names; nothing of it stands yet |
+| 3. the starter work, and its one line in the record file | the same |
+| 4. the book, then the notes, one turn of the runner for each; the long note in one turn, then one for each 50 paragraphs with 20 ms between, then one that clears its segmentation | the same, so all that stands is named |
+| 5. "ready" written; only then are the notes recorded | the whole book |
+
+  - *A restart after a kill* is a making whose table is under way: step 1 has something to do. A refusal leaves the disk as a kill does; the next making clears up.
+  - *How a half-made book is known:* by the id in the table, which stands on the disk before the book is made; its notes the same way. The first id that `createReading` and `newPostInReading` ask for is their new row's own (read in both), so the making answers that first question with the chosen id and the later ones as ever, and holds the id that comes back against the chosen one. If they ever differed the making stops, and the thing made is left where it is. Nothing asks for a name; the whole-making test stands beside somebody's own book called "Measuring" with a note called "S" in it.
+  - *The clean-up,* `takeAwayWhatTheTableNames()`, does R-B45's three things in one turn of the runner, so nothing else that goes through the runner comes between the looking and the taking. It reads the table and writes none.
+  - *If the library is locked, reopened or fails in the middle of a making:* on a locked library each access throws (`StoreLockedError`), so the making ends at its next turn with the app's plain sentence, and the table stays under way. After the unlock the app has a new session, which needs a `MeasuringSitting` of its own. A making that was between two turns for the whole of a lock and an unlock would go on in the reopened library; how likely that is was not checked.
+- **For a ruling, each built as said here:**
+  1. *A FINISHED book with somebody's own note in it.* The app lets no note out of a finished book, so R-B45's first step is refused, nothing goes to the Trash, and the making answers with that sentence until the book is opened again by hand. Pinned. The other way would be to open the book first.
+  2. *Saved versions of a seeded note* go to the Trash with their note, by the app's own rule, though the table does not name them. A duplicate of a seeded note is a note of its own and stays.
+  3. *"Ready" is the table's word.* If somebody deletes the book by hand after the making, `make()` still answers "ready"; Reset is the way on. Looking into the library first would mean deciding what to do with a book that stands in part.
+  4. *The header that the starter work's line brings says "Record off",* since it is written while Record is off, and a launch has one header. So that the sitting's visits stand under one that says "on", the act that starts the recording would owe the header again, as Reset does.
+- **What the next builder needs for Reset:**
+  - `making` is the running task, private to `MeasuringSitting`, so Reset goes into that class: cancel it, wait for it. It ends before its next step, writes nothing, and says "not made". The starter work is not cut short: a cancel during it is heard when it has ended, and the empty book may then still be made, which the table names.
+  - Then R-B46's order. "Under way": `record.keep` with the same table and that state; from there no opening of a note is recorded. `takeAwayWhatTheTableNames()`; if it throws, leave the table under way: asking again goes on from where it stopped. The file renamed. `record.keep(record.table.emptied)`, which keeps the count of used markers. Then `progress` back to "not made".
+  - With nothing in the table it does nothing; with everything gone already it is no refusal. Both ways it can be asked again.
+  - The header flag (`headerIsWritten`) is private to `MeasuringRecord`, and the record file has no rename yet.
+  - In the app `starterWork` is the furniture's `run()`, its outcome turned into words (they carry case names and the ids of books). Two sittings must not make at once: one making is held by one object, not by the table.
+- **What no hosted test here shows:** an end of the process itself, since a stop stands in for it (what is left out: an end inside a turn, between two of its transactions; the table names the same things there); the furniture's own `run()`; a lock in the middle of a making; a screen that follows `progress`; how long the whole making takes on a phone.
+- **The suites a turn would run, and what they cover:** `MeasuringListTests`, 6 (`MeasuringList.swift`) · `MeasuringTableTests`, 5 (piece 3's files) · `MeasuringSittingTests`, 9 tests, 11 cases (`MeasuringSitting.swift`, and the list and the table with it). The long making of 100,000 words runs once, about 35 lots; seven of the other tests make shorter ones, and one makes none.
 
 ## 5. Ledger
 
@@ -4947,3 +4976,4 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - 2026-12-25 20:12 — the way to take piece 3 out again corrected in the second builder's record: a plain revert conflicts in this file.
 - 2026-12-25 20:13 — session B2a: R-B42's two points and piece 3 read whole and accepted, both written only (D-58, R-B45, R-B46). A third builder is started for pieces 4 and 5. Nothing is built or run.
 - 2026-12-25 20:18 — session B2a, third builder: piece 4 written (the list of the sitting's 29 notes as one value, from the draft, one thing in it corrected), with 6 tests. Nothing compiled.
+- 2026-12-25 20:23 — session B2a, third builder: piece 5 written (the making in its order, how far it is as a value, and R-B45's clean-up), with 9 tests, 11 cases; four things for a ruling and what Reset needs are in its record. Nothing compiled, nothing run. The writing turn ends here.
