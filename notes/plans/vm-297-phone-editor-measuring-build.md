@@ -6436,7 +6436,9 @@ BUILT, and that is all: the phone app and its tests compile and link for the sim
 
 ### Session B3, the fourth writer's record
 
-Everything here is WRITTEN: not built, not run, not shown on any device. Opened 2026-12-26 00:46.
+Everything here is BUILT, and no more: it compiles and links with the app's tests. No test ran, nothing was launched, nothing was shown on any device. Opened 2026-12-26 00:46.
+
+**The compile (R-B112), at the first try, with nothing to mend** (written down 2026-12-26 00:59): `w4-1`, from `dc0eb72ad`, 00:57:52 to 00:59:40, "** TEST BUILD SUCCEEDED **", exit 0, 108 seconds, 48 GB free before and after. The two warnings in files of this branch are the two older ones that the first compile named. The script reads, before each try, whose the stage is, that nothing else builds, the free disk, and that no hold was called.
 
 **Piece 7, part A: the verdict, "Again" at the release, and 1h's hold** (written down 2026-12-26 00:57).
 - *The rule* is `MeasuringVerdict`, in a new file, `MeasuringVerdict.swift`: a value with the stamps, and the answer, what spoils the pass and the line all follow from it. *One held visit* is `MeasuringHeldVisit`, made as a visit begins whose note has the third probe armed. The record keeps it until its verdict is written; the making that was asked for keeps it too, so a making is heard to land though its visit is over. `MeasuringRecord.judge` is asked as the hold is over, as what was to wait lands and as the visit ends; whichever comes last writes.
@@ -6637,3 +6639,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-26 00:45 — the compile's three mends are read and accepted (D-82); each writer from here compiles its own piece last (R-B112). Next: the fourth writer, the verdict (piece 7).
 - 2026-12-26 00:55 — session B3, the fourth writer: piece 7, part A (the verdict, its line, "Again" at the release, 1h's hold that follows its selection) is WRITTEN with its tests: not built, not run. Next: part B, "Do the spare".
 - 2026-12-26 00:57 — session B3, the fourth writer: piece 7 is WRITTEN whole, part B ("Do the spare") with it: not built, not run. Its record stands above the ledger. Next: its compile (R-B112), then the fifth writer.
+- 2026-12-26 00:59 — session B3, the fourth writer: piece 7 is BUILT with the app's tests at the first try, from `dc0eb72ad`; nothing mended. Not run. Next: the reading of this diff, then the fifth writer.
