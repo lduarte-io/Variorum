@@ -34,6 +34,17 @@ struct MeasuringRehearsalTests {
         #expect(read.strange == [word])
         #expect(read.acts == [Asked(act: .make), Asked(act: .export)])
     }
+
+    /// A launch that makes a note or does acts gives its own word, or none; one that never said that a library stands is no
+    /// test runner's.
+    @Test func whichLaunchIsForTheSittingsNotes() {
+        let runners = ["app", "-VariorumMeasuringRecord", "YES", "-VariorumMobileEditTraceArmed", "YES"]
+        #expect(MeasuringRehearsal.isForTheSittingsNotes(runners + ["-MeasuringLibraryStands"]))
+        #expect(!MeasuringRehearsal.isForTheSittingsNotes(runners))
+        for other in [["-MeasuringTyped", "a note"], ["-MeasuringDo", "make"], ["-MeasuringNote"]] {
+            #expect(!MeasuringRehearsal.isForTheSittingsNotes(runners + other + ["-MeasuringLibraryStands"]))
+        }
+    }
 }
 
 #endif

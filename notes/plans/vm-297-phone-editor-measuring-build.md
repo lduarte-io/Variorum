@@ -6760,3 +6760,4 @@ Piece 10 is BUILT: one hosted test, `MeasuringFirstMinuteTests.fromTheWordsCardT
 - 2026-12-26 01:16 — the words card's way out can be hosted without a protected file; what its test stands in for is D-85 (R-B119, R-B120). The sixth writer (piece 10) starts.
 - 2026-12-26 01:22 — session B3, the sixth writer: piece 10, the words card's way out in one hosted test, is BUILT with the app's tests at the first try, from `a73c68054`; nothing mended. Not run. Next: the reading of this diff.
 - 2026-12-26 01:23 — the sixth writer's test of the words card's way out is read whole and accepted as written; the last writer is cut in two, with the hosted turn and the first typed turn between them (D-86). The seventh writer starts.
+- 2026-12-26 01:30 — session B3, the seventh writer: the case (VM-310), two typed tests, and the app's word for them, are WRITTEN: not built, not run. Next: the scripts of the hosted turn and of the first typed turn, then the two compiles.

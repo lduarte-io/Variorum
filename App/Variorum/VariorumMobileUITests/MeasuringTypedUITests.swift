@@ -13,11 +13,20 @@
 //  if the paragraph does not end in one; t e h, Space, which iOS corrects. The note
 //  is left, and the app writes down what its edit trace held and what is stored.
 //
+//  THE CASE (VM-310), two more tests, each over one of the sitting's notes, with Record
+//  on. The caret at the note's very end; Return; t o m o r; three seconds, so that iOS's
+//  grey letters stand; the note's Back. Once the note is opened again at once and read
+//  then and five seconds later; once five seconds pass on the Library first. The six keys
+//  are tapped with nothing read between them: the editor makes a block of an open tail
+//  that has been still for two seconds, and a page read after each key takes longer than
+//  that. Whether a run reached the case, and how it ended, is read from the record and
+//  from the times told here; no test says it.
+//
 //  WHAT A LAUNCH MADE HERE MAY NEVER SHOW is a new library's words card, since the
 //  runner may be recording the screen. So the app is launched over a library that a
 //  launch without a runner has opened, with the argument that ends it where none
 //  stands; and nothing here reads the screen before the app has said that its shell
-//  is up and the note is made. (`MeasuringRehearsal`;
+//  is up and the note or the notes stand. (`MeasuringRehearsal`;
 //  `notes/plans/vm-297-phone-editor-measuring-build.md`, D-15 and D-36.)
 //
 //  RUN IT (from App/Variorum/, on a simulator of its own, under a held stage claim),
@@ -30,6 +39,8 @@
 //      -parallel-testing-enabled NO -collect-test-diagnostics never \
 //      -only-testing:VariorumMobileUITests/MeasuringTypedUITests/testTypedWithRecordOn
 //  With TEST_RUNNER_MEASURING_RUN_DIR set, its lines and its pictures go to that folder.
+//  With TEST_RUNNER_MEASURING_NOTE set to a title of the sitting's, the case is typed into
+//  that note: a second run needs a copy that nobody has typed into.
 //
 
 import UIKit
@@ -48,10 +59,18 @@ final class MeasuringTypedUITests: XCTestCase {
     /// After each key: long enough for the keyboard's own answer to it to stand.
     private static let betweenKeys = 2.0
 
-    func testTypedWithRecordOn() throws { try drive(recordOn: true) }
-    func testTypedWithRecordOff() throws { try drive(recordOn: false) }
+    func testTypedWithRecordOn() throws { try drive { try self.theComparison(recordOn: true) } }
+    func testTypedWithRecordOff() throws { try drive { try self.theComparison(recordOn: false) } }
+    func testTheCaseReopenedAtOnce() throws { try drive { try self.theCase(in: "1a++", onTheLibrary: 0) } }
+    func testTheCaseAfterFiveSeconds() throws { try drive { try self.theCase(in: "1b", onTheLibrary: 5) } }
 
-    private func drive(recordOn: Bool) throws {
+    private func theComparison(recordOn: Bool) throws {
+        try launch(recordOn: recordOn)
+        try typeTheScript()
+        try leaveAndHaveItWrittenDown()
+    }
+
+    private func drive(_ parts: () throws -> Void) throws {
         continueAfterFailure = false
         app = XCUIApplication(bundleIdentifier: "io.lduarte.VariorumMeasuring")
         defer {
@@ -59,9 +78,7 @@ final class MeasuringTypedUITests: XCTestCase {
             keepWhatWasTold()
         }
         do {
-            try launch(recordOn: recordOn)
-            try typeTheScript()
-            try leaveAndHaveItWrittenDown()
+            try parts()
             tell("done")
         } catch {
             tell("STOPPED: \(error)")
@@ -72,23 +89,11 @@ final class MeasuringTypedUITests: XCTestCase {
 
     // MARK: The three parts
 
-    /// The app's own word is waited for with nothing asked of the screen.
     private func launch(recordOn: Bool) throws {
-        MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         let clock = Calendar.current.dateComponents([.hour, .minute, .second], from: Date())
         let title = String(
             format: "Typed %@ %02d%02d%02d", recordOn ? "on" : "off", clock.hour ?? 0, clock.minute ?? 0, clock.second ?? 0)
-        // An argument with no value stands last: the system reads what follows a dashed word as its value.
-        app.launchArguments = [
-            "-VariorumMeasuringRecord", recordOn ? "YES" : "NO", "-VariorumMobileEditTraceArmed", "YES",
-            "-MeasuringTyped", title, "-MeasuringLibraryStands",
-        ]
-        let ready = XCTDarwinNotificationExpectation(notificationName: "io.lduarte.VariorumMeasuring.typed.ready")
-        app.launch()
-        guard XCTWaiter().wait(for: [ready], timeout: 90) == .completed else {
-            throw stop("the app never said that its shell is up and the note is made")
-        }
-        shellIsUp = true
+        try launch(recordOn: recordOn, ["-MeasuringTyped", title], until: "its shell is up and the note is made")
         tell("the app is ready; the note is \(quoted(title))")
 
         try press(button("Library"), "the bar's Library")
@@ -104,6 +109,20 @@ final class MeasuringTypedUITests: XCTestCase {
         tell("the note is open, word for word")
     }
 
+    /// The app's own word is waited for with nothing asked of the screen.
+    private func launch(recordOn: Bool, _ more: [String], until said: String) throws {
+        MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
+        // An argument with no value stands last: the system reads what follows a dashed word as its value.
+        app.launchArguments = ["-VariorumMeasuringRecord", recordOn ? "YES" : "NO", "-VariorumMobileEditTraceArmed", "YES"]
+            + more + ["-MeasuringLibraryStands"]
+        let ready = XCTDarwinNotificationExpectation(notificationName: "io.lduarte.VariorumMeasuring.typed.ready")
+        app.launch()
+        guard XCTWaiter().wait(for: [ready], timeout: 90) == .completed else {
+            throw stop("the app never said that \(said)")
+        }
+        shellIsUp = true
+    }
+
     private func typeTheScript() throws {
         let page = onscreen(
             app.textViews.matching(NSPredicate(format: "label !=[c] 'Quick note'")), wait: 4).frame
@@ -111,7 +130,11 @@ final class MeasuringTypedUITests: XCTestCase {
         tell("the page is at \(whole(page)); its first line is drawn at \(line.map { "\(Int($0))" } ?? "a place not found")")
         tap(at: CGPoint(x: page.maxX - 30, y: line ?? page.minY + 21))
         try waitForTheKeyboard()
-        pause(6)  // a keyboard that has just risen reads its words from the disk
+        // A keyboard that has just risen reads its words from the disk. The picture is taken inside the six seconds.
+        let risen = Date()
+        shoot("0-before-the-first-key")
+        tell("before the first key: iOS's own card over the keyboard \(keyboardsCardWasPassed ? "stood and was passed" : "did not stand")")
+        pause(until: risen.addingTimeInterval(6))
 
         var typed = Self.paragraphs[0]
         try typeKey(" ")
@@ -165,6 +188,168 @@ final class MeasuringTypedUITests: XCTestCase {
         tell("the note is left and the app has written the run down")
     }
 
+    // MARK: The case
+
+    /// Of `MeasuringList`'s three-paragraph note, which this process cannot reach. A copy's own word stands before the last.
+    private static let sittingsNote = (
+        above: ["Alpha first paragraph", "- Bravo second item"], last: "Charlie last paragraph ", end: " grove")
+    /// After each of the case's keys: longer than the grey letters take, and with the tap's own 0.4 s well under the
+    /// editor's two seconds.
+    private static let betweenTheCasesKeys = 0.7
+    private static let letters = ["t", "o", "m", "o", "r"]
+
+    private func theCase(in planned: String, onTheLibrary seconds: Double) throws {
+        let title = ProcessInfo.processInfo.environment["MEASURING_NOTE"].flatMap { $0.isEmpty ? nil : $0 } ?? planned
+        try launch(recordOn: true, [], until: "its shell is up and the sitting's notes stand")
+        tell("the app is ready; the note is \(quoted(title)); on the Library for \(Int(seconds)) s before it is opened again")
+        try press(button("Library"), "the bar's Library")
+        pause(1.5)
+        try find(title).tap()
+        let made = try pageOnceItStands().text ?? ""
+        let paragraphs = made.components(separatedBy: "\n")
+        guard paragraphs.count == 3, Array(paragraphs.prefix(2)) == Self.sittingsNote.above,
+              paragraphs[2].hasPrefix(Self.sittingsNote.last), paragraphs[2].hasSuffix(Self.sittingsNote.end)
+        else { throw stop("the page opened does not read as the list has it: \(quoted(made))") }
+        tell("the note is open and reads as the list has it: \(quoted(made))")
+
+        try typeTheTail(under: made)
+        let left = try leave("the first Back")
+        let again = try openAgain(title, after: left, onTheLibrary: seconds)
+        tell("opened again, \(told(again.page.text, over: made))")
+        shoot("2-opened-again")
+        if seconds == 0 {
+            pause(until: again.at.addingTimeInterval(5))
+            let later = try read()
+            tell("five seconds after the reopening, \(told(later.text, over: made)); "
+                + "the same as at the reopening: \(later.text == again.page.text ? "yes" : "NO")")
+            shoot("3-five-seconds-later")
+        }
+        _ = try leave("the last Back")
+        // The rows are read once the leaving's work is done, and the record goes to the disk a second after its first line.
+        pause(6)
+    }
+
+    /// Where the keys stand is read once. Nothing is read again until three seconds after the last of them.
+    private func typeTheTail(under made: String) throws {
+        let page = onscreen(app.textViews.matching(NSPredicate(format: "label !=[c] 'Quick note'")), wait: 4).frame
+        // The end of the last line is what lies nearest to a place under the text and at the right.
+        tap(at: CGPoint(x: page.maxX - 30, y: page.minY + 250))
+        try waitForTheKeyboard()
+        pause(6)
+        let before = try read()
+        tell("before the first key, \(told(before.text, over: made))")
+        guard let space = before.keys["space"] else { throw stop("the space key is not on the keyboard") }
+        let returns = before.keys["return"]
+        tell("the Return key's place is \(returns == nil ? "TAKEN FROM THE SPACE KEY'S, right of it" : "read from the keyboard")")
+        var places = [CGPoint(x: returns?.midX ?? (space.maxX + app.frame.maxX) / 2, y: returns?.midY ?? space.midY)]
+        for letter in Self.letters {
+            guard let key = before.keys[letter] else { throw stop("the \(letter) key is not on the keyboard") }
+            places.append(CGPoint(x: key.midX, y: key.midY))
+        }
+
+        var taps: [(began: Date, ended: Date)] = []
+        for place in places {
+            let began = Date()
+            tap(at: place)
+            taps.append((began, Date()))
+            pause(Self.betweenTheCasesKeys)
+        }
+        for (n, name) in (["return"] + Self.letters).enumerated() {
+            let since = n == 0 ? "the first" : "\(span(taps[n - 1].began, taps[n].began)) after the one before it"
+            tell("key \(name): its tap began at \(clock(taps[n].began)), \(since), and took \(span(taps[n].began, taps[n].ended))")
+        }
+        let gaps = zip(taps.dropFirst(), taps).map { $0.began.timeIntervalSince($1.began) }
+        tell("the longest time between two taps: \(String(format: "%.2f", gaps.max() ?? 0)) s; "
+            + "the editor's clock over an open tail is 2.00 s")
+
+        pause(until: (taps.last?.ended ?? Date()).addingTimeInterval(3))
+        tell("three seconds after the last key, \(told(try read().text, over: made))")
+        shoot("1-before-the-back")
+    }
+
+    /// What a page reads below the words the note was made with, beside the six keys. The value does not say which letters
+    /// are grey: whatever stands after the five typed ones is iOS's.
+    private func told(_ text: String?, over made: String) -> String {
+        guard let text, text.hasPrefix(made) else {
+            return "THE PAGE DOES NOT BEGIN WITH THE WORDS THE NOTE WAS MADE WITH: it reads \(quoted(text))"
+        }
+        let below = String(text.dropFirst(made.count)), typed = "\n" + Self.letters.joined()
+        guard !below.isEmpty else { return "nothing stands below the note's own words" }
+        let begins = below.lowercased().hasPrefix(typed)
+        let beyond = begins ? String(below.dropFirst(typed.count)) : ""
+        return "below the note's own words stands \(quoted(below)); it begins with the six keys: \(begins ? "yes" : "NO"); "
+            + "letters nobody typed: \(beyond.isEmpty ? "NONE" : quoted(beyond))"
+    }
+
+    /// The page is read as the last thing before the press.
+    private func leave(_ what: String) throws -> Date {
+        let back = onscreen(app.navigationBars.buttons, wait: 3)
+        guard back.exists, back.isHittable else { throw stop("the note's Back cannot be pressed") }
+        let page = try read()
+        let pressed = Date()
+        back.tap()
+        tell("\(what): pressed at \(clock(pressed)), as the page read \(quoted(page.text))")
+        return pressed
+    }
+
+    private func openAgain(_ title: String, after left: Date, onTheLibrary seconds: Double) throws -> (page: Page, at: Date) {
+        if seconds > 0 { pause(until: left.addingTimeInterval(seconds)) }
+        let row = try find(title)
+        let at = Date()
+        row.tap()
+        let page = try pageOnceItStands()
+        tell("the note's row was tapped \(span(left, at)) after that Back; the page was read \(span(left, Date())) after it")
+        return (page, at)
+    }
+
+    private func pageOnceItStands() throws -> Page {
+        let deadline = Date().addingTimeInterval(12)
+        while Date() < deadline {
+            let page = try read()
+            if page.text?.isEmpty == false { return page }
+            pause(0.1)
+        }
+        throw stop("no page with words stood after the note's row was tapped")
+    }
+
+    /// The Library's row of that title, scrolled to where a finger reaches it. An edited note's row goes to the head of the
+    /// list, so it is looked for from there once the place it was left at does not have it.
+    private func find(_ title: String) throws -> XCUIElement {
+        for _ in 0..<3 {
+            if let row = rowOnTheScreen(title) { return row }
+            pause(0.2)
+        }
+        for _ in 0..<3 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<24 {
+            if let row = rowOnTheScreen(title) { return row }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            from.press(
+                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)),
+                withVelocity: .default, thenHoldForDuration: 0.1)
+        }
+        throw stop("no row of the Library is called \(quoted(title))")
+    }
+
+    /// By its whole title: a row is spoken as its title and, where it has one, its day after a comma.
+    private func rowOnTheScreen(_ title: String) -> XCUIElement? {
+        let rows = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", title, title + ", "))
+        let screen = app.frame
+        for n in 0..<min(rows.count, 4) {
+            let one = rows.element(boundBy: n)
+            if screen.contains(CGPoint(x: one.frame.midX, y: one.frame.midY)), one.isHittable { return one }
+        }
+        return nil
+    }
+
+    private func clock(_ date: Date) -> String {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "HH:mm:ss.SSS"
+        return format.string(from: date)
+    }
+
+    private func span(_ from: Date, _ to: Date) -> String { String(format: "%.2f s", to.timeIntervalSince(from)) }
+
     // MARK: The keys
 
     /// One key, pressed where the keyboard draws it, and the page read after the wait.
@@ -196,8 +381,13 @@ final class MeasuringTypedUITests: XCTestCase {
             format: "label CONTAINS[c] 'sliding your finger' OR label CONTAINS[c] 'speed up your typing'")).firstMatch
         guard sentence.exists else { return }
         let door = app.buttons.matching(NSPredicate(format: "label ==[c] 'Continue'")).firstMatch
-        if door.exists, door.isHittable { door.tap() }
+        if door.exists, door.isHittable {
+            door.tap()
+            keyboardsCardWasPassed = true
+        }
     }
+
+    private var keyboardsCardWasPassed = false
 
     // MARK: What is on the screen
 
@@ -289,6 +479,7 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+    private func pause(until moment: Date) { pause(max(0, moment.timeIntervalSinceNow)) }
 
     // MARK: What it keeps
 

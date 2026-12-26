@@ -35,9 +35,11 @@
 //    refused or did not come to its end no other is done, and the last line of all
 //    begins "acts:". No act opens Protection or presses anything;
 //  · `-MeasuringLibraryStands` says that a library stands already. Where none does,
-//    the app ends before it makes one.
+//    the app ends before it makes one. Where nothing else is asked for beside it, the
+//    launch is a test runner's over the sitting's notes: once the shell is up and the
+//    table names them, the runner is given the same word that `-MeasuringTyped` gives.
 //
-//  All of it but the last waits for the shell, which a library that has just been
+//  All of it but that ending waits for the shell, which a library that has just been
 //  made never reaches by itself.
 //
 
@@ -134,6 +136,13 @@ enum MeasuringRehearsal {
         if let asked = arguments.firstIndex(of: doArgument) {
             await doTheActs(in: arguments.dropFirst(asked + 1).first ?? "")
         }
+        if isForTheSittingsNotes(arguments) { await tellTheRunnerThatTheNotesStand() }
+    }
+
+    /// Whether the runner of these arguments waits to open notes that stand, and not one that the launch makes.
+    nonisolated static func isForTheSittingsNotes(_ arguments: [String]) -> Bool {
+        let others = [noteArgument, keyboardArgument, sheetArgument, stopArgument, typedArgument, doArgument]
+        return arguments.contains(standsArgument) && !others.contains { arguments.contains($0) }
     }
 
     // MARK: The acts of a launch with no finger on the screen
@@ -750,6 +759,25 @@ enum MeasuringRehearsal {
         } catch {
             MeasuringLog.shout("typed: the note could not be made")
         }
+    }
+
+    /// The runner reads no screen before it hears this, and a note opened before the table is read would go unrecorded.
+    /// Without notes that stand it hears nothing, and stops.
+    private static func tellTheRunnerThatTheNotesStand() async {
+        putTheHardwareKeyboardAway()
+        guard await until(.seconds(30), { MeasuringSittings.app.current != nil }) else {
+            MeasuringLog.say("runner: no sitting came in 30 seconds, so it is not told to begin")
+            return
+        }
+        let table = MeasuringRecord.shared.table
+        guard table.state == .ready else {
+            MeasuringLog.say("runner: the table names no notes that stand, so it is not told to begin")
+            return
+        }
+        MeasuringLog.say(
+            "runner: \(table.notes.count) notes stand; the edit trace is armed \(MobileEditTrace.isArmed); Record is on "
+                + "\(MeasuringRecord.shared.isOn)")
+        notify_post(readyWord)
     }
 
     /// After the note was left: the edit trace's own counters and event lines as its readout has them, each event's bare
