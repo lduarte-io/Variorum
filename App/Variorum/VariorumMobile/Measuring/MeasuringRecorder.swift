@@ -148,6 +148,7 @@ final class MeasuringRecorder {
             asked.question.answer = yes
             asked.question.took = now - asked.at
             lastAsked = asked
+            if yes, !asked.question.byTheApp { keyboardAsked = asked.at }
             append(.question(asked.question), at: asked.at)
         }
     }
@@ -300,7 +301,6 @@ final class MeasuringRecorder {
             if one.change.byTheApp {
                 owed.editorWrote()
             } else {
-                lastKeyLanded = one.at
                 writeMap(touched: touched(by: one.verdict), "after change \(one.change.number)")
                 lookForAFrame(owed.changeEnded(one.change.number, toRead: expected(after: one)))
             }
@@ -536,9 +536,10 @@ final class MeasuringRecorder {
     private var holdsClock: Task<Void, Never>?
     /// Another visit's hold stood as this one opened, and its release is still to be told.
     private var isInsideAHold = false
-    /// When the last change that was not the editor's own reached the page, on the record's clock. The verdict reads from it
-    /// whether one landed after the writer was held.
-    private(set) var lastKeyLanded: UInt64? { didSet { heldVisit?.lastKeyLanded = lastKeyLanded } }
+    /// When the keyboard last asked to change the page and the editor allowed it, on the record's clock. The verdict reads
+    /// from it whether that was after the writer was held. A change nobody asked about is not a key: iOS puts its grey
+    /// letters into the page, and takes them out again, by itself.
+    private(set) var keyboardAsked: UInt64? { didSet { heldVisit?.keyboardAsked = keyboardAsked } }
     /// What the verdict is read from; nil but where the note was made for the hold and its switch was on as the visit began.
     var heldVisit: MeasuringHeldVisit?
 

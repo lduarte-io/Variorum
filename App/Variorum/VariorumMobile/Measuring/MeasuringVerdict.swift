@@ -70,13 +70,14 @@ nonisolated struct MeasuringVerdict: Equatable, Sendable {
     enum Spoiled: Equatable, Sendable {
         case theWriterWasNotHeld
         /// So long after the writer's entering.
-        case aKeyLanded(UInt64)
+        case theKeyboardAsked(UInt64)
 
         var words: String {
             switch self {
             case .theWriterWasNotHeld: "no writer was held as it was asked for"
-            case .aKeyLanded(let time):
-                "a key landed \(MeasuringWords.milliseconds(time)) milliseconds after the writer was entered"
+            case .theKeyboardAsked(let time):
+                "the keyboard asked to change the page \(MeasuringWords.milliseconds(time)) milliseconds after the writer was "
+                    + "entered"
             }
         }
     }
@@ -88,8 +89,8 @@ nonisolated struct MeasuringVerdict: Equatable, Sendable {
     var beginning = Beginning.unknown(.theVisitEndedFirst)
     /// The visit's last hold; nil where none had been asked for.
     var held: MeasuringHeld?
-    /// The last change of the page that was not the editor's own.
-    var lastKeyLanded: UInt64?
+    /// When the keyboard last asked to change the page and was allowed to.
+    var keyboardAsked: UInt64?
 
     private var wasAskedForInside: Bool {
         guard let asked, let entered = held?.entered, let lettingGo = held?.lettingGo else { return false }
@@ -105,14 +106,14 @@ nonisolated struct MeasuringVerdict: Equatable, Sendable {
         }
     }
 
-    /// Empty where the pass counts, and where nothing was asked for: a note opened to be looked at spoils nothing. A key
-    /// spoils a making alone: the edit across blocks is made by one.
+    /// Empty where the pass counts, and where nothing was asked for: a note opened to be looked at spoils nothing. The
+    /// keyboard spoils a making alone: the edit across blocks is made by a key.
     var spoiled: [Spoiled] {
         guard asked != nil else { return [] }
         var why: [Spoiled] = []
         if !wasAskedForInside { why.append(.theWriterWasNotHeld) }
-        if waiting == .making, let key = lastKeyLanded, let entered = held?.entered, key > entered {
-            why.append(.aKeyLanded(key - entered))
+        if waiting == .making, let keyboardAsked, let entered = held?.entered, keyboardAsked > entered {
+            why.append(.theKeyboardAsked(keyboardAsked - entered))
         }
         return why
     }
@@ -212,7 +213,7 @@ final class MeasuringHeldVisit {
     private var following: MeasuringRun?
     private var traceStood = false
 
-    var lastKeyLanded: UInt64?
+    var keyboardAsked: UInt64?
     private(set) var asked: UInt64?
 
     init(
@@ -288,7 +289,7 @@ final class MeasuringHeldVisit {
         case nil: .unknown(.theNotesWereReset)
         }
         return MeasuringVerdict(
-            visit: number, waiting: waiting, asked: asked, beginning: beginning, held: held, lastKeyLanded: lastKeyLanded)
+            visit: number, waiting: waiting, asked: asked, beginning: beginning, held: held, keyboardAsked: keyboardAsked)
     }
 }
 

@@ -183,7 +183,7 @@ struct MeasuringVerdictTests {
         }
     }
 
-    /// The making waited, and yet the pass does not count: a key landed while the writer was held.
+    /// The making waited, and yet the pass does not count: a key was typed while the writer was held.
     @Test func aKeyInsideTheHold() async throws {
         try await withANote { note in
             try await note.typeATail()
@@ -193,9 +193,38 @@ struct MeasuringVerdictTests {
             await note.letGo()
             let verdict = try await note.verdict()
             #expect(verdict.hasPrefix(behind + "yes · "))
-            #expect(verdict.contains(" milliseconds after the release · this pass does not count: a key landed "))
+            #expect(verdict.contains(" milliseconds after the release · this pass does not count: the keyboard asked "
+                + "to change the page "))
             #expect(verdict.hasSuffix(" milliseconds after the writer was entered"))
             await note.opening.leave()
+        }
+    }
+
+    /// iOS puts its grey letters into the page and takes them out again, and asks the editor about neither. No key was
+    /// typed, so the pass counts.
+    @Test func greyLettersInsideTheHoldAreNoKey() async throws {
+        try await withANote { note in
+            try await note.typeATail()
+            await note.holdTheWriter()
+            let textView = note.opening.textView, before = note.opening.page
+            let asked = note.named("asked").count, changes = note.named("change").count
+            textView.setMarkedText("gy", selectedRange: NSRange(location: 0, length: 0))
+            try await aWhile()
+            #expect(note.opening.page == before + "gy")
+            textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+            textView.unmarkText()
+            try await aWhile()
+            #expect(note.opening.page == before && textView.markedTextRange == nil)
+            #expect(note.named("asked").count == asked, "nothing was asked about them")
+            #expect(note.named("change").count > changes, "and they were changes of the page")
+
+            await note.askForTheMaking()
+            await note.letGo()
+            let verdict = try await note.verdict()
+            #expect(verdict.hasPrefix(behind + "yes · "))
+            #expect(verdict.hasSuffix(" milliseconds after the release"), "and nothing says that it does not count")
+            await note.opening.leave()
+            #expect(!note.told.words.contains(.spare))
         }
     }
 
@@ -473,7 +502,7 @@ struct MeasuringVerdictRuleTests {
         held.lettingGo = entered == nil ? nil : ms(50)
         return MeasuringVerdict(
             visit: 4, waiting: waiting, asked: asked.map(ms), beginning: began.map { .at(ms($0)) } ?? .unknown(unknown),
-            held: held, lastKeyLanded: key.map(ms))
+            held: held, keyboardAsked: key.map(ms))
     }
 
     /// The whole line, by its cells.
@@ -529,11 +558,11 @@ struct MeasuringVerdictRuleTests {
 
     @Test func whichPassDoesNotCount() {
         #expect(Self.verdict(asked: 20, began: 51, key: 9).spoiled.isEmpty, "a key before the writer was entered")
-        #expect(Self.verdict(asked: 20, began: 51, key: 12).spoiled == [.aKeyLanded(Self.ms(2))])
+        #expect(Self.verdict(asked: 20, began: 51, key: 12).spoiled == [.theKeyboardAsked(Self.ms(2))])
         #expect(Self.verdict(.edit, asked: 20, began: 51, key: 12).spoiled.isEmpty, "the edit is made by a key")
         #expect(Self.verdict(asked: nil, key: 12).spoiled.isEmpty, "nothing was asked for")
         #expect(Self.verdict(asked: 53, began: 54, key: 12).words.hasSuffix(notHeld
-            + ", and a key landed 2.00 milliseconds after the writer was entered"))
+            + ", and the keyboard asked to change the page 2.00 milliseconds after the writer was entered"))
     }
 
     @Test func theFirstWriteAfterTheRelease() {

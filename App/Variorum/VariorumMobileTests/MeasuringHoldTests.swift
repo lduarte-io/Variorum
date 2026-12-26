@@ -183,11 +183,11 @@ struct MeasuringHoldTests {
                 + "milliseconds after the asking: entered "))
             #expect(abs(lines[0].at - Double(held.asked - held.opened) / 1_000_000) < 0.06, "counted from the opening")
 
-            // Whether a key landed after the writer was held can be told from the recorder and the stamps.
-            let before = try #require(note.recorder.lastKeyLanded)
+            // Whether a key was typed after the writer was held can be told from the recorder and the stamps.
+            let before = try #require(note.recorder.keyboardAsked)
             #expect(before < entered)
             try await note.typeKeys(["s"])
-            let after = try #require(note.recorder.lastKeyLanded)
+            let after = try #require(note.recorder.keyboardAsked)
             #expect(after > entered)
             #expect(note.waits.asked.count == asked, "no second one is waited for in the visit")
             await note.opening.leave()
