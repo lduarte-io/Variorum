@@ -8025,6 +8025,24 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - **What the timing rests on.** The timed suites are not in the turn. By the code an ordinary key costs the new rules a few comparisons and no reading of the page, since the text that came in is asked for only where a question stands and is not carried out whole. That is a reading and no measurement; the header's sentence stays the one R-B159 gives for this case.
 - **What the turn cannot show:** the new words under a software keyboard. A short typed turn on this library follows it, before round 2 reads the mends: a key over grey letters, Backspace over grey letters, and Backspace held.
 
+### D-119 — the hosted turn of round 1's mends READ: seven pins red on the old code and green on the new, everything else green; the typed turn's brief (the orchestrator, 2026-12-26 08:48, at `481f6a69d`)
+
+**Read by the orchestrator from the turn's own logs:** the four result lines, the twelve issues with their lines, the control in both logs, the recovery words' counts (0 in all four), the held rigs' verdicts, and the second reader of the words run once more. The device is shut down and the stage given back at 08:48. *From the old product* (`ade2ac8f…`): "Test run with 8 tests in 1 suite failed after 6.082 seconds with 12 issues": the seven pins, each at its own assertion, and the control green. *From the mended one* (`4ec64bad…`): "221 tests in 36 suites passed after 189.266 seconds", "3 tests in 1 suite passed after 134.112 seconds", "63 tests in 16 suites passed after 64.835 seconds"; the second reader: 66 of 66 changes read as the rules have it.
+
+- **R-B209 — findings 1, 2 and 3 are MENDED AND SHOWN in hosted tests;** 4, 5 and 7 are comments, 6 is this record. For finding 2 there was no fault behind the gap: without the overrides the reading is the stock one, three of three in all eight sets.
+- **Not shown:** the new words in a recording that a software keyboard made; what recording costs on this library (R-B159); the app's own suites, no file of theirs being changed.
+
+#### The typed turn's brief (the same builder)
+
+Three typed rows on `b-phone-measure`, once each, in one turn, on the app library the hosted turn ran green: **1a · 2** (x over grey letters), **1a · 3** (Backspace over grey letters), and **Backspace held from later** (`testRowHeldBackspaceFromLater`, its letters as in D-114). *What it asks:* whether the recorder's words are the rules' words when iOS carries the questions out itself.
+
+- **The build:** the typed driver's scheme with `b3-build.zsh`, under the standing word. The driver is not changed. The app library must come out as `4ec64bad…`; another one is a stop.
+- **The script:** a new file from `b4-typed.zsh` and `b4-later.zsh`, neither of which is touched; their checks of the claim, the device, the product, the library, the headers and the words stay whole. The notes are made anew first, as `fresh` does it. The recorder's files are kept before anything runs.
+- **What each row is held against:** 1a · 2: grey letters "marked text put in"; then "the marked text taken out, question n still stands"; then the x "asked by question n", timed from the first call. 1a · 3: the same first two, then the letter "reaches 1 character beyond what question n asked". The hold: pairs of words as "part of what question n asked", the space before them as "1 character beyond". And over each whole record the second reader: every change as the rules have it, with each plain NOT ASKED FOR listed.
+- **iOS decides whether grey letters come.** A row in which they do not is told as not reached and is no red; it is repeated once, in notes made anew, and only at the orchestrator's word.
+- **It reads first, whole:** `notes/CastleRules.md`, since the app is launched; D-55's terms; D-112 to D-114.
+- **Its READY says also:** each launch command whole with its environment, the bundle identifier, what the app opens and writes, and the lines of code by which it signs in nowhere and reaches no server.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8259,3 +8277,4 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 08:07 — D-116: round 1 is ruled on: all seven findings confirmed, two mends narrowed (R-B199 to R-B204); finding 6 is mended with the entry. Next: one builder for the others, pins first.
 - 2026-12-26 08:16 — D-117: the pins are read and accepted; the marked text put in gets words of its own (R-B205); the builder's questions are answered (R-B206). Next: the first build, then the mends.
 - 2026-12-26 08:34 — D-118: the mends are read and accepted (R-B208); built, not run. Next: the hosted turn, the pins from the old product first.
+- 2026-12-26 08:48 — D-119: the hosted turn of the mends is read: 7 pins red on the old code, all green on the new, 221 + 3 + 63 passed (R-B209). Next: a short typed turn on the new library, then round 2.
