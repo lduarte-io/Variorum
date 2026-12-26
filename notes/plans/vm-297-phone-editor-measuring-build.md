@@ -4974,6 +4974,24 @@ On the code before the mend the attaching itself asks (`readTheRows` ended with 
 - **The turn** goes on the orchestrator's message with the claim's line. You end your turn the moment the device is shut down, before you read any result. After READY nothing is committed until the turn is over. A red that was not expected is traced by reading before anything is mended (D-34), and is not repeated.
 - **The closing report** is the one of 4727. Beside it: every mend, one line each; the two files' paths; the pin's own failure line from the red product beside its passing line from the green one. Your record goes under "Session B2a, the closer's record", directly above "## 5. Ledger". If your context is summarised, finish the step in hand, commit, push, report, and begin no other.
 
+### Session B2a, the closer's record
+
+**What was not done stands first: nothing yet is compiled, run or booted.** Opened 2026-12-25 20:50, at `3a2f2325d`. The brief is D-60's; no new piece is written here.
+
+LIVE STATUS
+
+| Step | State |
+|---|---|
+| the two scripts, `b2a-build.zsh` and `b2a.zsh`, in the evidence folder (git ignores it) | DONE: written and parsed; the turn's script not yet used |
+| build 1, the committed tip, up to four tries | NOT STARTED |
+| build 2, the red product (two files taken back in the working tree) | NOT STARTED; asked for first |
+| build 3, the committed tip again, the turn's product | NOT STARTED; asked for first |
+| READY | NOT STARTED |
+| the hosted turn | NOT STARTED |
+| the closing report | NOT STARTED |
+
+No file is taken back in the working tree at this time.
+
 ## 5. Ledger
 
 | # | Item | Status |
