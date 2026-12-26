@@ -5400,6 +5400,77 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
   4. A U+FFFD that stood in a note's own words, or half of a pair the editor was given, is counted as a letter that could not be read whole: ACCEPTED; the made-up notes hold none.
 - **A second making clears up after the first,** read against the code for the sentence in R-B63, 4: the table names what stands from the first write on, and a making that finds it under way takes that away before anything else. One case is refused again each time: the book was marked finished and holds a note that is not the sitting's. The app's own sentence then says why, after ours.
 
+### Session B2b, the second writer's record
+
+**WRITTEN, not built and not tested: R-B64's format line, piece 5 and piece 6. Nothing was compiled, run, launched or looked at (2026-12-25 22:00).** The code was read against the declarations it calls. The writer's context was summarised once, when the screen, its tests and the row in Settings already stood in the working tree; after it came one more reading, the commits and this record, and no new piece.
+
+- **Commits:** `4cf89842b` the header's `format` at 5, with the two tests that pin it · `819102f47` piece 5, the screen · `0ee9977fc` piece 6, the row and the door. D-3's check ran before each. Outside `Measuring/` and the tests, `MobileSettingsView.swift` alone changed, by 15 added lines, each inside `#if MEASURING_BUILD`. In `MeasuringSitting.swift` its private `reason(of:)` moved to `MeasuringLog`, so that the export's refusal is logged by the same function.
+
+**What a person can read, from top to bottom, letter for letter.** "/" parts sentences of which one stands at a time. In the Terminal voice the phone draws rows and lines in lower case, as it draws its own; the words below are what is spoken.
+
+| Where | Words |
+|---|---|
+| Settings ▸ Diagnostics, its last row | "Measuring…" |
+| the header | "Settings · measuring" (Terminal: "~/settings/measuring") · "Done" |
+| group | "Sitting" |
+| row, and under it | "Make the notes" · "The notes are not made yet." / "The list of notes could not be read. If a book named Measuring is on the shelf, delete it. Then make the notes again." / "The notes could not be made. Tap Make the notes to try again." and after it the app's own sentence where it has one. Under each of these three: "Stay in the app until this says Ready." |
+| the same, alone | "Clearing up after an earlier try." / "Getting the library ready." / "Making the notes, 14 of 29." / "Making the long note, 850 of 1,703 paragraphs." / "Ready. 29 notes." / "Resetting." / "The library is not open yet." |
+| row, and under it | "Start recording" · "Starts the recording, turns on three measuring aids, and opens the notes. Each aid works only in the notes made for it." / "The notes are not made yet. Make them first, then start recording." / "The notes are still being made. Recording can start when they are ready." / "The notes were not finished. Make them again, then start recording." / "A reset is still running. Make the notes again when it is done, then start recording." / "The notes are no longer whole: the book, or a note that belongs in it, is gone. Reset makes room for new ones." / "The library is not open yet." / the app's own sentence |
+| group | "Switches" |
+| switches | "Recording" · "Aid 1: a small change to the page" · "Aid 2: the keyboard comes back after Takes" · "Aid 3: a busy library" |
+| under them | "An aid works only in a note made for it. You do not need to touch these." |
+| group | "Recording" |
+| row, at its end, and under it | "Export the recording" · the size, "1.2 MB" · "There is no recording yet." / "The recording could not be exported. It is still on this phone. Try again." |
+| two lines | "Server requests blocked: 0" · and until the block has met the launch's own check "Whether the block works has not been checked yet." |
+| row, and under it | "Reset" · "Resetting." / "The notes are in the Trash and recording is off." or "Recording is off.", then "The recording so far is kept. Export hands it over too." or "There was no recording to keep." / "There was nothing to reset. Recording is off." / the unreadable list's sentence, then "Recording is off." and, where one was kept, "The recording so far is kept. Export hands it over too." / the app's own sentence, then "The reset is not finished. Reset again to go on with it." / "The library is not open yet." |
+| the question | "Delete the made-up notes and start over?" · "The recording so far is kept." · "Start over" · "Cancel" |
+| the share sheet | the system's own |
+
+**Which test shows what** (`MeasuringScreenTests` but for the last line):
+
+| What | Test |
+|---|---|
+| every word at rest, in its order; no "probe" and no file name | `fromTopToBottom` |
+| the four rows are whole-row targets of 44, none greyed out | `everyRowAnswersAcrossTheSheetAndNoneIsGreyedOut` |
+| a making's lines as it goes, and its end | `aMakingIsFollowedToItsEnd` |
+| a making that failed, both ways, under its own row; nothing of it under Reset, nor on a screen that has no answer | `aMakingThatFailedIsSaidUnderItsRow` |
+| Start says why and turns nothing on; then the book for the door, once for two presses | `startSaysWhyOrOpensTheBookOnce` |
+| each switch, stored and read again | `eachSwitchTurnsItsOwnAndIsReadAgain` |
+| no files, one, after a Reset, two; the size is of all of them; what is handed over is that press's answer | `theExportHandsOverWhatThePressAnswered` |
+| the size on the row; no redraw asks for the files | `theSizeStandsOnTheRowAndNoRedrawAsksForTheFiles` |
+| a recording that cannot be read is never said to be none, as it opens and at the press | `aRecordingThatCannotBeReadIsNeverSaidToBeNone` |
+| the first press and Cancel reset nothing; "Start over" does | `resetAsksOnce` |
+| a refused Reset is said under Reset alone, and goes on when asked again | `aResetThatWasRefusedIsSaidUnderReset` |
+| no library open | `withNoLibraryOpenEachRowSaysSo` |
+| the row in Settings, below the timing row, opens the screen | `theRowInSettingsOpensIt` |
+| the words that are functions | `MeasuringSentencesTests`: `whatStandsUnderMakeTheNotes` · `aMakingThatFailed` · `anExportThatFailed` · `theSizeOfWhatIsHandedOver` · `whatTheFenceRefused` |
+
+- **The count of ours by the files:** 125 tests in 18 suites (107 in 17 before; 13 in the new suite, 5 more in `MeasuringSentencesTests`), the files for the control, the cost and the listening left out.
+- **Tests of today's that turn red by this:** by reading, none. The two that pinned the header's format were changed with it, as told.
+- **What no test shows.** How the screen looks, in either voice and at a large text size. The system's share sheet: that it opens with these files, and that it closes with its own cross. Settings closing and the book opening in one go, with this second sheet up (the closure is only called). The switches pressed by a finger. The reason in the log.
+
+**Decided here, where the brief is silent; each for a ruling:**
+1. Two sentences are DRAFTS of the writer's: "The library is not open yet." and "Whether the block works has not been checked yet."
+2. Reset's question is parted as the phone parts its own: the question is the alert's title, "The recording so far is kept." its message.
+3. "Stay in the app until this says Ready." stands wherever a press would begin a making, so after a failure too, and goes while one runs.
+4. "Resetting." stands under both "Make the notes" and "Reset" while a Reset runs.
+5. What an act makes untrue in another row is taken down with it: a making clears what stood under Start and Reset, a Reset what stood under Make and Start, and the switch "Recording" what stood under Reset, which says that recording is off.
+6. One opening of the screen gives the book once. A press on Start after that, on the same screen, starts the recording and opens nothing; the screen is closed by then.
+
+**Found on the way, and not changed:**
+1. The switch "Recording", turned on by hand, does not ask for a new header as "Start recording" does. After a making, visits can then stand under a header that says "Record off".
+2. The files are asked for at three moments only (R-B63, 2), and a making is none of them. A making writes into the recording, so after the first one the row can still read "There is no recording yet." until it is pressed.
+3. `exportFiles()` runs on the main thread and reads every line of the recording. Over a whole sitting's recording the screen may stand still for a moment as it opens; nobody has measured it.
+4. A making that failed is explained by the screen that asked. Closed and opened again, it reads "The notes are not made yet."; the reason is in the recording.
+
+**For the closer, unsure without a compiler:** the two `#if` blocks in one chain of modifiers in `MobileSettingsView` · `$model.asksToStartOver` from a `@State` that is private and set in `init` · the letters "48 kB" · in `theRowInSettingsOpensIt` the screen opens over the test host's own recording, not the test's: with none there it writes nothing.
+
+**For the third writer:** the question stands before `MeasuringScreenModel.startOver()` and the act itself is `MeasuringSitting.reset()`, which asks nothing. The sheet stands by a private state of `MobileSettingsView`, `measuringPresented`, so the launch argument `screen` needs a way in that is not written.
+
+**What the writer would do differently:** give `MeasuringRecord` an observable count of its changes, so that the screen need not read its switches again by hand after each act.
+
+**The writer's own estimate of its context:** summarised once; about 150,000 tokens at this record, the project's loaded canon a good part of it.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -5533,3 +5604,4 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
 - 2026-12-25 21:41 — session B2b's first writer read whole and ruled on (D-64, R-B61 to R-B63): pieces 1 to 4 accepted as written; the export's fault is mended by one small builder before the second writer starts, and shown red later by the closer on one red product. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 21:45 — session B2b, the export's mend (R-B61) and two additions WRITTEN at `dd2d74c12`: a recording with a broken letter is handed over whole but for that letter, and its export says how many there are; a recording that is there and cannot be read is an error; a refused making leaves its reason in the recording. Two new tests in `MeasuringExportTests`, two that stand extended, none compiled or run; ours by the files 107 in 17 suites. Next: the second writer.
 - 2026-12-25 21:45 — session B2b: the export's mend and its two additions read whole and accepted as written (D-65, R-B64); ours is 107 tests in 17 suites by the files; the sitting's owner's two sentences stand in R-B63. Next: the second writer, the Measuring screen. Nothing is compiled, built or run; no claim is held.
+- 2026-12-25 22:00 — session B2b's second writer: the WRITING is over, the header's format at 5 and pieces 5 and 6 written and pushed (`4cf89842b`, `819102f47`, `0ee9977fc`), 18 tests new (ours is 125 tests in 18 suites by the files); its record lists every string on the screen, six decisions for a ruling and four things found and not changed. Nothing compiled, nothing run. Next: the orchestrator's reading.
