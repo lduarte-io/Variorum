@@ -5349,16 +5349,16 @@ The labels of the screen's rows, and a question Reset asks before it acts, are t
 - **R-B62 — the writer's six questions.**
   1. After a Reset with nothing recorded since, the export is the kept files alone: ACCEPTED.
   2. Sizes are bytes, and asking for the files writes the export: ACCEPTED. What it means for the screen is in R-B63.
-  3. A making that failed: the app's own sentence can be no more than "That couldn't be done.", so a short sentence of ours stands before it. The words are the sitting's owner's; the draft is in R-B63.
+  3. A making that failed: the app's own sentence can be no more than "That couldn't be done.", so a short sentence of ours stands before it. The words are the sitting's owner's and stand in R-B63.
   4. "Not listening" outlives Record off and a Reset, and comes back when Record goes on again: ACCEPTED, as D-62 settled it (until a visit that listens begins). The sitting's owner is told.
   5. A making over a table that could not be read begins the markers again, so an old book left standing can share a marker with a new note: ACCEPTED, and said here for whoever reads the record. Only the new notes are recorded, and the sentence asks for the old book to be deleted first.
   6. "Start recording" over such a table says that the notes are not made yet: ACCEPTED; the line of progress above it says why.
 - **R-B63 — what binds the second writer, beside D-62's pieces 5 and 6.**
   1. *The size* is of everything that would be handed over, added up, in the system's own form for a file's size and in English like the other numbers (`.byteCount(style: .file)` with the locale `en_US`). It is a function in `MeasuringSentences.swift` with a test of its letters.
   2. *`exportFiles()` is never asked from a view's `body`:* it writes a file and reads the whole recording. Once as the sheet opens, again after a Reset, and again at the press on Export: what is handed over is what that last asking answered.
-  3. *When it throws, "There is no recording yet." is never what is read,* neither as the sheet opens nor at the press. Under the row stands: "The recording could not be exported. It is still here. Try again."
-  4. *A making that failed* is said from `make()`'s answer, under its row: "The notes could not be made." and then the app's own sentence. *After a Reset that was refused* the sentence stands under Reset, and the row "Make the notes" reads "The notes are not made yet.", which is what the next launch would say of the same table; the bare `failed` of the progress is shown under neither.
-  5. The two sentences in 3 and 4 are drafts until the sitting's owner has answered.
+  3. *When it throws, "There is no recording yet." is never what is read,* neither as the sheet opens nor at the press. Under the row stands: "The recording could not be exported. It is still on this phone. Try again." What refused goes to the log by its domain and number, as a refused making's does.
+  4. *A making that failed* is said from `make()`'s answer, under its row: "The notes could not be made. Tap Make the notes to try again." and after it the app's own sentence, but not where that is only `OpsRefusalCopy.unexpectedFailure`. *After a Reset that was refused* the sentence stands under Reset, and the row "Make the notes" reads "The notes are not made yet.", which is what the next launch would say of the same table; the bare `failed` of the progress is shown under neither.
+  5. The two sentences in 3 and 4 are the sitting's owner's (2026-12-25). "Not listening" stays through a Reset, by its word too.
 - **Looked at and left as it is.** A write the disk refuses loses that batch with a line in the log alone, and after a cut line the next one stands on the same line. Both need a phone whose disk is full or that lost its power in the middle of a write; the rest of the recording is handed over whole. For the review ladder to weigh.
 - **`notes/OperationContracts.md` is not read for this ruling:** nothing in the diff or in the mend calls an operation.
 
@@ -5388,6 +5388,17 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
 - **The count of ours by the files:** 107 tests in 17 suites, the files for the control, the cost and the listening left out (9 tests in 4 suites).
 - **D-3's check** before each commit: under `Shared/` the two named files alone, nothing under `Sources/` or `Server/`.
 - **The builder's estimate of its context:** about 140,000 tokens, half of it the project's loaded canon.
+
+### D-65 — the export's mend read whole and accepted; the second writer starts (the orchestrator, 2026-12-25 21:45, at `5a43f897e`)
+
+- **Read whole:** `git diff d1bb87019 5a43f897e -- App/`. D-3 holds; under `Shared/` the two named files alone. The mend is R-B61 as ruled. ACCEPTED as WRITTEN; both new tests are owed their red on the one red product and their green on the tip.
+- **The two additions are the orchestrator's, asked for by the sitting's owner while the builder worked** (2026-12-25): a recording should hand over what it can AND say that something in it was unreadable; and the reason for a refused making should be there to read later. The second goes into the recording and not into the log alone, since the export is handed over from her phone and the log is not. It is an error's domain and number, which carry no id and nobody's words.
+- **R-B64 — the builder's four points.**
+  1. The export and the record each have a new line, so by the header's own rule `format` goes up: to 5, by the second writer, with the two tests that pin it (`MeasuringRecorderTests` 129, `MeasuringEditorActsTests` 420). `instrument` stays 4: what the build can read is as it was.
+  2. A making refused twice before its first step says "at failed(…)" the second time: ACCEPTED.
+  3. A kept record is handed over as its bytes stand, with a broken letter in it neither replaced nor counted: ACCEPTED. Whoever reads a kept file decodes it with replacement.
+  4. A U+FFFD that stood in a note's own words, or half of a pair the editor was given, is counted as a letter that could not be read whole: ACCEPTED; the made-up notes hold none.
+- **A second making clears up after the first,** read against the code for the sentence in R-B63, 4: the table names what stands from the first write on, and a making that finds it under way takes that away before anything else. One case is refused again each time: the book was marked finished and holds a note that is not the sitting's. The app's own sentence then says why, after ours.
 
 ## 5. Ledger
 
@@ -5521,3 +5532,4 @@ Written, not compiled and not run: no build, no test, no simulator, no launch.
 - 2026-12-25 21:31 — session B2b's first writer CLOSED at its report (D-63): pieces 1 to 4 written, nothing compiled. D-62 carries the settled words, Reset's question and the terms of the erase, which is granted for the launch turn. Next: the first writer's diff read whole and its questions ruled, then the second writer. No builder, claim, build or simulator is alive.
 - 2026-12-25 21:41 — session B2b's first writer read whole and ruled on (D-64, R-B61 to R-B63): pieces 1 to 4 accepted as written; the export's fault is mended by one small builder before the second writer starts, and shown red later by the closer on one red product. Nothing is compiled, built or run; no claim is held.
 - 2026-12-25 21:45 — session B2b, the export's mend (R-B61) and two additions WRITTEN at `dd2d74c12`: a recording with a broken letter is handed over whole but for that letter, and its export says how many there are; a recording that is there and cannot be read is an error; a refused making leaves its reason in the recording. Two new tests in `MeasuringExportTests`, two that stand extended, none compiled or run; ours by the files 107 in 17 suites. Next: the second writer.
+- 2026-12-25 21:45 — session B2b: the export's mend and its two additions read whole and accepted as written (D-65, R-B64); ours is 107 tests in 17 suites by the files; the sitting's owner's two sentences stand in R-B63. Next: the second writer, the Measuring screen. Nothing is compiled, built or run; no claim is held.
