@@ -7065,3 +7065,4 @@ Nine tests, each one note, each a launch of its own by the road the cases have, 
 - 2026-12-26 02:30 — session B3, the eighth writer: the button's test mended (R-B128), the caret put back (R-B129) and the three typed cases (R-B135) are BUILT at the first try in both schemes, from `81232750d`. Nothing has run. Its record stands above the ledger. Next: the reading of this diff, then the ninth writer.
 - 2026-12-26 02:31 — D-93: the eighth writer's work is read whole and accepted (built, not run); the ninth writer's brief, the rows, is written and it starts.
 - 2026-12-26 02:32 — session B3, the ninth writer: the header's format is 7, and the two tests that hold its first words expect it (R-B136): WRITTEN, not built, not run. Next: the typed tests of 1c and 1h.
+- 2026-12-26 02:42 — session B3, the ninth writer: the typed tests of 1c · 2, 1c · 4, 1c · 5 and 1h, with the parts the rows share, are WRITTEN: not built, not run. Next: the tests of 1e, 1d and S.
