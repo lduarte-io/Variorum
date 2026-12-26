@@ -7683,6 +7683,26 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 
 **Least sure of:** whether the first round is like the others, since its making begins with the old recording still on, and no Settings app stands behind it yet; and whether the 13 acts end inside their 120 seconds with Record on: 65 to 70 are reckoned, but `open:long` has never been launched as an act. Where they do not, the step halts.
 
+### D-110 — the eighteenth writer's script READ WHOLE and accepted as written; the seventh closer's pieces, the turn over the long note (the orchestrator, 2026-12-26 06:51, at `b5b49f535`)
+
+**Read:** `b4-long.zsh` whole (619 lines, sha256 `a08c02b0…`, evidence folder, not in git) against `b4-typed.zsh`, and the writer's report. The writer changed this record alone. Written and tried with stand-ins; nothing of it has run. **No fault found.**
+
+- **R-B179 — its eight decisions stand.** The four seconds before the app is put away, and 0.8 to 0.9 s of the act's own looking in `screen`, are by the code. A load of 10 or more times nothing: a round is then RED and is asked for again, at the orchestrator's word.
+- **R-B180 — what the numbers mean, so that nobody reads more into them:** `noteLeave` runs from the page gone to its savepoints landed, so the first leaving of a round IS the cost that R-B50 asks for, with Record off and on, three times each. "savepoints asked for" counts how often the writer was asked, not commits; those come from the recording, so in the rounds with Record on. `screen` is one number of one launch. All of it is an instrumented Debug build in a simulator on a Mac.
+- **Not known before it runs:** whether `open:long` as an act ends inside the 120 seconds a round's acts are given (65 to 70 by reckoning); if not, the step halts and the turn is over.
+
+#### The seventh closer's pieces (the turn; no code)
+
+1. **It reads,** of this record: 7–13 · 15–28 · 275–289 · 1770–1779 · 2751–2761 · R-B172 to R-B176 in D-108 · the seventeenth and the eighteenth writer's records · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions; `notes/CastleRules.md` whole; `b4-long.zsh` whole. Then `commands`, `products` and `zsh -n`; then **READY** in three lines, and it waits. Nothing is committed from there until the claim is given back.
+2. **At the orchestrator's go,** each step its own command, once, its output kept in the turn's folder: `up` · `settle` · `install` · `keep` · `screen` · `round-1` to `round-6` · `times`. In the quiet part nothing else runs: no search of the tree, no reading of large files, no second command. Then it says "the quiet part is over" with each timed step's own line of facts and what `times` printed, whole, and **waits.**
+3. **At the next word:** `fresh` · `held` · `long` · `flicks`, the last two in the background, each waited for by its last line. Then it tells for each, from the driver's lines, whether it reached its case, and **waits before `down`.** At the word: `down`, `scan`.
+4. **A STOP or a HALT:** at once, and nothing more. **A RED:** its lines, and it waits. `past` and `again` only at the orchestrator's word. No picture is opened before `scan` has said 0, nor a run's log or recording before its own count has.
+5. **When the claim is given back** it reads the recordings of `held` and `long` by hand:
+   - `held`, for the sitting's owner, WORD FOR WORD, each edge of a block that was reached: the question with its range and its answer; every change after it with its range and whether it was asked for; what the editor did next, and what the screen said. Then in one sentence: did ONE change take a paragraph's break away, and had the question before it named that range? If no line shows an edge crossed: that, and nothing more.
+   - `long`: the selection when the first letter came, the paragraph it ended in; the eight letters, each with its time and the gate's answer, and when the first one's act had landed; where ` so ` landed.
+   - `flicks`: how many, how long, where the scroll bar stood; the way back to the top; whether the bar came along with a finger.
+6. **Its record,** at most two pages: the numbers of `times` as a table, by kind and place, with the middle one and how far two of a kind lie apart, and no difference claimed that is smaller than that; the load of each; the longest recording's screen; the rows; every red whole; what no run showed. No cause is named without the line that shows it, and nothing is mended.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7905,3 +7925,4 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 - 2026-12-26 06:10 — D-107: the typed turn is read: fourteen of sixteen rows reached their case, `held` and `long` are typed again behind the long note's timed part (R-B166 to R-B170). Next: the sixteenth writer, the script and the build of that turn.
 - 2026-12-26 06:20 — D-108: the sixteenth writer stopped at its summary with nothing written; the long note's turn is cut anew for two small writers, the driver and the script (R-B171 to R-B176); what runs between a save and its answer is explained (R-B174). Next: the seventeenth writer.
 - 2026-12-26 06:33 — D-109: the seventeenth writer's diff is read whole and accepted, written and built (R-B177, R-B178). Next: the eighteenth writer, the long note's script.
+- 2026-12-26 06:51 — D-110: the eighteenth writer's script is read whole and accepted, tried with stand-ins and never run (R-B179, R-B180). Next: the seventh closer with the turn over the long note.
