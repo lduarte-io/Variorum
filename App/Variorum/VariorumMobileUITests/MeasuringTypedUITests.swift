@@ -60,6 +60,9 @@
 //  text says so, and what lies further down is in the pictures and in the record. The letters typed over a
 //  selection are counted: how many were asked for, and which of them the page has.
 //
+//  THE LONG NOTE'S END, one test, in which nothing is typed: hard flicks down until the page moves no further,
+//  the way back by the status bar, and the scroll bar held and drawn to the page's foot.
+//
 //  A FINGER ON THE MEASURING SCREEN, one test: the recording handed to the system's share sheet and
 //  nothing chosen there, the notes reset by the question's own "Start over" and made anew, and the
 //  recording started, which switches the probes on. So it comes before the rows, and leaves them
@@ -150,6 +153,7 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1f2() throws { try drive { try self.backspaceUnderALockedParagraph(in: "1f · 2") } }
     func testRowHeldBackspace() throws { try drive { try self.backspaceHeld(in: "held Backspace") } }
     func testRowLong() throws { try drive { try self.theStepsOnTheLongNote(in: "long") } }
+    func testLongNotesEnd() throws { try drive { try self.theWayToTheLongNotesEnd(in: "long") } }
 
     func testAFingerOnTheScreen() throws { try drive { try self.theScreensActs() } }
     func testTheAppsName() throws { try drive { try self.theAppsName() } }
@@ -1329,19 +1333,23 @@ final class MeasuringTypedUITests: XCTestCase {
         }
     }
 
-    /// Two of them, the finger drawn up fast over the text and let go while it moves. Answers when the second was let go.
+    /// Two of them. Answers when the second was let go.
     private func flickDownTheNote(on page: CGRect, above foot: CGFloat) -> Date {
+        _ = aHardFlick(1, on: page, above: foot)
+        return aHardFlick(2, on: page, above: foot)
+    }
+
+    /// The finger drawn up fast over the text and let go while it moves. Answers when it was let go, by which time the test
+    /// tool has mostly waited for the page to rest.
+    private func aHardFlick(_ n: Int, on page: CGRect, above foot: CGFloat) -> Date {
         let x = page.maxX - 60, from = CGPoint(x: x, y: foot - 25), to = CGPoint(x: x, y: page.minY + 15)
-        var letGo = Date()
-        for n in 1...2 {
-            let began = Date()
-            place(from).press(
-                forDuration: 0.05, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 3_000),
-                thenHoldForDuration: 0)
-            letGo = Date()
-            tell("a hard flick down the note, number \(n): from \(Int(from.x)),\(Int(from.y)) to \(Int(to.x)),\(Int(to.y)), "
-                + "begun at \(clock(began)), took \(span(began, letGo))")
-        }
+        let began = Date()
+        place(from).press(
+            forDuration: 0.05, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 3_000),
+            thenHoldForDuration: 0)
+        let letGo = Date()
+        tell("a hard flick down the note, number \(n): from \(Int(from.x)),\(Int(from.y)) to \(Int(to.x)),\(Int(to.y)), "
+            + "begun at \(clock(began)), took \(span(began, letGo))")
         return letGo
     }
 
@@ -1393,6 +1401,184 @@ final class MeasuringTypedUITests: XCTestCase {
             still = began
             pause(0.1)
         }
+    }
+
+    // MARK: The long note's end
+
+    /// The three ways through the long note that a finger has: hard flicks to its end, a tap on the status bar back to its
+    /// top, and its scroll bar. Nothing is typed. The note may have been typed into before, so its opening is told and not
+    /// held against the list. Where its page stands is read once, and everything after that is told by pictures.
+    private func theWayToTheLongNotesEnd(in planned: String) throws {
+        let title = try theLibrary(toTypeIn: planned, "its end is looked for and nothing is typed")
+        let opened = try openTheLongNote(title)
+        tell("the note is open, and may have been typed into: \(told(theTop(of: opened), of: opened))")
+        pause(1.5)
+        let read = try readTheLongNote("for where the page stands once it has slid in")
+        guard let page = read.place else { throw stop("the note's page is not on the screen") }
+        knownScreen = read.screen
+        let top = try wordsDrawn(on: page, downTo: page.height - 4)
+        shoot("1-the-page-opened")
+        tell("the page is at \(whole(page)) and shows \(top.count) lines")
+
+        let end = try flickToTheEnd(on: page)
+        try comeBackToTheTop(top, of: title, on: page, by: read)
+        try drawTheScrollBarDown(on: page, to: end)
+        _ = try leaveTheLongNote("the last Back", title, by: read)
+        // As in `leaveForTheLastTime`.
+        pause(6)
+    }
+
+    /// Hard flicks until the pictures after two of them in a row show the same words at the same places, or forty of them, or
+    /// four minutes. Answers those words, and nil where the page still moved with the last one.
+    private func flickToTheEnd(on page: CGRect) throws -> [[CGRect]]? {
+        let began = Date()
+        var before: [[CGRect]] = [], n = 0, blank = 0, stoodStill = false, letGo = began
+        var shown = XCUIScreen.main.screenshot()
+        while !stoodStill, n < 40, Date() < began.addingTimeInterval(240) {
+            n += 1
+            letGo = aHardFlick(n, on: page, above: page.maxY)
+            shown = XCUIScreen.main.screenshot()
+            // A picture of the whole screen is large, and none of the ones before is needed again.
+            let lines = try autoreleasepool { try wordsDrawn(on: page, downTo: page.height - 4, in: shown) }
+            stoodStill = !lines.isEmpty && lines == before
+            if lines.isEmpty { blank += 1 }
+            before = lines
+        }
+        keep(shown, as: "2-after-the-last-flick")
+        let why = stoodStill ? "since the pictures after the last two show the same \(before.count) lines at the same places"
+            : (n == 40 ? "since FORTY WERE MADE" : "since FOUR MINUTES WERE OVER") + ", and THE PAGE STILL MOVED with the last"
+        tell("hard flicks down the note: \(n), in \(span(began, letGo)) from the first one's beginning; they ended \(why); in the "
+            + "picture right after the last \(told(theScrollBar(in: shown, on: page), on: page)); pictures without a word on the "
+            + "page: \(blank)")
+        return stoodStill ? before : nil
+    }
+
+    /// By a tap on the status bar, at its left: its middle is the island's and its right has the mark under it. Where the
+    /// page rests without the note's first lines on it, the note is left and opened anew. `top`: the page as it was opened.
+    private func comeBackToTheTop(_ top: [[CGRect]], of title: String, on page: CGRect, by read: Page) throws {
+        let at = CGPoint(x: read.screen.minX + 75, y: read.screen.minY + 30), tapped = Date()
+        tap(at: at)
+        tell("a tap on the status bar, at \(Int(at.x)),\(Int(at.y)): begun at \(clock(tapped)), took \(span(tapped, Date()))")
+        // The page can stand still for a moment before it moves.
+        pause(until: tapped.addingTimeInterval(4))
+        let (lines, shown) = try pictureOnceThePageRests(on: page, after: tapped, "that tap")
+        keep(shown, as: "3-after-the-status-bar")
+        if let away = howFar(top, in: lines) {
+            tell("THE WAY BACK TO THE TOP: by the status bar; the note's first lines stand \(Int(away)) points from where they "
+                + "stood at the opening")
+            return
+        }
+        tell("the note's first lines ARE NOT ON THE PAGE after the tap on the status bar; the note is left and opened anew")
+        _ = try leaveTheLongNote("the Back before the note is opened anew", title, by: read)
+        _ = try openTheLongNote(title)
+        let stood = Date()
+        pause(1.5)
+        let (again, shownAgain) = try pictureOnceThePageRests(on: page, after: stood, "the page stood again")
+        keep(shownAgain, as: "3-opened-anew")
+        tell("THE WAY BACK TO THE TOP: by opening the note anew; the note's first lines "
+            + (howFar(top, in: again).map { "stand \(Int($0)) points from where they stood at the opening" }
+                ?? "ARE NOT ON THE PAGE then either"))
+    }
+
+    /// One flick, so that iOS shows the scroll bar, and a finger put on it at once, before it fades. `end`: the words that the
+    /// flicks ended at, where they did.
+    private func drawTheScrollBarDown(on page: CGRect, to end: [[CGRect]]?) throws {
+        var found: CGRect?, before = XCUIScreen.main.screenshot(), n = 0
+        while found == nil, n < 3 {
+            n += 1
+            let letGo = aHardFlick(n, on: page, above: page.maxY), taken = Date()
+            before = XCUIScreen.main.screenshot()
+            found = theScrollBar(in: before, on: page)
+            tell("for the scroll bar, flick \(n): in a picture taken \(span(letGo, taken)) after it \(told(found, on: page))")
+        }
+        guard let bar = found else {
+            keep(before, as: "4-no-scroll-bar")
+            tell("THE SCROLL BAR WAS NOT HELD, since no picture after \(n) flicks has it; whether it comes along with one is "
+                + "not told")
+            return
+        }
+        let from = middle(bar), to = CGPoint(x: from.x, y: page.maxY - 4), began = Date()
+        place(from).press(
+            forDuration: 0.6, thenDragTo: place(to), withVelocity: XCUIGestureVelocity(rawValue: 300), thenHoldForDuration: 1)
+        let letGo = Date(), shown = XCUIScreen.main.screenshot(), now = theScrollBar(in: shown, on: page)
+        keep(before, as: "4-before-the-bar-is-held")
+        keep(shown, as: "5-after-the-bar-was-let-go")
+        tell("a finger on the scroll bar at \(Int(from.x)),\(Int(from.y)), held for 0.6 s, drawn to \(Int(to.x)),\(Int(to.y)) and "
+            + "held there for 1 s: begun at \(clock(began)), took \(span(began, letGo)); in a picture right after it was let go "
+            + "\(told(now, on: page)); "
+            + (now.map { "the bar went down by \(Int($0.midY - from.y)) points and the finger by \(Int(to.y - from.y))" }
+                ?? "so whether it came along with the finger is not told by it"))
+        let (lines, rests) = try pictureOnceThePageRests(on: page, after: letGo, "the scroll bar was let go")
+        keep(rests, as: "6-where-the-bar-left-the-page")
+        let under = lines.last.map { "the last of its \(lines.count) lines ends \(Int(page.maxY - $0[0].maxY)) points over the "
+            + "page's foot" } ?? "NO WORD IS ON THE PAGE"
+        tell("where the scroll bar left the page \(under); it shows the lines that the flicks ended at, at the same places: "
+            + (end.map { $0 == lines ? "yes" : "NO" } ?? "NOT TO BE TOLD, since the flicks did not come to an end"))
+    }
+
+    /// The first picture that shows what the one before it showed, and its words; after fifteen seconds the last one taken.
+    private func pictureOnceThePageRests(
+        on page: CGRect, after moment: Date, _ what: String
+    ) throws -> (lines: [[CGRect]], picture: XCUIScreenshot) {
+        let began = Date()
+        var before: [[CGRect]] = []
+        while true {
+            let taken = Date(), shown = XCUIScreen.main.screenshot()
+            let lines = try wordsDrawn(on: page, downTo: page.height - 4, in: shown)
+            let rests = !lines.isEmpty && lines == before
+            if rests || taken > began.addingTimeInterval(15) {
+                tell("\(rests ? "the page rests" : "THE PAGE WAS NOT SEEN TO REST"), in a picture \(span(moment, taken)) after "
+                    + "\(what); \(told(theScrollBar(in: shown, on: page), on: page))")
+                return (lines, shown)
+            }
+            before = lines
+            pause(0.5)
+        }
+    }
+
+    /// How far down from its place in the one picture a run of five lines stands in the other, and nil where it is not there.
+    /// The run begins at the fourth line: the note's title goes when the page is flicked, and the page's upper edge then
+    /// stands higher than it was read.
+    private func howFar(_ top: [[CGRect]], in now: [[CGRect]]) -> CGFloat? {
+        let run = Array(top.dropFirst(3).prefix(5))
+        guard run.count == 5, now.count >= 5 else { return nil }
+        func isTheSame(_ one: [CGRect], _ other: [CGRect]) -> Bool {
+            one.count == other.count
+                && zip(one, other).allSatisfy { abs($0.minX - $1.minX) < 1.5 && abs($0.width - $1.width) < 1.5 }
+        }
+        for at in 0...(now.count - 5) where zip(run, now[at...]).allSatisfy({ isTheSame($0, $1) }) {
+            return now[at][0].minY - run[0][0].minY
+        }
+        return nil
+    }
+
+    /// iOS's scroll bar in that picture, by its grey right of the text: 3 points wide, more while a finger holds it, and 3
+    /// points from the screen's edge, where the ground between a keyboard's keys goes nearer to it. It fades a moment after the
+    /// page has come to rest. None where the picture cannot be read.
+    private func theScrollBar(in picture: XCUIScreenshot, on page: CGRect) -> CGRect? {
+        // With the note's title gone the page begins higher than it was read.
+        let part = CGRect(x: page.maxX - 14, y: page.minY - 60, width: 14, height: page.height + 60)
+        guard let width = knownScreen?.width, width > 0, let screen = picture.image.cgImage,
+              let drawn = Drawn(screen, part, scale: CGFloat(screen.width) / width)
+        else { return nil }
+        func isAcross(_ row: Int) -> Range<Int>? {
+            let paper = drawn.grey(0, row)
+            let all = drawn.stretches(of: 0..<drawn.wide, closing: 0.5) { abs(drawn.grey($0, row) - paper) > 25 }
+            guard all.count == 1, let one = all.first, CGFloat(drawn.wide - one.upperBound) / drawn.scale >= 2,
+                  (2...10).contains(CGFloat(one.count) / drawn.scale)
+            else { return nil }
+            return one
+        }
+        let long = drawn.stretches(of: 0..<drawn.high, closing: 1) { isAcross($0) != nil }.max { $0.count < $1.count }
+        guard let rows = long, CGFloat(rows.count) / drawn.scale >= 20 else { return nil }
+        return isAcross((rows.lowerBound + rows.upperBound) / 2).map { drawn.place($0, rows) }
+    }
+
+    private func told(_ bar: CGRect?, on page: CGRect) -> String {
+        bar.map {
+            "the scroll bar stands from \(Int($0.minY)) to \(Int($0.maxY)), its foot \(Int(page.maxY - $0.maxY)) points over the "
+                + "page's foot"
+        } ?? "NO SCROLL BAR IS SEEN"
     }
 
     // MARK: The rows' parts
@@ -2631,12 +2817,14 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     /// The top of the page, down to where no line of a note of three stands, or so far down. The page's margins are left out:
-    /// a scroll bar can show at its edge.
-    private func theTopDrawn(of page: CGRect, downTo depth: CGFloat? = nil) throws -> Drawn {
+    /// a scroll bar can show at its edge. In a picture taken now, where none is given.
+    private func theTopDrawn(
+        of page: CGRect, downTo depth: CGFloat? = nil, in picture: XCUIScreenshot? = nil
+    ) throws -> Drawn {
         let width = (knownScreen ?? app.frame).width
         let part = CGRect(
             x: page.minX + 10, y: page.minY + 2, width: page.width - 20, height: depth ?? Self.underTheText - 10)
-        guard width > 0, let screen = XCUIScreen.main.screenshot().image.cgImage,
+        guard width > 0, let screen = (picture ?? XCUIScreen.main.screenshot()).image.cgImage,
               let drawn = Drawn(screen, part, scale: CGFloat(screen.width) / width)
         else { throw stop("no picture of the page could be read") }
         return drawn
@@ -2644,8 +2832,10 @@ final class MeasuringTypedUITests: XCTestCase {
 
     /// The words on the page, line by line from its top, each by the rectangle its ink fills. The snapshot has the page's
     /// text and not where it stands. For a page without a caret and without handles, which are ink too.
-    private func wordsDrawn(on page: CGRect, downTo depth: CGFloat? = nil) throws -> [[CGRect]] {
-        let drawn = try theTopDrawn(of: page, downTo: depth)
+    private func wordsDrawn(
+        on page: CGRect, downTo depth: CGFloat? = nil, in picture: XCUIScreenshot? = nil
+    ) throws -> [[CGRect]] {
+        let drawn = try theTopDrawn(of: page, downTo: depth, in: picture)
         let columns = 0..<drawn.wide
         let lines = drawn.stretches(of: 0..<drawn.high, closing: 6) { row in columns.contains { drawn.isInked($0, row) } }
         return lines.map { rows in

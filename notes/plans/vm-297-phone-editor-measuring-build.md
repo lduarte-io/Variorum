@@ -7634,7 +7634,7 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
 LIVE STATUS, of D-108's pieces for this writer. Nothing here is built or tested.
 1. `held`: WRITTEN.
 2. `long`: WRITTEN. The reckoning from the start handle and the count of the letters tried by a throwaway script over the earlier turn's picture and lines, which is no run.
-3. `flicks` (`testLongNotesEnd`): NOT STARTED.
+3. `flicks` (`testLongNotesEnd`): WRITTEN. Its finders of the scroll bar and of the note's first lines tried by a throwaway script over the earlier turn's pictures, which is no run.
 4. The build: NOT STARTED.
 
 ## 5. Ledger
