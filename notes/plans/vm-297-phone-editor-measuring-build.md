@@ -8011,6 +8011,7 @@ Read whole: the diff in the app, and the tests Recorder, Stop, Control, Comparis
 - 2026-12-26 08:23 — **mend 1 is WRITTEN, not compiled** (R-B199, R-B205, R-B207): the pure value `MeasuringStandingQuestion`, the recorder that keeps it, the words of each kind, the crossing's sentence, format 8. Its table is `MeasuringStandingQuestionTests`, 34 rows; one hosted test more, `theAppsOwnWriteTakesNothingFromAQuestion`.
 - 2026-12-26 08:23 — **mend 2 is WRITTEN, not compiled** (R-B201): the closing line has two spreads, "whole from the question … , from the first call …".
 - 2026-12-26 08:24 — **mend 3 is WRITTEN** (R-B202), comments only: the recorder's header names all three probes and all three waits; `allAnswered()` says what waits for it; five test files point at a decision and at no session.
+- 2026-12-26 08:24 — **mend 4 is WRITTEN, not compiled** (R-B204): the header's sentence on cost is R-B159's, and the test that quotes it with it.
 
 ## 5. Ledger
 
