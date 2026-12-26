@@ -259,16 +259,20 @@ struct MeasuringLibraryTests {
             pause.fire()
             await comesTrue { !opening.model.autosave.isDirty }
 
-            // The open tail: one block made after a quiet moment, then several of what is put in at once.
+            // The open tail: one block made after a quiet moment, then several of the lines put in at once. A Return typed by
+            // itself at the note's end is what opens it; text that begins with a line's end goes into the last block.
             opening.caret(opening.textView.textStorage.length)
             try await opening.act("a Return") { measuringKey(opening.textView, "\n") }
             try await opening.act("a letter in the tail") { measuringKey(opening.textView, "D") }
             opening.clock.fire()
             await comesTrue { opening.model.index.entries.count == 3 && !opening.model.mintInFlight }
             opening.caret(opening.textView.textStorage.length)
-            try await opening.act("three lines at once") { measuringKey(opening.textView, "\nOne\nTwo\nThree\n") }
+            try await opening.act("a Return, again") { measuringKey(opening.textView, "\n") }
+            try await opening.act("three lines into the open tail") { measuringKey(opening.textView, "One\nTwo\nThree") }
+            await comesTrue { opening.model.index.entries.count >= 5 && !opening.model.mintInFlight }
             opening.clock.fire()
             await comesTrue { opening.model.index.entries.count == 6 && !opening.model.mintInFlight }
+            #expect(opening.page == "Alphax beta.\nSecond block prose.\nD\nOne\nTwo\nThree")
             await opening.leave(asTheScreenDoes: session)
 
             let lines = own.lines
