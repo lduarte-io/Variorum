@@ -7514,6 +7514,10 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 
 **The build,** `w17-1-typed`, `TK2SpikeUITests`, 05:34:48 to 05:35:00: "** TEST BUILD SUCCEEDED **", "exit 0, 12 seconds, free 45 GB". No error, no warning in our files. App library `ade2ac8f…`, unchanged; driver `6ce34dec…`. `commands`, `products` and `zsh -n` ended well.
 
+### D-106 — the sixth closer's mend READ and accepted; the typed turn is asked for (the orchestrator, 2026-12-26 05:36, at `08ef6479d`)
+
+**Read:** the driver's diff and the script's, whole, from git and from the two copies; both hashes, the app library's (`ade2ac8f…`, unchanged) and the names since `6408d89d6`: nothing beyond the two allowed files under `Shared/`, nothing protected. `w17-1-typed`, 2026-12-26 05:34:48 to 05:35:00, "** TEST BUILD SUCCEEDED **", exit 0, first try. **R-B165 — accepted as written,** `again long` with its ten minutes too. *Told with the result:* 1f · 1 differs from 1h in two things now, the writer and the pace; so a difference between the two is not laid to the writer alone. READY is said by the orchestrator to the stage; `up` reads the products itself. Nothing is committed until the claim is given back.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7732,3 +7736,4 @@ Seven rows, one test each, in `MeasuringTypedUITests.swift`; then `b4-typed.zsh`
 - 2026-12-26 05:03 — D-103: session B4's hosted turn is read: no red, the phone's own suites whole; the header's sentence on cost stands (R-B159). Next: the fourteenth writer, the rows of the grey letters.
 - 2026-12-26 05:12 — D-104: the fourteenth writer's nine rows are read and accepted (R-B160, R-B161). Next: the fifteenth writer, seven rows and the typed turn's script.
 - 2026-12-26 05:33 — D-105: the fifteenth writer's seven rows and the typed turn's script are read; one fault, the pauses between letters typed over a selection (R-B162), and the long note's run may take ten minutes (R-B163). Next: the sixth closer, that mend and the typed turn.
+- 2026-12-26 05:36 — D-106: the mend of R-B162 and the script's line are read and accepted (R-B165). Next: the typed turn, sixteen rows.
