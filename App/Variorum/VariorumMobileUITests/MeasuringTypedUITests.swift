@@ -88,6 +88,11 @@ final class MeasuringTypedUITests: XCTestCase {
     func testRow1c4() throws { try drive { try self.takesAskedTwice(in: "1c · 4") } }
     func testRow1c5() throws { try drive { try self.takesAskedAndLeftAtOnce(in: "1c · 5") } }
     func testRow1h() throws { try drive { try self.typedOverASelection(in: "1h") } }
+    func testRow1e1() throws { try drive { try self.typedAfterTheSmallChange(in: "1e · 1") } }
+    func testRow1e2() throws { try drive { try self.typedAfterTheSmallChange(in: "1e · 2") } }
+    func testRow1e3() throws { try drive { try self.typedAfterTheSmallChange(in: "1e · 3") } }
+    func testRow1d() throws { try drive { try self.typedAfterTheSheet(in: "1d") } }
+    func testRowS() throws { try drive { try self.theStepsOfS(in: "S") } }
 
     private func theComparison(recordOn: Bool) throws {
         try launch(recordOn: recordOn)
@@ -368,6 +373,82 @@ final class MeasuringTypedUITests: XCTestCase {
         }
     }
 
+    /// The caret at the end of the second paragraph, the note's one change by its button, and ten letters after it.
+    private func typedAfterTheSmallChange(in planned: String) throws {
+        try theRow(planned) { _ in
+            let (page, lines) = try self.theThreeLines()
+            let end = CGPoint(x: page.maxX - 30, y: lines[1][0].midY)
+            let settled = try self.tapThePage(at: end, "at the second paragraph's end")
+            self.shoot("1-the-button")
+            guard let button = settled.change else {
+                throw self.stop("the button Change is not on the note's row, where a visit armed for the first probe has it; "
+                    + "on the screen: \(self.everything(on: settled))")
+            }
+            let pressed = Date()
+            self.tap(at: self.middle(button))
+            // Longer than a keyboard takes to go down.
+            self.pause(until: pressed.addingTimeInterval(1))
+            let after = try self.read()
+            self.tell("the button Change, at \(self.whole(button)): pressed at \(self.clock(pressed)); "
+                + "\(self.span(pressed, after.at)) later \(self.whatStands(on: after))")
+            try self.typeOut("abcdefghij", on: after)
+            return nil
+        }
+    }
+
+    /// Takes on the first paragraph, its sheet closed by Done, and a word typed without a touch on the page.
+    private func typedAfterTheSheet(in planned: String) throws {
+        try theRow(planned) { _ in
+            let lines = try self.theThreeLines().lines
+            guard lines[0].count == 3 else {
+                throw self.stop("the first line is not drawn as three words, but as \(lines[0].count)")
+            }
+            let settled = try self.tapThePage(at: self.middle(lines[0][1]), "on the first paragraph's second word")
+            let pressed = try self.pressTakes(on: settled)
+            guard let done = try self.doneIfASheetOpened(after: pressed) else {
+                throw self.stop("no sheet opened, so there is no Done to press")
+            }
+            self.pause(until: done.addingTimeInterval(2))
+            let after = try self.read()
+            self.shoot("1-two-seconds-after-done")
+            self.tell("\(self.span(done, after.at)) after Done \(self.whatStands(on: after))")
+            try self.typeOut("word", on: after)
+            return nil
+        }
+    }
+
+    /// A word taken from iOS's grey letters in the first paragraph, a new paragraph at the end, Takes a moment after it, and
+    /// one more word there.
+    private func theStepsOfS(in planned: String) throws {
+        try theRow(planned) { _ in
+            let (page, lines) = try self.theThreeLines()
+            let settled = try self.tapThePage(
+                at: CGPoint(x: page.maxX - 30, y: lines[0][0].midY), "at the first paragraph's end")
+            try self.typeOut(" tomor ", on: settled)
+            self.pause(Self.betweenTheCasesKeys)
+            let taken = try self.read()
+            self.tell("after the second space \(self.whatStands(on: taken))")
+
+            let end = self.theVeryEnd(of: page)
+            self.tap(at: end)
+            self.pause(1)
+            try self.typeOut("\nDog", on: taken)
+            self.pause(Self.betweenTheCasesKeys)
+            let pressed = try self.pressTakes(on: taken)
+            // With a line of words in a sheet's place the words are in what this tells.
+            if let done = try self.doneIfASheetOpened(after: pressed) { self.pause(until: done.addingTimeInterval(2)) }
+            var after = try self.read()
+            self.shoot("1-after-takes")
+            self.tell("\(self.span(pressed, after.at)) after the takes button \(self.whatStands(on: after))")
+            if !after.hasTheKeyboard {
+                self.tell("NO KEYBOARD STANDS, so one tap on the page comes before the word")
+                after = try self.tapThePage(at: end, "at the page's end", settling: 1)
+            }
+            try self.typeOut(" walks", on: after)
+            return nil
+        }
+    }
+
     // MARK: The rows' parts
 
     /// What every row has around its own steps. `steps` answers when it pressed Back, and nil where the note is still open.
@@ -394,13 +475,25 @@ final class MeasuringTypedUITests: XCTestCase {
     }
 
     /// The keyboard up and settled after one tap on the page, and what the screen shows then.
-    private func tapThePage(at point: CGPoint, _ place: String) throws -> Page {
+    private func tapThePage(at point: CGPoint, _ place: String, settling seconds: Double = 6) throws -> Page {
+        let tapped = Date()
         tap(at: point)
         try waitForTheKeyboard()
-        pause(6)
+        pause(seconds)
         let page = try read()
-        tell("a tap \(place), at \(Int(point.x)),\(Int(point.y)); six seconds later \(whatStands(on: page))")
+        tell("a tap \(place), at \(Int(point.x)),\(Int(point.y)); \(span(tapped, page.at)) later \(whatStands(on: page))")
         return page
+    }
+
+    /// The page as it stands once it has slid in, and its lines by their words: three lines at the least, none without a word.
+    private func theThreeLines() throws -> (page: CGRect, lines: [[CGRect]]) {
+        pause(1.5)
+        let page = writingPage().frame
+        let lines = try wordsDrawn(on: page)
+        let drawn = listed(lines.map { line in line.map { whole($0) }.joined(separator: " ") })
+        guard lines.count >= 3 else { throw stop("the page is not drawn in three lines; its words stand at \(drawn)") }
+        tell("the page is at \(whole(page)); its words stand, line by line, at \(drawn)")
+        return (page, lines)
     }
 
     private func typeDogAndWaitForNow() throws -> Page {
@@ -441,8 +534,8 @@ final class MeasuringTypedUITests: XCTestCase {
                 return (page, true)
             }
             guard page.at < deadline else {
-                tell("THE MARK DID NOT READ \(quoted(word)) in the \(span(moment, page.at)) after \(what), \(readings) readings; "
-                    + "\(whatStands(on: page)); on the screen: \(everything(on: page))")
+                tell("THE MARK DID NOT READ \(quoted(word)) in the \(span(moment, page.at)) after \(what), at none of "
+                    + "\(readings) readings; \(whatStands(on: page)); on the screen: \(everything(on: page))")
                 shoot(pictureIfNot ?? "\(word.lowercased())-did-not-come")
                 return (page, false)
             }
@@ -491,15 +584,8 @@ final class MeasuringTypedUITests: XCTestCase {
     /// selected is not in what this process can read: the mark's "Now" comes only where a selection from the first block
     /// into the third stands still, so that word is waited for, and without it the handle is drawn further into the word.
     private func drawASelectionIntoTheThirdLine() throws -> Page {
-        // The page slides in, and is drawn where it stands only after that.
-        pause(1.5)
-        let page = writingPage().frame
-        let lines = try wordsDrawn(on: page)
-        guard lines.count >= 3, let first = lines[0].first, let third = lines[2].first else {
-            let found = lines.map { line in line.map { whole($0) }.joined(separator: " ") }
-            throw stop("the page is not drawn in three lines, but at \(listed(found))")
-        }
-        tell("the first word of the first line is drawn at \(whole(first)), of the third at \(whole(third))")
+        let (page, lines) = try theThreeLines()
+        let first = lines[0][0], third = lines[2][0]
         place(middle(first)).doubleTap()
         try waitForTheKeyboard()
         pause(6)
@@ -518,7 +604,7 @@ final class MeasuringTypedUITests: XCTestCase {
                 thenHoldForDuration: 0.2)
             let letGo = Date()
             tell("the handle, draw \(n + 1): from \(Int(from.x)),\(Int(from.y)) "
-                + (knob == nil ? "BY RECKONING, since no handle is seen on the page" : "where it is seen, one of \(knobs.count)")
+                + (knob == nil ? "BY RECKONING, since no handle is seen" : "where it is seen, one of \(knobs.count)")
                 + ", to \(Int(stands.x)),\(Int(stands.y)), \(Int(far * 100)) in 100 of the word; let go before \(clock(letGo))")
             let answer = try waitForTheMark(
                 "Now", atMost: 4, after: letGo, "the handle was let go", pictureIfNot: "the-handle-draw-\(n + 1)-missed")
@@ -841,6 +927,8 @@ final class MeasuringTypedUITests: XCTestCase {
             things.first { $0.kind == .button && $0.label == "Takes" && !$0.name.hasPrefix("takes.") }?.frame ?? keys["takes"]
         }
         var back: CGRect? { things.first { $0.name == "BackButton" }?.frame }
+        /// The first probe's button on the note's row of icon doors.
+        var change: CGRect? { things.first { $0.kind == .button && $0.label.lowercased() == "change" }?.frame }
 
         static let sheetsDone = "takes.browser.done"
         var done: CGRect? { things.first { $0.name == Self.sheetsDone }?.frame }
