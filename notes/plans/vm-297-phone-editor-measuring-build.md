@@ -6020,6 +6020,128 @@ No backup is made (`backupEnabled: false`, `VariorumMobileApp.swift` 118). By a 
 3. **The library's sizes before and after step 3** (R-B84) are in no step: read by hand, by name and size, after `two` and after `three-wait`.
 4. **`launch` puts no limit on `simctl`'s own answer.** If it hung, the command would be cut from outside at ten minutes with no halt written down. In step one a card could then be standing; the next command is `down`, which ends it, and nobody looks.
 
+#### The launch turn, results (2026-12-25, 23:35:26 to 23:43:16; written 2026-12-25 23:47, at `29637db18`)
+
+**Not done, and said first:** step eight halted by the script's own fault (R-B89), so `counted` was not run; its figures are below, from the launches' files and the shut-down device's log. Nothing was pressed by a finger, nothing was typed, and no share sheet was opened. The files named below stand in `b2b-launch-1` in the evidence folder, which git does not hold.
+
+| Step | What the run said | Ended |
+|---|---|---|
+| `files` · `lines` | "files: done, 21 files copied to …/b2b-kept-1 and read back" · "lines: done, 5433 lines of the app's own since 2026-12-25 13:51:00, 0 unreadable" | 23:35:33 |
+| `erase` | "erasing b-phone-measure, …, Shutdown" · "no folder of the app and no log store is left on it" · "erase: done." | 23:35:42 |
+| `up new` | the product by its hashes, `tip-4` · "no crash window" · the background daemon "disabled" · "up: done" | 23:36:12 |
+| `settle` | "load 3.67" · "settle: done" | 23:41:09 |
+| `install` | "install: done" | 23:41:19 |
+| `one` | `root: words card` 1.0 s after the launch was asked for · "one: ended by simctl terminate" | 23:41:27 |
+| by hand (R-B87) | one folder, `… {DEFAULT GROUP}`; two files of 2,316 and 2,292 bytes, both of 23:41:18, before the launch | 23:41:30 |
+| `two` | `table: none, so no note is recorded` · `root: shell` | 23:41:34 |
+| `three`, `three-wait` | `making: 29 notes, ready` · `act 2, make: ended · 29 notes stand · 7.4 s` · "connections: none" | 23:41:50 |
+| `four` | `table: 29 notes, ready`, and no line of a making | 23:42:00 |
+| `five` | `recording: on, with the three probes' switches` · `act 2, start: recording, the book is opened; sheets standing 0 · the fence's check had passed` · `act 5, away: the app is back · 10.7 s away` · `acts: all 8 done` · "connections: none" · one process, 84952, before and after | 23:42:33 |
+| `six` | `act 1, settings: Settings stands, at its foot` | 23:42:41 |
+| `seven` | `act 2, export: measuring-export.txt · 13672 bytes` · "the export: 13672 bytes on the device" | 23:42:46 |
+| `eight` | `reset: done, the record kept as measuring-record-1.txt` · `act 1, reset: ended · the table named a book as it began · kept as measuring-record-1.txt` · `acts: all 2 done` · then "HALT in eight: the table's file still stands" | 23:42:53 |
+| `down` | "b-phone-measure … is Shutdown" | 23:43:00 |
+| `scan` | "0" · "twelve or more: while a card was up 0, elsewhere in the turn 0, in the control 0" · "longest run: in the turn 6, in the control 8" · "entries read 709391, unreadable 914, launch files 24" | 23:43:16 |
+
+**The words card was seen,** by the build's own line alone, in step one. Nobody looked, and this record holds nothing of it. No picture and no copied record was opened before the scan's 0, and none of them shows a card.
+
+**`counted`'s figures.** "fence: up" was seen 0.4 seconds after the launch was asked for, in each of the eight; `simctl` took 0.11 to 0.14 of them. By the app's own lines in the device's log it stands 1 to 4 milliseconds after "root: opening" (R-B79, 1; far under R-B71's two seconds). The first root came within 1.0 second in every launch. No STOP and no editor's stop in any launch. One library made once and opened seven times, always the same one. No crash report and no "disk writes" report of our app, in either report folder of the Mac; four reports of the system's own services since the boot, by name `AppIntentsLiveEntityService` twice, `SettingsSearchReindexService`, `STExtractionService`; none opened.
+
+**The library's files, before and after the making** (R-B84), in bytes: `variorum.sqlite` 12,288 and 7,520,256 · its `-wal` 1,553,272 and 1,812,832 · its `-shm` 32,768 both times · the key file 376 · the marker 31 · the table, made here, 5,968. How much the making wrote in all is not in these numbers.
+
+#### What the record file says
+
+Read whole: `five-record.txt` (74 lines, 12 from before the step), `seven-export.txt`, and `eight-record-1.txt`, the kept record copied from the device's folder and the same byte for byte. Step five's is the beginning of the kept one, letter for letter; the export is its own head and then the record as it stood in step seven, letter for letter.
+
+- **The header.** The making's says `Record off · probes: none in this build`, step five's `Record on · probes: none in this build`; both say `requests refused 0 · this launch's own check of the fence passed`. Three more headers stand in the kept record, of steps six, seven and eight: every launch that finds Record on writes one, as the code has it.
+- **The listener in a real screen,** both visits: `listening on the view's own storage · calls about marked text listened to`, and at each end `still ours 1 of 1 · missed 0 of 1` and `the first binding did not reach 0 of 2 questions and reports`. The one write it heard in each is the app's own drawing of the page.
+- **The rows as a note opens,** over the encrypted library with its live updates: `visit 1, as the note opened · 1 block placed · commits 0 · 2 rows fetched · answered 0.79 ms after the asking`; visit 2 the same with 3 blocks, in 0.66 ms.
+- **The rows after the leaving:** `after visit 1 was left · 1 block placed · commits 1` and `after visit 2 was left · 3 blocks placed · commits 3`, each block `commits 1, quiet 1`.
+- **The rows at the return: there are none, and by the code there could not be.** A reading is made at the return only if one fell due while the app was away (`MeasuringRows.swift`, `appCameBack`); nothing had been typed, so none did. D-62's paragraph asks for it. NOT SHOWN.
+- **The away lines,** in milliseconds from the opening: `1987.7 the app is about to leave the screen` · `5080.7 THE APP IS PUT AWAY` · `5265.9 what was typed is about to be landed` · `15297.4 the app is coming back` · `15724.5 THE APP IS BACK`. Three seconds between the first two: the other app's first start on a new device, as I read it; not traced.
+- **The savepoints of a first leaving.** Visit 2 shows them without the absence beside it: nothing typed, 3 blocks, 0 savepoints before and 3 quiet ones after. That is today's own rule: a take that was never committed counts as changed (`Queries.leavingSavepointCandidates`, `IdleCommit.swift` 63). So the long note's first leaving owes one for each of its 1,703 paragraphs, by the code (R-B50). In visit 1 the record does not say whether its one came as the app was put away or at the leaving.
+- **No line holds "NOT READ",** in the step or in the whole kept record (R-B73, 6). `text in no block as the visit ended: none`, twice. No stop passed.
+- **The count of 4 beside two headers** (R-B79, 2) is settled: lines 7 and 19 of `five-record.txt` are the two headers', lines 46 and 69 the ends of the two visits, which say the same words (`MeasuringEvents.swift` 491). Both headers say it.
+
+#### The words on the pictures, as they read, for the owner of the sitting
+
+All in the light look, on a simulated iPhone 17 Pro (`iPhone18,1`), a screen of 1206 by 2622, iOS 27.0. No system prompt stands in any of them, and no words card.
+
+1. **`three-making.png`** — the mark "Measuring build". "Settings · measuring", "Done". Sitting: "Make the notes", under it "Making the notes, 17 of 29."; "Start recording", under it "Starts the recording, turns on three measuring aids, and opens the notes. Each aid works only in the notes made for it." Switches, all off: "Recording" · "Aid 1: a small change to the page" · "Aid 2: the keyboard comes back after Takes" · "Aid 3: a busy library"; under them "An aid works only in a note made for it. You do not need to touch these." Recording: "Export the recording", under it "There is no recording yet."; "Server requests blocked: 0"; "Reset", in red.
+2. **`three-ready.png`** — the same, with "Ready. 29 notes." The export row still says "There is no recording yet." as D-68 foretold: the act calls the sitting and not the screen.
+3. **`five-book.png`** — the mark "Recording". The back arrow, "Details", "Read". "Measuring", then "warm-up", "S", "1a · 1" to "1a · 5", "1a+", "1b", "1b+", "1c · 1" to "1c · 4"; the rest is below the edge. "Starred", "Bookcase", "Library".
+4. **`five-warm-up.png`** — the mark "Recording". The back arrow, "warm-up", six signs in a row, "Tea is poured by the ochre grove". No keyboard.
+5. **`six-settings.png`** — the mark "Recording". "Settings", "Done". "Manage Tags" · Help: "Acknowledgments" · Diagnostics: "Record edit trace" (off), "Edit trace…", "Timing…", "Measuring…" · Tutorial (dev store): "Open the pocket guide", "Restore the pocket guide…" · Performance (dev store): "Seed the 100k fixture" · "TK2 Spike".
+6. **`seven-export.png`** — the mark "Recording". As 2, with all four switches on, and beside "Export the recording" **"14 kB"**: the size is there (R-B83), and it is the file's 13,672 bytes (R-B74).
+7. **`eight-reset.png`** — the mark "Measuring build". Under "Make the notes": "The notes are not made yet." and "Stay in the app until this says Ready." The four switches off. "Export the recording", "14 kB".
+
+**What a person may trip over, or see as odd.** No word of the screen is cut off or covered by the mark:
+- **"Stay in the app until this says Ready." is gone while the notes are being made,** the one time it matters (1). The settled table has it so: "before it is pressed". The whole making took 7.4 seconds here.
+- **After a Reset the export still reads "14 kB",** as before it (7). It is the kept recording, 13,545 bytes, handed over by R-B56; nothing on the screen says which it is. The sentence that says so stands only under a Reset pressed on that screen.
+- **"Aid 2" runs over two lines in a row as high as the others,** so its letters stand close to both lines (1, 2, 6, 7).
+- **The mark sits directly on what is below it, with no gap:** on the pill with "Details" and "Read" (3) and on the edge of the sheet (5).
+- **"Record edit trace" stands off in the same group as "Measuring…",** while the mark says "Recording" (5). It is the app's own row and another recording.
+- **"Seed the 100k fixture" and "TK2 Spike" are two rows under "Measuring…"** (5). They are the app's own rows of a Debug build; the first would add a note to the library.
+- **The round back button, and the pill with "Details" and "Read", lose their outline along the top edge** (3, 4), as if cut flat there; at the left too, where no mark stands. Not traced, and not compared with today's app.
+- Under the title "Settings" the lower tip of one letter shows, of a heading that is scrolled away (5). The list was scrolled to its foot by the act.
+- "it." stands alone on a third line under "Start recording" (1, 2, 6, 7).
+- A dark speck of some three pixels in the top left corner of all seven pictures. Not traced.
+
+#### Session B2b's closing report (written 2026-12-25 23:47)
+
+| Item | Where it stands |
+|---|---|
+| 1. A table that cannot be read | BUILT, TESTED. Not launched: no launch met one |
+| 2. The words | BUILT, TESTED. LAUNCHED on a simulator: those on the seven pictures, letter for letter the settled ones |
+| 3. The mark's word | BUILT, TESTED. LAUNCHED: "Measuring build", "Recording" at the start of recording and after a relaunch, "Measuring build" again after the Reset. "Not listening" TESTED alone |
+| 4. The export as files | BUILT, TESTED. LAUNCHED: the export written, its size on the screen, gone with the Reset, the record kept as `measuring-record-1.txt` |
+| 5. The screen | BUILT, TESTED. LAUNCHED: opened through Settings, drawn in four states. No row of it was pressed in a launched app |
+| 6. The row "Measuring…" | BUILT, TESTED. LAUNCHED: it stands at the foot of Diagnostics |
+| 7. The launch's own acts | BUILT; the reading of the list TESTED. LAUNCHED: all ten kinds, each to its good end |
+| 8. The scripts | RUN: the hosted turns, the erase, the launch. One check of step eight is wrong (below) |
+| The hunk at the app's entry (session B2a's) | LAUNCHED: a sitting was found in every launch that asked for one |
+| The making, the relaunch, the start of recording, the Reset (session B2a's) | TESTED there. LAUNCHED: on a new library, with the starter work's own run before it |
+| Nothing reaches a server | READ FROM THE CODE, four lines. LAUNCHED: the fence's check passed in all eight, "requests refused 0", no connection at the two moments asked |
+
+**What is NOT shown:**
+- **The way through the words card.** The app was ended while it stood. A person closes it with its button and goes on in the same process; here the shell came with the next launch. That a sitting is there and the notes can be made in the very process that made the library is READ FROM THE CODE at most.
+- **A finger on anything.** Every act called the sitting, the shell or the record, not a row of the screen. Not shown in a launched app: "Make the notes" and "Start recording" as pressed, with the wait for the fence's check; the switches; Reset's question with "Start over" and "Cancel"; every sentence that answers a press; "Done". The closing of the two sheets by "Start recording" is shown by the act (no sheet left), not by a press.
+- **The share sheet** (R-B69), the only road by which a recording leaves the phone. The files are shown to stand, not to be handed over.
+- **Typing.** No key, no keyboard, no question from iOS, no marked text, no save, no crossing of a block, no act of the editor, no takes sheet. The listener is shown put on and staying on; what it hears of a keyboard in the launched app is session B1c's, on older code. The lines about saves, and the rows after a save, were not written once.
+- **The rows at the return,** as above, and an absence with something unsaved in it. Nor a locked phone, files out of reach, a long absence, or an app that iOS ends while it is away.
+- **Twenty-seven of the 29 notes were made and not opened,** the long one among them: how it opens, scrolls and is left with Record on, and its 1,703 savepoints at the first leaving (R-B50).
+- **The probes.** The three switches go on and are kept; nothing acts on them in this build, and the header says so. The screen's sentence says that they are turned on.
+- **Sentences never on a screen here:** "Getting the library ready." (3.0 of the 7.4 seconds) · "Making the long note, …" · "Clearing up after an earlier try." · "Resetting." · "Not confirmed yet. …" · "The library is not open yet." · the table that cannot be read · every refusal.
+- **After the Reset:** the next launch (by the code its line reads `table: 0 notes, nothing`, and not `table: none`), a second making in the same library, a second Reset, an export with a kept file beside a new record. Nor a making or a Reset cut short.
+- **The dark look, the other voice, larger letters, the phone on its side, a smaller phone.**
+- **A phone.** Every time here is a simulator's, on this Mac. The keychain, the protection of files and the entitlements of a signed build are not shown by it.
+- **The name on the switcher's card and in Settings** (R-B57), for this product.
+- **Quiet between the looks.** The connections were asked for at two moments; the fence counts what goes through the shared session. That nothing else sends is READ FROM THE CODE.
+- **The twelve words:** the scan's 0 is "no sign", never "shown absent" (D-19); it reads five words or fewer, a word inside a sentence and anything encoded as nothing.
+- **How much one making writes to the disk** (R-B84): only the files' sizes are known.
+- **NOT CHECKED:** the speck in the pictures' corner; the missing top edge of the two buttons, and whether today's app draws them so; the three seconds before the app was put away; the four reports of the system's services.
+
+**What the next session has to know:**
+1. **The device** is shut down, with the background daemon disabled. It holds `tip-4`; one made-up library with its starter work, the 29 notes taken away; a table that names nothing, with 29 markers used; and `measuring-record-1.txt`. The typed turn's runner and everything older went with the erase; the copies are in `b2b-kept-1`. This library's words card is behind it, so `-MeasuringLibraryStands` holds.
+2. **The next typed turn is the first typing on a new device** (R-B54): Record OFF first, then ON. The keyboard's one-time introduction has not been switched off there.
+3. **`b2b-launch.zsh`, line 283, is to ask for a table that names nothing,** not for no file, before the script is used again; and its line about the headers counts the visits' ends too. `counted` and a halt look for reports in the home folder alone.
+4. **A visit with nothing typed adds quiet savepoints the first time a note is left.** Whoever reads a sitting's record should not take them for typing.
+5. **A command that runs longer than about three minutes may be moved to the background by the tool that runs it.** It went on, and its output was waited for (`settle`).
+
+**Every finding, with its trace; nothing is mended:**
+
+| | Finding | Trace |
+|---|---|---|
+| 1 | Step eight halted | the script's; R-B89 |
+| 2 | "4" headers that say the check passed | two headers and two visits' ends; the script's wording |
+| 3 | No rows at the return | none fell due; the recorder is as it was meant, and the launch's script could not have shown it |
+| 4 | Quiet savepoints with nothing typed | today's rule for a take never committed; the app's own, not this build's |
+| 5 | "There is no recording yet." beside "Ready." in step three | the act goes past the screen's model (D-68); after a press the row is asked afresh, by its test |
+| 6 | "14 kB" after a Reset | the kept record, by R-B56; a question of words |
+| 7 | "Stay in the app…" gone during the making | the settled words; a question for the sitting's owner |
+| 8 | The tight row, the mark without a gap, the lone "it.", the two buttons' top edge, the letter's tip under "Settings" | seen in the pictures; the code of the rows was not read for it |
+| 9 | "Boot-out failed: 3: No such process" in `up` | the daemon was not running yet; it is listed as disabled |
+
 ### D-74 — the launch closer's first stretch read and accepted; the launch turn may be asked for (the orchestrator, 2026-12-25 23:34, at `2ab5ab858`)
 
 - **Read by the orchestrator beside the report:** the five scripts' hashes; `b2b-launch.zsh` with the two numbers put back has its old hash, so nothing else in it changed; nothing under `App/` since `be8bebfa1`; the device shut down; no folder of a launch or of an erase stands yet. `notes/CastleRules.md` and library protection in `notes/SurfaceContracts.md` were read whole again for this. The four lines hold.
@@ -6191,3 +6313,4 @@ No backup is made (`backupEnabled: false`, `VariorumMobileApp.swift` 118). By a 
 - 2026-12-25 23:33 — session B2b's launch closer: before the turn. R-B86's two numbers are changed in `b2b-launch.zsh` and its new hash is in the record; the product, the launches, the four lines and what the app writes are read at the tip; nothing under `App/` changed since `be8bebfa1`. No device was up. READY for the launch turn, with one question for a ruling (the names of the pictures iOS makes, after step one). Nothing is launched; nothing is committed until the turn is over.
 - 2026-12-25 23:34 — session B2b's launch turn is prepared and asked for (D-74): two limits of its script corrected, the four lines read at the tip, one more look added between steps one and two (R-B87). Nothing is launched.
 - 2026-12-25 23:44 — session B2b is LAUNCHED on a simulator (D-75): the scan's number is 0; steps one to seven done; step eight halted at a check of the script's that was wrong, its facts read from the device's files and met. The pictures and the copied record are not read yet. Not walked: no finger has pressed anything.
+- 2026-12-25 23:47 — session B2b's launch closer: the turn read and written down. LAUNCHED on a simulator: the making, the relaunch, the start of recording with two notes opened and left, one absence, Settings, the export, the Reset; the scan's number 0, the seven pictures and the record file read after it. Not shown, first of all: a finger on the screen, the way through the words card, typing, the share sheet, the rows at a return. Nothing is mended. The device is shut down.
