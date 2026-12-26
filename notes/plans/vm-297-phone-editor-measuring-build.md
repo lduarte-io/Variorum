@@ -8192,6 +8192,14 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 
 **Accepted; built, and nothing of it run.** *What the turn will not show:* the three rows of R-B215 from the old product, which was built before them; the shapes of these findings under a software keyboard, since no typed recording has one.
 
+### D-124 — the hosted turn of round 2's mends READ: five rows red on the old code and green on the new, everything else green (the orchestrator, 2026-12-26 09:49, at `72aec40f3`)
+
+**Read by the orchestrator from the turn's own logs:** the four result lines, the twelve issues with the rows they name, the failure marks in the other three logs (0), change 6 of rig (e) in both recorded rigs, and the second reader of the words run once more. The device is shut down and the stage given back at 09:48:56. *From the old product* (`3ceef8b2…`): "Test run with 2 tests in 1 suite failed after 0.033 seconds with 12 issues", in the five rows D-121 names, 2, 1, 3, 3 and 3; the 33 others and the suite's other test green. *From the mended one* (`70fbc39b…`): "221 tests in 36 suites passed after 190.202 seconds", "3 tests in 1 suite passed after 134.538 seconds", "63 tests in 16 suites passed after 64.910 seconds"; the second reader: 66 of 66 changes read as the rules have it.
+
+- **R-B219 — round 2's four findings are MENDED AND SHOWN in hosted tests,** finding 1 also in the listening run, where its shape comes of UIKit's own pass: "reaches 2 characters beyond what question 1 asked", in both recorded rigs.
+- **Not shown:** R-B215's three rows on the old product (they are no pins); any of these shapes under a software keyboard; what recording costs on this library (R-B159); the app's own whole suites, carried over by reading (R-B217).
+- **Next:** the driver's build, straight after the mended one, then the three typed rows of R-B216.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -8433,3 +8441,4 @@ Counts: BLOCKER 0, MAJOR 0, MINOR 2, NIT 2.
 - 2026-12-26 09:23 — D-122: round 2's pins are read and accepted; two edges stay and are told in the table (R-B215); the typed rows run once more on the last library (R-B216). Next: the first build, then the mends.
 - 2026-12-26 09:25 — R-B218: the red product's app library is `4ec64bad…` linked anew, the compiled code the same; taken. Next: the mends.
 - 2026-12-26 09:34 — D-123: round 2's mends are read line by line and accepted for their turn; app library `70fbc39b…`. Next: the hosted turn.
+- 2026-12-26 09:49 — D-124: the hosted turn of round 2's mends is read: red as named on the old code, everything green on the new. Next: the three typed rows on the same library.
