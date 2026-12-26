@@ -82,6 +82,78 @@ private func rows(of book: String, with note: String, _ database: AppDatabase) a
     }
 }
 
+// MARK: - Two files for a person to read
+
+/// Kept in the host's Documents folder, where the turn's script finds it.
+private func keepForReading(_ lines: [String], as name: String) throws {
+    let kept = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("\(name)-\(Int(Date().timeIntervalSince1970)).txt")
+    try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: kept)
+    for line in lines { print("\(name): \(line)") }
+}
+
+/// Every note of the table as the library holds it, block by block with every take, beside what the table says of it; and
+/// the table's own file under them. A note of many blocks is told by its first five, its last and its counts.
+@MainActor
+private func theNotesAsStored(_ world: MeasuringWorld) async throws -> [String] {
+    let table = world.own.record.table
+    var told = ["the table: \(table.state.rawValue) · \(table.notes.count) notes · markers used \(table.markersUsed)"]
+    for (place, note) in table.notes.enumerated() {
+        let blocks = try await world.database.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                    SELECT v.working_text, v.locked, v.id IS cb.chosen_variant_id AS shown, cb.id AS slot
+                    FROM container_block cb
+                    JOIN container c ON c.id = cb.container_id AND c.deleted_at IS NULL
+                    JOIN variant v ON v.block_id = cb.block_id AND v.deleted_at IS NULL
+                    WHERE cb.container_id = ? AND cb.deleted_at IS NULL
+                    ORDER BY cb.position, cb.id, v.fan_position, v.id
+                    """,
+                arguments: [note.id]
+            ).map { row -> (slot: String, text: String, isLocked: Bool, isShown: Bool) in
+                (row["slot"], row["working_text"], row["locked"], row["shown"])
+            }
+        }
+        let title = try await world.database.read { db in
+            try String.fetchOne(db, sql: "SELECT title FROM container WHERE id = ?", arguments: [note.id])
+        }
+        let slots = Set(blocks.map(\.slot)).count
+        let words = blocks.reduce(0) { $0 + $1.text.split(whereSeparator: \.isWhitespace).count }
+        told.append("")
+        told.append("== \(place + 1) · \"\(title ?? "NO TITLE")\" · \(slots) blocks · \(blocks.count) takes · \(words) words ==")
+        let copy = note.copy.map { " · copy \($0)" } ?? ""
+        told.append(
+            "  the table: \"\(note.title)\" · row \(note.row)\(copy)\(note.isSpare ? " · a spare" : "") · marker \(note.marker) · "
+                + "\(note.probe?.rawValue ?? "no probe") · cue: \(note.cue?.rawValue ?? "none") · "
+                + "change: \(note.change?.rawValue ?? "none")")
+        for (number, block) in blocks.enumerated() where blocks.count <= 12 || number < 5 || number == blocks.count - 1 {
+            let marks = (block.isLocked ? " · LOCKED" : "") + (block.isShown ? "" : " · not the shown take")
+            told.append("  \(number + 1)\(marks) · \(block.text.debugDescription)")
+        }
+    }
+    told += ["", "== the table's file =="]
+    told += try String(contentsOf: world.tableURL, encoding: .utf8).components(separatedBy: "\n")
+    return told
+}
+
+/// The record's folder at a moment: the four switches, each file with its first lines and its last.
+@MainActor
+private func theFolder(of world: MeasuringWorld, _ moment: String) throws -> [String] {
+    let record = world.own.record
+    record.file.flush(waiting: true)
+    let probes = MeasuringProbe.allCases.map { "\($0.rawValue) \(record.isOn($0) ? "on" : "off")" }
+    var told = ["", "== \(moment) ==", "  " + (["Record \(record.isOn ? "on" : "off")"] + probes).joined(separator: " · ")]
+    for name in try FileManager.default.contentsOfDirectory(atPath: world.own.folder.path).sorted() where name != "library" {
+        let all = try String(contentsOf: world.own.folder.appendingPathComponent(name), encoding: .utf8)
+            .split(separator: "\n").map(String.init)
+        told.append("  \(name) · \(all.count) lines")
+        told += all.prefix(16).map { "    | \($0)" }
+        if all.count > 16 { told += ["    | …"] + all.dropFirst(16).suffix(3).map { "    | \($0)" } }
+    }
+    return told
+}
+
 // MARK: - A making, watched
 
 @MainActor
@@ -148,6 +220,7 @@ struct MeasuringSittingTests {
             let sitting = aSitting(in: world, longWords: 100_000, watched: watched)
             #expect(sitting.progress == .notMade)
             #expect(await sitting.make() == .ready)
+            try keepForReading(try await theNotesAsStored(world), as: "measuring-notes")
 
             // The table, in the memory and on the disk.
             let record = world.own.record
@@ -470,8 +543,12 @@ struct MeasuringResetTests {
             try await opening.act("a letter") { measuringKey(opening.textView, "x") }
             await opening.model.autosave.flushNow()
 
+            var told: [String] = []
+            defer { try? keepForReading(told, as: "measuring-reset") }
+            told += try theFolder(of: world, "before the Reset")
             hands.steps = []
             #expect(await sitting.reset() == .done(notesStood: true, keptAs: "record-1.txt"))
+            told += try theFolder(of: world, "after it")
             #expect(sitting.progress == .notMade)
             #expect(hands.steps == theWholeReset)
             try await expectAllOfItReset(made, record, world)
@@ -497,6 +574,7 @@ struct MeasuringResetTests {
             let rows = next.model.measuring?.rows
             await next.leave(asTheScreenDoes: world.session)
             await rows?.allAnswered()
+            told += try theFolder(of: world, "after the next notes and one visit")
             let after = world.own.lines
             #expect(after.first?.hasPrefix("RECORD format ") == true)
             #expect(after.contains { $0.contains(" · marker \(record.table.notes[1].marker) · ") })
