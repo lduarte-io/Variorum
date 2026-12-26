@@ -7402,6 +7402,32 @@ Nine rows, one test each, in `MeasuringTypedUITests.swift`, by the roads that st
 
 **It reads,** of this record: 7–13 · 15–28 · 137–153 · 232–253 · 275–289 · 6704–6728 · the eleventh and the twelfth writer's records · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `MeasuringTypedUITests.swift` whole. **It may change:** that file, and this record. If a step wants a line of the app's: stop and say so. **It compiles last:** `b3-build.zsh w15-1-typed TK2SpikeUITests`, up to three tries, one at a time, until 17:00 on 2026-12-26; the app library has to stay `ade2ac8f…`. It runs no test, boots nothing, takes no claim.
 
+### Session B4, the fourteenth writer's record (2026-12-26 05:11, at `e767286ff`)
+
+**Not done, first:** none of the nine rows has run. Nothing was booted, launched or tested, and the turn's script is not written. Written and built. Nothing of the app changed: `git diff` since `02a0b57c6` has the typed driver and this record.
+
+**Nine tests,** each in the note of its row and with the look five seconds after the reopening: `testRow1a1` "1a · 1", a tap on the grey letters · `testRow1a2` "1a · 2", `x` · `testRow1a3` "1a · 3", Backspace · `testRow1a4` "1a · 4", Takes · `testRow1a5` "1a · 5", Back · `testRow1aPlus` "1a+" · `testRow1b` "1b" · `testRow1bPlus` "1b+" · `testRow1aPlusPlus` "1a++", put away and brought back.
+
+**In the older tests** two things moved and nothing they do or tell changed: S's first caret is `theCaretAtTheFirstEnd`, shared; the rule for the app's row in the Settings app is a method, since the icon is known by it too.
+
+**Decided by this writer:**
+1. *What the letters are told as.* "behind the last r stand letters nobody typed, "row"" · "NO GREY LETTERS stand behind the last r" · "NO PARAGRAPH BEGINS WITH ..., so whether grey letters stand is not told", where the caret was not where it should be. After the last of these every row but 1a · 1 goes on: what is stored is worth having.
+2. *Where the grey letters are looked for.* On the first line's height, 20 from the paper at the line's right end and not 60 from the page's corner; right of the caret, known by its colour, in up to six pictures, since it blinks; behind the last dark letter where no picture has it. What is found has to be 3 to 20 points wide for each letter. Otherwise 1a · 1 stops. The place, the way and the picture's number are told.
+3. *1a · 5 leaves by the older `leave`,* which reads the page as the last thing before the press: so the line says whether the letters stood. It takes about a second.
+4. *1a+ waits 5 s by the clock and not 3,* where the mark cannot be read: the reading and the picture at two seconds can take until three.
+5. *1b+ presses Back by its place,* a second and a half after the second Backspace, as 1c · 5 does; the older `leave` would let the two seconds run out. One picture, taken before Back and written after it. A line tells the three times from key to key beside the 2.00 s.
+6. *1a++ looks for the icon* on the Home Screen's page that stands and on two more to the right; then `activate()`, told as "BY THE RUNNER and not by its icon". Until a reading has the note's words nothing is told; the readings that look for them do read the app's screen, from the tap on the icon on. If none has them in 12 s the run stops without a picture.
+7. *Backspace is the key "delete";* where the keyboard has none of that name its place is taken from the M key's, and that is told.
+8. *A picture in 1b too,* after the reading, which the pieces did not ask for.
+
+**Tried without a device:** the search for the letters, its own lines cut from the file, over pages drawn on this Mac, 13 kinds: grey of 0.18, 0.3 and 0.6, with, without and with a blinking caret, on cream and on black, and two words. Found in nine, each time with the tap's place on the letters; it stopped where they are fainter than the limit (0.08), where they are as dark as the ink and no caret shows, and where they are not drawn. **These pages are mine and no run's.**
+
+**The build,** `w15-1-typed`, `TK2SpikeUITests`, first try, 2026-12-26 05:10:27 to 05:10:39: "** TEST BUILD SUCCEEDED **", "exit 0, 12 seconds, free 45 GB", no error, no warning in our files; it compiled `MeasuringTypedUITests.swift` alone. App library `ade2ac8f…`, unchanged; driver `d1aad13b…`; the nine names are in it.
+
+**Least sure, when they first run:** the caret's colour and how light iOS's grey is on the real page, so 1a · 1 first of all (the first typed turn's pictures of the standing `row` could be held against it before) · whether a tap there takes the word or only moves the caret · whether the Home Screen has the icon as an icon called "Measuring" · in 1a++, whether a reading can have the note's words before the app is in front: "2-in-front-again.png" says it · in 1b+, whether a reading fits into the second and a half · whether the mark ever reads "Now" over standing grey letters: without it 1a+ waits ten seconds, tells it and goes on, with the picture "now-did-not-come.png".
+
+**The script's writer has to know:** "1a · 1", "1a · 2", "1b" and "1a++" are also the notes of the older case tests; a note typed into stops the row, so the notes have to be fresh or `MEASURING_NOTE` names another copy · the titles "1a+" and "1b+" are section 6.6's and were not held against the app's list · 1a · 1 red with "there are no grey letters to tap" is an answer about the keyboard, not a fault of the driver · pictures: "1-the-word-begun", "2-two-seconds-after-it", "2-past-the-idle-moment", "2-in-front-again", "1-after-the-second-space", "1-after-the-second-backspace".
+
 ## 5. Ledger
 
 | # | Item | Status |
