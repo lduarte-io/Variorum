@@ -41,6 +41,10 @@ nonisolated enum MeasuringEvent: Sendable {
     case stop(MeasuringStopped)
     /// Something the editor did of its own.
     case act(MeasuringAct)
+    /// The half-second clock of the note's save coordinator ran out, with this many takes unsaved.
+    case pause(takes: Int)
+    case save(MeasuringSaveAsked)
+    case saved(MeasuringSaveEnded)
     case leaving(page: MeasuringText)
     case visitEnded(MeasuringVisitEnded)
 }
@@ -221,6 +225,10 @@ nonisolated enum MeasuringWords {
         case .act(let one):
             let (name, words) = one.line
             return [timed(entry, name, words)]
+        case .pause(let takes):
+            return [timed(entry, "pause", "the half-second clock ran out, with \(takes) \(takes == 1 ? "take" : "takes") unsaved")]
+        case .save(let one): return [timed(entry, "save \(one.number)", one.words)]
+        case .saved(let one): return [timed(entry, "saved \(one.number)", one.words)]
         case .leaving(let page): return [timed(entry, "leaving", "page as left \(page.quoted)")]
         case .visitEnded(let one): return ended(one)
         }

@@ -4050,6 +4050,21 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - **The stage coordinator's terms, whole, as of 2026-12-25 about 16:41** (they stand in place of D-42's and D-45's). *A build needs no stage:* into the existing folder, `nice -n 10`, `-jobs 4`, `build` or `build-for-testing` and never `test`; from 38 GB free, stopping under 35; two at most on the Mac at once, counted first; free from its word on another effort's release that afternoon, and after that asked for only when it has named a quiet stretch or a run nobody may build beside; one line to it at the build's end, with the result line and the seconds. *A turn:* asked with its minutes and which run is timed; then READY with the tip, the hashes, the runs and their expected counts; then only its GO, with the exact claim line and a deadline: a free lock is no invitation. In the turn `b-phone-measure` alone, by its id; `intelligencetasksd` off; five minutes of settle; the load read; a timed run last, announced to it before it starts and begun on its "quiet"; the device shut down by a command of its own before the release; then the runs' own lines. Two turns are better asked as two claims, of about 15 and 20 minutes, the timed run in one of them. *A crash window* of the simulator's own services: nobody presses anything, one line to it. The holder is read only with `grep '^WHO=' ~/.variorum/stage.d/claim`, never with `Tools/stage status`. The two shared files stand named; a third is asked for first.
 - **Session B1e's brief is final and session B1f's a draft,** both above D-35, where the draft stood. Session B1e's builder is started after this commit.
 
+### Session B1e, the builder's record
+
+*Opened 2026-12-25 17:00. The writing turn: nothing here is compiled or run until a line says so.*
+
+| Piece | State |
+|---|---|
+| 1. Item 10, each save | written 2026-12-25 17:00, not compiled |
+| 2. Item 11, the library's writer | not started |
+| 3. Item 13, the rows read fresh | not started |
+| 4. Putting the app away | not started |
+| 5. The two readings for VM-310 | not started |
+| 6. The mend of words, format and instrument 3 | not started |
+| 7. The hosted tests and the tables | not started |
+| 8. One whole visit's file | not started |
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4124,3 +4139,4 @@ With the flag's lines taken out, all three are the base's files byte for byte (c
 - 2026-12-25 15:58 — session B1d: the visit's file read against items 6, 9 and 12 with its lines quoted, the timed suite's numbers beside session B1b's, the closing report and what the next sessions must know. No fault that needs a code change to go on; one wrong credit a frame's line could give is written down, not mended. The closer ends here; the orchestrator's own reading of the file closes the session.
 - 2026-12-25 16:00 — session B1d CLOSED: its one hosted turn ran 15:42:33 to 15:55:06, six runs, 293 tests, none skipped, none failed, the timed one at a load of 3.31; its closing report and its visit's file read by the orchestrator (D-45). Items 6, 9 and 12 of 6.2 hold in one hosted visit; handed on: the takes sheet's closing and the keyboard (R-B19, session B3), the words "slots: the same" (R-B20) and the open tail's timing (R-B21), both session B1e's. The app was not launched. The fifth orchestrator hands the seat over at this seam; session B1e's brief is the next seat's to make final.
 - 2026-12-25 16:44 — the sixth orchestrator holds the seat; the state at the takeover verified (D-46). Session B1e is cut in two and its brief is final (R-B22 to R-B28); session B1f, the cost on the long note, is a draft. Nothing is built, booted or running; no claim is held.
+- 2026-12-25 17:00 — session B1e's builder at work: its reading done; piece 1 written (each save: asked and ended, its reason, a made block's take, the cross-block plan's takes). Nothing compiled.

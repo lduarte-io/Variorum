@@ -473,7 +473,14 @@ final class MeasuringRecorder {
     }
 
     func paragraphsMade(_ minted: [CrystallizationReconciler.MintedBlock]) {
-        counted { append(.act(.made(minted.map(\.blockID)))) }
+        counted {
+            let isLong = isOnALongNote
+            append(.act(.made(minted.map { made in
+                MeasuringMade(
+                    block: MeasuringAct.short(made.blockID), take: MeasuringAct.short(made.variantID),
+                    text: MeasuringTold(made.text, against: "", onALongNote: isLong))
+            })))
+        }
     }
 
     /// The last `count` blocks of the index are the ones just made, and the page is theirs.
@@ -491,12 +498,25 @@ final class MeasuringRecorder {
     func crossBlockEditTaken(_ route: EditorEditRoute.Route) {
         counted {
             let question = asking.last?.question.number ?? summary.questions
-            append(.act(.route(question: question, route)))
+            append(.act(.route(question: question, route, edges: edges(of: route))))
             switch route {
             case .deleteWholeBlocks, .editAcrossBlocks: owed.actStarted(byQuestion: question)
             // The edit made inside one block is asked and reported as a change of its own.
             case .editInBlock, .refuseAwaitingSync, .refuse, .refuseFindReplace, .carveEmptyBlock, .mergeTextedSeam: break
             }
+        }
+    }
+
+    /// The takes an edit across blocks is about to write. What the library then makes of its two ends, one joined block
+    /// or both kept, is decided inside its own transaction and is not known here.
+    private func edges(of route: EditorEditRoute.Route) -> [MeasuringEdge] {
+        guard case .editAcrossBlocks(let plan) = route else { return [] }
+        let isLong = isOnALongNote
+        return [plan.leading, plan.trailing].compactMap { $0 }.map { edge in
+            MeasuringEdge(
+                block: MeasuringAct.short(edge.blockID), take: MeasuringAct.short(edge.variantID),
+                expected: MeasuringTold(edge.oldText, onALongNote: isLong),
+                text: MeasuringTold(edge.newText, against: edge.oldText, onALongNote: isLong), cost: edge.charDelta)
         }
     }
 
@@ -629,6 +649,59 @@ final class MeasuringRecorder {
             }
             append(.act(.takes(one.takes)), at: one.at)
         }
+    }
+
+    // MARK: 10 — each save
+
+    var number: Int { summary.number }
+
+    /// Whether this visit's editor records into this very coordinator.
+    func records(into coordinator: AutosaveCoordinator) -> Bool { model?.autosave === coordinator }
+
+    /// The note is told by the changed blocks and by counts, never whole.
+    private var isOnALongNote: Bool { (model?.index.entries.count ?? 0) > MeasuringMap.longestWhole }
+
+    /// The coordinator's batch the pause last asked for.
+    private(set) var pauseBatch: Int?
+
+    /// The leaving has begun and the page was not shown again since.
+    var isBeingLeft: Bool {
+        guard let arrivalOfTheLeaving else { return false }
+        return arrivalOfTheLeaving == model?.arrivalCount
+    }
+
+    func pauseRanOut(batch: Int, takes: Int) {
+        counted {
+            pauseBatch = batch
+            append(.pause(takes: takes))
+        }
+    }
+
+    func saveAsked(
+        _ number: Int, take: String, _ entry: AutosaveCoordinator.Pending, reason: MeasuringSaveReason, sharedBy: [Int]
+    ) {
+        counted {
+            let isLong = isOnALongNote
+            append(.save(MeasuringSaveAsked(
+                number: number, take: MeasuringAct.short(take), block: block(ofTake: take).map(MeasuringAct.short),
+                expected: entry.expectedText.map { MeasuringTold($0, onALongNote: isLong) },
+                text: MeasuringTold(entry.text, against: entry.expectedText, onALongNote: isLong), cost: entry.charDelta,
+                reason: reason, sharedBy: sharedBy)))
+        }
+    }
+
+    func saveEnded(_ number: Int, take: String, refusal: String?, took: UInt64) {
+        counted {
+            append(.saved(MeasuringSaveEnded(
+                number: number, take: MeasuringAct.short(take), refusal: refusal, took: took)))
+        }
+    }
+
+    /// The block a take is of: the page's own, or, for a take typed in the takes sheet, its fan's.
+    private func block(ofTake take: String) -> String? {
+        guard let model else { return nil }
+        return model.index.entries.first { $0.variantID == take }?.blockID
+            ?? model.takes.fans.first { fan in fan.value.contains { $0.id == take } }?.key
     }
 
     // MARK: 12 — the first correct frame

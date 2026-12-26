@@ -169,6 +169,47 @@ final class MeasuringRecord {
         open.removeAll { $0.recorder == nil || $0.recorder === recorder }
     }
 
+    // MARK: Each save
+
+    private var saves = 0
+
+    /// The open visits whose editor holds this very coordinator. One as a rule; two while a leaving still lands as its
+    /// note is opened again.
+    private func followers(of coordinator: AutosaveCoordinator) -> [MeasuringRecorder] {
+        guard !open.isEmpty else { return [] }
+        return open.compactMap(\.recorder).filter { $0.records(into: coordinator) }
+    }
+
+    /// The coordinator's half-second clock has run out, before the flush it asks for: the batch that flush takes is the
+    /// next one it counts.
+    func pauseRanOut(in coordinator: AutosaveCoordinator) {
+        guard !coordinator.pending.isEmpty else { return }
+        for visit in followers(of: coordinator) {
+            visit.pauseRanOut(batch: coordinator.flushCount + 1, takes: coordinator.pending.count)
+        }
+    }
+
+    /// One take of the coordinator's batch is about to go to the library. nil when no open visit is of its note.
+    func saveAsked(
+        by coordinator: AutosaveCoordinator, take: String, _ entry: AutosaveCoordinator.Pending
+    ) -> MeasuringLibraryAsk? {
+        let visits = followers(of: coordinator)
+        guard !visits.isEmpty else { return nil }
+        saves += 1
+        let number = saves
+        let reason = MeasuringSaveReason.of(
+            batch: coordinator.flushCount, pause: visits.compactMap(\.pauseBatch).max(),
+            isLeaving: visits.contains { $0.isBeingLeft })
+        for visit in visits {
+            visit.saveAsked(number, take: take, entry, reason: reason, sharedBy: visits.map(\.number))
+        }
+        // Held weakly: a page that goes meanwhile closes its visit then, not when the library has answered.
+        let held = visits.map { Open(recorder: $0) }
+        return MeasuringLibraryAsk(clock: clock) { refusal, took in
+            for one in held { one.recorder?.saveEnded(number, take: take, refusal: refusal, took: took) }
+        }
+    }
+
     // MARK: A stop
 
     /// Writes a stop into the visit it stands in, before the stop is passed: the one that is answering a question or a

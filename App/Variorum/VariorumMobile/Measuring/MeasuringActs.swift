@@ -30,9 +30,10 @@ nonisolated enum MeasuringAct: Sendable {
     /// Paragraphs of the tail go to the library to be made blocks; the first few of their texts.
     case sent(CrystallizationPlanner.Kind, paragraphs: Int, texts: [MeasuringText])
     /// The library has made them, and the editor has not yet taken them in.
-    case made([String])
-    /// An edit over a block's edge, refused by the gate, and the road that takes it up.
-    case route(question: Int, EditorEditRoute.Route)
+    case made([MeasuringMade])
+    /// An edit over a block's edge, refused by the gate, and the road that takes it up. `edges`: the takes it is about to
+    /// write, where the road is an edit across blocks.
+    case route(question: Int, EditorEditRoute.Route, edges: [MeasuringEdge])
     case flightBegins
     case flightLands(pageHoldsTheLibrary: Bool)
     /// The library's version of the note reached the editor, and what the editor does with it.
@@ -113,10 +114,12 @@ nonisolated extension MeasuringAct {
             let more = paragraphs > texts.count ? " and \(paragraphs - texts.count) more" : ""
             let what = "\(paragraphs) \(paragraphs == 1 ? "paragraph" : "paragraphs")"
             return ("making", "sent, \(what), \(Self.told(kind)): \(texts.map(\.quoted).joined(separator: ", "))\(more)")
-        case .made(let ids):
-            return ("made", "the library has made \(Self.told(ids))")
-        case .route(let question, let route):
-            return ("route", "question \(question): \(Self.told(route))")
+        case .made(let blocks):
+            let first = blocks.prefix(Self.textsTold).map { "\($0.block) with its take \($0.take), \($0.text.words)" }
+            let more = blocks.count > first.count ? ", and \(Self.told(blocks.dropFirst(first.count).map(\.block)))" : ""
+            return ("made", "the library has made \(first.joined(separator: ", then "))\(more)")
+        case .route(let question, let route, let edges):
+            return ("route", (["question \(question): \(Self.told(route))"] + edges.map(\.words)).joined(separator: " · "))
         case .flightBegins:
             return ("flight", "a structural act begins")
         case .flightLands(let holds):

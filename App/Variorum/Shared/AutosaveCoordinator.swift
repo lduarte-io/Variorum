@@ -157,6 +157,9 @@ final class AutosaveCoordinator {
         flushTask = Task { [sleep, debounce] in
             guard (try? await sleep(debounce)) != nil else { return } // cancelled
             guard !Task.isCancelled else { return }
+            #if MEASURING_BUILD
+            MeasuringRecord.current.pauseRanOut(in: self)
+            #endif
             await self.flushNow()
         }
     }
@@ -223,6 +226,9 @@ final class AutosaveCoordinator {
             // write (its re-fetches can start before this resumes); inert on
             // the Mac (`AppTiming`).
             AppTiming.autosaveWillWrite()
+            #if MEASURING_BUILD
+            let measured = MeasuringRecord.current.saveAsked(by: self, take: variantID, entry)
+            #endif
             do {
                 try await runner.run { ops in
                     try ops.autosave(
@@ -230,8 +236,14 @@ final class AutosaveCoordinator {
                         expectedText: entry.expectedText)
                 }
                 AppTiming.autosaveWrote()
+                #if MEASURING_BUILD
+                measured?.landed()
+                #endif
             } catch {
                 AppTiming.autosaveRefused()
+                #if MEASURING_BUILD
+                measured?.refused(error)
+                #endif
                 if var newer = pending[variantID] {
                     newer.charDelta += entry.charDelta
                     // VX-683 B: the refused text never landed, so the newer
