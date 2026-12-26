@@ -7037,6 +7037,22 @@ As before the driver tells facts and times and judges nothing.
 
 **Decided by this writer:** 1. A red run does not end the turn: the next waits for `past`, `again` or `acts`. 2. The three probes are asked of every later run's header but the name's; one that does not say so halts. 3. `again` types a case into "1a · 3" to "1a · 5" and 1c · 2 into "1c · 3"; the other rows go into their own note, where the driver stops if it was typed into. 4. The hosted run goes by project and scheme, so that it carries `-configuration Debug`. 5. Read beside the list, in part: `b2b-names.zsh`, `b2b-follow.py`, and the forms of the record's and the log's lines in `Measuring/`.
 
+### D-96 — the eleventh writer's scripts READ WHOLE and accepted; every writer of session B3 is done; the two closers' briefs (the orchestrator, 2026-12-26 03:16, at `06330bfdf`)
+
+**Read:** `b3.zsh`, `b3-count.py`, `b3-typed-2.zsh` and `b3-read.py` whole, held against D-95, R-B132, R-B134, R-B135, R-B137, R-B139 to R-B141 and D-55's terms; the writer's record. **Tried by the orchestrator too:** both scripts are read by `zsh -n`; the reader over the first typed turn's two cases says "reached by R-B132: yes" for both, the marked range standing at the press and no making before it; `commands` prints the 14 runs in R-B140's order, each launch with its environment. In the first turns both schemes' builds gave one and the same app library (`01a54db4…`, D-90), which `b3-typed-2.zsh products` leans on. **No fault found.** Neither script has run on a device. The writer's five decisions stand: above all, a red run no longer ends the typed turn, it waits for the orchestrator's word.
+
+- **R-B142 — two closers, one for each turn.** The first closer of this session stood at 312,909 after two builds and one hosted turn; the typed turn now has fourteen runs to be told. *The third closer:* the hosted build and the hosted turn. *The fourth:* the typed build and the typed turn; its brief is written after the hosted turn is ruled on.
+
+#### The third closer's piece (one build, one hosted turn)
+
+1. **The build:** `b3-build.zsh w12-1`, the hosted scheme, by the stage holder's word in D-83 as it was prolonged (compile only, until 17:00 on 2026-12-26; up to three tries, one at a time). A compile error is reported and not mended.
+2. **`b3.zsh products`,** its output whole. Then the report READY: the tip, the app library's hash, the list of changed files, the three groups with their counts, 47 GB or what is free. It waits there. Nothing is committed from then until the turn is over.
+3. **At the orchestrator's go, and not before:** `up`, `settle`, `ours`, `listening`, `scans`, `down`, each once, each its own command, its output kept in `b3-turn-2/<step>.says`. The orchestrator takes the claim and gives it back.
+4. **A red:** the step's own lines, the failing test's name, the expectation that failed with its values from the log, whole. Nothing is mended, nothing repeated. `listening` and `scans` go on only at the orchestrator's word; `down` comes in any case.
+5. **What is looked for besides green:** `eachChange`, whose cause R-B130 holds as read and not yet shown; the three printed lines of the button (UIKit's own place, and 41, 46 and 45); whether a STOP of the build's own stands in a log.
+
+**It reads,** of this record: 7–13 · 15–28 · 137–153 · 275–289 · 2751–2761 · 4665–4668 · 6254–6260 · R-B128 to R-B130 (6685–6703) · the eighth writer's record · the eleventh's · this entry. In `notes/SessionResiliencyProtocol.md` the checkpoint protocol for implementer sessions. `b3.zsh` whole. In place of what "For the closer" lists beside these, nothing: it mends nothing, launches nothing and rules on nothing.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -7240,3 +7256,4 @@ As before the driver tells facts and times and judges nothing.
 - 2026-12-26 03:03 — D-95: the tenth writer's work, a finger on the screen and the app's name, is read whole and accepted (built, not run); the eleventh's brief, the two turns' scripts, is written and it starts.
 - 2026-12-26 03:09 — session B3, the eleventh writer: the script of the second hosted turn (`b3.zsh`: products, up, settle, ours, listening, scans, down) and the count's new question, which suite of ours is in no list, are WRITTEN; its reading step was tried on the product that stands, which has no hosted tests in it, and it stops there as it should. Nothing has run on a device. Next: the second typed turn's script.
 - 2026-12-26 03:15 — session B3, the eleventh writer: the scripts of the two turns (`b3.zsh`, `b3-typed-2.zsh`, `b3-read.py`) are WRITTEN; every reading part was tried over the first typed turn's files and over cut copies, and the whole order with stand-ins. Nothing has run on a device. Its record stands above the ledger. Next: the reading of the scripts, then the builds and the second hosted turn.
+- 2026-12-26 03:16 — D-96: the eleventh writer's scripts are read whole and accepted (tried without a device); session B3's writers are done. Next: the third closer, one build and the second hosted turn (R-B142).
