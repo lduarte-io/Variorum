@@ -7703,6 +7703,78 @@ From `b4-typed.zsh` (387 lines), into a folder of its own, `b4-long-1`; every ol
    - `flicks`: how many, how long, where the scroll bar stood; the way back to the top; whether the bar came along with a finger.
 6. **Its record,** at most two pages: the numbers of `times` as a table, by kind and place, with the middle one and how far two of a kind lie apart, and no difference claimed that is smaller than that; the load of each; the longest recording's screen; the rows; every red whole; what no run showed. No cause is named without the line that shows it, and nothing is mended.
 
+### Session B4, the seventh closer's record of the turn over the long note (2026-12-26, 06:54:17 to 07:18:49; written 2026-12-26 07:23, at `b9865512d`)
+
+**Not done:** nothing ran on a phone, nothing was mended; the forty flicks did not reach the note's end. **The turn:** every step once and DONE, no STOP, HALT or RED; the twelve words 0 over the whole turn; the device shut down. Evidence: `b4-long-1`, outside git. An instrumented Debug build in a simulator on a Mac.
+
+**The note of 100,000 words (1,703 blocks), opened and left, in ms.** *Size:* `variorum.sqlite` as the round began; every Reset leaves the notes before it in the Trash. *Load:* before the launch, and after its acts.
+
+| round | Record | size, MB | load | openings 1 · 2 · 3 | leavings 1 · 2 · 3 |
+|---|---|---|---|---|---|
+| 1 | off | 29.2 | 2.06, 1.42 | 588.4 · 449.8 · 449.0 | 589.4 · 45.7 · 42.8 |
+| 4 | off | 50.3 | 1.61, 1.60 | 519.7 · 453.4 · 454.1 | 659.7 · 78.8 · 76.7 |
+| 5 | off | 57.6 | 1.91, 1.87 | 532.5 · 513.8 · 532.9 | 752.1 · 97.6 · 92.8 |
+| | off | | *the middle one* | 532.5 · 453.4 · 454.1 | 659.7 · 78.8 · 76.7 |
+| | off | | *the farthest two apart* | 68.6 · 64.1 · 83.9 | 162.7 · 51.9 · 50.1 |
+| 2 | on | 33.5 | 2.31, 1.79 | 509.5 · 544.0 · 545.7 | 722.0 · 95.5 · 92.4 |
+| 3 | on | 44.5 | 2.02, 1.65 | 523.5 · 447.1 · 446.1 | 716.7 · 23.2 · 19.1 |
+| 6 | on | 66.6 | 1.90, 1.59 | 536.4 · 497.0 · 517.3 | 675.9 · 19.8 · 15.4 |
+| | on | | *the middle one* | 523.5 · 497.0 · 517.3 | 716.7 · 23.2 · 19.1 |
+| | on | | *the farthest two apart* | 26.9 · 96.9 · 99.6 | 46.1 · 75.7 · 77.0 |
+
+- **The first leaving costs 589 to 752 ms, a later one 15 to 98:** the one difference here larger than any two of a kind lie apart. It alone asks for savepoints; with Record on the commits go from 0 to 1,703, all there at a reading asked 663.5 to 713.1 ms after "leaving".
+- **Record on against off: no difference is claimed.** The middle ones lie 9.0 to 63.2 ms apart, each time less than the farthest two of one kind do, off or on.
+- **The later leavings fall into two groups:** 15 to 23 in rounds 3 and 6, 43 to 98 in the others. After a leaving the note's rows were answered in 97.6 to 98.7 ms in round 2, in 29.7 to 35.2 in rounds 3 and 6; why, no line says. The leavings rise with the library's size with Record off, and do not with it on.
+- **The Measuring screen over the longest recording** (331,725 bytes, 2,752 lines): 1801 ms from Settings, 0.8 to 0.9 s of it the act's own looking; one launch, load 2.12.
+
+**`long`: TWO TYPED LETTERS WERE REFUSED BY THE APP AND ARE NOT IN THE NOTE.** iOS asked for all eight of `New text`; `N text` stands, the same at the reopening and five seconds later. One typed run, begun at a load of 4.03.
+- *The selection* as the first letter came: (224,22), `Alpha one`, `Beta two`, `Gam`; it ended in the third paragraph (after draws 1 and 2 still on the second line).
+- *The letters:* `N` 24353.4, NO, and carried out by the app itself; `E` 24795.1 and `W` 25261.7 (iOS asked for capitals), NO, each with "Another structural change is still landing."; the space 26163.6, `t` 26611.9, `e` 27045.3, `x` 27478.6, `t` 27928.6, yes. `N`'s act landed at 25901.8. The refusal is the editor's written rule (`structuralFlightChanged`).
+- *What the act was doing,* beside the same act in three blocks (`b4-typed-1/1f-1`); each step in ms from the one before it:
+
+| | long | short |
+|---|---|---|
+| from its beginning to the library's first notice | 521.0 | 33.0 |
+| the editor's own reading is there | 422.2 | 1.9 |
+| the whole page is set, the second paragraph gone | 125.0 | 0.1 |
+| the library's second notice | 29.1 | 22.9 |
+| the editor's second reading is there | 420.9 | 14.4 |
+| two blocks drawn, the caret set, landed | 24.4 | 13.9 |
+| **the whole act** | **1542.6** | **86.2** |
+| from the question for `N` to the frame after the two blocks are drawn | 1578.6 | 103.2 |
+
+- *The build's own share:* the recorder tells 2.9 ms, in the page's three writes; its walks over the blocks for two "map" lines and its trace on the library's writer have no time of their own here. How the 521.0 divide between the writing and the reading that answers every write (R-B174), no line tells.
+- *The screen:* between the frames at 25477.7 and 25932.0 the page held `Alpha one` and `Gamma three` whole, without the second paragraph and without the typed `N`. Pictures 3 and 4 show "Another structural change is still landing. ›" in red over the note's text. The wordless Undo said at 25457.6 is not there, since the refusal was said again as the act landed; the short note's picture has it.
+- *` so `:* asked at 37713.2, 39195.2, 40345.4 and 41496.6, (230,0) to (233,0), all yes: behind `N text`, in its block. The line break "nobody asked for" is the edge between the two paragraphs left, as in the short note.
+
+**`held`: BOTH EDGES REACHED in one hold;** the 140 letters were gone 6.8 s after the first question. Questions 1 to 21 (single letters) and 34 (the last word) were changed as asked. In whole words between them:
+
+| question, answered yes | its range | the two changes after it, each NOT ASKED FOR |
+|---|---|---|
+| 22 | (109,10) `comes down` | (114,5) ` down` · (108,6) ` comes` |
+| 23 | (100,8) `until it` | (105,3) ` it` · (99,6) ` until` |
+| 24 | (90,9) `low gate,` | (93,6) ` gate,` · (89,4) ` low` |
+| 25 | (84,5) `and a` | (87,2) ` a` · (83,4) ` and` |
+| 26 | (75,8) `old wall` | (78,5) ` wall` · (74,4) ` old` |
+| 27 | (67,7) `past an` | (71,3) ` an` · (66,5) ` past` |
+| 28 | (58,8) `a while,` | (59,7) ` while,` · (57,2) ` a` |
+| 29 | (51,6) `on for` | (53,4) ` for` · (50,3) ` on` |
+| 30 | (40,10) `three goes` | (45,5) ` goes` · (39,6) ` three` |
+| 33, after both edges | (6,11) `one tunnel ` | (9,8) ` tunnel ` · (5,4) ` one` |
+
+Together the two changes take the question's range and the one space before it.
+- *The third paragraph's edge:* `asked 31 (30,9) "" by the keyboard · selection (30,9) · marked none · NO`: `two`, the break, `Third`. No change by iOS followed. The app's own act, 129.0 ms, wrote twice: the whole page, 39 letters to 33, `Third` and its break gone; then `Second two` to `Second `. Said: "an Undo with no words".
+- *The second paragraph's edge:* `asked 32 (17,13) "" by the keyboard · selection (17,13) · marked none · NO`: `grove`, the break, `Second `. Again no change by iOS. The act, 73.2 ms: the whole page, 30 letters to 22; then `First one tunnel grove` to `First one tunnel `. The same Undo, which stands wordless in picture 1.
+- **No change of iOS's took a paragraph's break away:** at each edge its one question named a range with the break in it, the editor said NO and did the deletion itself, and the held key went on.
+- After it `so ` stands as `So `, none missing, the same five seconds after the reopening.
+
+**`flicks`: THE SCROLL BAR COMES ALONG WITH A FINGER AND BRINGS THE NOTE'S END.** Forty hard flicks in 140.4 s ended with the page still moving, the bar about a quarter of its way down. The status bar's tap brought the top back exactly. Then the finger went 647 points down and the bar 602.
+- **The page there is not blank, though the driver says "NO WORD IS ON THE PAGE".** Pictures 5, 6 and 7 show the note's last line, `small margin garden walked page.`, close under the page's upper edge, and nothing below it; the recording's "page as left" ends in the same words. The driver's reader missed that line. But for the bar the page is the same to the pixel in all three, over 33 seconds and one flick more. Why the last line stands at the top of an otherwise empty page, no line says: the recording writes nothing for a page that is only moved.
+
+**The script's slip:** "five seconds later the same NOT TOLD" for `long` is its pattern, which does not know that row's wording; the driver's line says yes, for the first 512 letters.
+
+**What no run showed:** a phone, a Release build, a person's own pace of typing, the refused letters or the two edges a second time, why the library answers slowly at some times, the note's end by flicks alone.
+
 ## 5. Ledger
 
 | # | Item | Status |
