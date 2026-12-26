@@ -615,6 +615,10 @@ struct MeasuringLibraryTests {
             #expect(named("finish", in: lines).last?.contains("holds 5 characters, something to make · marked (") == true)
             #expect(lines.contains("  TEXT IN NO BLOCK AND IN NO SAVE as the visit ended: 5 characters, \"Catch\""))
             #expect(lines.filter { $0 == "  text in no block as the visit ended: none" }.count == 1)
+            // What the library itself holds of the note: the recorder's word and the library's are two different proofs.
+            let texts = try await storedBlockTexts(db, postID: postID)
+            print("tail: the library holds \(texts)")
+            #expect(!texts.contains { $0.contains("Cat") }, "as today's code is read: no block of the note has the paragraph")
         }
     }
 
