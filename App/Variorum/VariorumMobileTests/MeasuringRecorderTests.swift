@@ -413,6 +413,29 @@ struct MeasuringRecorderTests {
         }
     }
 
+    /// Grey letters go again with no question standing: before iOS asks for the whole word, and as the app goes away. The
+    /// same letters taken out once they are accepted, and so the page's own, are explained by nothing.
+    @Test func markedTextTakenOutIsToldAsWhatItIs() async throws {
+        for isAccepted in [false, true] {
+            let written = try await visit(blocks: ["Alpha first paragraph tomo", "- Bravo second item"]) { textView, _, _ in
+                textView.selectedRange = NSRange(location: 26, length: 0)
+                #expect(measuringKey(textView, "r"))
+                textView.setMarkedText("row", selectedRange: NSRange(location: 0, length: 0))
+                if isAccepted {
+                    textView.unmarkText()
+                    takesOut(textView, 27, 3)
+                } else {
+                    textView.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+                }
+            }
+            let changes = try passes(
+                written, after: "(26,0) \"r\"",
+                are: ["(26,0) \"\" -> \"r\"", "(27,0) \"\" -> \"row\"", "(27,3) \"row\" -> \"\""])
+            #expect(changes[1].contains("marked (27,3)") && changes[2].contains("marked none"))
+            #expect(changes[2].contains(isAccepted ? "NOT ASKED FOR" : "NOT ASKED FOR: marked text taken out"))
+        }
+    }
+
     /// THE CONTROL: the question of the two words, and a deletion that lies elsewhere.
     @Test func aDeletionElsewhereIsAboutAnotherChange() async throws {
         let written = try await visit(blocks: ["First one cabin grove", "Second two", "Third three"]) { textView, _, _ in
