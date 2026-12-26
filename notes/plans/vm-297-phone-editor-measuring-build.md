@@ -4144,6 +4144,17 @@ App/Variorum/Shared/EditorBrain/TailCrystallizer.swift
 
 **Next:** the orchestrator reads this and says who builds.
 
+### D-47 — session B1e's writing turn read; its differences ruled; the writer builds its own code (the orchestrator, 2026-12-25 17:22, at `5f7439954`)
+
+Read whole by the orchestrator: every line added under `Shared/` and `Features/`, the four new files of `Measuring/`, the changes to the recorder, the record and the lines, and the tests. READ, not compiled and not run. Verified from git: the branch level with origin; under `Shared/` the two named files alone, no line removed, every added line inside the flag; no protected path. In the database library's source: the `COMMIT`'s end is asked of the connection, which is how "committed" is the commit's end and not its start.
+
+- **R-B29 — the writer builds.** It stands at 246,272 tokens by the harness's figure, its context summarised once and its code read again since; a fresh closer's read-in alone has taken more than that. It builds, mends what the compiler refuses, and runs the turn. It is told to stop at a seam if it nears 450,000.
+- **R-B30 — the differences from the brief, accepted as built.** The leaving's last line asks a list held by the type (its task is made where a suite's own record is not bound; in the app the two are one). Five of the seven named suites were already among the editor suites. The script's helpers lost `private`. The cross-block plan is told as far as it stands as values, and whether the ends were joined is read from the rows after the act.
+- **R-B31 — the trace holds a copy of a statement's text for the length of one call,** since the database library offers no other face of it. That is inside the rule: nothing of it is kept, written or passed on, and the form with arguments is never asked for.
+- **R-B32 — one check added before the build,** in `theTailIsToldAsItIsLandedAndAsTheVisitEnds`: after the leaving with marked text standing, the note's texts are read from the LIBRARY too, printed and compared (the recorder saying "in no block" and the library not having the words are two different proofs). The expectation states what today's code is read to do. A red there is a finding about VM-310 and is read, not mended.
+- **What that test is and is not.** If it passes it shows, in a hosted run, that a leaving with marked text standing puts the open tail in no block. The marked text is set by the test and not by the software keyboard, so it does not stand for the early answer (R-B28), which stays owed.
+- **Known, and left as they are.** (1) A save that another caller's flush takes, while the pause's own flush waits behind it, is called the pause's. (2) A making with no save after it has its rows read at the next settled moment, not at once. (3) Where the library gave no writer to trace, a save says "no trace yet" and the visit's `writer` line says why. (4) The opening's reading runs on a reader as the note opens: what that costs the long note is session B1f's to measure.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4228,3 +4239,4 @@ App/Variorum/Shared/EditorBrain/TailCrystallizer.swift
 - 2026-12-25 17:17 — session B1e's builder: piece 8 written (one whole visit in a hosted editor with its own clocks and live updates, and its reopening; the file copied to the test host's Documents folder and its lines printed). The file itself exists only once the hosted turn has run. Nothing compiled.
 - 2026-12-25 17:18 — session B1e's builder: two small mends after a last reading of its own code (a case written with its label; the test of the leaving's reading asks for the savepoint the leaving itself made). Nothing compiled. Next: the report that ends the writing turn.
 - 2026-12-25 17:19 — session B1e's builder: the WRITING TURN is over. All eight pieces and their tests are written and pushed, the last code at `2a9ff3435`; the report stands in its record. Nothing compiled, nothing run. Next: the orchestrator's reading.
+- 2026-12-25 17:22 — the orchestrator has read session B1e's writing turn and ruled (D-47, R-B29 to R-B32): the writer builds its own code, with one check added first. Nothing is built yet; no claim is held.
