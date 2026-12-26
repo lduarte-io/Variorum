@@ -4567,6 +4567,41 @@ Read whole by the orchestrator: both test files and both scripts. No line of the
 - **The first leg is what "Record off" means in this build:** only a recorder puts a listener on, and with Record off none is made. The second leg does not occur in the app; it parts the listener's cost from the recorder's.
 - **Not in these numbers, beside the builder's own list:** 24 keys of a leg share one display link, so a typed key's cost is the leg's number AND the calls timed by themselves; both are given, and no sum is called a measurement.
 
+### D-53 — session B1f's turn: what recording costs, and D-50's question answered (the orchestrator, 2026-12-25 19:26, at `e65a22971`)
+
+**The turn.** One claim, 19:16:40 to 19:25:39, `b-phone-measure` alone, shut down at 19:25:09 by a command of its own; no crash window at any look, no prompt, no skip, no retry, no STOP AND REPORT. The timed part ran on the stage coordinator's "quiet", 19:23:52 to 19:25:05, nothing building; loads 2.96, 3.46 and 3.65. The runs' own lines:
+
+- "Test run with 1 test in 1 suite passed after 25.530 seconds." (the control)
+- "Test run with 1 test in 1 suite passed after 25.060 seconds." (the control with its third play recorded)
+- "Test run with 5 tests in 1 suite passed after 13.619 seconds." (`MobilePerfWalkTests`, unchanged)
+- "Test run with 4 tests in 1 suite passed after 42.499 seconds." (`MeasuringCostTests`)
+
+**D-50's question, by R-B34's own rule: a recorder is NOT NEEDED for the wider report.** In a process where nothing ever recorded, the first letter's final report went from (5,1) to (5,8) at the third play of twelve and stayed so. With Record on in the third play alone, that play and the fourth were narrow and it moved at the fifth, not recorded. In all 24 plays nothing else differed from the first play, and the FIRST report was (5,1) every time.
+- *Not shown:* why it moves; and that recording never shifts when it does. It is one process of each kind.
+- **The sentence for the sitting's page, in place of D-50's:** how far iOS says a change reached moves by itself from one opening of a note to another; a wide report is no sign of the recorder's hand, and one pass's width need not come back on the next. Where a change was is read from the first report.
+- Nothing about an install waits on this question any longer.
+
+**What recording costs a key on the 100,000-word note** (medians of 144 keys, six plays a leg, in milliseconds; a Debug build in a test's host on a simulator, no keyboard):
+
+| Where | No listener | The listener alone | Record on | Record on adds | The record's own count | The audit, a Debug build's alone |
+|---|---|---|---|---|---|---|
+| at the top, inside a block | 6.378 | 6.378 | 6.989 | 0.612 | 0.580 | 0.788 |
+| at the end, inside a block | 7.487 | 7.538 | 8.323 | 0.836 | 0.720 | 0.783 |
+| at the end, in an open tail | 7.454 | 7.436 | 8.203 | 0.749 | 0.770 | 0.937 |
+
+- **Read so:** recording adds about 0.6 to 0.8 ms to a key, about a tenth. At the end and in the tail that is more than two plays of one leg lie apart (0.595 and 0.566); at the top it is less (0.799), so the difference by itself says nothing there; the record's own count, taken another way, agrees in all three.
+- **The listener without a record adds nothing that shows.** Nor do the hooks in the shared file: asking for a recorder where there is none takes about 50 billionths of a second (110 less the loop's 60), once a key in the open tail. This answers R-B21.
+- **What a typed key has beside that** (two notices of a selection, a display link, its tick) took about 0.002 ms each. No sum is made of them.
+- **The editor's own work** (the first leg less the audit) is 5.590, 6.705 and 6.517 ms: recording adds a ninth to an eighth of it. The test's red line is far off.
+- **`MobilePerfWalkTests`** read 6.581 ms at the top and 7.426 at the end (earlier turns: 6.512 and 8.017; 6.434 and 7.917).
+
+**The library, on that note** (a library on the disk with no key and no live updates: the app has both, so its own times will differ):
+- *A save,* asking to answer: 2.045 ms without trace or recorder, 2.121 with the trace alone, 2.269 with Record on (48 each). Both differences are smaller than two openings of one kind lie apart (0.447): they say nothing.
+- *The reading of the rows:* 1,373 rows, about 17 ms on a reader's own thread; the main thread's part under 0.01 ms.
+- *The opening of the note:* 394.6 ms without, 414.7 with Record on, six each, one of the six at 500.1. The recorded ones lie too far apart (389.2 to 500.1) for the difference to say anything. **It is not cleared either:** the reading at the opening runs in those same moments. Session B4 looks at the long note's opening in the app.
+
+**R-B38 — the sentence for the record's header, for session B2 to write in:** "recording adds about 0.6 to 0.8 ms to a key on the 100,000-word note (6.4 to 7.5 ms without it), measured in a test's host on a simulator; not measured on a phone". What a phone's record says of its own cost stands on its own lines.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4666,3 +4701,4 @@ Read whole by the orchestrator: both test files and both scripts. No line of the
 - 2026-12-25 18:51 — session B1f's builder: piece 5, the turn's script in two parts, written and read by the shell's own check of its grammar, not run; the record section written. Nothing compiled, nothing booted. NEXT, on the orchestrator's word: the one build.
 - 2026-12-25 18:52 — session B1f's writing turn read and accepted (D-52, R-B37); its builder is sent on to its one build. Nothing compiled or run yet.
 - 2026-12-25 18:54 — session B1f is BUILT at the first attempt, no mend (18:52:48 to 18:53:30, 42 seconds, "** TEST BUILD SUCCEEDED **"); the app library's hash unchanged, `7011c66f…0330ff`. READY for its one turn, 20 minutes, in two parts: the two controls, 1 in 1 each; then, timed, the walk, 5 in 1, and the new suite, 4 in 1. Nothing booted, nothing run, no claim held.
+- 2026-12-25 19:26 — session B1f's one hosted turn ran (19:16:40 to 19:25:39) and is green: what recording costs a key is read (0.6 to 0.8 ms on the long note), and D-50's question is answered: a recorder is not needed for the wider report (D-53, R-B38). The claim is released, the device shut down. Next: the closing report of B1f.
