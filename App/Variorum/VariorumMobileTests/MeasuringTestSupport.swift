@@ -3,12 +3,13 @@
 //  VariorumMobileTests
 //
 //  VM-297 — what the measuring build's suites share: the keyboard's road, the
-//  posture a phone types in, a record of a suite's own, and that record beside a
-//  library on the disk.
+//  posture a phone types in, a record of a suite's own with its waits in the test's
+//  hand, and that record beside a library on the disk.
 //
 
 import Dependencies
 import Foundation
+import Synchronization
 import Testing
 import UIKit
 import VariorumCore
@@ -58,6 +59,41 @@ func measuringHost(_ surface: MobileWriteSurfaceView) throws -> UIWindow {
 
 // MARK: - A record of a suite's own
 
+/// The waits a record asks for, in the test's hand: each goes on until the test says that its time is up, or until what
+/// asked for it calls it off.
+nonisolated final class MeasuringWaits: Sendable {
+    private struct State {
+        var asked: [Duration] = []
+        var timesUp = 0
+        var calledOff = 0
+    }
+    private let state = Mutex(State())
+
+    /// How long each was asked for, the first one first.
+    var asked: [Duration] { state.withLock { $0.asked } }
+    var calledOff: Int { state.withLock { $0.calledOff } }
+
+    /// The time of one wait is up: of one under way, or else of the next one asked for.
+    func timeIsUp() { state.withLock { $0.timesUp += 1 } }
+
+    func sleep(_ length: Duration) async throws {
+        state.withLock { $0.asked.append(length) }
+        while true {
+            if Task.isCancelled {
+                state.withLock { $0.calledOff += 1 }
+                throw CancellationError()
+            }
+            let isUp = state.withLock { state -> Bool in
+                guard state.timesUp > 0 else { return false }
+                state.timesUp -= 1
+                return true
+            }
+            if isUp { return }
+            try? await Task.sleep(for: .milliseconds(2))
+        }
+    }
+}
+
 /// A record with its own stored switch and its own file, both gone with `discard()`.
 @MainActor
 struct MeasuringTestRecord {
@@ -69,6 +105,7 @@ struct MeasuringTestRecord {
         on: Bool = true, hearing: MeasuringRecord.Hearing = .init(),
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now,
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         notices: NotificationCenter = .default
     ) throws {
         suite = "measuring-\(UUID().uuidString)"
@@ -76,7 +113,7 @@ struct MeasuringTestRecord {
         record = MeasuringRecord(
             defaults: try #require(UserDefaults(suiteName: suite)),
             file: MeasuringRecordFile(url: folder.appendingPathComponent("record.txt")), hearing: hearing,
-            clock: clock, inputLanguage: inputLanguage, notices: notices)
+            clock: clock, inputLanguage: inputLanguage, sleep: sleep, notices: notices)
         if on { record.isOn = true }
     }
 

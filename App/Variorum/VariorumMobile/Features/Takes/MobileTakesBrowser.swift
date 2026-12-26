@@ -335,6 +335,10 @@ final class MobileTakesBrowserController {
     /// the in-page editor is restored by the view.
     func close() async {
         guard isOpen else { return }
+        #if MEASURING_BUILD
+        // VM-297: the road is known here; the closing is written where the page has been given back (`render()`).
+        model?.measuring?.takesCloses(.byHand)
+        #endif
         endEditing()
         openBlockID = nil
         archived = []
@@ -346,6 +350,9 @@ final class MobileTakesBrowserController {
     /// deleted elsewhere): clear state, no flush round.
     func forceClose() {
         guard isOpen else { return }
+        #if MEASURING_BUILD
+        model?.measuring?.takesCloses(.itsBlockWent)
+        #endif
         editingVariantID = nil
         openBlockID = nil
         archived = []

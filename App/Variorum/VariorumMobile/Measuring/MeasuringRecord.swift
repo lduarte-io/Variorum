@@ -107,9 +107,11 @@ final class MeasuringRecord {
     let calendar: () -> Date
     /// What a text view tells of its input language: a value here, so that a test can say when it is told.
     let inputLanguage: @MainActor (UITextView) -> String?
+    /// How a visit waits for a stretch of time to pass: a value here, so that a test can say when it is over.
+    let sleep: @Sendable (Duration) async throws -> Void
+    /// Where the notices of the scene, the keyboard and the page are heard: the app's own center, or a test's.
+    let notices: NotificationCenter
     private let defaults: UserDefaults
-    /// Where the scene's notices are heard: the app's own center, or a test's.
-    private let notices: NotificationCenter
     /// What is told each word the mark on the screen is to read: the app's own mark, or a test.
     private let mark: @MainActor (MeasuringMarkWord) -> Void
     private var awayEar: MeasuringAwayEar?
@@ -143,6 +145,7 @@ final class MeasuringRecord {
         hearing: Hearing = Hearing(),
         clock: @escaping @Sendable () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() },
         inputLanguage: @escaping @MainActor (UITextView) -> String? = MeasuringRecord.inputLanguage(of:),
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         notices: NotificationCenter = .default, mark: @escaping @MainActor (MeasuringMarkWord) -> Void = { _ in }
     ) {
         self.defaults = defaults
@@ -154,6 +157,7 @@ final class MeasuringRecord {
         writer = MeasuringWriter(clock: clock)
         self.calendar = calendar
         self.inputLanguage = inputLanguage
+        self.sleep = sleep
         self.notices = notices
         self.mark = mark
     }

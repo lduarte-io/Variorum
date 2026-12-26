@@ -279,6 +279,10 @@ final class MobileTakesBrowserView: UIView {
             for (_, card) in archivedCardViews { card.removeFromSuperview() }
             archivedCardViews = [:]
             archivedHeader.isHidden = true
+            #if MEASURING_BUILD
+            // VM-297: once for each closing, not at every render of a sheet that is closed.
+            if !wasHidden { model.measuring?.takesClosed() }
+            #endif
             return
         }
 

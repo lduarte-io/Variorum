@@ -12,8 +12,9 @@
 //  can reorder what the editor does. It reads the storage only where the editor's own
 //  audit already reads it, and never the selection from inside the storage's own
 //  processing, where that read could set TextKit to work in the middle of a change. The
-//  one thing it starts is a display link for the first frame after a change
-//  (`MeasuringFrameTick`), which is gone after one tick.
+//  two things it starts are a display link for the first frame after a change
+//  (`MeasuringFrameTick`), which is gone after one tick, and a wait of two seconds
+//  after the takes sheet closes, which goes with the visit at the latest.
 //
 //  A CHANGE is one editing pass of the storage that changed characters: the
 //  replacements heard in it, its first and its final report, and the page after it.
@@ -74,6 +75,9 @@ final class MeasuringRecorder {
             inputLanguage: language,
             traitsSet: MeasuringHeader.traitsSet(on: textView),
             page: MeasuringText(storage.mutableString))))
+        keyboardEar = MeasuringKeyboardEar(
+            on: record.notices, page: textView, keyboard: { [weak self] in self?.keyboardTold($0) },
+            editing: { [weak self] in self?.pageEditing(begins: $0) })
     }
 
     /// A page that went without a leaving (a failed load, a push undone at once) still closes its visit.
@@ -636,6 +640,8 @@ final class MeasuringRecorder {
         var block: String?
         let at: UInt64
         let itemBefore: UUID?
+        /// The page's selection as it was asked, before the opening sheet takes the keyboard from the page.
+        let selection: NSRange?
         /// The door at the caret goes on through the door of a block, and the two are one ask.
         var depth = 1
     }
@@ -645,7 +651,9 @@ final class MeasuringRecorder {
     func takesAsked(atCaret caret: Int? = nil, on block: String? = nil, standing: StatusCenter.Item?) {
         counted {
             if tap == nil {
-                tap = TakesTap(takes: MeasuringTakes(caret: caret), at: clock(), itemBefore: standing?.id)
+                tap = TakesTap(
+                    takes: MeasuringTakes(caret: caret), at: clock(), itemBefore: standing?.id,
+                    selection: textView?.selectedRange)
             } else {
                 tap?.depth += 1
             }
@@ -663,6 +671,7 @@ final class MeasuringRecorder {
             tap = nil
             if let block = one.block, let browser = model?.takesBrowser, browser.openBlockID == block {
                 one.takes.isOpen = true
+                caretAsTheSheetOpened = one.selection
                 one.takes.cards = browser.cards().map { card in
                     MeasuringAct.short(card.variantID) + (card.isChosen ? " (chosen)" : "")
                 }
@@ -673,6 +682,60 @@ final class MeasuringRecorder {
                     ? .standing(mine?.words, since: mine.map { $0.at - opened }) : .new(mine?.words)
             }
             append(.act(.takes(one.takes)), at: one.at)
+        }
+    }
+
+    // MARK: The takes sheet as it closes, and the keyboard
+
+    /// Of the sheet that stands open.
+    private var caretAsTheSheetOpened: NSRange?
+    private var closingRoad: MeasuringSheetClosed.Road?
+    private var closings = 0
+    /// For each closing whose two seconds are not over, what waits for them.
+    private var waiting: [Int: Task<Void, Never>] = [:]
+    private var keyboardEar: MeasuringKeyboardEar?
+    private var lastNotice: MeasuringKeyboardNotice?
+
+    private var pageHoldsTheKeyboard: Bool? { textView?.isFirstResponder }
+
+    private func keyboardTold(_ notice: MeasuringKeyboardNotice) {
+        counted {
+            lastNotice = notice
+            append(.keyboard(notice, pageHoldsIt: pageHoldsTheKeyboard))
+        }
+    }
+
+    private func pageEditing(begins: Bool) { counted { append(.pageEditing(begins: begins)) } }
+
+    /// The sheet's controller sets out to close it, before anything of it is taken down.
+    func takesCloses(_ road: MeasuringSheetClosed.Road) { closingRoad = road }
+
+    /// The sheet is off the screen: the page can be edited again, and the card's editor has given the keyboard up. The page
+    /// is not yet read again from the library, which a closing by hand goes on to do.
+    func takesClosed() {
+        counted {
+            closings += 1
+            append(.sheetClosed(MeasuringSheetClosed(
+                number: closings, road: closingRoad, caretAsItOpened: caretAsTheSheetOpened, caret: textView?.selectedRange,
+                pageHoldsTheKeyboard: pageHoldsTheKeyboard)))
+            closingRoad = nil
+            caretAsTheSheetOpened = nil
+            let closing = closings, sleep = record.sleep
+            waiting[closing] = Task { [weak self] in
+                do { try await sleep(MeasuringAfterTheSheet.wait) } catch { return }
+                self?.lookAfterTheSheet(closing, visitEndedFirst: false)
+            }
+        }
+    }
+
+    /// Once for each closing: as its two seconds run out, or as the visit ends inside them.
+    private func lookAfterTheSheet(_ closing: Int, visitEndedFirst: Bool) {
+        guard let its = waiting.removeValue(forKey: closing) else { return }
+        its.cancel()
+        counted {
+            append(.afterTheSheet(MeasuringAfterTheSheet(
+                closing: closing, visitEndedFirst: visitEndedFirst, keyboard: lastNotice,
+                pageHoldsTheKeyboard: pageHoldsTheKeyboard)))
         }
     }
 
@@ -894,6 +957,9 @@ final class MeasuringRecorder {
         frameTick = nil
         if let settled { settled.coordinator.stopObserving(settled.token) }
         settled = nil
+        keyboardEar?.stop()
+        keyboardEar = nil
+        for closing in waiting.keys.sorted() { lookAfterTheSheet(closing, visitEndedFirst: true) }
         counted {
             if let unseen = owed.unseen { append(.act(.frame(unseen))) }
             noticeWhatNoReportTold(while: "as the visit ended", comparing: true)

@@ -6271,6 +6271,16 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - *Tests:* `theProbesSwitchesOweOneHeaderAndItNamesThem`, `turnedOnOverAnOpenNoteTheHeaderHasAllFourOn`, `theFirstLineSaysWhetherTheNotesProbeIsArmed`.
 - *One test of today's turns red and is left:* `MeasuringTableTests.aRelaunchRecordsTheNotesOfTheTable` expects a line that begins "== visit 1 · row 1c · 4 spare · marker ochre · armed: probe 3 · opened ". Its probe's switch is off, so the line now says "made for probe 3, its switch is off".
 
+**Piece 2, the takes sheet's closing and the keyboard (R-B19).**
+- *Where:* a new file, `MeasuringKeyboard.swift` (the notices, the two lines about the sheet, the ear). One hook at the end of the closed branch of `MobileTakesBrowserView.render()`, on the change from open to closed; one each in `MobileTakesBrowserController.close()` and `forceClose()`, which say the road. `close()` has two callers, Done and the tap on the dimmed page, and the line names both as one road.
+- *As the sheet closes:* "sheet · closing 1 · by Done or a tap on the dimmed page · the caret as the sheet opened (14,0), now (14,0) · the page does not hold the keyboard"; the other road says "BECAUSE ITS BLOCK WENT". It stands before the library is read again. The caret "as the sheet opened" is read as Takes is asked for, before the sheet takes the keyboard from the page.
+- *Two seconds later:* "after closing 1, two seconds later · the keyboard is up · the page holds the keyboard"; or "AS THE VISIT ENDED, before the two seconds were over". Where the keyboard is, is the last of iOS's four notices of this visit; where none has come, the line says that.
+- *Through the visit:* a "keyboard" line at each of the four notices, with whether the page holds the keyboard; an "editing" line as the page's own editing begins and ends. Heard of this page alone, through `MeasuringRecord.notices`.
+- *What goes with the visit:* the ear is told to stop and every wait is cancelled in `MeasuringRecorder.end`. The wait is `MeasuringRecord.sleep`, a value handed in, for the later writers' clocks too; a test holds it by `MeasuringWaits`.
+- *For the second probe's writer:* `MeasuringRecorder.takesClosed()` is the one place, with `arming` beside it.
+- *Tests:* `MeasuringSheetTests.swift`, six hosted and two of the words.
+- *What no test shows:* a finger on Done or on the dimmed page; iOS's own four notices, since a test posts them by hand; and whether iOS says that the page's editing ends as the sheet opens, because the app makes the page unable to be edited before it takes the keyboard away. The first test prints its lines for that.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6429,3 +6439,4 @@ Everything here is WRITTEN: not built, not run, not shown on any device. Opened 
 - 2026-12-25 23:51 — R-B91 answered, three small changes of words for session B3 (D-77). Session B3's brief is being prepared; nothing is alive.
 - 2026-12-25 23:54 — session B3's brief is final but for the order of its first typing turn (D-78, R-B99): five writers, then a closer. The first writer starts next.
 - 2026-12-26 00:00 — session B3, piece 1 (the header and the armed line) is WRITTEN: not built, not run. `format` 6, `instrument` 5. One test of today's is expected to turn red and is named in the first writer's record. Next: piece 2, the takes sheet's closing and the keyboard.
+- 2026-12-26 00:04 — session B3, piece 2 (the takes sheet's closing and the keyboard) is WRITTEN: not built, not run. Next: piece 3, the three changes of words.

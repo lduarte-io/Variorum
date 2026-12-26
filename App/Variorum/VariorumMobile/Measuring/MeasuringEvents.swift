@@ -47,6 +47,12 @@ nonisolated enum MeasuringEvent: Sendable {
     case saved(MeasuringSaveEnded)
     /// The trace on the library's one writer connection, as this visit finds it.
     case writer(MeasuringWriter.Standing)
+    /// iOS told of the keyboard; `pageHoldsIt` is nil where the page had gone.
+    case keyboard(MeasuringKeyboardNotice, pageHoldsIt: Bool?)
+    /// The page's own editing begins, or ends.
+    case pageEditing(begins: Bool)
+    case sheetClosed(MeasuringSheetClosed)
+    case afterTheSheet(MeasuringAfterTheSheet)
     /// The app is leaving the screen, put away, coming back or back.
     case away(MeasuringAppMove)
     /// The note's rows, read fresh from the library.
@@ -272,6 +278,12 @@ nonisolated enum MeasuringWords {
         case .save(let one): return [timed(entry, "save \(one.number)", one.words)]
         case .saved(let one): return [timed(entry, "saved \(one.number)", one.words)]
         case .writer(let standing): return [timed(entry, "writer", told(standing))]
+        case .keyboard(let notice, let holds):
+            return [timed(entry, "keyboard", "\(notice.words) · \(pageHolds(holds))")]
+        case .pageEditing(let begins):
+            return [timed(entry, "editing", "the page's own editing \(begins ? "begins" : "ends")")]
+        case .sheetClosed(let one): return [timed(entry, "sheet", one.words)]
+        case .afterTheSheet(let one): return [timed(entry, "sheet", one.words)]
         case .away(let move): return [timed(entry, "away", move.words)]
         case .rows(let one):
             let lines = one.lines
