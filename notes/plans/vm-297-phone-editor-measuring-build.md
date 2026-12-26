@@ -5910,7 +5910,7 @@ The turn ran on `b-phone-measure` alone, 2026-12-25 23:01:51 to 23:11:51, the de
 - **Read, and nothing else of this record:** 7–13 · 15–28 · 137–153 · this entry; in `notes/SessionResiliencyProtocol.md` the checkpoint protocol; `theSizeOfWhatIsHandedOver` in `MeasuringSentencesTests.swift` and `size(bytes:)` in `MeasuringSentences.swift`.
 - **Write:** R-B81, one line of one test. No other file of the app or its tests. Nothing is built, booted or run.
 - One commit for the test. For the record one line under this brief ("The mend as made: …", with its commit and the time) and one LIVE STATUS line, in a second commit; both pushed. The count of ours by the files stays 130 in 19.
-- **The mend as made:** `5a967a30a`, 2026-12-25 23:15. In `theSizeOfWhatIsHandedOver`, `(999, "999 bytes")` is now `(512, "512 bytes")`; no other line of the app or its tests changed. WRITTEN, not built and not run. Ours by the files: 130 tests in 19 suites.
+- **The mend as made:** `5a967a30a`, 2026-12-25 23:15. In `theSizeOfWhatIsHandedOver`, `(999, "999 bytes")` is now `(512, "512 bytes")`; no other line of the app or its tests changed. WRITTEN, not built and not run. Ours by the files: 130 tests in 19 suites. **Read whole by the orchestrator, 2026-12-25 23:15, and ACCEPTED as WRITTEN:** `git diff 0201799a1 01a5c185c -- App/` is that one line; D-3 holds. Next: the closer.
 
 #### Then the closer
 
