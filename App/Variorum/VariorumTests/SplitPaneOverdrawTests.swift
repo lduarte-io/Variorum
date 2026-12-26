@@ -20,6 +20,9 @@
 //  - THE PIXELS: the other pane is drawn once beside each surface. Nothing in
 //    it changes, so the strip of it next to the divider must not change either.
 //    This sees what a frame cannot: something drawn outside its own frame.
+//    Nothing may change in it but by a surface's hand, so the window stands
+//    where the pointer is not, and a pointer that comes over it turns the case
+//    red in the instrument's own name (`Rig.pointerCameIn`).
 //
 //  THE FLOOR printed for each surface is the narrowest pane it fits: the width
 //  its content takes in the narrowest pane the divider allows, checked by then
@@ -83,9 +86,16 @@ struct SplitPaneOverdrawTests {
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
             let catalog = LibraryCatalogModel(session: session, defaults: defaults)
+            let pointer = NSEvent.mouseLocation
+            let framed = UnconstrainedWindow.frameRect(
+                forContentRect: NSRect(origin: .zero, size: setting.fit.size), styleMask: [.titled])
             let (window, hosting) = SplitWorld.mount(
-                session: session, router: router, size: setting.fit.size, catalog: catalog)
+                session: session, router: router, size: setting.fit.size,
+                at: SplitWorld.originClear(
+                    of: pointer, size: framed.size, screen: NSScreen.screens.first?.frame ?? .zero),
+                catalog: catalog)
             defer { window.orderOut(nil); window.close() }
+            print("[VX-1397 pointer] \(setting) · the window stands at \(window.frame), the pointer at \(pointer)")
             let rig = Rig(
                 session: session, router: router, catalog: catalog, window: window, hosting: hosting,
                 library: library, setting: setting)
@@ -113,6 +123,9 @@ struct SplitPaneOverdrawTests {
                 }
             }
             faults += Self.drawnOver(strips, setting)
+            if let cameIn = rig.pointerCameIn {
+                faults.insert("THE INSTRUMENT, not the app: \(cameIn); what the pictures show may be what it lit", at: 0)
+            }
         }
         return faults
     }
@@ -215,6 +228,9 @@ struct SplitPaneOverdrawTests {
         let setting: Setting
         /// The surfaces' pane.
         private(set) var pane: PaneID = .primary
+        /// Where the pointer first stood over the window, if it ever did: from
+        /// then on a picture may show what it lit.
+        private(set) var pointerCameIn: String?
 
         init(session: AppSession, router: ShellRouter, catalog: LibraryCatalogModel, window: NSWindow,
              hosting: NSView, library: Library, setting: Setting) {
@@ -229,7 +245,17 @@ struct SplitPaneOverdrawTests {
 
         func rest(_ seconds: TimeInterval) async {
             let deadline = Date().addingTimeInterval(seconds)
-            repeat { await HostedEventWait.turn(window, hosting) } while Date() < deadline
+            repeat {
+                await HostedEventWait.turn(window, hosting)
+                notePointer()
+            } while Date() < deadline
+        }
+
+        private func notePointer() {
+            let pointer = NSEvent.mouseLocation
+            guard pointerCameIn == nil, window.frame.contains(pointer) else { return }
+            pointerCameIn = "the pointer came over the window, at \(pointer) in \(window.frame)"
+            print("[VX-1397 pointer] \(setting) · \(pointerCameIn ?? "")")
         }
 
         /// The waiting note in one pane, the surfaces' pane active in the other.
@@ -341,6 +367,7 @@ struct SplitPaneOverdrawTests {
 
         /// The 200 pt of the waiting pane next to the divider, as pixels.
         func otherPanesStrip() -> Strip? {
+            notePointer()
             guard let rep = SplitShell.bitmap(of: hosting) else { return nil }
             let slot = reading().slot
             let width = min(200, setting.side == 1 ? slot.minX - 1 - (ShellGeometry.dividerLineFrame?.maxX ?? 0)
@@ -550,6 +577,29 @@ struct SplitLibraryOverdrawTests {
     func theLibraryStaysInsideItsPane(_ setting: SplitPaneOverdrawTests.Setting) async throws {
         let faults = try await SplitPaneOverdrawTests.faults(setting) { $0.hasPrefix("Library") }
         #expect(faults.isEmpty, "\(setting): \(faults.joined(separator: " | "))")
+    }
+
+    /// The rig's own premise, as arithmetic: wherever the pointer rests, its
+    /// window is not under it and is still in view.
+    @Test func theRigsWindowStandsWhereThePointerIsNot() {
+        for screen in [CGRect(x: 0, y: 0, width: 1728, height: 1117), CGRect(x: 0, y: 0, width: 1440, height: 900)] {
+            for fit in SplitFit.allCases {
+                var wrong: [String] = []
+                for x in stride(from: CGFloat(0), through: screen.maxX, by: 24) {
+                    for y in stride(from: CGFloat(0), through: screen.maxY, by: 24) {
+                        let pointer = CGPoint(x: x + 0.5, y: y + 0.5)
+                        let window = CGRect(
+                            origin: SplitWorld.originClear(of: pointer, size: fit.size, screen: screen), size: fit.size)
+                        if window.contains(pointer) || window.intersection(screen).width < screen.width / 2 - 40 {
+                            wrong.append("\(window) for a pointer at \(pointer)")
+                        }
+                    }
+                }
+                #expect(wrong.isEmpty, "\(fit) on \(screen.size): \(wrong.count) places, the first \(wrong.first ?? "")")
+                let clear = CGPoint(x: 10, y: fit.size.height + 20)
+                #expect(SplitWorld.originClear(of: clear, size: fit.size, screen: screen) == .zero)
+            }
+        }
     }
 }
 

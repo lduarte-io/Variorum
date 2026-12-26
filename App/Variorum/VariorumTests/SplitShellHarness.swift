@@ -441,12 +441,14 @@ enum SplitWorld {
         }
     }
 
+    /// `origin` is the content's bottom left on the screen: `.zero` for every
+    /// suite but one that compares pictures (`originClear`).
     static func mount(
         session: AppSession, router: ShellRouter, registry: WindowRegistry = WindowRegistry(),
-        size: CGSize, catalog: LibraryCatalogModel? = nil
+        size: CGSize, at origin: CGPoint = .zero, catalog: LibraryCatalogModel? = nil
     ) -> (NSWindow, NSView) {
         let window = UnconstrainedWindow(
-            contentRect: NSRect(origin: .zero, size: size),
+            contentRect: NSRect(origin: origin, size: size),
             styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let hosting = NSHostingView(rootView: RootView(
@@ -455,6 +457,21 @@ enum SplitWorld {
         window.contentView = hosting
         window.makeKeyAndOrderFront(nil)
         return (window, hosting)
+    }
+
+    /// Where a window of this size stands so that the pointer is not over it: a
+    /// page draws what the pointer lights (a block's grip, a button's ground),
+    /// and two pictures of it would differ by that. It is `.zero`, where every
+    /// other window of these suites stands, when the pointer is clear of it
+    /// there; else just past the pointer, on the side with more of the screen,
+    /// so about half a screen of it stays in view.
+    nonisolated static func originClear(of pointer: CGPoint, size: CGSize, screen: CGRect) -> CGPoint {
+        let margin: CGFloat = 8
+        let home = CGRect(origin: .zero, size: size).insetBy(dx: -margin, dy: -margin)
+        guard home.contains(pointer) else { return .zero }
+        return pointer.x < screen.midX
+            ? CGPoint(x: (pointer.x + margin).rounded(.up), y: 0)
+            : CGPoint(x: (pointer.x - margin - size.width).rounded(.down), y: 0)
     }
 
     static func forget(_ notes: [SplitNote], _ session: AppSession) {
