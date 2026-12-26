@@ -4602,6 +4602,46 @@ Read whole by the orchestrator: both test files and both scripts. No line of the
 
 **R-B38 — the sentence for the record's header, for session B2 to write in:** "recording adds about 0.6 to 0.8 ms to a key on the 100,000-word note (6.4 to 7.5 ms without it), measured in a test's host on a simulator; not measured on a phone". What a phone's record says of its own cost stands on its own lines.
 
+### Session B1f, the closing report (its builder, 2026-12-25 19:28)
+
+D-53 has the results, and its numbers were held against the logs here: every one of them agrees. What follows is only what it does not say.
+
+**1. What stands.**
+- *Built:* the two controls, the new suite and the turn's script; no line of the app's code. "** TEST BUILD SUCCEEDED **" at the first attempt, the app library unchanged, `7011c66f…0330ff`.
+- *Tested,* in hosted runs on `b-phone-measure`, by the four lines D-53 quotes: `MeasuringControlTests`, `MeasuringOneRecordedPlayTests`, `MobilePerfWalkTests`, `MeasuringCostTests`.
+- *Walked:* nothing. The app was not launched.
+- *Verified on a phone:* nothing.
+
+**2. What the next sessions must know.**
+
+*One thing no one had seen: a warning in the log.* In `cost.log`, once, between the last line of play 3 and the first of play 4, stands Xcode's own "Thread Performance Checker: Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Utility quality-of-service class", with a stack inside `GRDB.Pool.get()`, where the library hands out a reader. The result bundle keeps it as a runtime warning; the test is green and none of the script's searches look for it.
+- Play 4 has Record on and is the opening of 500.1 ms. The bundle's time for the warning is 19:24:34.433; the plays are about even, and reckoned from that play 4 began at about that second. That is a reckoning: the log has no time for the opening itself. So the warning and the slow opening stand beside each other, and that the one made the other is NOT shown. Xcode's own work of writing the stack may be in the 500 ms too.
+- The same warning, with the same stack, stands once in `ours.log` of BOTH of session B1e's turns, inside `theRecorderOnAndOffGiveTheSameLibrary`. No record named it. It is in no log of the walk or of the two controls.
+- From the code, not shown: the recorder asks the pool for its reader as the editor is attached, at Utility, just before the editor asks for its own, and the pool hands them out one at a time. That is a way for recording to hold up an opening. The five other recorded openings, 389.2 to 415.5 ms, had no such warning.
+- Any answer to it is a line of the app's code, and so not this session's: it is handed up. Every later turn should search its logs for `Thread Performance Checker`.
+
+*The long note's opening, for session B4.* The hosted number is a model attached, loaded and laid out once, with no window. The app has a clock of its own for the whole of it, in every build and whether Record is on or off: the timing layer's "Note open to screen" (`noteOpenToScreen` in `Shared/AppTiming.swift`; its readout can be put back to nothing). Read it for some openings with Record off and some with Record on, in turn and more than once, the first opening of the process apart, the table read and put back between the two since it does not know them apart. From here the shape can be taken: every order of the legs, an uncounted play first, each number beside how far two of one kind lie apart (`everyOrder`, `Plays` and `Over` in `MeasuringCostTests.swift`). With Record on, the "rows" line has the reading's own time: here 1,370 rows, 20.6 to 21.7 ms after the asking.
+
+*Running the timed suites again.* `source` the script, then `up` (5 minutes 10 seconds, the hashes first), `first-part` (77 seconds), `timed-part` (73 seconds: the walk 22, the new suite 51), `down`. The whole claim took nine minutes. It needs a held claim, nobody building, and a load under ten: it read 2.96 to 3.65. `TURN=2` gives a new folder, or the first one is written over. `APPLIB` in it is today's app library: once the app's code changes `product` says so, and the new hash goes in. `up` is longer than one foreground wait may be, so it writes to a file and the file is waited on.
+
+*What surprised.*
+- *The first key of a place is the slow one,* in every leg: 8 to 13 ms at the top and 9.4 to 11.4 in the other two places. At the top the keys settle over about the first eight. A 95th percentile of 24 keys is the second slowest of them.
+- *D-53 gives medians.* The 95th percentiles, no listener against Record on: 9.609 and 9.893 at the top, 8.044 and 9.193 at the end, 8.258 and 9.047 in the tail. At the end recording adds more there than in the middle.
+- *At the end of the note a play sits at one of two levels,* about 7.4 or 7.7 to 8.0 ms without a recorder, about 8.2 or 8.7 with one, and mostly keeps to it. That is most of what makes two plays of one leg lie apart. Why is not known.
+- *At the top* the rule says the median's difference says nothing, and that stands. Beside it: in each of the six orders the play with Record on had the higher median, there and in both other places, by 0.20 to 1.37 ms.
+- *The six openings:* the median here is the upper of the two middle ones, as in the timed suite's own function. With Record on those two are 405.3 and 414.7, so 414.7 is the high reading of it.
+
+**3. What is NOT shown.**
+- Anything of a phone, or of the released app: an unoptimised Debug build in a test's host on a simulator. "No listener" is this build with its hooks in it.
+- The keyboard, UIKit's own work for a key, a window: a key was a write to the text storage. A key with its own frame was not timed as one.
+- Writing the record's file, which runs on a queue of its own about a second later, mostly after a leg.
+- Anything of the library as the app has it, with a key and live updates; and whether recording slows the long note's opening.
+- A long visit: 73 changes at the most, one visit at a time. Nothing says what an hour's record costs, or how much memory it takes.
+- The main thread's part of a reading is the reader's own count. Its turn in the middle, where it takes up what the last reading saw, is not in it.
+- Why the first letter's report grows, and why at the third play in one process and the fifth in the other.
+
+**4. The evidence,** in the git-ignored folder `b1f-turn-1`: `build-1.log`; `up.txt`, `first-part.txt`, `timed-part.txt`, `down.txt`; `control.log`, `recorded.log`, `walk.log`, `cost.log`, and a result bundle beside each of the four. Every key and every save of the timed legs is in `cost.log`. The script is `b1f.zsh`, the build's `b1f-build.zsh`. For the warning: `cost.log` from "Thread Performance Checker" on, and `ours.log` in `b1e-turn-1` and `b1e-turn-2`.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -4702,3 +4742,4 @@ Read whole by the orchestrator: both test files and both scripts. No line of the
 - 2026-12-25 18:52 — session B1f's writing turn read and accepted (D-52, R-B37); its builder is sent on to its one build. Nothing compiled or run yet.
 - 2026-12-25 18:54 — session B1f is BUILT at the first attempt, no mend (18:52:48 to 18:53:30, 42 seconds, "** TEST BUILD SUCCEEDED **"); the app library's hash unchanged, `7011c66f…0330ff`. READY for its one turn, 20 minutes, in two parts: the two controls, 1 in 1 each; then, timed, the walk, 5 in 1, and the new suite, 4 in 1. Nothing booted, nothing run, no claim held.
 - 2026-12-25 19:26 — session B1f's one hosted turn ran (19:16:40 to 19:25:39) and is green: what recording costs a key is read (0.6 to 0.8 ms on the long note), and D-50's question is answered: a recorder is not needed for the wider report (D-53, R-B38). The claim is released, the device shut down. Next: the closing report of B1f.
+- 2026-12-25 19:28 — session B1f's closing report written, after D-53, whose numbers all agree with the logs. New in it: a warning of Xcode's own that a thread waited for the library's reader pool, once, about where the 500.1 ms opening with Record on began, and once in each of session B1e's two turns; what it did to the opening is not shown. Nothing was built or run for this.
