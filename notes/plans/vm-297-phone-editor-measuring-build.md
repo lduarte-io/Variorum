@@ -6519,6 +6519,19 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 - **R-B118 — where the caret stands after "Change" is UIKit's doing and not known yet.** The probe sets none, by D-27: a change through the text view's own call is what the row asks about. If that call takes the caret up into Alpha with it, the ten letters of 1e · 1 and 1e · 2 land there and not at Bravo's end, and the row reads something else than it was made for. `eachChange` prints it: the closer's hosted turn gives the three printed lines to the orchestrator BEFORE the second typed turn, and the sitting's owner says then whether the row stays, or the probe puts the caret back where it stood (a mend of its own).
 - **For the typed turns:** a finger on "Change" with the keyboard up has to leave it up, and in 1d the keyboard and its bar have to be seen again after Done; neither is shown by a hosted test.
 
+### D-85 — the words card's way out CAN be hosted, and what its test stands in for (the orchestrator, 2026-12-26 01:16, at `459579a2d`)
+
+**Read for it:** `MeasuringStart.swift` whole; `AppBootstrap.swift` 270–540; `MobileTypedUnlockSyncKeysTests.swift`; the scene in `VariorumMobileApp.swift`; `MeasuringSittings.swift`; `notes/CastleRules.md` whole. The app's own suites already walk a new library to the card and past its button over leaves of a test's own, by `AppBootstrap(testStoreURL:protectionRoad:)`, the initializer this build's start uses too. So no protected file is touched, and R-B90 is met by a test and not by a reading.
+
+- **R-B119 — the test's road is this build's composition, with four things in place of the app's own, each named in the test's header:**
+  1. *The custody, the memory item and the sync keys* are planted ones: a test writes nothing into a keychain. The Apple keys are this build's own `MeasuringAppleKeysLeaf`, the vault is `UnreachableVaultLeaf`, the session is signed out.
+  2. *The opener* is the test's own and never `MeasuringLibraryOpener`: that one installs the library as the whole process's, and every later suite would have it. READ, not tested: the card's button goes to `beginOpening(roadOpened:)` and from there to `openOnTheRoad`, the one function that a quiet open goes to as well, and either way it is that opener's first call in the process. Session B2b's launches have shown it at a quiet open.
+  3. *The scene's task* is typed again without its services: no `AppServices`, no sign-in, no sync. What is kept of it is `MobileFirstWriteFurniture`, over defaults of the test's own and a gate that answers "no account", its `prime()`, and the sitting by `opened(_:furniture:)`, on a `MeasuringSittings` of the test's own.
+  4. *The finger on the card's button* is the card's own act, called.
+- **R-B120 — nothing of the card can reach a log, not even as the test fails.** A failed `#expect` or `#require` prints the values inside it, and an `Issue` prints what is put into it. So no expectation, issue, print or string holds the bootstrap, its state or the card. The state is turned into a name first (as `MeasuringRehearsal` does), and names alone are compared.
+- **What the test then shows, in one process:** the card is reached · its act ends it · the library is open · a sitting is there and says that nothing is made · the notes are made, by the sitting's own list with the long note at its real length, and the starter work's words say what it did · recording starts · the first note opens with a recorder, and a visit stands in the record file · the notes are in the library that the card opened.
+- **What stays unshown until her phone:** a finger on the card's button; the keychain in that same process; how the card looks and goes.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -6693,3 +6706,4 @@ The mend and pieces 8 and 9 are BUILT with the app's tests, at the first try (`w
 - 2026-12-26 01:02 — the fourth writer's diff (the verdict, "Again", "Do the spare") is read whole and accepted with one mend (D-83, R-B114). Next: the fifth writer, that mend first, then the button and the keyboard given back (pieces 8 and 9).
 - 2026-12-26 01:13 — session B3, the fifth writer: the mend (R-B114, `f842f9147`), piece 8 (`547319f3a`) and piece 9 (`555e29489`) are BUILT with the app's tests at the first try, from `555e29489`; nothing mended. Not run. Next: the reading of this diff, then the sixth writer.
 - 2026-12-26 01:14 — the fifth writer's diff (R-B114's mend, the button, the keyboard given back) is read whole and accepted as written (D-84). Next: the words card's way out, hosted (piece 10).
+- 2026-12-26 01:16 — the words card's way out can be hosted without a protected file; what its test stands in for is D-85 (R-B119, R-B120). The sixth writer (piece 10) starts.
