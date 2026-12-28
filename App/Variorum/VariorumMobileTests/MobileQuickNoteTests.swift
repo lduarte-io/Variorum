@@ -1051,8 +1051,10 @@ struct MobileQuickNoteTests {
     @Test func anEmptyFocusedBoxLeavingLetsGoOfTheKeyboard() async throws {
         try await withEditorWorld { session, db in
             let box = quietBox(session)
-            // Hosted WITH a ruled writing height — the shelf's real shape,
-            // where the box's two states (collapsed / open) are live.
+            // Hosted WITH a ruled writing height, so the box's two shapes are
+            // live, and with no `isOpen`, so it opens at the caret. The shelf
+            // hands `isOpen` too and opens the box once the room under it has
+            // stood still; nothing asserted here turns on when it opens.
             let surface = HostedSurface(MobileQuickNoteBox(
                 model: box, tokens: VoiceTokens.terminalLight,
                 writingHeight: 320, onOpen: { _ in }))

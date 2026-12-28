@@ -79,6 +79,9 @@ enum MobileTiming {
     static func start() {
         guard !started else { return }
         started = true
+        #if DEBUG
+        MobileTapProbe.startIfAsked()
+        #endif
         AppTiming.recorder.setEnabled(true)
         AppTiming.launched(processStart: AppTiming.processStartInstant())
         if persists {
@@ -136,6 +139,9 @@ enum MobileTiming {
 
     /// The editor's first render of a note: the text is on screen one frame on.
     static func noteRendered() {
+        #if DEBUG
+        MobileTapProbe.mark(.noteWordsInPage)
+        #endif
         afterNextFrame { AppTiming.notePainted() }
     }
 

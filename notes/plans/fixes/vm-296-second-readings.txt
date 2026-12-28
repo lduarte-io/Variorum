@@ -1,0 +1,479 @@
+VM-296, Unit S: every line the instrument printed in the second turn, 2026-12-24, verbatim, a run at a time.
+A simulator (iPhone 17 Pro, iOS 27.0), a Debug build, one boot, the first turn's library. No time here is a phone's.
+What they mean, and which readings had something small beside them: vm-296-capture-box-lags.md, section 10.2,
+"The second readings". No window of this turn was declared spoiled.
+
+=== 07:57:02 to 08:02:57 — the whole tap suite: the box, then the control; box taps 2 and 7 are marked
+VM296-TAP|ui|untouched-3s|boxBody|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|libraryBody|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|noteScreen|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|shelfBody|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|shelfSplit|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|shellBody|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|shellPages|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|untouched-3s|starredBody|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|timeline|tap=1|touchDown 0.0, touchDownHandled 8.2, touchUp 66.7, caret 284.3, keyboardWillShow 477.7, keyboardDidShow 887.1|329.2 boxBody, 329.7 shelfSplit(542), 329.8 boxBody, 441.9 shellPages(484), 448.9 libraryBody, 453.3 shelfBody, 453.7 shelfSplit(248), 453.8 boxBody, 455.1 starredBody, 514.8 shellBody, 515.2 shellPages(484), 515.6 libraryBody, 516.7 shelfBody, 517.1 shelfSplit(248), 517.2 boxBody, 518.1 starredBody, 526.4 shellBody, 526.7 shellPages(484), 527.1 libraryBody, 528.1 shelfBody, 528.4 shelfSplit(248), 528.5 boxBody, 529.3 starredBody|keyboard: 477.7 keyboardWillShow(top 546), 887.1 keyboardDidShow(top 546)|held, start+length: 81.8+461.8|the app's own: boxTapToKeyboard 557.6|editors built 0
+VM296-TAP|ui|first|the keyboard|(0.0, 590.0, 402.0, 226.0)
+VM296-TAP|ui|first|finger down to handled|n=1|median=8.2|min=8.2|max=8.2|ms
+VM296-TAP|ui|first|finger down to caret|n=1|median=284.3|min=284.3|max=284.3|ms
+VM296-TAP|ui|first|finger up to caret|n=1|median=217.7|min=217.7|max=217.7|ms
+VM296-TAP|ui|first|caret to keyboard announced|n=1|median=193.3|min=193.3|max=193.3|ms
+VM296-TAP|ui|first|caret to keyboard up|n=1|median=602.8|min=602.8|max=602.8|ms
+VM296-TAP|ui|first|keyboard up to the last run|n=1|median=0.0|min=0.0|max=0.0|ms
+VM296-TAP|ui|first|the app's own box-to-keyboard span|n=1|median=557.6|min=557.6|max=557.6|ms
+VM296-TAP|ui|first|boxBody caret-to-rest|n=1|median=5|min=5|max=5|count
+VM296-TAP|ui|first|boxBody beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|boxBody caret|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|boxBody rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|boxBody settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|libraryBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|libraryBody beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|libraryBody caret|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|first|libraryBody rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|libraryBody settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|noteScreen caret-to-rest|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|noteScreen beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|noteScreen caret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|noteScreen rise|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|noteScreen settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shelfBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|shelfBody beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shelfBody caret|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|first|shelfBody rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shelfBody settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shelfSplit caret-to-rest|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|first|shelfSplit beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shelfSplit caret|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shelfSplit rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shelfSplit settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shellBody caret-to-rest|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shellBody beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shellBody caret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shellBody rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shellBody settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shellPages caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|shellPages beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shellPages caret|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|first|shellPages rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shellPages settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|starredBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|starredBody beforeCaret|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|starredBody caret|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|first|starredBody rise|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|starredBody settle|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|box|timeline|tap=1|touchDown 0.0, touchDownHandled 2.4, touchUp 66.7, caret 94.6, keyboardWillShow 166.5, keyboardDidShow 566.6|104.2 boxBody, 104.5 shelfSplit(542), 104.5 boxBody, 149.7 shellPages(484), 150.2 libraryBody, 150.9 shelfBody, 151.3 shelfSplit(248), 151.3 boxBody, 152.5 starredBody, 176.5 shellBody, 176.8 shellPages(484), 177.2 libraryBody, 178.2 shelfBody, 178.7 shelfSplit(248), 178.7 boxBody, 179.5 starredBody, 186.0 shellBody, 186.2 shellPages(484), 186.6 libraryBody, 187.4 shelfBody, 187.7 shelfSplit(248), 187.7 boxBody, 188.4 starredBody|keyboard: 166.5 keyboardWillShow(top 546), 566.5 keyboardDidShow(top 546)|held, start+length: 77.6+121.0|the app's own: boxTapToKeyboard 462.2|editors built 0
+VM296-TAP|ui|box|the keyboard|(0.0, 590.0, 402.0, 226.0)
+VM296-TAP|ui|box|timeline|tap=2|touchDown 0.0, touchDownHandled 2.1, touchUp 66.7, caret 104.2, keyboardWillShow 174.7, keyboardDidShow 572.4|113.6 boxBody, 113.9 shelfSplit(542), 114.0 boxBody, 158.4 shellPages(484), 158.8 libraryBody, 159.6 shelfBody, 159.8 shelfSplit(248), 159.9 boxBody, 161.1 starredBody, 183.9 shellBody, 184.2 shellPages(484), 184.6 libraryBody, 185.6 shelfBody, 186.0 shelfSplit(248), 186.0 boxBody, 186.7 starredBody, 192.4 shellBody, 192.6 shellPages(484), 192.9 libraryBody, 193.6 shelfBody, 193.8 shelfSplit(248), 193.9 boxBody, 194.4 starredBody|keyboard: 174.7 keyboardWillShow(top 546), 572.4 keyboardDidShow(top 546)|held, start+length: 83.7+120.0, 4146.1+17.4|the app's own: boxTapToKeyboard 458.6|editors built 0
+VM296-TAP|ui|box|timeline|tap=3|touchDown 0.0, touchDownHandled 2.1, touchUp 66.7, caret 97.5, keyboardWillShow 167.8, keyboardDidShow 565.1|106.6 boxBody, 106.9 shelfSplit(542), 107.0 boxBody, 152.1 shellPages(484), 152.5 libraryBody, 153.2 shelfBody, 153.5 shelfSplit(248), 153.6 boxBody, 154.8 starredBody, 176.9 shellBody, 177.2 shellPages(484), 177.6 libraryBody, 178.7 shelfBody, 179.1 shelfSplit(248), 179.2 boxBody, 180.1 starredBody, 186.8 shellBody, 187.1 shellPages(484), 187.4 libraryBody, 188.2 shelfBody, 188.4 shelfSplit(248), 188.5 boxBody, 189.2 starredBody|keyboard: 167.8 keyboardWillShow(top 546), 565.1 keyboardDidShow(top 546)|held, start+length: 76.9+122.5|the app's own: boxTapToKeyboard 458.2|editors built 0
+VM296-TAP|ui|box|timeline|tap=4|touchDown 0.0, touchDownHandled 2.1, touchUp 66.3, caret 92.6, keyboardWillShow 162.2, keyboardDidShow 562.0|101.5 boxBody, 101.7 shelfSplit(542), 101.8 boxBody, 146.5 shellPages(484), 146.9 libraryBody, 147.7 shelfBody, 147.9 shelfSplit(248), 148.0 boxBody, 149.2 starredBody, 171.3 shellBody, 171.7 shellPages(484), 172.1 libraryBody, 173.0 shelfBody, 173.4 shelfSplit(248), 173.4 boxBody, 174.2 starredBody, 179.8 shellBody, 180.0 shellPages(484), 180.3 libraryBody, 181.0 shelfBody, 181.3 shelfSplit(248), 181.3 boxBody, 181.9 starredBody|keyboard: 162.2 keyboardWillShow(top 546), 562.0 keyboardDidShow(top 546)|held, start+length: 73.2+117.7|the app's own: boxTapToKeyboard 460.3|editors built 0
+VM296-TAP|ui|box|timeline|tap=5|touchDown 0.0, touchDownHandled 2.1, touchUp 66.4, caret 89.9, keyboardWillShow 159.5, keyboardDidShow 559.0|98.9 boxBody, 99.2 shelfSplit(542), 99.2 boxBody, 144.0 shellPages(484), 144.4 libraryBody, 145.1 shelfBody, 145.4 shelfSplit(248), 145.5 boxBody, 146.6 starredBody, 168.6 shellBody, 168.9 shellPages(484), 169.3 libraryBody, 170.3 shelfBody, 170.6 shelfSplit(248), 170.7 boxBody, 171.3 starredBody, 177.3 shellBody, 177.5 shellPages(484), 177.8 libraryBody, 178.5 shelfBody, 178.8 shelfSplit(248), 178.8 boxBody, 179.4 starredBody|keyboard: 159.5 keyboardWillShow(top 546), 559.0 keyboardDidShow(top 546)|held, start+length: 70.5+117.8|the app's own: boxTapToKeyboard 459.9|editors built 0
+VM296-TAP|ui|box|timeline|tap=6|touchDown 0.0, touchDownHandled 2.1, touchUp 66.7, caret 92.7, keyboardWillShow 161.9, keyboardDidShow 561.5|101.8 boxBody, 102.0 shelfSplit(542), 102.1 boxBody, 146.1 shellPages(484), 146.6 libraryBody, 147.3 shelfBody, 147.6 shelfSplit(248), 147.7 boxBody, 148.8 starredBody, 171.0 shellBody, 171.3 shellPages(484), 171.7 libraryBody, 172.7 shelfBody, 173.0 shelfSplit(248), 173.1 boxBody, 173.7 starredBody, 179.8 shellBody, 180.0 shellPages(484), 180.3 libraryBody, 181.0 shelfBody, 181.3 shelfSplit(248), 181.3 boxBody, 181.9 starredBody|keyboard: 161.9 keyboardWillShow(top 546), 561.5 keyboardDidShow(top 546)|held, start+length: 73.0+118.0|the app's own: boxTapToKeyboard 459.5|editors built 0
+VM296-TAP|ui|box|timeline|tap=7|touchDown 0.0, touchDownHandled 2.2, touchUp 66.7, caret 97.5, keyboardWillShow 167.6, keyboardDidShow 565.8|106.6 boxBody, 106.9 shelfSplit(542), 107.0 boxBody, 151.8 shellPages(484), 152.2 libraryBody, 153.0 shelfBody, 153.2 shelfSplit(248), 153.3 boxBody, 154.5 starredBody, 176.6 shellBody, 177.0 shellPages(484), 177.4 libraryBody, 178.3 shelfBody, 178.7 shelfSplit(248), 178.7 boxBody, 179.5 starredBody, 185.1 shellBody, 185.3 shellPages(484), 185.6 libraryBody, 186.2 shelfBody, 186.5 shelfSplit(248), 186.6 boxBody, 187.1 starredBody|keyboard: 167.6 keyboardWillShow(top 546), 565.8 keyboardDidShow(top 546)|held, start+length: 77.2+118.6|the app's own: boxTapToKeyboard 459.0|editors built 0
+VM296-TAP|ui|box|finger down to handled|n=7|median=2.1|min=2.1|max=2.4|ms
+VM296-TAP|ui|box|finger down to caret|n=7|median=94.6|min=89.9|max=104.2|ms
+VM296-TAP|ui|box|finger up to caret|n=7|median=27.9|min=23.5|max=37.6|ms
+VM296-TAP|ui|box|caret to keyboard announced|n=7|median=70.1|min=69.3|max=71.9|ms
+VM296-TAP|ui|box|caret to keyboard up|n=7|median=468.9|min=467.6|max=472.0|ms
+VM296-TAP|ui|box|keyboard up to the last run|n=7|median=0.0|min=0.0|max=0.0|ms
+VM296-TAP|ui|box|the app's own box-to-keyboard span|n=7|median=459.5|min=458.2|max=462.2|ms
+VM296-TAP|ui|box|boxBody caret-to-rest|n=7|median=5|min=5|max=5|count
+VM296-TAP|ui|box|boxBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|boxBody caret|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|boxBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|boxBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|libraryBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|libraryBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|libraryBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|box|libraryBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|libraryBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|noteScreen caret-to-rest|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|noteScreen beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|noteScreen caret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|noteScreen rise|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|noteScreen settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shelfBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|shelfBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shelfBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|box|shelfBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shelfBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shelfSplit caret-to-rest|n=7|median=4|min=4|max=4|count
+VM296-TAP|ui|box|shelfSplit beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shelfSplit caret|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shelfSplit rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shelfSplit settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shellBody caret-to-rest|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shellBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shellBody caret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shellBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shellBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shellPages caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|shellPages beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shellPages caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|box|shellPages rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shellPages settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|starredBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|starredBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|starredBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|box|starredBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|starredBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|timeline|tap=1|touchDown 0.0, touchDownHandled 2.4, touchUp 66.7, caret 111.2, keyboardWillShow 212.6, keyboardDidShow 615.8|148.5 libraryBody, 196.6 shellPages(484), 197.0 libraryBody, 197.7 shelfBody, 198.0 shelfSplit(84), 198.1 boxBody, 198.5 starredBody, 229.8 shellBody, 230.1 shellPages(484), 230.6 libraryBody, 231.7 shelfBody, 232.0 shelfSplit(84), 232.1 boxBody, 232.8 starredBody, 238.5 shellBody, 238.7 shellPages(484), 239.0 libraryBody, 239.7 shelfBody, 240.0 shelfSplit(84), 240.1 boxBody, 240.6 starredBody|keyboard: 212.6 keyboardWillShow(top 546), 615.8 keyboardDidShow(top 546)|held, start+length: 72.2+179.0, 609.4+22.0|the app's own: |editors built 0
+VM296-TAP|ui|search|the keyboard|(0.0, 590.0, 402.0, 226.0)
+VM296-TAP|ui|search|timeline|tap=2|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, caret 86.1, keyboardWillShow 172.3, keyboardDidShow 566.7|109.9 libraryBody, 156.2 shellPages(484), 156.7 libraryBody, 157.5 shelfBody, 157.9 shelfSplit(84), 157.9 boxBody, 158.4 starredBody, 180.8 shellBody, 181.2 shellPages(484), 181.5 libraryBody, 182.5 shelfBody, 182.9 shelfSplit(84), 183.0 boxBody, 183.6 starredBody, 189.1 shellBody, 189.2 shellPages(484), 189.5 libraryBody, 190.2 shelfBody, 190.4 shelfSplit(84), 190.5 boxBody, 191.0 starredBody|keyboard: 172.3 keyboardWillShow(top 546), 566.7 keyboardDidShow(top 546)|held, start+length: 82.3+117.5, 560.8+21.5|the app's own: |editors built 0
+VM296-TAP|ui|search|timeline|tap=3|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, caret 79.5, keyboardWillShow 165.1, keyboardDidShow 561.0|102.8 libraryBody, 149.2 shellPages(484), 149.6 libraryBody, 150.4 shelfBody, 150.7 shelfSplit(84), 150.7 boxBody, 151.2 starredBody, 173.6 shellBody, 174.0 shellPages(484), 174.4 libraryBody, 175.3 shelfBody, 175.6 shelfSplit(84), 175.7 boxBody, 176.3 starredBody, 182.0 shellBody, 182.2 shellPages(484), 182.5 libraryBody, 183.2 shelfBody, 183.4 shelfSplit(84), 183.5 boxBody, 184.1 starredBody|keyboard: 165.1 keyboardWillShow(top 546), 561.0 keyboardDidShow(top 546)|held, start+length: 76.1+116.8, 554.1+22.4|the app's own: |editors built 0
+VM296-TAP|ui|search|timeline|tap=4|touchDown 0.0, touchDownHandled 1.8, touchUp 66.7, caret 92.0, keyboardWillShow 184.0, keyboardDidShow 578.6|118.0 libraryBody, 168.1 shellPages(484), 168.5 libraryBody, 169.3 shelfBody, 169.6 shelfSplit(84), 169.6 boxBody, 170.1 starredBody, 192.8 shellBody, 193.2 shellPages(484), 193.6 libraryBody, 194.7 shelfBody, 195.2 shelfSplit(84), 195.2 boxBody, 195.9 starredBody, 201.2 shellBody, 201.4 shellPages(484), 201.7 libraryBody, 202.3 shelfBody, 202.6 shelfSplit(84), 202.6 boxBody, 203.1 starredBody|keyboard: 184.0 keyboardWillShow(top 546), 578.6 keyboardDidShow(top 546)|held, start+length: 87.8+125.7|the app's own: |editors built 0
+VM296-TAP|ui|search|timeline|tap=5|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, caret 73.3, keyboardWillShow 157.2, keyboardDidShow 551.5|95.5 libraryBody, 140.5 shellPages(484), 141.0 libraryBody, 141.8 shelfBody, 142.1 shelfSplit(84), 142.2 boxBody, 142.6 starredBody, 165.7 shellBody, 166.0 shellPages(484), 166.4 libraryBody, 167.4 shelfBody, 167.7 shelfSplit(84), 167.8 boxBody, 168.4 starredBody, 173.8 shellBody, 174.0 shellPages(484), 174.3 libraryBody, 175.2 shelfBody, 175.4 shelfSplit(84), 175.5 boxBody, 176.1 starredBody|keyboard: 157.2 keyboardWillShow(top 546), 551.5 keyboardDidShow(top 546)|held, start+length: 69.8+115.3, 545.6+21.6|the app's own: |editors built 0
+VM296-TAP|ui|search|timeline|tap=6|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, caret 79.0, keyboardWillShow 163.9, keyboardDidShow 559.5|102.3 libraryBody, 148.5 shellPages(484), 149.0 libraryBody, 149.7 shelfBody, 150.0 shelfSplit(84), 150.1 boxBody, 150.5 starredBody, 172.5 shellBody, 172.9 shellPages(484), 173.3 libraryBody, 174.2 shelfBody, 174.6 shelfSplit(84), 174.7 boxBody, 175.3 starredBody, 181.0 shellBody, 181.2 shellPages(484), 181.5 libraryBody, 182.2 shelfBody, 182.4 shelfSplit(84), 182.5 boxBody, 183.0 starredBody|keyboard: 163.9 keyboardWillShow(top 546), 559.5 keyboardDidShow(top 546)|held, start+length: 75.5+116.4, 553.1+22.3|the app's own: |editors built 0
+VM296-TAP|ui|search|timeline|tap=7|touchDown 0.0, touchDownHandled 4.0, touchUp 65.7, caret 72.4, keyboardWillShow 155.8, keyboardDidShow 550.1|94.8 libraryBody, 139.4 shellPages(484), 139.9 libraryBody, 140.7 shelfBody, 141.0 shelfSplit(84), 141.1 boxBody, 141.5 starredBody, 164.4 shellBody, 164.8 shellPages(484), 165.1 libraryBody, 166.1 shelfBody, 166.4 shelfSplit(84), 166.5 boxBody, 167.1 starredBody, 172.4 shellBody, 172.6 shellPages(484), 172.9 libraryBody, 173.8 shelfBody, 174.2 shelfSplit(84), 174.2 boxBody, 174.8 starredBody|keyboard: 155.8 keyboardWillShow(top 546), 550.1 keyboardDidShow(top 546)|held, start+length: 69.2+114.7, 544.8+18.7|the app's own: |editors built 0
+VM296-TAP|ui|search|finger down to handled|n=7|median=1.9|min=1.8|max=4.0|ms
+VM296-TAP|ui|search|finger down to caret|n=7|median=79.5|min=72.4|max=111.2|ms
+VM296-TAP|ui|search|finger up to caret|n=7|median=12.8|min=6.6|max=44.5|ms
+VM296-TAP|ui|search|caret to keyboard announced|n=7|median=85.6|min=83.4|max=101.4|ms
+VM296-TAP|ui|search|caret to keyboard up|n=7|median=480.6|min=477.7|max=504.7|ms
+VM296-TAP|ui|search|keyboard up to the last run|n=7|median=0.0|min=0.0|max=0.0|ms
+VM296-TAP|ui|search|boxBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|boxBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|boxBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|search|boxBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|boxBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|libraryBody caret-to-rest|n=7|median=4|min=4|max=4|count
+VM296-TAP|ui|search|libraryBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|libraryBody caret|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|libraryBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|libraryBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|noteScreen caret-to-rest|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|noteScreen beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|noteScreen caret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|noteScreen rise|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|noteScreen settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shelfBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|shelfBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shelfBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|search|shelfBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shelfBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shelfSplit caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|shelfSplit beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shelfSplit caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|search|shelfSplit rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shelfSplit settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shellBody caret-to-rest|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shellBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shellBody caret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shellBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shellBody settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shellPages caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|shellPages beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shellPages caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|search|shellPages rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shellPages settle|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|starredBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|starredBody beforeCaret|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|starredBody caret|n=7|median=1|min=1|max=1|count
+VM296-TAP|ui|search|starredBody rise|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|starredBody settle|n=7|median=0|min=0|max=0|count
+
+=== 08:03:24 to 08:10:12 — the Open suite, the keyboard up and put away, turn about; the second Open with it away is marked
+VM296-TAP|ui|open-first|timeline|tap=1|touchDown 0.0, touchDownHandled 2.0, touchUp 66.7, keyboardWillHide 140.7, noteWordsInPage 438.4, keyboardDidHide 1070.0, keyboardWillShow 1178.4, caret 1179.8, keyboardDidShow 1691.4|89.6 shelfSplit(84), 89.7 boxBody, 98.8 boxBody, 99.3 shellBody, 99.7 shellPages(484), 100.0 libraryBody, 101.0 shelfBody, 101.4 shelfSplit(84), 101.5 boxBody, 102.3 starredBody, 127.2 shellPages(778), 127.5 libraryBody, 128.2 shelfBody, 128.5 shelfSplit(84), 128.6 boxBody, 129.0 starredBody, 168.2 noteScreen, 286.2 shellBody, 286.6 shellPages(778), 287.1 libraryBody, 288.2 shelfBody, 288.7 shelfSplit(84), 288.8 boxBody, 289.5 starredBody, 296.3 shellBody, 296.6 shellPages(778), 296.9 libraryBody, 297.8 shelfBody, 298.2 shelfSplit(84), 298.2 boxBody, 299.8 starredBody, 307.8 noteScreen, 411.5 boxBody, 1045.8 shellPages(484), 1046.5 libraryBody, 1048.0 shelfBody, 1048.6 shelfSplit(84), 1048.7 boxBody, 1049.6 starredBody, 1061.6 noteScreen, 1072.3 shellPages(432), 1072.7 libraryBody, 1073.5 shelfBody, 1073.8 shelfSplit(84), 1073.9 boxBody, 1074.3 starredBody, 1081.5 noteScreen, 1217.0 shelfSplit(84)|keyboard: 140.7 keyboardWillHide(top 874), 1070.0 keyboardDidHide(top 546), 1178.4 keyboardWillShow(top 494), 1179.6 keyboardWillShow(top 494), 1691.4 keyboardDidShow(top 494), 1704.5 keyboardDidShow(top 494)|held, start+length: 89.4+192.6, 282.0+919.1, 1684.2+21.2|the app's own: boxFile 10.4, boxOpenToKeyboard 1612.9, boxOpenToNote 1105.0, noteOpenToScreen 102.0|editors built 4
+VM296-TAP|ui|open-first|placed|open=1|ms from the press|the box's keyboard told to leave 62.2|gone 991.5|words in the page 359.9|words 1105.0|the note's caret 1101.2|its keyboard announced 1101.0|up 1612.9|the note's screen built at 89.6 229.3 983.1 1003.0
+VM296-TAP|ui|open-first|finger up to the press taken|n=1|median=11.8|min=11.8|max=11.8|ms
+VM296-TAP|ui|open-first|press to the box's keyboard told to leave|n=1|median=62.2|min=62.2|max=62.2|ms
+VM296-TAP|ui|open-first|press to the box's keyboard gone|n=1|median=991.5|min=991.5|max=991.5|ms
+VM296-TAP|ui|open-first|press to the note's screen first built|n=1|median=89.6|min=89.6|max=89.6|ms
+VM296-TAP|ui|open-first|press to the note's screen last built before the words|n=1|median=1003.0|min=1003.0|max=1003.0|ms
+VM296-TAP|ui|open-first|press to the words in the page|n=1|median=359.9|min=359.9|max=359.9|ms
+VM296-TAP|ui|open-first|press to the words|n=1|median=1105.0|min=1105.0|max=1105.0|ms
+VM296-TAP|ui|open-first|press to the note's caret|n=1|median=1101.2|min=1101.2|max=1101.2|ms
+VM296-TAP|ui|open-first|the words in the page to the note's caret|n=1|median=741.4|min=741.4|max=741.4|ms
+VM296-TAP|ui|open-first|press to the note's keyboard announced|n=1|median=1101.0|min=1101.0|max=1101.0|ms
+VM296-TAP|ui|open-first|press to the note's keyboard up|n=1|median=1612.9|min=1612.9|max=1612.9|ms
+VM296-TAP|ui|open-first|the app's own filing|n=1|median=10.4|min=10.4|max=10.4|ms
+VM296-TAP|ui|open-first|the app's own last build to the words|n=1|median=102.0|min=102.0|max=102.0|ms
+VM296-TAP|ui|open-first|CHECK that span less the probe's|n=1|median=-0.0|min=-0.0|max=-0.0|ms
+VM296-TAP|ui|open-first|the main thread's longest hold, press to words|n=1|median=901.5|min=901.5|max=901.5|ms
+VM296-TAP|ui|open-first|the main thread's holds together, press to words|n=1|median=1094.1|min=1094.1|max=1094.1|ms
+VM296-TAP|ui|open-first|the main thread's holds together, press to words in the page|n=1|median=349.0|min=349.0|max=349.0|ms
+VM296-TAP|ui|open-first|the main thread's holds together, words in the page to words|n=1|median=745.1|min=745.1|max=745.1|ms
+VM296-TAP|ui|open-first|the main thread's longest hold, words to keyboard up|n=1|median=17.5|min=17.5|max=17.5|ms
+VM296-TAP|ui|open-first|editors the app counted built|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-first|boxBody press-to-rest|n=1|median=9|min=9|max=9|count
+VM296-TAP|ui|open-first|boxBody press-to-words|n=1|median=9|min=9|max=9|count
+VM296-TAP|ui|open-first|boxBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|boxBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|boxBody while the box's keyboard leaves|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-first|boxBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|libraryBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|libraryBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|libraryBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|libraryBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|libraryBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|libraryBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|noteScreen press-to-rest|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-first|noteScreen press-to-words|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-first|noteScreen words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|noteScreen after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|noteScreen while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|noteScreen while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shelfBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|shelfBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|shelfBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shelfBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shelfBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|shelfBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shelfSplit press-to-rest|n=1|median=8|min=8|max=8|count
+VM296-TAP|ui|open-first|shelfSplit press-to-words|n=1|median=7|min=7|max=7|count
+VM296-TAP|ui|open-first|shelfSplit words-to-keyboard-up|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|open-first|shelfSplit after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shelfSplit while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|shelfSplit while the note's keyboard rises|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|open-first|shellBody press-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|shellBody press-to-words|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|shellBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shellBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shellBody while the box's keyboard leaves|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|open-first|shellBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shellPages press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|shellPages press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|shellPages words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shellPages after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|shellPages while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|shellPages while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|starredBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|starredBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-first|starredBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|starredBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-first|starredBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-first|starredBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|timeline|tap=1|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, keyboardWillHide 136.8, noteWordsInPage 183.8, keyboardDidHide 808.0, keyboardWillShow 858.0, caret 859.5, keyboardDidShow 1380.9|91.2 shelfSplit(84), 91.3 boxBody, 101.1 boxBody, 101.6 shellBody, 101.9 shellPages(484), 102.2 libraryBody, 103.1 shelfBody, 103.5 shelfSplit(84), 103.5 boxBody, 104.2 starredBody, 122.8 shellPages(778), 123.2 libraryBody, 124.0 shelfBody, 124.3 shelfSplit(84), 124.3 boxBody, 124.8 starredBody, 140.8 noteScreen, 151.3 shellBody, 151.5 shellPages(778), 151.8 libraryBody, 152.5 shelfBody, 152.7 shelfSplit(84), 152.8 boxBody, 153.4 starredBody, 159.4 shellBody, 159.5 shellPages(778), 159.8 libraryBody, 160.4 shelfBody, 160.6 shelfSplit(84), 160.7 boxBody, 161.2 starredBody, 166.8 noteScreen, 177.8 boxBody, 782.3 shellPages(484), 783.4 libraryBody, 784.9 shelfBody, 785.3 shelfSplit(84), 785.5 boxBody, 786.4 starredBody, 799.9 noteScreen, 810.7 shellPages(432), 811.1 libraryBody, 812.0 shelfBody, 812.3 shelfSplit(84), 812.4 boxBody, 812.9 starredBody, 820.7 noteScreen, 893.5 shelfSplit(84)|keyboard: 136.8 keyboardWillHide(top 874), 808.0 keyboardDidHide(top 546), 858.0 keyboardWillShow(top 494), 859.3 keyboardWillShow(top 494), 1380.9 keyboardDidShow(top 494), 1401.8 keyboardDidShow(top 494)|held, start+length: 91.1+57.1, 148.2+19.8, 168.0+715.2, 1364.3+38.9|the app's own: boxFile 3.6, boxOpenToKeyboard 1294.0, boxOpenToNote 776.7, noteOpenToScreen 42.9|editors built 4
+VM296-TAP|ui|open-keyboard-up|placed|open=1|ms from the press|the box's keyboard told to leave 49.9|gone 721.2|words in the page 96.9|words 776.7|the note's caret 772.6|its keyboard announced 772.4|up 1294.0|the note's screen built at 53.9 79.9 713.0 733.8
+VM296-TAP|ui|open-keyboard-away|put away|open=1|the box folded, the keyboard gone|keyboard gone|the box's room 248 to 84|its words kept|its open door there
+VM296-TAP|ui|open-keyboard-away|timeline|tap=1|touchDown 0.0, touchDownHandled 1.6, touchUp 66.7, noteWordsInPage 118.7, caret 133.0, keyboardWillShow 263.1, keyboardDidShow 772.8|81.4 boxBody, 83.5 boxBody, 84.0 shellBody, 84.3 shellPages(778), 84.7 libraryBody, 85.7 shelfBody, 86.1 shelfSplit(84), 86.1 boxBody, 86.9 starredBody, 95.7 noteScreen, 215.4 shellPages(484), 215.8 libraryBody, 216.6 shelfBody, 216.9 shelfSplit(84), 216.9 boxBody, 217.4 starredBody, 225.2 noteScreen, 231.2 shellPages(432), 231.5 libraryBody, 232.2 shelfBody, 232.5 shelfSplit(84), 232.5 boxBody, 232.8 starredBody, 238.0 noteScreen, 602.5 shelfSplit(84)|keyboard: 263.1 keyboardWillShow(top 494), 772.8 keyboardDidShow(top 494)|held, start+length: 81.3+21.9, 104.7+36.8, 143.1+127.8, 764.9+33.9|the app's own: boxFile 3.5, boxOpenToKeyboard 695.7, boxOpenToNote 57.1, noteOpenToScreen 38.6|editors built 3
+VM296-TAP|ui|open-keyboard-away|placed|open=1|ms from the press|the box's keyboard told to leave none|gone none|words in the page 41.6|words 57.1|the note's caret 55.9|its keyboard announced 186.0|up 695.7|the note's screen built at 18.6 148.1 160.9
+VM296-TAP|ui|open-keyboard-up|timeline|tap=2|touchDown 0.0, touchDownHandled 3.4, touchUp 66.7, keyboardWillHide 138.8, noteWordsInPage 192.2, keyboardDidHide 835.6, keyboardWillShow 893.0, caret 894.9, keyboardDidShow 1415.6|78.5 shelfSplit(84), 78.7 boxBody, 92.6 boxBody, 93.3 shellBody, 93.7 shellPages(484), 94.2 libraryBody, 95.4 shelfBody, 95.8 shelfSplit(84), 95.9 boxBody, 96.7 starredBody, 119.8 shellPages(778), 120.4 libraryBody, 121.5 shelfBody, 121.8 shelfSplit(84), 121.9 boxBody, 122.6 starredBody, 144.8 noteScreen, 155.4 shellBody, 155.7 shellPages(778), 156.1 libraryBody, 157.2 shelfBody, 157.5 shelfSplit(84), 157.6 boxBody, 158.4 starredBody, 164.9 shellBody, 165.1 shellPages(778), 165.4 libraryBody, 166.2 shelfBody, 166.5 shelfSplit(84), 166.6 boxBody, 167.3 starredBody, 174.0 noteScreen, 185.3 boxBody, 808.1 shellPages(484), 808.8 libraryBody, 810.2 shelfBody, 810.8 shelfSplit(84), 810.9 boxBody, 811.8 starredBody, 826.3 noteScreen, 839.2 shellPages(432), 839.8 libraryBody, 840.9 shelfBody, 841.2 shelfSplit(84), 841.3 boxBody, 841.9 starredBody, 850.6 noteScreen, 930.1 shelfSplit(84)|keyboard: 138.8 keyboardWillHide(top 874), 835.6 keyboardDidHide(top 546), 893.0 keyboardWillShow(top 494), 894.7 keyboardWillShow(top 494), 1415.6 keyboardDidShow(top 494), 1437.7 keyboardDidShow(top 494)|held, start+length: 78.3+74.9, 153.2+767.5, 1399.6+39.6, 6480.1+19.5|the app's own: boxFile 4.1, boxOpenToKeyboard 1342.6, boxOpenToNote 826.7, noteOpenToScreen 49.1|editors built 4
+VM296-TAP|ui|open-keyboard-up|placed|open=2|ms from the press|the box's keyboard told to leave 65.8|gone 762.5|words in the page 119.2|words 826.7|the note's caret 821.8|its keyboard announced 821.6|up 1342.6|the note's screen built at 71.7 100.9 753.2 777.5
+VM296-TAP|ui|open-keyboard-away|put away|open=2|the box folded, the keyboard gone|keyboard gone|the box's room 248 to 84|its words kept|its open door there
+VM296-TAP|ui|open-keyboard-away|timeline|tap=2|touchDown 0.0, touchDownHandled 2.2, touchUp 66.7, noteWordsInPage 130.9, caret 152.6, keyboardWillShow 310.5, keyboardDidShow 825.2|88.2 boxBody, 90.8 boxBody, 91.5 shellBody, 91.9 shellPages(778), 92.3 libraryBody, 93.5 shelfBody, 93.9 shelfSplit(84), 94.0 boxBody, 94.8 starredBody, 104.3 noteScreen, 260.1 shellPages(484), 260.5 libraryBody, 261.4 shelfBody, 261.6 shelfSplit(84), 261.7 boxBody, 262.2 starredBody, 271.2 noteScreen, 277.6 shellPages(432), 278.0 libraryBody, 278.7 shelfBody, 278.9 shelfSplit(84), 279.0 boxBody, 279.3 starredBody, 284.9 noteScreen, 612.6 shelfSplit(84)|keyboard: 310.5 keyboardWillShow(top 494), 825.2 keyboardDidShow(top 494)|held, start+length: 88.1+25.0, 114.8+49.9, 164.8+155.6, 815.2+35.5|the app's own: boxFile 4.6, boxOpenToKeyboard 742.5, boxOpenToNote 71.5, noteOpenToScreen 49.9|editors built 3
+VM296-TAP|ui|open-keyboard-away|placed|open=2|ms from the press|the box's keyboard told to leave none|gone none|words in the page 48.2|words 71.5|the note's caret 70.0|its keyboard announced 227.8|up 742.5|the note's screen built at 21.6 188.6 202.2
+VM296-TAP|ui|open-keyboard-up|timeline|tap=3|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, keyboardWillHide 120.8, noteWordsInPage 166.8, keyboardDidHide 789.8, keyboardWillShow 835.7, caret 837.0, keyboardDidShow 1353.8|77.0 shelfSplit(84), 77.2 boxBody, 86.5 boxBody, 86.9 shellBody, 87.2 shellPages(484), 87.5 libraryBody, 88.4 shelfBody, 88.7 shelfSplit(84), 88.8 boxBody, 89.5 starredBody, 107.2 shellPages(778), 107.6 libraryBody, 108.4 shelfBody, 108.6 shelfSplit(84), 108.7 boxBody, 109.1 starredBody, 124.8 noteScreen, 134.6 shellBody, 134.8 shellPages(778), 135.1 libraryBody, 135.8 shelfBody, 136.1 shelfSplit(84), 136.1 boxBody, 136.7 starredBody, 142.7 shellBody, 142.8 shellPages(778), 143.1 libraryBody, 143.7 shelfBody, 144.0 shelfSplit(84), 144.0 boxBody, 144.5 starredBody, 150.1 noteScreen, 161.1 boxBody, 765.0 shellPages(484), 765.9 libraryBody, 767.6 shelfBody, 768.1 shelfSplit(84), 768.3 boxBody, 769.1 starredBody, 782.0 noteScreen, 792.0 shellPages(432), 792.4 libraryBody, 793.3 shelfBody, 793.6 shelfSplit(84), 793.7 boxBody, 794.1 starredBody, 801.6 noteScreen, 879.6 shelfSplit(84)|keyboard: 120.8 keyboardWillHide(top 874), 789.8 keyboardDidHide(top 546), 835.7 keyboardWillShow(top 494), 836.8 keyboardWillShow(top 494), 1353.8 keyboardDidShow(top 494), 1370.5 keyboardDidShow(top 494)|held, start+length: 76.9+54.6, 131.5+19.7, 151.3+708.6, 1340.1+31.4|the app's own: boxFile 3.2, boxOpenToKeyboard 1280.8, boxOpenToNote 767.9, noteOpenToScreen 39.3|editors built 4
+VM296-TAP|ui|open-keyboard-up|placed|open=3|ms from the press|the box's keyboard told to leave 47.7|gone 716.7|words in the page 93.8|words 767.9|the note's caret 764.0|its keyboard announced 763.8|up 1280.8|the note's screen built at 51.7 77.1 708.9 728.6
+VM296-TAP|ui|open-keyboard-away|put away|open=3|the box folded, the keyboard gone|keyboard gone|the box's room 248 to 84|its words kept|its open door there
+VM296-TAP|ui|open-keyboard-away|timeline|tap=3|touchDown 0.0, touchDownHandled 1.7, touchUp 66.7, noteWordsInPage 128.5, caret 143.5, keyboardWillShow 274.1, keyboardDidShow 782.8|88.9 boxBody, 91.2 boxBody, 91.8 shellBody, 92.1 shellPages(778), 92.5 libraryBody, 93.5 shelfBody, 94.0 shelfSplit(84), 94.1 boxBody, 94.9 starredBody, 104.2 noteScreen, 226.4 shellPages(484), 226.8 libraryBody, 228.0 shelfBody, 228.5 shelfSplit(84), 228.6 boxBody, 229.2 starredBody, 236.7 noteScreen, 242.8 shellPages(432), 243.1 libraryBody, 243.8 shelfBody, 244.0 shelfSplit(84), 244.1 boxBody, 244.5 starredBody, 249.8 noteScreen, 613.6 shelfSplit(84)|keyboard: 274.1 keyboardWillShow(top 494), 782.8 keyboardDidShow(top 494)|held, start+length: 88.8+23.4, 113.8+38.4, 154.1+127.2, 777.2+28.0|the app's own: boxFile 3.6, boxOpenToKeyboard 698.4, boxOpenToNote 60.5, noteOpenToScreen 40.6|editors built 3
+VM296-TAP|ui|open-keyboard-away|placed|open=3|ms from the press|the box's keyboard told to leave none|gone none|words in the page 44.1|words 60.5|the note's caret 59.2|its keyboard announced 189.7|up 698.4|the note's screen built at 19.9 152.3 165.4
+VM296-TAP|ui|open-keyboard-up|timeline|tap=4|touchDown 0.0, touchDownHandled 2.4, touchUp 66.7, keyboardWillHide 120.2, noteWordsInPage 169.7, keyboardDidHide 807.2, keyboardWillShow 857.4, caret 858.8, keyboardDidShow 1381.3|74.4 shelfSplit(84), 74.5 boxBody, 84.0 boxBody, 84.5 shellBody, 84.7 shellPages(484), 85.0 libraryBody, 85.9 shelfBody, 86.2 shelfSplit(84), 86.2 boxBody, 86.9 starredBody, 105.7 shellPages(778), 106.1 libraryBody, 107.0 shelfBody, 107.3 shelfSplit(84), 107.4 boxBody, 107.8 starredBody, 124.5 noteScreen, 135.5 shellBody, 135.8 shellPages(778), 136.0 libraryBody, 136.8 shelfBody, 137.1 shelfSplit(84), 137.2 boxBody, 137.8 starredBody, 144.3 shellBody, 144.4 shellPages(778), 144.7 libraryBody, 145.4 shelfBody, 145.6 shelfSplit(84), 145.7 boxBody, 146.2 starredBody, 151.9 noteScreen, 163.3 boxBody, 780.9 shellPages(484), 781.7 libraryBody, 783.0 shelfBody, 783.4 shelfSplit(84), 783.5 boxBody, 784.5 starredBody, 798.2 noteScreen, 810.1 shellPages(432), 810.7 libraryBody, 811.8 shelfBody, 812.2 shelfSplit(84), 812.3 boxBody, 812.9 starredBody, 821.8 noteScreen, 891.9 shelfSplit(84)|keyboard: 120.2 keyboardWillHide(top 874), 807.2 keyboardDidHide(top 546), 857.4 keyboardWillShow(top 494), 858.6 keyboardWillShow(top 494), 1381.3 keyboardDidShow(top 494), 1401.6 keyboardDidShow(top 494)|held, start+length: 74.3+57.9, 132.2+20.9, 153.1+730.5, 1362.7+40.2|the app's own: boxFile 2.7, boxOpenToKeyboard 1310.5, boxOpenToNote 792.3, noteOpenToScreen 41.4|editors built 4
+VM296-TAP|ui|open-keyboard-up|placed|open=4|ms from the press|the box's keyboard told to leave 49.4|gone 736.4|words in the page 98.9|words 792.3|the note's caret 787.9|its keyboard announced 787.7|up 1310.5|the note's screen built at 53.7 81.1 727.4 750.9
+VM296-TAP|ui|open-keyboard-away|put away|open=4|the box folded, the keyboard gone|keyboard gone|the box's room 248 to 84|its words kept|its open door there
+VM296-TAP|ui|open-keyboard-away|timeline|tap=4|touchDown 0.0, touchDownHandled 1.9, touchUp 66.7, noteWordsInPage 125.5, caret 140.1, keyboardWillShow 280.8, keyboardDidShow 786.9|87.1 boxBody, 89.3 boxBody, 89.9 shellBody, 90.2 shellPages(778), 90.6 libraryBody, 91.7 shelfBody, 92.1 shelfSplit(84), 92.2 boxBody, 93.0 starredBody, 102.0 noteScreen, 232.1 shellPages(484), 232.5 libraryBody, 233.3 shelfBody, 233.5 shelfSplit(84), 233.6 boxBody, 234.1 starredBody, 242.2 noteScreen, 248.1 shellPages(432), 248.3 libraryBody, 248.9 shelfBody, 249.1 shelfSplit(84), 249.1 boxBody, 249.4 starredBody, 254.5 noteScreen, 602.0 shelfSplit(84)|keyboard: 280.8 keyboardWillShow(top 494), 786.9 keyboardDidShow(top 494)|held, start+length: 87.0+22.8, 111.3+37.2, 150.1+137.6|the app's own: boxFile 4.0, boxOpenToKeyboard 704.5, boxOpenToNote 59.0, noteOpenToScreen 39.4|editors built 3
+VM296-TAP|ui|open-keyboard-away|placed|open=4|ms from the press|the box's keyboard told to leave none|gone none|words in the page 43.1|words 59.0|the note's caret 57.7|its keyboard announced 198.4|up 704.5|the note's screen built at 19.6 159.9 172.1
+VM296-TAP|ui|open-keyboard-up|timeline|tap=5|touchDown 0.0, touchDownHandled 2.0, touchUp 66.7, keyboardWillHide 124.2, noteWordsInPage 173.5, keyboardDidHide 802.3, keyboardWillShow 845.7, caret 846.9, keyboardDidShow 1367.0|80.5 shelfSplit(84), 80.6 boxBody, 89.5 boxBody, 89.9 shellBody, 90.2 shellPages(484), 90.5 libraryBody, 91.4 shelfBody, 91.7 shelfSplit(84), 91.8 boxBody, 92.5 starredBody, 110.1 shellPages(778), 110.5 libraryBody, 111.3 shelfBody, 111.5 shelfSplit(84), 111.6 boxBody, 112.1 starredBody, 128.6 noteScreen, 138.6 shellBody, 138.8 shellPages(778), 139.0 libraryBody, 139.8 shelfBody, 140.1 shelfSplit(84), 140.2 boxBody, 140.9 starredBody, 148.1 shellBody, 148.3 shellPages(778), 148.6 libraryBody, 149.3 shelfBody, 149.6 shelfSplit(84), 149.7 boxBody, 150.2 starredBody, 156.3 noteScreen, 167.4 boxBody, 778.2 shellPages(484), 778.9 libraryBody, 780.4 shelfBody, 780.9 shelfSplit(84), 781.1 boxBody, 782.0 starredBody, 794.7 noteScreen, 804.5 shellPages(432), 804.9 libraryBody, 805.7 shelfBody, 806.0 shelfSplit(84), 806.0 boxBody, 806.5 starredBody, 813.8 noteScreen, 883.1 shelfSplit(84)|keyboard: 124.2 keyboardWillHide(top 874), 802.3 keyboardDidHide(top 546), 845.7 keyboardWillShow(top 494), 846.7 keyboardWillShow(top 494), 1367.0 keyboardDidShow(top 494), 1388.5 keyboardDidShow(top 494)|held, start+length: 80.3+55.1, 135.4+22.1, 157.5+710.5, 1351.6+25.9, 6444.5+17.6|the app's own: boxFile 2.9, boxOpenToKeyboard 1290.2, boxOpenToNote 773.9, noteOpenToScreen 37.0|editors built 4
+VM296-TAP|ui|open-keyboard-up|placed|open=5|ms from the press|the box's keyboard told to leave 47.3|gone 725.5|words in the page 96.7|words 773.9|the note's caret 770.1|its keyboard announced 769.9|up 1290.2|the note's screen built at 51.8 79.5 717.9 736.9
+VM296-TAP|ui|open-keyboard-away|put away|open=5|the box folded, the keyboard gone|keyboard gone|the box's room 248 to 84|its words kept|its open door there
+VM296-TAP|ui|open-keyboard-away|timeline|tap=5|touchDown 0.0, touchDownHandled 1.7, touchUp 66.7, noteWordsInPage 120.5, caret 135.6, keyboardWillShow 279.9, keyboardDidShow 795.5|80.6 boxBody, 82.7 boxBody, 83.3 shellBody, 83.7 shellPages(778), 84.0 libraryBody, 85.0 shelfBody, 85.4 shelfSplit(84), 85.5 boxBody, 86.3 starredBody, 95.1 noteScreen, 228.6 shellPages(484), 229.0 libraryBody, 229.7 shelfBody, 229.9 shelfSplit(84), 230.0 boxBody, 230.4 starredBody, 238.3 noteScreen, 244.8 shellPages(432), 245.1 libraryBody, 245.7 shelfBody, 245.9 shelfSplit(84), 245.9 boxBody, 246.3 starredBody, 251.9 noteScreen, 596.1 shelfSplit(84)|keyboard: 279.9 keyboardWillShow(top 494), 795.5 keyboardDidShow(top 494), 812.5 keyboardDidShow(top 494)|held, start+length: 80.5+22.3, 103.0+16.9, 120.0+25.3, 146.1+141.5, 781.1+34.7|the app's own: boxFile 3.5, boxOpenToKeyboard 719.2, boxOpenToNote 61.6, noteOpenToScreen 42.9|editors built 3
+VM296-TAP|ui|open-keyboard-away|placed|open=5|ms from the press|the box's keyboard told to leave none|gone none|words in the page 44.2|words 61.6|the note's caret 59.3|its keyboard announced 203.5|up 719.2|the note's screen built at 18.7 161.9 175.5
+VM296-TAP|ui|open-keyboard-up|finger up to the press taken|n=5|median=6.4|min=4.2|max=20.2|ms
+VM296-TAP|ui|open-keyboard-up|press to the box's keyboard told to leave|n=5|median=49.4|min=47.3|max=65.8|ms
+VM296-TAP|ui|open-keyboard-up|press to the box's keyboard gone|n=5|median=725.5|min=716.7|max=762.5|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's screen first built|n=5|median=53.7|min=51.7|max=71.7|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's screen last built before the words|n=5|median=736.9|min=728.6|max=777.5|ms
+VM296-TAP|ui|open-keyboard-up|press to the words in the page|n=5|median=96.9|min=93.8|max=119.2|ms
+VM296-TAP|ui|open-keyboard-up|press to the words|n=5|median=776.7|min=767.9|max=826.7|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's caret|n=5|median=772.6|min=764.0|max=821.8|ms
+VM296-TAP|ui|open-keyboard-up|the words in the page to the note's caret|n=5|median=675.7|min=670.2|max=702.7|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's keyboard announced|n=5|median=772.4|min=763.8|max=821.6|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's keyboard up|n=5|median=1294.0|min=1280.8|max=1342.6|ms
+VM296-TAP|ui|open-keyboard-up|the app's own filing|n=5|median=3.2|min=2.7|max=4.1|ms
+VM296-TAP|ui|open-keyboard-up|the app's own last build to the words|n=5|median=41.4|min=37.0|max=49.1|ms
+VM296-TAP|ui|open-keyboard-up|CHECK that span less the probe's|n=5|median=-0.0|min=-0.0|max=0.1|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's longest hold, press to words|n=5|median=695.6|min=689.7|max=746.5|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's holds together, press to words|n=5|median=772.5|min=764.1|max=821.4|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's holds together, press to words in the page|n=5|median=93.2|min=89.9|max=113.9|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's holds together, words in the page to words|n=5|median=679.7|min=674.1|max=707.5|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's longest hold, words to keyboard up|n=5|median=19.5|min=17.3|max=21.0|ms
+VM296-TAP|ui|open-keyboard-up|editors the app counted built|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|boxBody press-to-rest|n=5|median=9|min=9|max=9|count
+VM296-TAP|ui|open-keyboard-up|boxBody press-to-words|n=5|median=9|min=9|max=9|count
+VM296-TAP|ui|open-keyboard-up|boxBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|boxBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|boxBody while the box's keyboard leaves|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|boxBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|libraryBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|libraryBody press-to-words|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|libraryBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|libraryBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|libraryBody while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|libraryBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|noteScreen press-to-rest|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|noteScreen press-to-words|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|noteScreen words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|noteScreen after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|noteScreen while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|noteScreen while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|shelfBody press-to-words|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|shelfBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfBody while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shelfBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit press-to-rest|n=5|median=8|min=8|max=8|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit press-to-words|n=5|median=7|min=7|max=7|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit words-to-keyboard-up|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit while the note's keyboard rises|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-up|shellBody press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shellBody press-to-words|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shellBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shellBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shellBody while the box's keyboard leaves|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-up|shellBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shellPages press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|shellPages press-to-words|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|shellPages words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shellPages after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shellPages while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shellPages while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|starredBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|starredBody press-to-words|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|starredBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|starredBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|starredBody while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|starredBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|finger up to the press taken|n=5|median=15.7|min=9.7|max=17.7|ms
+VM296-TAP|ui|open-keyboard-away|press to the box's keyboard told to leave|n=0|none|ms
+VM296-TAP|ui|open-keyboard-away|press to the box's keyboard gone|n=0|none|ms
+VM296-TAP|ui|open-keyboard-away|press to the note's screen first built|n=5|median=19.6|min=18.6|max=21.6|ms
+VM296-TAP|ui|open-keyboard-away|press to the note's screen last built before the words|n=5|median=19.6|min=18.6|max=21.6|ms
+VM296-TAP|ui|open-keyboard-away|press to the words in the page|n=5|median=44.1|min=41.6|max=48.2|ms
+VM296-TAP|ui|open-keyboard-away|press to the words|n=5|median=60.5|min=57.1|max=71.5|ms
+VM296-TAP|ui|open-keyboard-away|press to the note's caret|n=5|median=59.2|min=55.9|max=70.0|ms
+VM296-TAP|ui|open-keyboard-away|the words in the page to the note's caret|n=5|median=15.1|min=14.3|max=21.7|ms
+VM296-TAP|ui|open-keyboard-away|press to the note's keyboard announced|n=5|median=198.4|min=186.0|max=227.8|ms
+VM296-TAP|ui|open-keyboard-away|press to the note's keyboard up|n=5|median=704.5|min=695.7|max=742.5|ms
+VM296-TAP|ui|open-keyboard-away|the app's own filing|n=5|median=3.6|min=3.5|max=4.6|ms
+VM296-TAP|ui|open-keyboard-away|the app's own last build to the words|n=5|median=40.6|min=38.6|max=49.9|ms
+VM296-TAP|ui|open-keyboard-away|CHECK that span less the probe's|n=5|median=-0.0|min=-0.0|max=0.0|ms
+VM296-TAP|ui|open-keyboard-away|the main thread's longest hold, press to words|n=5|median=30.1|min=22.3|max=39.3|ms
+VM296-TAP|ui|open-keyboard-away|the main thread's holds together, press to words|n=5|median=54.4|min=51.4|max=64.2|ms
+VM296-TAP|ui|open-keyboard-away|the main thread's holds together, press to words in the page|n=5|median=38.1|min=35.8|max=41.0|ms
+VM296-TAP|ui|open-keyboard-away|the main thread's holds together, words in the page to words|n=5|median=16.4|min=15.6|max=23.2|ms
+VM296-TAP|ui|open-keyboard-away|the main thread's longest hold, words to keyboard up|n=5|median=137.6|min=127.2|max=155.6|ms
+VM296-TAP|ui|open-keyboard-away|editors the app counted built|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|boxBody press-to-rest|n=5|median=5|min=5|max=5|count
+VM296-TAP|ui|open-keyboard-away|boxBody press-to-words|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|boxBody words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|boxBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|boxBody while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|boxBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|libraryBody press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|libraryBody press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|libraryBody words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|libraryBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|libraryBody while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|libraryBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|noteScreen press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|noteScreen press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|noteScreen words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|noteScreen after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|noteScreen while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|noteScreen while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shelfBody press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|shelfBody press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shelfBody words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|shelfBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shelfBody while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|shelfBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit press-to-rest|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit words-to-keyboard-up|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|shelfSplit while the note's keyboard rises|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shellBody press-to-rest|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shellBody press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shellBody words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shellBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shellBody while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|shellBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shellPages press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|shellPages press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|shellPages words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|shellPages after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|shellPages while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|shellPages while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|starredBody press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-away|starredBody press-to-words|n=5|median=1|min=1|max=1|count
+VM296-TAP|ui|open-keyboard-away|starredBody words-to-keyboard-up|n=5|median=2|min=2|max=2|count
+VM296-TAP|ui|open-keyboard-away|starredBody after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-away|starredBody while the box's keyboard leaves|n=0|none|count
+VM296-TAP|ui|open-keyboard-away|starredBody while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+
+=== 08:10:17 to 08:11:53 — the recorded Open; not a timed run (the recorder ran beside it)
+VM296-TAP|ui|open-clip-first|timeline|tap=1|touchDown 0.0, touchDownHandled 3.2, touchUp 66.7, keyboardWillHide 145.0, noteWordsInPage 298.9, keyboardDidHide 958.7, keyboardWillShow 1045.4, caret 1046.6, keyboardDidShow 1561.7|93.5 shelfSplit(84), 93.6 boxBody, 103.4 boxBody, 104.0 shellBody, 104.3 shellPages(484), 104.7 libraryBody, 105.8 shelfBody, 106.2 shelfSplit(84), 106.3 boxBody, 107.1 starredBody, 129.8 shellPages(778), 130.1 libraryBody, 130.9 shelfBody, 131.2 shelfSplit(84), 131.2 boxBody, 131.7 starredBody, 153.6 noteScreen, 219.0 shellBody, 219.5 shellPages(778), 219.9 libraryBody, 221.2 shelfBody, 221.7 shelfSplit(84), 221.7 boxBody, 222.6 starredBody, 230.3 shellBody, 230.5 shellPages(778), 230.9 libraryBody, 231.8 shelfBody, 232.1 shelfSplit(84), 232.2 boxBody, 233.6 starredBody, 243.9 noteScreen, 281.8 boxBody, 930.9 shellPages(484), 931.6 libraryBody, 933.2 shelfBody, 933.8 shelfSplit(84), 934.0 boxBody, 934.9 starredBody, 950.1 noteScreen, 961.2 shellPages(432), 961.6 libraryBody, 962.5 shelfBody, 962.8 shelfSplit(84), 962.9 boxBody, 963.4 starredBody, 971.9 noteScreen, 1073.2 shelfSplit(84)|keyboard: 145.0 keyboardWillHide(top 874), 958.7 keyboardDidHide(top 546), 1045.4 keyboardWillShow(top 494), 1046.4 keyboardWillShow(top 494), 1561.7 keyboardDidShow(top 494)|held, start+length: 93.3+121.2, 214.6+851.5, 1551.8+31.0|the app's own: boxFile 9.0, boxOpenToKeyboard 1478.0, boxOpenToNote 967.0, noteOpenToScreen 78.8|editors built 4
+VM296-TAP|ui|open-clip-first|placed|open=1|ms from the press|the box's keyboard told to leave 61.3|gone 875.0|words in the page 215.2|words 967.0|the note's caret 962.9|its keyboard announced 962.7|up 1478.0|the note's screen built at 69.8 160.2 866.4 888.2
+VM296-TAP|ui|open-clip|timeline|tap=1|touchDown 0.0, touchDownHandled 2.7, touchUp 66.7, keyboardWillHide 138.6, noteWordsInPage 192.9, keyboardDidHide 829.9, keyboardWillShow 886.7, caret 888.1, keyboardDidShow 1409.4|90.0 shelfSplit(84), 90.2 boxBody, 99.9 boxBody, 100.3 shellBody, 100.6 shellPages(484), 101.0 libraryBody, 101.9 shelfBody, 102.2 shelfSplit(84), 102.3 boxBody, 103.0 starredBody, 122.4 shellPages(778), 122.7 libraryBody, 123.5 shelfBody, 123.7 shelfSplit(84), 123.8 boxBody, 124.3 starredBody, 142.8 noteScreen, 153.7 shellBody, 154.0 shellPages(778), 154.2 libraryBody, 155.0 shelfBody, 155.3 shelfSplit(84), 155.3 boxBody, 156.1 starredBody, 164.7 shellBody, 164.9 shellPages(778), 165.2 libraryBody, 166.0 shelfBody, 166.3 shelfSplit(84), 166.3 boxBody, 166.9 starredBody, 174.4 noteScreen, 186.7 boxBody, 801.9 shellPages(484), 802.6 libraryBody, 804.1 shelfBody, 804.6 shelfSplit(84), 804.8 boxBody, 805.5 starredBody, 821.0 noteScreen, 833.3 shellPages(432), 833.9 libraryBody, 835.1 shelfBody, 835.5 shelfSplit(84), 835.6 boxBody, 836.2 starredBody, 846.1 noteScreen, 925.7 shelfSplit(84)|keyboard: 138.6 keyboardWillHide(top 874), 829.9 keyboardDidHide(top 546), 886.7 keyboardWillShow(top 494), 887.9 keyboardWillShow(top 494), 1409.4 keyboardDidShow(top 494), 1430.3 keyboardDidShow(top 494)|held, start+length: 89.9+60.5, 150.4+25.4, 175.8+736.0, 1392.9+38.6, 6481.6+18.0|the app's own: boxFile 3.8, boxOpenToKeyboard 1324.3, boxOpenToNote 807.3, noteOpenToScreen 46.2|editors built 4
+VM296-TAP|ui|open-clip|placed|open=1|ms from the press|the box's keyboard told to leave 53.5|gone 744.8|words in the page 107.8|words 807.3|the note's caret 803.0|its keyboard announced 802.8|up 1324.3|the note's screen built at 57.7 89.3 735.9 761.0
+VM296-TAP|ui|open-clip|finger up to the press taken|n=1|median=18.4|min=18.4|max=18.4|ms
+VM296-TAP|ui|open-clip|press to the box's keyboard told to leave|n=1|median=53.5|min=53.5|max=53.5|ms
+VM296-TAP|ui|open-clip|press to the box's keyboard gone|n=1|median=744.8|min=744.8|max=744.8|ms
+VM296-TAP|ui|open-clip|press to the note's screen first built|n=1|median=57.7|min=57.7|max=57.7|ms
+VM296-TAP|ui|open-clip|press to the note's screen last built before the words|n=1|median=761.0|min=761.0|max=761.0|ms
+VM296-TAP|ui|open-clip|press to the words in the page|n=1|median=107.8|min=107.8|max=107.8|ms
+VM296-TAP|ui|open-clip|press to the words|n=1|median=807.3|min=807.3|max=807.3|ms
+VM296-TAP|ui|open-clip|press to the note's caret|n=1|median=803.0|min=803.0|max=803.0|ms
+VM296-TAP|ui|open-clip|the words in the page to the note's caret|n=1|median=695.2|min=695.2|max=695.2|ms
+VM296-TAP|ui|open-clip|press to the note's keyboard announced|n=1|median=802.8|min=802.8|max=802.8|ms
+VM296-TAP|ui|open-clip|press to the note's keyboard up|n=1|median=1324.3|min=1324.3|max=1324.3|ms
+VM296-TAP|ui|open-clip|the app's own filing|n=1|median=3.8|min=3.8|max=3.8|ms
+VM296-TAP|ui|open-clip|the app's own last build to the words|n=1|median=46.2|min=46.2|max=46.2|ms
+VM296-TAP|ui|open-clip|CHECK that span less the probe's|n=1|median=-0.0|min=-0.0|max=-0.0|ms
+VM296-TAP|ui|open-clip|the main thread's longest hold, press to words|n=1|median=716.5|min=716.5|max=716.5|ms
+VM296-TAP|ui|open-clip|the main thread's holds together, press to words|n=1|median=802.5|min=802.5|max=802.5|ms
+VM296-TAP|ui|open-clip|the main thread's holds together, press to words in the page|n=1|median=103.0|min=103.0|max=103.0|ms
+VM296-TAP|ui|open-clip|the main thread's holds together, words in the page to words|n=1|median=699.4|min=699.4|max=699.4|ms
+VM296-TAP|ui|open-clip|the main thread's longest hold, words to keyboard up|n=1|median=19.5|min=19.5|max=19.5|ms
+VM296-TAP|ui|open-clip|editors the app counted built|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-clip|boxBody press-to-rest|n=1|median=9|min=9|max=9|count
+VM296-TAP|ui|open-clip|boxBody press-to-words|n=1|median=9|min=9|max=9|count
+VM296-TAP|ui|open-clip|boxBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|boxBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|boxBody while the box's keyboard leaves|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-clip|boxBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|libraryBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|libraryBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|libraryBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|libraryBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|libraryBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|libraryBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|noteScreen press-to-rest|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-clip|noteScreen press-to-words|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|open-clip|noteScreen words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|noteScreen after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|noteScreen while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|noteScreen while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shelfBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|shelfBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|shelfBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shelfBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shelfBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|shelfBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shelfSplit press-to-rest|n=1|median=8|min=8|max=8|count
+VM296-TAP|ui|open-clip|shelfSplit press-to-words|n=1|median=7|min=7|max=7|count
+VM296-TAP|ui|open-clip|shelfSplit words-to-keyboard-up|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|open-clip|shelfSplit after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shelfSplit while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|shelfSplit while the note's keyboard rises|n=1|median=1|min=1|max=1|count
+VM296-TAP|ui|open-clip|shellBody press-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|shellBody press-to-words|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|shellBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shellBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shellBody while the box's keyboard leaves|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|open-clip|shellBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shellPages press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|shellPages press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|shellPages words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shellPages after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|shellPages while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|shellPages while the note's keyboard rises|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|starredBody press-to-rest|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|starredBody press-to-words|n=1|median=6|min=6|max=6|count
+VM296-TAP|ui|open-clip|starredBody words-to-keyboard-up|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|starredBody after|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|open-clip|starredBody while the box's keyboard leaves|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|open-clip|starredBody while the note's keyboard rises|n=1|median=0|min=0|max=0|count
